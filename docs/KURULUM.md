@@ -71,7 +71,8 @@ Gizli olmayan ayarlar (hepsinin varsayılanı var; yalnızca değiştirmek isted
 | `COACH_LLM_TIMEOUT_MS` | `20000` | API'nin yanıt başlıklarını gönderme süresi; aşılırsa bir kez yeniden denenir |
 | `COACH_MAX_OUTPUT_TOKENS` | `1500` | Tek LLM çağrısında azami çıktı token'ı |
 | `COACH_PRICES` | kod içi tablo | JSON, `{"sağlayıcı:model": {"input":…, "cached_input":…, "output":…}}` (USD / 1M token) |
-| `COACH_AI_CONSENT_VERSION` | `2026-11` | Geçerli `ai_sharing` onay sürümü; sağlayıcı değişince artırılır (uygulama yeniden onay ister) |
+| `COACH_AI_CONSENT_VERSION` | `2026-12` | Geçerli `ai_sharing` onay sürümü; sağlayıcı veya veri kapsamı değişince artırılır (uygulama yeniden onay ister). `ConsentVersions.aiSharing` ile birlikte değişir |
+| `COACH_AI_CONSENT_TEXT_ONLY_VERSIONS` | `2026-11` | Virgülle ayrılmış eski onay sürümleri; bunlarla yalnızca metin mesajı kabul edilir (fotoğraf/dosya yeni onay ister). Eski build'ler koçu kullanmaya devam etsin diye |
 | `COACH_DAILY_SPEND_CAP_USD` | `25` | Küresel devre kesici: UTC günü içindeki toplam `coach_usage.cost_usd` bu tutarı aşarsa koç kibarca kapanır |
 | `COACH_TURN_TIMEOUT_MS` | `60000` | Bir kullanıcı turunun (tüm ajan adımları) toplam süresi |
 
