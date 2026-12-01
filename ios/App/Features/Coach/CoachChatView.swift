@@ -11,6 +11,7 @@ struct CoachChatView: View {
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsThreads = false
     @State private var showsPaywall = false
     @State private var showsAttachOptions = false
@@ -34,10 +35,13 @@ struct CoachChatView: View {
             messages
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea }
+        // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
+        .overlay(alignment: .bottomLeading) { attachLayer }
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(removing: .title)
         .toolbar { toolbar }
         .sheet(isPresented: $showsThreads) {
             NavigationStack { CoachThreadsView(model: model) { showsThreads = false } }
@@ -129,7 +133,7 @@ struct CoachChatView: View {
     private var emptyConversation: some View {
         VStack(spacing: Spacing.sm) {
             Spacer()
-            Text("coach.empty.title")
+            Text(LocalizedStringKey(CoachGreeting.key(for: Date())))
                 .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
@@ -165,13 +169,14 @@ struct CoachChatView: View {
     /// dictation / send / stop on the trailing edge, both controls the same size so the capsule is symmetric.
     private var composer: some View { field }
 
-    /// Photo library, camera and files. A plain button with an action list rather than a `Menu`: a menu would morph
-    /// out of the composer's glass and take the whole field with it while open.
+    /// Opens the attach panel. A plain button, not a `Menu`: a menu would morph out of the composer's glass and take
+    /// the field with it, while the panel opens over the composer's corner and leaves the field (and keyboard) as is.
     private var attachMenu: some View {
-        Button { showsAttachOptions = true } label: {
+        Button { setAttachPanel(!showsAttachOptions) } label: {
             Image(systemName: "plus")
                 .font(.system(.title3, weight: .regular))
                 .foregroundStyle(DSColor.textSecondary)
+                .rotationEffect(.degrees(showsAttachOptions ? 45 : 0))
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
         }
@@ -179,16 +184,77 @@ struct CoachChatView: View {
         .disabled(session.isBusy || !model.isOnline)
         .accessibilityLabel(Text("coach.attach"))
         .accessibilityIdentifier("coach-attach")
-        .confirmationDialog("coach.attach", isPresented: $showsAttachOptions, titleVisibility: .hidden) {
-            Button("coach.attach.photos") { showsPhotos = true }
-                .accessibilityIdentifier("coach-attach-photos")
-            if CameraPicker.isAvailable {
-                Button("coach.attach.camera") { showsCamera = true }
-                    .accessibilityIdentifier("coach-attach-camera")
-            }
-            Button("coach.attach.file") { showsFiles = true }
-                .accessibilityIdentifier("coach-attach-file")
+    }
+
+    private var attachAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.34, dampingFraction: 0.82)
+    }
+
+    private func setAttachPanel(_ open: Bool) {
+        withAnimation(attachAnimation) { showsAttachOptions = open }
+    }
+
+    /// Picks after the panel has started closing, so the picker does not appear on top of a moving panel.
+    private func pick(_ action: @escaping () -> Void) {
+        setAttachPanel(false)
+        Task {
+            try? await Task.sleep(for: .milliseconds(180))
+            action()
         }
+    }
+
+    /// The panel grows out of the "+" corner; a tap anywhere else closes it.
+    @ViewBuilder
+    private var attachLayer: some View {
+        if showsAttachOptions {
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .ignoresSafeArea()
+                    .onTapGesture { setAttachPanel(false) }
+                    .accessibilityHidden(true)
+                attachPanel
+                    .padding(.leading, Spacing.md)
+                    .padding(.bottom, Spacing.sm)
+                    .transition(reduceMotion
+                        ? .opacity
+                        : .scale(scale: 0.35, anchor: .bottomLeading).combined(with: .opacity))
+            }
+        }
+    }
+
+    private var attachPanel: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if CameraPicker.isAvailable {
+                attachRow("coach.attach.camera", symbol: "camera", id: "coach-attach-camera") { showsCamera = true }
+            }
+            attachRow("coach.attach.photos", symbol: "photo", id: "coach-attach-photos") { showsPhotos = true }
+            attachRow("coach.attach.file", symbol: "paperclip", id: "coach-attach-file") { showsFiles = true }
+        }
+        .padding(Spacing.sm + Spacing.xs)
+        .frame(width: 232, alignment: .leading)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.35), radius: 24, y: 10)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coach-attach-panel")
+    }
+
+    private func attachRow(_ title: LocalizedStringKey, symbol: String, id: String, action: @escaping () -> Void) -> some View {
+        Button { pick(action) } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: symbol)
+                    .font(.system(.body, weight: .medium))
+                    .foregroundStyle(DSColor.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(DSColor.surfaceRaised, in: Circle())
+                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     private var field: some View {

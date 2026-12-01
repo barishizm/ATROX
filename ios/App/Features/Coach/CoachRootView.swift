@@ -33,7 +33,8 @@ struct CoachRootView: View {
         }
         .background(DSColor.background)
         .navigationTitle("shell.tabbar.coach")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(removing: .title)
         .task {
             guard let agreed = await container.coachConsent() else {
                 unavailable = true

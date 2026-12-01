@@ -4412,23 +4412,6 @@
         }
       }
     },
-    "coach.empty.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What should we work on today?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün neye bakalım?"
-          }
-        }
-      }
-    },
     "coach.error.consent" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -29489,13 +29472,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Library"
+            "value" : "Photos"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotoğraf Arşivi"
+            "value" : "Fotoğraflar"
           }
         }
       }
@@ -29506,13 +29489,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take Photo"
+            "value" : "Camera"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotoğraf Çek"
+            "value" : "Kamera"
           }
         }
       }
@@ -29523,13 +29506,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose File"
+            "value" : "Files"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dosya Seç"
+            "value" : "Dosyalar"
           }
         }
       }
@@ -29870,6 +29853,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayrıntıları oku"
+          }
+        }
+      }
+    },
+    "coach.greeting.morning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günaydın"
+          }
+        }
+      }
+    },
+    "coach.greeting.afternoon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good afternoon"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tünaydın"
+          }
+        }
+      }
+    },
+    "coach.greeting.evening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi akşamlar"
+          }
+        }
+      }
+    },
+    "coach.greeting.night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good night"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi geceler"
           }
         }
       }

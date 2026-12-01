@@ -42,6 +42,7 @@ final class CoachUITests: XCTestCase {
         app.buttons["coach-attach"].tap()
         XCTAssertTrue(app.buttons["coach-attach-photos"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.buttons["coach-attach-file"].exists)
+        XCTAssertTrue(app.textFields["coach-input"].exists, "the field stays while the panel is open")
     }
 
     @MainActor

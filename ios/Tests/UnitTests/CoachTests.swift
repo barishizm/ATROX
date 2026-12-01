@@ -57,6 +57,21 @@ import Testing
     }
 }
 
+@Suite struct CoachGreetingTests {
+    @Test func theGreetingFollowsTheHour() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        func at(_ hour: Int) throws -> String {
+            let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: hour)))
+            return CoachGreeting.key(for: date, calendar: calendar)
+        }
+        #expect(try at(5) == "coach.greeting.morning" && at(11) == "coach.greeting.morning")
+        #expect(try at(12) == "coach.greeting.afternoon" && at(16) == "coach.greeting.afternoon")
+        #expect(try at(17) == "coach.greeting.evening" && at(21) == "coach.greeting.evening")
+        #expect(try at(22) == "coach.greeting.night" && at(0) == "coach.greeting.night" && at(4) == "coach.greeting.night")
+    }
+}
+
 @MainActor
 @Suite struct CoachModelLaunchTests {
     private func model() async -> (CoachModel, CoachRepository) {
