@@ -52,7 +52,7 @@ Deno.serve(createCoachChatHandler({
   },
   provider: (onRetry) => withRetry(deepSeekProvider({ ...llm.deepseek, timeoutMs: llm.timeoutMs }), onRetry),
   settings: {
-    consentVersion: Deno.env.get("COACH_AI_CONSENT_VERSION") || "2026-11",
+    consentVersion: Deno.env.get("COACH_AI_CONSENT_VERSION") || "2026-12",
     dailySpendCapUsd: number("COACH_DAILY_SPEND_CAP_USD", 25),
     turnTimeoutMs: number("COACH_TURN_TIMEOUT_MS", 60_000),
     maxOutputTokensCall: llm.maxOutputTokens,

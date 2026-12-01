@@ -8,6 +8,10 @@ export const MAX_IMAGE_BASE64_CHARS = 2_100_000;
 /** Text read from an attached file (PDF, CSV, plain text) on the device; longer files are cut by the app. */
 export const MAX_DOCUMENT_LENGTH = 12_000;
 
+/** Photos per message: free accounts may attach 2, Pro 4 (the handler checks the tier). */
+export const MAX_IMAGES = 4;
+export const MAX_IMAGES_FREE = 2;
+
 /** A photo the user attached to the message. */
 export const coachImage = z.object({
   base64: z.string().min(100).max(MAX_IMAGE_BASE64_CHARS).regex(/^[A-Za-z0-9+/]+={0,2}$/),
@@ -29,7 +33,7 @@ export const coachChatRequest = z.object({
   /** IANA zone of the device; the daily quota resets at the user's local midnight (P077). */
   time_zone: z.string().max(64).refine(isTimeZone, "unknown time zone").optional(),
   /** Optional attachments (added 2026-12); older apps never send them. */
-  image: coachImage.optional(),
+  images: z.array(coachImage).min(1).max(MAX_IMAGES).optional(),
   document: coachDocument.optional(),
 }).strict();
 

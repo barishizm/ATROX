@@ -311,7 +311,7 @@ const PHOTO = "A".repeat(400);
 
 Deno.test("coach-chat: a photo goes to the model as an image part; only a marker line is stored", async () => {
   const { handler, db, llm } = setup({ script: [say("Nice form.")] });
-  const response = await handler(chat({ message: "Check my squat depth", locale: "en", image: { base64: PHOTO, media_type: "image/jpeg" } }));
+  const response = await handler(chat({ message: "Check my squat depth", locale: "en", images: [{ base64: PHOTO, media_type: "image/jpeg" }] }));
   assertEquals(response.status, 200);
   await response.text();
   const last = (llm as ScriptedLLM).calls[0].messages.at(-1)!;
@@ -345,9 +345,12 @@ Deno.test("coach-chat: a file's text is sent as data with its line breaks; the s
 Deno.test("coach-chat rejects malformed attachments (400) without using quota", async () => {
   const { handler, service } = setup();
   const bad: unknown[] = [
-    { message: "hi", locale: "en", image: { base64: "not base64 !!", media_type: "image/jpeg" } },
-    { message: "hi", locale: "en", image: { base64: PHOTO, media_type: "image/gif" } },
-    { message: "hi", locale: "en", image: { base64: "A".repeat(2_100_001) } },
+    { message: "hi", locale: "en", images: [{ base64: "not base64 !!", media_type: "image/jpeg" }] },
+    { message: "hi", locale: "en", images: [{ base64: PHOTO, media_type: "image/gif" }] },
+    { message: "hi", locale: "en", images: [{ base64: "A".repeat(2_100_001) }] },
+    { message: "hi", locale: "en", images: [] },
+    { message: "hi", locale: "en", images: Array.from({ length: 5 }, () => ({ base64: PHOTO })) },
+    { message: "hi", locale: "en", image: { base64: PHOTO } },
     { message: "hi", locale: "en", document: { name: "", text: "x" } },
     { message: "hi", locale: "en", document: { name: "a.txt", text: "x".repeat(12_001) } },
     { message: "hi", locale: "en", document: { name: "a.txt", text: "x", extra: 1 } },
@@ -357,4 +360,26 @@ Deno.test("coach-chat rejects malformed attachments (400) without using quota", 
     assertEquals(response.status, 400, JSON.stringify(body).slice(0, 120));
   }
   assertEquals(service.used, 0);
+});
+
+Deno.test("coach-chat: free accounts may attach 2 photos, Pro 4; a refused message is given back", async () => {
+  const three = Array.from({ length: 3 }, () => ({ base64: PHOTO, media_type: "image/jpeg" }));
+  const free = setup({ script: [say("ok")] });
+  const refused = await free.handler(chat({ message: "Compare these", locale: "en", images: three }));
+  assertEquals(refused.status, 403);
+  assertEquals((await errorOf(refused)).code, "pro_required");
+  assertEquals(free.service.refunds, 1, "the message is given back");
+
+  const two = await free.handler(chat({ message: "Compare these", locale: "en", images: three.slice(0, 2) }));
+  assertEquals(two.status, 200);
+  await two.text();
+  const parts = (free.llm as ScriptedLLM).calls[0].messages.at(-1)!.content as { type: string }[];
+  assertEquals(parts.filter((part) => part.type === "image_url").length, 2);
+  const rows = free.db.called("coach_save_turn")[0].args.p_messages as { content: string }[];
+  assertEquals(rows[0].content, "Compare these\n[photos: 2]");
+
+  const pro = setup({ service: new FakeService("pro", PRO), script: [say("ok")] });
+  const four = await pro.handler(chat({ message: "Compare these", locale: "en", images: [...three, three[0]] }));
+  assertEquals(four.status, 200);
+  await four.text();
 });

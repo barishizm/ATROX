@@ -12,11 +12,11 @@ import { CORS_HEADERS, errorResponse, preflight } from "../_shared/errors.ts";
 import { type Price } from "../_shared/llm/config.ts";
 import { costUsd } from "../_shared/llm/pricing.ts";
 import { type ChatInput, type LLMProvider, type ProviderError } from "../_shared/llm/types.ts";
-import { coachChatRequest, looksLikeSpam, sameMessage } from "../_shared/schema.ts";
+import { coachChatRequest, looksLikeSpam, MAX_IMAGES_FREE, sameMessage } from "../_shared/schema.ts";
 import { type CoachEvent, sseResponse } from "../_shared/sse.ts";
 import { summarizeOverflow, type OverflowMessage } from "./summarize.ts";
 import { type AgentOutcome, type CallRecord, emptyOutcome, runAgent } from "./agent.ts";
-import { type Attachments, attachmentMarker, buildMessages, buildUserSummary, HISTORY_LIMIT, withImage, type HistoryMessage, type UserContext } from "./context.ts";
+import { type Attachments, attachmentMarker, buildMessages, buildUserSummary, HISTORY_LIMIT, withImages, type HistoryMessage, type UserContext } from "./context.ts";
 import { PROPOSAL_TOOLS } from "./tools/propose.ts";
 import { READ_TOOLS } from "./tools/read.ts";
 import { type CoachDb } from "./tools/types.ts";
@@ -153,6 +153,13 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
       }
 
       const quota = await deps.service.consumeQuota(userId, input.time_zone ?? "UTC");
+      if (quota.allowed && quota.tier !== "pro" && (input.images?.length ?? 0) > MAX_IMAGES_FREE) {
+        // The app never sends more; a modified client gets the message back and a clear refusal.
+        await deps.service.refundQuota(userId, input.time_zone ?? "UTC");
+        return errorResponse("pro_required", `Free accounts can attach up to ${MAX_IMAGES_FREE} photos per message.`, {
+          max_images: MAX_IMAGES_FREE,
+        });
+      }
       if (!quota.allowed) {
         const retryAfter = Math.max(1, Math.ceil((Date.parse(quota.reset_at) - Date.now()) / 1000));
         return errorResponse(
@@ -164,7 +171,7 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
       }
 
       const context = await rpc<UserContext>(db, "coach_user_context", { p_locale: input.locale });
-      const messages = withImage(buildMessages({
+      const messages = withImages(buildMessages({
         userSummary: buildUserSummary(context ?? {}, today(), input.locale),
         conversationSummary,
         pendingOverflow: overflow,
@@ -172,7 +179,7 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
         history,
         message: input.message,
         document: input.document,
-      }), input.image);
+      }), input.images);
       return sseResponse(
         streamTurn({ deps, db, userId, threadId, input, messages, quota, context, newId, summary: conversationSummary, overflow }),
         CORS_HEADERS,
@@ -291,7 +298,7 @@ async function persist(
 ): Promise<void> {
   const { deps, db, userId, threadId, input, newId } = turn;
   // The photo and the file text are not stored: only a marker line, so the history stays small and text-only.
-  const marker = attachmentMarker({ image: input.image, document: input.document });
+  const marker = attachmentMarker({ images: input.images, document: input.document });
   const rows = [
     { id: input.client_message_id ?? newId(), role: "user", content: marker ? `${input.message}\n${marker}` : input.message, status: "complete" },
     ...outcome.messages.map((message) => ({ id: newId(), ...message, status: message.status ?? "complete" })),
