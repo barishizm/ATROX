@@ -72,6 +72,7 @@ struct CoachChatView: View {
         }
         .onDisappear { dictation.stop() }
         .task { await model.watchConnectivity() }
+        .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
             guard let prompt else { return }
             model.draft = prompt
@@ -133,7 +134,7 @@ struct CoachChatView: View {
     private var emptyConversation: some View {
         VStack(spacing: Spacing.sm) {
             Spacer()
-            Text(LocalizedStringKey(CoachGreeting.key(for: Date())))
+            Text(verbatim: CoachGreeting.text(for: Date(), firstName: model.firstName, locale: locale))
                 .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")

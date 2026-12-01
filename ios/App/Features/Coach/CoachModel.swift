@@ -49,6 +49,8 @@ final class CoachModel {
     private(set) var threads: [CoachThread] = []
     private(set) var isOnline = true
     private(set) var isLoadingThreads = false
+    /// The first name from the profile, for the greeting; nil when the user has not given one.
+    private(set) var firstName: String?
     var draft = ""
     /// The photo or file waiting in the composer; it goes out with the next message.
     var attachment: CoachAttachment?
@@ -60,12 +62,14 @@ final class CoachModel {
     /// Records the AI-sharing consent again and pushes it to the server; false when it could not be stored.
     @ObservationIgnored private let reconsent: (@MainActor () async -> Bool)?
     @ObservationIgnored private let loadQuota: (@MainActor () async -> CoachQuota?)?
+    @ObservationIgnored private let loadFirstName: (@MainActor () async -> String?)?
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init(
         session: CoachSession, repository: CoachRepository, applier: ProposalApplier?, locale: Locale,
         reconsent: (@MainActor () async -> Bool)? = nil,
-        loadQuota: (@MainActor () async -> CoachQuota?)? = nil
+        loadQuota: (@MainActor () async -> CoachQuota?)? = nil,
+        loadFirstName: (@MainActor () async -> String?)? = nil
     ) {
         self.session = session
         self.repository = repository
@@ -73,6 +77,13 @@ final class CoachModel {
         self.locale = locale
         self.reconsent = reconsent
         self.loadQuota = loadQuota
+        self.loadFirstName = loadFirstName
+    }
+
+    /// Read on every appearance: a local read, and the name may have been edited in the profile meanwhile.
+    func refreshName() async {
+        let name = await loadFirstName?()?.trimmingCharacters(in: .whitespacesAndNewlines)
+        firstName = name?.isEmpty == false ? name : nil
     }
 
     /// First appearance: the history list shows what is cached at once, then the server catches up. No conversation

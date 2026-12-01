@@ -11,4 +11,11 @@ enum CoachGreeting {
         default: "coach.greeting.night"
         }
     }
+
+    /// "İyi akşamlar, Barış" when the profile has a first name, otherwise just the greeting.
+    static func text(for date: Date, firstName: String?, locale: Locale, calendar: Calendar = .current) -> String {
+        let base = key(for: date, calendar: calendar)
+        guard let firstName, !firstName.isEmpty else { return LocalizedText.string(base, locale: locale, arguments: []) }
+        return LocalizedText.string("\(base).named %@", locale: locale, arguments: [firstName])
+    }
 }

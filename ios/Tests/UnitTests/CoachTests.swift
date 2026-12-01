@@ -70,6 +70,16 @@ import Testing
         #expect(try at(17) == "coach.greeting.evening" && at(21) == "coach.greeting.evening")
         #expect(try at(22) == "coach.greeting.night" && at(0) == "coach.greeting.night" && at(4) == "coach.greeting.night")
     }
+
+    @Test func theGreetingAddsTheFirstNameWhenThereIsOne() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        let evening = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 20)))
+        let tr = Locale(identifier: "tr")
+        #expect(CoachGreeting.text(for: evening, firstName: "Barış", locale: tr, calendar: calendar) == "İyi akşamlar, Barış")
+        #expect(CoachGreeting.text(for: evening, firstName: nil, locale: tr, calendar: calendar) == "İyi akşamlar")
+        #expect(CoachGreeting.text(for: evening, firstName: "Mehmet", locale: Locale(identifier: "en"), calendar: calendar) == "Good evening, Mehmet")
+    }
 }
 
 @MainActor
