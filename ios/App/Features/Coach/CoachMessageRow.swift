@@ -8,6 +8,8 @@ struct CoachMessageRow: View {
     let model: CoachModel
     let activityKey: String?
     @Environment(\.locale) private var locale
+    /// Previews read from this device's photo store for a message that came back from the server.
+    @State private var stored: [Data] = []
 
     var body: some View {
         switch message.role {
@@ -17,30 +19,73 @@ struct CoachMessageRow: View {
     }
 
     private var userBubble: some View {
-        HStack {
-            Spacer(minLength: Spacing.xl)
+        VStack(alignment: .trailing, spacing: Spacing.xs) {
+            if !photoSlots.isEmpty { photoGrid }
+            ForEach(Array(files.enumerated()), id: \.offset) { _, file in fileChip(file) }
             Text(verbatim: message.text)
                 .font(DSFont.body).foregroundStyle(DSColor.onAccent)
-                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.lg))
-                .shadow(color: .black.opacity(0.3), radius: 5, y: 3)
+                .padding(.horizontal, Spacing.md).padding(.vertical, 10)
+                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .textSelection(.enabled)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, Spacing.xl * 1.5)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-user-message")
-    }
-
-    /// ATROX's picture beside what it says, like a message from a person.
-    private var assistant: some View {
-        HStack(alignment: .top, spacing: Spacing.sm) {
-            Image("MascotHappy").resizable().scaledToFit()
-                .frame(width: 34, height: 34)
-                .background(DSColor.surface, in: Circle())
-                .clipShape(Circle())
-                .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
-                .accessibilityHidden(true)
-            assistantContent
+        .task(id: message.id) {
+            // Always read the previews kept on this device: the same message may be swapped for the server's copy
+            // (same id, marker only) after this appears, and the task would not run again.
+            guard !photoSlots.isEmpty else { return }
+            stored = await model.photos(for: message.id)
         }
     }
+
+    private var photoSlots: [CoachMessage.Attachment] { message.attachments.filter { $0.kind == .photo } }
+    private var files: [CoachMessage.Attachment] { message.attachments.filter { $0.kind == .file } }
+
+    private func photoData(_ index: Int) -> Data? {
+        photoSlots[index].thumbnail ?? (stored.indices.contains(index) ? stored[index] : nil)
+    }
+
+    /// One photo large; two side by side; three or four in a two-column grid.
+    private var photoGrid: some View {
+        let count = photoSlots.count
+        let side: CGFloat = count == 1 ? 180 : 112
+        let columns = Array(repeating: GridItem(.fixed(side), spacing: Spacing.xs), count: min(count, 2))
+        return LazyVGrid(columns: columns, alignment: .trailing, spacing: Spacing.xs) {
+            ForEach(0..<count, id: \.self) { index in
+                Group {
+                    if let data = photoData(index), let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        ZStack {
+                            DSColor.surface
+                            Image(systemName: "photo").font(.title2).foregroundStyle(DSColor.textTertiary)
+                        }
+                    }
+                }
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityLabel(Text("coach.attach.photo.sent"))
+            }
+        }
+        .fixedSize()
+        .accessibilityIdentifier("coach-message-photos")
+    }
+
+    private func fileChip(_ file: CoachMessage.Attachment) -> some View {
+        Label {
+            Text(verbatim: file.name ?? "").lineLimit(1).truncationMode(.middle)
+        } icon: {
+            Image(systemName: "doc.text").foregroundStyle(DSColor.accent)
+        }
+        .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+        .padding(.horizontal, Spacing.md).padding(.vertical, 10)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// The coach writes straight onto the page, like an answer, not a chat bubble.
+    private var assistant: some View { assistantContent }
 
     private var assistantContent: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -50,9 +95,6 @@ struct CoachMessageRow: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     MarkdownTextView(text: message.text)
                         .foregroundStyle(DSColor.textPrimary)
-                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
-                        .shadow(color: .black.opacity(0.3), radius: 5, y: 3)
                         .textSelection(.enabled)
                     if message.status == .partial { partialNote }
                     if message.status == .complete { copyButton }
@@ -121,9 +163,7 @@ struct TypingIndicator: View {
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever().delay(Double(index) * 0.2), value: phase)
             }
         }
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .background(DSColor.surface, in: Capsule())
-        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+        .padding(.vertical, Spacing.sm)
         .onAppear { phase = true }
         .accessibilityLabel(Text("coach.typing"))
     }

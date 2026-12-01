@@ -59,7 +59,9 @@ Deno.serve(createDigestHandler({
   },
   provider: () => withRetry(deepSeekProvider({ ...llm.deepseek, timeoutMs: llm.timeoutMs })),
   settings: {
-    consentVersion: Deno.env.get("COACH_AI_CONSENT_VERSION") || "2026-11",
+    consentVersion: Deno.env.get("COACH_AI_CONSENT_VERSION") || "2026-12",
+    // 2026-11 covered messages but not attachments (consent text before photos and files).
+    textOnlyConsentVersions: (Deno.env.get("COACH_AI_CONSENT_TEXT_ONLY_VERSIONS") ?? "2026-11").split(",").map((v) => v.trim()).filter(Boolean),
     dailySpendCapUsd: number("COACH_DAILY_SPEND_CAP_USD", 25),
     maxOutputTokens: 300,
     timeoutMs: number("COACH_DIGEST_TIMEOUT_MS", 20_000),

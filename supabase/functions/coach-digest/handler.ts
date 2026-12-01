@@ -39,6 +39,8 @@ export interface DigestService {
 
 export interface DigestSettings {
   consentVersion: string;
+  /** Older consent versions still good here: a digest never carries photos or files (see coach-chat). */
+  textOnlyConsentVersions?: string[];
   dailySpendCapUsd: number;
   maxOutputTokens: number;
   timeoutMs: number;
@@ -100,9 +102,16 @@ export function createDigestHandler(deps: DigestDeps) {
     const { settings, service } = deps;
 
     try {
-      const { data, error } = await deps.userDb(auth.token).rpc("coach_has_ai_consent", { p_version: settings.consentVersion });
-      if (error) throw new Error(`coach_has_ai_consent: ${error.message}`);
-      if (data !== true) return errorResponse("consent_required", "AI data sharing consent is needed.", { required_version: settings.consentVersion });
+      let consented = false;
+      for (const version of [settings.consentVersion, ...(settings.textOnlyConsentVersions ?? [])]) {
+        const { data, error } = await deps.userDb(auth.token).rpc("coach_has_ai_consent", { p_version: version });
+        if (error) throw new Error(`coach_has_ai_consent: ${error.message}`);
+        if (data === true) {
+          consented = true;
+          break;
+        }
+      }
+      if (!consented) return errorResponse("consent_required", "AI data sharing consent is needed.", { required_version: settings.consentVersion });
 
       const hash = await inputHash(input);
       const cached = await service.find(auth.userId, input.kind, input.locale, hash);

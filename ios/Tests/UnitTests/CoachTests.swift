@@ -57,30 +57,83 @@ import Testing
     }
 }
 
-@Suite struct CoachSuggestionsTests {
-    private let locale = Locale(identifier: "en")
-
-    @Test func alwaysFourQuestionsWithoutRepeats() {
-        for facts in [
-            CoachSuggestions.Facts(),
-            CoachSuggestions.Facts(weakestMuscle: "chest", hasWorkouts: true, hasRoutine: true)
-        ] {
-            let list = CoachSuggestions.make(facts, locale: locale)
-            #expect(list.count == 4 && Set(list).count == 4)
+@Suite struct CoachGreetingTests {
+    @Test func theGreetingFollowsTheHour() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        func at(_ hour: Int) throws -> String {
+            let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: hour)))
+            return CoachGreeting.key(for: date, calendar: calendar)
         }
+        #expect(try at(5) == "coach.greeting.morning" && at(11) == "coach.greeting.morning")
+        #expect(try at(12) == "coach.greeting.afternoon" && at(16) == "coach.greeting.afternoon")
+        #expect(try at(17) == "coach.greeting.evening" && at(21) == "coach.greeting.evening")
+        #expect(try at(22) == "coach.greeting.night" && at(0) == "coach.greeting.night" && at(4) == "coach.greeting.night")
     }
 
-    @Test func questionsFollowTheUsersData() {
-        let newcomer = CoachSuggestions.make(CoachSuggestions.Facts(), locale: locale)
-        #expect(newcomer[0] == "Make me a 3-day-a-week program")
-        let regular = CoachSuggestions.make(CoachSuggestions.Facts(weakestMuscle: "chest", hasWorkouts: true, hasRoutine: true), locale: locale)
-        #expect(regular[0] == "Can you review my program?" && regular[1].lowercased().contains("chest"))
-        #expect(regular.contains("How did my recent workouts go?"))
+    @Test func theGreetingAddsTheFirstNameWhenThereIsOne() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        let evening = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 20)))
+        let tr = Locale(identifier: "tr")
+        #expect(CoachGreeting.text(for: evening, firstName: "Barış", locale: tr, calendar: calendar) == "İyi akşamlar, Barış")
+        #expect(CoachGreeting.text(for: evening, firstName: nil, locale: tr, calendar: calendar) == "İyi akşamlar")
+        #expect(CoachGreeting.text(for: evening, firstName: "Mehmet", locale: Locale(identifier: "en"), calendar: calendar) == "Good evening, Mehmet")
+    }
+}
+
+@MainActor
+@Suite struct CoachModelLaunchTests {
+    private func model() async -> (CoachModel, CoachRepository) {
+        let repository = CoachRepository(remote: EmptyCoachRemote(), cache: InMemoryCoachCache())
+        await repository.remember(threadId: UUID(), messages: [CoachMessage(role: .user, text: "Old question")], title: "Old question")
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        return (model, repository)
     }
 
-    @Test func turkishQuestionsAreTurkish() {
-        let list = CoachSuggestions.make(CoachSuggestions.Facts(), locale: Locale(identifier: "tr"))
-        #expect(list[0] == "Haftada 3 gün için bir program hazırla")
+    @Test func aLaunchOpensAnEmptyConversationAndKeepsTheHistory() async {
+        let (model, _) = await model()
+        await model.start()
+        #expect(model.session.messages.isEmpty && model.session.threadId == nil, "past conversations are not reopened")
+        // (The history list itself comes from the server on refresh; this fake server has none.)
+    }
+
+    @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
+        let (model, _) = await model()
+        #expect(!model.canSend)
+        model.attach([.document(name: "plan.csv", text: "day,exercise")])
+        #expect(model.canSend)
+        model.send()
+        #expect(model.attachments.isEmpty && model.draft.isEmpty)
+        let sent = model.session.messages.first
+        #expect(sent?.text == "Take a look at this file." && sent?.attachments.first?.name == "plan.csv")
+        await model.session.settle()
+    }
+
+    @Test func aNewConversationDropsThePendingAttachment() async {
+        let (model, _) = await model()
+        model.attach([.image(jpeg: Data([1]), thumbnail: nil)])
+        model.newConversation()
+        #expect(model.attachments.isEmpty)
+    }
+
+    @Test func aFreeAccountTakesTwoPhotosAndOneFile() async {
+        let (model, _) = await model()
+        let photo = CoachAttachment.image(jpeg: Data([1]), thumbnail: Data([2]))
+        model.attach([photo, photo, photo])
+        #expect(model.photoCount == 2 && model.photoSlotsLeft == 0, "the third photo is dropped")
+        model.attach([.document(name: "a.txt", text: "a"), .document(name: "b.txt", text: "b")])
+        #expect(model.attachments.count == 3, "a second file replaces the first")
+    }
+
+    @Test func sentPhotosStayInTheHistory() async {
+        let (model, repository) = await model()
+        model.attach([.image(jpeg: Data([1]), thumbnail: Data([7]))])
+        model.send()
+        let sent = try? #require(model.session.messages.first?.id)
+        await model.session.settle()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(await repository.photos(messageId: sent ?? UUID()) == [Data([7])])
     }
 }
 

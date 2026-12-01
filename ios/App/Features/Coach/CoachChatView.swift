@@ -1,14 +1,30 @@
 import CoachKit
 import DesignSystem
+import PhotosUI
 import SwiftUI
 
-/// The conversation: messages, tool activity, cards, the composer with its quota meter, and the failure states.
+/// The conversation: messages, tool activity, cards, the floating composer, and the failure states.
+///
+/// The composer is Liquid Glass, like the tab bar under it: an attach button and one field whose trailing control
+/// switches between dictation, send and stop. Usage figures live in Settings > AI Coach, not here.
 struct CoachChatView: View {
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsThreads = false
     @State private var showsPaywall = false
+    @State private var showsAttachOptions = false
+    @State private var showsPhotos = false
+    @State private var showsFiles = false
+    @State private var showsCamera = false
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var capturedImage: UIImage?
+    @State private var attachmentFailed = false
+    @State private var dictationDenied = false
+    @State private var dictation = SpeechDictation()
+    /// The draft as it was when dictation started; what is spoken is added after it.
+    @State private var dictationBase = ""
     @FocusState private var inputFocused: Bool
 
     private var session: CoachSession { model.session }
@@ -17,25 +33,49 @@ struct CoachChatView: View {
         VStack(spacing: 0) {
             if !model.isOnline { offlineBanner }
             messages
-            bottomArea
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea }
+        // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
+        .overlay(alignment: .bottomLeading) { attachLayer }
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                    .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { model.newConversation() } label: { Image(systemName: "square.and.pencil") }
-                    .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
-            }
-        }
+        .navigationTitle("shell.tabbar.coach")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(removing: .title)
+        .toolbar { toolbar }
         .sheet(isPresented: $showsThreads) {
             NavigationStack { CoachThreadsView(model: model) { showsThreads = false } }
         }
         .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .coachUnlimited) } }
+        .photosPicker(
+            isPresented: $showsPhotos, selection: $photoItems, maxSelectionCount: max(1, model.photoSlotsLeft),
+            selectionBehavior: .ordered, matching: .images
+        )
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: CoachAttachmentReader.fileTypes) { result in
+            guard case .success(let url) = result else { return }
+            Task { await attachFile(url) }
+        }
+        .fullScreenCover(isPresented: $showsCamera, onDismiss: cameraDismissed) {
+            CameraPicker { image in
+                capturedImage = image
+                showsCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .alert("coach.attach.failed", isPresented: $attachmentFailed) {
+            Button("coach.ok", role: .cancel) {}
+        }
+        .alert("coach.dictation.denied", isPresented: $dictationDenied) {
+            Button("coach.ok", role: .cancel) {}
+        }
+        .onChange(of: photoItems) { _, items in attachPhotos(items) }
+        .onChange(of: dictation.transcript) { _, spoken in
+            guard dictation.isListening, !spoken.isEmpty else { return }
+            model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
+        }
+        .onDisappear { dictation.stop() }
         .task { await model.watchConnectivity() }
+        .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
             guard let prompt else { return }
             model.draft = prompt
@@ -44,24 +84,41 @@ struct CoachChatView: View {
         }
     }
 
+    // MARK: Toolbar
+
+    /// Both conversation controls share one glass capsule on the trailing side, beside the large title.
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
+            Button {
+                dictation.stop()
+                model.newConversation()
+                model.draft = ""
+            } label: { Image(systemName: "square.and.pencil") }
+                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
+                .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
+        }
+    }
+
     // MARK: Messages
 
     @ViewBuilder
     private var messages: some View {
         if session.messages.isEmpty {
-            ScrollView { emptyConversation.padding(Spacing.md) }
-                .scrollDismissesKeyboard(.interactively)
+            emptyConversation
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: Spacing.md) {
+                    LazyVStack(alignment: .leading, spacing: Spacing.lg) {
                         ForEach(session.messages) { message in
                             CoachMessageRow(message: message, model: model, activityKey: activityKey(for: message))
                                 .id(message.id)
                         }
                         Color.clear.frame(height: 1).id("coach-bottom")
                     }
-                    .padding(Spacing.md)
+                    .padding(.horizontal, Spacing.md).padding(.top, Spacing.sm).padding(.bottom, Spacing.md)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .defaultScrollAnchor(.bottom)
@@ -76,38 +133,21 @@ struct CoachChatView: View {
         return key
     }
 
-    /// ATROX introduces itself: its picture and a speech bubble, then the starter questions.
+    /// A fresh conversation: one quiet line, and the composer below does the rest.
     private var emptyConversation: some View {
-        VStack(spacing: Spacing.lg) {
-            VStack(spacing: Spacing.sm) {
-                Image("MascotHappy").resizable().scaledToFit().frame(height: 150).accessibilityHidden(true)
-                Text("coach.empty.message")
-                    .font(DSFont.body).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.center)
-                    .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.md)
-                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
-                    .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(DSColor.separator))
-                    .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
-            }
-            .accessibilityElement(children: .combine)
-            VStack(spacing: Spacing.sm) {
-                ForEach(model.suggestions, id: \.self) { suggestion in
-                    Button { model.ask(suggestion) } label: {
-                        HStack {
-                            Text(verbatim: suggestion).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                            Spacer(minLength: Spacing.sm)
-                            Image(systemName: "arrow.up.circle").foregroundStyle(DSColor.accent)
-                        }
-                        .padding(Spacing.md)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
-                        .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!model.isOnline)
-                    .accessibilityIdentifier("coach-suggestion")
-                }
-            }
+        VStack(spacing: Spacing.sm) {
+            Spacer()
+            Text(verbatim: CoachGreeting.text(for: Date(), firstName: model.firstName, locale: locale))
+                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("coach-empty")
+            Spacer()
+            Spacer()
         }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Spacing.lg)
+        .contentShape(Rectangle())
+        .onTapGesture { inputFocused = false }
     }
 
     // MARK: Bottom area
@@ -118,8 +158,7 @@ struct CoachChatView: View {
             if case .failed(let error) = session.state { failure(error) }
             if model.quotaExhausted { quotaExhausted } else { composer }
         }
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .background(DSColor.background.shadow(.drop(color: .black.opacity(0.3), radius: 8, y: -2)), ignoresSafeAreaEdges: .bottom)
+        .padding(.horizontal, Spacing.md).padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
     }
 
     private var offlineBanner: some View {
@@ -130,62 +169,242 @@ struct CoachChatView: View {
             .accessibilityIdentifier("coach-offline")
     }
 
-    private var composer: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(alignment: .bottom, spacing: Spacing.sm) {
-                TextField("coach.input.placeholder", text: $model.draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .focused($inputFocused)
-                    .padding(.leading, Spacing.md).padding(.vertical, Spacing.sm + 2)
-                    .accessibilityIdentifier("coach-input")
-                if session.isBusy {
-                    Button { model.stop() } label: { composerGlyph("stop.fill") }
-                        .foregroundStyle(DSColor.onAccent).background(DSColor.accentFill, in: Circle())
-                        .accessibilityLabel(Text("coach.stop")).accessibilityIdentifier("coach-stop")
-                } else {
-                    Button { model.send() } label: { composerGlyph("arrow.up") }
-                        .foregroundStyle(model.canSend ? DSColor.onAccent : DSColor.textTertiary)
-                        .background(model.canSend ? DSColor.accentFill : DSColor.surfaceRaised, in: Circle())
-                        .disabled(!model.canSend)
-                        .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
-                }
-            }
-            .padding(.trailing, Spacing.xs)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.xl))
-            .overlay(RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(inputFocused ? DSColor.accent : DSColor.separator,
-                lineWidth: inputFocused ? 1.5 : 1))
-            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
-            HStack {
-                if let quota = session.quota {
-                    Text("coach.quota.remaining \(quota.remaining) \(quota.dailyMessages)")
-                        .accessibilityIdentifier("coach-quota")
-                }
-                Spacer()
-                if model.characterCount >= CoachSession.maxMessageLength - 300 {
-                    Text(verbatim: "\(model.characterCount)/\(CoachSession.maxMessageLength)")
-                        .foregroundStyle(model.isOverLimit ? DSColor.error : DSColor.textTertiary)
-                        .accessibilityIdentifier("coach-counter")
-                }
-            }
-            .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+    /// One glass capsule, as wide as the tab bar under it: attach on the leading edge, the field in the middle, and
+    /// dictation / send / stop on the trailing edge, both controls the same size so the capsule is symmetric.
+    private var composer: some View { field }
+
+    /// Opens the attach panel. A plain button, not a `Menu`: a menu would morph out of the composer's glass and take
+    /// the field with it, while the panel opens over the composer's corner and leaves the field (and keyboard) as is.
+    private var attachMenu: some View {
+        Button { setAttachPanel(!showsAttachOptions) } label: {
+            Image(systemName: "plus")
+                .font(.system(.title3, weight: .regular))
+                .foregroundStyle(DSColor.textSecondary)
+                .rotationEffect(.degrees(showsAttachOptions ? 45 : 0))
+                .frame(width: Self.controlSize, height: Self.controlSize)
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .disabled(session.isBusy || !model.isOnline)
+        .accessibilityLabel(Text("coach.attach"))
+        .accessibilityIdentifier("coach-attach")
+    }
+
+    private var attachAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.34, dampingFraction: 0.82)
+    }
+
+    private func setAttachPanel(_ open: Bool) {
+        withAnimation(attachAnimation) { showsAttachOptions = open }
+    }
+
+    /// Picks after the panel has started closing, so the picker does not appear on top of a moving panel.
+    private func pick(_ action: @escaping () -> Void) {
+        setAttachPanel(false)
+        Task {
+            try? await Task.sleep(for: .milliseconds(180))
+            action()
+        }
+    }
+
+    /// The panel grows out of the "+" corner; a tap anywhere else closes it.
+    @ViewBuilder
+    private var attachLayer: some View {
+        if showsAttachOptions {
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .ignoresSafeArea()
+                    .onTapGesture { setAttachPanel(false) }
+                    .accessibilityHidden(true)
+                attachPanel
+                    .padding(.leading, Spacing.md)
+                    .padding(.bottom, Spacing.sm)
+                    .transition(reduceMotion
+                        ? .opacity
+                        : .scale(scale: 0.35, anchor: .bottomLeading).combined(with: .opacity))
+            }
+        }
+    }
+
+    private var attachPanel: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if CameraPicker.isAvailable {
+                attachRow("coach.attach.camera", symbol: "camera", id: "coach-attach-camera") { showsCamera = true }
+                    .disabled(model.photoSlotsLeft == 0)
+            }
+            attachRow("coach.attach.photos", symbol: "photo", id: "coach-attach-photos") { showsPhotos = true }
+                .disabled(model.photoSlotsLeft == 0)
+            attachRow("coach.attach.file", symbol: "paperclip", id: "coach-attach-file") { showsFiles = true }
+        }
+        .padding(Spacing.sm + Spacing.xs)
+        .frame(width: 232, alignment: .leading)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.35), radius: 24, y: 10)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coach-attach-panel")
+    }
+
+    private func attachRow(_ title: LocalizedStringKey, symbol: String, id: String, action: @escaping () -> Void) -> some View {
+        Button { pick(action) } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: symbol)
+                    .font(.system(.body, weight: .medium))
+                    .foregroundStyle(DSColor.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(DSColor.surfaceRaised, in: Circle())
+                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private var field: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !model.attachments.isEmpty { attachmentStrip }
+            HStack(alignment: .bottom, spacing: 0) {
+                attachMenu
+                TextField(dictation.isListening ? "coach.input.listening" : "coach.input.placeholder", text: $model.draft, axis: .vertical)
+                    .lineLimit(1...6)
+                    .font(DSFont.body)
+                    .focused($inputFocused)
+                    .padding(.vertical, 13)
+                    .accessibilityIdentifier("coach-input")
+                trailingControl
+            }
+            if model.characterCount >= CoachSession.maxMessageLength - 300 {
+                Text(verbatim: "\(model.characterCount)/\(CoachSession.maxMessageLength)")
+                    .font(DSFont.caption).monospacedDigit()
+                    .foregroundStyle(model.isOverLimit ? DSColor.error : DSColor.textTertiary)
+                    .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
+                    .accessibilityIdentifier("coach-counter")
+            }
+        }
+        .frame(minHeight: Self.controlSize)
+        .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Self.controlSize / 2, style: .continuous))
+    }
+
+    /// Dictation while the field is empty, send once there is something to send, stop while the coach answers.
+    @ViewBuilder
+    private var trailingControl: some View {
+        if session.isBusy {
+            Button { model.stop() } label: { filledGlyph("stop.fill") }
+                .accessibilityLabel(Text("coach.stop")).accessibilityIdentifier("coach-stop")
+        } else if model.canSend && !dictation.isListening {
+            Button {
+                dictation.stop()
+                model.send()
+            } label: { filledGlyph("arrow.up") }
+                .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
+                .transition(.scale.combined(with: .opacity))
+        } else {
+            Button(action: toggleDictation) {
+                Image(systemName: dictation.isListening ? "waveform" : "mic")
+                    .font(.system(.title3, weight: .regular))
+                    .foregroundStyle(dictation.isListening ? DSColor.onAccent : DSColor.textSecondary)
+                    .symbolEffect(.variableColor.iterative, isActive: dictation.isListening)
+                    .frame(width: 34, height: 34)
+                    .background(dictation.isListening ? DSColor.accentFill : .clear, in: Circle())
+                    .frame(width: Self.controlSize, height: Self.controlSize)
+                    .contentShape(Circle())
+            }
+            .disabled(!model.isOnline)
+            .accessibilityLabel(Text(dictation.isListening ? "coach.dictation.stop" : "coach.dictation"))
+            .accessibilityIdentifier("coach-dictation")
+        }
+    }
+
+    private func filledGlyph(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(.subheadline, weight: .bold))
+            .foregroundStyle(DSColor.onAccent)
+            .frame(width: 34, height: 34)
+            .background(DSColor.accentFill, in: Circle())
+            .frame(width: Self.controlSize, height: Self.controlSize)
+            .contentShape(Circle())
+    }
+
+    /// What waits to go out with the next message: photo tiles and the file, each with its own remove button, and a
+    /// count against the account's photo limit.
+    private var attachmentStrip: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Spacing.sm) {
+                    ForEach(Array(model.attachments.enumerated()), id: \.offset) { index, attachment in
+                        attachmentTile(attachment)
+                            .overlay(alignment: .topTrailing) { removeButton(index) }
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                }
+                .padding(.horizontal, Spacing.md).padding(.top, Spacing.md)
+            }
+            if model.photoCount > 0 {
+                Text("coach.attach.photos.count \(model.photoCount) \(model.maxPhotos)")
+                    .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textTertiary)
+                    .padding(.horizontal, Spacing.md)
+                    .accessibilityIdentifier("coach-attach-count")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coach-attachment")
+    }
+
+    @ViewBuilder
+    private func attachmentTile(_ attachment: CoachAttachment) -> some View {
+        switch attachment {
+        case .image(_, let thumbnail):
+            Group {
+                if let thumbnail, let image = UIImage(data: thumbnail) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    DSColor.surfaceRaised
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityLabel(Text("coach.attach.photo.sent"))
+        case .document(let name, _):
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "doc.text").font(.title3).foregroundStyle(DSColor.accent)
+                Text(verbatim: name).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1).truncationMode(.middle)
+            }
+            .padding(.horizontal, Spacing.md)
+            .frame(maxWidth: 200, minHeight: 64)
+            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    private func removeButton(_ index: Int) -> some View {
+        Button { withAnimation(.snappy) { model.removeAttachment(at: index) } } label: {
+            Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
+                .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
+                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+        }
+        .offset(x: 14, y: -14)
+        .accessibilityLabel(Text("coach.attach.remove"))
+        .accessibilityIdentifier("coach-attach-remove")
     }
 
     /// The day's messages are used up: when it resets, and (free tier) what Pro adds.
     private var quotaExhausted: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Label("coach.quota.exhausted.title", systemImage: "hourglass").font(DSFont.headline)
-                if let reset = resetDate {
-                    Text("coach.quota.exhausted.reset \(reset.formatted(date: .omitted, time: .shortened))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                }
-                if isFree {
-                    Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                        .buttonStyle(.borderedProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
-                }
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Label("coach.quota.exhausted.title", systemImage: "hourglass").font(DSFont.headline)
+            if let reset = resetDate {
+                Text("coach.quota.exhausted.reset \(reset.formatted(date: .omitted, time: .shortened))")
+                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            }
+            if isFree {
+                Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
+                    .buttonStyle(.glassProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
             }
         }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityIdentifier("coach-quota-exhausted")
     }
 
@@ -197,6 +416,52 @@ struct CoachChatView: View {
     private var isFree: Bool {
         if case .failed(.quotaExceeded(_, let upgrade)) = session.state { return upgrade }
         return session.quota?.tier != .pro
+    }
+
+    // MARK: Attachments and dictation
+
+    private func toggleDictation() {
+        if !dictation.isListening { dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+        Task {
+            await dictation.toggle(locale: locale)
+            if dictation.state == .denied { dictationDenied = true }
+        }
+    }
+
+    private func attachPhotos(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        photoItems = []
+        Task {
+            var prepared: [CoachAttachment] = []
+            for item in items {
+                guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
+                      let attachment = await CoachAttachmentReader.image(image) else { continue }
+                prepared.append(attachment)
+            }
+            if prepared.isEmpty { attachmentFailed = true }
+            withAnimation(.snappy) { model.attach(prepared) }
+        }
+    }
+
+    private func cameraDismissed() {
+        guard let image = capturedImage else { return }
+        capturedImage = nil
+        Task {
+            guard let attachment = await CoachAttachmentReader.image(image) else {
+                attachmentFailed = true
+                return
+            }
+            withAnimation(.snappy) { model.attach([attachment]) }
+        }
+    }
+
+    private func attachFile(_ url: URL) async {
+        do {
+            let attachment = try await CoachAttachmentReader.document(at: url)
+            withAnimation(.snappy) { model.attach([attachment]) }
+        } catch {
+            attachmentFailed = true
+        }
     }
 
     // MARK: Banners and failures
@@ -226,8 +491,8 @@ struct CoachChatView: View {
                 .foregroundStyle(DSColor.textTertiary).accessibilityLabel(Text("coach.banner.dismiss"))
         }
         .font(DSFont.callout)
-        .padding(Spacing.sm)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
+        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
+        .glassEffect(Glass.regular, in: Capsule())
         .accessibilityIdentifier("coach-banner")
     }
 
@@ -242,19 +507,19 @@ struct CoachChatView: View {
                     Text(Self.message(for: error)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.glass).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }
-            .padding(Spacing.sm)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
+            .padding(Spacing.md)
+            .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("coach-error")
         }
@@ -272,15 +537,7 @@ struct CoachChatView: View {
         case .quotaExceeded, .cancelled, .invalidResponse, .server: "coach.error.generic"
         }
     }
-}
 
-private extension CoachChatView {
-    /// 36 pt glyph inside a full 44 pt tappable area (the frame must sit inside the label to count as hit area).
-    func composerGlyph(_ name: String) -> some View {
-        Image(systemName: name)
-            .font(.system(size: 16, weight: .bold))
-            .frame(width: 36, height: 36)
-            .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            .contentShape(Rectangle())
-    }
+    /// The attach button and the field share this height, matching the floating tab bar's controls.
+    static let controlSize: CGFloat = 48
 }

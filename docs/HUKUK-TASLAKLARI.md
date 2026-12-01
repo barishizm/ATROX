@@ -28,7 +28,8 @@ ekrandakiyle çelişemez.** Bir ekran metni değişirse ilgili sürüm numarası
 
 | Ekran / anahtar | Söylediği | Politikadaki karşılığı |
 |---|---|---|
-| `coach.consent.sent.*` | Profil özeti, skorlar, antrenman geçmişi, koça yazılan mesajlar ve koç notları gönderilir | Privacy §"AI Koç" — aynı liste |
+| `coach.consent.short.*` (kısa ekran, sürüm `2026-12`) | Dört madde: ne gider, kime gider, ne gitmez, Ayarlar'dan kapatılır; "Ayrıntıları oku" tam metne götürür | Aşağıdaki satırların özeti; onlarla çelişemez |
+| `coach.consent.sent.*` | Profil özeti, skorlar, antrenman geçmişi, koça yazılan mesajlar, eklenen fotoğraf ve dosyalar ve koç notları gönderilir | Privacy §"AI Koç" — aynı liste (fotoğraf/dosya eklenmeli) |
 | `coach.consent.recipient.body` | ATROX sunucusu → DeepSeek; DeepSeek kendi politikasına göre işler | Privacy §"Alıcılar" + yurt dışı aktarım |
 | `coach.consent.purpose.body` | Yalnızca yanıt/program önerisi; reklam yok | Privacy §"Amaçlar" |
 | `coach.consent.notsent.body` | Ad, e-posta, hesap kimlikleri, ham Apple Sağlık verisi gönderilmez | Privacy §"AI Koç" |
@@ -49,16 +50,16 @@ kutu yok, hizmet rızaya şart koşulmaz** (koç ve katkı isteğe bağlı; uygu
 ### 3.1 AI veri paylaşımı (`ai_sharing`) — sağlık verisi ve yurt dışı aktarım
 
 > **TR.** Yapay zekâ koçunu kullanabilmem için, [VERİ SORUMLUSU] tarafından işlenen profil özetimin (yaş, cinsiyet, vücut
-> ağırlığı, hedef, deneyim, haftalık sıklık, ekipman), Güç Skorlarımın, antrenman geçmişimin ve koça yazdığım
-> mesajların ile koçun tuttuğu notların; yanıt üretmek ve program önermek amacıyla, ATROX sunucusu aracılığıyla yapay
+> ağırlığı, hedef, deneyim, haftalık sıklık, ekipman), Güç Skorlarımın, antrenman geçmişimin, koça yazdığım
+> mesajların, eklemeyi seçtiğim fotoğraf ve dosyaların ile koçun tuttuğu notların; yanıt üretmek ve program önermek amacıyla, ATROX sunucusu aracılığıyla yapay
 > zekâ model sağlayıcısı **DeepSeek**'e **yurt dışına aktarılmasına** ve orada işlenmesine açık rızam vardır. Bu veriler
 > sağlık verisi niteliği taşıyabilir. Adım, e-postam, hesap kimliklerim ve ham Apple Sağlık verilerim gönderilmez. Rızamı
 > istediğim zaman Ayarlar > AI Koç'tan geri alabilirim; bu, uygulamanın geri kalanını etkilemez. Geri alma, geçmiş
 > işlemlerin hukuka uygunluğunu etkilemez.
 >
 > **EN.** To use the AI coach, I give my explicit consent to [CONTROLLER] sending my profile summary (age, sex, body weight,
-> goal, experience, weekly frequency, equipment), Strength Scores, workout history, the messages I write to the coach and
-> the coach's notes about me — through ATROX's server to the AI model provider **DeepSeek**, which may be located outside my
+> goal, experience, weekly frequency, equipment), Strength Scores, workout history, the messages I write to the coach, the
+> photos and files I choose to attach and the coach's notes about me — through ATROX's server to the AI model provider **DeepSeek**, which may be located outside my
 > country — to be processed to answer me and suggest programs. This data may include health-related data. My name, email,
 > account identifiers and raw Apple Health data are not sent. I can withdraw consent at any time in Settings > AI Coach;
 > this does not affect the rest of the app or past processing.

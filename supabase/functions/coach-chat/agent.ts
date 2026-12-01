@@ -1,7 +1,7 @@
 // The coach's agent loop (P076, docs/04-AI-KOC.md §2 step 5). At most `maxSteps` LLM calls per user turn; the tool
 // calls of one step run in parallel; output tokens are capped per turn; the whole turn has a deadline. When a limit
 // stops the loop, the user gets a short polite closing line instead of silence.
-import { type ChatMessage, type LLMProvider, type ToolCall, type Usage } from "../_shared/llm/types.ts";
+import { type ChatInput, type LLMProvider, type ToolCall, type Usage } from "../_shared/llm/types.ts";
 import { type CoachEvent } from "../_shared/sse.ts";
 import { activityKey, type CoachTool, type Proposal, type ToolContext, type ToolResult } from "./tools/types.ts";
 
@@ -103,7 +103,7 @@ function toolContent(call: ToolCall, result: ToolResult): string {
   return JSON.stringify(body).slice(0, 12_000);
 }
 
-export async function* runAgent(messages: ChatMessage[], deps: AgentDeps): AsyncGenerator<CoachEvent, AgentOutcome> {
+export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGenerator<CoachEvent, AgentOutcome> {
   const now = deps.now ?? (() => Date.now());
   const tools = new Map(deps.tools.map((tool) => [tool.definition.function.name, tool]));
   const definitions = deps.tools.map((tool) => tool.definition);

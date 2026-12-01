@@ -2,15 +2,15 @@ import AVFoundation
 import Observation
 import Speech
 
-/// Turns speech into text for the meal description.
+/// Turns speech into text: the meal description and the coach composer.
 @MainActor
 @Observable
-final class MealDictation {
+final class SpeechDictation {
     enum State: Equatable { case idle, listening, denied }
 
     private(set) var state: State = .idle
     /// What has been recognized in the current session.
-    fileprivate(set) var transcript = ""
+    private(set) var transcript = ""
 
     @ObservationIgnored private let engine = AVAudioEngine()
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -76,7 +76,7 @@ final class MealDictation {
 
     /// Built outside the main actor: Speech calls it on a background queue. Answers of an earlier session (a cancelled
     /// task reports an error after the user already started again) are ignored, so they cannot stop the new one.
-    private nonisolated static func resultHandler(for dictation: MealDictation, session: Int)
+    private nonisolated static func resultHandler(for dictation: SpeechDictation, session: Int)
         -> @Sendable (SFSpeechRecognitionResult?, Error?) -> Void {
         { [weak dictation] result, error in
             let text = result?.bestTranscription.formattedString

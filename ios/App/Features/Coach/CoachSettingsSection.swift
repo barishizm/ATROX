@@ -2,8 +2,8 @@ import CoachKit
 import DesignSystem
 import SwiftUI
 
-/// Settings > AI Coach (P081): withdraw or give the consent, delete conversations, see and edit the coach's memory,
-/// and switch proactive comments on or off.
+/// Settings > AI Coach (P081): today's usage, withdraw or give the consent, delete conversations, see and edit the
+/// coach's memory, and switch proactive comments on or off.
 struct CoachSettingsSection: View {
     @Environment(AppContainer.self) private var container
     @AppStorage(CoachPreferences.proactiveKey) private var proactive = true
@@ -12,6 +12,7 @@ struct CoachSettingsSection: View {
     @State private var confirmsDelete = false
     @State private var deleted = false
     @State private var deleteFailed = false
+    @State private var quota: CoachQuota?
 
     var body: some View {
         if container.coach != nil {
@@ -22,6 +23,7 @@ struct CoachSettingsSection: View {
                             .foregroundStyle(DSColor.textSecondary)
                     }
                     .accessibilityIdentifier("settings-coach-sharing")
+                    if consent.isGranted, let quota { usage(quota) }
                     if consent.isGranted {
                         Button("settings.coach.withdraw", role: .destructive) { confirmsWithdraw = true }
                             .accessibilityIdentifier("settings-coach-withdraw")
@@ -59,8 +61,37 @@ struct CoachSettingsSection: View {
             } footer: {
                 Text("settings.coach.footer")
             }
-            .task { consent = await container.coachConsent() }
+            .task {
+                consent = await container.coachConsent()
+                await loadQuota()
+            }
         }
+    }
+
+    /// Read fresh from the server each time Settings opens: the allowance belongs to the account, not the device.
+    private func loadQuota() async {
+        guard let load = container.coach?.loadQuota, let user = await container.currentUser() else { return }
+        quota = await load(user.id)
+    }
+
+    private func usage(_ quota: CoachQuota) -> some View {
+        let used = max(0, quota.dailyMessages - quota.remaining)
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            LabeledContent("settings.coach.usage") {
+                Text("settings.coach.usage.value \(used) \(quota.dailyMessages)").monospacedDigit()
+                    .foregroundStyle(DSColor.textSecondary)
+            }
+            ProgressView(value: Double(min(used, quota.dailyMessages)), total: Double(max(quota.dailyMessages, 1)))
+                .tint(quota.remaining > 0 ? DSColor.accent : DSColor.warning)
+                .accessibilityHidden(true)
+            if let reset = quota.resetAt {
+                Text("settings.coach.usage.reset \(reset.formatted(date: .omitted, time: .shortened))")
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            }
+        }
+        .padding(.vertical, Spacing.xxs)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("settings-coach-usage")
     }
 }
 

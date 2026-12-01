@@ -84,13 +84,21 @@ public actor CoachRepository {
 
     private let remote: any CoachRemote
     private let cache: any CoachCache
+    private let photoStore: any CoachPhotoStore
     private var snapshot: CoachCacheSnapshot
 
-    public init(remote: any CoachRemote, cache: any CoachCache) {
+    public init(remote: any CoachRemote, cache: any CoachCache, photos: any CoachPhotoStore = InMemoryCoachPhotoStore()) {
         self.remote = remote
         self.cache = cache
+        photoStore = photos
         snapshot = cache.load()
     }
+
+    /// Keeps the previews of the photos sent with a message (this device only).
+    public func savePhotos(_ photos: [Data], messageId: UUID) { photoStore.save(photos, messageId: messageId) }
+
+    /// The previews kept for a message; empty when it was sent from another device or before this existed.
+    public func photos(messageId: UUID) -> [Data] { photoStore.photos(messageId: messageId) }
 
     public func cachedThreads() -> [CoachThread] { snapshot.threads }
 
@@ -163,6 +171,7 @@ public actor CoachRepository {
 
     public func delete(threadId: UUID) async throws {
         try await remote.deleteThread(id: threadId)
+        photoStore.delete(messageIds: cachedMessages(threadId: threadId).map(\.id))
         snapshot.threads.removeAll { $0.id == threadId }
         snapshot.messages[Self.key(threadId)] = nil
         persist()
@@ -170,6 +179,7 @@ public actor CoachRepository {
 
     public func deleteAll() async throws {
         try await remote.deleteAllThreads()
+        photoStore.clear()
         snapshot = CoachCacheSnapshot()
         persist()
     }
@@ -202,6 +212,7 @@ public actor CoachRepository {
 
     /// Sign-out: nothing of the user stays on the device.
     public func clear() {
+        photoStore.clear()
         snapshot = CoachCacheSnapshot()
         persist()
     }

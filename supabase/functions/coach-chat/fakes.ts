@@ -1,5 +1,5 @@
 // Test doubles for coach-chat: a scripted LLM and an RPC fake that behaves like the RLS-scoped SQL functions.
-import { type ChatMessage, type LLMEvent, type LLMProvider, ProviderError, type ToolDefinition } from "../_shared/llm/types.ts";
+import { type ChatInput, type LLMEvent, type LLMProvider, ProviderError, type ToolDefinition } from "../_shared/llm/types.ts";
 import { type CoachDb, type DbError } from "./tools/types.ts";
 
 /** Each step is the list of events the model streams for one call (or an error to throw). */
@@ -8,10 +8,10 @@ export type Script = (LLMEvent[] | Error)[];
 export class ScriptedLLM implements LLMProvider {
   readonly name = "fake" as const;
   readonly model = "scripted";
-  calls: { messages: ChatMessage[]; tools: ToolDefinition[]; maxOutputTokens: number; thinking: boolean }[] = [];
+  calls: { messages: ChatInput[]; tools: ToolDefinition[]; maxOutputTokens: number; thinking: boolean }[] = [];
   constructor(private readonly script: Script, private readonly delayMs = 0) {}
 
-  async *streamChat(messages: ChatMessage[], tools: ToolDefinition[], options: { thinking: boolean; maxOutputTokens: number; signal?: AbortSignal }) {
+  async *streamChat(messages: ChatInput[], tools: ToolDefinition[], options: { thinking: boolean; maxOutputTokens: number; signal?: AbortSignal }) {
     this.calls.push({ messages: structuredClone(messages), tools, maxOutputTokens: options.maxOutputTokens, thinking: options.thinking });
     const step = this.script[this.calls.length - 1] ?? [{ type: "text", text: "…" }, { type: "finish", reason: "stop" }];
     if (this.delayMs) {

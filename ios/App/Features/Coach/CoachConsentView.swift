@@ -2,19 +2,85 @@ import DesignSystem
 import SwiftUI
 
 /// First-open AI data sharing consent (P081). Nothing is requested from the network before "Kabul ediyorum";
-/// there is no pre-ticked box. Wording changes need a new `ConsentVersions.aiSharing` and a legal review
-/// (docs/YAYIN-KONTROL.md).
+/// there is no pre-ticked box.
+///
+/// The screen is the short version: what goes out, who receives it, what never leaves the phone. The full disclosure
+/// is one tap away in `CoachConsentDetailView`, unchanged. Wording changes need a new `ConsentVersions.aiSharing` and a
+/// legal review (docs/YAYIN-KONTROL.md).
 struct CoachConsentView: View {
     let model: CoachConsentModel
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Image(systemName: "hand.raised.fill").font(.largeTitle).foregroundStyle(DSColor.accent)
-                    Text("coach.consent.title").font(DSFont.title)
-                    Text("coach.consent.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                        .font(.title2).foregroundStyle(DSColor.accent)
+                        .frame(width: 56, height: 56)
+                        .glassEffect(Glass.regular, in: Circle())
+                        .accessibilityHidden(true)
+                    Text("coach.consent.short.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    Text("coach.consent.short.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                 }
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    point("chart.bar.doc.horizontal", "coach.consent.short.sent")
+                    point("arrow.up.forward.circle", "coach.consent.short.recipient")
+                    point("eye.slash", "coach.consent.short.notsent")
+                    point("arrow.uturn.backward.circle", "coach.consent.short.withdraw")
+                }
+                NavigationLink { CoachConsentDetailView() } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Text("coach.consent.details")
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    }
+                    .font(DSFont.callout.weight(.semibold))
+                    .foregroundStyle(DSColor.accent)
+                    .frame(minHeight: HitTarget.minimum)
+                }
+                .accessibilityIdentifier("coach-consent-details")
+            }
+            .padding(.horizontal, Spacing.lg).padding(.top, Spacing.md).padding(.bottom, Spacing.lg)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+        .accessibilityIdentifier("coach-consent")
+    }
+
+    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
+                .frame(width: 24).accessibilityHidden(true)
+            Text(text).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Kept above the tab bar so the choice is always in reach, whatever the text size.
+    private var actions: some View {
+        VStack(spacing: Spacing.sm) {
+            if model.failed {
+                Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
+            }
+            Button { Task { await model.accept() } } label: {
+                Text("coach.consent.accept").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            }
+            .buttonStyle(.glassProminent).tint(DSColor.accentFill)
+            .accessibilityIdentifier("coach-consent-accept")
+            Button { Task { await model.decline() } } label: {
+                Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)
+            }
+            .buttonStyle(.plain).foregroundStyle(DSColor.textSecondary)
+            .accessibilityIdentifier("coach-consent-decline")
+        }
+        .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.sm)
+    }
+}
+
+/// The full disclosure behind "Read the details": every category sent, the recipient, the purpose, what is never sent.
+struct CoachConsentDetailView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                Text("coach.consent.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                 block("coach.consent.sent.title", lines: [
                     "coach.consent.sent.profile", "coach.consent.sent.scores",
                     "coach.consent.sent.history", "coach.consent.sent.messages",
@@ -23,32 +89,20 @@ struct CoachConsentView: View {
                 block("coach.consent.purpose.title", lines: ["coach.consent.purpose.body"])
                 block("coach.consent.notsent.title", lines: ["coach.consent.notsent.body"])
                 Text("coach.consent.withdraw").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                if model.failed {
-                    Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
-                }
-                VStack(spacing: Spacing.sm) {
-                    Button { Task { await model.accept() } } label: {
-                        Text("coach.consent.accept").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent).tint(DSColor.accentFill).controlSize(.large)
-                    .accessibilityIdentifier("coach-consent-accept")
-                    Button { Task { await model.decline() } } label: {
-                        Text("coach.consent.decline").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered).controlSize(.large)
-                    .accessibilityIdentifier("coach-consent-decline")
-                }
             }
-            .padding(Spacing.md)
+            .padding(Spacing.lg)
         }
-        .accessibilityIdentifier("coach-consent")
+        .background(DSColor.background.ignoresSafeArea())
+        .navigationTitle("coach.consent.title")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("coach-consent-detail")
     }
 
     private func block(_ title: LocalizedStringKey, lines: [LocalizedStringKey]) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).font(DSFont.headline)
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             ForEach(lines.indices, id: \.self) { index in
-                Label { Text(lines[index]).font(DSFont.callout) } icon: {
+                Label { Text(lines[index]).font(DSFont.callout).foregroundStyle(DSColor.textPrimary) } icon: {
                     Image(systemName: "circle.fill").font(.system(size: 5)).foregroundStyle(DSColor.textSecondary)
                 }
             }

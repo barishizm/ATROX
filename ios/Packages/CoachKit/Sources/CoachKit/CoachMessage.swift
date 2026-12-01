@@ -21,10 +21,12 @@ public struct CoachMessage: Sendable, Codable, Equatable, Identifiable {
     public var status: Status
     public var proposals: [CoachProposal]
     public let createdAt: Date
+    /// Photos and a file the user sent with this message (user messages only).
+    public var attachments: [Attachment]
 
     public init(
         id: UUID = UUID(), role: Role, text: String, status: Status = .complete, proposals: [CoachProposal] = [],
-        createdAt: Date = Date()
+        createdAt: Date = Date(), attachments: [Attachment] = []
     ) {
         self.id = id
         self.role = role
@@ -32,9 +34,10 @@ public struct CoachMessage: Sendable, Codable, Equatable, Identifiable {
         self.status = status
         self.proposals = proposals
         self.createdAt = createdAt
+        self.attachments = attachments
     }
 
-    enum CodingKeys: String, CodingKey { case id, role, text, status, proposals, createdAt }
+    enum CodingKeys: String, CodingKey { case id, role, text, status, proposals, createdAt, attachments }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -44,5 +47,7 @@ public struct CoachMessage: Sendable, Codable, Equatable, Identifiable {
         status = try container.decodeIfPresent(Status.self, forKey: .status) ?? .complete
         proposals = try container.decodeIfPresent([CoachProposal].self, forKey: .proposals) ?? []
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        // Caches written before attachments existed have no such key.
+        attachments = try container.decodeIfPresent([Attachment].self, forKey: .attachments) ?? []
     }
 }
