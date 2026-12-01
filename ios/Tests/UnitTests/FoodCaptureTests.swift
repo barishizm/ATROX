@@ -29,11 +29,11 @@ struct FoodImageTests {
     }
 }
 
-struct MealDictationTests {
+struct SpeechDictationTests {
     @Test func onlyARealInputFormatCanBeTapped() {
-        #expect(MealDictation.isUsable(sampleRate: 44_100, channels: 1))
+        #expect(SpeechDictation.isUsable(sampleRate: 44_100, channels: 1))
         // What the input node reports while the microphone is taken (e.g. a phone call).
-        #expect(!MealDictation.isUsable(sampleRate: 0, channels: 1))
-        #expect(!MealDictation.isUsable(sampleRate: 48_000, channels: 0))
+        #expect(!SpeechDictation.isUsable(sampleRate: 0, channels: 1))
+        #expect(!SpeechDictation.isUsable(sampleRate: 48_000, channels: 0))
     }
 }

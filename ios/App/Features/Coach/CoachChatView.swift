@@ -13,6 +13,7 @@ struct CoachChatView: View {
     @Environment(\.locale) private var locale
     @State private var showsThreads = false
     @State private var showsPaywall = false
+    @State private var showsAttachOptions = false
     @State private var showsPhotos = false
     @State private var showsFiles = false
     @State private var showsCamera = false
@@ -164,28 +165,30 @@ struct CoachChatView: View {
     /// dictation / send / stop on the trailing edge, both controls the same size so the capsule is symmetric.
     private var composer: some View { field }
 
-    /// Photo library, camera and files.
+    /// Photo library, camera and files. A plain button with an action list rather than a `Menu`: a menu would morph
+    /// out of the composer's glass and take the whole field with it while open.
     private var attachMenu: some View {
-        Menu {
-            Button { showsPhotos = true } label: { Label("coach.attach.photos", systemImage: "photo.on.rectangle") }
-                .accessibilityIdentifier("coach-attach-photos")
-            if CameraPicker.isAvailable {
-                Button { showsCamera = true } label: { Label("coach.attach.camera", systemImage: "camera") }
-                    .accessibilityIdentifier("coach-attach-camera")
-            }
-            Button { showsFiles = true } label: { Label("coach.attach.file", systemImage: "doc") }
-                .accessibilityIdentifier("coach-attach-file")
-        } label: {
+        Button { showsAttachOptions = true } label: {
             Image(systemName: "plus")
                 .font(.system(.title3, weight: .regular))
                 .foregroundStyle(DSColor.textSecondary)
-                .frame(width: 34, height: 34)
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
         }
+        .buttonStyle(.plain)
         .disabled(session.isBusy || !model.isOnline)
         .accessibilityLabel(Text("coach.attach"))
         .accessibilityIdentifier("coach-attach")
+        .confirmationDialog("coach.attach", isPresented: $showsAttachOptions, titleVisibility: .hidden) {
+            Button("coach.attach.photos") { showsPhotos = true }
+                .accessibilityIdentifier("coach-attach-photos")
+            if CameraPicker.isAvailable {
+                Button("coach.attach.camera") { showsCamera = true }
+                    .accessibilityIdentifier("coach-attach-camera")
+            }
+            Button("coach.attach.file") { showsFiles = true }
+                .accessibilityIdentifier("coach-attach-file")
+        }
     }
 
     private var field: some View {

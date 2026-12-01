@@ -29829,13 +29829,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your name, email and Apple Health data are never sent"
+            "value" : "Your name, email, account identifiers and raw Apple Health data are never sent"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adın, e-postan ve Apple Sağlık verin asla gönderilmez"
+            "value" : "Adın, e-postan, hesap kimliklerin ve Apple Sağlık’tan ham veriler gönderilmez"
           }
         }
       }
