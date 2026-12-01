@@ -10,7 +10,7 @@ struct TextMealView: View {
     let onAnalyze: () -> Void
 
     @Environment(\.locale) private var locale
-    @State private var dictation = MealDictation()
+    @State private var dictation = SpeechDictation()
     @State private var baseText = ""
     @FocusState private var focused: Bool
 

@@ -17,30 +17,46 @@ struct CoachMessageRow: View {
     }
 
     private var userBubble: some View {
-        HStack {
-            Spacer(minLength: Spacing.xl)
+        VStack(alignment: .trailing, spacing: Spacing.xs) {
+            if let attachment = message.attachment { attachmentView(attachment) }
             Text(verbatim: message.text)
                 .font(DSFont.body).foregroundStyle(DSColor.onAccent)
-                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.lg))
-                .shadow(color: .black.opacity(0.3), radius: 5, y: 3)
+                .padding(.horizontal, Spacing.md).padding(.vertical, 10)
+                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .textSelection(.enabled)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, Spacing.xl * 1.5)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-user-message")
     }
 
-    /// ATROX's picture beside what it says, like a message from a person.
-    private var assistant: some View {
-        HStack(alignment: .top, spacing: Spacing.sm) {
-            Image("MascotHappy").resizable().scaledToFit()
-                .frame(width: 34, height: 34)
-                .background(DSColor.surface, in: Circle())
-                .clipShape(Circle())
-                .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
-                .accessibilityHidden(true)
-            assistantContent
+    /// The photo the user sent (its thumbnail, on the device that sent it) or the file's name.
+    @ViewBuilder
+    private func attachmentView(_ attachment: CoachMessage.Attachment) -> some View {
+        if attachment.kind == .photo, let data = attachment.thumbnail, let image = UIImage(data: data) {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 148, height: 148)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .accessibilityLabel(Text("coach.attach.photo.sent"))
+        } else {
+            Label {
+                if let name = attachment.name {
+                    Text(verbatim: name).lineLimit(1).truncationMode(.middle)
+                } else {
+                    Text("coach.attach.photo.sent")
+                }
+            } icon: {
+                Image(systemName: attachment.kind == .photo ? "photo" : "doc.text").foregroundStyle(DSColor.accent)
+            }
+            .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+            .padding(.horizontal, Spacing.md).padding(.vertical, 10)
+            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
     }
+
+    /// The coach writes straight onto the page, like an answer, not a chat bubble.
+    private var assistant: some View { assistantContent }
 
     private var assistantContent: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -50,9 +66,6 @@ struct CoachMessageRow: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     MarkdownTextView(text: message.text)
                         .foregroundStyle(DSColor.textPrimary)
-                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
-                        .shadow(color: .black.opacity(0.3), radius: 5, y: 3)
                         .textSelection(.enabled)
                     if message.status == .partial { partialNote }
                     if message.status == .complete { copyButton }
@@ -121,9 +134,7 @@ struct TypingIndicator: View {
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever().delay(Double(index) * 0.2), value: phase)
             }
         }
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .background(DSColor.surface, in: Capsule())
-        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+        .padding(.vertical, Spacing.sm)
         .onAppear { phase = true }
         .accessibilityLabel(Text("coach.typing"))
     }

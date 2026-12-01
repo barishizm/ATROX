@@ -83,7 +83,6 @@ extension AppContainer {
                 await repository.recordDecision(proposalID: id, decision: decision)
             }
         )
-        let workouts = SwiftDataWorkoutRepository(modelContainer: modelContainer)
         let userId = user.id
         let reconsent: @MainActor () async -> Bool = {
             do { try await consents.setAISharing(true, userId: userId) } catch { return false }
@@ -95,15 +94,7 @@ extension AppContainer {
         }
         return CoachModel(session: session, repository: coach.repository, applier: applier, locale: locale, reconsent: reconsent,
             loadQuota: { await coach.loadQuota?(userId) }
-        ) { [weak self] in
-            var facts = CoachSuggestions.Facts()
-            if let center = await self?.scoreCenter(), let muscles = center.overview?.muscles {
-                facts.weakestMuscle = muscles.min { $0.value.score < $1.value.score }?.key
-            }
-            facts.hasWorkouts = ((try? await workouts.finishedWorkouts(userId: userId, before: nil, limit: 1)) ?? []).isEmpty == false
-            facts.hasRoutine = plan.activeRoutineId != nil
-            return facts
-        }
+        )
     }
 
     /// Proactive comments (P083) for the signed-in user; nil without a local store or a user. The consent is read at

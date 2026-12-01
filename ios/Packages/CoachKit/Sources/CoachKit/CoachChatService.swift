@@ -8,22 +8,28 @@ public struct CoachChatRequest: Sendable, Equatable {
     public let message: String
     public let locale: String
     public let timeZone: String
+    /// Kept with the request, so a retry sends the photo or file again.
+    public let attachment: CoachAttachment?
 
-    public init(threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String) {
+    public init(
+        threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String, attachment: CoachAttachment? = nil
+    ) {
         self.threadId = threadId
         self.clientMessageId = clientMessageId
         self.message = message
         self.locale = locale
         self.timeZone = timeZone
+        self.attachment = attachment
     }
 
     var jsonBody: Data {
-        var body: [String: String] = [
+        var body: [String: Any] = [
             "client_message_id": clientMessageId.uuidString.lowercased(), "message": message, "locale": locale,
             "time_zone": timeZone
         ]
         if let threadId { body["thread_id"] = threadId.uuidString.lowercased() }
-        return (try? JSONEncoder().encode(body)) ?? Data()
+        if let attachment { body[attachment.json.key] = attachment.json.value }
+        return (try? JSONSerialization.data(withJSONObject: body)) ?? Data()
     }
 }
 

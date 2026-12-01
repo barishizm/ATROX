@@ -33,10 +33,15 @@ final class CoachUITests: XCTestCase {
     }
 
     @MainActor
-    func testEmptyConversationOffersFourStarterQuestions() throws {
+    func testEmptyConversationIsQuietAndOffersAttachments() throws {
         let app = launch()
-        XCTAssertTrue(app.buttons["coach-suggestion"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(app.buttons.matching(identifier: "coach-suggestion").count, 4)
+        XCTAssertTrue(app.staticTexts["coach-empty"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["coach-suggestion"].exists)
+        XCTAssertFalse(app.staticTexts["coach-quota"].exists, "usage lives in Settings now")
+        XCTAssertTrue(app.buttons["coach-dictation"].exists, "the empty field offers dictation")
+        app.buttons["coach-attach"].tap()
+        XCTAssertTrue(app.buttons["coach-attach-photos"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["coach-attach-file"].exists)
     }
 
     @MainActor
@@ -49,7 +54,6 @@ final class CoachUITests: XCTestCase {
         app.buttons["coach-send"].tap()
 
         XCTAssertTrue(app.staticTexts["Coach 3-Day Plan"].waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["coach-quota"].waitForExistence(timeout: 5) || app.otherElements["coach-quota"].exists)
         let apply = app.buttons["proposal-apply"]
         XCTAssertTrue(apply.waitForExistence(timeout: 15), app.debugDescription)
         apply.tap()

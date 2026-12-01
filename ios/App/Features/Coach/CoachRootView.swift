@@ -32,8 +32,8 @@ struct CoachRootView: View {
             }
         }
         .background(DSColor.background)
-        .navigationTitle(Text(verbatim: "ATROX"))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("shell.tabbar.coach")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .task {
             guard let agreed = await container.coachConsent() else {
                 unavailable = true

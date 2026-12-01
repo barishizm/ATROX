@@ -57,30 +57,39 @@ import Testing
     }
 }
 
-@Suite struct CoachSuggestionsTests {
-    private let locale = Locale(identifier: "en")
-
-    @Test func alwaysFourQuestionsWithoutRepeats() {
-        for facts in [
-            CoachSuggestions.Facts(),
-            CoachSuggestions.Facts(weakestMuscle: "chest", hasWorkouts: true, hasRoutine: true)
-        ] {
-            let list = CoachSuggestions.make(facts, locale: locale)
-            #expect(list.count == 4 && Set(list).count == 4)
-        }
+@MainActor
+@Suite struct CoachModelLaunchTests {
+    private func model() async -> (CoachModel, CoachRepository) {
+        let repository = CoachRepository(remote: EmptyCoachRemote(), cache: InMemoryCoachCache())
+        await repository.remember(threadId: UUID(), messages: [CoachMessage(role: .user, text: "Old question")], title: "Old question")
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        return (model, repository)
     }
 
-    @Test func questionsFollowTheUsersData() {
-        let newcomer = CoachSuggestions.make(CoachSuggestions.Facts(), locale: locale)
-        #expect(newcomer[0] == "Make me a 3-day-a-week program")
-        let regular = CoachSuggestions.make(CoachSuggestions.Facts(weakestMuscle: "chest", hasWorkouts: true, hasRoutine: true), locale: locale)
-        #expect(regular[0] == "Can you review my program?" && regular[1].lowercased().contains("chest"))
-        #expect(regular.contains("How did my recent workouts go?"))
+    @Test func aLaunchOpensAnEmptyConversationAndKeepsTheHistory() async {
+        let (model, _) = await model()
+        await model.start()
+        #expect(model.session.messages.isEmpty && model.session.threadId == nil, "past conversations are not reopened")
+        #expect(model.threads.count == 1, "they stay in the history sheet")
     }
 
-    @Test func turkishQuestionsAreTurkish() {
-        let list = CoachSuggestions.make(CoachSuggestions.Facts(), locale: Locale(identifier: "tr"))
-        #expect(list[0] == "Haftada 3 gün için bir program hazırla")
+    @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
+        let (model, _) = await model()
+        #expect(!model.canSend)
+        model.attachment = .document(name: "plan.csv", text: "day,exercise")
+        #expect(model.canSend)
+        model.send()
+        #expect(model.attachment == nil && model.draft.isEmpty)
+        let sent = model.session.messages.first
+        #expect(sent?.text == "Take a look at this file." && sent?.attachment?.name == "plan.csv")
+        await model.session.settle()
+    }
+
+    @Test func aNewConversationDropsThePendingAttachment() async {
+        let (model, _) = await model()
+        model.attachment = .image(jpeg: Data([1]), thumbnail: nil)
+        model.newConversation()
+        #expect(model.attachment == nil)
     }
 }
 

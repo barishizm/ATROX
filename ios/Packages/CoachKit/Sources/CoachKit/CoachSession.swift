@@ -84,10 +84,12 @@ public final class CoachSession {
         return trimmed.isEmpty || trimmed.count > maxMessageLength ? nil : trimmed
     }
 
-    public func send(_ text: String) {
+    public func send(_ text: String, attachment: CoachAttachment? = nil) {
         guard canSend, let message = Self.sendable(text) else { return }
-        let request = CoachChatRequest(threadId: threadId, clientMessageId: makeID(), message: message, locale: locale(), timeZone: timeZone())
-        messages.append(CoachMessage(id: request.clientMessageId, role: .user, text: message))
+        let request = CoachChatRequest(
+            threadId: threadId, clientMessageId: makeID(), message: message, locale: locale(), timeZone: timeZone(), attachment: attachment
+        )
+        messages.append(CoachMessage(id: request.clientMessageId, role: .user, text: message, attachment: attachment?.summary))
         start(request)
     }
 

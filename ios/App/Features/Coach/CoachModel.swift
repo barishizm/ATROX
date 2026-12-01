@@ -31,7 +31,10 @@ struct CoachDependencies: Sendable {
     }
 }
 
-/// The coach tab (P080): one open conversation, the list of conversations, proposal decisions and the starter questions.
+/// The coach tab (P080): one open conversation, the list of conversations and proposal decisions.
+///
+/// Every launch starts on a fresh conversation: the model lives as long as the app process, so leaving the tab and
+/// coming back keeps the chat, while past conversations stay one tap away in the history sheet.
 @MainActor
 @Observable
 final class CoachModel {
@@ -44,15 +47,15 @@ final class CoachModel {
 
     let session: CoachSession
     private(set) var threads: [CoachThread] = []
-    private(set) var suggestions: [String] = []
     private(set) var isOnline = true
     private(set) var isLoadingThreads = false
     var draft = ""
+    /// The photo or file waiting in the composer; it goes out with the next message.
+    var attachment: CoachAttachment?
     var banner: Banner?
 
     @ObservationIgnored private let repository: CoachRepository
     @ObservationIgnored private let applier: ProposalApplier?
-    @ObservationIgnored private let facts: @MainActor () async -> CoachSuggestions.Facts
     @ObservationIgnored private let locale: Locale
     /// Records the AI-sharing consent again and pushes it to the server; false when it could not be stored.
     @ObservationIgnored private let reconsent: (@MainActor () async -> Bool)?
@@ -62,8 +65,7 @@ final class CoachModel {
     init(
         session: CoachSession, repository: CoachRepository, applier: ProposalApplier?, locale: Locale,
         reconsent: (@MainActor () async -> Bool)? = nil,
-        loadQuota: (@MainActor () async -> CoachQuota?)? = nil,
-        facts: @escaping @MainActor () async -> CoachSuggestions.Facts
+        loadQuota: (@MainActor () async -> CoachQuota?)? = nil
     ) {
         self.session = session
         self.repository = repository
@@ -71,16 +73,12 @@ final class CoachModel {
         self.locale = locale
         self.reconsent = reconsent
         self.loadQuota = loadQuota
-        self.facts = facts
     }
 
-    /// First appearance: what is cached shows at once, then the server catches up.
+    /// First appearance: the history list shows what is cached at once, then the server catches up. No conversation
+    /// is opened: a launch always begins with an empty one.
     func start() async {
-        suggestions = CoachSuggestions.make(await facts(), locale: locale)
         threads = await repository.cachedThreads()
-        if session.messages.isEmpty, session.threadId == nil, let latest = threads.first {
-            session.open(threadId: latest.id, messages: await repository.cachedMessages(threadId: latest.id))
-        }
         await refresh()
         await refreshQuota()
     }
@@ -98,9 +96,6 @@ final class CoachModel {
         threads = fresh
         if !session.isBusy, let id = session.threadId, let messages = try? await repository.refreshMessages(threadId: id) {
             session.open(threadId: id, messages: messages)
-        } else if session.messages.isEmpty, session.threadId == nil, let latest = fresh.first,
-                  let messages = try? await repository.refreshMessages(threadId: latest.id) {
-            session.open(threadId: latest.id, messages: messages)
         }
     }
 
@@ -111,7 +106,11 @@ final class CoachModel {
 
     // MARK: Sending
 
-    var canSend: Bool { isOnline && session.canSend && CoachSession.sendable(draft) != nil }
+    /// Text, or an attachment on its own (it then goes out with a short default line).
+    var canSend: Bool {
+        guard isOnline, session.canSend, !isOverLimit else { return false }
+        return CoachSession.sendable(draft) != nil || attachment != nil
+    }
     var characterCount: Int { draft.trimmingCharacters(in: .whitespacesAndNewlines).count }
     var isOverLimit: Bool { characterCount > CoachSession.maxMessageLength }
 
@@ -122,17 +121,20 @@ final class CoachModel {
     }
 
     func send() {
-        guard canSend, let text = CoachSession.sendable(draft) else { return }
+        guard canSend, let text = CoachSession.sendable(draft) ?? attachment.map(defaultLine) else { return }
+        let sent = attachment
         draft = ""
+        attachment = nil
         AppAnalytics.shared.send(.coachMessageSent)
-        deliver(text)
+        deliver(text, attachment: sent)
     }
 
-    /// A starter question or "ask the coach" text goes out as it is.
-    func ask(_ text: String) {
-        guard isOnline, session.canSend, let clean = CoachSession.sendable(text) else { return }
-        AppAnalytics.shared.send(.coachMessageSent)
-        deliver(clean)
+    /// What an attachment sent without text says, so the coach knows what is asked.
+    private func defaultLine(for attachment: CoachAttachment) -> String {
+        switch attachment {
+        case .image: LocalizedText.string("coach.attach.default.photo", locale: locale, arguments: [])
+        case .document: LocalizedText.string("coach.attach.default.file", locale: locale, arguments: [])
+        }
     }
 
     func stop() {
@@ -162,9 +164,9 @@ final class CoachModel {
         }
     }
 
-    private func deliver(_ text: String) {
+    private func deliver(_ text: String, attachment: CoachAttachment? = nil) {
         banner = nil
-        session.send(text)
+        session.send(text, attachment: attachment)
         Task { [weak self] in
             await self?.session.settle()
             self?.remember()
@@ -230,6 +232,7 @@ final class CoachModel {
     func newConversation() {
         session.startNewThread()
         banner = nil
+        attachment = nil
     }
 
     func open(_ thread: CoachThread) async {
