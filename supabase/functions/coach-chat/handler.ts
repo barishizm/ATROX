@@ -65,6 +65,11 @@ export interface CoachService {
 
 export interface CoachSettings {
   consentVersion: string;
+  /**
+   * Older consent versions still good for text-only turns: they covered messages, not photos or files. Lets an app
+   * that predates attachments keep chatting while it records the current version.
+   */
+  textOnlyConsentVersions?: string[];
   dailySpendCapUsd: number;
   turnTimeoutMs: number;
   maxOutputTokensCall: number;
@@ -121,7 +126,16 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
     const { settings } = deps;
 
     try {
-      if (!(await rpc<boolean>(db, "coach_has_ai_consent", { p_version: settings.consentVersion }))) {
+      const attaches = Boolean(input.images?.length || input.document);
+      const versions = [settings.consentVersion, ...(attaches ? [] : settings.textOnlyConsentVersions ?? [])];
+      let consented = false;
+      for (const version of versions) {
+        if (await rpc<boolean>(db, "coach_has_ai_consent", { p_version: version })) {
+          consented = true;
+          break;
+        }
+      }
+      if (!consented) {
         return errorResponse("consent_required", "AI data sharing consent is needed.", { required_version: settings.consentVersion });
       }
       if ((await deps.service.spendTodayUsd()) >= settings.dailySpendCapUsd) {

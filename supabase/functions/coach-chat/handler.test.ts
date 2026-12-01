@@ -45,10 +45,11 @@ class FakeService implements CoachService {
   }
 }
 
-function setup(options: { script?: Script; consent?: boolean; service?: FakeService; history?: unknown; llm?: LLMProvider } = {}) {
+function setup(options: { script?: Script; consent?: boolean | ((version: string) => boolean); service?: FakeService; history?: unknown; llm?: LLMProvider } = {}) {
   const service = options.service ?? new FakeService();
   const db = new FakeDb({
-    coach_has_ai_consent: () => options.consent ?? true,
+    coach_has_ai_consent: (args: Record<string, unknown>) =>
+      typeof options.consent === "function" ? options.consent(String(args.p_version)) : options.consent ?? true,
     coach_thread_history: () => options.history ?? { messages: [], last_user_message: null, last_turn_complete: false },
     coach_user_context: () => ({ profile: { age: 30, sex: "male", height_cm: 180, experience: "none", goal: "strength", weekly_frequency: 3, equipment_access: "home_dumbbell", limitations: [] } }),
     coach_scores: () => ({ stale: false, items: [] }),
@@ -65,7 +66,7 @@ function setup(options: { script?: Script; consent?: boolean; service?: FakeServ
     },
     service,
     provider: () => llm,
-    settings: { consentVersion: "2026-11", dailySpendCapUsd: 10, turnTimeoutMs: 5000, maxOutputTokensCall: 1500, prices: DEFAULT_PRICES },
+    settings: { consentVersion: "2026-12", textOnlyConsentVersions: ["2026-11"], dailySpendCapUsd: 10, turnTimeoutMs: 5000, maxOutputTokensCall: 1500, prices: DEFAULT_PRICES },
     newId: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
     today: () => "2026-11-14",
   });
@@ -141,7 +142,7 @@ Deno.test("coach-chat without current AI consent → 403 consent_required, nothi
   assertEquals(response.status, 403);
   const error = await errorOf(response);
   assertEquals(error.code, "consent_required");
-  assertEquals(error.details?.required_version, "2026-11");
+  assertEquals(error.details?.required_version, "2026-12");
   assertEquals(service.used, 0);
   assertEquals((llm as ScriptedLLM).calls.length, 0);
 });
@@ -382,4 +383,23 @@ Deno.test("coach-chat: free accounts may attach 2 photos, Pro 4; a refused messa
   const four = await pro.handler(chat({ message: "Compare these", locale: "en", images: [...three, three[0]] }));
   assertEquals(four.status, 200);
   await four.text();
+});
+
+Deno.test("coach-chat: an older consent still covers text, but photos and files need the current one", async () => {
+  const onlyOld = (version: string) => version === "2026-11";
+  const text = setup({ consent: onlyOld, script: [say("ok")] });
+  const ok = await text.handler(chat({ message: "hi", locale: "en" }));
+  assertEquals(ok.status, 200);
+  await ok.text();
+
+  const photo = setup({ consent: onlyOld });
+  const refused = await photo.handler(chat({ message: "look", locale: "en", images: [{ base64: PHOTO }] }));
+  assertEquals(refused.status, 403);
+  const error = await errorOf(refused);
+  assertEquals(error.code, "consent_required");
+  assertEquals(error.details?.required_version, "2026-12");
+  assertEquals(photo.service.used, 0);
+
+  const file = setup({ consent: onlyOld });
+  assertEquals((await file.handler(chat({ message: "look", locale: "en", document: { name: "a.txt", text: "x" } }))).status, 403);
 });

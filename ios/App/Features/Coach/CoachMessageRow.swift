@@ -33,8 +33,9 @@ struct CoachMessageRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-user-message")
         .task(id: message.id) {
-            // Previews kept on this device stand in for messages loaded from the server (they carry only a marker).
-            guard !photoSlots.isEmpty, photoSlots.allSatisfy({ $0.thumbnail == nil }) else { return }
+            // Always read the previews kept on this device: the same message may be swapped for the server's copy
+            // (same id, marker only) after this appears, and the task would not run again.
+            guard !photoSlots.isEmpty else { return }
             stored = await model.photos(for: message.id)
         }
     }
