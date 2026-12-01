@@ -3,6 +3,22 @@
 import { z } from "npm:zod@3.24.2";
 
 export const MAX_MESSAGE_LENGTH = 2000;
+/** 1.5 MB of JPEG is about 2.05 M base64 characters; the app downsizes well below that (same cap as food-analyze). */
+export const MAX_IMAGE_BASE64_CHARS = 2_100_000;
+/** Text read from an attached file (PDF, CSV, plain text) on the device; longer files are cut by the app. */
+export const MAX_DOCUMENT_LENGTH = 12_000;
+
+/** A photo the user attached to the message. */
+export const coachImage = z.object({
+  base64: z.string().min(100).max(MAX_IMAGE_BASE64_CHARS).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  media_type: z.enum(["image/jpeg", "image/png", "image/webp"]).default("image/jpeg"),
+}).strict();
+
+/** A file the user attached: its name and the text the app read from it. */
+export const coachDocument = z.object({
+  name: z.string().trim().min(1).max(120),
+  text: z.string().trim().min(1).max(MAX_DOCUMENT_LENGTH),
+}).strict();
 
 export const coachChatRequest = z.object({
   thread_id: z.string().uuid().optional(),
@@ -12,6 +28,9 @@ export const coachChatRequest = z.object({
   locale: z.string().regex(/^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/),
   /** IANA zone of the device; the daily quota resets at the user's local midnight (P077). */
   time_zone: z.string().max(64).refine(isTimeZone, "unknown time zone").optional(),
+  /** Optional attachments (added 2026-12); older apps never send them. */
+  image: coachImage.optional(),
+  document: coachDocument.optional(),
 }).strict();
 
 function isTimeZone(value: string): boolean {

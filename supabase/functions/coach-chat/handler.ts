@@ -11,12 +11,12 @@ import { requireUser, type TokenVerifier } from "../_shared/auth.ts";
 import { CORS_HEADERS, errorResponse, preflight } from "../_shared/errors.ts";
 import { type Price } from "../_shared/llm/config.ts";
 import { costUsd } from "../_shared/llm/pricing.ts";
-import { type LLMProvider, type ProviderError } from "../_shared/llm/types.ts";
+import { type ChatInput, type LLMProvider, type ProviderError } from "../_shared/llm/types.ts";
 import { coachChatRequest, looksLikeSpam, sameMessage } from "../_shared/schema.ts";
 import { type CoachEvent, sseResponse } from "../_shared/sse.ts";
 import { summarizeOverflow, type OverflowMessage } from "./summarize.ts";
 import { type AgentOutcome, type CallRecord, emptyOutcome, runAgent } from "./agent.ts";
-import { buildMessages, buildUserSummary, HISTORY_LIMIT, type HistoryMessage, type UserContext } from "./context.ts";
+import { type Attachments, attachmentMarker, buildMessages, buildUserSummary, HISTORY_LIMIT, withImage, type HistoryMessage, type UserContext } from "./context.ts";
 import { PROPOSAL_TOOLS } from "./tools/propose.ts";
 import { READ_TOOLS } from "./tools/read.ts";
 import { type CoachDb } from "./tools/types.ts";
@@ -164,14 +164,15 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
       }
 
       const context = await rpc<UserContext>(db, "coach_user_context", { p_locale: input.locale });
-      const messages = buildMessages({
+      const messages = withImage(buildMessages({
         userSummary: buildUserSummary(context ?? {}, today(), input.locale),
         conversationSummary,
         pendingOverflow: overflow,
         decisions,
         history,
         message: input.message,
-      });
+        document: input.document,
+      }), input.image);
       return sseResponse(
         streamTurn({ deps, db, userId, threadId, input, messages, quota, context, newId, summary: conversationSummary, overflow }),
         CORS_HEADERS,
@@ -188,8 +189,8 @@ async function* streamTurn(turn: {
   db: CoachDb;
   userId: string;
   threadId: string;
-  input: { message: string; locale: string; time_zone?: string };
-  messages: ReturnType<typeof buildMessages>;
+  input: { message: string; locale: string; time_zone?: string; client_message_id?: string } & Attachments;
+  messages: ChatInput[];
   quota: QuotaDecision;
   context: UserContext | null;
   newId: () => string;
@@ -284,13 +285,15 @@ async function rollSummary(
 }
 
 async function persist(
-  turn: { deps: CoachChatDeps; db: CoachDb; userId: string; threadId: string; input: { message: string; client_message_id?: string }; newId: () => string },
+  turn: { deps: CoachChatDeps; db: CoachDb; userId: string; threadId: string; input: { message: string; client_message_id?: string } & Attachments; newId: () => string },
   outcome: AgentOutcome,
   calls: CallRecord[],
 ): Promise<void> {
   const { deps, db, userId, threadId, input, newId } = turn;
+  // The photo and the file text are not stored: only a marker line, so the history stays small and text-only.
+  const marker = attachmentMarker({ image: input.image, document: input.document });
   const rows = [
-    { id: input.client_message_id ?? newId(), role: "user", content: input.message, status: "complete" },
+    { id: input.client_message_id ?? newId(), role: "user", content: marker ? `${input.message}\n${marker}` : input.message, status: "complete" },
     ...outcome.messages.map((message) => ({ id: newId(), ...message, status: message.status ?? "complete" })),
   ];
   const saved = db.rpc("coach_save_turn", { p_thread_id: threadId, p_title: Array.from(input.message).slice(0, 60).join(""), p_messages: rows })
