@@ -13,7 +13,7 @@ public struct ConsentVersions: Sendable, Equatable {
     public var foodAISharing: String
 
     public init(
-        terms: String = "1", privacy: String = "1", mlContribution: String = "1", aiSharing: String = "2026-11",
+        terms: String = "1", privacy: String = "1", mlContribution: String = "1", aiSharing: String = "2026-12",
         foodAISharing: String = "2026-11"
     ) {
         self.terms = terms

@@ -8,6 +8,8 @@ struct CoachMessageRow: View {
     let model: CoachModel
     let activityKey: String?
     @Environment(\.locale) private var locale
+    /// Previews read from this device's photo store for a message that came back from the server.
+    @State private var stored: [Data] = []
 
     var body: some View {
         switch message.role {
@@ -18,7 +20,8 @@ struct CoachMessageRow: View {
 
     private var userBubble: some View {
         VStack(alignment: .trailing, spacing: Spacing.xs) {
-            if let attachment = message.attachment { attachmentView(attachment) }
+            if !photoSlots.isEmpty { photoGrid }
+            ForEach(Array(files.enumerated()), id: \.offset) { _, file in fileChip(file) }
             Text(verbatim: message.text)
                 .font(DSFont.body).foregroundStyle(DSColor.onAccent)
                 .padding(.horizontal, Spacing.md).padding(.vertical, 10)
@@ -29,30 +32,55 @@ struct CoachMessageRow: View {
         .padding(.leading, Spacing.xl * 1.5)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-user-message")
+        .task(id: message.id) {
+            // Previews kept on this device stand in for messages loaded from the server (they carry only a marker).
+            guard !photoSlots.isEmpty, photoSlots.allSatisfy({ $0.thumbnail == nil }) else { return }
+            stored = await model.photos(for: message.id)
+        }
     }
 
-    /// The photo the user sent (its thumbnail, on the device that sent it) or the file's name.
-    @ViewBuilder
-    private func attachmentView(_ attachment: CoachMessage.Attachment) -> some View {
-        if attachment.kind == .photo, let data = attachment.thumbnail, let image = UIImage(data: data) {
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 148, height: 148)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .accessibilityLabel(Text("coach.attach.photo.sent"))
-        } else {
-            Label {
-                if let name = attachment.name {
-                    Text(verbatim: name).lineLimit(1).truncationMode(.middle)
-                } else {
-                    Text("coach.attach.photo.sent")
+    private var photoSlots: [CoachMessage.Attachment] { message.attachments.filter { $0.kind == .photo } }
+    private var files: [CoachMessage.Attachment] { message.attachments.filter { $0.kind == .file } }
+
+    private func photoData(_ index: Int) -> Data? {
+        photoSlots[index].thumbnail ?? (stored.indices.contains(index) ? stored[index] : nil)
+    }
+
+    /// One photo large; two side by side; three or four in a two-column grid.
+    private var photoGrid: some View {
+        let count = photoSlots.count
+        let side: CGFloat = count == 1 ? 180 : 112
+        let columns = Array(repeating: GridItem(.fixed(side), spacing: Spacing.xs), count: min(count, 2))
+        return LazyVGrid(columns: columns, alignment: .trailing, spacing: Spacing.xs) {
+            ForEach(0..<count, id: \.self) { index in
+                Group {
+                    if let data = photoData(index), let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        ZStack {
+                            DSColor.surface
+                            Image(systemName: "photo").font(.title2).foregroundStyle(DSColor.textTertiary)
+                        }
+                    }
                 }
-            } icon: {
-                Image(systemName: attachment.kind == .photo ? "photo" : "doc.text").foregroundStyle(DSColor.accent)
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityLabel(Text("coach.attach.photo.sent"))
             }
-            .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-            .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+        .fixedSize()
+        .accessibilityIdentifier("coach-message-photos")
+    }
+
+    private func fileChip(_ file: CoachMessage.Attachment) -> some View {
+        Label {
+            Text(verbatim: file.name ?? "").lineLimit(1).truncationMode(.middle)
+        } icon: {
+            Image(systemName: "doc.text").foregroundStyle(DSColor.accent)
+        }
+        .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+        .padding(.horizontal, Spacing.md).padding(.vertical, 10)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// The coach writes straight onto the page, like an answer, not a chat bubble.

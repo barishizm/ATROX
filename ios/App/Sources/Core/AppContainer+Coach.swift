@@ -30,7 +30,9 @@ extension AppContainer {
             await ServerCoachQuotaLoader(baseURL: config.url, anonKey: config.anonKey, accessToken: accessToken).load(userId: userId)
         }
         return CoachDependencies(
-            chat: chat, repository: CoachRepository(remote: remote, cache: cache), digest: digest,
+            chat: chat,
+            repository: CoachRepository(remote: remote, cache: cache, photos: FileCoachPhotoStore(directory: directory.appendingPathComponent("Coach/photos"))),
+            digest: digest,
             uploadAISharingConsent: upload, loadQuota: quota,
             food: SupabaseFoodAnalyzeService(baseURL: config.url, anonKey: config.anonKey, accessToken: accessToken, refreshedToken: refreshedToken)
         )

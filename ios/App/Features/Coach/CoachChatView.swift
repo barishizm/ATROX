@@ -18,7 +18,7 @@ struct CoachChatView: View {
     @State private var showsPhotos = false
     @State private var showsFiles = false
     @State private var showsCamera = false
-    @State private var photoItem: PhotosPickerItem?
+    @State private var photoItems: [PhotosPickerItem] = []
     @State private var capturedImage: UIImage?
     @State private var attachmentFailed = false
     @State private var dictationDenied = false
@@ -47,7 +47,10 @@ struct CoachChatView: View {
             NavigationStack { CoachThreadsView(model: model) { showsThreads = false } }
         }
         .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .coachUnlimited) } }
-        .photosPicker(isPresented: $showsPhotos, selection: $photoItem, matching: .images)
+        .photosPicker(
+            isPresented: $showsPhotos, selection: $photoItems, maxSelectionCount: max(1, model.photoSlotsLeft),
+            selectionBehavior: .ordered, matching: .images
+        )
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: CoachAttachmentReader.fileTypes) { result in
             guard case .success(let url) = result else { return }
             Task { await attachFile(url) }
@@ -65,7 +68,7 @@ struct CoachChatView: View {
         .alert("coach.dictation.denied", isPresented: $dictationDenied) {
             Button("coach.ok", role: .cancel) {}
         }
-        .onChange(of: photoItem) { _, item in attachPhoto(item) }
+        .onChange(of: photoItems) { _, items in attachPhotos(items) }
         .onChange(of: dictation.transcript) { _, spoken in
             guard dictation.isListening, !spoken.isEmpty else { return }
             model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
@@ -94,7 +97,7 @@ struct CoachChatView: View {
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
-                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachment == nil)
+                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
     }
@@ -228,8 +231,10 @@ struct CoachChatView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             if CameraPicker.isAvailable {
                 attachRow("coach.attach.camera", symbol: "camera", id: "coach-attach-camera") { showsCamera = true }
+                    .disabled(model.photoSlotsLeft == 0)
             }
             attachRow("coach.attach.photos", symbol: "photo", id: "coach-attach-photos") { showsPhotos = true }
+                .disabled(model.photoSlotsLeft == 0)
             attachRow("coach.attach.file", symbol: "paperclip", id: "coach-attach-file") { showsFiles = true }
         }
         .padding(Spacing.sm + Spacing.xs)
@@ -260,7 +265,7 @@ struct CoachChatView: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let attachment = model.attachment { attachmentPreview(attachment) }
+            if !model.attachments.isEmpty { attachmentStrip }
             HStack(alignment: .bottom, spacing: 0) {
                 attachMenu
                 TextField(dictation.isListening ? "coach.input.listening" : "coach.input.placeholder", text: $model.draft, axis: .vertical)
@@ -323,35 +328,65 @@ struct CoachChatView: View {
             .contentShape(Circle())
     }
 
-    /// What waits to go out with the next message; the cross takes it back.
-    private func attachmentPreview(_ attachment: CoachAttachment) -> some View {
-        HStack(spacing: Spacing.sm) {
-            switch attachment {
-            case .image(_, let thumbnail):
-                if let thumbnail, let image = UIImage(data: thumbnail) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                        .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+    /// What waits to go out with the next message: photo tiles and the file, each with its own remove button, and a
+    /// count against the account's photo limit.
+    private var attachmentStrip: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Spacing.sm) {
+                    ForEach(Array(model.attachments.enumerated()), id: \.offset) { index, attachment in
+                        attachmentTile(attachment)
+                            .overlay(alignment: .topTrailing) { removeButton(index) }
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
                 }
-                Text("coach.attach.photo.ready").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            case .document(let name, _):
-                Image(systemName: "doc.text").font(.title3).foregroundStyle(DSColor.accent)
-                    .frame(width: 44, height: 44)
-                    .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
-                Text(verbatim: name).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1).truncationMode(.middle)
+                .padding(.horizontal, Spacing.md).padding(.top, Spacing.md)
             }
-            Spacer(minLength: 0)
-            Button { withAnimation(.snappy) { model.attachment = nil } } label: {
-                Image(systemName: "xmark.circle.fill").font(.title3).symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(DSColor.textSecondary)
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+            if model.photoCount > 0 {
+                Text("coach.attach.photos.count \(model.photoCount) \(model.maxPhotos)")
+                    .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textTertiary)
+                    .padding(.horizontal, Spacing.md)
+                    .accessibilityIdentifier("coach-attach-count")
             }
-            .accessibilityLabel(Text("coach.attach.remove"))
-            .accessibilityIdentifier("coach-attach-remove")
         }
-        .padding(.leading, Spacing.sm).padding(.top, Spacing.sm)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-attachment")
+    }
+
+    @ViewBuilder
+    private func attachmentTile(_ attachment: CoachAttachment) -> some View {
+        switch attachment {
+        case .image(_, let thumbnail):
+            Group {
+                if let thumbnail, let image = UIImage(data: thumbnail) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    DSColor.surfaceRaised
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityLabel(Text("coach.attach.photo.sent"))
+        case .document(let name, _):
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "doc.text").font(.title3).foregroundStyle(DSColor.accent)
+                Text(verbatim: name).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1).truncationMode(.middle)
+            }
+            .padding(.horizontal, Spacing.md)
+            .frame(maxWidth: 200, minHeight: 64)
+            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    private func removeButton(_ index: Int) -> some View {
+        Button { withAnimation(.snappy) { model.removeAttachment(at: index) } } label: {
+            Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
+                .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
+                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+        }
+        .offset(x: 14, y: -14)
+        .accessibilityLabel(Text("coach.attach.remove"))
+        .accessibilityIdentifier("coach-attach-remove")
     }
 
     /// The day's messages are used up: when it resets, and (free tier) what Pro adds.
@@ -393,16 +428,18 @@ struct CoachChatView: View {
         }
     }
 
-    private func attachPhoto(_ item: PhotosPickerItem?) {
-        guard let item else { return }
-        photoItem = nil
+    private func attachPhotos(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        photoItems = []
         Task {
-            guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
-                  let attachment = await CoachAttachmentReader.image(image) else {
-                attachmentFailed = true
-                return
+            var prepared: [CoachAttachment] = []
+            for item in items {
+                guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
+                      let attachment = await CoachAttachmentReader.image(image) else { continue }
+                prepared.append(attachment)
             }
-            withAnimation(.snappy) { model.attachment = attachment }
+            if prepared.isEmpty { attachmentFailed = true }
+            withAnimation(.snappy) { model.attach(prepared) }
         }
     }
 
@@ -414,14 +451,14 @@ struct CoachChatView: View {
                 attachmentFailed = true
                 return
             }
-            withAnimation(.snappy) { model.attachment = attachment }
+            withAnimation(.snappy) { model.attach([attachment]) }
         }
     }
 
     private func attachFile(_ url: URL) async {
         do {
             let attachment = try await CoachAttachmentReader.document(at: url)
-            withAnimation(.snappy) { model.attachment = attachment }
+            withAnimation(.snappy) { model.attach([attachment]) }
         } catch {
             attachmentFailed = true
         }

@@ -52,8 +52,8 @@ final class CoachModel {
     /// The first name from the profile, for the greeting; nil when the user has not given one.
     private(set) var firstName: String?
     var draft = ""
-    /// The photo or file waiting in the composer; it goes out with the next message.
-    var attachment: CoachAttachment?
+    /// Photos (up to `maxPhotos`) and at most one file waiting in the composer; they go out with the next message.
+    private(set) var attachments: [CoachAttachment] = []
     var banner: Banner?
 
     @ObservationIgnored private let repository: CoachRepository
@@ -120,8 +120,34 @@ final class CoachModel {
     /// Text, or an attachment on its own (it then goes out with a short default line).
     var canSend: Bool {
         guard isOnline, session.canSend, !isOverLimit else { return false }
-        return CoachSession.sendable(draft) != nil || attachment != nil
+        return CoachSession.sendable(draft) != nil || !attachments.isEmpty
     }
+
+    /// Photos per message for this account: free 2, Pro 4 (the server enforces the same).
+    var maxPhotos: Int { CoachAttachment.maxPhotos(for: session.quota?.tier) }
+    var photoCount: Int { attachments.filter(\.isPhoto).count }
+    var photoSlotsLeft: Int { max(0, maxPhotos - photoCount) }
+
+    /// Adds photos while there is room (extra ones are dropped); a file replaces the file already there.
+    func attach(_ new: [CoachAttachment]) {
+        for item in new {
+            if item.isPhoto {
+                guard photoSlotsLeft > 0 else { continue }
+                attachments.append(item)
+            } else {
+                attachments.removeAll { !$0.isPhoto }
+                attachments.append(item)
+            }
+        }
+    }
+
+    func removeAttachment(at index: Int) {
+        guard attachments.indices.contains(index) else { return }
+        attachments.remove(at: index)
+    }
+
+    /// The photos kept on this device for a sent message (history).
+    func photos(for messageId: UUID) async -> [Data] { await repository.photos(messageId: messageId) }
     var characterCount: Int { draft.trimmingCharacters(in: .whitespacesAndNewlines).count }
     var isOverLimit: Bool { characterCount > CoachSession.maxMessageLength }
 
@@ -132,21 +158,24 @@ final class CoachModel {
     }
 
     func send() {
-        guard canSend, let text = CoachSession.sendable(draft) ?? attachment.map(defaultLine) else { return }
-        let sent = attachment
+        guard canSend, let text = CoachSession.sendable(draft) ?? attachments.first.map(defaultLine) else { return }
+        let sent = attachments
         draft = ""
-        attachment = nil
+        attachments = []
         AppAnalytics.shared.send(.coachMessageSent)
-        deliver(text, attachment: sent)
+        deliver(text, attachments: sent)
     }
 
-    /// What an attachment sent without text says, so the coach knows what is asked.
-    private func defaultLine(for attachment: CoachAttachment) -> String {
-        switch attachment {
-        case .image: LocalizedText.string("coach.attach.default.photo", locale: locale, arguments: [])
-        case .document: LocalizedText.string("coach.attach.default.file", locale: locale, arguments: [])
+    /// What attachments sent without text say, so the coach knows what is asked.
+    private func defaultLine(for first: CoachAttachment) -> String {
+        if photoCount(in: attachments) > 1 { return LocalizedText.string("coach.attach.default.photos", locale: locale, arguments: []) }
+        switch first {
+        case .image: return LocalizedText.string("coach.attach.default.photo", locale: locale, arguments: [])
+        case .document: return LocalizedText.string("coach.attach.default.file", locale: locale, arguments: [])
         }
     }
+
+    private func photoCount(in list: [CoachAttachment]) -> Int { list.filter(\.isPhoto).count }
 
     func stop() {
         session.cancel()
@@ -175,9 +204,17 @@ final class CoachModel {
         }
     }
 
-    private func deliver(_ text: String, attachment: CoachAttachment? = nil) {
+    private func deliver(_ text: String, attachments: [CoachAttachment] = []) {
         banner = nil
-        session.send(text, attachment: attachment)
+        session.send(text, attachments: attachments)
+        // The history keeps the photos' previews on this device (the server keeps only a marker).
+        let previews = attachments.compactMap { attachment -> Data? in
+            guard case .image(_, let preview) = attachment else { return nil }
+            return preview
+        }
+        if !previews.isEmpty, let sent = session.messages.last(where: { $0.role == .user })?.id {
+            Task { [repository] in await repository.savePhotos(previews, messageId: sent) }
+        }
         Task { [weak self] in
             await self?.session.settle()
             self?.remember()
@@ -243,7 +280,7 @@ final class CoachModel {
     func newConversation() {
         session.startNewThread()
         banner = nil
-        attachment = nil
+        attachments = []
     }
 
     func open(_ thread: CoachThread) async {

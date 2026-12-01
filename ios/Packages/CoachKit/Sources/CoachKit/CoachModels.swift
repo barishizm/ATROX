@@ -60,7 +60,7 @@ public enum CoachHistory {
             case "user":
                 pending = []
                 let split = CoachMessage.splittingMarker(row.content)
-                result.append(CoachMessage(id: row.id, role: .user, text: split.text, createdAt: row.createdAt, attachment: split.attachment))
+                result.append(CoachMessage(id: row.id, role: .user, text: split.text, createdAt: row.createdAt, attachments: split.attachments))
             case "tool":
                 if let proposal = row.proposal { pending.append(proposal) }
             case "assistant":

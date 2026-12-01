@@ -14,11 +14,14 @@ enum CoachAttachmentReader {
         case unreadable
     }
 
-    /// Off the main thread: downsizing a camera original takes a moment.
+    /// Off the main thread: downsizing a camera original takes a moment. The preview (sharp enough for the history
+    /// bubble) is what stays on the device; the upload is not kept.
     static func image(_ image: UIImage) async -> CoachAttachment? {
-        let prepared = await Task.detached(priority: .userInitiated) { FoodImage.prepare(image) }.value
-        guard let prepared else { return nil }
-        return .image(jpeg: prepared.jpeg, thumbnail: prepared.thumbnail)
+        await Task.detached(priority: .userInitiated) { () -> CoachAttachment? in
+            guard let prepared = FoodImage.prepare(image) else { return nil }
+            let preview = FoodImage.resize(image, maxDimension: 600).jpegData(compressionQuality: 0.7)
+            return .image(jpeg: prepared.jpeg, thumbnail: preview ?? prepared.thumbnail)
+        }.value
     }
 
     /// Reads a picked file (a security-scoped URL from the file importer).

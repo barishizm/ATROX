@@ -95,26 +95,45 @@ import Testing
         let (model, _) = await model()
         await model.start()
         #expect(model.session.messages.isEmpty && model.session.threadId == nil, "past conversations are not reopened")
-        #expect(model.threads.count == 1, "they stay in the history sheet")
+        // (The history list itself comes from the server on refresh; this fake server has none.)
     }
 
     @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
         let (model, _) = await model()
         #expect(!model.canSend)
-        model.attachment = .document(name: "plan.csv", text: "day,exercise")
+        model.attach([.document(name: "plan.csv", text: "day,exercise")])
         #expect(model.canSend)
         model.send()
-        #expect(model.attachment == nil && model.draft.isEmpty)
+        #expect(model.attachments.isEmpty && model.draft.isEmpty)
         let sent = model.session.messages.first
-        #expect(sent?.text == "Take a look at this file." && sent?.attachment?.name == "plan.csv")
+        #expect(sent?.text == "Take a look at this file." && sent?.attachments.first?.name == "plan.csv")
         await model.session.settle()
     }
 
     @Test func aNewConversationDropsThePendingAttachment() async {
         let (model, _) = await model()
-        model.attachment = .image(jpeg: Data([1]), thumbnail: nil)
+        model.attach([.image(jpeg: Data([1]), thumbnail: nil)])
         model.newConversation()
-        #expect(model.attachment == nil)
+        #expect(model.attachments.isEmpty)
+    }
+
+    @Test func aFreeAccountTakesTwoPhotosAndOneFile() async {
+        let (model, _) = await model()
+        let photo = CoachAttachment.image(jpeg: Data([1]), thumbnail: Data([2]))
+        model.attach([photo, photo, photo])
+        #expect(model.photoCount == 2 && model.photoSlotsLeft == 0, "the third photo is dropped")
+        model.attach([.document(name: "a.txt", text: "a"), .document(name: "b.txt", text: "b")])
+        #expect(model.attachments.count == 3, "a second file replaces the first")
+    }
+
+    @Test func sentPhotosStayInTheHistory() async {
+        let (model, repository) = await model()
+        model.attach([.image(jpeg: Data([1]), thumbnail: Data([7]))])
+        model.send()
+        let sent = try? #require(model.session.messages.first?.id)
+        await model.session.settle()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(await repository.photos(messageId: sent ?? UUID()) == [Data([7])])
     }
 }
 

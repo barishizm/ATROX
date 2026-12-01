@@ -8,18 +8,18 @@ public struct CoachChatRequest: Sendable, Equatable {
     public let message: String
     public let locale: String
     public let timeZone: String
-    /// Kept with the request, so a retry sends the photo or file again.
-    public let attachment: CoachAttachment?
+    /// Kept with the request, so a retry sends the photos or file again.
+    public let attachments: [CoachAttachment]
 
     public init(
-        threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String, attachment: CoachAttachment? = nil
+        threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String, attachments: [CoachAttachment] = []
     ) {
         self.threadId = threadId
         self.clientMessageId = clientMessageId
         self.message = message
         self.locale = locale
         self.timeZone = timeZone
-        self.attachment = attachment
+        self.attachments = attachments
     }
 
     var jsonBody: Data {
@@ -28,7 +28,7 @@ public struct CoachChatRequest: Sendable, Equatable {
             "time_zone": timeZone
         ]
         if let threadId { body["thread_id"] = threadId.uuidString.lowercased() }
-        if let attachment { body[attachment.json.key] = attachment.json.value }
+        body.merge(CoachAttachment.json(attachments)) { current, _ in current }
         return (try? JSONSerialization.data(withJSONObject: body)) ?? Data()
     }
 }
