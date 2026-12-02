@@ -1,6 +1,6 @@
+@testable import DataKit
 import Foundation
 import Testing
-@testable import DataKit
 
 /// Three recipes in the bundled catalog's format (`tools/recipes/build_recipes.py` output).
 let recipeFixtureJSON = """

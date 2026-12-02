@@ -15,6 +15,7 @@ struct NutritionRootView: View {
     @State private var showsCalendar = false
     @State private var showsStreak = false
     @State private var showsQuiz = false
+    @State private var recipes: RecipesModel?
     @State private var detailMeal: MealType?
     @State private var unavailable = false
 
@@ -55,6 +56,19 @@ struct NutritionRootView: View {
 
     // MARK: Content
 
+    @ViewBuilder
+    private func recipesTab(_ model: NutritionModel) -> some View {
+        if let recipes {
+            RecipesView(model: recipes, nutrition: model, onQuiz: model.profile == nil ? nil : { showsQuiz = true })
+                .task(id: showsQuiz) {
+                    // Picks up the kitchen answers again after the quiz closes.
+                    recipes.refresh(preferences: NutritionPreferences.load(userId: model.userId), now: model.now(), calendar: model.calendar)
+                }
+        } else {
+            LoadingState().frame(maxHeight: .infinity).onAppear { recipes = RecipesModel() }
+        }
+    }
+
     private func content(_ model: NutritionModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             NutritionTabPicker(selection: $tab)
@@ -62,8 +76,7 @@ struct NutritionRootView: View {
             switch tab {
             case .diary: pager(model)
             case .recipes:
-                EmptyState(systemImage: "book.closed", title: "nutrition.recipes.empty.title", message: "nutrition.recipes.empty.message")
-                    .frame(maxHeight: .infinity).accessibilityIdentifier("nutrition-recipes")
+                recipesTab(model)
             }
         }
         // Pinned above the pages; they slide under a black, slightly translucent fade.

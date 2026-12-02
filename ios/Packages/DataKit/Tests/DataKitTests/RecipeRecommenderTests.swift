@@ -1,6 +1,6 @@
+@testable import DataKit
 import Foundation
 import Testing
-@testable import DataKit
 
 private func make(
     _ id: String, _ difficulty: RecipeDifficulty = .easy, minutes: Int = 15, diet: DietStyle = .anything,

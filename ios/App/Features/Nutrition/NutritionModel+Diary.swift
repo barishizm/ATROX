@@ -17,7 +17,6 @@ extension NutritionModel {
         return max((kg * 35 / Self.glassMl).rounded() * Self.glassMl, 1500)
     }
 
-
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
 
     var lastFinishedFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt != nil } }
