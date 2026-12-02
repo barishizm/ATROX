@@ -43,9 +43,9 @@ struct FollowListView: View {
 
     private static func title(_ kind: FollowListKind) -> LocalizedStringKey {
         switch kind {
-        case .followers: "social.followers"
-        case .following: "social.followingcount"
-        case .requests: "social.requests"
+        case .followers: "social.list.followers"
+        case .following: "social.list.following"
+        case .requests: "social.list.requests"
         }
     }
 
@@ -58,14 +58,18 @@ struct FollowListView: View {
         } else if people.isEmpty {
             EmptyState(systemImage: kind == .requests ? "tray" : "person.2", title: Self.emptyTitle(kind), message: Self.emptyBody(kind, mine: owner == nil))
         } else {
-            List {
-                if let key = model.errorKey { Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error) }
-                ForEach(people) { person in
-                    row(person, model: model)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    if let key = model.errorKey {
+                        Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error).padding(.bottom, Spacing.sm)
+                    }
+                    ForEach(people) { person in
+                        row(person, model: model)
+                        Divider()
+                    }
                 }
+                .padding(.horizontal, Spacing.md)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .refreshable { await model.load(kind) }
         }
     }
@@ -73,7 +77,7 @@ struct FollowListView: View {
     @ViewBuilder private func row(_ person: SocialPerson, model: FollowListModel) -> some View {
         if kind == .requests {
             HStack(spacing: Spacing.sm) {
-                NavigationLink(value: ProfileRoute.person(person.id)) { PersonRow(person: person) }
+                PersonRow(person: person, opensProfile: true)
                 Button("social.accept") { Task { await model.respond(to: person, accept: true) } }
                     .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(DSColor.accentFill)
                     .foregroundStyle(DSColor.onAccent)
@@ -82,16 +86,15 @@ struct FollowListView: View {
                     .buttonStyle(.bordered).buttonBorderShape(.circle)
                     .accessibilityLabel("social.decline")
             }
-            .listRowBackground(Color.clear)
         } else {
-            ZStack {
-                NavigationLink(value: ProfileRoute.person(person.id)) { EmptyView() }.opacity(0)
-                PersonRow(person: person) { Task { await model.toggleFollow(person, in: kind) } }
+            PersonRow(person: person, opensProfile: true, showsFollowsYou: kind != .followers) {
+                Task { await model.toggleFollow(person, in: kind) }
             }
-            .listRowBackground(Color.clear)
-            .swipeActions {
+            .contextMenu {
                 if kind == .followers, owner == nil {
-                    Button("social.removefollower", role: .destructive) { Task { await model.removeFollower(person) } }
+                    Button("social.removefollower", systemImage: "person.fill.xmark", role: .destructive) {
+                        Task { await model.removeFollower(person) }
+                    }
                 }
             }
         }

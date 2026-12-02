@@ -43,6 +43,7 @@ struct FollowButton: View {
         } label: {
             Text(label)
                 .font(DSFont.callout.weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, Spacing.xs)
                 .frame(minHeight: 28)
         }
@@ -61,40 +62,53 @@ struct FollowButton: View {
 
     private var label: LocalizedStringKey {
         switch person.iFollow {
-        case .none: person.followsMe ? "social.followback" : (person.isPrivate ? "social.follow" : "social.follow")
+        case .none: person.followsMe ? "social.followback" : "social.follow"
         case .requested: "social.requested"
         case .following: "social.following"
         }
     }
 }
 
-/// Avatar, name and @username, with the follow button at the end unless the row is me.
+/// Avatar, name and @username, with the follow button at the end unless the row is me. With `opensProfile` the
+/// identity part (not the button) pushes the person's profile.
 struct PersonRow: View {
     let person: SocialPerson
     var isBusy = false
+    var opensProfile = false
+    /// Off in the followers list, where everyone follows me by definition.
+    var showsFollowsYou = true
     var onFollow: (() -> Void)?
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            AvatarView(emoji: person.avatarEmoji, color: person.avatarColor)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: person.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                HStack(spacing: Spacing.xs) {
-                    Text(verbatim: "@\(person.username)").lineLimit(1)
-                    if person.followsMe, !person.isMe {
-                        Text(verbatim: "·")
-                        Text("social.followsyou")
-                    }
-                }
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            if opensProfile {
+                NavigationLink(value: ProfileRoute.person(person.id)) { identity }
+                    .buttonStyle(.plain)
+            } else {
+                identity
             }
             Spacer(minLength: Spacing.sm)
             if let onFollow, !person.isMe {
                 FollowButton(person: person, isBusy: isBusy, action: onFollow)
             }
         }
-        .frame(minHeight: HitTarget.minimum)
+        .frame(minHeight: HitTarget.minimum + Spacing.sm)
+    }
+
+    private var identity: some View {
+        HStack(spacing: Spacing.md) {
+            AvatarView(emoji: person.avatarEmoji, color: person.avatarColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: person.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
+                Text(verbatim: "@\(person.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                if showsFollowsYou, person.followsMe, !person.isMe {
+                    Text("social.followsyou").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+        }
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

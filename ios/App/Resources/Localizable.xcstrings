@@ -30047,7 +30047,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sen de takip et"
+            "value" : "Geri takip et"
           }
         }
       }
@@ -30857,13 +30857,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything starts as Only me. Changes apply at once, to everyone, including people who already follow you."
+            "value" : "Nothing is shared until you choose to. Changes apply at once, including for people who already follow you."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her şey Yalnızca ben olarak başlar. Değişiklikler hemen ve herkes için geçerli olur; seni zaten takip edenler dahil."
+            "value" : "Sen seçene kadar hiçbir şey paylaşılmaz. Değişiklikler hemen geçerli olur; seni zaten takip edenler için de."
           }
         }
       }
@@ -30928,6 +30928,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profilin gizli başlar ve hiçbir şey paylaşmaz. Takipçilerin neyi göreceğini Gizlilik ve paylaşım'dan sen seçersin."
+          }
+        }
+      }
+    },
+    "social.list.followers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Followers"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takipçiler"
+          }
+        }
+      }
+    },
+    "social.list.following" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip edilenler"
+          }
+        }
+      }
+    },
+    "social.list.requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstekler"
           }
         }
       }

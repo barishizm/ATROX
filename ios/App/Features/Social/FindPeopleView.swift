@@ -34,34 +34,35 @@ struct FindPeopleView: View {
     }
 
     private func search(_ model: SocialModel) -> some View {
-        List {
-            if let me = model.profile {
-                Section {
-                    ShareLink(item: Self.invitation(for: me.username)) { Label("social.invite", systemImage: "link") }
-                        .accessibilityIdentifier("social-invite")
-                }
-                .listRowBackground(DSColor.surface)
-            }
-            Section {
-                ForEach(model.results) { person in
-                    ZStack {
-                        NavigationLink(value: ProfileRoute.person(person.id)) { EmptyView() }.opacity(0)
-                        PersonRow(person: person, isBusy: model.isBusy) { Task { await model.toggleFollow(person) } }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let me = model.profile {
+                    ShareLink(item: Self.invitation(for: me.username)) {
+                        Label("social.invite", systemImage: "link")
+                            .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(Spacing.md).frame(minHeight: HitTarget.button)
+                            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                     }
+                    .padding(.bottom, Spacing.md)
+                    .accessibilityIdentifier("social-invite")
+                }
+                ForEach(model.results) { person in
+                    PersonRow(person: person, isBusy: model.isBusy, opensProfile: true) { Task { await model.toggleFollow(person) } }
+                    Divider()
                 }
                 if model.searched, model.results.isEmpty {
                     Text("social.search.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                        .accessibilityIdentifier("social-search-none")
+                        .padding(.vertical, Spacing.md).accessibilityIdentifier("social-search-none")
                 }
-            } footer: {
-                Text("social.search.footer")
+                if let key = model.errorKey {
+                    Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error).padding(.top, Spacing.sm)
+                }
+                Text("social.search.footer").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).padding(.top, Spacing.md)
             }
-            .listRowBackground(DSColor.surface)
-            if let key = model.errorKey {
-                Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
-            }
+            .padding(.horizontal, Spacing.md)
         }
-        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("social.search.prompt"))
         .textInputAutocapitalization(.never)
         .task(id: query) {
