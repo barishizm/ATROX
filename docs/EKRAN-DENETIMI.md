@@ -13,7 +13,7 @@ Büyük yazı = en büyük erişilebilirlik boyutu (accessibility-extra-large); 
 | Nutrition | Diary (halka, makrolar, öğünler) | S, TR, büyük yazı | Büyük yazıda yerleşim düzeltildi (dikey yığma) |
 | Nutrition | Başlık (seri, takvim, menü) | S, büyük yazı | Seri sayısı büyük yazıda kayboluyordu, düzeltildi |
 | Nutrition | Pager: Water, Fasting, Notes sayfaları | S | Temiz |
-| Nutrition | Recipes sekmesi | S | Yalnızca "yakında" yer tutucusu (ürün kararı: sekme boş yayınlanıyor) |
+| Nutrition | Recipes sekmesi | S, TR | 25 tarif, "Sana uygun" önerileri, filtreler, tarif sayfası ve günlüğe ekleme (2026-12-03); fotoğraflar henüz yer tutucu |
 | Nutrition | Takvim sayfası, "…" menüsü, yemek ekleme akışları, öğün detayı | K | Görülmedi |
 | Workout | Ana sayfa (skor, örüntüler, plan, öne çıkanlar) | S, TR, büyük yazı | Skor modeli hatası düzeltildi, 38 / Developing görüldü |
 | Workout | Create, Şablonlar | S | Temiz |

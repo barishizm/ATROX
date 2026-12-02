@@ -21,6 +21,7 @@ Goals: photo → editable estimate in one tap flow; honest uncertainty; daily to
 viewing/manual logging; private (photo is not stored on the server).
 Non-goals: micronutrients, meal plans/recipes, water tracking, restaurant databases, Health write-back, social sharing,
 weight-loss coaching beyond target math. Anti-goal: an eating-disorder trigger (see safety).
+(2026-12-03: recipes are no longer a non-goal; see `2026-12-03-recipes-design.md`. Meal plans still are.)
 
 ## Approaches considered
 1. **Dedicated `food-analyze` Edge Function (chosen).** Same proxy pattern as `coach-digest`: JWT, consent, quota, spend
