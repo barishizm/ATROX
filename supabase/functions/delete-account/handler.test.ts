@@ -23,8 +23,23 @@ Deno.test("delete-account removes every row of the caller, children first, then 
   for (const table of USER_TABLES) {
     assertEquals(fake.tables.get(table)!.map((row) => row.user_id), [B], table);
   }
-  assertEquals(fake.deleteOrder, [...[...USER_TABLES].reverse(), "auth.users"]);
+  assertEquals(fake.deleteOrder, ["storage", ...[...USER_TABLES].reverse(), "auth.users"]);
   assertEquals([...fake.authUsers], [B]);
+});
+
+Deno.test("delete-account removes the caller's uploaded photos and keeps the account when that fails", async () => {
+  const fake = store();
+  fake.files.set(A, ["a/1.jpg"]);
+  fake.files.set(B, ["b/1.jpg"]);
+  const ok = await createDeleteHandler({ store: fake })(post("delete-account", "token-a"));
+  assertEquals(ok.status, 200);
+  assertEquals([...fake.files.keys()], [B]);
+
+  const failing = store();
+  failing.failOn = "storage";
+  const response = await createDeleteHandler({ store: failing })(post("delete-account", "token-b"));
+  assertEquals(response.status, 500);
+  assertEquals([...failing.authUsers].sort(), [A, B]);
 });
 
 Deno.test("delete-account revokes Apple tokens with the code from the app", async () => {

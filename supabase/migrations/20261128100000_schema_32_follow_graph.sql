@@ -138,15 +138,29 @@ end
 $$;
 
 -- ---------------------------------------------------------------- avatar photos
--- Public bucket: a profile picture is part of the header anyone who can find the person sees. Object names are
--- `<user id>/<random>.jpg`; each user may write only inside their own folder. The client sends a 512 px JPEG.
+-- Private bucket: a photo is personal data, so there is no public URL. It is readable by its owner and by whoever may see
+-- the owner's profile header (the `public_profiles` select policy: blocks hide it both ways), through the authenticated
+-- download endpoint only. Object names are `<user id>/<random>.jpg`; each user writes only inside their own folder.
+-- The client sends a 512 px JPEG. Photos are removed when replaced, when social is turned off and when the account is
+-- deleted (delete-account removes the whole `<user id>/` folder through the Storage API).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars', 'avatars', true, 524288, array['image/jpeg'])
+values ('avatars', 'avatars', false, 524288, array['image/jpeg'])
 on conflict (id) do update
   set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 create policy avatars_insert_own on storage.objects for insert to authenticated
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- Own folder (also needed for the owner's list/remove calls), or a photo of a profile I may see; the subquery runs under
+-- the caller's rights, so the profile rules (discoverable / follow relation / blocks) decide.
+create policy avatars_select_visible on storage.objects for select to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      or exists (select 1 from public.public_profiles p where p.avatar_photo = name)
+    )
+  );
+create index public_profiles_avatar_photo_idx on public.public_profiles (avatar_photo) where avatar_photo is not null;
 create policy avatars_update_own on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);

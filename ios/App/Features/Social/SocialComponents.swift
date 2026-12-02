@@ -2,6 +2,14 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
+enum AvatarImageCache {
+    nonisolated(unsafe) static let shared: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 120
+        return cache
+    }()
+}
+
 /// A profile picture: the person's own photo or one of the bundled mascots, always a circle. `localImage` previews a
 /// photo that is not uploaded yet.
 struct AvatarView: View {
@@ -9,9 +17,11 @@ struct AvatarView: View {
     var size: CGFloat = 44
     var localImage: UIImage?
     @Environment(AppContainer.self) private var container
+    @State private var downloaded: UIImage?
 
     var body: some View {
         content
+            .task(id: avatar.photoPath) { await loadPhoto() }
             .frame(width: size, height: size)
             .clipShape(Circle())
             .overlay(Circle().strokeBorder(DSColor.separator, lineWidth: 1))
@@ -21,13 +31,24 @@ struct AvatarView: View {
     @ViewBuilder private var content: some View {
         if let localImage {
             Image(uiImage: localImage).resizable().scaledToFill()
-        } else if let path = avatar.photoPath, let url = container.social?.avatarURL(for: path) {
-            AsyncImage(url: url) { phase in
-                if let image = phase.image { image.resizable().scaledToFill() } else { mascot }
-            }
+        } else if avatar.photoPath != nil, let downloaded {
+            Image(uiImage: downloaded).resizable().scaledToFill()
         } else {
             mascot
         }
+    }
+
+    /// The photo bucket is private, so the bytes come through the service; paths never change, so they are cached.
+    private func loadPhoto() async {
+        downloaded = nil
+        guard let path = avatar.photoPath else { return }
+        if let cached = AvatarImageCache.shared.object(forKey: path as NSString) {
+            downloaded = cached
+            return
+        }
+        guard let data = await container.social?.avatarImage(path: path), let image = UIImage(data: data) else { return }
+        AvatarImageCache.shared.setObject(image, forKey: path as NSString)
+        downloaded = image
     }
 
     private var mascot: some View {

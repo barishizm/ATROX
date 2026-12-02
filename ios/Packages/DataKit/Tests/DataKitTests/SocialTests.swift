@@ -210,7 +210,10 @@ import Testing
         let request = recorder.requests.withLock { $0.last }
         #expect(request?.url?.path == "/storage/v1/object/avatars/\(path)")
         #expect(request?.httpMethod == "POST" && request?.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
-        #expect(service.avatarURL(for: path)?.path == "/storage/v1/object/public/avatars/\(path)")
+        _ = await service.avatarImage(path: path)
+        let download = recorder.requests.withLock { $0.last }
+        #expect(download?.url?.path == "/storage/v1/object/authenticated/avatars/\(path)" && download?.httpMethod == "GET")
+        #expect(download?.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer ") == true)
     }
 
     @Test func mascotsFallBackToTheDefaultWhenUnknown() {

@@ -391,10 +391,10 @@ public protocol SocialService: Sendable {
     func uploadAvatar(_ jpeg: Data) async throws -> String
     /// Removes one of my old photo objects (best effort after the profile points elsewhere).
     func deleteAvatar(path: String) async throws
-    /// Where a photo path can be fetched; nil when this service has no storage.
-    func avatarURL(for path: String) -> URL?
+    /// The bytes of a profile photo (the bucket is private: the server decides whether I may see it); nil when unavailable.
+    func avatarImage(path: String) async -> Data?
 }
 
 public extension SocialService {
-    func avatarURL(for path: String) -> URL? { nil }
+    func avatarImage(path: String) async -> Data? { nil }
 }

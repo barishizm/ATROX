@@ -157,7 +157,10 @@ final class SocialModel {
 
     /// "Turn social off": deletes the profile and every follow.
     func turnOff() async {
+        let photo = profile?.avatar.photoPath
         await perform { try await self.service.deleteProfile() }
+        // The photo goes with the profile (nothing points at it any more); a failed delete is swept up with the account.
+        if errorKey == nil, let photo { try? await service.deleteAvatar(path: photo) }
         if errorKey == nil {
             profile = nil
             view = nil

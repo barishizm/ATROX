@@ -89,6 +89,10 @@ public actor FakeSocialService: SocialService {
         deletedAvatars.append(path)
     }
 
+    public func avatarImage(path: String) async -> Data? {
+        deletedAvatars.contains(path) ? nil : uploadedAvatars.last
+    }
+
     public func deleteProfile() async throws {
         try check()
         profile = nil

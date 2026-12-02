@@ -1,6 +1,6 @@
 -- schema_32 · Follow graph: requests, open accounts, blocks, legacy mirroring, and the sharing levels of profile_view.
 begin;
-select plan(36);
+select plan(41);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-0000000000c3', 'c@example.test');
@@ -99,6 +99,29 @@ select is(public.profile_view(tests.user_b()), null, 'a blocked profile does not
 
 select tests.authenticate_as_anon();
 select throws_ok($$select public.profile_view(null)$$, '42501', null, 'anon cannot read profiles');
+
+-- ===== avatar photos: private bucket, read only by the owner and by people who may see the profile =====
+select tests.clear_authentication();
+insert into storage.objects (bucket_id, name) values
+  ('avatars', tests.user_a()::text || '/a1.jpg'),
+  ('avatars', tests.user_a()::text || '/orphan.jpg');
+create function pg_temp.visible_photos() returns bigint language plpgsql as $f$
+begin
+  return (select count(*) from storage.objects where bucket_id = 'avatars');
+exception when insufficient_privilege then
+  return 0;
+end
+$f$;
+select is((select public from storage.buckets where id = 'avatars'), false, 'the avatars bucket is private');
+select tests.authenticate_as(tests.user_a());
+select is(pg_temp.visible_photos(), 2::bigint, 'the owner sees both of their own objects');
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000c3');
+select is((select array_agg(name) from storage.objects where bucket_id = 'avatars'), array[tests.user_a()::text || '/a1.jpg'],
+  'a stranger sees the photo the discoverable profile points at, not an unreferenced object');
+select tests.authenticate_as(tests.user_b());
+select is(pg_temp.visible_photos(), 0::bigint, 'a person who is blocked sees no photo');
+select tests.authenticate_as_anon();
+select is(pg_temp.visible_photos(), 0::bigint, 'anon sees no photo');
 
 select finish();
 rollback;

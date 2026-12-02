@@ -266,6 +266,15 @@ import Testing
         #expect(await service.deletedAvatars == ["me/old.jpg"])
     }
 
+    @Test func turningSocialOffRemovesThePhoto() async {
+        let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me", avatar: .photo("me/old.jpg")))
+        let model = SocialModel(service: service)
+        await model.load()
+        await model.turnOff()
+        #expect(model.phase == .off)
+        #expect(await service.deletedAvatars == ["me/old.jpg"])
+    }
+
     @Test func pickingAMascotInsteadDropsThePhoto() async throws {
         let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me", avatar: .photo("me/old.jpg")))
         let model = SocialModel(service: service)

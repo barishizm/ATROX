@@ -103,8 +103,11 @@ public struct SupabaseSocialService: SocialService {
         _ = try await perform(try await request("DELETE", url: url, body: nil))
     }
 
-    public func avatarURL(for path: String) -> URL? {
-        baseURL.appendingPathComponent("storage/v1/object/public/avatars/\(path)")
+    /// Authenticated download: the bucket is private and its read policy checks follows and blocks.
+    public func avatarImage(path: String) async -> Data? {
+        let url = baseURL.appendingPathComponent("storage/v1/object/authenticated/avatars/\(path)")
+        guard let request = try? await request("GET", url: url, body: nil) else { return nil }
+        return try? await perform(request)
     }
 
     public func deleteProfile() async throws { _ = try await rpc("delete_my_profile", [:]) }

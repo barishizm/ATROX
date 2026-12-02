@@ -42,6 +42,8 @@ export interface UserDataStore {
   rows(table: UserTable, userId: string): Promise<Row[]>;
   deleteRows(table: UserTable, userId: string): Promise<void>;
   deleteAuthUser(userId: string): Promise<void>;
+  /** Removes every uploaded file of the user (profile photos), through the Storage API. */
+  deleteFiles(userId: string): Promise<void>;
   /** Counts one more call for this user in the window; false once over the limit. */
   hit?(userId: string, action: string, limit: number, windowSeconds: number): Promise<boolean>;
   /** Epoch seconds of the user's last interactive sign-in (the newest `amr` timestamp), or null when unknown. */
