@@ -65,8 +65,8 @@ Koç yalnızca `get_nutrition_summary` ile günlük toplamları ve hedefi okur (
 
 ### Apple Sağlık (HealthKit) — yalnızca cihazda
 
-Okunan: boy, kilo, doğum tarihi, biyolojik cinsiyet (profili doldurmak ve tartıları içe aktarmak için).
-Yazılan: kilo, antrenmanlar. **HealthKit verisi sunucuya HealthKit kaynağı olarak gönderilmez**; kullanıcı onayladığında
+Okunan: boy, kilo, doğum tarihi, biyolojik cinsiyet (profili doldurmak ve tartıları içe aktarmak için); günlük aktif enerji (kalori ekranında "Yakılan" olarak gösterilir, kaydedilmez, hesaba katılmaz).
+Yazılan: kilo, antrenmanlar, içilen su (günlük kaydıyla aynı anda; geri alınca Sağlık'tan da silinir). **HealthKit verisi sunucuya HealthKit kaynağı olarak gönderilmez**; kullanıcı onayladığında
 profile/ölçüme kopyalanan değerler §2'deki profil/ölçüm verisi olarak senkronize olur. **Koça ham Apple Sağlık verisi
 gitmez** (onay ekranında yazıyor). Reklam/veri komisyoncusuna kullanım yok (App Store 5.1.3).
 

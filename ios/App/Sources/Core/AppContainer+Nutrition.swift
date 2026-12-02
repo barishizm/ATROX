@@ -15,7 +15,8 @@ extension AppContainer {
         let userId = user.id
         return NutritionModel(
             userId: userId, repository: SwiftDataNutritionRepository(modelContainer: modelContainer),
-            diary: SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() }), measurements: measurements
+            diary: SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() }), measurements: measurements,
+            health: health
         ) {
             guard let profile = try? await profiles.profile(userId: userId)?.input else { return nil }
             let weight = try? await measurements.latest(userId: userId)?.input.weightKg

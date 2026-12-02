@@ -10,8 +10,8 @@ struct NutritionRootView: View {
     @State private var consent: FoodConsentModel?
     @State private var sheet: NutritionSheet?
     @State private var tab: NutritionTab = .diary
-    @State private var summaryHeight: CGFloat = 0
-    @State private var pageID: DiaryPage? = .summary
+    /// Index of the block on screen: calories, water, fasting. The diary ends at fasting; you swipe back down to return.
+    @State private var pageIndex: Int? = 0
     @State private var showsCalendar = false
     @State private var showsQuiz = false
     @State private var detailMeal: MealType?
@@ -28,7 +28,7 @@ struct NutritionRootView: View {
             }
         }
         .dsGlassSurfaces()
-        .background(NutritionBackdrop().ignoresSafeArea())
+        .background(NutritionBackdrop(tint: tab == .diary ? block.tint : nil).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }
@@ -77,58 +77,55 @@ struct NutritionRootView: View {
         }
     }
 
-    /// The diary does not scroll down as one long page: swipe sideways from the summary to water, fasting and notes.
-    private var page: DiaryPage { pageID ?? .summary }
+    /// The diary is a stack of full-height blocks, like short videos: swipe up for the next one.
+    private var block: DiaryBlock { DiaryBlock.allCases[min(pageIndex ?? 0, DiaryBlock.allCases.count - 1)] }
 
     @ViewBuilder
     private func pager(_ model: NutritionModel) -> some View {
         if model.isLoading {
             LoadingState()
         } else {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 0) {
-                    ForEach(DiaryPage.allCases) { page in
-                        ScrollView {
-                            pageContent(page, model)
-                                .padding(.horizontal, Spacing.md)
-                                .padding(.top, Spacing.xs)
-                                .padding(.bottom, Spacing.md)
+            // The page height is the room above the tab bar, so the strip is never hidden behind it.
+            GeometryReader { proxy in
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(DiaryBlock.allCases.enumerated()), id: \.offset) { index, item in
+                            blockPage(item, index: index, model)
+                                .frame(height: proxy.size.height)
+                                .id(index)
                         }
-                        .scrollBounceBehavior(.basedOnSize)
-                        .refreshable { await model.load() }
-                        .containerRelativeFrame(.horizontal)
-                        .id(page)
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                .frame(height: proxy.size.height)
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $pageIndex)
+                .scrollIndicators(.hidden)
+                .refreshable { await model.load() }
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $pageID)
-            .scrollIndicators(.hidden)
         }
     }
 
-    @ViewBuilder
-    private func pageContent(_ page: DiaryPage, _ model: NutritionModel) -> some View {
-        VStack(spacing: Spacing.sm) {
-            switch page {
-            case .summary: summaryPage(model)
-            case .water: WaterCard(model: model, minHeight: summaryHeight)
-            case .fasting: FastingCard(model: model, minHeight: summaryHeight, onStart: { sheet = .fastPlan })
-            case .notes: NotesCard(model: model, minHeight: summaryHeight, onEdit: { sheet = .note })
-            }
-            // Travels with the card instead of staying pinned to the screen.
-            HStack(spacing: Spacing.xs) {
-                ForEach(DiaryPage.allCases) { item in
-                    Circle().fill(item == page ? DSColor.textPrimary : DSColor.textTertiary).frame(width: 7, height: 7)
+    /// One block: its content centred in the space above the strip that names the next block.
+    private func blockPage(_ item: DiaryBlock, index: Int, _ model: NutritionModel) -> some View {
+        VStack(spacing: 0) {
+            VStack(spacing: Spacing.sm) {
+                switch item {
+                case .calories: caloriesBlock(model)
+                case .water: WaterCard(model: model)
+                case .fasting: FastingCard(model: model, onStart: { sheet = .fastPlan })
                 }
             }
-            .accessibilityHidden(true)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xs)
+            .frame(maxHeight: .infinity)
+            DiaryNextStrip(block: item) { withAnimation(.snappy) { pageIndex = item.isLast ? index - 1 : index + 1 } }
         }
+        .environment(\.diaryTint, item.tint)
     }
 
     @ViewBuilder
-    private func summaryPage(_ model: NutritionModel) -> some View {
+    private func caloriesBlock(_ model: NutritionModel) -> some View {
         Card(padding: 0) {
             VStack(spacing: 0) {
                 NutritionSummaryCard(model: model, onTarget: { sheet = .target }, embedded: true)
@@ -136,7 +133,6 @@ struct NutritionRootView: View {
                 NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { summaryHeight = $0 }
         if let left = model.analysesLeft { quotaChip(left) }
     }
 
@@ -192,7 +188,6 @@ struct NutritionRootView: View {
             NutritionTargetSetupView(
                 profile: model?.profile, current: model?.target, onSave: { await model?.setTarget($0) ?? false }, onClose: { self.sheet = nil }
             )
-        case .note: NoteSheet(existing: model?.note) { await model?.saveNote(mood: $0, text: $1) ?? false }
         case .fastPlan: FastPlanSheet { await model?.startFast(hours: $0, label: $1) ?? false }
         case .sources: NutritionSourcesSheet()
         }
@@ -212,12 +207,6 @@ struct NutritionRootView: View {
     }
 }
 
-/// The sideways pages of the diary, in swipe order.
-enum DiaryPage: String, CaseIterable, Identifiable {
-    case summary, water, fasting, notes
-    var id: String { rawValue }
-}
-
 struct AnalyzeLaunch: Identifiable {
     let id = UUID()
     let model: FoodAnalyzeModel
@@ -227,14 +216,13 @@ enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
     case target
-    case note, fastPlan, sources
+    case fastPlan, sources
 
     var id: String {
         switch self {
         case .addFood(let meal): "add-food-\(meal.rawValue)"
         case .manual(let entry): "manual-\(entry?.id.uuidString ?? "new")"
         case .target: "target"
-        case .note: "note"
         case .fastPlan: "fast-plan"
         case .sources: "sources"
         }

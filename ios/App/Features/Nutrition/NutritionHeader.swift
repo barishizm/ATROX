@@ -85,10 +85,18 @@ struct NutritionTabPicker: View {
     }
 }
 
-/// Pure black page background.
+/// Black page background with a soft glow in the colour of the block on screen; it cross-fades as you swipe.
 struct NutritionBackdrop: View {
+    var tint: Color?
+
     var body: some View {
-        Color.black
+        ZStack {
+            Color.black
+            if let tint {
+                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: .top, startRadius: 0, endRadius: 520)
+            }
+        }
+        .animation(.easeInOut(duration: 0.45), value: tint)
     }
 }
 

@@ -38,6 +38,16 @@ protocol HealthService: HealthWorkoutWriting {
     func weightSamples(since: Date) async -> [HealthWeightSample]
     @discardableResult
     func saveWeight(kilograms: Double, date: Date) async -> Bool
+    /// Active energy burned over the calendar day of `day`, in kcal (resting energy is not included). nil when Health is
+    /// unavailable; 0 when there is nothing or the user did not allow it (Health hides which).
+    func activeEnergyBurned(on day: Date) async -> Double?
+    /// Writes a water intake. `id` is the app's log id: writing the same one twice must not create a second sample.
+    /// Asks for permission the first time (it is called from a button). Returns whether the sample is in Health.
+    @discardableResult
+    func saveWater(id: UUID, milliliters: Double, date: Date) async -> Bool
+    /// Removes the water sample written for `id`; true when nothing is left in Health for it.
+    @discardableResult
+    func deleteWater(id: UUID) async -> Bool
 }
 
 /// Used where Health does not exist: every button that needs it stays hidden.
@@ -48,6 +58,9 @@ struct UnavailableHealthService: HealthService {
     func bodyProfile() async -> HealthBodyProfile { HealthBodyProfile() }
     func weightSamples(since: Date) async -> [HealthWeightSample] { [] }
     func saveWeight(kilograms: Double, date: Date) async -> Bool { false }
+    func activeEnergyBurned(on day: Date) async -> Double? { nil }
+    func saveWater(id: UUID, milliliters: Double, date: Date) async -> Bool { false }
+    func deleteWater(id: UUID) async -> Bool { true }
     func saveWorkout(id: UUID, start: Date, end: Date) async -> UUID? { nil }
     func deleteWorkout(uuid: UUID) async -> Bool { false }
 }
@@ -62,11 +75,15 @@ actor FakeHealthService: HealthService {
     /// App workout id -> Health UUID of the workouts written.
     private(set) var workouts: [UUID: UUID] = [:]
     private(set) var authorizationRequests = 0
+    private let activeEnergy: Double
+    /// App water log id -> ml written to Health.
+    private(set) var waters: [UUID: Double] = [:]
 
     init(
         isAvailable: Bool = true, authorizationGranted: Bool = true,
-        profile: HealthBodyProfile = HealthBodyProfile(), samples: [HealthWeightSample] = []
+        profile: HealthBodyProfile = HealthBodyProfile(), samples: [HealthWeightSample] = [], activeEnergy: Double = 0
     ) {
+        self.activeEnergy = activeEnergy
         self.isAvailable = isAvailable
         self.authorizationGranted = authorizationGranted
         self.profile = profile
@@ -92,6 +109,19 @@ actor FakeHealthService: HealthService {
         let sample = HealthWeightSample(date: date, weightKg: kilograms, isFromThisApp: true)
         saved.append(sample)
         samples.append(sample)
+        return true
+    }
+
+    func activeEnergyBurned(on day: Date) async -> Double? { isAvailable ? (authorizationGranted ? activeEnergy : 0) : nil }
+
+    func saveWater(id: UUID, milliliters: Double, date: Date) async -> Bool {
+        guard isAvailable, authorizationGranted else { return false }
+        waters[id] = milliliters
+        return true
+    }
+
+    func deleteWater(id: UUID) async -> Bool {
+        waters[id] = nil
         return true
     }
 
