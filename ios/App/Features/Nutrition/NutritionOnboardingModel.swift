@@ -6,10 +6,6 @@ enum QuizStep: Hashable {
     case intro, weight, goalWeight, pace, activity, cooking, time, diet, plan
 }
 
-enum CookingSkill: String, Codable, CaseIterable { case beginner, comfortable, expert }
-enum CookingTime: String, Codable, CaseIterable { case quick, medium, relaxed }
-enum DietStyle: String, Codable, CaseIterable { case anything, vegetarian, vegan }
-
 /// Kitchen answers of the first-run quiz, kept on the device for the recipes page.
 struct NutritionPreferences: Codable, Equatable {
     var cooking: CookingSkill
