@@ -4,6 +4,7 @@ select plan(41);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-0000000000c3', 'c@example.test');
+insert into public.exercises (id, level, category, primary_muscles) values ('barbell_bench_press', 'beginner', 'strength', '{chest}');
 
 -- Data for B (owner of the shared sections). Inserted as the superuser, the way sync would have stored it.
 insert into public.routines (id, user_id, name, notes) values

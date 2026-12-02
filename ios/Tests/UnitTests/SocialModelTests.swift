@@ -181,7 +181,8 @@ import Testing
     private let carol = SocialPerson(id: UUID(), username: "carol", displayName: "Carol")
 
     @Test func listsAndRequestsReflectActions() async {
-        let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me"), people: [bob, carol], followers: [bob.id], incoming: [carol.id])
+        let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me"), people: [bob, carol], followers: [bob.id],
+            incoming: [carol.id])
         let model = FollowListModel(owner: nil, service: service)
         await model.load(.followers)
         await model.load(.requests)
@@ -210,7 +211,8 @@ import Testing
     private let me = SocialProfile(username: "me_lifts", displayName: "Me", sharesScore: true)
 
     private func service(profile: SocialProfile) -> FakeSocialService {
-        FakeSocialService(profile: profile, people: [bob], following: [bob.id], views: [bob.id: SocialProfileView(person: bob, stats: SharedStats(weeklyWorkouts: 2, score: 72))])
+        FakeSocialService(profile: profile, people: [bob], following: [bob.id], views: [bob.id: SocialProfileView(person: bob,
+            stats: SharedStats(weeklyWorkouts: 2, score: 72))])
     }
 
     @Test func ranksMeAmongPeopleIFollowAndMarksMyRow() async throws {

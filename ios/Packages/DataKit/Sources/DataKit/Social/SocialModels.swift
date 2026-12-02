@@ -90,8 +90,8 @@ public struct SocialPerson: Hashable, Identifiable, Sendable {
     public var isMe: Bool
 
     public init(
-        id: UUID, username: String, displayName: String, bio: String = "", avatar: Avatar = .default, isPrivate: Bool = true, iFollow: FollowState = .none, followsMe: Bool = false,
-        isMe: Bool = false
+        id: UUID, username: String, displayName: String, bio: String = "", avatar: Avatar = .default,
+        isPrivate: Bool = true, iFollow: FollowState = .none, followsMe: Bool = false, isMe: Bool = false
     ) {
         self.id = id
         self.username = username

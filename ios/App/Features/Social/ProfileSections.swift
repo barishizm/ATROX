@@ -104,8 +104,9 @@ struct ProfileSections: View {
         case .records:
             if view.records.isEmpty { EmptySection() } else { RecordList(records: view.records, unit: unit) }
         case .bodyWeight:
-            if let weight = view.bodyWeight, weight.latestKg != nil { BodyWeightBlock(weight: weight, unit: unit, isMe: ownProfile != nil) }
-            else { EmptySection() }
+            if let weight = view.bodyWeight, weight.latestKg != nil {
+                BodyWeightBlock(weight: weight, unit: unit, isMe: ownProfile != nil)
+            } else { EmptySection() }
         }
     }
 }

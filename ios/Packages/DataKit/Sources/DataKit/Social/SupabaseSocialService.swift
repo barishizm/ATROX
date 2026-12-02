@@ -202,7 +202,8 @@ public struct SupabaseSocialService: SocialService {
 
         var entry: RankingEntry {
             RankingEntry(
-                id: userId, rank: rank, username: username, displayName: displayName, avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), value: value, isProvisional: provisional ?? false, isMe: isMe
+                id: userId, rank: rank, username: username, displayName: displayName, avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto),
+                    value: value, isProvisional: provisional ?? false, isMe: isMe
             )
         }
     }
@@ -230,7 +231,8 @@ public struct SupabaseSocialService: SocialService {
 
         var profile: SocialProfile {
             SocialProfile(
-                username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isDiscoverable: isDiscoverable,
+                username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto),
+                    isDiscoverable: isDiscoverable,
                 isPrivate: isPrivate ?? true, sharesScore: shareScore,
                 activity: shareActivity.flatMap(SharingLevel.init(rawValue:)) ?? .off,
                 programs: shareProgramsRaw.flatMap(SharingLevel.init(rawValue:)) ?? .off,
@@ -260,7 +262,8 @@ public struct SupabaseSocialService: SocialService {
 
         var person: SocialPerson {
             SocialPerson(
-                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isPrivate: isPrivate ?? true,
+                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot,
+                    photoPath: avatarPhoto), isPrivate: isPrivate ?? true,
                 iFollow: FollowState(rawValue: iFollow) ?? .none, followsMe: followsMe, isMe: isMe
             )
         }
@@ -373,18 +376,21 @@ public struct SupabaseSocialService: SocialService {
 
         var view: SocialProfileView {
             let person = SocialPerson(
-                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isPrivate: isPrivate,
+                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot,
+                    photoPath: avatarPhoto), isPrivate: isPrivate,
                 iFollow: FollowState(rawValue: iFollow) ?? .none, followsMe: followsMe, isMe: isMe
             )
             return SocialProfileView(
                 person: person, followersCount: followersCount, followingCount: followingCount, pendingCount: pendingCount ?? 0,
                 joinedAt: joinedAt.flatMap(SupabaseSocialService.timestamp),
-                stats: stats.map { SharedStats(weeklyWorkouts: $0.weeklyWorkouts, workoutsTotal: $0.workoutsTotal, score: $0.score, scoreIsProvisional: $0.scoreProvisional ?? false) },
+                stats: stats.map { SharedStats(weeklyWorkouts: $0.weeklyWorkouts, workoutsTotal: $0.workoutsTotal, score: $0.score,
+                    scoreIsProvisional: $0.scoreProvisional ?? false) },
                 activityAccess: sections.activity, programsAccess: sections.programs, recordsAccess: sections.records,
                 bodyWeightAccess: sections.bodyWeight,
                 activity: (activity ?? []).compactMap { w in
                     SupabaseSocialService.timestamp(w.startedAt).map {
-                        SharedWorkout(id: w.id, name: w.name, startedAt: $0, durationSeconds: w.durationSeconds ?? 0, exerciseCount: w.exerciseCount, setCount: w.setCount, volumeKg: w.volumeKg)
+                        SharedWorkout(id: w.id, name: w.name, startedAt: $0, durationSeconds: w.durationSeconds ?? 0, exerciseCount: w.exerciseCount,
+                            setCount: w.setCount, volumeKg: w.volumeKg)
                     }
                 },
                 programs: (programs ?? []).map { program in
