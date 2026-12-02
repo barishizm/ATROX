@@ -22,6 +22,7 @@ public actor FakeSocialService: SocialService {
     private let takenUsernames: Set<String>
     public private(set) var reports: [(userId: UUID, reason: ReportReason, note: String?)] = []
     private var failure: SocialError?
+    private var profileViewFailure: SocialError?
     private var published: ScorePublication?
     public private(set) var publishCount = 0
 
@@ -41,6 +42,8 @@ public actor FakeSocialService: SocialService {
 
     /// Makes every following call throw `error` (nil restores normal behaviour).
     public func setFailure(_ error: SocialError?) { failure = error }
+    /// Fails only `profileView`, the way a server without the follow-graph migration does (everything older still works).
+    public func setProfileViewFailure(_ error: SocialError?) { profileViewFailure = error }
 
     public func myProfile() async throws -> SocialProfile? {
         try check()
@@ -144,6 +147,7 @@ public actor FakeSocialService: SocialService {
 
     public func profileView(of userId: UUID?, locale: String) async throws -> SocialProfileView? {
         try check()
+        if let profileViewFailure { throw profileViewFailure }
         guard let userId, userId != Self.meID else {
             guard let profile else { return nil }
             let me = SocialPerson(

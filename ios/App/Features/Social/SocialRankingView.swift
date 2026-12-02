@@ -2,8 +2,8 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Friends ranking (P087): tabs for score, workouts this week and progress this month. My row is highlighted.
-/// Only the published score, workout count or change appears here, never body weight or lifts.
+/// Ranking among the people I follow (P087): tabs for score, workouts this week and progress this month. My row is highlighted.
+/// Only the published score, workout count or change appears here; the other shared sections live on the profile.
 struct SocialRankingView: View {
     @State private var model: SocialRankingModel
 

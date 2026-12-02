@@ -16,7 +16,7 @@ struct ProfileRootView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                if let social, social.phase == .on { socialContent(social) } else { localContent }
+                if let social, social.phase == .on, !social.viewUnsupported { socialContent(social) } else { localContent }
                 if let sync = container.sync, sync.isAvailable,
                    SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
                     SyncStatusCard(sync: sync)

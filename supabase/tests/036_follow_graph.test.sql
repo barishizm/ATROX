@@ -1,6 +1,6 @@
 -- schema_32 · Follow graph: requests, open accounts, blocks, legacy mirroring, and the sharing levels of profile_view.
 begin;
-select plan(32);
+select plan(33);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-0000000000c3', 'c@example.test');
@@ -73,8 +73,14 @@ select is((select count(*) from public.list_follows('followers', tests.user_b())
 
 -- ===== open account follows at once, and can be seen by everyone at the "everyone" level =====
 select tests.authenticate_as(tests.user_b());
-select is(public.follow_user('00000000-0000-0000-0000-0000000000c3'), 'following', 'open account: follow is immediate');
 select is((public.profile_view('00000000-0000-0000-0000-0000000000c3') -> 'sections' ->> 'activity'), 'visible', 'open account, level everyone: visible to a non-follower');
+select is(public.follow_user('00000000-0000-0000-0000-0000000000c3'), 'following', 'open account: follow is immediate');
+
+-- A private account stays locked to strangers even at the "everyone" level.
+select tests.authenticate_as(tests.user_b());
+select public.update_my_social_profile('bob', 'Bob', '', '💪', 'ember', true, true, false, 'everyone', 'off', 'off', 'off');
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000c3');
+select is((public.profile_view(tests.user_b()) -> 'sections' ->> 'activity'), 'locked', 'private account at level everyone: still locked for a stranger');
 
 -- ===== blocks and unfollow =====
 select tests.authenticate_as(tests.user_a());

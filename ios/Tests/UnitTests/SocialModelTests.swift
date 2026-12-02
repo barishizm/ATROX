@@ -14,6 +14,18 @@ import Testing
         SocialModel(service: FakeSocialService(profile: profile, people: [bob, carol], incoming: incoming))
     }
 
+    @Test func aServerWithoutTheFollowGraphKeepsTheProfileUsable() async {
+        let service = FakeSocialService(profile: me, people: [bob])
+        await service.setProfileViewFailure(.unsupported)
+        let model = SocialModel(service: service)
+        await model.load()
+        #expect(model.phase == .on)
+        #expect(model.view == nil && model.viewFailed && model.viewUnsupported)
+        await service.setProfileViewFailure(nil)
+        await model.loadView()
+        #expect(model.view != nil && !model.viewUnsupported)
+    }
+
     @Test func startsOffWithoutProfile() async {
         let model = model()
         await model.load()

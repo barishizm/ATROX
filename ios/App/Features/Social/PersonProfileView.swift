@@ -70,6 +70,9 @@ struct PersonProfileView: View {
                     ProfileSections(view: view, unit: unit)
                 } else if person.isPrivate, person.iFollow != .following {
                     PrivateNotice(requested: person.iFollow == .requested)
+                } else {
+                    Text("social.person.nothing").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .frame(maxWidth: .infinity).padding(Spacing.lg).accessibilityIdentifier("person-nothing")
                 }
             }
             .padding(Spacing.md)

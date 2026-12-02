@@ -37,6 +37,8 @@ final class SocialModel {
     private(set) var searched = false
     /// The server could not give me a profile view (offline or an older deployment): the screen still shows what it has.
     private(set) var viewFailed = false
+    /// The server predates the follow graph: the profile tab keeps its local layout instead of an empty social one.
+    private(set) var viewUnsupported = false
 
     @ObservationIgnored private let service: any SocialService
     @ObservationIgnored private let languageCode: String
@@ -74,6 +76,7 @@ final class SocialModel {
         do {
             view = try await service.profileView(of: nil, locale: languageCode)
             viewFailed = view == nil
+            viewUnsupported = false
             if (view?.pendingCount ?? 0) > 0 {
                 requests = try await service.followList(.requests, of: nil)
             } else {
@@ -81,6 +84,7 @@ final class SocialModel {
             }
         } catch {
             viewFailed = true
+            if case SocialError.unsupported = error { viewUnsupported = true }
         }
     }
 

@@ -20711,23 +20711,6 @@
         }
       }
     },
-    "social.add" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add friend"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaş ekle"
-          }
-        }
-      }
-    },
     "social.block" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20878,38 +20861,6 @@
         }
       }
     },
-    "social.empty.body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a friend by username or share your invite to compare progress."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanıcı adıyla arkadaş ekle ya da davetini paylaşıp ilerlemeyi karşılaştır."
-          }
-        }
-      }
-    },
-    "social.empty.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No friends yet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz arkadaşın yok"
-          }
-        }
-      }
-    },
     "social.error.blocked" : {
       "localizations" : {
         "en" : {
@@ -21009,40 +20960,6 @@
         }
       }
     },
-    "social.form.color" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Color"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renk"
-          }
-        }
-      }
-    },
-    "social.form.discoverable" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let people find me by username"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanıcı adımla bulunabileyim"
-          }
-        }
-      }
-    },
     "social.form.displayname" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21056,39 +20973,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Görünen ad"
-          }
-        }
-      }
-    },
-    "social.form.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Both switches are off until you turn them on. Friends only ever see your Strength Score if you share it; never your body weight or lifts."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İki anahtar sen açana kadar kapalı. Arkadaşların Güç Skorunu yalnızca paylaşırsan görür; vücut ağırlığını ve kaldırışlarını asla."
-          }
-        }
-      }
-    },
-    "social.form.sharescore" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share my Strength Score with friends"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç Skorumu arkadaşlarımla paylaş"
           }
         }
       }
@@ -21143,89 +21027,6 @@
         }
       }
     },
-    "social.friend.noscore" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This friend is not sharing their score."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu arkadaşın skorunu paylaşmıyor."
-          }
-        }
-      }
-    },
-    "social.friend.weekly" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workouts this week"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hafta antrenman"
-          }
-        }
-      }
-    },
-    "social.friends.badge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Friends"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaş"
-          }
-        }
-      }
-    },
-    "social.friends.section" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Friends"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaşlar"
-          }
-        }
-      }
-    },
-    "social.friends.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Friends"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaşlar"
-          }
-        }
-      }
-    },
     "social.invite" : {
       "localizations" : {
         "en" : {
@@ -21238,23 +21039,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daveti paylaş"
-          }
-        }
-      }
-    },
-    "social.invite.itsme" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is your own invite link. Share it with a friend."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu senin kendi davet bağlantın. Bir arkadaşınla paylaş."
           }
         }
       }
@@ -21272,40 +21056,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu kişi bulunamadı. Bağlantı eski olabilir veya hesap silinmiş olabilir."
-          }
-        }
-      }
-    },
-    "social.invite.text %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Train with me on ATROX! My username is @%@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX'ta benimle antrenman yap! Kullanıcı adım @%@."
-          }
-        }
-      }
-    },
-    "social.invite.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invitation"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Davet"
           }
         }
       }
@@ -21371,39 +21121,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Birlikte antrenman yaptığın kişileri takip et"
-          }
-        }
-      }
-    },
-    "social.pending" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bekliyor"
-          }
-        }
-      }
-    },
-    "social.provisional" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Provisional"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçici"
           }
         }
       }
@@ -21532,23 +21249,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıralama"
-          }
-        }
-      }
-    },
-    "social.remove" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove friend"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaşlıktan çıkar"
           }
         }
       }
@@ -21757,40 +21457,6 @@
         }
       }
     },
-    "social.requests.incoming" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requests for you"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelen istekler"
-          }
-        }
-      }
-    },
-    "social.requests.outgoing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sent requests"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gönderilen istekler"
-          }
-        }
-      }
-    },
     "social.save" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21852,57 +21518,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kullanıcı adı"
-          }
-        }
-      }
-    },
-    "social.settings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Friends settings"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arkadaş ayarları"
-          }
-        }
-      }
-    },
-    "social.state.off" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapalı"
-          }
-        }
-      }
-    },
-    "social.state.on" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Açık"
           }
         }
       }
@@ -30976,6 +30591,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İstekler"
+          }
+        }
+      }
+    },
+    "social.person.nothing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing shared yet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz paylaştığı bir şey yok."
           }
         }
       }
