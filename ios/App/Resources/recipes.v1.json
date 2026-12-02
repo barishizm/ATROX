@@ -1,0 +1,3275 @@
+{
+  "format": "atrox.recipes",
+  "recipes": [
+    {
+      "active_minutes": 15,
+      "course": "breakfast",
+      "cuisine": "TR",
+      "diet": "vegetarian",
+      "difficulty": "easy",
+      "id": "menemen",
+      "ingredients": [
+        {
+          "grams": 200,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "4 large",
+            "tr": "4 adet"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "3 medium",
+            "tr": "3 orta boy"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "green_pepper",
+          "name": {
+            "en": "Green peppers",
+            "tr": "Yeşil biber"
+          },
+          "note": {
+            "en": "4 long green peppers",
+            "tr": "4 sivri biber"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 9.3,
+        "fat_g": 14.9,
+        "grams": 315,
+        "kcal": 226,
+        "protein_g": 14.4
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Menemen",
+          "steps": [
+            "Slice the peppers into thin rings; peel the tomatoes and dice them.",
+            "Heat the olive oil in a pan and cook the peppers for 3–4 minutes until soft.",
+            "Add the tomatoes and cook over medium heat for 5–6 minutes until most of the juice has gone; season with salt and chilli flakes.",
+            "Crack in the eggs, stir gently a few times and take the pan off the heat while the eggs are still soft.",
+            "Serve hot with whole-wheat bread."
+          ],
+          "summary": "Turkish scrambled eggs softly cooked with tomatoes and peppers: quick, filling and high in protein.",
+          "tip": "After training, add a bowl of Greek yogurt for about 10 g more protein."
+        },
+        "tr": {
+          "name": "Menemen",
+          "steps": [
+            "Biberleri ince halkalar halinde doğra, domatesleri kabuğunu soyup küp küp kes.",
+            "Zeytinyağını tavada ısıt, biberleri 3–4 dakika yumuşayana kadar kavur.",
+            "Domatesleri ekle, suyunu çekene kadar orta ateşte 5–6 dakika pişir; tuz ve pul biberle tatlandır.",
+            "Yumurtaları tavaya kır, birkaç kez yavaşça karıştır ve yumurtalar sulu kıvamdayken ocaktan al.",
+            "Tam buğday ekmeğiyle sıcak servis et."
+          ],
+          "summary": "Domates ve biberle yumuşak pişen klasik Türk kahvaltısı; hızlı, doyurucu ve protein dolu.",
+          "tip": "Antrenman sonrası için bir kase süzme yoğurt eklersen protein 10 g kadar artar."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 15,
+      "course": "breakfast",
+      "cuisine": "TR",
+      "diet": "vegetarian",
+      "difficulty": "medium",
+      "id": "cilbir",
+      "ingredients": [
+        {
+          "grams": 200,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "4 large",
+            "tr": "4 adet"
+          }
+        },
+        {
+          "grams": 250,
+          "id": "greek_yogurt",
+          "name": {
+            "en": "Greek yogurt",
+            "tr": "Süzme yoğurt"
+          },
+          "note": null
+        },
+        {
+          "grams": 5,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "1 clove",
+            "tr": "1 diş"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "butter",
+          "name": {
+            "en": "Butter",
+            "tr": "Tereyağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 6.5,
+        "fat_g": 16.0,
+        "grams": 232,
+        "kcal": 274,
+        "protein_g": 25.2
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Çılbır",
+          "steps": [
+            "Grate the garlic, mix it with the yogurt and a pinch of salt, and divide between two bowls to come to room temperature.",
+            "Bring a wide pot of water to the boil, add a tablespoon of vinegar and lower the heat to a gentle simmer.",
+            "Crack each egg into a small cup first, then swirl the water and slide the egg into the centre.",
+            "Poach for 3 minutes, lift out with a slotted spoon, drain on kitchen paper and set on the yogurt.",
+            "Melt the butter in a small pan, stir in the chilli flakes for 20 seconds and spoon it over the eggs."
+          ],
+          "summary": "Poached eggs on garlicky Greek yogurt with chilli butter: lots of protein in very little time.",
+          "tip": "The vinegar only helps the whites hold together; it adds next to nothing nutritionally."
+        },
+        "tr": {
+          "name": "Çılbır",
+          "steps": [
+            "Sarımsağı rendele, süzme yoğurt ve bir tutam tuzla karıştırıp oda sıcaklığına gelmesi için iki kaseye paylaştır.",
+            "Geniş bir tencerede suyu kaynat, bir yemek kaşığı sirke ekle ve ateşi kıs; su hafifçe fokurdasın.",
+            "Her yumurtayı önce küçük bir kaseye kır, sonra suyu kaşıkla döndürüp ortasına bırak.",
+            "Yumurtaları 3 dakika pişir, kevgirle alıp kâğıt havluda süzdür ve yoğurdun üstüne yerleştir.",
+            "Tereyağını küçük bir tavada erit, pul biberi ekleyip 20 saniye çevir ve yumurtaların üstüne gezdir."
+          ],
+          "summary": "Sarımsaklı süzme yoğurdun üstünde poşe yumurta ve pul biberli tereyağı; kısa sürede yüksek protein.",
+          "tip": "Sirke yalnızca yumurta akının toplanmasına yardım eder, besin değerine katkısı yok denecek kadar azdır."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 35,
+      "course": "soup",
+      "cuisine": "TR",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "mercimek_corbasi",
+      "ingredients": [
+        {
+          "grams": 250,
+          "id": "red_lentil",
+          "name": {
+            "en": "Red lentils",
+            "tr": "Kırmızı mercimek"
+          },
+          "note": {
+            "en": "1¼ cups",
+            "tr": "1 su bardağı dolusu"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 medium",
+            "tr": "1 orta boy"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "carrot",
+          "name": {
+            "en": "Carrot",
+            "tr": "Havuç"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "potato",
+          "name": {
+            "en": "Potatoes",
+            "tr": "Patates"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "½ lemon",
+            "tr": "yarım limon"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 49.8,
+        "fat_g": 6.5,
+        "grams": 154,
+        "kcal": 312,
+        "protein_g": 16.2
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Red Lentil Soup",
+          "steps": [
+            "Rinse the lentils until the water runs clear. Finely dice the onion, carrot and potato.",
+            "Cook the onion in the olive oil for 3 minutes, add the tomato paste and stir for 1 more minute.",
+            "Add the carrot, potato, lentils and 1.5 litres of hot water; simmer, lid ajar, for 25 minutes.",
+            "When the lentils have fallen apart, blend until smooth; add hot water if too thick and season with salt and cumin.",
+            "Serve with a squeeze of lemon and a pinch of chilli flakes."
+          ],
+          "summary": "A smooth, filling Turkish classic with red lentils, carrot and potato; fully plant-based.",
+          "tip": "With a slice of whole-wheat bread and a bowl of yogurt it becomes a complete meal."
+        },
+        "tr": {
+          "name": "Mercimek Çorbası",
+          "steps": [
+            "Mercimeği suyu berraklaşana kadar yıka. Soğanı, havucu ve patatesi küçük küp doğra.",
+            "Zeytinyağında soğanı 3 dakika kavur, salçayı ekleyip 1 dakika daha çevir.",
+            "Havuç, patates, mercimek ve 1,5 litre sıcak suyu ekle; kapağı aralık, kısık ateşte 25 dakika pişir.",
+            "Mercimekler dağılınca blenderdan geçir; çok koyuysa biraz sıcak su ekle, tuz ve kimyonla tatlandır.",
+            "Limon suyu sıkıp pul biberle servis et."
+          ],
+          "summary": "Kırmızı mercimek, havuç ve patatesle pürüzsüz, tok tutan klasik çorba; tamamen bitkisel.",
+          "tip": "Yanına bir dilim tam buğday ekmeği ve bir kase yoğurt koyarsan tam bir öğün olur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 20,
+      "course": "side",
+      "cuisine": "TR",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "kisir",
+      "ingredients": [
+        {
+          "grams": 200,
+          "id": "bulgur",
+          "name": {
+            "en": "Bulgur",
+            "tr": "Bulgur"
+          },
+          "note": {
+            "en": "1 cup fine bulgur",
+            "tr": "1 su bardağı ince bulgur"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "chickpea_canned",
+          "name": {
+            "en": "Canned chickpeas, drained",
+            "tr": "Haşlanmış nohut (konserve)"
+          },
+          "note": {
+            "en": "1 can, drained",
+            "tr": "1 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "2 medium",
+            "tr": "2 orta boy"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "cucumber",
+          "name": {
+            "en": "Cucumber",
+            "tr": "Salatalık"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 50,
+          "id": "spring_onion",
+          "name": {
+            "en": "Spring onions",
+            "tr": "Taze soğan"
+          },
+          "note": {
+            "en": "4 stalks",
+            "tr": "4 dal"
+          }
+        },
+        {
+          "grams": 50,
+          "id": "parsley",
+          "name": {
+            "en": "Parsley",
+            "tr": "Maydanoz"
+          },
+          "note": {
+            "en": "½ bunch",
+            "tr": "yarım demet"
+          }
+        },
+        {
+          "grams": 40,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "1 lemon",
+            "tr": "1 limon"
+          }
+        },
+        {
+          "grams": 25,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 56.3,
+        "fat_g": 8.6,
+        "grams": 236,
+        "kcal": 327,
+        "protein_g": 11.3
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Bulgur Salad with Chickpeas",
+          "steps": [
+            "Put the bulgur in a wide bowl, pour over 1 cup of boiling water, cover and leave for 10 minutes.",
+            "Add the tomato paste and olive oil and knead them into the bulgur with your hands.",
+            "Finely chop the tomatoes, cucumber, spring onions and parsley.",
+            "Add the vegetables, drained chickpeas and lemon juice; season with salt, cumin and chilli flakes.",
+            "Serve cold; it is also good wrapped in lettuce leaves."
+          ],
+          "summary": "Fine bulgur with tomato paste, lots of herbs and chickpeas for extra protein.",
+          "tip": "It is light on protein; serve it with grilled chicken or a bowl of yogurt."
+        },
+        "tr": {
+          "name": "Nohutlu Kısır",
+          "steps": [
+            "Bulguru geniş bir kaba al, üzerine 1 su bardağı kaynar su dök, kapağını kapatıp 10 dakika demlendir.",
+            "Salçayı ve zeytinyağını ekleyip bulguru ellerinle iyice yoğur.",
+            "Domatesi, salatalığı, taze soğanı ve maydanozu ince ince doğra.",
+            "Sebzeleri, süzülmüş nohudu ve limon suyunu bulgura ekle; tuz, kimyon ve pul biberle tatlandır.",
+            "Soğuk servis et; marul yaprağına sararak da yiyebilirsin."
+          ],
+          "summary": "Salçalı ince bulgur, bol yeşillik ve nohutla zenginleşen ferah bir salata.",
+          "tip": "Kısır protein açısından hafif kalır; yanına ızgara tavuk ya da bir kase yoğurt koy."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 15,
+      "course": "side",
+      "cuisine": "TR",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "piyaz",
+      "ingredients": [
+        {
+          "grams": 400,
+          "id": "white_bean_canned",
+          "name": {
+            "en": "Canned white beans, drained",
+            "tr": "Haşlanmış kuru fasulye (konserve)"
+          },
+          "note": {
+            "en": "2 cans, drained",
+            "tr": "2 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 80,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 small red onion",
+            "tr": "1 küçük kırmızı soğan"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "parsley",
+          "name": {
+            "en": "Parsley",
+            "tr": "Maydanoz"
+          },
+          "note": {
+            "en": "a handful",
+            "tr": "birkaç dal"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "1 lemon",
+            "tr": "1 limon"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 51.0,
+        "fat_g": 8.4,
+        "grams": 352,
+        "kcal": 332,
+        "protein_g": 16.1
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "White Bean Salad",
+          "steps": [
+            "Rinse the beans in a sieve and drain well.",
+            "Slice the onion thinly, rub with a pinch of salt, leave for 5 minutes to soften the bite, then rinse.",
+            "Dice the tomato and finely chop the parsley.",
+            "Combine everything; dress with the olive oil, lemon juice, salt and sumac.",
+            "Chill for 10 minutes if you like, then serve."
+          ],
+          "summary": "Turkish white bean salad with red onion, parsley and lemon, packed with protein.",
+          "tip": "A classic side for köfte or grilled fish, and a light lunch on its own."
+        },
+        "tr": {
+          "name": "Piyaz",
+          "steps": [
+            "Fasulyeleri süzgeçte durula ve suyunu iyice süzdür.",
+            "Soğanı ince piyazlık doğra, bir tutam tuzla ovup acısını almak için 5 dakika beklet ve durula.",
+            "Domatesi küp küp, maydanozu ince doğra.",
+            "Hepsini bir kapta birleştir; zeytinyağı, limon suyu, tuz ve sumakla harmanla.",
+            "İstersen 10 dakika buzdolabında dinlendirip servis et."
+          ],
+          "summary": "Haşlanmış kuru fasulye, kırmızı soğan ve maydanozla limonlu, protein dolu bir salata.",
+          "tip": "Köfte ya da ızgara balığın yanında klasik bir eşlikçidir; tek başına da hafif bir öğle yemeği olur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 45,
+      "course": "side",
+      "cuisine": "TR",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "zeytinyagli_taze_fasulye",
+      "ingredients": [
+        {
+          "grams": 700,
+          "id": "green_beans",
+          "name": {
+            "en": "Green beans",
+            "tr": "Taze fasulye"
+          },
+          "note": null
+        },
+        {
+          "grams": 150,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "3 medium",
+            "tr": "3 orta boy"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "2 cloves",
+            "tr": "2 diş"
+          }
+        },
+        {
+          "grams": 40,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "3 tbsp",
+            "tr": "3 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 19.4,
+        "fat_g": 10.6,
+        "grams": 300,
+        "kcal": 175,
+        "protein_g": 4.4
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Green Beans in Olive Oil",
+          "steps": [
+            "Top and tail the beans, remove any strings and cut them into two or three pieces.",
+            "Slice the onion and soften it with the garlic in the olive oil for 5 minutes.",
+            "Add the beans, cover and let them steam in their own juices for 5 minutes.",
+            "Add the grated tomatoes, ½ cup hot water, salt and a pinch of sugar; simmer gently for 30 minutes.",
+            "Let it cool in the pot and serve at room temperature."
+          ],
+          "summary": "Green beans slowly braised with tomato and olive oil, served at room temperature.",
+          "tip": "This side is low in protein; pair it with yogurt and bulgur pilaf or grilled chicken."
+        },
+        "tr": {
+          "name": "Zeytinyağlı Taze Fasulye",
+          "steps": [
+            "Fasulyelerin uçlarını ve kılçıklarını ayıkla, ikiye ya da üçe böl.",
+            "Soğanı yarım ay doğra, zeytinyağında sarımsakla birlikte 5 dakika yumuşat.",
+            "Fasulyeleri ekle, kapağı kapalı 5 dakika kendi buharında çevir.",
+            "Rendelenmiş domatesi, yarım su bardağı sıcak suyu, tuzu ve bir tutam şekeri ekle; kısık ateşte 30 dakika pişir.",
+            "Tenceresinde soğumaya bırak ve oda sıcaklığında servis et."
+          ],
+          "summary": "Domates ve zeytinyağıyla ağır ağır pişen, soğuk servis edilen klasik zeytinyağlı.",
+          "tip": "Proteini düşük bir yan yemektir; yoğurt ve bulgur pilavı ya da ızgara tavukla tamamla."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 30,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "nohutlu_ispanak",
+      "ingredients": [
+        {
+          "grams": 500,
+          "id": "spinach",
+          "name": {
+            "en": "Spinach",
+            "tr": "Ispanak"
+          },
+          "note": {
+            "en": "1 large bunch",
+            "tr": "1 büyük demet"
+          }
+        },
+        {
+          "grams": 400,
+          "id": "chickpea_canned",
+          "name": {
+            "en": "Canned chickpeas, drained",
+            "tr": "Haşlanmış nohut (konserve)"
+          },
+          "note": {
+            "en": "2 cans, drained",
+            "tr": "2 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 medium",
+            "tr": "1 orta boy"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "white_rice",
+          "name": {
+            "en": "White rice",
+            "tr": "Pirinç"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 49.1,
+        "fat_g": 11.1,
+        "grams": 363,
+        "kcal": 341,
+        "protein_g": 15.6
+      },
+      "servings": 3,
+      "translations": {
+        "en": {
+          "name": "Spinach with Chickpeas",
+          "steps": [
+            "Wash the spinach well and chop it roughly.",
+            "Cook the onion in the olive oil for 4 minutes, add the tomato paste and stir for 1 minute.",
+            "Add the rice and drained chickpeas, pour in 1 cup hot water and cook for 5 minutes.",
+            "Add the spinach, stirring as it wilts; season with salt and pepper, cover and cook for 10 minutes.",
+            "Serve with a squeeze of lemon."
+          ],
+          "summary": "A light, saucy spinach stew made filling with chickpeas; fully plant-based.",
+          "tip": "A bowl of yogurt on the side adds flavour and protein."
+        },
+        "tr": {
+          "name": "Nohutlu Ispanak",
+          "steps": [
+            "Ispanağı bol suda yıka ve iri iri doğra.",
+            "Soğanı zeytinyağında 4 dakika kavur, salçayı ekleyip 1 dakika çevir.",
+            "Pirinci ve süzülmüş nohudu ekle, 1 su bardağı sıcak su dök ve 5 dakika pişir.",
+            "Ispanağı ekle, söndükçe karıştır; tuz ve karabiberle tatlandırıp kapağı kapalı 10 dakika pişir.",
+            "Üzerine limon sıkarak servis et."
+          ],
+          "summary": "Nohutla doyurucu hale gelen, sulu ve hafif ıspanak yemeği; tamamen bitkisel.",
+          "tip": "Yanına bir kase yoğurt koyarsan hem lezzet hem protein artar."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 40,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "tavuk_sis_bulgur",
+      "ingredients": [
+        {
+          "grams": 400,
+          "id": "chicken_breast",
+          "name": {
+            "en": "Chicken breast",
+            "tr": "Tavuk göğsü"
+          },
+          "note": null
+        },
+        {
+          "grams": 60,
+          "id": "greek_yogurt",
+          "name": {
+            "en": "Greek yogurt",
+            "tr": "Süzme yoğurt"
+          },
+          "note": {
+            "en": "3 tbsp",
+            "tr": "3 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "green_pepper",
+          "name": {
+            "en": "Green peppers",
+            "tr": "Yeşil biber"
+          },
+          "note": {
+            "en": "3 long green peppers",
+            "tr": "3 sivri biber"
+          }
+        },
+        {
+          "grams": 80,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        },
+        {
+          "grams": 140,
+          "id": "bulgur",
+          "name": {
+            "en": "Bulgur",
+            "tr": "Bulgur"
+          },
+          "note": {
+            "en": "¾ cup coarse bulgur",
+            "tr": "¾ su bardağı pilavlık bulgur"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "1 medium",
+            "tr": "1 orta boy"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 63.2,
+        "fat_g": 14.5,
+        "grams": 452,
+        "kcal": 607,
+        "protein_g": 58.1
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Chicken Skewers with Bulgur Pilaf",
+          "steps": [
+            "Cube the chicken; mix with the yogurt, half the tomato paste, half the olive oil, cumin, chilli flakes and salt; chill for at least 30 minutes.",
+            "Thread the chicken onto skewers with pieces of pepper and onion.",
+            "Grill, or roast at 220 °C, for 12–15 minutes, turning now and then.",
+            "Meanwhile, cook the grated tomato and the rest of the paste in the remaining oil for 2 minutes, then add the bulgur.",
+            "Add 1½ cups hot water and salt, simmer gently for 15 minutes and rest for 5 minutes.",
+            "Serve the skewers next to the pilaf."
+          ],
+          "summary": "Yogurt-marinated chicken skewers with tomato bulgur pilaf: a high-protein plate for training days.",
+          "tip": "Marinate the night before and dinner is ready in 25 minutes."
+        },
+        "tr": {
+          "name": "Tavuk Şiş, Bulgur Pilavı",
+          "steps": [
+            "Tavuğu kuşbaşı doğra; yoğurt, salçanın yarısı, yarım kaşık zeytinyağı, kimyon, pul biber ve tuzla karıştırıp en az 30 dakika buzdolabında beklet.",
+            "Tavuğu biber ve soğan parçalarıyla şişlere diz.",
+            "Şişleri ızgarada ya da 220 °C fırında, arada bir çevirerek 12–15 dakika pişir.",
+            "Bu sırada kalan zeytinyağında rendelenmiş domates ve kalan salçayı 2 dakika çevir, bulguru ekle.",
+            "1,5 su bardağı sıcak su ve tuz ekleyip kısık ateşte 15 dakika pişir, 5 dakika demlendir.",
+            "Şişleri pilavın yanında servis et."
+          ],
+          "summary": "Yoğurtlu marine tavuk şiş ve domatesli bulgur pilavı; antrenman günleri için yüksek proteinli tabak.",
+          "tip": "Marineyi bir gece önceden hazırlarsan akşam 25 dakikada yemek hazır olur."
+        }
+      },
+      "wait": "marinate"
+    },
+    {
+      "active_minutes": 40,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "anything",
+      "difficulty": "easy",
+      "id": "firinda_levrek",
+      "ingredients": [
+        {
+          "grams": 400,
+          "id": "sea_bass",
+          "name": {
+            "en": "Sea bass fillets",
+            "tr": "Levrek fileto"
+          },
+          "note": {
+            "en": "2 large fillets",
+            "tr": "2 büyük fileto"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "potato",
+          "name": {
+            "en": "Potatoes",
+            "tr": "Patates"
+          },
+          "note": {
+            "en": "2 medium",
+            "tr": "2 orta boy"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "zucchini",
+          "name": {
+            "en": "Zucchini",
+            "tr": "Kabak"
+          },
+          "note": {
+            "en": "1 medium",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "½ lemon",
+            "tr": "yarım limon"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 33.0,
+        "fat_g": 12.1,
+        "grams": 542,
+        "kcal": 408,
+        "protein_g": 41.8
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Baked Sea Bass with Vegetables",
+          "steps": [
+            "Heat the oven to 200 °C. Slice the potatoes thinly and the zucchini and tomato into rounds.",
+            "Spread the potatoes on a tray, toss with half the oil and salt and roast for 15 minutes.",
+            "Add the zucchini and tomato and lay the fish fillets on top of the vegetables.",
+            "Brush the fish with the rest of the oil and the lemon juice; season with salt and pepper.",
+            "Bake for 15–18 minutes, until the fish flakes easily; serve with dill."
+          ],
+          "summary": "Lemony sea bass baked on one tray with potatoes and zucchini: few dishes, lots of protein.",
+          "tip": "Sea bream works the same way in the same time."
+        },
+        "tr": {
+          "name": "Fırında Levrek",
+          "steps": [
+            "Fırını 200 °C'ye ısıt. Patatesleri ince dilimle, kabak ve domatesi halka halka kes.",
+            "Patatesleri tepsiye diz, zeytinyağının yarısı ve tuzla harmanla, 15 dakika fırında ön pişir.",
+            "Kabak ve domatesi ekle, levrek filetolarını sebzelerin üstüne yerleştir.",
+            "Balığa kalan zeytinyağını, limon suyunu, tuz ve karabiberi sür.",
+            "15–18 dakika, balık kolayca lif lif ayrılana kadar pişir; dereotu ile servis et."
+          ],
+          "summary": "Patates ve kabakla aynı tepside pişen limonlu levrek; az bulaşık, bol protein.",
+          "tip": "Levrek yerine çipura da aynı sürede pişer."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 70,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "izmir_kofte",
+      "ingredients": [
+        {
+          "grams": 500,
+          "id": "beef_lean_ground",
+          "name": {
+            "en": "Lean ground beef (90/10)",
+            "tr": "Az yağlı kıyma (%10)"
+          },
+          "note": null
+        },
+        {
+          "grams": 100,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 medium, grated",
+            "tr": "1 orta boy, rendelenmiş"
+          }
+        },
+        {
+          "grams": 50,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 500,
+          "id": "potato",
+          "name": {
+            "en": "Potatoes",
+            "tr": "Patates"
+          },
+          "note": {
+            "en": "4 medium",
+            "tr": "4 orta boy"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "green_pepper",
+          "name": {
+            "en": "Green peppers",
+            "tr": "Yeşil biber"
+          },
+          "note": {
+            "en": "6 long green peppers",
+            "tr": "6 sivri biber"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "3 medium",
+            "tr": "3 orta boy"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 30.9,
+        "fat_g": 17.8,
+        "grams": 424,
+        "kcal": 407,
+        "protein_g": 30.8
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "İzmir Köfte",
+          "steps": [
+            "Heat the oven to 200 °C. Knead the beef with the grated onion, egg, cumin, salt and pepper for 3 minutes.",
+            "Shape walnut-sized pieces into fingers and sear them in a non-stick pan for a minute on each side.",
+            "Cut the potatoes into thick wedges, toss with the oil and roast on a tray for 15 minutes.",
+            "Tuck the meatballs between the potatoes and lay the peppers and tomato slices on top.",
+            "Thin the tomato paste with 1½ cups hot water and pour it over; bake covered with foil for 25 minutes, then uncovered for 10."
+          ],
+          "summary": "Meatballs baked in tomato sauce with potatoes and peppers, made lighter with lean beef and no bread.",
+          "tip": "Serve with bulgur pilaf or white bean salad instead of bread for a more balanced plate."
+        },
+        "tr": {
+          "name": "İzmir Köfte",
+          "steps": [
+            "Fırını 200 °C'ye ısıt. Kıymayı rendelenmiş soğan, yumurta, kimyon, tuz ve karabiberle 3 dakika yoğur.",
+            "Ceviz büyüklüğünde parçalar alıp parmak köfte şekli ver; yapışmaz tavada her yüzünü 1'er dakika mühürle.",
+            "Patatesleri kalın elma dilim kes, zeytinyağıyla harmanlayıp tepside 15 dakika ön pişir.",
+            "Köfteleri patateslerin arasına, biberleri ve domates dilimlerini üstüne diz.",
+            "Salçayı 1,5 su bardağı sıcak suyla açıp tepsiye dök; folyoyla kapatıp 25 dakika, sonra açık 10 dakika pişir."
+          ],
+          "summary": "Fırında patates ve biberle domates sosunda pişen köfte; ekmeksiz, yağsız kıymayla hafifletilmiş.",
+          "tip": "Ekmek yerine bulgur pilavı ya da yanında piyazla daha dengeli bir tabak olur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 100,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "etli_kuru_fasulye",
+      "ingredients": [
+        {
+          "grams": 300,
+          "id": "navy_bean_dry",
+          "name": {
+            "en": "Dried white beans",
+            "tr": "Kuru fasulye"
+          },
+          "note": {
+            "en": "1½ cups",
+            "tr": "1,5 su bardağı"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "beef_round",
+          "name": {
+            "en": "Lean beef, diced",
+            "tr": "Yağsız dana eti (kuşbaşı)"
+          },
+          "note": {
+            "en": "diced",
+            "tr": "kuşbaşı"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "tomato_paste",
+          "name": {
+            "en": "Tomato paste",
+            "tr": "Domates salçası"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 51.9,
+        "fat_g": 7.2,
+        "grams": 236,
+        "kcal": 405,
+        "protein_g": 35.5
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "White Beans with Beef",
+          "steps": [
+            "Soak the beans overnight in plenty of water.",
+            "Next day drain them, boil in fresh water for 10 minutes and drain again.",
+            "Brown the beef in the oil for 10 minutes until its juices have evaporated, add the chopped onion and cook 5 minutes more.",
+            "Add the tomato paste and grated tomato and cook for 2 minutes.",
+            "Add the beans and hot water to cover by three fingers; simmer covered for 60–70 minutes.",
+            "When the beans are tender, salt them, cook 10 minutes more and let them rest."
+          ],
+          "summary": "Turkey's classic slow-cooked white beans with lean beef: plant and animal protein together.",
+          "tip": "In a pressure cooker the simmering time drops to 25 minutes."
+        },
+        "tr": {
+          "name": "Etli Kuru Fasulye",
+          "steps": [
+            "Fasulyeleri bir gece önceden bol suda ıslat.",
+            "Ertesi gün fasulyeleri süz, yeni suda 10 dakika haşlayıp suyunu dök.",
+            "Tencerede zeytinyağında eti suyunu salıp çekene kadar 10 dakika kavur, doğranmış soğanı ekleyip 5 dakika daha çevir.",
+            "Salçayı ve rendelenmiş domatesi ekle, 2 dakika kavur.",
+            "Fasulyeleri ve üstünü 3 parmak geçecek kadar sıcak su ekle; kapağı kapalı, kısık ateşte 60–70 dakika pişir.",
+            "Fasulyeler yumuşayınca tuzunu ekle, 10 dakika daha pişirip dinlendir."
+          ],
+          "summary": "Yağsız dana etiyle ağır ateşte pişen klasik kuru fasulye; bitkisel ve hayvansal protein bir arada.",
+          "tip": "Düdüklü tencerede pişirme süresi 25 dakikaya iner."
+        }
+      },
+      "wait": "overnight"
+    },
+    {
+      "active_minutes": 120,
+      "course": "main",
+      "cuisine": "TR",
+      "diet": "anything",
+      "difficulty": "hard",
+      "id": "manti",
+      "ingredients": [
+        {
+          "grams": 300,
+          "id": "flour_ap",
+          "name": {
+            "en": "All-purpose flour",
+            "tr": "Un"
+          },
+          "note": {
+            "en": "2½ cups",
+            "tr": "2,5 su bardağı"
+          }
+        },
+        {
+          "grams": 50,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "beef_lean_ground",
+          "name": {
+            "en": "Lean ground beef (90/10)",
+            "tr": "Az yağlı kıyma (%10)"
+          },
+          "note": null
+        },
+        {
+          "grams": 100,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 medium, grated",
+            "tr": "1 orta boy, rendelenmiş"
+          }
+        },
+        {
+          "grams": 400,
+          "id": "greek_yogurt",
+          "name": {
+            "en": "Greek yogurt",
+            "tr": "Süzme yoğurt"
+          },
+          "note": null
+        },
+        {
+          "grams": 8,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "2 cloves",
+            "tr": "2 diş"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "butter",
+          "name": {
+            "en": "Butter",
+            "tr": "Tereyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 64.3,
+        "fat_g": 14.4,
+        "grams": 293,
+        "kcal": 536,
+        "protein_g": 34.7
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Turkish Dumplings (Mantı)",
+          "steps": [
+            "Knead the flour, egg, a pinch of salt and about 120 ml warm water for 10 minutes into a firm dough; cover and rest for 30 minutes.",
+            "Mix the beef with the grated onion, salt and pepper.",
+            "Divide the dough in two and roll each piece out on a floured surface to 1–2 mm; cut into 2 cm squares.",
+            "Put a chickpea-sized bit of filling in the centre of each square and pinch the four corners together.",
+            "Boil the dumplings in salted water for 10–12 minutes.",
+            "Mix the garlic into the yogurt. Drain the dumplings onto the yogurt and spoon over butter sizzled with chilli flakes."
+          ],
+          "summary": "Hand-rolled dough, lean beef filling and plenty of garlic yogurt: a Kayseri classic that rewards patience.",
+          "tip": "Freeze the shaped dumplings on a tray, then bag them; they keep for a month."
+        },
+        "tr": {
+          "name": "Mantı",
+          "steps": [
+            "Unu, yumurtayı, bir tutam tuzu ve yaklaşık 120 ml ılık suyu sert bir hamur olana kadar 10 dakika yoğur; üstünü örtüp 30 dakika dinlendir.",
+            "Kıymayı rendelenmiş soğan, tuz ve karabiberle karıştır.",
+            "Hamuru iki parçaya bölüp unlanmış tezgâhta 1–2 mm inceliğinde aç ve 2 cm'lik kareler kes.",
+            "Her karenin ortasına nohut büyüklüğünde iç koy, dört köşesini birleştirip bohça yap.",
+            "Mantıları tuzlu kaynar suda 10–12 dakika haşla.",
+            "Sarımsağı süzme yoğurtla karıştır. Mantıları süzüp yoğurdun üstüne al, pul biberle kızdırılmış tereyağını gezdir."
+          ],
+          "summary": "Elde açılan hamur, yağsız kıymalı iç ve bol sarımsaklı yoğurtla sabır isteyen bir Kayseri klasiği.",
+          "tip": "Bohçalanmış mantıyı tepside dondurup poşetlersen bir ay saklayabilirsin."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 5,
+      "course": "breakfast",
+      "cuisine": "INT",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "overnight_oats",
+      "ingredients": [
+        {
+          "grams": 60,
+          "id": "oats",
+          "name": {
+            "en": "Rolled oats",
+            "tr": "Yulaf ezmesi"
+          },
+          "note": {
+            "en": "⅔ cup",
+            "tr": "6 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "soy_milk",
+          "name": {
+            "en": "Unsweetened soy milk",
+            "tr": "Şekersiz soya sütü"
+          },
+          "note": {
+            "en": "¾ cup",
+            "tr": "1 su bardağı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "chia",
+          "name": {
+            "en": "Chia seeds",
+            "tr": "Chia tohumu"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "peanut_butter",
+          "name": {
+            "en": "Peanut butter",
+            "tr": "Yer fıstığı ezmesi"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 60,
+          "id": "banana",
+          "name": {
+            "en": "Banana",
+            "tr": "Muz"
+          },
+          "note": {
+            "en": "½ banana",
+            "tr": "yarım muz"
+          }
+        },
+        {
+          "grams": 60,
+          "id": "blueberry",
+          "name": {
+            "en": "Blueberries",
+            "tr": "Yaban mersini"
+          },
+          "note": {
+            "en": "a handful",
+            "tr": "bir avuç"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 75.3,
+        "fat_g": 20.1,
+        "grams": 410,
+        "kcal": 550,
+        "protein_g": 22.8
+      },
+      "servings": 1,
+      "translations": {
+        "en": {
+          "name": "Overnight Oats",
+          "steps": [
+            "Stir the oats, chia seeds and soy milk together in a jar.",
+            "Mix in the peanut butter well and close the lid.",
+            "Chill for at least 6 hours, ideally overnight.",
+            "In the morning top with banana slices and blueberries; eat cold or warm for a minute."
+          ],
+          "summary": "Oats soaked in soy milk overnight and eaten by the spoonful: good before training and fully plant-based.",
+          "tip": "Make three jars at once; they keep for 3 days in the fridge."
+        },
+        "tr": {
+          "name": "Overnight Oats",
+          "steps": [
+            "Yulafı, chia tohumunu ve soya sütünü bir kavanozda karıştır.",
+            "Yer fıstığı ezmesini ekleyip iyice karıştır, kapağını kapat.",
+            "Buzdolabında en az 6 saat, tercihen bir gece beklet.",
+            "Sabah muz dilimleri ve yaban mersiniyle süsleyip soğuk ya da 1 dakika ısıtarak ye."
+          ],
+          "summary": "Akşamdan hazırlanan, sabah kaşıkla yenen soya sütlü yulaf; antrenman öncesine uygun, tamamen bitkisel.",
+          "tip": "Üç kavanozu birden hazırlarsan buzdolabında 3 gün dayanır."
+        }
+      },
+      "wait": "overnight"
+    },
+    {
+      "active_minutes": 5,
+      "course": "breakfast",
+      "cuisine": "GR",
+      "diet": "vegetarian",
+      "difficulty": "easy",
+      "id": "greek_yogurt_bowl",
+      "ingredients": [
+        {
+          "grams": 250,
+          "id": "greek_yogurt",
+          "name": {
+            "en": "Greek yogurt",
+            "tr": "Süzme yoğurt"
+          },
+          "note": null
+        },
+        {
+          "grams": 100,
+          "id": "strawberry",
+          "name": {
+            "en": "Strawberries",
+            "tr": "Çilek"
+          },
+          "note": {
+            "en": "6–7 berries",
+            "tr": "6–7 adet"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "walnut",
+          "name": {
+            "en": "Walnuts",
+            "tr": "Ceviz"
+          },
+          "note": {
+            "en": "3 walnut halves",
+            "tr": "3 bütün ceviz içi"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "oats",
+          "name": {
+            "en": "Rolled oats",
+            "tr": "Yulaf ezmesi"
+          },
+          "note": {
+            "en": "⅓ cup",
+            "tr": "3 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "honey",
+          "name": {
+            "en": "Honey",
+            "tr": "Bal"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 47.7,
+        "fat_g": 17.0,
+        "grams": 405,
+        "kcal": 460,
+        "protein_g": 32.9
+      },
+      "servings": 1,
+      "translations": {
+        "en": {
+          "name": "Greek Yogurt Bowl",
+          "steps": [
+            "Spoon the yogurt into a bowl.",
+            "Slice the strawberries and arrange them on top.",
+            "Scatter over the oats and roughly broken walnuts.",
+            "Drizzle with the honey and serve straight away."
+          ],
+          "summary": "Greek yogurt with strawberries, walnuts and oats: a high-protein breakfast in five minutes.",
+          "tip": "Also a good post-workout snack; use cinnamon instead of honey to cut the sugar."
+        },
+        "tr": {
+          "name": "Yoğurt Kasesi",
+          "steps": [
+            "Süzme yoğurdu bir kaseye al.",
+            "Çilekleri dilimleyip yoğurdun üstüne diz.",
+            "Yulafı ve iri kırılmış cevizi serp.",
+            "Balı gezdirip hemen servis et."
+          ],
+          "summary": "Süzme yoğurt, çilek, ceviz ve yulafla beş dakikada hazırlanan yüksek proteinli kahvaltı.",
+          "tip": "Antrenmandan sonra da iyi bir ara öğündür; bal yerine tarçın kullanırsan şekeri azaltırsın."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 30,
+      "course": "bowl",
+      "cuisine": "JP",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "salmon_teriyaki_bowl",
+      "ingredients": [
+        {
+          "grams": 300,
+          "id": "salmon",
+          "name": {
+            "en": "Salmon fillets",
+            "tr": "Somon fileto"
+          },
+          "note": {
+            "en": "2 fillets",
+            "tr": "2 fileto"
+          }
+        },
+        {
+          "grams": 140,
+          "id": "brown_rice",
+          "name": {
+            "en": "Brown rice",
+            "tr": "Esmer pirinç"
+          },
+          "note": {
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "soy_sauce",
+          "name": {
+            "en": "Soy sauce",
+            "tr": "Soya sosu"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "honey",
+          "name": {
+            "en": "Honey",
+            "tr": "Bal"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "ginger",
+          "name": {
+            "en": "Fresh ginger",
+            "tr": "Taze zencefil"
+          },
+          "note": {
+            "en": "2 cm piece",
+            "tr": "2 cm"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "edamame",
+          "name": {
+            "en": "Frozen edamame",
+            "tr": "Edamame (dondurulmuş)"
+          },
+          "note": null
+        },
+        {
+          "grams": 150,
+          "id": "cucumber",
+          "name": {
+            "en": "Cucumber",
+            "tr": "Salatalık"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 80,
+          "id": "avocado",
+          "name": {
+            "en": "Avocado",
+            "tr": "Avokado"
+          },
+          "note": {
+            "en": "½",
+            "tr": "yarım"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 71.9,
+        "fat_g": 31.3,
+        "grams": 422,
+        "kcal": 744,
+        "protein_g": 45.3
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Salmon Teriyaki Bowl",
+          "steps": [
+            "Cook the brown rice according to the packet (about 25 minutes).",
+            "Mix the soy sauce, honey, grated ginger and 2 tbsp water in a small bowl.",
+            "Cook the salmon skin-side down in a non-stick pan over medium heat for 4 minutes, then 2 minutes on the other side.",
+            "Pour in the sauce and spoon it over the fish for 1–2 minutes until glossy.",
+            "Boil the edamame for 3 minutes; slice the cucumber and avocado.",
+            "Fill bowls with rice, top with the salmon, edamame, cucumber and avocado, pour over the rest of the sauce and sprinkle with sesame."
+          ],
+          "summary": "Salmon in homemade teriyaki sauce with brown rice and edamame: omega-3 and protein together.",
+          "tip": "Batch-cook the rice ahead and this bowl takes 15 minutes."
+        },
+        "tr": {
+          "name": "Somon Teriyaki Kase",
+          "steps": [
+            "Esmer pirinci paketteki süreye göre (yaklaşık 25 dakika) haşla.",
+            "Soya sosunu, balı, rendelenmiş zencefili ve 2 yemek kaşığı suyu küçük bir kapta karıştır.",
+            "Somonu derisi alta gelecek şekilde yapışmaz tavada orta ateşte 4 dakika, çevirip 2 dakika pişir.",
+            "Sosu tavaya dök, 1–2 dakika somonun üzerine kaşıkla gezdirerek koyulaştır.",
+            "Edamameyi 3 dakika haşla; salatalığı ve avokadoyu dilimle.",
+            "Kaselere pirinci koy, üstüne somon, edamame, salatalık ve avokadoyu diz, kalan sosu gezdir; susamla servis et."
+          ],
+          "summary": "Ev yapımı teriyaki soslu somon, esmer pirinç ve edamame; omega-3 ve protein bir arada.",
+          "tip": "Pirinci önceden toplu pişirip buzdolabında saklarsan bu kase 15 dakikada hazır olur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 30,
+      "course": "bowl",
+      "cuisine": "MX",
+      "diet": "anything",
+      "difficulty": "easy",
+      "id": "burrito_bowl",
+      "ingredients": [
+        {
+          "grams": 300,
+          "id": "chicken_breast",
+          "name": {
+            "en": "Chicken breast",
+            "tr": "Tavuk göğsü"
+          },
+          "note": null
+        },
+        {
+          "grams": 120,
+          "id": "brown_rice",
+          "name": {
+            "en": "Brown rice",
+            "tr": "Esmer pirinç"
+          },
+          "note": {
+            "en": "⅔ cup",
+            "tr": "⅔ su bardağı"
+          }
+        },
+        {
+          "grams": 240,
+          "id": "black_bean_canned",
+          "name": {
+            "en": "Canned black beans, drained",
+            "tr": "Siyah fasulye (konserve)"
+          },
+          "note": {
+            "en": "1 can, drained",
+            "tr": "1 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "corn",
+          "name": {
+            "en": "Frozen sweetcorn",
+            "tr": "Mısır (dondurulmuş)"
+          },
+          "note": {
+            "en": "1 cup",
+            "tr": "1 su bardağı"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "avocado",
+          "name": {
+            "en": "Avocado",
+            "tr": "Avokado"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "1 lime",
+            "tr": "1 misket limonu"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 85.9,
+        "fat_g": 19.2,
+        "grams": 530,
+        "kcal": 702,
+        "protein_g": 49.0
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Chicken Burrito Bowl",
+          "steps": [
+            "Cook the brown rice and stir in half the lime juice.",
+            "Rub the chicken with salt, cumin, paprika and garlic powder.",
+            "Cook the chicken in the oil for 5–6 minutes on each side, rest for 5 minutes and slice.",
+            "Warm the beans and corn in a small pan for 3 minutes.",
+            "Dice the tomato and mix with the remaining lime juice and salt; slice the avocado.",
+            "Arrange rice, beans, corn, chicken, tomato and avocado side by side in bowls."
+          ],
+          "summary": "Mexican-style bowl with cumin chicken, black beans, sweetcorn and avocado: no tortilla, well balanced.",
+          "tip": "Great for weekly meal prep; add the avocado just before eating."
+        },
+        "tr": {
+          "name": "Tavuklu Burrito Kase",
+          "steps": [
+            "Esmer pirinci haşla, misket limonu suyunun yarısıyla karıştır.",
+            "Tavuğu tuz, kimyon, toz kırmızı biber ve sarımsak tozuyla ovala.",
+            "Zeytinyağında tavuğu her yüzü 5–6 dakika pişir, 5 dakika dinlendirip dilimle.",
+            "Fasulye ve mısırı küçük bir tencerede 3 dakika ısıt.",
+            "Domatesi küp doğrayıp kalan limon suyu ve tuzla karıştır; avokadoyu dilimle.",
+            "Kaselere pirinç, fasulye, mısır, tavuk, domates ve avokadoyu yan yana diz."
+          ],
+          "summary": "Kimyonlu tavuk, siyah fasulye, mısır ve avokadolu Meksika usulü kase; tortillasız ve dengeli.",
+          "tip": "Haftalık yemek hazırlığına çok uygun; avokadoyu servis anında ekle."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 35,
+      "course": "main",
+      "cuisine": "IN",
+      "diet": "vegan",
+      "difficulty": "medium",
+      "id": "chana_masala",
+      "ingredients": [
+        {
+          "grams": 500,
+          "id": "chickpea_canned",
+          "name": {
+            "en": "Canned chickpeas, drained",
+            "tr": "Haşlanmış nohut (konserve)"
+          },
+          "note": {
+            "en": "2 cans, drained",
+            "tr": "2 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 400,
+          "id": "tomato_canned",
+          "name": {
+            "en": "Canned tomatoes",
+            "tr": "Konserve domates"
+          },
+          "note": {
+            "en": "1 can",
+            "tr": "1 kutu"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "3 cloves",
+            "tr": "3 diş"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "ginger",
+          "name": {
+            "en": "Fresh ginger",
+            "tr": "Taze zencefil"
+          },
+          "note": {
+            "en": "3 cm piece",
+            "tr": "3 cm"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 5,
+          "id": "cumin",
+          "name": {
+            "en": "Ground cumin",
+            "tr": "Kimyon"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "spinach",
+          "name": {
+            "en": "Spinach",
+            "tr": "Ispanak"
+          },
+          "note": {
+            "en": "2 handfuls",
+            "tr": "2 avuç"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "brown_rice",
+          "name": {
+            "en": "Brown rice",
+            "tr": "Esmer pirinç"
+          },
+          "note": {
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 88.9,
+        "fat_g": 13.8,
+        "grams": 450,
+        "kcal": 538,
+        "protein_g": 18.7
+      },
+      "servings": 3,
+      "translations": {
+        "en": {
+          "name": "Chana Masala",
+          "steps": [
+            "Put the brown rice on to cook.",
+            "Finely chop the onion and fry it in the oil over medium heat for 8 minutes until golden.",
+            "Add the grated garlic and ginger, cumin, turmeric and garam masala and stir for 1 minute.",
+            "Add the tomatoes and cook for 5 minutes, crushing them.",
+            "Add the chickpeas and ½ cup water and simmer for 15 minutes; mash a few chickpeas with a spoon.",
+            "Stir in the spinach until wilted and serve with the rice, lemon and coriander."
+          ],
+          "summary": "Chickpeas and spinach in a spiced tomato sauce; with brown rice a complete Indian meal, fully plant-based.",
+          "tip": "Add a bowl of yogurt (if you are not vegan) or a handful of toasted pumpkin seeds for more protein."
+        },
+        "tr": {
+          "name": "Chana Masala",
+          "steps": [
+            "Esmer pirinci haşlamaya koy.",
+            "Soğanı ince doğra, yağda orta ateşte 8 dakika altın rengini alana kadar kavur.",
+            "Rendelenmiş sarımsak, zencefil, kimyon, zerdeçal ve garam masalayı ekleyip 1 dakika çevir.",
+            "Domatesleri ekle, ezerek 5 dakika pişir.",
+            "Nohutları ve yarım su bardağı suyu ekle, kısık ateşte 15 dakika pişir; birkaç nohudu kaşıkla ez.",
+            "Ispanağı ekleyip sönene kadar karıştır, limon ve kişnişle pirincin yanında servis et."
+          ],
+          "summary": "Baharatlı domates sosunda nohut ve ıspanak; esmer pirinçle tam bir Hint yemeği, tamamen bitkisel.",
+          "tip": "Bir kase yoğurtla (vegan değilse) ya da bir avuç kavrulmuş kabak çekirdeğiyle proteini artırabilirsin."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 75,
+      "course": "main",
+      "cuisine": "MA",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "chicken_tagine",
+      "ingredients": [
+        {
+          "grams": 700,
+          "id": "chicken_thigh",
+          "name": {
+            "en": "Skinless chicken thighs",
+            "tr": "Derisiz tavuk but"
+          },
+          "note": {
+            "en": "8 skinless boneless thighs",
+            "tr": "8 derisiz kemiksiz but"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "2 medium",
+            "tr": "2 orta boy"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "carrot",
+          "name": {
+            "en": "Carrot",
+            "tr": "Havuç"
+          },
+          "note": {
+            "en": "2 large",
+            "tr": "2 adet"
+          }
+        },
+        {
+          "grams": 240,
+          "id": "chickpea_canned",
+          "name": {
+            "en": "Canned chickpeas, drained",
+            "tr": "Haşlanmış nohut (konserve)"
+          },
+          "note": {
+            "en": "1 can, drained",
+            "tr": "1 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 400,
+          "id": "tomato_canned",
+          "name": {
+            "en": "Canned tomatoes",
+            "tr": "Konserve domates"
+          },
+          "note": {
+            "en": "1 can",
+            "tr": "1 kutu"
+          }
+        },
+        {
+          "grams": 60,
+          "id": "dried_apricot",
+          "name": {
+            "en": "Dried apricots",
+            "tr": "Kuru kayısı"
+          },
+          "note": {
+            "en": "8 pieces",
+            "tr": "8 adet"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 240,
+          "id": "couscous",
+          "name": {
+            "en": "Couscous",
+            "tr": "Kuskus"
+          },
+          "note": {
+            "en": "1½ cups",
+            "tr": "1,5 su bardağı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 82.3,
+        "fat_g": 14.8,
+        "grams": 515,
+        "kcal": 658,
+        "protein_g": 48.6
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Chicken Tagine",
+          "steps": [
+            "Rub the chicken with salt, cumin, cinnamon, ground ginger and turmeric.",
+            "Brown the chicken in the oil in a wide pot for 3 minutes on each side and set aside.",
+            "Cook the chopped onion in the same pot for 5 minutes, then add the carrots, cut into rounds.",
+            "Add the tomatoes, chickpeas, apricots, chicken and 1 cup water; cover and simmer gently for 45 minutes.",
+            "Put the couscous in a bowl, add 1½ cups boiling water and salt, cover for 5 minutes and fluff with a fork.",
+            "Spoon the tagine over the couscous and serve with parsley or coriander."
+          ],
+          "summary": "Moroccan-style chicken slowly cooked with dried apricots, chickpeas and spices, served with couscous.",
+          "tip": "It tastes even better the next day, so it makes an ideal packed lunch."
+        },
+        "tr": {
+          "name": "Tavuk Tajin",
+          "steps": [
+            "Tavuğu tuz, kimyon, tarçın, zencefil ve zerdeçalla ovala.",
+            "Geniş bir tencerede zeytinyağında tavuğun her yüzünü 3 dakika kızart, tabağa al.",
+            "Aynı tencerede doğranmış soğanı 5 dakika kavur, halka doğranmış havucu ekle.",
+            "Domatesleri, nohutu, kayısıları, tavuğu ve 1 su bardağı suyu ekle; kapağı kapalı, kısık ateşte 45 dakika pişir.",
+            "Kuskusu bir kaba al, 1,5 su bardağı kaynar su ve tuz ekle, kapağı kapalı 5 dakika beklet ve çatalla kabart.",
+            "Tajini kuskusun üstüne alıp maydanoz ya da kişnişle servis et."
+          ],
+          "summary": "Kuru kayısı, nohut ve baharatlarla ağır ateşte pişen Fas usulü tavuk; kuskusla servis edilir.",
+          "tip": "Bir gün bekledikten sonra daha lezzetli olur; ertesi gün öğle yemeği için ideal."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 35,
+      "course": "main",
+      "cuisine": "IT",
+      "diet": "anything",
+      "difficulty": "easy",
+      "id": "turkey_bolognese",
+      "ingredients": [
+        {
+          "grams": 320,
+          "id": "pasta_ww",
+          "name": {
+            "en": "Whole-wheat pasta",
+            "tr": "Tam buğday makarna"
+          },
+          "note": null
+        },
+        {
+          "grams": 500,
+          "id": "turkey_93",
+          "name": {
+            "en": "Lean ground turkey (93/7)",
+            "tr": "Hindi kıyma"
+          },
+          "note": null
+        },
+        {
+          "grams": 120,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 medium",
+            "tr": "1 orta boy"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "carrot",
+          "name": {
+            "en": "Carrot",
+            "tr": "Havuç"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 600,
+          "id": "tomato_canned",
+          "name": {
+            "en": "Canned tomatoes",
+            "tr": "Konserve domates"
+          },
+          "note": {
+            "en": "1½ cans",
+            "tr": "1,5 kutu"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "2 cloves",
+            "tr": "2 diş"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 69.9,
+        "fat_g": 17.0,
+        "grams": 416,
+        "kcal": 552,
+        "protein_g": 36.4
+      },
+      "servings": 4,
+      "translations": {
+        "en": {
+          "name": "Turkey Bolognese",
+          "steps": [
+            "Very finely chop the onion, carrot and garlic (or pulse them in a food processor).",
+            "Soften the vegetables in the olive oil for 5 minutes.",
+            "Add the turkey and cook for 6–7 minutes, breaking it up, until no longer pink.",
+            "Add the tomatoes, oregano, salt and pepper; simmer gently for 15 minutes.",
+            "Meanwhile boil the pasta in salted water as the packet says and drain.",
+            "Toss the pasta with the sauce and serve with basil."
+          ],
+          "summary": "A vegetable-rich turkey bolognese with whole-wheat pasta: fuel for training days.",
+          "tip": "The sauce freezes for 3 months; make double and freeze half."
+        },
+        "tr": {
+          "name": "Hindi Bolonez",
+          "steps": [
+            "Soğanı, havucu ve sarımsağı çok ince doğra (ya da rondodan geçir).",
+            "Zeytinyağında sebzeleri 5 dakika yumuşat.",
+            "Hindi kıymayı ekle, topaklarını dağıtarak 6–7 dakika rengi dönene kadar pişir.",
+            "Domatesleri, kekik, tuz ve karabiberi ekle; kısık ateşte 15 dakika pişir.",
+            "Bu sırada makarnayı tuzlu suda paketteki süreye göre haşla ve süz.",
+            "Makarnayı sosla karıştırıp fesleğenle servis et."
+          ],
+          "summary": "Hindi kıymalı, sebzeli bolonez sos ve tam buğday makarna; antrenman günlerine yakıt.",
+          "tip": "Sos dondurucuda 3 ay saklanır; iki kat yapıp yarısını dondur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 15,
+      "course": "main",
+      "cuisine": "TH",
+      "diet": "anything",
+      "difficulty": "easy",
+      "id": "pad_krapow",
+      "ingredients": [
+        {
+          "grams": 350,
+          "id": "chicken_breast",
+          "name": {
+            "en": "Chicken breast",
+            "tr": "Tavuk göğsü"
+          },
+          "note": null
+        },
+        {
+          "grams": 15,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "4 cloves",
+            "tr": "4 diş"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "chili",
+          "name": {
+            "en": "Red chillies",
+            "tr": "Acı kırmızı biber"
+          },
+          "note": {
+            "en": "2 chillies",
+            "tr": "2 adet"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "green_beans",
+          "name": {
+            "en": "Green beans",
+            "tr": "Taze fasulye"
+          },
+          "note": {
+            "en": "a handful",
+            "tr": "bir avuç"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "soy_sauce",
+          "name": {
+            "en": "Soy sauce",
+            "tr": "Soya sosu"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "fish_sauce",
+          "name": {
+            "en": "Fish sauce",
+            "tr": "Balık sosu"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 140,
+          "id": "white_rice",
+          "name": {
+            "en": "White rice",
+            "tr": "Pirinç"
+          },
+          "note": {
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "2 large",
+            "tr": "2 adet"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 63.3,
+        "fat_g": 15.0,
+        "grams": 375,
+        "kcal": 616,
+        "protein_g": 53.0
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Pad Krapow (Thai Basil Chicken)",
+          "steps": [
+            "Put the rice on to cook.",
+            "Mince the chicken with a knife or chop it very small; pound or finely chop the garlic and chillies.",
+            "Heat a pan until very hot and fry the garlic and chilli in half the oil for 20 seconds.",
+            "Add the chicken and stir-fry over high heat for 4 minutes; add the beans cut into 2 cm pieces and cook 2 minutes more.",
+            "Add the soy and fish sauces, take off the heat and stir in a handful of basil.",
+            "Fry the eggs in the remaining oil; serve the chicken and eggs over the rice."
+          ],
+          "summary": "Minced chicken stir-fried with garlic, chilli and basil, with rice and a fried egg: a 15-minute Thai classic.",
+          "tip": "Thai holy basil is traditional, but ordinary basil works too."
+        },
+        "tr": {
+          "name": "Pad Krapow",
+          "steps": [
+            "Pirinci haşlamaya koy.",
+            "Tavuğu bıçakla kıy ya da çok küçük doğra; sarımsak ve biberi havanda ez veya ince kıy.",
+            "Tavayı çok ısıt, yağın yarısında sarımsak ve biberi 20 saniye çevir.",
+            "Tavuğu ekle, 4 dakika yüksek ateşte sotele; 2 cm doğranmış fasulyeyi ekleyip 2 dakika daha çevir.",
+            "Soya sosu ve balık sosunu ekle, ocaktan alıp bir avuç fesleğeni karıştır.",
+            "Kalan yağda yumurtaları sahanda kızart; pilavın üstüne tavuk ve yumurtayla servis et."
+          ],
+          "summary": "Sarımsak, acı biber ve fesleğenle sotelenmiş kıyılmış tavuk, pilav ve yumurta; 15 dakikalık Tayland klasiği.",
+          "tip": "Taylandda kutsal fesleğen kullanılır; bulamazsan normal fesleğen de olur."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 60,
+      "course": "bowl",
+      "cuisine": "KR",
+      "diet": "anything",
+      "difficulty": "hard",
+      "id": "bibimbap",
+      "ingredients": [
+        {
+          "grams": 250,
+          "id": "beef_round",
+          "name": {
+            "en": "Lean beef, diced",
+            "tr": "Yağsız dana eti (kuşbaşı)"
+          },
+          "note": {
+            "en": "thin strips",
+            "tr": "ince şerit"
+          }
+        },
+        {
+          "grams": 140,
+          "id": "white_rice",
+          "name": {
+            "en": "White rice",
+            "tr": "Pirinç"
+          },
+          "note": {
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "spinach",
+          "name": {
+            "en": "Spinach",
+            "tr": "Ispanak"
+          },
+          "note": {
+            "en": "2 handfuls",
+            "tr": "2 avuç"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "bean_sprouts",
+          "name": {
+            "en": "Bean sprouts",
+            "tr": "Maş fasulyesi filizi"
+          },
+          "note": null
+        },
+        {
+          "grams": 100,
+          "id": "carrot",
+          "name": {
+            "en": "Carrot",
+            "tr": "Havuç"
+          },
+          "note": {
+            "en": "1, cut into matchsticks",
+            "tr": "1 adet, jülyen"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "mushroom",
+          "name": {
+            "en": "White mushrooms",
+            "tr": "Kültür mantarı"
+          },
+          "note": {
+            "en": "6 mushrooms",
+            "tr": "6 adet"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "egg",
+          "name": {
+            "en": "Eggs",
+            "tr": "Yumurta"
+          },
+          "note": {
+            "en": "2 large",
+            "tr": "2 adet"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "gochujang",
+          "name": {
+            "en": "Gochujang",
+            "tr": "Gochujang (Kore biber salçası)"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "sesame_oil",
+          "name": {
+            "en": "Sesame oil",
+            "tr": "Susam yağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 15,
+          "id": "soy_sauce",
+          "name": {
+            "en": "Soy sauce",
+            "tr": "Soya sosu"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 75.6,
+        "fat_g": 14.9,
+        "grams": 498,
+        "kcal": 624,
+        "protein_g": 47.8
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Bibimbap",
+          "steps": [
+            "Cook the rice. Marinate the beef with the soy sauce, grated garlic and half the sesame oil for 15 minutes.",
+            "Blanch the spinach for 30 seconds, squeeze dry and season with a drop of sesame oil and salt; blanch the sprouts for 2 minutes and season the same way.",
+            "Stir-fry the carrot and the sliced mushrooms separately in a non-stick pan for 2–3 minutes each.",
+            "Sear the beef in a very hot pan for 2–3 minutes.",
+            "Fry the eggs so the yolks stay runny.",
+            "Put the rice in bowls, arrange the vegetables and beef in sections on top and set an egg in the middle.",
+            "Thin the gochujang with 1 tbsp water and a drop of sesame oil and spoon it on; mix everything before eating."
+          ],
+          "summary": "Rice topped with separately prepared vegetables, marinated beef and an egg: Korea's 'mixed rice'.",
+          "tip": "Find gochujang in Asian grocers; halve it if you do not like heat."
+        },
+        "tr": {
+          "name": "Bibimbap",
+          "steps": [
+            "Pirinci haşla. Eti soya sosu, rendelenmiş sarımsak ve susam yağının yarısıyla 15 dakika marine et.",
+            "Ispanağı 30 saniye haşla, sık ve bir damla susam yağı, tuzla harmanla; filizleri 2 dakika haşlayıp aynı şekilde tatlandır.",
+            "Havucu ve dilimlenmiş mantarı ayrı ayrı yapışmaz tavada 2–3 dakika sotele.",
+            "Eti çok sıcak tavada 2–3 dakika pişir.",
+            "Yumurtaları sahanda, sarısı akışkan kalacak şekilde pişir.",
+            "Pirinci kaselere koy, sebzeleri ve eti dilim dilim üstüne diz, ortaya yumurtayı yerleştir.",
+            "Gochujangı 1 yemek kaşığı su ve bir damla susam yağıyla açıp üstüne koy; yemeden önce her şeyi karıştır."
+          ],
+          "summary": "Pirinç üstünde ayrı ayrı hazırlanmış sebzeler, marine dana ve yumurta; Korece 'karışık pilav'.",
+          "tip": "Gochujang Asya marketlerinde bulunur; acıyı sevmiyorsan miktarı yarıya indir."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 25,
+      "course": "bowl",
+      "cuisine": "PE",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "quinoa_black_bean_salad",
+      "ingredients": [
+        {
+          "grams": 180,
+          "id": "quinoa",
+          "name": {
+            "en": "Quinoa",
+            "tr": "Kinoa"
+          },
+          "note": {
+            "en": "1 cup",
+            "tr": "1 su bardağı"
+          }
+        },
+        {
+          "grams": 240,
+          "id": "black_bean_canned",
+          "name": {
+            "en": "Canned black beans, drained",
+            "tr": "Siyah fasulye (konserve)"
+          },
+          "note": {
+            "en": "1 can, drained",
+            "tr": "1 kutu, süzülmüş"
+          }
+        },
+        {
+          "grams": 150,
+          "id": "red_pepper",
+          "name": {
+            "en": "Red bell pepper",
+            "tr": "Kırmızı biber"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 adet"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "corn",
+          "name": {
+            "en": "Frozen sweetcorn",
+            "tr": "Mısır (dondurulmuş)"
+          },
+          "note": {
+            "en": "1 cup",
+            "tr": "1 su bardağı"
+          }
+        },
+        {
+          "grams": 40,
+          "id": "spring_onion",
+          "name": {
+            "en": "Spring onions",
+            "tr": "Taze soğan"
+          },
+          "note": {
+            "en": "3 stalks",
+            "tr": "3 dal"
+          }
+        },
+        {
+          "grams": 40,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "2 limes",
+            "tr": "2 misket limonu"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "avocado",
+          "name": {
+            "en": "Avocado",
+            "tr": "Avokado"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 67.8,
+        "fat_g": 15.9,
+        "grams": 297,
+        "kcal": 461,
+        "protein_g": 16.0
+      },
+      "servings": 3,
+      "translations": {
+        "en": {
+          "name": "Quinoa and Black Bean Salad",
+          "steps": [
+            "Rinse the quinoa well in a fine sieve, simmer in 2 cups water for 15 minutes and leave to cool.",
+            "Boil the corn for 2 minutes; dice the red pepper and finely slice the spring onions.",
+            "Whisk the lime juice, olive oil, salt and cumin into a dressing.",
+            "Toss the quinoa, beans, corn, pepper and onion with the dressing.",
+            "Serve with avocado slices and coriander."
+          ],
+          "summary": "A colourful Peruvian-style salad of quinoa, black beans and sweetcorn with lime; fully plant-based.",
+          "tip": "Without the avocado it keeps 3 days in the fridge, ideal for a lunch box."
+        },
+        "tr": {
+          "name": "Kinoalı Siyah Fasulye Salatası",
+          "steps": [
+            "Kinoayı ince süzgeçte iyice yıka, 2 su bardağı suyla 15 dakika pişir ve soğumaya bırak.",
+            "Mısırı 2 dakika haşla; kırmızı biberi küp, taze soğanı ince doğra.",
+            "Misket limonu suyunu, zeytinyağını, tuzu ve kimyonu çırparak sos yap.",
+            "Kinoa, fasulye, mısır, biber ve soğanı sosla harmanla.",
+            "Avokado dilimleri ve kişnişle servis et."
+          ],
+          "summary": "Kinoa, siyah fasulye ve mısırla misket limonlu, renkli Peru usulü salata; tamamen bitkisel.",
+          "tip": "Avokado eklenmeden 3 gün buzdolabında dayanır; öğle yemeği kutusu için ideal."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 30,
+      "course": "main",
+      "cuisine": "VN",
+      "diet": "anything",
+      "difficulty": "medium",
+      "id": "shrimp_spring_rolls",
+      "ingredients": [
+        {
+          "grams": 250,
+          "id": "shrimp",
+          "name": {
+            "en": "Shrimp",
+            "tr": "Karides"
+          },
+          "note": {
+            "en": "12–14 shrimp",
+            "tr": "12–14 adet"
+          }
+        },
+        {
+          "grams": 60,
+          "id": "rice_paper",
+          "name": {
+            "en": "Rice paper wrappers",
+            "tr": "Pirinç kâğıdı"
+          },
+          "note": {
+            "en": "8 sheets",
+            "tr": "8 yaprak"
+          }
+        },
+        {
+          "grams": 60,
+          "id": "rice_noodle",
+          "name": {
+            "en": "Rice vermicelli",
+            "tr": "Pirinç eriştesi"
+          },
+          "note": null
+        },
+        {
+          "grams": 80,
+          "id": "lettuce",
+          "name": {
+            "en": "Lettuce",
+            "tr": "Marul"
+          },
+          "note": {
+            "en": "8 leaves",
+            "tr": "8 yaprak"
+          }
+        },
+        {
+          "grams": 80,
+          "id": "carrot",
+          "name": {
+            "en": "Carrot",
+            "tr": "Havuç"
+          },
+          "note": {
+            "en": "1, cut into matchsticks",
+            "tr": "1 adet, jülyen"
+          }
+        },
+        {
+          "grams": 100,
+          "id": "cucumber",
+          "name": {
+            "en": "Cucumber",
+            "tr": "Salatalık"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "peanut_butter",
+          "name": {
+            "en": "Peanut butter",
+            "tr": "Yer fıstığı ezmesi"
+          },
+          "note": {
+            "en": "1 tbsp",
+            "tr": "1 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "soy_sauce",
+          "name": {
+            "en": "Soy sauce",
+            "tr": "Soya sosu"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 57.6,
+        "fat_g": 6.2,
+        "grams": 330,
+        "kcal": 408,
+        "protein_g": 31.4
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Shrimp Summer Rolls",
+          "steps": [
+            "Boil the shrimp for 2 minutes, cool in cold water and halve lengthways.",
+            "Soak the rice noodles in boiling water for 3–4 minutes, drain and cool. Cut the carrot and cucumber into thin sticks.",
+            "Thin the peanut butter with the soy sauce, lime juice and 2–3 tbsp warm water to make the sauce.",
+            "Dip a sheet of rice paper in warm water for 5 seconds and lay it on a damp cloth.",
+            "Put lettuce, noodles and vegetables on the lower third and lay three shrimp halves above them.",
+            "Fold in the sides and roll up tightly; repeat and serve with the sauce."
+          ],
+          "summary": "Shrimp, noodles and crisp vegetables wrapped in rice paper with peanut sauce: fresh Vietnamese rolls, never fried.",
+          "tip": "Do not soak the paper too long or it tears; it keeps softening on the board."
+        },
+        "tr": {
+          "name": "Karidesli Yaz Ruloları",
+          "steps": [
+            "Karidesleri 2 dakika haşla, soğuk suya al ve boylamasına ikiye kes.",
+            "Pirinç eriştesini kaynar suda 3–4 dakika beklet, süz ve soğut. Havuç ve salatalığı ince çubuklar halinde kes.",
+            "Yer fıstığı ezmesini soya sosu, misket limonu suyu ve 2–3 yemek kaşığı ılık suyla açarak sos yap.",
+            "Bir pirinç kâğıdını ılık suya 5 saniye batır ve nemli bir bezin üstüne ser.",
+            "Alt üçte birine marul, erişte ve sebzeleri koy, üstüne 3 yarım karides diz.",
+            "Kenarları içe katlayıp sıkıca rulo yap; kalan yapraklarla tekrarla ve sosla servis et."
+          ],
+          "summary": "Pirinç kâğıdına sarılmış karides, erişte ve taze sebzeler; fıstık soslu, kızartmasız Vietnam ruloları.",
+          "tip": "Kâğıdı çok uzun ıslatırsan yırtılır; tezgâhta yumuşamaya devam eder."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 15,
+      "course": "main",
+      "cuisine": "CN",
+      "diet": "vegan",
+      "difficulty": "easy",
+      "id": "tofu_broccoli",
+      "ingredients": [
+        {
+          "grams": 400,
+          "id": "tofu_firm",
+          "name": {
+            "en": "Firm tofu",
+            "tr": "Sert tofu"
+          },
+          "note": {
+            "en": "1 block",
+            "tr": "1 paket"
+          }
+        },
+        {
+          "grams": 300,
+          "id": "broccoli",
+          "name": {
+            "en": "Broccoli",
+            "tr": "Brokoli"
+          },
+          "note": {
+            "en": "1 medium head",
+            "tr": "1 orta boy"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "2 cloves",
+            "tr": "2 diş"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "ginger",
+          "name": {
+            "en": "Fresh ginger",
+            "tr": "Taze zencefil"
+          },
+          "note": {
+            "en": "2 cm piece",
+            "tr": "2 cm"
+          }
+        },
+        {
+          "grams": 25,
+          "id": "soy_sauce",
+          "name": {
+            "en": "Soy sauce",
+            "tr": "Soya sosu"
+          },
+          "note": {
+            "en": "1½ tbsp",
+            "tr": "1,5 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "sesame_oil",
+          "name": {
+            "en": "Sesame oil",
+            "tr": "Susam yağı"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "2 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "brown_rice",
+          "name": {
+            "en": "Brown rice",
+            "tr": "Esmer pirinç"
+          },
+          "note": {
+            "en": "⅔ cup",
+            "tr": "⅔ su bardağı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 64.4,
+        "fat_g": 25.0,
+        "grams": 438,
+        "kcal": 621,
+        "protein_g": 44.7
+      },
+      "servings": 2,
+      "translations": {
+        "en": {
+          "name": "Ginger Tofu and Broccoli",
+          "steps": [
+            "Cook the rice ahead or use ready-cooked rice.",
+            "Press the tofu dry with kitchen paper and cut it into cubes.",
+            "Fry the tofu in half the sesame oil over high heat for 5–6 minutes until browned on all sides; set aside.",
+            "Stir-fry the broccoli in the rest of the oil for 3 minutes, add 2 tbsp water, cover and steam for 2 minutes.",
+            "Add the grated garlic and ginger, soy sauce and tofu and toss for 1 minute.",
+            "Serve over the rice with sesame seeds and spring onion."
+          ],
+          "summary": "Crisp tofu and broccoli in a garlic-ginger sauce: a quick stir-fry, high in protein and fully plant-based.",
+          "tip": "The 15 minutes assume cooked rice; cooking a batch once a week makes it easy."
+        },
+        "tr": {
+          "name": "Zencefilli Tofu ve Brokoli",
+          "steps": [
+            "Pirinci önceden haşla ya da hazır pişmiş pirinç kullan.",
+            "Tofuyu kâğıt havluyla bastırarak suyunu al ve küp küp kes.",
+            "Susam yağının yarısında tofuyu yüksek ateşte 5–6 dakika, her yüzü kızarana kadar çevir ve kenara al.",
+            "Kalan yağda brokoliyi 3 dakika sotele, 2 yemek kaşığı su ekleyip kapağı kapalı 2 dakika buharda pişir.",
+            "Rendelenmiş sarımsak ve zencefili, soya sosunu ve tofuyu ekle, 1 dakika karıştır.",
+            "Pirincin üstünde, susam ve taze soğanla servis et."
+          ],
+          "summary": "Çıtır tofu ve brokoli, sarımsak-zencefil soslu hızlı bir wok; yüksek proteinli ve tamamen bitkisel.",
+          "tip": "15 dakika süresi pişmiş pirinçle geçerlidir; pirinci haftada bir toplu haşlamak işini kolaylaştırır."
+        }
+      },
+      "wait": null
+    },
+    {
+      "active_minutes": 60,
+      "course": "bowl",
+      "cuisine": "LB",
+      "diet": "vegan",
+      "difficulty": "medium",
+      "id": "baked_falafel_bowl",
+      "ingredients": [
+        {
+          "grams": 250,
+          "id": "chickpea_dry",
+          "name": {
+            "en": "Dried chickpeas",
+            "tr": "Kuru nohut"
+          },
+          "note": {
+            "en": "1¼ cups",
+            "tr": "1,25 su bardağı"
+          }
+        },
+        {
+          "grams": 80,
+          "id": "onion",
+          "name": {
+            "en": "Onion",
+            "tr": "Kuru soğan"
+          },
+          "note": {
+            "en": "1 small",
+            "tr": "1 küçük"
+          }
+        },
+        {
+          "grams": 40,
+          "id": "parsley",
+          "name": {
+            "en": "Parsley",
+            "tr": "Maydanoz"
+          },
+          "note": {
+            "en": "½ bunch",
+            "tr": "yarım demet"
+          }
+        },
+        {
+          "grams": 10,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": {
+            "en": "3 cloves",
+            "tr": "3 diş"
+          }
+        },
+        {
+          "grams": 5,
+          "id": "cumin",
+          "name": {
+            "en": "Ground cumin",
+            "tr": "Kimyon"
+          },
+          "note": {
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "olive_oil",
+          "name": {
+            "en": "Olive oil",
+            "tr": "Zeytinyağı"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 30,
+          "id": "tahini",
+          "name": {
+            "en": "Tahini",
+            "tr": "Tahin"
+          },
+          "note": {
+            "en": "2 tbsp",
+            "tr": "2 yemek kaşığı"
+          }
+        },
+        {
+          "grams": 20,
+          "id": "lemon_juice",
+          "name": {
+            "en": "Lemon juice",
+            "tr": "Limon suyu"
+          },
+          "note": {
+            "en": "½ lemon",
+            "tr": "yarım limon"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "tomato",
+          "name": {
+            "en": "Tomatoes",
+            "tr": "Domates"
+          },
+          "note": {
+            "en": "2 medium",
+            "tr": "2 orta boy"
+          }
+        },
+        {
+          "grams": 200,
+          "id": "cucumber",
+          "name": {
+            "en": "Cucumber",
+            "tr": "Salatalık"
+          },
+          "note": {
+            "en": "1 large",
+            "tr": "1 büyük"
+          }
+        },
+        {
+          "grams": 120,
+          "id": "bulgur",
+          "name": {
+            "en": "Bulgur",
+            "tr": "Bulgur"
+          },
+          "note": {
+            "en": "⅔ cup",
+            "tr": "⅔ su bardağı"
+          }
+        }
+      ],
+      "per_serving": {
+        "carbs_g": 95.6,
+        "fat_g": 18.4,
+        "grams": 325,
+        "kcal": 620,
+        "protein_g": 25.9
+      },
+      "servings": 3,
+      "translations": {
+        "en": {
+          "name": "Baked Falafel Bowl",
+          "steps": [
+            "Soak the dried chickpeas overnight in plenty of water (canned chickpeas make falafel fall apart).",
+            "Drain and pulse with the onion, parsley, garlic, cumin and salt in a food processor to a coarse, sandy texture.",
+            "Heat the oven to 200 °C. Shape walnut-sized patties, set them on an oiled tray and brush with the olive oil.",
+            "Bake for 20–25 minutes, turning halfway, until golden.",
+            "Meanwhile simmer the bulgur in 1¼ cups water for 15 minutes; dice the tomatoes and cucumber.",
+            "Thin the tahini with the lemon juice and a few spoons of water and season with salt.",
+            "Fill bowls with bulgur, salad and falafel and drizzle with the tahini sauce."
+          ],
+          "summary": "Oven-baked falafel with tahini sauce, bulgur and chopped salad: a plant-based bowl from the Levant.",
+          "tip": "The raw falafel mix keeps 2 days in the fridge, so you can bake it fresh each evening."
+        },
+        "tr": {
+          "name": "Fırında Falafel Kase",
+          "steps": [
+            "Kuru nohudu bir gece bol suda ıslat (konserve nohut falafeli dağıtır, kullanma).",
+            "Nohudu süz; soğan, maydanoz, sarımsak, kimyon ve tuzla rondoda iri kum kıvamına gelene kadar çek.",
+            "Fırını 200 °C'ye ısıt. Karışımdan ceviz büyüklüğünde köfteler yap, yağlanmış tepsiye diz ve üstlerine zeytinyağı sür.",
+            "20–25 dakika, yarısında çevirerek kızarana kadar pişir.",
+            "Bu sırada bulguru 1,25 su bardağı suyla 15 dakika pişir; domates ve salatalığı küp doğra.",
+            "Tahini limon suyu ve birkaç kaşık suyla açıp tuzla tatlandır.",
+            "Kaselere bulgur, salata ve falafelleri koyup tahin sosu gezdir."
+          ],
+          "summary": "Kızartmadan fırında pişen falafel, tahin sos, bulgur ve çoban salata; Levant mutfağından bitkisel bir kase.",
+          "tip": "Çiğ falafel karışımı buzdolabında 2 gün dayanır; her akşam taze pişirebilirsin."
+        }
+      },
+      "wait": "overnight"
+    }
+  ],
+  "version": 1
+}

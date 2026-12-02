@@ -83,5 +83,35 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(b.validate([recipe()], INGREDIENTS), [])
 
 
+class CatalogTests(unittest.TestCase):
+    """Checks the real recipe sources and the committed catalog."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = b.build()
+        cls.recipes = cls.catalog["recipes"]
+
+    def test_catalog_has_25_unique_recipes(self):
+        self.assertEqual(len({r["id"] for r in self.recipes}), 25)
+        self.assertEqual(len(self.recipes), 25)
+
+    def test_twelve_turkish(self):
+        self.assertEqual(sum(r["cuisine"] == "TR" for r in self.recipes), 12)
+
+    def test_every_quiz_cell_has_three_matches(self):
+        diets = {"anything": {"anything", "vegetarian", "vegan"}, "vegetarian": {"vegetarian", "vegan"}, "vegan": {"vegan"}}
+        bands = ["quick", "medium", "relaxed"]
+        for diet, allowed in diets.items():
+            for skill in b.DIFFICULTIES:
+                for band in bands:
+                    matches = [r for r in self.recipes if r["diet"] in allowed
+                               and b.DIFFICULTIES.index(r["difficulty"]) <= b.DIFFICULTIES.index(skill)
+                               and bands.index(b.time_band(r["active_minutes"])) <= bands.index(band)]
+                    self.assertGreaterEqual(len(matches), 3, f"{diet}/{skill}/{band}")
+
+    def test_committed_json_matches_build(self):
+        self.assertEqual(b.OUTPUT.read_text(encoding="utf-8"), b.render(self.catalog))
+
+
 if __name__ == "__main__":
     unittest.main()
