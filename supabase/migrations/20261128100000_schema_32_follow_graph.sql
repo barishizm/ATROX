@@ -11,11 +11,16 @@
 -- ---------------------------------------------------------------- profile columns
 alter table public.public_profiles
   add column bio              text not null default '',
+  add column avatar_mascot    text,
+  add column avatar_photo     text,
   add column is_private       boolean not null default true,
   add column share_activity   text not null default 'off',
   add column share_programs   text not null default 'off',
   add column share_records    text not null default 'off',
   add column share_body_weight text not null default 'off',
+  add constraint public_profiles_avatar_mascot_check check (avatar_mascot is null or avatar_mascot ~ '^[a-z][a-z0-9_]{0,31}$'),
+  add constraint public_profiles_avatar_photo_check
+    check (avatar_photo is null or (char_length(avatar_photo) <= 120 and avatar_photo ~ ('^' || user_id::text || '/[A-Za-z0-9_.-]+$'))),
   add constraint public_profiles_bio_check check (char_length(bio) <= 120 and public.social_text_ok(bio)),
   add constraint public_profiles_share_activity_check check (share_activity in ('off', 'followers', 'everyone')),
   add constraint public_profiles_share_programs_check check (share_programs in ('off', 'followers', 'everyone')),
@@ -132,11 +137,28 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- avatar photos
+-- Public bucket: a profile picture is part of the header anyone who can find the person sees. Object names are
+-- `<user id>/<random>.jpg`; each user may write only inside their own folder. The client sends a 512 px JPEG.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 524288, array['image/jpeg'])
+on conflict (id) do update
+  set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+create policy avatars_insert_own on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy avatars_update_own on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy avatars_delete_own on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
 -- ---------------------------------------------------------------- my profile (superset of upsert_my_profile)
 create function public.update_my_social_profile(
   p_username text, p_display_name text, p_bio text, p_avatar_emoji text, p_avatar_color text,
   p_is_discoverable boolean, p_is_private boolean, p_share_score boolean,
-  p_share_activity text, p_share_programs text, p_share_records text, p_share_body_weight text)
+  p_share_activity text, p_share_programs text, p_share_records text, p_share_body_weight text,
+  p_avatar_mascot text default null, p_avatar_photo text default null)
 returns public.public_profiles
 language plpgsql
 security definer
@@ -148,6 +170,8 @@ declare
   v_disp text := btrim(p_display_name);
   v_bio  text := btrim(coalesce(p_bio, ''));
   v_row  public.public_profiles;
+  v_mascot text := nullif(btrim(coalesce(p_avatar_mascot, '')), '');
+  v_photo  text := nullif(btrim(coalesce(p_avatar_photo, '')), '');
 begin
   if not public.social_username_ok(v_name) then raise exception 'invalid_username' using errcode = '22023'; end if;
   if char_length(v_disp) not between 1 and 30 or not public.social_text_ok(v_disp) then
@@ -155,6 +179,10 @@ begin
   end if;
   if char_length(v_bio) > 120 or not public.social_text_ok(v_bio) then
     raise exception 'invalid_bio' using errcode = '22023';
+  end if;
+  if v_mascot is not null and v_mascot !~ '^[a-z][a-z0-9_]{0,31}$' then raise exception 'invalid_avatar' using errcode = '22023'; end if;
+  if v_photo is not null and (char_length(v_photo) > 120 or v_photo !~ ('^' || v_me::text || '/[A-Za-z0-9_.-]+$')) then
+    raise exception 'invalid_avatar' using errcode = '22023';
   end if;
   if coalesce(p_share_activity, 'off') not in ('off', 'followers', 'everyone')
      or coalesce(p_share_programs, 'off') not in ('off', 'followers', 'everyone')
@@ -164,16 +192,17 @@ begin
   end if;
   begin
     insert into public.public_profiles as p (
-      user_id, username, display_name, bio, avatar_emoji, avatar_color, is_discoverable, is_private, share_score,
+      user_id, username, display_name, bio, avatar_emoji, avatar_color, avatar_mascot, avatar_photo, is_discoverable, is_private, share_score,
       share_activity, share_programs, share_records, share_body_weight)
     values (v_me, v_name, v_disp, v_bio, coalesce(nullif(p_avatar_emoji, ''), '💪'),
-            coalesce(nullif(p_avatar_color, ''), 'ember'), coalesce(p_is_discoverable, false),
+            coalesce(nullif(p_avatar_color, ''), 'ember'), v_mascot, v_photo, coalesce(p_is_discoverable, false),
             coalesce(p_is_private, true), coalesce(p_share_score, false),
             coalesce(p_share_activity, 'off'), coalesce(p_share_programs, 'off'),
             coalesce(p_share_records, 'off'), coalesce(p_share_body_weight, 'off'))
     on conflict (user_id) do update
       set username = excluded.username, display_name = excluded.display_name, bio = excluded.bio,
           avatar_emoji = excluded.avatar_emoji, avatar_color = excluded.avatar_color,
+          avatar_mascot = excluded.avatar_mascot, avatar_photo = excluded.avatar_photo,
           is_discoverable = excluded.is_discoverable, is_private = excluded.is_private,
           share_score = excluded.share_score, share_activity = excluded.share_activity,
           share_programs = excluded.share_programs, share_records = excluded.share_records,
@@ -202,6 +231,8 @@ create type public.follow_person as (
   display_name  text,
   avatar_emoji  text,
   avatar_color  text,
+  avatar_mascot text,
+  avatar_photo  text,
   bio           text,
   is_private    boolean,
   i_follow      text,      -- none | requested | following
@@ -218,7 +249,7 @@ security definer
 set search_path = ''
 as $$
   select row(
-    p.user_id, p.username, p.display_name, p.avatar_emoji, p.avatar_color, p.bio, p.is_private,
+    p.user_id, p.username, p.display_name, p.avatar_emoji, p.avatar_color, p.avatar_mascot, p.avatar_photo, p.bio, p.is_private,
     coalesce((select case f.status when 'accepted' then 'following' else 'requested' end
                 from public.follows f where f.follower_id = p_viewer and f.followee_id = p.user_id), 'none'),
     exists (select 1 from public.follows f
@@ -527,7 +558,8 @@ begin
 
   v_out := jsonb_build_object(
     'user_id', v_p.user_id, 'username', v_p.username, 'display_name', v_p.display_name, 'bio', v_p.bio,
-    'avatar_emoji', v_p.avatar_emoji, 'avatar_color', v_p.avatar_color, 'is_private', v_p.is_private,
+    'avatar_emoji', v_p.avatar_emoji, 'avatar_color', v_p.avatar_color,
+    'avatar_mascot', v_p.avatar_mascot, 'avatar_photo', v_p.avatar_photo, 'is_private', v_p.is_private,
     'is_me', v_self, 'i_follow', v_i_follow, 'follows_me', v_follows_me,
     'followers_count', (select count(*) from public.follows f where f.followee_id = v_owner and f.status = 'accepted'),
     'following_count', (select count(*) from public.follows f where f.follower_id = v_owner and f.status = 'accepted'),
@@ -540,8 +572,12 @@ end
 $$;
 
 -- ---------------------------------------------------------------- ranking over the people I follow
+create type public.follow_ranking_row as (
+  rank integer, user_id uuid, username text, display_name text, avatar_emoji text, avatar_color text,
+  avatar_mascot text, avatar_photo text, value integer, provisional boolean, is_me boolean);
+
 create function public.follow_leaderboard(p_period text)
-returns setof public.social_ranking_row
+returns setof public.follow_ranking_row
 language plpgsql
 stable
 security definer
@@ -570,7 +606,7 @@ begin
       from members m
     )
     select (rank() over (order by v desc nulls last))::integer,
-           v.user_id, v.username, v.display_name, v.avatar_emoji, v.avatar_color,
+           v.user_id, v.username, v.display_name, v.avatar_emoji, v.avatar_color, v.avatar_mascot, v.avatar_photo,
            v.v, case when p_period = 'score' then v.shared_score_provisional else false end, v.user_id = v_me
     from valued v
     order by 1, v.username;

@@ -86,7 +86,7 @@ Gönderilmeyenler: ad, e-posta, hesap kimlikleri, ham Apple Sağlık verisi. Ko�
 
 | Veri | Amaç | Dayanak | Saklama | Alıcı |
 |---|---|---|---|---|
-| Kullanıcı adı, görünen ad, avatar emoji/renk, "bulunabilir" ve "skoru paylaş" bayrakları, paylaşılan genel skor, haftalık antrenman sayısı, skor geçmişi (`public_profiles`, `social_score_history`) | Arkadaşlar, sıralama | Açık rıza (kullanıcı profil oluşturur ve seçer) | Sosyali kapatınca veya hesap silinince silinir | Supabase; **diğer kullanıcılar** seçilen alanları görür |
+| Kullanıcı adı, görünen ad, profil fotoğrafı (isteğe bağlı, herkese açık `avatars` kovasında; yoksa hazır maskot kimliği), "bulunabilir" ve "skoru paylaş" bayrakları, paylaşılan genel skor, haftalık antrenman sayısı, skor geçmişi (`public_profiles`, `social_score_history`) | Arkadaşlar, sıralama | Açık rıza (kullanıcı profil oluşturur ve seçer) | Sosyali kapatınca veya hesap silinince silinir | Supabase; **diğer kullanıcılar** seçilen alanları görür |
 | Takip/istek/engel kayıtları (`follows`, eski `friendships`) | Sosyal işlev | Sözleşme | Silinince/hesap kapanınca cascade | Supabase; karşı taraf |
 | Şikâyetler (`reports`: bildiren, bildirilen, neden, not) | Kullanıcı içeriği moderasyonu (App Store 1.2) | Meşru menfaat | **Süre belirlenmedi** `[HUKUKÇU]` | Supabase; ekip |
 | Hız sınırı sayaçları (`social_rate_limits`) | Kötüye kullanım önleme | Meşru menfaat | Kısa ömürlü | Supabase |

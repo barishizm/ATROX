@@ -40,13 +40,13 @@ import Testing
     @Test func searchDecodesPeople() async throws {
         let id = UUID()
         let body = """
-        [{"user_id":"\(id.uuidString.lowercased())","username":"alice","display_name":"Alice","avatar_emoji":"🔥",\
-        "avatar_color":"sky","bio":"","is_private":true,"i_follow":"requested","follows_me":true,"is_me":false}]
+        [{"user_id":"\(id.uuidString.lowercased())","username":"alice","display_name":"Alice","avatar_mascot":"pink_bunny","avatar_photo":null,\
+        "bio":"","is_private":true,"i_follow":"requested","follows_me":true,"is_me":false}]
         """
         let recorder = Recorder()
         let people = try await service(body: body, record: recorder).search(" Ali ")
         #expect(people.map(\.username) == ["alice"])
-        #expect(people.first?.avatarColor == .sky)
+        #expect(people.first?.avatar == Avatar.mascot("pink_bunny"))
         #expect(people.first?.iFollow == .requested && people.first?.followsMe == true)
         let request = recorder.requests.withLock { $0.first }
         #expect(request?.url?.path == "/rest/v1/rpc/search_people")
@@ -193,6 +193,29 @@ import Testing
         let saved = try await legacy.saveProfile(SocialProfile(username: "me", displayName: "Me"))
         #expect(saved.username == "me" && saved.isPrivate)
         #expect(recorder.requests.withLock { $0.last?.url?.path } == "/rest/v1/rpc/upsert_my_profile")
+    }
+}
+
+@Suite struct AvatarUploadTests {
+    @Test func uploadsAJPEGIntoMyOwnFolderAndReturnsItsPath() async throws {
+        let id = UUID()
+        let payload = Data(#"{"sub":"\#(id.uuidString.lowercased())"}"#.utf8).base64EncodedString().replacingOccurrences(of: "=", with: "")
+        let recorder = Recorder()
+        let service = SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "a", accessToken: { "h.\(payload).s" }) { request in
+            recorder.requests.withLock { $0.append(request) }
+            return (Data(), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let path = try await service.uploadAvatar(Data([0xFF, 0xD8, 0xFF]))
+        #expect(path.hasPrefix(id.uuidString.lowercased() + "/") && path.hasSuffix(".jpg"))
+        let request = recorder.requests.withLock { $0.last }
+        #expect(request?.url?.path == "/storage/v1/object/avatars/\(path)")
+        #expect(request?.httpMethod == "POST" && request?.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
+        #expect(service.avatarURL(for: path)?.path == "/storage/v1/object/public/avatars/\(path)")
+    }
+
+    @Test func mascotsFallBackToTheDefaultWhenUnknown() {
+        #expect(Mascot.resolved("pink_bunny") == "pink_bunny")
+        #expect(Mascot.resolved("gone") == Mascot.defaultID && Mascot.resolved(nil) == Mascot.defaultID)
     }
 }
 

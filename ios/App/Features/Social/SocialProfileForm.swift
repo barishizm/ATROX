@@ -1,5 +1,6 @@
 import DataKit
 import DesignSystem
+import PhotosUI
 import SwiftUI
 
 /// Create or edit the public identity: avatar, username (live availability), name and a short bio. What is shared
@@ -11,40 +12,61 @@ struct SocialProfileForm: View {
     @State private var username = ""
     @State private var displayName = ""
     @State private var bio = ""
-    @State private var emoji = "💪"
-    @State private var color: AvatarColor = .ember
+    @State private var avatar = Avatar.default
+    /// A photo chosen and cropped but not uploaded yet: the JPEG and what to show meanwhile.
+    @State private var pendingPhoto: (data: Data, preview: UIImage)?
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var cropping: CropRequest?
+    @State private var photoFailed = false
     @State private var loaded = false
 
-    private static let emojis = ["💪", "🔥", "🏋️", "🦍", "🐺", "⚡️", "🚀", "🎯", "🦁", "🥇"]
+    private struct CropRequest: Identifiable {
+        let id = UUID()
+        let image: UIImage
+    }
 
     var body: some View {
         Form {
             Section {
-                HStack { Spacer(); AvatarView(emoji: emoji, color: color, size: 72); Spacer() }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
-                        ForEach(Self.emojis, id: \.self) { item in
-                            Button { emoji = item } label: { Text(verbatim: item).font(.title2).padding(6) }
-                                .background(item == emoji ? DSColor.surfaceOverlay : .clear, in: Circle())
-                                .accessibilityLabel(Text(verbatim: item))
+                VStack(spacing: Spacing.md) {
+                    AvatarView(avatar: avatar, size: 112, localImage: pendingPhoto?.preview)
+                    HStack(spacing: Spacing.lg) {
+                        PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                            Label("social.avatar.choose", systemImage: "photo")
+                        }
+                        .accessibilityIdentifier("avatar-choose")
+                        if pendingPhoto != nil || avatar.photoPath != nil {
+                            Button(role: .destructive) {
+                                pendingPhoto = nil
+                                avatar = .default
+                            } label: { Label("social.avatar.remove", systemImage: "trash") }
                         }
                     }
+                    .font(DSFont.callout)
+                    if photoFailed { Text("social.avatar.error").font(DSFont.caption).foregroundStyle(DSColor.error) }
                 }
-                // A segmented Picker draws its labels as template images, which flattened every swatch to grey.
-                HStack(spacing: 0) {
-                    ForEach(AvatarColor.allCases, id: \.self) { option in
-                        Button { color = option } label: {
-                            Circle().fill(option.color).frame(width: 28, height: 28)
-                                .overlay(Circle().stroke(DSColor.textPrimary, lineWidth: option == color ? 3 : 0).padding(-4))
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+            Section("social.avatar.mascots") {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: 3), spacing: Spacing.sm) {
+                    ForEach(Array(Mascot.all.enumerated()), id: \.element) { index, id in
+                        let selected = pendingPhoto == nil && avatar.photoPath == nil && Mascot.resolved(avatar.mascot) == id
+                        Button {
+                            pendingPhoto = nil
+                            avatar = .mascot(id)
+                        } label: {
+                            AvatarView(avatar: .mascot(id), size: 84)
+                                .padding(4)
+                                .overlay(Circle().stroke(DSColor.accent, lineWidth: selected ? 3 : 0))
+                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(Text(verbatim: "\(option)"))
-                        .accessibilityAddTraits(option == color ? .isSelected : [])
+                        .accessibilityLabel(Text("social.avatar.mascot \(index + 1)"))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                .accessibilityElement(children: .contain)
+                .padding(.vertical, Spacing.xs)
             }
             Section {
                 TextField("social.form.username", text: $username)
@@ -71,7 +93,7 @@ struct SocialProfileForm: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("social.save") { Task { if await model.save(draft) { dismiss() } } }
+                Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data) { dismiss() } } }
                     .disabled(!canSave).accessibilityIdentifier("social-save")
             }
         }
@@ -82,9 +104,23 @@ struct SocialProfileForm: View {
                 username = profile.username
                 displayName = profile.displayName
                 bio = profile.bio
-                emoji = profile.avatarEmoji
-                color = profile.avatarColor
+                avatar = profile.avatar
             }
+        }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                photoFailed = false
+                if let data = try? await item.loadTransferable(type: Data.self), let image = AvatarCropState.decode(data) {
+                    cropping = CropRequest(image: image)
+                } else {
+                    photoFailed = true
+                }
+                pickerItem = nil
+            }
+        }
+        .sheet(item: $cropping) { request in
+            AvatarCropView(image: request.image) { data, preview in pendingPhoto = (data, preview) }
         }
         .task(id: username) {
             // Debounce: wait for a pause in typing before asking the server.
@@ -100,8 +136,7 @@ struct SocialProfileForm: View {
         profile.username = username
         profile.displayName = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.bio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
-        profile.avatarEmoji = emoji
-        profile.avatarColor = color
+        profile.avatar = avatar
         return profile
     }
 

@@ -9,8 +9,30 @@ public enum FollowState: String, Codable, Sendable, Equatable {
     case following
 }
 
-public enum AvatarColor: String, CaseIterable, Codable, Sendable {
-    case ember, sky, mint, violet, gold, rose, slate
+/// A profile picture: one of the bundled mascots, or the person's own photo (an object path in the `avatars` bucket).
+/// A photo wins when both are set; an unknown or missing mascot id falls back to the default mascot.
+public struct Avatar: Hashable, Sendable {
+    public var mascot: String?
+    public var photoPath: String?
+
+    public init(mascot: String? = nil, photoPath: String? = nil) {
+        self.mascot = mascot
+        self.photoPath = photoPath
+    }
+
+    public static let `default` = Avatar(mascot: Mascot.defaultID)
+    public static func mascot(_ id: String) -> Avatar { Avatar(mascot: id) }
+    public static func photo(_ path: String) -> Avatar { Avatar(photoPath: path) }
+}
+
+/// The mascots the app ships (image set `avatar_<id>`). Adding one is an asset plus a line here; the server stores any id.
+public enum Mascot {
+    public static let all = [
+        "cream_lifter", "pink_bunny", "orange_dj", "pink_barbell", "yellow_scout",
+        "purple_shaker", "blue_towel", "green_checklist", "purple_sleepy"
+    ]
+    public static let defaultID = "cream_lifter"
+    public static func resolved(_ id: String?) -> String { id.flatMap { all.contains($0) ? $0 : nil } ?? defaultID }
 }
 
 /// Who may see one category of my data. `everyone` still means "everyone who can open an open account's profile":
@@ -24,8 +46,7 @@ public struct SocialProfile: Equatable, Sendable {
     public var username: String
     public var displayName: String
     public var bio: String
-    public var avatarEmoji: String
-    public var avatarColor: AvatarColor
+    public var avatar: Avatar
     public var isDiscoverable: Bool
     /// Private: follow requests wait for approval. Open: anyone who finds the profile follows at once.
     public var isPrivate: Bool
@@ -37,15 +58,14 @@ public struct SocialProfile: Equatable, Sendable {
     public var bodyWeight: SharingLevel
 
     public init(
-        username: String, displayName: String, bio: String = "", avatarEmoji: String = "💪", avatarColor: AvatarColor = .ember,
+        username: String, displayName: String, bio: String = "", avatar: Avatar = .default,
         isDiscoverable: Bool = false, isPrivate: Bool = true, sharesScore: Bool = false,
         activity: SharingLevel = .off, programs: SharingLevel = .off, records: SharingLevel = .off, bodyWeight: SharingLevel = .off
     ) {
         self.username = username
         self.displayName = displayName
         self.bio = bio
-        self.avatarEmoji = avatarEmoji
-        self.avatarColor = avatarColor
+        self.avatar = avatar
         self.isDiscoverable = isDiscoverable
         self.isPrivate = isPrivate
         self.sharesScore = sharesScore
@@ -63,24 +83,21 @@ public struct SocialPerson: Hashable, Identifiable, Sendable {
     public var username: String
     public var displayName: String
     public var bio: String
-    public var avatarEmoji: String
-    public var avatarColor: AvatarColor
+    public var avatar: Avatar
     public var isPrivate: Bool
     public var iFollow: FollowState
     public var followsMe: Bool
     public var isMe: Bool
 
     public init(
-        id: UUID, username: String, displayName: String, bio: String = "", avatarEmoji: String = "💪",
-        avatarColor: AvatarColor = .ember, isPrivate: Bool = true, iFollow: FollowState = .none, followsMe: Bool = false,
+        id: UUID, username: String, displayName: String, bio: String = "", avatar: Avatar = .default, isPrivate: Bool = true, iFollow: FollowState = .none, followsMe: Bool = false,
         isMe: Bool = false
     ) {
         self.id = id
         self.username = username
         self.displayName = displayName
         self.bio = bio
-        self.avatarEmoji = avatarEmoji
-        self.avatarColor = avatarColor
+        self.avatar = avatar
         self.isPrivate = isPrivate
         self.iFollow = iFollow
         self.followsMe = followsMe
@@ -288,23 +305,21 @@ public struct RankingEntry: Identifiable, Hashable, Sendable {
     public var rank: Int
     public var username: String
     public var displayName: String
-    public var avatarEmoji: String
-    public var avatarColor: AvatarColor
+    public var avatar: Avatar
     /// nil when the person does not share a value for this tab.
     public var value: Int?
     public var isProvisional: Bool
     public var isMe: Bool
 
     public init(
-        id: UUID, rank: Int, username: String, displayName: String, avatarEmoji: String = "💪", avatarColor: AvatarColor = .ember,
+        id: UUID, rank: Int, username: String, displayName: String, avatar: Avatar = .default,
         value: Int?, isProvisional: Bool = false, isMe: Bool = false
     ) {
         self.id = id
         self.rank = rank
         self.username = username
         self.displayName = displayName
-        self.avatarEmoji = avatarEmoji
-        self.avatarColor = avatarColor
+        self.avatar = avatar
         self.value = value
         self.isProvisional = isProvisional
         self.isMe = isMe
@@ -372,4 +387,14 @@ public protocol SocialService: Sendable {
     func ranking(_ period: RankingPeriod) async throws -> [RankingEntry]
     /// Sends my score to `publish-score`. True when the server stored it (false: sharing is off or the values were rejected).
     @discardableResult func publishScore(_ publication: ScorePublication) async throws -> Bool
+    /// Stores a JPEG as my profile photo and returns its object path for `Avatar.photoPath`.
+    func uploadAvatar(_ jpeg: Data) async throws -> String
+    /// Removes one of my old photo objects (best effort after the profile points elsewhere).
+    func deleteAvatar(path: String) async throws
+    /// Where a photo path can be fetched; nil when this service has no storage.
+    func avatarURL(for path: String) -> URL?
+}
+
+public extension SocialService {
+    func avatarURL(for path: String) -> URL? { nil }
 }

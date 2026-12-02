@@ -60,7 +60,7 @@ struct RankingRow: View {
         HStack(spacing: Spacing.md) {
             Text(verbatim: entry.value == nil ? "–" : "\(entry.rank)")
                 .font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).frame(width: 28)
-            AvatarView(emoji: entry.avatarEmoji, color: entry.avatarColor, size: 40)
+            AvatarView(avatar: entry.avatar, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: "@\(entry.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

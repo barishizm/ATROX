@@ -142,7 +142,7 @@ struct ProfileHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
-                AvatarView(emoji: person.avatarEmoji, color: person.avatarColor, size: 72)
+                AvatarView(avatar: person.avatar, size: 72)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: person.displayName).font(DSFont.title).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                         .accessibilityAddTraits(.isHeader)

@@ -24,9 +24,9 @@ public struct SupabaseSocialService: SocialService {
     public func myProfile() async throws -> SocialProfile? {
         // RLS lets the owner read their own row; an empty array means social is off.
         let me = try await currentUserID()
-        let full = "username,display_name,bio,avatar_emoji,avatar_color,is_discoverable,is_private,share_score,"
+        let full = "username,display_name,bio,avatar_mascot,avatar_photo,is_discoverable,is_private,share_score,"
             + "share_activity,share_programs,share_records,share_body_weight"
-        let legacy = "username,display_name,avatar_emoji,avatar_color,is_discoverable,share_score"
+        let legacy = "username,display_name,is_discoverable,share_score"
         for columns in [full, legacy] {
             var components = URLComponents(url: baseURL.appendingPathComponent("rest/v1/public_profiles"), resolvingAgainstBaseURL: false)
             components?.queryItems = [
@@ -57,8 +57,11 @@ public struct SupabaseSocialService: SocialService {
             "p_username": SocialTextPolicy.canonical(profile.username),
             "p_display_name": profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines),
             "p_bio": profile.bio.trimmingCharacters(in: .whitespacesAndNewlines),
-            "p_avatar_emoji": profile.avatarEmoji,
-            "p_avatar_color": profile.avatarColor.rawValue,
+            // Kept for the older clients that still draw an emoji; the app itself shows the mascot or the photo.
+            "p_avatar_emoji": "💪",
+            "p_avatar_color": "ember",
+            "p_avatar_mascot": profile.avatar.photoPath == nil ? (profile.avatar.mascot ?? "") : "",
+            "p_avatar_photo": profile.avatar.photoPath ?? "",
             "p_is_discoverable": profile.isDiscoverable,
             "p_is_private": profile.isPrivate,
             "p_share_score": profile.sharesScore,
@@ -74,12 +77,34 @@ public struct SupabaseSocialService: SocialService {
             // An older server: identity and the two original switches only.
             data = try await rpc("upsert_my_profile", [
                 "p_username": body["p_username"] as Any, "p_display_name": body["p_display_name"] as Any,
-                "p_avatar_emoji": profile.avatarEmoji, "p_avatar_color": profile.avatarColor.rawValue,
+                "p_avatar_emoji": "💪", "p_avatar_color": "ember",
                 "p_is_discoverable": profile.isDiscoverable, "p_share_score": profile.sharesScore
             ])
         }
         guard let row = try? JSONDecoder().decode(ProfileRow.self, from: data) else { throw SocialError.failed }
         return row.profile
+    }
+
+    public func uploadAvatar(_ jpeg: Data) async throws -> String {
+        let me = try await currentUserID().uuidString.lowercased()
+        let path = "\(me)/\(UUID().uuidString.lowercased()).jpg"
+        let url = baseURL.appendingPathComponent("storage/v1/object/avatars/\(path)")
+        var request = try await request("POST", url: url, body: jpeg)
+        request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+        request.setValue("false", forHTTPHeaderField: "x-upsert")
+        request.setValue("max-age=31536000", forHTTPHeaderField: "cache-control")
+        request.timeoutInterval = 60
+        _ = try await perform(request)
+        return path
+    }
+
+    public func deleteAvatar(path: String) async throws {
+        let url = baseURL.appendingPathComponent("storage/v1/object/avatars/\(path)")
+        _ = try await perform(try await request("DELETE", url: url, body: nil))
+    }
+
+    public func avatarURL(for path: String) -> URL? {
+        baseURL.appendingPathComponent("storage/v1/object/public/avatars/\(path)")
     }
 
     public func deleteProfile() async throws { _ = try await rpc("delete_my_profile", [:]) }
@@ -161,21 +186,20 @@ public struct SupabaseSocialService: SocialService {
         let userId: UUID
         let username: String
         let displayName: String
-        let avatarEmoji: String
-        let avatarColor: String
+        let avatarMascot: String?
+        let avatarPhoto: String?
         let value: Int?
         let provisional: Bool?
         let isMe: Bool
 
         enum CodingKeys: String, CodingKey {
-            case rank, userId = "user_id", username, displayName = "display_name", avatarEmoji = "avatar_emoji"
-            case avatarColor = "avatar_color", value, provisional, isMe = "is_me"
+            case rank, userId = "user_id", username, displayName = "display_name", avatarMascot = "avatar_mascot"
+            case avatarPhoto = "avatar_photo", value, provisional, isMe = "is_me"
         }
 
         var entry: RankingEntry {
             RankingEntry(
-                id: userId, rank: rank, username: username, displayName: displayName, avatarEmoji: avatarEmoji,
-                avatarColor: AvatarColor(rawValue: avatarColor) ?? .ember, value: value, isProvisional: provisional ?? false, isMe: isMe
+                id: userId, rank: rank, username: username, displayName: displayName, avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), value: value, isProvisional: provisional ?? false, isMe: isMe
             )
         }
     }
@@ -184,8 +208,8 @@ public struct SupabaseSocialService: SocialService {
         let username: String
         let displayName: String
         let bio: String?
-        let avatarEmoji: String
-        let avatarColor: String
+        let avatarMascot: String?
+        let avatarPhoto: String?
         let isDiscoverable: Bool
         let isPrivate: Bool?
         let shareScore: Bool
@@ -195,7 +219,7 @@ public struct SupabaseSocialService: SocialService {
         let shareBodyWeightRaw: String?
 
         enum CodingKeys: String, CodingKey {
-            case username, displayName = "display_name", bio, avatarEmoji = "avatar_emoji", avatarColor = "avatar_color"
+            case username, displayName = "display_name", bio, avatarMascot = "avatar_mascot", avatarPhoto = "avatar_photo"
             case isDiscoverable = "is_discoverable", isPrivate = "is_private", shareScore = "share_score"
             case shareActivity = "share_activity", shareProgramsRaw = "share_programs"
             case shareRecordsRaw = "share_records", shareBodyWeightRaw = "share_body_weight"
@@ -203,8 +227,7 @@ public struct SupabaseSocialService: SocialService {
 
         var profile: SocialProfile {
             SocialProfile(
-                username: username, displayName: displayName, bio: bio ?? "", avatarEmoji: avatarEmoji,
-                avatarColor: AvatarColor(rawValue: avatarColor) ?? .ember, isDiscoverable: isDiscoverable,
+                username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isDiscoverable: isDiscoverable,
                 isPrivate: isPrivate ?? true, sharesScore: shareScore,
                 activity: shareActivity.flatMap(SharingLevel.init(rawValue:)) ?? .off,
                 programs: shareProgramsRaw.flatMap(SharingLevel.init(rawValue:)) ?? .off,
@@ -219,8 +242,8 @@ public struct SupabaseSocialService: SocialService {
         let userId: UUID
         let username: String
         let displayName: String
-        let avatarEmoji: String
-        let avatarColor: String
+        let avatarMascot: String?
+        let avatarPhoto: String?
         let bio: String?
         let isPrivate: Bool?
         let iFollow: String
@@ -228,14 +251,13 @@ public struct SupabaseSocialService: SocialService {
         let isMe: Bool
 
         enum CodingKeys: String, CodingKey {
-            case userId = "user_id", username, displayName = "display_name", avatarEmoji = "avatar_emoji"
-            case avatarColor = "avatar_color", bio, isPrivate = "is_private", iFollow = "i_follow", followsMe = "follows_me", isMe = "is_me"
+            case userId = "user_id", username, displayName = "display_name", avatarMascot = "avatar_mascot"
+            case avatarPhoto = "avatar_photo", bio, isPrivate = "is_private", iFollow = "i_follow", followsMe = "follows_me", isMe = "is_me"
         }
 
         var person: SocialPerson {
             SocialPerson(
-                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatarEmoji: avatarEmoji,
-                avatarColor: AvatarColor(rawValue: avatarColor) ?? .ember, isPrivate: isPrivate ?? true,
+                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isPrivate: isPrivate ?? true,
                 iFollow: FollowState(rawValue: iFollow) ?? .none, followsMe: followsMe, isMe: isMe
             )
         }
@@ -246,19 +268,18 @@ public struct SupabaseSocialService: SocialService {
         let userId: UUID
         let username: String
         let displayName: String
-        let avatarEmoji: String
-        let avatarColor: String
+        let avatarMascot: String?
+        let avatarPhoto: String?
         let relation: String
 
         enum CodingKeys: String, CodingKey {
-            case userId = "user_id", username, displayName = "display_name", avatarEmoji = "avatar_emoji"
-            case avatarColor = "avatar_color", relation
+            case userId = "user_id", username, displayName = "display_name", avatarMascot = "avatar_mascot"
+            case avatarPhoto = "avatar_photo", relation
         }
 
         var person: SocialPerson {
             SocialPerson(
-                id: userId, username: username, displayName: displayName, avatarEmoji: avatarEmoji,
-                avatarColor: AvatarColor(rawValue: avatarColor) ?? .ember
+                id: userId, username: username, displayName: displayName, avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto)
             )
         }
     }
@@ -322,8 +343,8 @@ public struct SupabaseSocialService: SocialService {
         let username: String
         let displayName: String
         let bio: String?
-        let avatarEmoji: String
-        let avatarColor: String
+        let avatarMascot: String?
+        let avatarPhoto: String?
         let isPrivate: Bool
         let isMe: Bool
         let iFollow: String
@@ -340,8 +361,8 @@ public struct SupabaseSocialService: SocialService {
         let bodyWeight: Weight?
 
         enum CodingKeys: String, CodingKey {
-            case userId = "user_id", username, displayName = "display_name", bio, avatarEmoji = "avatar_emoji"
-            case avatarColor = "avatar_color", isPrivate = "is_private", isMe = "is_me", iFollow = "i_follow"
+            case userId = "user_id", username, displayName = "display_name", bio, avatarMascot = "avatar_mascot"
+            case avatarPhoto = "avatar_photo", isPrivate = "is_private", isMe = "is_me", iFollow = "i_follow"
             case followsMe = "follows_me", followersCount = "followers_count", followingCount = "following_count"
             case pendingCount = "pending_count", joinedAt = "joined_at", sections, stats, activity, programs, records
             case bodyWeight = "body_weight"
@@ -349,8 +370,7 @@ public struct SupabaseSocialService: SocialService {
 
         var view: SocialProfileView {
             let person = SocialPerson(
-                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatarEmoji: avatarEmoji,
-                avatarColor: AvatarColor(rawValue: avatarColor) ?? .ember, isPrivate: isPrivate,
+                id: userId, username: username, displayName: displayName, bio: bio ?? "", avatar: Avatar(mascot: avatarMascot, photoPath: avatarPhoto), isPrivate: isPrivate,
                 iFollow: FollowState(rawValue: iFollow) ?? .none, followsMe: followsMe, isMe: isMe
             )
             return SocialProfileView(
@@ -466,6 +486,7 @@ public struct SupabaseSocialService: SocialService {
         case "profile_required": return .profileRequired
         case "no_such_request": return .notFound
         case "invalid_bio": return .invalidDisplayName
+        case "invalid_avatar": return .failed
         default: break
         }
         switch status {

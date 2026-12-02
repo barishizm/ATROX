@@ -116,17 +116,29 @@ final class SocialModel {
         usernameStatus = available == true ? .available : (available == false ? .taken : .idle)
     }
 
+    /// Saves the identity. A new photo (square JPEG) is uploaded first and replaces the old one only once the profile
+    /// points at it; whichever object ends up unused is removed again.
     @discardableResult
-    func save(_ draft: SocialProfile) async -> Bool {
+    func save(_ draft: SocialProfile, newPhoto: Data? = nil) async -> Bool {
         isBusy = true
         defer { isBusy = false }
+        var draft = draft
+        let oldPath = profile?.avatar.photoPath
+        var uploaded: String?
         do {
+            if let newPhoto {
+                let path = try await service.uploadAvatar(newPhoto)
+                uploaded = path
+                draft.avatar = .photo(path)
+            }
             profile = try await service.saveProfile(draft)
             errorKey = nil
             phase = .on
+            if let oldPath, oldPath != profile?.avatar.photoPath { try? await service.deleteAvatar(path: oldPath) }
             await loadView()
             return true
         } catch {
+            if let uploaded { try? await service.deleteAvatar(path: uploaded) }
             errorKey = Self.key(error)
             if case SocialError.usernameTaken = error { usernameStatus = .taken }
             return false

@@ -64,7 +64,7 @@ struct ProfileRootView: View {
         if let profile = social.profile {
             let person = social.view?.person ?? SocialPerson(
                 id: model.userId, username: profile.username, displayName: profile.displayName, bio: profile.bio,
-                avatarEmoji: profile.avatarEmoji, avatarColor: profile.avatarColor, isPrivate: profile.isPrivate, isMe: true
+                avatar: profile.avatar, isPrivate: profile.isPrivate, isMe: true
             )
             ProfileHeader(
                 person: person, followers: social.view?.followersCount ?? 0, following: social.view?.followingCount ?? 0,

@@ -2,31 +2,36 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-extension AvatarColor {
-    var color: Color {
-        switch self {
-        case .ember: DSColor.highlight
-        case .sky: .blue
-        case .mint: .mint
-        case .violet: .purple
-        case .gold: .yellow
-        case .rose: .pink
-        case .slate: .gray
-        }
-    }
-}
-
+/// A profile picture: the person's own photo or one of the bundled mascots, always a circle. `localImage` previews a
+/// photo that is not uploaded yet.
 struct AvatarView: View {
-    let emoji: String
-    let color: AvatarColor
+    let avatar: Avatar
     var size: CGFloat = 44
+    var localImage: UIImage?
+    @Environment(AppContainer.self) private var container
 
     var body: some View {
-        Text(verbatim: emoji).font(.system(size: size * 0.5))
+        content
             .frame(width: size, height: size)
-            .background(color.color.opacity(0.28), in: Circle())
-            .overlay(Circle().stroke(color.color.opacity(0.6), lineWidth: 1.5))
+            .clipShape(Circle())
+            .overlay(Circle().strokeBorder(DSColor.separator, lineWidth: 1))
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var content: some View {
+        if let localImage {
+            Image(uiImage: localImage).resizable().scaledToFill()
+        } else if let path = avatar.photoPath, let url = container.social?.avatarURL(for: path) {
+            AsyncImage(url: url) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() } else { mascot }
+            }
+        } else {
+            mascot
+        }
+    }
+
+    private var mascot: some View {
+        Image("avatar_\(Mascot.resolved(avatar.mascot))").resizable().scaledToFill()
     }
 }
 
@@ -97,7 +102,7 @@ struct PersonRow: View {
 
     private var identity: some View {
         HStack(spacing: Spacing.md) {
-            AvatarView(emoji: person.avatarEmoji, color: person.avatarColor)
+            AvatarView(avatar: person.avatar)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: person.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                 Text(verbatim: "@\(person.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)

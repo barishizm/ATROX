@@ -248,3 +248,33 @@ import Testing
         #expect(SocialRankingModel.valueText(3, period: .score) == "3")
     }
 }
+
+@MainActor
+@Suite struct AvatarSaveTests {
+    private let me = SocialProfile(username: "me_lifts", displayName: "Me")
+
+    @Test func aNewPhotoIsUploadedAndTheOldOneRemoved() async throws {
+        let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me", avatar: .photo("me/old.jpg")))
+        let model = SocialModel(service: service)
+        await model.load()
+        var draft = try #require(model.profile)
+        draft.avatar = .mascot("pink_bunny")
+        #expect(await model.save(draft, newPhoto: Data([1, 2, 3])))
+        #expect(model.profile?.avatar.photoPath?.hasSuffix(".jpg") == true)
+        #expect(model.profile?.avatar.photoPath != "me/old.jpg")
+        #expect(await service.uploadedAvatars.count == 1)
+        #expect(await service.deletedAvatars == ["me/old.jpg"])
+    }
+
+    @Test func pickingAMascotInsteadDropsThePhoto() async throws {
+        let service = FakeSocialService(profile: SocialProfile(username: "me_lifts", displayName: "Me", avatar: .photo("me/old.jpg")))
+        let model = SocialModel(service: service)
+        await model.load()
+        var draft = try #require(model.profile)
+        draft.avatar = .mascot("blue_towel")
+        #expect(await model.save(draft))
+        #expect(model.profile?.avatar == .mascot("blue_towel"))
+        #expect(await service.deletedAvatars == ["me/old.jpg"])
+        #expect(await service.uploadedAvatars.isEmpty)
+    }
+}

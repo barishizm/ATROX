@@ -1,6 +1,6 @@
 -- schema_32 · Follow graph: requests, open accounts, blocks, legacy mirroring, and the sharing levels of profile_view.
 begin;
-select plan(33);
+select plan(36);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-0000000000c3', 'c@example.test');
@@ -28,6 +28,15 @@ select public.update_my_social_profile('alice', 'Alice', 'hi', '🔥', 'sky', tr
 select tests.authenticate_as(tests.user_b());
 select public.update_my_social_profile('bob', 'Bob', '', '💪', 'ember', true, true, false, 'followers', 'followers', 'followers', 'off');
 select tests.authenticate_as(tests.user_a());
+
+-- ===== avatars: a mascot id or a photo inside my own storage folder =====
+select throws_ok(
+  format($q$select public.update_my_social_profile('alice','Alice','hi','🔥','sky',true,true,false,'off','off','off','off',null,%L)$q$, tests.user_b()::text || '/x.jpg'),
+  '22023', 'invalid_avatar', 'a photo path outside my own folder is refused');
+select is((public.update_my_social_profile('alice','Alice','hi','🔥','sky',true,true,false,'off','off','off','off','pink_bunny',null)).avatar_mascot,
+  'pink_bunny', 'a mascot id is stored');
+select is((public.update_my_social_profile('alice','Alice','hi','🔥','sky',true,true,false,'off','off','off','off',null, tests.user_a()::text || '/a1.jpg')).avatar_photo,
+  tests.user_a()::text || '/a1.jpg', 'a photo in my own folder is stored');
 
 -- ===== follow requests =====
 select is(public.follow_user(tests.user_b()), 'requested', 'private account: a follow is a request');

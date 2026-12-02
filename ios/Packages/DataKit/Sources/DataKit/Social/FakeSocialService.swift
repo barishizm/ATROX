@@ -75,6 +75,20 @@ public actor FakeSocialService: SocialService {
         return saved
     }
 
+    public private(set) var uploadedAvatars: [Data] = []
+    public private(set) var deletedAvatars: [String] = []
+
+    public func uploadAvatar(_ jpeg: Data) async throws -> String {
+        try check()
+        uploadedAvatars.append(jpeg)
+        return "\(Self.meID.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
+    }
+
+    public func deleteAvatar(path: String) async throws {
+        try check()
+        deletedAvatars.append(path)
+    }
+
     public func deleteProfile() async throws {
         try check()
         profile = nil
@@ -152,7 +166,7 @@ public actor FakeSocialService: SocialService {
             guard let profile else { return nil }
             let me = SocialPerson(
                 id: Self.meID, username: profile.username, displayName: profile.displayName, bio: profile.bio,
-                avatarEmoji: profile.avatarEmoji, avatarColor: profile.avatarColor, isPrivate: profile.isPrivate, isMe: true
+                avatar: profile.avatar, isPrivate: profile.isPrivate, isMe: true
             )
             return SocialProfileView(
                 person: me, followersCount: edges.followers.count, followingCount: edges.iFollow.count,
@@ -201,8 +215,8 @@ public actor FakeSocialService: SocialService {
         case .month: profile.sharesScore && published != nil ? 0 : nil
         }
         entries.append(RankingEntry(
-            id: Self.meID, rank: 0, username: profile.username, displayName: profile.displayName, avatarEmoji: profile.avatarEmoji,
-            avatarColor: profile.avatarColor, value: mine, isProvisional: period == .score && published?.isProvisional == true, isMe: true
+            id: Self.meID, rank: 0, username: profile.username, displayName: profile.displayName, avatar: profile.avatar,
+            value: mine, isProvisional: period == .score && published?.isProvisional == true, isMe: true
         ))
         for id in edges.iFollow {
             guard let person = people[id] else { continue }
@@ -213,8 +227,8 @@ public actor FakeSocialService: SocialService {
             case .month: stats?.score == nil ? nil : 0
             }
             entries.append(RankingEntry(
-                id: person.id, rank: 0, username: person.username, displayName: person.displayName, avatarEmoji: person.avatarEmoji,
-                avatarColor: person.avatarColor, value: value, isProvisional: period == .score && stats?.scoreIsProvisional == true
+                id: person.id, rank: 0, username: person.username, displayName: person.displayName, avatar: person.avatar,
+                value: value, isProvisional: period == .score && stats?.scoreIsProvisional == true
             ))
         }
         return RankingEntry.ranked(entries)

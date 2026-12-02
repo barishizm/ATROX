@@ -41,7 +41,7 @@ struct SharingSettingsView: View {
         Form {
             Section {
                 HStack(spacing: Spacing.md) {
-                    AvatarView(emoji: profile.avatarEmoji, color: profile.avatarColor)
+                    AvatarView(avatar: profile.avatar)
                     VStack(alignment: .leading) {
                         Text(verbatim: profile.displayName).font(DSFont.headline)
                         Text(verbatim: "@\(profile.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

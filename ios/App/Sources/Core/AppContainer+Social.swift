@@ -8,11 +8,11 @@ extension AppContainer {
     static func uiTestSocial() -> (any SocialService)? {
         guard ProcessInfo.processInfo.arguments.contains("-uitest-fake-social") else { return nil }
         let args = ProcessInfo.processInfo.arguments
-        let bob = SocialPerson(id: UUID(), username: "bob_lifts", displayName: "Bob", avatarEmoji: "🏋️", isPrivate: false)
+        let bob = SocialPerson(id: UUID(), username: "bob_lifts", displayName: "Bob", avatar: .mascot("orange_dj"), isPrivate: false)
         guard args.contains("-uitest-fake-social-joined") else { return FakeSocialService(people: [bob]) }
         // A signed-up user with a few people around, for screenshots and UI tests of the filled-in screens.
-        let ayse = SocialPerson(id: UUID(), username: "ayse_k", displayName: "Ayşe Kaya", bio: "Bacak günü hiç atlanmaz.", avatarEmoji: "🔥", avatarColor: .rose, isPrivate: false, followsMe: true)
-        let mert = SocialPerson(id: UUID(), username: "mert_t", displayName: "Mert Tan", avatarEmoji: "🦍", avatarColor: .sky, isPrivate: true)
+        let ayse = SocialPerson(id: UUID(), username: "ayse_k", displayName: "Ayşe Kaya", bio: "Bacak günü hiç atlanmaz.", avatar: .mascot("pink_bunny"), isPrivate: false, followsMe: true)
+        let mert = SocialPerson(id: UUID(), username: "mert_t", displayName: "Mert Tan", avatar: .mascot("blue_towel"), isPrivate: true)
         let day = Date(timeIntervalSinceNow: -86_400)
         let ayseView = SocialProfileView(
             person: ayse, followersCount: 128, followingCount: 64, stats: SharedStats(weeklyWorkouts: 4, workoutsTotal: 212, score: 78),
@@ -28,7 +28,7 @@ extension AppContainer {
             records: [SharedRecord(exercise: "Squat", kind: .e1rm, valueKg: 142.5, date: day), SharedRecord(exercise: "Deadlift", kind: .weight, valueKg: 160, date: day.addingTimeInterval(-864_000))]
         )
         let mertView = SocialProfileView(person: mert, followersCount: 41, followingCount: 30)
-        let me = SocialProfile(username: "barish", displayName: "Barış", bio: "Güç antrenmanı, yavaş ilerleme.", avatarEmoji: "💪", avatarColor: .ember, isPrivate: true, sharesScore: true, activity: .followers, programs: .followers)
+        let me = SocialProfile(username: "barish", displayName: "Barış", bio: "Güç antrenmanı, yavaş ilerleme.", avatar: .mascot("cream_lifter"), isPrivate: true, sharesScore: true, activity: .followers, programs: .followers)
         return FakeSocialService(
             profile: me, people: [bob, ayse, mert], following: [ayse.id], followers: [ayse.id, bob.id], incoming: [mert.id],
             views: [ayse.id: ayseView, mert.id: mertView]
