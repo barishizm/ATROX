@@ -131,7 +131,6 @@ struct MainTabView: View {
         case .friendInvite(let username):
             selection = .profile
             profile.popToRoot()
-            profile.push(.social)
             profile.push(.invite(username: username))
         }
     }

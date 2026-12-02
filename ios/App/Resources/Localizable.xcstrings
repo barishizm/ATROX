@@ -20700,13 +20700,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accept"
+            "value" : "Approve"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kabul et"
+            "value" : "Onayla"
           }
         }
       }
@@ -20750,13 +20750,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They will no longer see you or find you, and you will not see them."
+            "value" : "They will no longer see you or find you, and you will not see them. Any follows between you end."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seni artık göremez ve bulamaz; sen de onu görmezsin."
+            "value" : "Seni artık göremez ve bulamaz; sen de onu görmezsin. Aranızdaki takipler sona erer."
           }
         }
       }
@@ -20850,13 +20850,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decline"
+            "value" : "Delete"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reddet"
+            "value" : "Sil"
           }
         }
       }
@@ -20911,18 +20911,17 @@
       }
     },
     "social.error.blocked" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You cannot send a request to this person."
+            "value" : "You cannot follow this person."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kişiye istek gönderemezsin."
+            "value" : "Bu kişiyi takip edemezsin."
           }
         }
       }
@@ -21112,18 +21111,17 @@
       }
     },
     "social.form.title.new" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join Friends"
+            "value" : "Create profile"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arkadaşlara katıl"
+            "value" : "Profil oluştur"
           }
         }
       }
@@ -21229,18 +21227,17 @@
       }
     },
     "social.invite" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invite a friend"
+            "value" : "Share invite"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arkadaşını davet et"
+            "value" : "Daveti paylaş"
           }
         }
       }
@@ -21335,19 +21332,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compare progress with friends. Nothing is shared until you create a profile and choose what to show."
+            "value" : "Follow others, and let followers see your training. You choose what is shared; nothing is until you set up a profile."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arkadaşlarınla ilerlemeni karşılaştır. Profil oluşturup neyi göstereceğini seçene kadar hiçbir şey paylaşılmaz."
+            "value" : "Başkalarını takip et, takipçilerin antrenmanlarını görsün. Neyin paylaşılacağını sen seçersin; profil oluşturana kadar hiçbir şey paylaşılmaz."
           }
         }
       }
     },
     "social.off.cta" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21368,13 +21364,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Train with friends"
+            "value" : "Follow people you train with"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arkadaşlarınla antrenman yap"
+            "value" : "Birlikte antrenman yaptığın kişileri takip et"
           }
         }
       }
@@ -21417,13 +21413,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add friends who share their score to see the ranking."
+            "value" : "Follow people who share their score to see the ranking."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıralamayı görmek için skorunu paylaşan arkadaşlar ekle."
+            "value" : "Sıralamayı görmek için skorunu paylaşan kişileri takip et."
           }
         }
       }
@@ -21433,13 +21429,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scores are already adjusted for sex, age and body weight, so everyone competes on equal terms. Only scores and workout counts are shown, never weight or lifts."
+            "value" : "Scores are already adjusted for sex, age and body weight, so everyone competes on equal terms. Only scores and workout counts are shown here."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skorlar cinsiyet, yaş ve kiloya göre zaten normalleştirilmiştir; herkes eşit koşulda yarışır. Yalnızca skor ve antrenman sayısı görünür, kilo ve kaldırışlar asla."
+            "value" : "Skorlar cinsiyet, yaş ve kiloya göre zaten normalleştirilmiştir; herkes eşit koşulda yarışır. Burada yalnızca skor ve antrenman sayısı görünür."
           }
         }
       }
@@ -21465,13 +21461,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on “share my score” in your social settings to appear in this ranking."
+            "value" : "Turn on “Strength Score and weekly count” in Privacy and sharing to appear in this ranking."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sıralamada görünmek için sosyal ayarlarında “skorumu paylaş” seçeneğini aç."
+            "value" : "Bu sıralamada görünmek için Gizlilik ve paylaşım'da “Güç Skoru ve haftalık sayı” seçeneğini aç."
           }
         }
       }
@@ -21525,7 +21521,6 @@
       }
     },
     "social.ranking.title" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21818,13 +21813,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only people who chose to be discoverable show up. Search by the start of a username."
+            "value" : "Only people who chose to appear in search show up. Search by the start of a username."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca bulunabilir olmayı seçenler çıkar. Kullanıcı adının başıyla ara."
+            "value" : "Yalnızca aramada görünmeyi seçenler çıkar. Kullanıcı adının başıyla ara."
           }
         }
       }
@@ -21934,13 +21929,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile, friendships and requests are deleted. You can join again any time."
+            "value" : "Your profile, followers, following and requests are deleted. You can join again any time."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profilin, arkadaşlıkların ve isteklerin silinir. İstediğin zaman yeniden katılabilirsin."
+            "value" : "Profilin, takipçilerin, takip ettiklerin ve isteklerin silinir. İstediğin zaman yeniden katılabilirsin."
           }
         }
       }
@@ -21967,30 +21962,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletes your public profile and all friendships."
+            "value" : "Deletes your public profile and every follow."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herkese açık profilini ve tüm arkadaşlıkları siler."
+            "value" : "Herkese açık profilini ve tüm takipleri siler."
           }
         }
       }
     },
     "social.unavailable" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends are not available right now."
+            "value" : "Social features are not available right now."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arkadaşlar şu an kullanılamıyor."
+            "value" : "Sosyal özellikler şu an kullanılamıyor."
           }
         }
       }
@@ -30006,6 +30000,934 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / %2$lld fotoğraf"
+          }
+        }
+      }
+    },
+    "social.find" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find people"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişi bul"
+          }
+        }
+      }
+    },
+    "social.follow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip et"
+          }
+        }
+      }
+    },
+    "social.followback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen de takip et"
+          }
+        }
+      }
+    },
+    "social.following" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takiptesin"
+          }
+        }
+      }
+    },
+    "social.requested" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requested"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstek gönderildi"
+          }
+        }
+      }
+    },
+    "social.unfollow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfollow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takibi bırak"
+          }
+        }
+      }
+    },
+    "social.unfollow.confirm %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfollow @%@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%@ takibi bırakılsın mı?"
+          }
+        }
+      }
+    },
+    "social.followers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "followers"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "takipçi"
+          }
+        }
+      }
+    },
+    "social.followingcount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "following"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "takip"
+          }
+        }
+      }
+    },
+    "social.followsyou" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follows you"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni takip ediyor"
+          }
+        }
+      }
+    },
+    "social.lists" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        }
+      }
+    },
+    "social.requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstekler"
+          }
+        }
+      }
+    },
+    "social.requests.count %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld follow requests"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld takip isteği"
+          }
+        }
+      }
+    },
+    "social.private" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli hesap"
+          }
+        }
+      }
+    },
+    "social.private.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is private"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesap gizli"
+          }
+        }
+      }
+    },
+    "social.private.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow to see their activity once they approve you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onayladığında antrenmanlarını görebilmek için takip et."
+          }
+        }
+      }
+    },
+    "social.private.requested" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request is waiting for their approval."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğin onay bekliyor."
+          }
+        }
+      }
+    },
+    "social.removefollower" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove follower"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takipçiyi çıkar"
+          }
+        }
+      }
+    },
+    "social.removefollower.confirm %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove @%@ from your followers?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%@ takipçilerinden çıkarılsın mı?"
+          }
+        }
+      }
+    },
+    "social.removefollower.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They will not be told, and can ask to follow you again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haberi olmaz; yeniden takip isteği gönderebilir."
+          }
+        }
+      }
+    },
+    "social.empty.followers.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No followers yet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz takipçi yok"
+          }
+        }
+      }
+    },
+    "social.empty.followers.mine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your invite link and people can follow you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantını paylaş, insanlar seni takip edebilsin."
+          }
+        }
+      }
+    },
+    "social.empty.followers.other" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody follows them yet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kimse takip etmiyor."
+          }
+        }
+      }
+    },
+    "social.empty.following.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not following anyone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimseyi takip etmiyorsun"
+          }
+        }
+      }
+    },
+    "social.empty.following.mine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find people by username to see their training."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlarını görmek için kullanıcı adıyla kişi bul."
+          }
+        }
+      }
+    },
+    "social.empty.following.other" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are not following anyone yet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kimseyi takip etmiyor."
+          }
+        }
+      }
+    },
+    "social.empty.requests.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No requests"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstek yok"
+          }
+        }
+      }
+    },
+    "social.empty.requests.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow requests from other people appear here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkalarından gelen takip istekleri burada görünür."
+          }
+        }
+      }
+    },
+    "social.section.activity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlar"
+          }
+        }
+      }
+    },
+    "social.section.programs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programs"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programlar"
+          }
+        }
+      }
+    },
+    "social.section.records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekorlar"
+          }
+        }
+      }
+    },
+    "social.section.bodyweight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut ağırlığı"
+          }
+        }
+      }
+    },
+    "social.section.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to show yet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz gösterilecek bir şey yok."
+          }
+        }
+      }
+    },
+    "social.section.locked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only followers can see this."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca takipçiler görebilir."
+          }
+        }
+      }
+    },
+    "social.audience.off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only me"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca ben"
+          }
+        }
+      }
+    },
+    "social.audience.followers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Followers"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takipçiler"
+          }
+        }
+      }
+    },
+    "social.audience.everyone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkes"
+          }
+        }
+      }
+    },
+    "social.stat.week" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta"
+          }
+        }
+      }
+    },
+    "social.stat.total" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman"
+          }
+        }
+      }
+    },
+    "social.stat.score" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength Score"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç Skoru"
+          }
+        }
+      }
+    },
+    "social.activity.untitled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman"
+          }
+        }
+      }
+    },
+    "social.activity.summary %lld %lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercises · %lld sets · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hareket · %lld set · %@"
+          }
+        }
+      }
+    },
+    "social.program.days %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün"
+          }
+        }
+      }
+    },
+    "social.record.e1rm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini 1TM"
+          }
+        }
+      }
+    },
+    "social.record.weight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heaviest set"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ağır set"
+          }
+        }
+      }
+    },
+    "social.sharing.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy and sharing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik ve paylaşım"
+          }
+        }
+      }
+    },
+    "social.setting.account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
+          }
+        }
+      }
+    },
+    "social.setting.private" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli hesap"
+          }
+        }
+      }
+    },
+    "social.setting.private.on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People need your approval to follow you. Nobody you have not approved sees anything but your name and counts."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni takip etmek için onayın gerekir. Onaylamadığın kimse adın ve sayılar dışında bir şey göremez."
+          }
+        }
+      }
+    },
+    "social.setting.private.off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who finds you can follow you right away. Sections set to Everyone are visible to all."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni bulan herkes hemen takip edebilir. Herkes olarak ayarlanan bölümleri herkes görür."
+          }
+        }
+      }
+    },
+    "social.setting.discoverable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appear in search"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aramada görün"
+          }
+        }
+      }
+    },
+    "social.setting.score" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength Score and weekly count"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç Skoru ve haftalık sayı"
+          }
+        }
+      }
+    },
+    "social.setting.visible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What others can see"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkaları neyi görebilir"
+          }
+        }
+      }
+    },
+    "social.setting.visible.footer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything starts as Only me. Changes apply at once, to everyone, including people who already follow you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şey Yalnızca ben olarak başlar. Değişiklikler hemen ve herkes için geçerli olur; seni zaten takip edenler dahil."
+          }
+        }
+      }
+    },
+    "social.error.unsupported" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not available yet. Update the app and try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu henüz kullanılamıyor. Uygulamayı güncelleyip tekrar dene."
+          }
+        }
+      }
+    },
+    "social.invite.notfound.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person not found"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişi bulunamadı"
+          }
+        }
+      }
+    },
+    "social.form.bio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bio (optional)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biyografi (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "social.form.footer.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile starts private and shares nothing. You choose what followers see in Privacy and sharing."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilin gizli başlar ve hiçbir şey paylaşmaz. Takipçilerin neyi göreceğini Gizlilik ve paylaşım'dan sen seçersin."
           }
         }
       }

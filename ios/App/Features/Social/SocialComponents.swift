@@ -1,0 +1,122 @@
+import DataKit
+import DesignSystem
+import SwiftUI
+
+extension AvatarColor {
+    var color: Color {
+        switch self {
+        case .ember: DSColor.highlight
+        case .sky: .blue
+        case .mint: .mint
+        case .violet: .purple
+        case .gold: .yellow
+        case .rose: .pink
+        case .slate: .gray
+        }
+    }
+}
+
+struct AvatarView: View {
+    let emoji: String
+    let color: AvatarColor
+    var size: CGFloat = 44
+
+    var body: some View {
+        Text(verbatim: emoji).font(.system(size: size * 0.5))
+            .frame(width: size, height: size)
+            .background(color.color.opacity(0.28), in: Circle())
+            .overlay(Circle().stroke(color.color.opacity(0.6), lineWidth: 1.5))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Follow / request / following as one small capsule. Letting go of someone asks first.
+struct FollowButton: View {
+    let person: SocialPerson
+    var isBusy = false
+    let action: () -> Void
+    @State private var confirmsUnfollow = false
+
+    var body: some View {
+        Button {
+            if person.iFollow == .following { confirmsUnfollow = true } else { action() }
+        } label: {
+            Text(label)
+                .font(DSFont.callout.weight(.semibold))
+                .padding(.horizontal, Spacing.xs)
+                .frame(minHeight: 28)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(person.iFollow == .none ? DSColor.accentFill : DSColor.surfaceOverlay)
+        .foregroundStyle(person.iFollow == .none ? DSColor.onAccent : DSColor.textPrimary)
+        .buttonBorderShape(.capsule)
+        .disabled(isBusy)
+        .confirmationDialog(
+            Text("social.unfollow.confirm \(person.username)"), isPresented: $confirmsUnfollow, titleVisibility: .visible
+        ) {
+            Button("social.unfollow", role: .destructive, action: action)
+        }
+        .accessibilityIdentifier("follow-\(person.username)")
+    }
+
+    private var label: LocalizedStringKey {
+        switch person.iFollow {
+        case .none: person.followsMe ? "social.followback" : (person.isPrivate ? "social.follow" : "social.follow")
+        case .requested: "social.requested"
+        case .following: "social.following"
+        }
+    }
+}
+
+/// Avatar, name and @username, with the follow button at the end unless the row is me.
+struct PersonRow: View {
+    let person: SocialPerson
+    var isBusy = false
+    var onFollow: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            AvatarView(emoji: person.avatarEmoji, color: person.avatarColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: person.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
+                HStack(spacing: Spacing.xs) {
+                    Text(verbatim: "@\(person.username)").lineLimit(1)
+                    if person.followsMe, !person.isMe {
+                        Text(verbatim: "·")
+                        Text("social.followsyou")
+                    }
+                }
+                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            }
+            Spacer(minLength: Spacing.sm)
+            if let onFollow, !person.isMe {
+                FollowButton(person: person, isBusy: isBusy, action: onFollow)
+            }
+        }
+        .frame(minHeight: HitTarget.minimum)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Social is off: says what joining shares and starts the profile form. Nothing is published until the user saves.
+struct SocialJoinCard: View {
+    let model: SocialModel
+    @State private var showsForm = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("social.off.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Button("social.off.cta") { showsForm = true }
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(DSColor.accentFill)
+                .foregroundStyle(DSColor.onAccent)
+                .padding(.top, Spacing.xs)
+                .accessibilityIdentifier("social-join")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .sheet(isPresented: $showsForm) { NavigationStack { SocialProfileForm(model: model, isNew: true) } }
+        .accessibilityIdentifier("social-off")
+    }
+}

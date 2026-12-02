@@ -14,6 +14,7 @@ struct ProfileTabView: View {
         NavigationStack(path: $router.path) {
             content
                 .navigationTitle("shell.tabbar.profile")
+                .navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(for: ProfileRoute.self) { route in
                     if let model, let account { destination(route, model: model, account: account) }
                 }
@@ -39,8 +40,12 @@ struct ProfileTabView: View {
     @ViewBuilder
     private func destination(_ route: ProfileRoute, model: ProfileModel, account: AccountModel) -> some View {
         switch route {
-        case .social: SocialRootView()
-        case .invite(let username): SocialInviteView(username: username)
+        case .person(let id): PersonProfileView(target: .id(id), unit: model.weightUnit)
+        case .invite(let username): PersonProfileView(target: .username(username), unit: model.weightUnit)
+        case .followList(let kind, let owner): FollowListView(kind: kind, owner: owner)
+        case .findPeople: FindPeopleView()
+        case .ranking: RankingDestination()
+        case .sharing: SharingSettingsView()
         case .paywall: PaywallView()
         case .editProfile: ProfileEditView(model: model)
         case .measurements: MeasurementsView(model: model)
