@@ -33,7 +33,7 @@
 | Paket | Sorumluluk | Bağımlılık |
 |---|---|---|
 | `StrengthKit` | 1RM tahmini, dağılım fonksiyonları, kalibrasyon, hareket oranları, birleştirme, gelişim analitiği, model paketi yükleme/doğrulama | Foundation, CoreML (koşullu) |
-| `DataKit` | SwiftData modelleri, depolar (repository), senkronizasyon motoru, Supabase istemcisi | supabase-swift |
+| `DataKit` | SwiftData modelleri, depolar (repository), senkronizasyon motoru, Supabase istemcisi; tarif modeli ve önerici (katalog uygulamayla gelen `recipes.v1.json`, `tools/recipes` ile üretilir) | supabase-swift |
 | `DesignSystem` | Renk/tipografi/boşluk belirteçleri, ortak bileşenler, haptik | SwiftUI |
 | `CoachKit` | SSE istemcisi, mesaj/araç olayı modelleri, akış durum makinesi | Foundation |
 

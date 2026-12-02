@@ -45,9 +45,14 @@ final class NutritionModel {
     private(set) var failed = false
     /// AI analyses left today, known after the first analysis (the server counts).
     var analysesLeft: Int?
+    /// Active energy Apple Health recorded on the shown day, in kcal. nil until read (or without Health).
+    private(set) var burnedKcal: Double?
+    /// Whether the user was already shown the Health permission sheet for energy.
+    private(set) var askedHealthEnergy = false
 
     @ObservationIgnored private let repository: any NutritionRepository
     @ObservationIgnored let diary: (any DiaryRepository)?
+    @ObservationIgnored let health: (any HealthService)?
     @ObservationIgnored let measurementRepository: (any MeasurementRepository)?
     @ObservationIgnored let loadProfile: @Sendable () async -> NutritionProfile?
     @ObservationIgnored let calendar: Calendar
@@ -55,7 +60,7 @@ final class NutritionModel {
 
     init(
         userId: UUID, repository: any NutritionRepository, diary: (any DiaryRepository)? = nil,
-        measurements: (any MeasurementRepository)? = nil,
+        measurements: (any MeasurementRepository)? = nil, health: (any HealthService)? = nil,
         calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() },
         loadProfile: @escaping @Sendable () async -> NutritionProfile?
     ) {
@@ -63,6 +68,7 @@ final class NutritionModel {
         self.repository = repository
         self.diary = diary
         self.measurementRepository = measurements
+        self.health = health
         self.calendar = calendar
         self.now = now
         self.loadProfile = loadProfile
@@ -95,6 +101,7 @@ final class NutritionModel {
         failed = false
         profile = await loadProfile()
         await reloadDiary()
+        await reloadBurned()
         do {
             target = try await repository.target(userId: userId)
             try await reloadDay()
@@ -167,6 +174,7 @@ final class NutritionModel {
         let entries = try await repository.entries(userId: userId, from: start, to: end)
         summary = NutritionDay.summarize(entries, on: day, calendar: calendar)
         await reloadDayLogs()
+        await reloadBurned()
     }
 
     /// Logging history is read a year back; a streak longer than that stops growing on screen.
@@ -176,5 +184,31 @@ final class NutritionModel {
         guard let from = calendar.date(byAdding: .day, value: -365, to: today), let to = calendar.date(byAdding: .day, value: 1, to: today) else { return }
         let dates = try await repository.eatenDates(userId: userId, from: from, to: to)
         trackedDays = NutritionStreak.trackedDays(dates, calendar: calendar)
+    }
+}
+
+// MARK: Apple Health energy
+
+extension NutritionModel {
+    /// Health exists on this device, so the screen can show a Burned figure.
+    var showsBurned: Bool { health?.isAvailable == true }
+
+    /// Never asked yet: the figure invites a tap instead of showing a number.
+    var needsHealthConnect: Bool { showsBurned && !askedHealthEnergy }
+
+    private static func askedKey(_ userId: UUID) -> String { "nutrition.healthEnergyAsked.\(userId.uuidString)" }
+
+    func reloadBurned() async {
+        guard let health, health.isAvailable else { burnedKcal = nil; return }
+        askedHealthEnergy = UserDefaults.standard.bool(forKey: Self.askedKey(userId))
+        burnedKcal = askedHealthEnergy ? await health.activeEnergyBurned(on: day) : nil
+    }
+
+    /// Shows the Health permission sheet for the first time, then reads the day's energy. Call it from a button.
+    func connectHealthEnergy() async {
+        guard let health, health.isAvailable else { return }
+        _ = await health.requestAuthorization()
+        UserDefaults.standard.set(true, forKey: Self.askedKey(userId))
+        await reloadBurned()
     }
 }

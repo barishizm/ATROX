@@ -32,39 +32,6 @@ private struct InputSheet<Content: View>: View {
     }
 }
 
-struct NoteSheet: View {
-    let existing: DiaryLogSnapshot?
-    let onSave: (String, String) async -> Bool
-    @State private var mood: String
-    @State private var text: String
-
-    init(existing: DiaryLogSnapshot?, onSave: @escaping (String, String) async -> Bool) {
-        self.existing = existing
-        self.onSave = onSave
-        _mood = State(initialValue: existing?.input.label ?? "good")
-        _text = State(initialValue: existing?.input.text ?? "")
-    }
-
-    var body: some View {
-        InputSheet(title: "nutrition.note.title", canSave: true, onSave: { await onSave(mood, text) }) {
-            Section {
-                HStack {
-                    ForEach(NutritionModel.moods, id: \.self) { value in
-                        Button { mood = value } label: {
-                            Text(verbatim: NotesCard.emoji(value)).font(.largeTitle).padding(Spacing.xs)
-                                .background(mood == value ? DSColor.surfaceRaised : Color.clear, in: Circle())
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(mood == value ? .isSelected : [])
-                    }
-                }
-                TextField("nutrition.note.placeholder", text: $text, axis: .vertical).lineLimit(3...8)
-            }
-        }
-    }
-}
-
 /// Picks a fasting plan and starts it.
 struct FastPlanSheet: View {
     let onStart: (Double, String) async -> Bool

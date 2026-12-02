@@ -11,13 +11,12 @@ struct DiarySectionTitle: View {
     }
 }
 
-/// Today's water: a row per cup size, smallest to largest, each with a + that logs it.
+/// Today's water: a tank that fills toward the goal, and one centred row of cup sizes that log with a tap.
 struct WaterCard: View {
     let model: NutritionModel
-    /// Lets a page match the height of the summary card.
-    var minHeight: CGFloat = 0
     @Environment(\.locale) private var locale
-    /// The cup whose + is showing its green confirmation.
+    @Environment(\.diaryTint) private var tint
+    /// The cup whose button is showing its confirmation.
     @State private var confirmed: Double?
     @State private var tick = 0
 
@@ -35,29 +34,31 @@ struct WaterCard: View {
         Card(padding: 0) {
             VStack(spacing: 0) {
                 tank
-                ForEach(Self.cups, id: \.ml) { cup in
-                    Divider().overlay(DSColor.separator)
-                    row(cup)
+                Divider().overlay(DSColor.separator)
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Self.cups, id: \.ml) { cup in cupButton(cup).frame(maxWidth: .infinity) }
                 }
+                .padding(.vertical, Spacing.md).padding(.horizontal, Spacing.xs)
             }
-            .frame(maxWidth: .infinity, minHeight: minHeight)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .sensoryFeedback(.success, trigger: tick)
         .accessibilityIdentifier("nutrition-water")
     }
 
-    /// The part above the cup rows: water rises in it as the day's total grows, and reaches the top of the card at the goal.
+    /// Water rises in it as the day's total grows, and reaches the top at the goal.
     private var tank: some View {
         let level = min(max(progress, 0), 1)
         let topShape = UnevenRoundedRectangle(topLeadingRadius: Radius.lg, topTrailingRadius: Radius.lg, style: .continuous)
         return ZStack {
             TimelineView(.animation) { context in
                 WaterSurface(level: level, phase: context.date.timeIntervalSinceReferenceDate * 2.2)
-                    .fill(LinearGradient(colors: [DSColor.accentFill, DSColor.accentFill.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [tint.opacity(0.85), tint.opacity(0.45)], startPoint: .top, endPoint: .bottom))
                     .animation(.easeInOut(duration: 1.1), value: level)
             }
             .clipShape(topShape)
             VStack(spacing: Spacing.sm) {
+                Image(systemName: "drop.fill").font(.title).foregroundStyle(tint).accessibilityHidden(true)
                 Text("nutrition.water.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: liters(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
                 Text("nutrition.water.goal \(liters(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -77,26 +78,25 @@ struct WaterCard: View {
         .frame(minHeight: 150)
     }
 
-    private func row(_ cup: (ml: Double, symbol: String, name: LocalizedStringKey, label: String)) -> some View {
+    private func cupButton(_ cup: (ml: Double, symbol: String, name: LocalizedStringKey, label: String)) -> some View {
         let done = confirmed == cup.ml
-        return HStack(spacing: Spacing.sm) {
-            Image(systemName: cup.symbol).font(.title3).foregroundStyle(DSColor.accent)
-                .frame(width: 44, height: 44).glassEffect(Glass.regular, in: Circle()).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(cup.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(verbatim: cup.label).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            }
-            Spacer(minLength: 0)
-            Button { add(cup.ml) } label: {
-                Image(systemName: done ? "checkmark" : "plus").font(.title3.weight(.bold)).foregroundStyle(DSColor.textPrimary)
+        return Button { add(cup.ml) } label: {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: done ? "checkmark" : cup.symbol).font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 40, height: 40)
-                    .glassEffect(Glass.regular.tint(done ? DSColor.success : DSColor.accentFill).interactive(), in: Circle())
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(Glass.regular.tint(done ? DSColor.success : tint.opacity(0.7)).interactive(), in: Circle())
+                Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
+                Text(verbatim: cup.label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
-            .accessibilityLabel(Text("nutrition.add.more"))
+            .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
-        .padding(Spacing.sm)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(cup.name))
+        .accessibilityValue(Text(verbatim: cup.label))
+        .accessibilityHint(Text("nutrition.add.more"))
     }
 
     private func add(_ ml: Double) {
@@ -140,49 +140,71 @@ private struct WaterSurface: Shape {
     }
 }
 
-/// Fasting: start a plan, watch the timer, end it.
+/// Fasting: a ring the size of the calorie ring, centred; start a plan, watch it fill, end it.
 struct FastingCard: View {
     let model: NutritionModel
-    /// Lets a page match the height of the summary card.
-    var minHeight: CGFloat = 0
     let onStart: () -> Void
+    @Environment(\.diaryTint) private var tint
 
     var body: some View {
         Card {
-            VStack(spacing: Spacing.sm) {
+            VStack(spacing: Spacing.md) {
                 if let active = model.activeFast {
                     activeContent(active)
                 } else {
-                    Image(systemName: "hourglass").font(.largeTitle).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
-                    Text("nutrition.fasting.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text("nutrition.fasting.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    if let last = model.lastFinishedFast, let end = last.input.endedAt {
-                        Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at)))")
-                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    }
-                    PrimaryButton("nutrition.fasting.start") { onStart() }.accessibilityIdentifier("nutrition-fasting-start")
+                    idleContent
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: max(minHeight - 2 * Spacing.md, 0))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxHeight: .infinity)
         .accessibilityIdentifier("nutrition-fasting")
     }
 
+    private var idleContent: some View {
+        VStack(spacing: Spacing.md) {
+            Text("nutrition.fasting.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            ring(progress: 0) {
+                Image(systemName: "hourglass").font(.system(size: 44)).foregroundStyle(tint).accessibilityHidden(true)
+            }
+            Text("nutrition.fasting.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            if let last = model.lastFinishedFast, let end = last.input.endedAt {
+                Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at)))")
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            }
+            DiaryActionButton("nutrition.fasting.start", tint: tint) { onStart() }.accessibilityIdentifier("nutrition-fasting-start")
+        }
+    }
+
     private func activeContent(_ fast: DiaryLogSnapshot) -> some View {
-        let planned = fast.input.quantity * 3600
-        return VStack(spacing: Spacing.sm) {
-            Text(verbatim: fast.input.label).font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
+        let planned = max(fast.input.quantity * 3600, 1)
+        return VStack(spacing: Spacing.md) {
+            Text(verbatim: fast.input.label).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let elapsed = max(context.date.timeIntervalSince(fast.input.at), 0)
-                VStack(spacing: Spacing.xs) {
-                    Text(verbatim: Self.clock(elapsed)).font(DSFont.display.monospacedDigit()).foregroundStyle(DSColor.textPrimary)
-                    ProgressView(value: min(elapsed / planned, 1)).tint(DSColor.highlight)
+                VStack(spacing: Spacing.md) {
+                    ring(progress: min(elapsed / planned, 1)) {
+                        Text(verbatim: Self.clock(elapsed)).font(DSFont.numericMedium.monospacedDigit()).foregroundStyle(DSColor.textPrimary)
+                            .minimumScaleFactor(0.6).lineLimit(1).padding(.horizontal, Spacing.md)
+                    }
                     Text(elapsed >= planned ? "nutrition.fasting.done" : "nutrition.fasting.remaining \(Self.duration(planned - elapsed))")
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            SecondaryButton("nutrition.fasting.end") { Task { await model.endFast() } }.accessibilityIdentifier("nutrition-fasting-end")
+            DiaryActionButton("nutrition.fasting.end", tint: tint) { Task { await model.endFast() } }.accessibilityIdentifier("nutrition-fasting-end")
         }
+    }
+
+    private func ring(progress: Double, @ViewBuilder center: () -> some View) -> some View {
+        ZStack {
+            Circle().stroke(DSColor.separator, lineWidth: 14)
+            Circle().trim(from: 0, to: progress)
+                .stroke(tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            center()
+        }
+        .frame(width: 150, height: 150)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     static func clock(_ seconds: TimeInterval) -> String {
@@ -193,45 +215,5 @@ struct FastingCard: View {
     static func duration(_ seconds: TimeInterval) -> String {
         let minutes = max(Int(seconds / 60), 0)
         return "\(minutes / 60)h \(minutes % 60)m"
-    }
-}
-
-/// How the day went: a mood and a few words.
-struct NotesCard: View {
-    let model: NutritionModel
-    /// Lets a page match the height of the summary card.
-    var minHeight: CGFloat = 0
-    let onEdit: () -> Void
-
-    var body: some View {
-        Card {
-            VStack(spacing: Spacing.sm) {
-                if let note = model.note {
-                    HStack(spacing: Spacing.sm) {
-                        Text(verbatim: Self.emoji(note.input.label)).font(.largeTitle)
-                        Text(verbatim: note.input.text).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    Button(action: onEdit) { Text("nutrition.note.edit").font(DSFont.headline).foregroundStyle(DSColor.accent) }
-                        .frame(minHeight: HitTarget.minimum)
-                } else {
-                    Text("nutrition.note.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text("nutrition.note.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    PrimaryButton("nutrition.note.add") { onEdit() }.accessibilityIdentifier("nutrition-note-add")
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: max(minHeight - 2 * Spacing.md, 0))
-        }
-        .accessibilityIdentifier("nutrition-notes")
-    }
-
-    static func emoji(_ mood: String) -> String {
-        switch mood {
-        case "great": "😄"
-        case "good": "🙂"
-        case "okay": "😐"
-        case "bad": "🙁"
-        default: "😣"
-        }
     }
 }

@@ -409,3 +409,7 @@ Adımlar sırasında fark edilen ama kapsam dışı bırakılan işler buraya ya
 - (Denetim 2026-11-25, D48) `AddFoodView` sheet sırası 400–450 ms `Task.sleep` ile ayarlanıyor; `onDismiss` zincirine geçilebilir.
 - (Denetim 2026-11-25, D55) `ActiveWorkoutPresenter.start` beklenmeyen hatayı `catch {}` ile yutuyor; kullanıcıya hata gösterilmeli.
 - (Denetim 2026-11-25, D56) `appstore-notifications` gövdeyi `MAX_BODY` kontrolünden önce tamamen okuyor; akışla sınırlı okuma yapılabilir.
+- (Tarifler 2026-12-03) Tarif fotoğrafları: 25 tarifin hepsi yer tutucu. Görseli `ios/App/Resources/RecipePhotos/recipe-<id>.jpg` olarak eklemek yeterli (en çok 1200 px, ≤ 250 KB); kaynak ve lisans `tools/recipes/photos.json` içine yazılmalı.
+- (Tarifler 2026-12-03) Günlüğe eklenen tarif `manual` kaynaklı kayıt olarak yazılıyor; ayrı bir `recipe` kaynağı ve göçü (migration) eklenebilir.
+- (Tarifler 2026-12-03) Tarifler uygulamayla birlikte geliyor; yeni sürüm gerektirmeden güncellemek için sunucudan (Supabase Storage) indirilebilir.
+- (Tarifler 2026-12-03) Tarif sayfasında favoriler ve arama yok.

@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Calories left in the middle of a ring that fills as the day's calories add up.
 struct CalorieRing: View {
+    @Environment(\.diaryTint) private var tint
     let consumed: Double
     let target: Int?
 
@@ -20,7 +21,7 @@ struct CalorieRing: View {
             Circle().stroke(DSColor.separator, lineWidth: 14)
             Circle()
                 .trim(from: 0, to: min(progress, 1))
-                .stroke(progress > 1 ? DSColor.warning : DSColor.accent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .stroke(progress > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 0.4), value: progress)
             VStack(spacing: Spacing.xxs) {

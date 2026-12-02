@@ -4,7 +4,6 @@ import Foundation
 /// Water, notes, fasting and weight of the nutrition diary.
 extension NutritionModel {
     static let glassMl = 250.0
-    static let moods = ["great", "good", "okay", "bad", "awful"]
 
     // MARK: Derived
 
@@ -17,8 +16,6 @@ extension NutritionModel {
         guard let kg = weightKg else { return 2000 }
         return max((kg * 35 / Self.glassMl).rounded() * Self.glassMl, 1500)
     }
-
-    var note: DiaryLogSnapshot? { logs(.note).last }
 
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
 
@@ -40,7 +37,7 @@ extension NutritionModel {
     func reloadDayLogs() async {
         let start = calendar.startOfDay(for: day)
         if let diary, let end = calendar.date(byAdding: .day, value: 1, to: start) {
-            dayLogs = (try? await diary.logs(userId: userId, kinds: [.water, .note], from: start, to: end)) ?? []
+            dayLogs = (try? await diary.logs(userId: userId, kinds: [.water], from: start, to: end)) ?? []
         }
     }
 
@@ -52,41 +49,37 @@ extension NutritionModel {
     }
 
     @discardableResult
-    private func write(_ input: DiaryLogInput) async -> Bool {
-        guard let diary else { return false }
+    private func write(_ input: DiaryLogInput) async -> Bool { await add(input) != nil }
+
+    private func add(_ input: DiaryLogInput) async -> DiaryLogSnapshot? {
+        guard let diary else { return nil }
         do {
-            _ = try await diary.add(input, userId: userId)
+            let saved = try await diary.add(input, userId: userId)
             await reloadDiary()
             await reloadDayLogs()
-            return true
+            return saved
         } catch {
-            return false
+            return nil
         }
     }
 
-    func addWater(ml: Double = glassMl) async { await write(DiaryLogInput(kind: .water, at: moment(), amount: ml)) }
+    /// Logs water and mirrors it to Apple Health, so the two never disagree.
+    func addWater(ml: Double = glassMl) async {
+        let input = DiaryLogInput(kind: .water, at: moment(), amount: ml)
+        guard let saved = await add(input) else { return }
+        await health?.saveWater(id: saved.id, milliliters: ml, date: input.at)
+    }
 
     func removeWater() async {
         guard let last = logs(.water).last else { return }
         await deleteLog(id: last.id)
+        await health?.deleteWater(id: last.id)
     }
 
     func deleteLog(id: UUID) async {
         try? await diary?.delete(id: id)
         await reloadDiary()
         await reloadDayLogs()
-    }
-
-    func saveNote(mood: String, text: String) async -> Bool {
-        let input = DiaryLogInput(kind: .note, at: note?.input.at ?? moment(), label: mood, text: text.trimmingCharacters(in: .whitespacesAndNewlines))
-        guard let diary else { return false }
-        do {
-            if let existing = note { _ = try await diary.update(id: existing.id, with: input) } else { _ = try await diary.add(input, userId: userId) }
-            await reloadDayLogs()
-            return true
-        } catch {
-            return false
-        }
     }
 
     func startFast(hours: Double, label: String) async -> Bool {

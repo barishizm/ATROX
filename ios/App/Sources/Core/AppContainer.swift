@@ -640,7 +640,7 @@ final class AppContainer {
         let weighIn = Date()
         return FakeHealthService(
             profile: HealthBodyProfile(heightCm: 182, weightKg: 84.5, birthDate: birth, sex: .male),
-            samples: [HealthWeightSample(date: weighIn, weightKg: 84.5, isFromThisApp: false)]
+            samples: [HealthWeightSample(date: weighIn, weightKg: 84.5, isFromThisApp: false)], activeEnergy: 412
         )
     }
 

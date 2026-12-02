@@ -9,6 +9,7 @@ struct NutritionMealsCard: View {
     let onAdd: (MealType) -> Void
     /// Drawn inside a card owned by the caller (shared with the summary) instead of in a card of its own.
     var embedded = false
+    @Environment(\.diaryTint) private var tint
 
     var body: some View {
         if embedded {
@@ -32,7 +33,7 @@ struct NutritionMealsCard: View {
         return HStack(spacing: Spacing.sm) {
             Button { onOpen(meal) } label: {
                 HStack(spacing: Spacing.sm) {
-                    Image(systemName: meal.systemImage).font(.title3).foregroundStyle(DSColor.accent)
+                    Image(systemName: meal.systemImage).font(.title3).foregroundStyle(tint)
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .frame(width: 44, height: 44).glassEffect(Glass.regular, in: Circle()).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -53,13 +54,13 @@ struct NutritionMealsCard: View {
             Button { onAdd(meal) } label: {
                 Image(systemName: "plus").font(.title3.weight(.bold)).foregroundStyle(DSColor.textPrimary)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 40, height: 40).glassEffect(Glass.regular.tint(DSColor.accentFill).interactive(), in: Circle())
+                    .frame(width: 40, height: 40).glassEffect(Glass.regular.tint(tint.opacity(0.7)).interactive(), in: Circle())
                     .frame(width: HitTarget.minimum, height: HitTarget.minimum)
             }
             .accessibilityLabel(Text("nutrition.add.more"))
             .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
         }
-        .padding(Spacing.sm)
+        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
     }
 }
 

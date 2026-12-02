@@ -2,14 +2,16 @@ import DataKit
 import Foundation
 import HealthKit
 
-/// Real Apple Health access. Reads: height, body mass, date of birth, biological sex, steps.
-/// Writes: body mass and workouts (strength training, P041).
+/// Real Apple Health access. Reads: height, body mass, date of birth, biological sex, active energy burned.
+/// Writes: body mass, workouts (strength training, P041) and water intake.
 final class HealthKitService: HealthService, @unchecked Sendable {
     // HKHealthStore is thread-safe; the type itself is not marked Sendable.
     private let store = HKHealthStore()
 
     private static let height = HKQuantityType(.height)
     private static let bodyMass = HKQuantityType(.bodyMass)
+    private static let activeEnergy = HKQuantityType(.activeEnergyBurned)
+    private static let dietaryWater = HKQuantityType(.dietaryWater)
     private static let kilogram = HKUnit.gramUnit(with: .kilo)
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
@@ -17,10 +19,10 @@ final class HealthKitService: HealthService, @unchecked Sendable {
     func requestAuthorization() async -> Bool {
         guard isAvailable else { return false }
         let read: Set<HKObjectType> = [
-            Self.height, Self.bodyMass,
+            Self.height, Self.bodyMass, Self.activeEnergy,
             HKCharacteristicType(.dateOfBirth), HKCharacteristicType(.biologicalSex)
         ]
-        let share: Set<HKSampleType> = [Self.bodyMass, HKObjectType.workoutType()]
+        let share: Set<HKSampleType> = [Self.bodyMass, Self.dietaryWater, HKObjectType.workoutType()]
         do {
             try await store.requestAuthorization(toShare: share, read: read)
             return true
@@ -78,6 +80,60 @@ final class HealthKitService: HealthService, @unchecked Sendable {
             return true
         } catch {
             Log.app.error("Health weight save failed: \(error)")
+            return false
+        }
+    }
+
+    func activeEnergyBurned(on day: Date) async -> Double? {
+        guard isAvailable else { return nil }
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: day)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return 0 }
+        let descriptor = HKStatisticsQueryDescriptor(
+            predicate: .quantitySample(type: Self.activeEnergy, predicate: HKQuery.predicateForSamples(withStart: start, end: end)),
+            options: .cumulativeSum
+        )
+        do {
+            return try await descriptor.result(for: store)?.sumQuantity()?.doubleValue(for: .kilocalorie()) ?? 0
+        } catch {
+            Log.app.error("Health active energy query failed: \(error)")
+            return 0
+        }
+    }
+
+    func saveWater(id: UUID, milliliters: Double, date: Date) async -> Bool {
+        guard isAvailable, milliliters > 0 else { return false }
+        // First glass logged: ask once. Health shows the sheet only for types the user has not decided on.
+        if store.authorizationStatus(for: Self.dietaryWater) == .notDetermined { _ = await requestAuthorization() }
+        guard store.authorizationStatus(for: Self.dietaryWater) == .sharingAuthorized else { return false }
+        // The sync identifier makes a second write of the same log replace the first instead of doubling it.
+        let sample = HKQuantitySample(
+            type: Self.dietaryWater, quantity: HKQuantity(unit: .literUnit(with: .milli), doubleValue: milliliters), start: date, end: date,
+            metadata: [HKMetadataKeySyncIdentifier: id.uuidString, HKMetadataKeySyncVersion: 1]
+        )
+        do {
+            try await store.save(sample)
+            return true
+        } catch {
+            Log.app.error("Health water save failed: \(error)")
+            return false
+        }
+    }
+
+    func deleteWater(id: UUID) async -> Bool {
+        guard isAvailable else { return false }
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(
+                type: Self.dietaryWater,
+                predicate: HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [id.uuidString])
+            )],
+            sortDescriptors: [], limit: nil
+        )
+        do {
+            for sample in try await descriptor.result(for: store) { try await store.delete(sample) }
+            return true
+        } catch {
+            Log.app.error("Health water delete failed: \(error)")
             return false
         }
     }

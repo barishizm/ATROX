@@ -20,6 +20,7 @@ struct NutritionHeader<Options: View>: View {
     /// Used when `title` does not fit on one line.
     let shortTitle: Text
     let streak: Int
+    let onStreak: () -> Void
     let onCalendar: () -> Void
     @ViewBuilder let options: () -> Options
 
@@ -33,12 +34,17 @@ struct NutritionHeader<Options: View>: View {
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)
             HStack(spacing: Spacing.md) {
-                HStack(spacing: Spacing.xxs) {
-                    Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
-                    Text(verbatim: "\(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                Button(action: onStreak) {
+                    HStack(spacing: Spacing.xxs) {
+                        Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
+                        Text(verbatim: "\(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                    }
+                    .frame(minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
                 }
-                .accessibilityElement(children: .ignore)
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
+                .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
                 Button(action: onCalendar) { Image(systemName: "calendar").font(.title3.weight(.semibold)) }
                     .accessibilityLabel(Text("nutrition.calendar.open"))
@@ -85,10 +91,18 @@ struct NutritionTabPicker: View {
     }
 }
 
-/// Pure black page background.
+/// Black page background with a soft glow in the colour of the block on screen; it cross-fades as you swipe.
 struct NutritionBackdrop: View {
+    var tint: Color?
+
     var body: some View {
-        Color.black
+        ZStack {
+            Color.black
+            if let tint {
+                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: .top, startRadius: 0, endRadius: 520)
+            }
+        }
+        .animation(.easeInOut(duration: 0.45), value: tint)
     }
 }
 

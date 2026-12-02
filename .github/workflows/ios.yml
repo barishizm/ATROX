@@ -12,6 +12,7 @@ on:
       - "tools/test_check_localization.py"
       - "tools/check_privacy_manifest.py"
       - "tools/test_check_privacy_manifest.py"
+      - "tools/recipes/**"
       - "**/*.xcprivacy"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
@@ -61,6 +62,10 @@ jobs:
         run: |
           python3 tools/test_check_privacy_manifest.py
           python3 tools/check_privacy_manifest.py
+      - name: Recipe catalog (build script tests, committed catalog up to date)
+        run: |
+          python3 tools/recipes/test_build_recipes.py
+          python3 tools/recipes/build_recipes.py --check
       - name: Lint
         # Not --strict: 54 pre-existing warnings are deferred (docs/ILERLEME.md). Errors fail the job.
         run: swiftlint lint --strict --reporter github-actions-logging

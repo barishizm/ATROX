@@ -1,0 +1,156 @@
+import DataKit
+import DesignSystem
+import SwiftUI
+
+/// The Recipes tab: a "For you" row from the kitchen questions, filter chips and every recipe in a grid.
+struct RecipesView: View {
+    @Bindable var model: RecipesModel
+    let nutrition: NutritionModel
+    /// Opens the nutrition quiz, offered when its kitchen questions were skipped.
+    let onQuiz: (() -> Void)?
+    @State private var openID: String?
+
+    private let columns = [GridItem(.flexible(), spacing: Spacing.md), GridItem(.flexible(), spacing: Spacing.md)]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                if model.preferences == nil {
+                    if let onQuiz { quizCard(onQuiz) }
+                } else if !model.forYou.isEmpty {
+                    forYou
+                }
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("nutrition.recipes.all").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    filters
+                }
+                .padding(.horizontal, Spacing.md)
+                grid.padding(.horizontal, Spacing.md)
+            }
+            .padding(.vertical, Spacing.sm)
+        }
+        .scrollIndicators(.hidden)
+        .navigationDestination(item: $openID) { id in
+            if let recipe = model.all.first(where: { $0.id == id }) {
+                RecipeDetailView(recipe: recipe, nutrition: nutrition)
+            }
+        }
+        .accessibilityIdentifier("nutrition-recipes")
+    }
+
+    // MARK: For you
+
+    private var forYou: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("nutrition.recipes.forYou").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("nutrition.recipes.forYou.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            }
+            .padding(.horizontal, Spacing.md)
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: Spacing.md) {
+                    ForEach(model.forYou) { recipe in
+                        Button { openID = recipe.id } label: { RecipeCard(recipe: recipe) }
+                            .buttonStyle(.plain)
+                            .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.6, 260) }
+                    }
+                }
+                .scrollTargetLayout()
+                .padding(.horizontal, Spacing.md)
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+        }
+        .accessibilityIdentifier("recipes-for-you")
+    }
+
+    private func quizCard(_ onQuiz: @escaping () -> Void) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Label("nutrition.recipes.quiz.title", systemImage: "sparkles")
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text("nutrition.recipes.quiz.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                SecondaryButton("nutrition.recipes.quiz.action", systemImage: "list.bullet.clipboard") { onQuiz() }
+            }
+        }
+        .padding(.horizontal, Spacing.md)
+        .accessibilityIdentifier("recipes-quiz-card")
+    }
+
+    // MARK: Filters
+
+    private var filters: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Spacing.sm) {
+                chip("nutrition.recipes.filter.time", value: model.filter.band?.titleKey) {
+                    Picker(selection: $model.filter.band) {
+                        Text("nutrition.recipes.filter.any").tag(RecipeTimeBand?.none)
+                        ForEach([RecipeTimeBand.quick, .medium], id: \.self) { Text($0.titleKey).tag(Optional($0)) }
+                    } label: { EmptyView() }
+                }
+                chip("nutrition.recipes.filter.difficulty", value: model.filter.difficulty?.titleKey) {
+                    Picker(selection: $model.filter.difficulty) {
+                        Text("nutrition.recipes.filter.any").tag(RecipeDifficulty?.none)
+                        ForEach([RecipeDifficulty.easy, .medium], id: \.self) { Text($0.titleKey).tag(Optional($0)) }
+                    } label: { EmptyView() }
+                }
+                chip("nutrition.recipes.filter.diet", value: model.filter.diet?.recipeTitleKey) {
+                    Picker(selection: $model.filter.diet) {
+                        Text("nutrition.recipes.filter.any").tag(DietStyle?.none)
+                        ForEach([DietStyle.vegetarian, .vegan], id: \.self) { Text($0.recipeTitleKey).tag(Optional($0)) }
+                    } label: { EmptyView() }
+                }
+                chip("nutrition.recipes.filter.cuisine", value: model.filter.cuisine.map(cuisineTitleKey)) {
+                    Picker(selection: $model.filter.cuisine) {
+                        Text("nutrition.recipes.filter.any").tag(String?.none)
+                        ForEach(model.cuisines, id: \.self) { Text(cuisineTitleKey($0)).tag(Optional($0)) }
+                    } label: { EmptyView() }
+                }
+                if !model.filter.isEmpty {
+                    Button("nutrition.recipes.filter.reset") { model.filter = RecipeFilter() }
+                        .font(DSFont.callout.weight(.semibold))
+                        .foregroundStyle(DSColor.accent)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+
+    private func chip<Content: View>(
+        _ title: LocalizedStringKey, value: LocalizedStringKey?, @ViewBuilder content: () -> Content
+    ) -> some View {
+        Menu {
+            content()
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(value ?? title)
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+            .font(DSFont.callout.weight(.semibold))
+            .foregroundStyle(value == nil ? DSColor.textPrimary : DSColor.onAccent)
+            .padding(.horizontal, Spacing.md)
+            .frame(minHeight: 36)
+            .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: Capsule())
+        }
+        .accessibilityLabel(Text(title))
+    }
+
+    // MARK: Grid
+
+    @ViewBuilder private var grid: some View {
+        let recipes = model.visible
+        if recipes.isEmpty {
+            EmptyState(systemImage: "line.3.horizontal.decrease", title: "nutrition.recipes.none.title", message: "nutrition.recipes.none.message")
+        } else {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.md) {
+                ForEach(recipes) { recipe in
+                    Button { openID = recipe.id } label: { RecipeCard(recipe: recipe) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}

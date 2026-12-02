@@ -9,6 +9,7 @@ struct NutritionSummaryCard: View {
     /// Drawn inside a card owned by the caller (shared with the meals) instead of in a card of its own.
     var embedded = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.diaryTint) private var tint
 
     var body: some View {
         if embedded {
@@ -23,13 +24,14 @@ struct NutritionSummaryCard: View {
                 if typeSize.isAccessibilitySize {
                     ring
                     figure(Int(model.summary.calories.rounded()), "nutrition.summary.eaten")
+                    burnedFigure
                     VStack(alignment: .leading, spacing: Spacing.sm) { macros }
                 } else {
                     HStack(alignment: .center) {
                         figure(Int(model.summary.calories.rounded()), "nutrition.summary.eaten")
                         ring.frame(maxWidth: .infinity)
-                        // Same width as the figure, so the ring stays centred.
-                        Color.clear.frame(width: 56, height: 1).accessibilityHidden(true)
+                        // Same width as the Eaten figure, so the ring stays centred.
+                        if model.showsBurned { burnedFigure } else { Color.clear.frame(width: 56, height: 1).accessibilityHidden(true) }
                     }
                     HStack(alignment: .top, spacing: Spacing.md) { macros }
                 }
@@ -44,8 +46,30 @@ struct NutritionSummaryCard: View {
     @ViewBuilder
     private var macros: some View {
         MacroBar(title: "nutrition.macro.carbs", grams: model.summary.carbsG, target: model.target?.values.carbsG, tint: DSColor.highlight)
-        MacroBar(title: "nutrition.macro.protein", grams: model.summary.proteinG, target: model.target?.values.proteinG, tint: DSColor.accent)
-        MacroBar(title: "nutrition.macro.fat", grams: model.summary.fatG, target: model.target?.values.fatG, tint: DSColor.success)
+        MacroBar(title: "nutrition.macro.protein", grams: model.summary.proteinG, target: model.target?.values.proteinG, tint: tint)
+        MacroBar(title: "nutrition.macro.fat", grams: model.summary.fatG, target: model.target?.values.fatG, tint: DSColor.nutritionTeal)
+    }
+
+    /// What Apple Health recorded as burned; before the user has connected Health it is a tap target instead.
+    @ViewBuilder
+    private var burnedFigure: some View {
+        if model.showsBurned {
+            if model.needsHealthConnect {
+                Button { Task { await model.connectHealthEnergy() } } label: {
+                    VStack(spacing: Spacing.xxs) {
+                        Image(systemName: "heart.fill").font(DSFont.numericMedium).foregroundStyle(tint)
+                        Text("nutrition.summary.burned").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    }
+                    .frame(minWidth: 56, minHeight: HitTarget.minimum)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("nutrition.summary.burned.connect"))
+                .accessibilityIdentifier("nutrition-burned-connect")
+            } else {
+                figure(Int((model.burnedKcal ?? 0).rounded()), "nutrition.summary.burned")
+                    .accessibilityIdentifier("nutrition-burned")
+            }
+        }
     }
 
     private func figure(_ value: Int, _ title: LocalizedStringKey) -> some View {
@@ -67,6 +91,7 @@ struct NutritionSummaryCard: View {
                 )
                 .font(DSFont.footnote)
             }
+            .foregroundStyle(tint)
             .accessibilityIdentifier("nutrition-target-edit")
         } else {
             VStack(spacing: Spacing.xs) {
