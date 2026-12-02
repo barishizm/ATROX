@@ -13,6 +13,7 @@ struct NutritionRootView: View {
     /// Index of the block on screen: calories, water, fasting. The diary ends at fasting; you swipe back down to return.
     @State private var pageIndex: Int? = 0
     @State private var showsCalendar = false
+    @State private var showsStreak = false
     @State private var showsQuiz = false
     @State private var detailMeal: MealType?
     @State private var unavailable = false
@@ -41,6 +42,9 @@ struct NutritionRootView: View {
         .sheet(isPresented: $showsCalendar) {
             NutritionCalendarSheet(selection: model?.day ?? Date()) { picked in Task { await model?.select(day: picked) } }
         }
+        .sheet(isPresented: $showsStreak) {
+            if let model { NutritionStreakSheet(trackedDays: model.trackedDays, now: model.now(), calendar: model.calendar) }
+        }
         .navigationDestination(item: $detailMeal) { meal in
             if let model {
                 MealDetailView(model: model, meal: meal, onAdd: { sheet = .addFood(meal) }, onEdit: { sheet = .manual($0) })
@@ -66,7 +70,7 @@ struct NutritionRootView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             NutritionHeader(
                 title: dayTitle(model), shortTitle: shortDayTitle(model), streak: model.streak,
-                onCalendar: { showsCalendar = true }
+                onStreak: { showsStreak = true }, onCalendar: { showsCalendar = true }
             ) { optionsMenu }
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
