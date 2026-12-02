@@ -7,6 +7,7 @@ import SwiftUI
 ///
 /// The composer is Liquid Glass, like the tab bar under it: an attach button and one field whose trailing control
 /// switches between dictation, send and stop. Usage figures live in Settings > AI Coach, not here.
+// swiftlint:disable:next type_body_length
 struct CoachChatView: View {
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
