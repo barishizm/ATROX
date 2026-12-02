@@ -41,14 +41,15 @@ import Testing
         let id = UUID()
         let body = """
         [{"user_id":"\(id.uuidString.lowercased())","username":"alice","display_name":"Alice","avatar_emoji":"🔥",\
-        "avatar_color":"sky","relation":"none","shared_overall_score":null,"shared_score_provisional":false,"weekly_workouts":null}]
+        "avatar_color":"sky","bio":"","is_private":true,"i_follow":"requested","follows_me":true,"is_me":false}]
         """
         let recorder = Recorder()
         let people = try await service(body: body, record: recorder).search(" Ali ")
         #expect(people.map(\.username) == ["alice"])
         #expect(people.first?.avatarColor == .sky)
+        #expect(people.first?.iFollow == .requested && people.first?.followsMe == true)
         let request = recorder.requests.withLock { $0.first }
-        #expect(request?.url?.path == "/rest/v1/rpc/search_users")
+        #expect(request?.url?.path == "/rest/v1/rpc/search_people")
         #expect(String(data: request?.httpBody ?? Data(), encoding: .utf8)?.contains("\"ali\"") == true)
     }
 
@@ -98,7 +99,7 @@ import Testing
             return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }.ranking(.month)
         #expect(rows.first?.value == 61 && rows.first?.isProvisional == true && rows.first?.isMe == true)
-        #expect(recorder.requests.withLock { $0.first?.url?.path } == "/rest/v1/rpc/friends_leaderboard")
+        #expect(recorder.requests.withLock { $0.first?.url?.path } == "/rest/v1/rpc/follow_leaderboard")
 
         let published = SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "a", accessToken: { "t" }) { request in
             #expect(request.url?.path == "/functions/v1/publish-score")
@@ -118,16 +119,124 @@ import Testing
     }
 }
 
+@Suite struct FollowServiceTests {
+    private func service(status: Int = 200, body: String, record: Recorder = Recorder()) -> SupabaseSocialService {
+        SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "anon", accessToken: { "tok" }) { request in
+            record.requests.withLock { $0.append(request) }
+            return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        }
+    }
+
+    @Test func decodesAProfileViewWithLockedAndVisibleSections() async throws {
+        let id = UUID()
+        let body = """
+        {"user_id":"\(id.uuidString.lowercased())","username":"bob","display_name":"Bob","bio":"lift","avatar_emoji":"💪",
+        "avatar_color":"ember","is_private":true,"is_me":false,"i_follow":"following","follows_me":false,
+        "followers_count":12,"following_count":3,"pending_count":null,"joined_at":"2026-11-01T10:00:00+00:00",
+        "sections":{"activity":"visible","programs":"locked","records":"hidden","body_weight":"hidden"},
+        "stats":{"weekly_workouts":3,"workouts_total":40,"score":71,"score_provisional":false},
+        "activity":[{"id":"\(UUID().uuidString.lowercased())","name":"Upper","started_at":"2026-11-10T18:00:00+00:00",
+        "duration_seconds":3600,"exercise_count":5,"set_count":18,"volume_kg":5400}],
+        "programs":null,"records":null,"body_weight":null}
+        """
+        let view = try #require(try await service(body: body).profileView(of: id, locale: "tr"))
+        #expect(view.person.username == "bob" && view.person.iFollow == .following)
+        #expect(view.followersCount == 12 && view.stats?.score == 71)
+        #expect(view.activityAccess == .visible && view.programsAccess == .locked && view.recordsAccess == .hidden)
+        #expect(view.activity.first?.volumeKg == 5400 && view.programs.isEmpty && view.bodyWeight == nil)
+    }
+
+    @Test func decodesProgramsRecordsAndBodyWeight() async throws {
+        let id = UUID().uuidString.lowercased()
+        let body = """
+        {"user_id":"\(id)","username":"bob","display_name":"Bob","bio":"","avatar_emoji":"💪","avatar_color":"ember",
+        "is_private":false,"is_me":true,"i_follow":"none","follows_me":false,"followers_count":0,"following_count":0,
+        "pending_count":2,"joined_at":"2026-11-01T10:00:00.123456+00:00",
+        "sections":{"activity":"visible","programs":"visible","records":"visible","body_weight":"visible"},"stats":null,
+        "activity":[],"programs":[{"id":"\(UUID().uuidString.lowercased())","name":"UL","days":[{"id":"\(UUID().uuidString.lowercased())",
+        "name":"Upper","exercises":[{"name":"Bench Press","sets":4,"reps_min":6,"reps_max":10}]}]}],
+        "records":[{"exercise":"Bench Press","kind":"e1rm","value_kg":120.5,"date":"2026-11-10"}],
+        "body_weight":{"latest_kg":82.5,"latest_date":"2026-11-10","series":[{"date":"2026-11-01","kg":83},{"date":"2026-11-10","kg":82.5}]}}
+        """
+        let view = try #require(try await service(body: body).profileView(of: nil, locale: "en"))
+        #expect(view.pendingCount == 2 && view.joinedAt != nil && view.stats == nil)
+        #expect(view.programs.first?.days.first?.exercises.first?.repsMax == 10)
+        #expect(view.records.first?.kind == .e1rm && view.records.first?.valueKg == 120.5)
+        #expect(view.bodyWeight?.series.count == 2 && view.bodyWeight?.latestKg == 82.5)
+    }
+
+    @Test func aBlockedOrMissingProfileIsNil() async throws {
+        #expect(try await service(body: "null").profileView(of: UUID(), locale: "en") == nil)
+    }
+
+    @Test func followCallsTheFollowFunctionsAndReadsTheState() async throws {
+        let recorder = Recorder()
+        let id = UUID()
+        #expect(try await service(body: "\"requested\"", record: recorder).follow(id) == .requested)
+        #expect(try await service(body: "\"following\"").follow(id) == .following)
+        #expect(recorder.requests.withLock { $0.first?.url?.path } == "/rest/v1/rpc/follow_user")
+    }
+
+    @Test func olderServersAreRecognisedAndSavedWithTheLegacyFunction() async throws {
+        let missing = service(status: 404, body: #"{"code":"PGRST202","message":"Could not find the function"}"#)
+        await #expect(throws: SocialError.unsupported) { _ = try await missing.followList(.followers, of: nil) }
+
+        let recorder = Recorder()
+        let legacy = SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "a", accessToken: { "t" }) { request in
+            recorder.requests.withLock { $0.append(request) }
+            if request.url?.path.hasSuffix("update_my_social_profile") == true {
+                return (Data(), HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!)
+            }
+            let row = #"{"username":"me","display_name":"Me","avatar_emoji":"💪","avatar_color":"ember","is_discoverable":false,"share_score":false}"#
+            return (Data(row.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let saved = try await legacy.saveProfile(SocialProfile(username: "me", displayName: "Me"))
+        #expect(saved.username == "me" && saved.isPrivate)
+        #expect(recorder.requests.withLock { $0.last?.url?.path } == "/rest/v1/rpc/upsert_my_profile")
+    }
+}
+
 @Suite struct FakeSocialServiceTests {
-    @Test func requestFlowAndBlock() async throws {
-        let bob = SocialPerson(id: UUID(), username: "bob", displayName: "Bob", relation: .none)
-        let service = FakeSocialService(profile: SocialProfile(username: "me", displayName: "Me"), people: [bob])
-        #expect(try await service.sendRequest(to: bob.id) == .outgoing)
+    private let bob = SocialPerson(id: UUID(), username: "bob", displayName: "Bob", isPrivate: true)
+    private let cem = SocialPerson(id: UUID(), username: "cem", displayName: "Cem", isPrivate: false)
+
+    private func fake(following: Set<UUID> = [], incoming: Set<UUID> = []) -> FakeSocialService {
+        FakeSocialService(profile: SocialProfile(username: "me", displayName: "Me"), people: [bob, cem], following: following, incoming: incoming)
+    }
+
+    @Test func aPrivateAccountTurnsAFollowIntoARequestAnOpenOneFollowsAtOnce() async throws {
+        let service = fake()
+        #expect(try await service.follow(bob.id) == .requested)
+        #expect(try await service.follow(cem.id) == .following)
+        #expect(try await service.followList(.following, of: nil).map(\.username) == ["cem"])
+        try await service.unfollow(bob.id)
+        #expect(try await service.search("bo").first?.iFollow == FollowState.none)
+    }
+
+    @Test func blockingRemovesEveryEdgeAndHidesThePerson() async throws {
+        let service = fake(following: [bob.id])
         try await service.block(bob.id)
         #expect(try await service.search("bo").isEmpty)
-        await #expect(throws: SocialError.blocked) { try await service.sendRequest(to: bob.id) }
+        #expect(try await service.profileView(of: bob.id, locale: "en") == nil)
+        await #expect(throws: SocialError.blocked) { try await service.follow(bob.id) }
+        #expect(try await service.followList(.following, of: nil).isEmpty)
         try await service.unblock(bob.id)
-        #expect(try await service.connections().isEmpty)
+        #expect(try await service.blockedPeople().isEmpty)
+    }
+
+    @Test func goingOpenAcceptsWaitingRequests() async throws {
+        let service = fake(incoming: [bob.id])
+        #expect(try await service.followList(.requests, of: nil).count == 1)
+        _ = try await service.saveProfile(SocialProfile(username: "mina", displayName: "Mina", isPrivate: false))
+        #expect(try await service.followList(.requests, of: nil).isEmpty)
+        #expect(try await service.followList(.followers, of: nil).map(\.username) == ["bob"])
+    }
+
+    @Test func respondingNeedsAWaitingRequest() async throws {
+        let service = fake(incoming: [bob.id])
+        try await service.respond(to: bob.id, accept: true)
+        #expect(try await service.followList(.followers, of: nil).count == 1)
+        await #expect(throws: SocialError.notFound) { try await service.respond(to: bob.id, accept: true) }
     }
 }
 

@@ -1,19 +1,42 @@
 import Foundation
 
 /// In-memory social backend for tests, previews and `-uitest-fake-social`.
+///
+/// It keeps the server's rules that screens depend on: a private account turns a follow into a request, an open
+/// one follows at once, blocking removes every edge, and a profile view carries only what the sharing levels allow.
 public actor FakeSocialService: SocialService {
+    /// Who follows whom, by the other person's id.
+    private struct Edges {
+        var iFollow: Set<UUID> = []
+        var requested: Set<UUID> = []
+        var followers: Set<UUID> = []
+        /// People who asked to follow me and wait for an answer.
+        var incoming: Set<UUID> = []
+        var blocked: Set<UUID> = []
+    }
+
     private var profile: SocialProfile?
     private var people: [UUID: SocialPerson]
+    private var views: [UUID: SocialProfileView]
+    private var edges = Edges()
     private let takenUsernames: Set<String>
     public private(set) var reports: [(userId: UUID, reason: ReportReason, note: String?)] = []
     private var failure: SocialError?
     private var published: ScorePublication?
     public private(set) var publishCount = 0
 
-    public init(profile: SocialProfile? = nil, people: [SocialPerson] = [], takenUsernames: Set<String> = []) {
+    /// - Parameters:
+    ///   - following / followers / incoming: ids of `people` already related to me in that way.
+    ///   - views: what `profileView` returns for a person when I may see it (an entry per person; missing = header only).
+    public init(
+        profile: SocialProfile? = nil, people: [SocialPerson] = [], following: Set<UUID> = [], followers: Set<UUID> = [],
+        incoming: Set<UUID> = [], blocked: Set<UUID> = [], views: [UUID: SocialProfileView] = [:], takenUsernames: Set<String> = []
+    ) {
         self.profile = profile
         self.people = Dictionary(uniqueKeysWithValues: people.map { ($0.id, $0) })
+        self.views = views
         self.takenUsernames = takenUsernames
+        edges = Edges(iFollow: following, requested: [], followers: followers, incoming: incoming, blocked: blocked)
     }
 
     /// Makes every following call throw `error` (nil restores normal behaviour).
@@ -36,80 +59,127 @@ public actor FakeSocialService: SocialService {
         var saved = new
         saved.username = SocialTextPolicy.canonical(new.username)
         saved.displayName = new.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.bio = new.bio.trimmingCharacters(in: .whitespacesAndNewlines)
         guard SocialTextPolicy.usernameIssue(saved.username) == nil else { throw SocialError.invalidUsername }
         guard SocialTextPolicy.isDisplayNameValid(saved.displayName) else { throw SocialError.invalidDisplayName }
         if saved.username != profile?.username, !(try await usernameAvailable(saved.username)) { throw SocialError.usernameTaken }
         profile = saved
+        // Going open accepts everyone who was waiting.
+        if !saved.isPrivate {
+            edges.followers.formUnion(edges.incoming)
+            edges.incoming = []
+        }
         return saved
     }
 
     public func deleteProfile() async throws {
         try check()
         profile = nil
-        people = people.filter { $0.value.relation == .none }
+        edges = Edges(blocked: [])
     }
 
     public func search(_ query: String) async throws -> [SocialPerson] {
         try check()
         let prefix = SocialTextPolicy.canonical(query)
         guard prefix.count >= 2, profile != nil else { return [] }
-        return people.values.filter { $0.username.hasPrefix(prefix) && $0.relation != .blocked }
-            .sorted { $0.username < $1.username }
+        return people.values.filter { $0.username.hasPrefix(prefix) && !edges.blocked.contains($0.id) }
+            .map(related).sorted { $0.username < $1.username }
     }
 
-    public func resolveInvite(_ username: String) async throws -> SocialPerson? {
+    public func resolvePerson(_ username: String) async throws -> SocialPerson? {
         try check()
         let name = SocialTextPolicy.canonical(username)
         guard profile != nil, name != profile?.username else { return nil }
-        return people.values.first { $0.username == name && $0.relation != .blocked }
+        return people.values.first { $0.username == name && !edges.blocked.contains($0.id) }.map(related)
     }
 
-    public func connections() async throws -> [SocialPerson] {
+    public func followList(_ kind: FollowListKind, of userId: UUID?) async throws -> [SocialPerson] {
         try check()
-        return people.values.filter { $0.relation != .none }.sorted { $0.username < $1.username }
+        let ids: Set<UUID>
+        if let userId, userId != Self.meID {
+            guard let person = people[userId], !edges.blocked.contains(userId),
+                  !person.isPrivate || edges.iFollow.contains(userId) else { return [] }
+            // Someone else's lists are not modelled beyond "readable or not": the people I know about who follow them.
+            ids = kind == .requests ? [] : Set(people.keys).subtracting([userId])
+        } else {
+            switch kind {
+            case .followers: ids = edges.followers
+            case .following: ids = edges.iFollow
+            case .requests: ids = edges.incoming
+            }
+        }
+        return ids.compactMap { people[$0] }.map(related).sorted { $0.username < $1.username }
     }
 
     @discardableResult
-    public func sendRequest(to userId: UUID) async throws -> SocialRelation {
+    public func follow(_ userId: UUID) async throws -> FollowState {
         try check()
-        guard var person = people[userId] else { throw SocialError.notFound }
-        switch person.relation {
-        case .blocked: throw SocialError.blocked
-        case .friend, .outgoing: return person.relation
-        case .incoming, .none:
-            person.relation = person.relation == .incoming ? .friend : .outgoing
-            people[userId] = person
-            return person.relation
+        guard profile != nil, let person = people[userId] else { throw SocialError.profileRequired }
+        if edges.blocked.contains(userId) { throw SocialError.blocked }
+        if edges.iFollow.contains(userId) { return .following }
+        if person.isPrivate {
+            edges.requested.insert(userId)
+            return .requested
         }
+        edges.iFollow.insert(userId)
+        return .following
     }
 
-    public func respond(to userId: UUID, accept: Bool) async throws {
+    public func unfollow(_ userId: UUID) async throws {
         try check()
-        guard var person = people[userId], person.relation == .incoming else { throw SocialError.notFound }
-        person.relation = accept ? .friend : .none
-        people[userId] = person
+        edges.iFollow.remove(userId)
+        edges.requested.remove(userId)
     }
 
-    public func removeFriend(_ userId: UUID) async throws {
+    public func removeFollower(_ userId: UUID) async throws {
         try check()
-        guard var person = people[userId], person.relation != .blocked else { return }
-        person.relation = .none
-        people[userId] = person
+        edges.followers.remove(userId)
+    }
+
+    public func respond(to followerId: UUID, accept: Bool) async throws {
+        try check()
+        guard edges.incoming.remove(followerId) != nil else { throw SocialError.notFound }
+        if accept { edges.followers.insert(followerId) }
+    }
+
+    public func profileView(of userId: UUID?, locale: String) async throws -> SocialProfileView? {
+        try check()
+        guard let userId, userId != Self.meID else {
+            guard let profile else { return nil }
+            let me = SocialPerson(
+                id: Self.meID, username: profile.username, displayName: profile.displayName, bio: profile.bio,
+                avatarEmoji: profile.avatarEmoji, avatarColor: profile.avatarColor, isPrivate: profile.isPrivate, isMe: true
+            )
+            return SocialProfileView(
+                person: me, followersCount: edges.followers.count, followingCount: edges.iFollow.count,
+                pendingCount: edges.incoming.count, stats: SharedStats(weeklyWorkouts: published?.weeklyWorkouts ?? 0, score: published?.score),
+                activityAccess: .visible, programsAccess: .visible, recordsAccess: .visible, bodyWeightAccess: .visible
+            )
+        }
+        guard let person = people[userId], !edges.blocked.contains(userId) else { return nil }
+        var view = views[userId] ?? SocialProfileView(person: person)
+        view.person = related(person)
+        return view
+    }
+
+    public func blockedPeople() async throws -> [SocialPerson] {
+        try check()
+        return edges.blocked.compactMap { people[$0] }.sorted { $0.username < $1.username }
     }
 
     public func block(_ userId: UUID) async throws {
         try check()
-        guard var person = people[userId] else { throw SocialError.notFound }
-        person.relation = .blocked
-        person.score = nil
-        people[userId] = person
+        guard people[userId] != nil else { throw SocialError.notFound }
+        edges.blocked.insert(userId)
+        edges.iFollow.remove(userId)
+        edges.requested.remove(userId)
+        edges.followers.remove(userId)
+        edges.incoming.remove(userId)
     }
 
     public func unblock(_ userId: UUID) async throws {
         try check()
-        guard var person = people[userId], person.relation == .blocked else { return }
-        person.relation = .none
-        people[userId] = person
+        edges.blocked.remove(userId)
     }
 
     public func report(_ userId: UUID, reason: ReportReason, note: String?) async throws {
@@ -130,15 +200,17 @@ public actor FakeSocialService: SocialService {
             id: Self.meID, rank: 0, username: profile.username, displayName: profile.displayName, avatarEmoji: profile.avatarEmoji,
             avatarColor: profile.avatarColor, value: mine, isProvisional: period == .score && published?.isProvisional == true, isMe: true
         ))
-        for person in people.values where person.relation == .friend {
+        for id in edges.iFollow {
+            guard let person = people[id] else { continue }
+            let stats = views[id]?.stats
             let value: Int? = switch period {
-            case .score: person.score
-            case .weekly: person.weeklyWorkouts
-            case .month: person.score == nil ? nil : 0
+            case .score: stats?.score
+            case .weekly: stats?.weeklyWorkouts
+            case .month: stats?.score == nil ? nil : 0
             }
             entries.append(RankingEntry(
                 id: person.id, rank: 0, username: person.username, displayName: person.displayName, avatarEmoji: person.avatarEmoji,
-                avatarColor: person.avatarColor, value: value, isProvisional: period == .score && person.scoreIsProvisional
+                avatarColor: person.avatarColor, value: value, isProvisional: period == .score && stats?.scoreIsProvisional == true
             ))
         }
         return RankingEntry.ranked(entries)
@@ -154,10 +226,25 @@ public actor FakeSocialService: SocialService {
         return true
     }
 
-    /// The id the fake uses for the signed-in user's own ranking row.
+    /// The id the fake uses for the signed-in user's own rows.
     public static let meID = UUID(uuidString: "00000000-0000-0000-0000-00000000000E")!
+
+    /// `person` with my current relation to them filled in.
+    private func related(_ person: SocialPerson) -> SocialPerson {
+        var result = person
+        result.iFollow = edges.iFollow.contains(person.id) ? .following : (edges.requested.contains(person.id) ? .requested : .none)
+        result.followsMe = edges.followers.contains(person.id)
+        return result
+    }
 
     private func check() throws {
         if let failure { throw failure }
+    }
+}
+
+extension SocialProfileView {
+    /// A profile with nothing but the header: what a private account shows people it has not accepted.
+    public init(person: SocialPerson) {
+        self.init(person: person, followersCount: 0, followingCount: 0)
     }
 }

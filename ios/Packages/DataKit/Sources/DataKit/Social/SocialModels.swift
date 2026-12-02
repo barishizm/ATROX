@@ -1,61 +1,257 @@
 import Foundation
 
-/// How another user relates to me (P085 `social_person.relation`).
-public enum SocialRelation: String, Codable, Sendable, Equatable {
-    case none, friend, incoming, outgoing, blocked
+/// How I stand towards someone I may follow (`follow_person.i_follow`).
+public enum FollowState: String, Codable, Sendable, Equatable {
+    /// Not following. Also what a blocked person shows as.
+    case none
+    /// A private account has my request and has not answered.
+    case requested
+    case following
 }
 
 public enum AvatarColor: String, CaseIterable, Codable, Sendable {
     case ember, sky, mint, violet, gold, rose, slate
 }
 
-/// The user's own public profile and sharing choices. Both switches default to off and are explicit user choices.
+/// Who may see one category of my data. `everyone` still means "everyone who can open an open account's profile":
+/// a private account never shows anything to people it has not accepted.
+public enum SharingLevel: String, CaseIterable, Codable, Sendable, Equatable {
+    case off, followers, everyone
+}
+
+/// The user's own public profile and sharing choices. Everything shared defaults to off and is an explicit choice.
 public struct SocialProfile: Equatable, Sendable {
     public var username: String
     public var displayName: String
+    public var bio: String
     public var avatarEmoji: String
     public var avatarColor: AvatarColor
     public var isDiscoverable: Bool
+    /// Private: follow requests wait for approval. Open: anyone who finds the profile follows at once.
+    public var isPrivate: Bool
+    /// Overall Strength Score and this week's workout count, shown to followers (and anyone on an open account).
     public var sharesScore: Bool
+    public var activity: SharingLevel
+    public var programs: SharingLevel
+    public var records: SharingLevel
+    public var bodyWeight: SharingLevel
 
     public init(
-        username: String, displayName: String, avatarEmoji: String = "💪", avatarColor: AvatarColor = .ember,
-        isDiscoverable: Bool = false, sharesScore: Bool = false
+        username: String, displayName: String, bio: String = "", avatarEmoji: String = "💪", avatarColor: AvatarColor = .ember,
+        isDiscoverable: Bool = false, isPrivate: Bool = true, sharesScore: Bool = false,
+        activity: SharingLevel = .off, programs: SharingLevel = .off, records: SharingLevel = .off, bodyWeight: SharingLevel = .off
     ) {
         self.username = username
         self.displayName = displayName
+        self.bio = bio
         self.avatarEmoji = avatarEmoji
         self.avatarColor = avatarColor
         self.isDiscoverable = isDiscoverable
+        self.isPrivate = isPrivate
         self.sharesScore = sharesScore
+        self.activity = activity
+        self.programs = programs
+        self.records = records
+        self.bodyWeight = bodyWeight
     }
 }
 
-/// Someone else, as returned by search and the friends list. Scores appear only for friends who share them.
+/// Someone else, as returned by search, follower lists and invite links. Carries identity and my relation only;
+/// everything shared comes from `profileView`.
 public struct SocialPerson: Hashable, Identifiable, Sendable {
     public var id: UUID
     public var username: String
     public var displayName: String
+    public var bio: String
     public var avatarEmoji: String
     public var avatarColor: AvatarColor
-    public var relation: SocialRelation
-    public var score: Int?
-    public var scoreIsProvisional: Bool
-    public var weeklyWorkouts: Int?
+    public var isPrivate: Bool
+    public var iFollow: FollowState
+    public var followsMe: Bool
+    public var isMe: Bool
 
     public init(
-        id: UUID, username: String, displayName: String, avatarEmoji: String = "💪", avatarColor: AvatarColor = .ember,
-        relation: SocialRelation, score: Int? = nil, scoreIsProvisional: Bool = false, weeklyWorkouts: Int? = nil
+        id: UUID, username: String, displayName: String, bio: String = "", avatarEmoji: String = "💪",
+        avatarColor: AvatarColor = .ember, isPrivate: Bool = true, iFollow: FollowState = .none, followsMe: Bool = false,
+        isMe: Bool = false
     ) {
         self.id = id
         self.username = username
         self.displayName = displayName
+        self.bio = bio
         self.avatarEmoji = avatarEmoji
         self.avatarColor = avatarColor
-        self.relation = relation
+        self.isPrivate = isPrivate
+        self.iFollow = iFollow
+        self.followsMe = followsMe
+        self.isMe = isMe
+    }
+}
+
+/// Which list `list_follows` returns.
+public enum FollowListKind: String, CaseIterable, Sendable {
+    case followers, following
+    /// People waiting for my approval. Only ever my own.
+    case requests
+}
+
+/// Whether the viewer may see one section of a profile.
+public enum SectionAccess: String, Codable, Sendable, Equatable {
+    case visible
+    /// Shared with followers and the viewer is not one.
+    case locked
+    /// Not shared with anyone, or nothing to show.
+    case hidden
+}
+
+public struct SharedWorkout: Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var name: String
+    public var startedAt: Date
+    public var durationSeconds: Int
+    public var exerciseCount: Int
+    public var setCount: Int
+    public var volumeKg: Int
+
+    public init(id: UUID, name: String, startedAt: Date, durationSeconds: Int, exerciseCount: Int, setCount: Int, volumeKg: Int) {
+        self.id = id
+        self.name = name
+        self.startedAt = startedAt
+        self.durationSeconds = durationSeconds
+        self.exerciseCount = exerciseCount
+        self.setCount = setCount
+        self.volumeKg = volumeKg
+    }
+}
+
+public struct SharedProgramExercise: Hashable, Sendable {
+    public var name: String
+    public var sets: Int
+    public var repsMin: Int?
+    public var repsMax: Int?
+
+    public init(name: String, sets: Int, repsMin: Int? = nil, repsMax: Int? = nil) {
+        self.name = name
+        self.sets = sets
+        self.repsMin = repsMin
+        self.repsMax = repsMax
+    }
+}
+
+public struct SharedProgramDay: Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var name: String
+    public var exercises: [SharedProgramExercise]
+
+    public init(id: UUID, name: String, exercises: [SharedProgramExercise]) {
+        self.id = id
+        self.name = name
+        self.exercises = exercises
+    }
+}
+
+public struct SharedProgram: Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var name: String
+    public var days: [SharedProgramDay]
+
+    public init(id: UUID, name: String, days: [SharedProgramDay]) {
+        self.id = id
+        self.name = name
+        self.days = days
+    }
+}
+
+public struct SharedRecord: Hashable, Sendable {
+    public enum Kind: String, Sendable { case weight, e1rm }
+    public var exercise: String
+    public var kind: Kind
+    public var valueKg: Double
+    public var date: Date
+
+    public init(exercise: String, kind: Kind, valueKg: Double, date: Date) {
+        self.exercise = exercise
+        self.kind = kind
+        self.valueKg = valueKg
+        self.date = date
+    }
+}
+
+public struct SharedBodyWeight: Hashable, Sendable {
+    public struct Point: Hashable, Sendable {
+        public var date: Date
+        public var kg: Double
+
+        public init(date: Date, kg: Double) {
+            self.date = date
+            self.kg = kg
+        }
+    }
+    public var latestKg: Double?
+    public var latestDate: Date?
+    /// Oldest first.
+    public var series: [Point]
+
+    public init(latestKg: Double?, latestDate: Date? = nil, series: [Point]) {
+        self.latestKg = latestKg
+        self.latestDate = latestDate
+        self.series = series
+    }
+}
+
+public struct SharedStats: Hashable, Sendable {
+    public var weeklyWorkouts: Int
+    public var workoutsTotal: Int
+    public var score: Int?
+    public var scoreIsProvisional: Bool
+
+    public init(weeklyWorkouts: Int, workoutsTotal: Int = 0, score: Int? = nil, scoreIsProvisional: Bool = false) {
+        self.weeklyWorkouts = weeklyWorkouts
+        self.workoutsTotal = workoutsTotal
         self.score = score
         self.scoreIsProvisional = scoreIsProvisional
-        self.weeklyWorkouts = weeklyWorkouts
+    }
+}
+
+/// One profile as the viewer may see it (`profile_view`): the person, the counts, and each section that is visible.
+public struct SocialProfileView: Hashable, Sendable {
+    public var person: SocialPerson
+    public var followersCount: Int
+    public var followingCount: Int
+    /// Follow requests waiting for me; only on my own profile.
+    public var pendingCount: Int
+    public var joinedAt: Date?
+    /// nil when the viewer may not see the numbers (private account, not following).
+    public var stats: SharedStats?
+    public var activityAccess: SectionAccess
+    public var programsAccess: SectionAccess
+    public var recordsAccess: SectionAccess
+    public var bodyWeightAccess: SectionAccess
+    public var activity: [SharedWorkout]
+    public var programs: [SharedProgram]
+    public var records: [SharedRecord]
+    public var bodyWeight: SharedBodyWeight?
+
+    /// Anything of substance beyond the header is on show.
+    public var showsAnything: Bool {
+        stats != nil || [activityAccess, programsAccess, recordsAccess, bodyWeightAccess].contains(.visible)
+    }
+
+    public init(person: SocialPerson, followersCount: Int = 0, followingCount: Int = 0, pendingCount: Int = 0, joinedAt: Date? = nil, stats: SharedStats? = nil, activityAccess: SectionAccess = .hidden, programsAccess: SectionAccess = .hidden, recordsAccess: SectionAccess = .hidden, bodyWeightAccess: SectionAccess = .hidden, activity: [SharedWorkout] = [], programs: [SharedProgram] = [], records: [SharedRecord] = [], bodyWeight: SharedBodyWeight? = nil) {
+        self.person = person
+        self.followersCount = followersCount
+        self.followingCount = followingCount
+        self.pendingCount = pendingCount
+        self.joinedAt = joinedAt
+        self.stats = stats
+        self.activityAccess = activityAccess
+        self.programsAccess = programsAccess
+        self.recordsAccess = recordsAccess
+        self.bodyWeightAccess = bodyWeightAccess
+        self.activity = activity
+        self.programs = programs
+        self.records = records
+        self.bodyWeight = bodyWeight
     }
 }
 
@@ -73,6 +269,8 @@ public enum SocialError: Error, Equatable, Sendable {
     case rateLimited
     case blocked
     case profileRequired
+    /// The server does not have the follow functions yet (an older deployment).
+    case unsupported
     case notFound
     case unauthorized
     case failed
@@ -83,7 +281,8 @@ public enum RankingPeriod: String, CaseIterable, Sendable {
     case score, weekly, month
 }
 
-/// One row of the friends ranking. Only the published score, workout count or change: never body weight or lifts.
+/// One row of the ranking. Only the published score, workout count or change: body weight and lifts are separate,
+/// opt-in sections of a profile and never appear here.
 public struct RankingEntry: Identifiable, Hashable, Sendable {
     public var id: UUID
     public var rank: Int
@@ -143,27 +342,33 @@ public struct ScorePublication: Equatable, Sendable {
     }
 }
 
-/// Friends, requests, blocks and reports. Production: `SupabaseSocialService` (P085 security definer functions);
-/// tests and builds without a server use `FakeSocialService`.
+/// Followers, following, profiles, blocks and reports. Production: `SupabaseSocialService` (security definer
+/// functions); tests and builds without a server use `FakeSocialService`.
 public protocol SocialService: Sendable {
     /// The caller's own profile; nil while social is off.
     func myProfile() async throws -> SocialProfile?
     func usernameAvailable(_ username: String) async throws -> Bool
     func saveProfile(_ profile: SocialProfile) async throws -> SocialProfile
-    /// "Turn social off": removes the profile and every friendship, request and block.
+    /// "Turn social off": removes the profile and every follow, request and block.
     func deleteProfile() async throws
     func search(_ query: String) async throws -> [SocialPerson]
-    /// The person an invite link names (P088): an exact username, found even when they are hidden from search.
-    func resolveInvite(_ username: String) async throws -> SocialPerson?
-    /// Friends, incoming and outgoing requests and my blocks.
-    func connections() async throws -> [SocialPerson]
-    @discardableResult func sendRequest(to userId: UUID) async throws -> SocialRelation
-    func respond(to userId: UUID, accept: Bool) async throws
-    func removeFriend(_ userId: UUID) async throws
+    /// The person an invite link names: an exact username, found even when they are hidden from search.
+    func resolvePerson(_ username: String) async throws -> SocialPerson?
+    /// Followers, following or (mine only) requests waiting for approval. `of` is nil for my own lists.
+    func followList(_ kind: FollowListKind, of userId: UUID?) async throws -> [SocialPerson]
+    /// Follows (open account) or asks (private account). Returns the resulting state.
+    @discardableResult func follow(_ userId: UUID) async throws -> FollowState
+    /// Unfollows, or withdraws a pending request.
+    func unfollow(_ userId: UUID) async throws
+    func removeFollower(_ userId: UUID) async throws
+    func respond(to followerId: UUID, accept: Bool) async throws
+    /// The profile `userId` lets me see; nil `userId` is my own. Nil result: not found or blocked.
+    func profileView(of userId: UUID?, locale: String) async throws -> SocialProfileView?
+    func blockedPeople() async throws -> [SocialPerson]
     func block(_ userId: UUID) async throws
     func unblock(_ userId: UUID) async throws
     func report(_ userId: UUID, reason: ReportReason, note: String?) async throws
-    /// Me and my friends ranked for a tab (P087).
+    /// Me and the people I follow, ranked for a tab.
     func ranking(_ period: RankingPeriod) async throws -> [RankingEntry]
     /// Sends my score to `publish-score`. True when the server stored it (false: sharing is off or the values were rejected).
     @discardableResult func publishScore(_ publication: ScorePublication) async throws -> Bool
