@@ -87,11 +87,11 @@ Gönderilmeyenler: ad, e-posta, hesap kimlikleri, ham Apple Sağlık verisi. Ko�
 | Veri | Amaç | Dayanak | Saklama | Alıcı |
 |---|---|---|---|---|
 | Kullanıcı adı, görünen ad, avatar emoji/renk, "bulunabilir" ve "skoru paylaş" bayrakları, paylaşılan genel skor, haftalık antrenman sayısı, skor geçmişi (`public_profiles`, `social_score_history`) | Arkadaşlar, sıralama | Açık rıza (kullanıcı profil oluşturur ve seçer) | Sosyali kapatınca veya hesap silinince silinir | Supabase; **diğer kullanıcılar** seçilen alanları görür |
-| Arkadaşlık/istek/engel kayıtları (`friendships`) | Sosyal işlev | Sözleşme | Silinince/hesap kapanınca cascade | Supabase; karşı taraf |
+| Takip/istek/engel kayıtları (`follows`, eski `friendships`) | Sosyal işlev | Sözleşme | Silinince/hesap kapanınca cascade | Supabase; karşı taraf |
 | Şikâyetler (`reports`: bildiren, bildirilen, neden, not) | Kullanıcı içeriği moderasyonu (App Store 1.2) | Meşru menfaat | **Süre belirlenmedi** `[HUKUKÇU]` | Supabase; ekip |
 | Hız sınırı sayaçları (`social_rate_limits`) | Kötüye kullanım önleme | Meşru menfaat | Kısa ömürlü | Supabase |
 
-Kilo ve kaldırışlar arkadaşlara **görünmez** (arayüz metni ve RLS).
+Antrenman geçmişi, programlar, rekorlar ve vücut ağırlığı varsayılan olarak **hiç kimseye görünmez**; kullanıcı her biri için ayrı ayrı "takipçiler" veya "herkes" seçerse `profile_view` bunları ilgili kişilere sunucuda süzerek verir (not alanları hiçbir zaman çıkmaz). `[HUKUKÇU]` bu veri türlerinin açık rıza metni ve App Store gizlilik etiketi (Sağlık ve Fitness / Vücut ölçümleri, "diğer kullanıcılarla paylaşılır") buna göre güncellenmeli.
 
 ### Anonim model katkısı (isteğe bağlı, `ml_contribution` onayı)
 

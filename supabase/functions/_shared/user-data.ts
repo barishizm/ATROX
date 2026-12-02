@@ -26,7 +26,7 @@ export const USER_TABLES = [
   "nutrition_targets",
   "diary_logs",
   "food_analyses",
-  // Friendships, requests, blocks and reports reference auth.users with ON DELETE CASCADE, so deleting the auth user
+  // Follows, friendships, requests, blocks and reports reference auth.users with ON DELETE CASCADE, so deleting the auth user
   // removes them; they hold other people's data too and are not part of the export.
   "public_profiles",
 ] as const;

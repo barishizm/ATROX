@@ -96,8 +96,10 @@ Bu bölüm bilinçli olarak basit tutuldu: tek kullanıcı kendi verisini düzen
 
 **Sosyal**
 
-`public_profiles` (kullanıcı adı, görünen ad, avatar, paylaşılan skor) · `friendships` (istek/kabul/engel) ·
-`reports` · sıralama için `security definer` fonksiyonlar
+`public_profiles` (kullanıcı adı, görünen ad, avatar, gizli/açık hesap, paylaşım düzeyleri) · `follows` (istek/kabul; engel kayıtları ayrı) ·
+`friendships` (eski istemciler için gölge; tetikleyici `follows`'a yansıtır) · `reports` · `security definer` fonksiyonlar.
+Başkasının antrenman/program/rekor/kilo verisi tablolardan okunmaz: `profile_view(hedef)` sunucuda sahibin paylaşım düzeylerini ve
+takip durumunu uygular, bölümleri `visible|locked|hidden` olarak döndürür; sahip tabloları yalnızca sahibine açık kalır (RLS değişmedi).
 
 **Anonim (kullanıcı kimliği YOK)**
 
