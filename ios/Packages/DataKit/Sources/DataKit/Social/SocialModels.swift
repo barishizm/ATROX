@@ -254,7 +254,22 @@ public struct SocialProfileView: Hashable, Sendable {
         stats != nil || [activityAccess, programsAccess, recordsAccess, bodyWeightAccess].contains(.visible)
     }
 
-    public init(person: SocialPerson, followersCount: Int = 0, followingCount: Int = 0, pendingCount: Int = 0, joinedAt: Date? = nil, stats: SharedStats? = nil, activityAccess: SectionAccess = .hidden, programsAccess: SectionAccess = .hidden, recordsAccess: SectionAccess = .hidden, bodyWeightAccess: SectionAccess = .hidden, activity: [SharedWorkout] = [], programs: [SharedProgram] = [], records: [SharedRecord] = [], bodyWeight: SharedBodyWeight? = nil) {
+    public init(
+        person: SocialPerson,
+        followersCount: Int = 0,
+        followingCount: Int = 0,
+        pendingCount: Int = 0,
+        joinedAt: Date? = nil,
+        stats: SharedStats? = nil,
+        activityAccess: SectionAccess = .hidden,
+        programsAccess: SectionAccess = .hidden,
+        recordsAccess: SectionAccess = .hidden,
+        bodyWeightAccess: SectionAccess = .hidden,
+        activity: [SharedWorkout] = [],
+        programs: [SharedProgram] = [],
+        records: [SharedRecord] = [],
+        bodyWeight: SharedBodyWeight? = nil
+    ) {
         self.person = person
         self.followersCount = followersCount
         self.followingCount = followingCount

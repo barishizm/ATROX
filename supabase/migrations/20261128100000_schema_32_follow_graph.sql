@@ -631,7 +631,7 @@ $$;
 revoke all on function
   public.social_follows(uuid, uuid), public.social_mirror_friendship(),
   public.social_follow_person(uuid, uuid),
-  public.update_my_social_profile(text, text, text, text, text, boolean, boolean, boolean, text, text, text, text),
+  public.update_my_social_profile(text, text, text, text, text, boolean, boolean, boolean, text, text, text, text, text, text),
   public.follow_user(uuid), public.unfollow_user(uuid), public.remove_follower(uuid),
   public.respond_follow_request(uuid, boolean), public.list_follows(text, uuid), public.search_people(text),
   public.resolve_person(text), public.profile_view(uuid, text), public.follow_leaderboard(text)
@@ -640,7 +640,7 @@ revoke all on function
 -- RLS policies call social_follows as the caller.
 grant execute on function public.social_follows(uuid, uuid) to authenticated;
 grant execute on function
-  public.update_my_social_profile(text, text, text, text, text, boolean, boolean, boolean, text, text, text, text),
+  public.update_my_social_profile(text, text, text, text, text, boolean, boolean, boolean, text, text, text, text, text, text),
   public.follow_user(uuid), public.unfollow_user(uuid), public.remove_follower(uuid),
   public.respond_follow_request(uuid, boolean), public.list_follows(text, uuid), public.search_people(text),
   public.resolve_person(text), public.profile_view(uuid, text), public.follow_leaderboard(text)
