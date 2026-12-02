@@ -16,7 +16,7 @@
 | Sağlık ve Fitness → Fitness | Evet (antrenmanlar, setler, rekorlar, skorlar) | Evet | Hayır | Uygulama işlevselliği | Antrenman |
 | Fotoğraf veya Videolar → Fotoğraflar veya Videolar | Evet (yalnızca kullanıcının analiz etmeyi seçtiği yemek fotoğrafı; sunucuda saklanmaz, analiz sağlayıcısına iletilir) | Evet | Hayır | Uygulama işlevselliği | Yemek analizi |
 | Sağlık ve Fitness → Fitness (yemek günlüğü, kalori/makro hedefi) | Evet | Evet | Hayır | Uygulama işlevselliği | Beslenme |
-| Kullanıcı İçeriği → Diğer kullanıcı içeriği | Evet (notlar, koç mesajları, kullanıcı/görünen ad) | Evet | Hayır | Uygulama işlevselliği | Koç, sosyal |
+| Kullanıcı İçeriği → Diğer kullanıcı içeriği | Evet (notlar, koç mesajları, kullanıcı/görünen ad, biyografi; isteğe bağlı: antrenman, program, rekor ve vücut ağırlığı) | Evet | Hayır | Uygulama işlevselliği | Koç, sosyal |
 | Tanımlayıcılar → Kullanıcı kimliği | Evet (hesap UUID'si) | Evet | Hayır | Uygulama işlevselliği | Hesap |
 | Tanımlayıcılar → Cihaz kimliği | Evet (TelemetryDeck'in hash'li tanıtıcısı) | **Hayır** | Hayır | Analitik | Analitik |
 | Satın Alımlar → Satın alma geçmişi | Evet (abonelik durumu) | Evet | Hayır | Uygulama işlevselliği | Satın alma |
@@ -41,7 +41,7 @@ Notlar:
 |---|---|---|
 | Şiddet, korku, cinsel içerik, küfür, uyuşturucu/alkol/tütün göndermesi, kumar, yarışma amaçlı kumar | Yok | Uygulama içeriği bunları içermez |
 | **Tıbbi/tedavi bilgisi** | Yok | Tıbbi tavsiye/teşhis verilmiyor; sağlık uyarısı mevcut (koç güvenlik seti P082) |
-| **Kullanıcı tarafından oluşturulan içerik / sosyal etkileşim** | Var — kullanıcı adı, görünen ad, avatar, arkadaşlık istekleri; serbest metin mesajlaşma **yok** | Bildir + engelle + engellenenler listesi mevcut (1.2) |
+| **Kullanıcı tarafından oluşturulan içerik / sosyal etkileşim** | Var — kullanıcı adı, görünen ad, avatar, takip istekleri; serbest metin mesajlaşma **yok** | Bildir + engelle + engellenenler listesi mevcut (1.2) |
 | Sınırsız web erişimi | Hayır | |
 | **Yapay zekâ / sohbet botu** | Var — AI Koç; üretken yanıtlar | Güncel formda bu soru varsa "Evet"; güvenlik kuralları ve onaysız uygulama yok |
 | Uygulama içi satın alma/abonelik | Evet | Pro aboneliği |

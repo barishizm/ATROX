@@ -1,6 +1,17 @@
+import DataKit
+import Foundation
+
 enum ProfileRoute: Hashable, Sendable {
-    case social
+    /// Another person's profile, from a list or from search.
+    case person(UUID)
+    /// An invite link (`/u/<username>`): resolved to a person when it opens.
     case invite(username: String)
+    /// Followers, following or (mine) requests; the owner is nil for my own lists.
+    case followList(FollowListKind, UUID?)
+    case findPeople
+    case ranking
+    /// Who sees what.
+    case sharing
     case paywall
     case editProfile
     case measurements

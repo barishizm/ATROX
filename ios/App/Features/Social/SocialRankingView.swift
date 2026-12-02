@@ -2,8 +2,8 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Friends ranking (P087): tabs for score, workouts this week and progress this month. My row is highlighted.
-/// Only the published score, workout count or change appears here, never body weight or lifts.
+/// Ranking among the people I follow (P087): tabs for score, workouts this week and progress this month. My row is highlighted.
+/// Only the published score, workout count or change appears here; the other shared sections live on the profile.
 struct SocialRankingView: View {
     @State private var model: SocialRankingModel
 
@@ -60,7 +60,7 @@ struct RankingRow: View {
         HStack(spacing: Spacing.md) {
             Text(verbatim: entry.value == nil ? "–" : "\(entry.rank)")
                 .font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).frame(width: 28)
-            AvatarView(emoji: entry.avatarEmoji, color: entry.avatarColor, size: 40)
+            AvatarView(avatar: entry.avatar, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: "@\(entry.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

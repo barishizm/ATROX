@@ -3,6 +3,8 @@ import DesignSystem
 import PhotosUI
 import SwiftUI
 
+// swiftlint:disable type_body_length
+
 /// The conversation: messages, tool activity, cards, the floating composer, and the failure states.
 ///
 /// The composer is Liquid Glass, like the tab bar under it: an attach button and one field whose trailing control

@@ -16,7 +16,7 @@ export class FakeStore implements UserDataStore {
   tables = new Map<UserTable, Row[]>(USER_TABLES.map((table) => [table, []]));
   authUsers = new Set<string>();
   deleteOrder: string[] = [];
-  failOn?: UserTable;
+  failOn?: UserTable | "storage";
   hits = new Map<string, number>();
   /** Epoch seconds of each token's last sign-in; absent = unknown. */
   signIns: Record<string, number> = {};
@@ -54,6 +54,15 @@ export class FakeStore implements UserDataStore {
     if (this.failOn === table) return Promise.reject(new Error("boom"));
     this.deleteOrder.push(table);
     this.tables.set(table, this.tables.get(table)!.filter((row) => row.user_id !== userId));
+    return Promise.resolve();
+  }
+
+  files = new Map<string, string[]>();
+
+  deleteFiles(userId: string) {
+    if (this.failOn === "storage") return Promise.reject(new Error("boom"));
+    this.deleteOrder.push("storage");
+    this.files.delete(userId);
     return Promise.resolve();
   }
 

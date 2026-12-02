@@ -39,7 +39,7 @@ ekrandakiyle çelişemez.** Bir ekran metni değişirse ilgili sürüm numarası
 | `onboarding.terms.age` / `profile.edit.ageError` | 16 yaş ve üzeri | Terms §"Yaş" |
 | `how.disclaimer` | Tıbbi tavsiye değil | Terms §"Sağlık uyarısı" |
 | `paywall.terms.*` | Otomatik yenileme, Apple Hesabından tahsilat, 24 saat öncesi iptal | Terms §"Abonelik" |
-| `social.form.footer`, `social.turnoff.body` | Kilo/kaldırış görünmez; kapatınca profil ve arkadaşlıklar silinir | Privacy §"Sosyal" |
+| `social.form.footer.new`, `social.turnoff.body` | Varsayılan: hiçbir şey paylaşılmaz, hesap gizli; antrenman/program/rekor/kilo yalnızca seçilirse görünür; kapatınca profil ve takipler silinir | Privacy §"Sosyal" |
 
 ## 3. KVKK açık rıza metinleri (taslak)
 

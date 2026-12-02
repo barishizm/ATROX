@@ -100,6 +100,7 @@ struct MeasurementsView: View {
 struct WeightChart: View {
     let points: [WeightPoint]
     let unit: WeightUnit
+    var height: CGFloat = 220
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -113,7 +114,7 @@ struct WeightChart: View {
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartYAxisLabel(unit.symbol)
-        .frame(height: 220)
+        .frame(height: height)
         .accessibilityLabel(Text("measurements.chart.title"))
         .dsChartDescriptor(ChartAccessibility.descriptor(
             title: String(localized: "measurements.chart.title", locale: locale),

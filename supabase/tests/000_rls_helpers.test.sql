@@ -34,7 +34,7 @@ $$;
 -- security definer functions. Covered by 023_social.test.sql instead of the generic owner matrix.
 create or replace function tests.social_tables() returns text[]
 language sql immutable set search_path = '' as $$
-  select array['public_profiles', 'friendships', 'reports', 'social_score_history']
+  select array['public_profiles', 'friendships', 'reports', 'social_score_history', 'follows']
 $$;
 
 -- Anonymous tables (P093): no user_id, no client grants; only the service role touches them (027_ml_contributions).

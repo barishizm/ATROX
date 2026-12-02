@@ -23,6 +23,10 @@ struct SettingsView: View {
         @Bindable var language = container.language
         Form {
             Section("settings.section.profile") {
+                if container.social != nil {
+                    NavigationLink(value: ProfileRoute.sharing) { Label("social.sharing.title", systemImage: "person.2") }
+                        .accessibilityIdentifier("settings-sharing")
+                }
                 NavigationLink(value: ProfileRoute.editProfile) { Label("profile.row.edit", systemImage: "person.text.rectangle") }
                     .accessibilityIdentifier("profile-edit")
                 NavigationLink(value: ProfileRoute.measurements) { Label("profile.row.measurements", systemImage: "scalemass") }

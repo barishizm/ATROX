@@ -12,7 +12,7 @@ export interface DeleteDeps {
 export const DELETES_PER_HOUR = 5;
 
 /**
- * delete-account (P045): revoke Apple tokens (when the app sends a fresh authorization code), delete every row of
+ * delete-account (P045): revoke Apple tokens (when the app sends a fresh authorization code), delete the user's uploaded photos and every row of
  * the user — children first — and finally the Auth user. Body: `{ "apple_authorization_code"?: string }`.
  * A failed Apple revocation does not keep the account alive; it is reported as `apple_revoked: false`.
  */
@@ -40,6 +40,8 @@ export function createDeleteHandler({ store, revokeApple, maxSignInAgeSeconds, n
     }
 
     try {
+      // Files first: a failure here leaves the account intact so the user can simply try again.
+      await store.deleteFiles(userId);
       for (const table of [...USER_TABLES].reverse()) await store.deleteRows(table, userId);
       await store.deleteAuthUser(userId);
     } catch (error) {

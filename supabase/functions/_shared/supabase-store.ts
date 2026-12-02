@@ -38,6 +38,18 @@ export function supabaseStore(): UserDataStore {
       const { error } = await admin.from(table).delete().eq("user_id", userId);
       if (error) throw new Error(`${table}: ${error.message}`);
     },
+    async deleteFiles(userId: string) {
+      // Storage objects are not removed by deleting rows or the auth user, and SQL deletes would leave the files behind.
+      const bucket = admin.storage.from("avatars");
+      for (;;) {
+        const { data, error } = await bucket.list(userId, { limit: PAGE });
+        if (error) throw new Error(`storage: ${error.message}`);
+        if (!data || data.length === 0) return;
+        const { error: removeError } = await bucket.remove(data.map((file) => `${userId}/${file.name}`));
+        if (removeError) throw new Error(`storage: ${removeError.message}`);
+        if (data.length < PAGE) return;
+      }
+    },
     async deleteAuthUser(userId: string) {
       const { error } = await admin.auth.admin.deleteUser(userId);
       if (error) throw new Error(`auth: ${error.message}`);
