@@ -32274,13 +32274,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fix food / barcode"
+            "value" : "Fix food"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Besin / barkod düzelt"
+            "value" : "Besin düzelt"
           }
         }
       }
@@ -32342,13 +32342,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get data"
+            "value" : "Fetch"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verileri getir"
+            "value" : "Getir"
           }
         }
       }
@@ -34351,7 +34351,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enerjinin %%%lld'i"
+            "value" : "Enerji payı %%%lld"
           }
         }
       }
@@ -34447,13 +34447,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About %lld g raw per serving. Tap a row to edit it, swipe to delete, hold and drag to reorder."
+            "value" : "About %lld g raw per serving. Tap a row to edit it, swipe to delete, hold to move it up or down."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porsiyon başına yaklaşık %lld g çiğ malzeme. Düzenlemek için satıra dokunun, silmek için kaydırın, sırasını değiştirmek için basılı tutup sürükleyin."
+            "value" : "Porsiyon başına yaklaşık %lld g çiğ malzeme. Düzenlemek için satıra dokunun, silmek için kaydırın, yerini değiştirmek için basılı tutun."
           }
         }
       }
@@ -34641,6 +34641,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kcal"
+          }
+        }
+      }
+    },
+    "admin.move.up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yukarı taşı"
+          }
+        }
+      }
+    },
+    "admin.move.down" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşağı taşı"
           }
         }
       }

@@ -1,3 +1,4 @@
+import DataKit
 import DesignSystem
 import SwiftUI
 
@@ -12,9 +13,8 @@ struct AdminMacroPreview: View {
     /// Replaces the calories with the macro estimate.
     let onUseEstimate: (Double) -> Void
 
-    private var estimate: Double { 4 * protein + 4 * carbs + 9 * fat }
-    /// Off by more than 15 % (and 20 kcal), which a rounding error never is.
-    private var isOff: Bool { estimate > 0 && abs(estimate - kcal) > max(20, kcal * 0.15) }
+    private var estimate: Double { MacroEnergy.estimate(protein: protein, carbs: carbs, fat: fat) }
+    private var isOff: Bool { MacroEnergy.isOff(kcal: kcal, protein: protein, carbs: carbs, fat: fat) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -130,14 +130,14 @@ struct AdminNumberRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
-            Text(title).foregroundStyle(DSColor.textPrimary)
+            Text(title).foregroundStyle(DSColor.textPrimary).layoutPriority(1)
             Spacer(minLength: Spacing.xs)
             nudge("minus", by: -step).disabled(value <= range.lowerBound)
             TextField("", value: $value, format: .number.precision(.fractionLength(0...1)))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .font(DSFont.numericSmall)
-                .frame(minWidth: 56, maxWidth: 80)
+                .frame(minWidth: 44, maxWidth: 72)
             if let unit { Text(unit).font(DSFont.caption).foregroundStyle(DSColor.textTertiary).frame(minWidth: 24, alignment: .leading) }
             nudge("plus", by: step).disabled(value >= range.upperBound)
         }
@@ -146,7 +146,8 @@ struct AdminNumberRow: View {
     private func nudge(_ symbol: String, by delta: Double) -> some View {
         Button {
             Haptics.play(.selection)
-            value = min(range.upperBound, max(range.lowerBound, (value + delta).rounded()))
+            // Keeps one decimal (6.3 g + 1 is 7.3 g), as the field shows.
+            value = min(range.upperBound, max(range.lowerBound, ((value + delta) * 10).rounded() / 10))
         } label: {
             Image(systemName: symbol)
                 .font(.caption.weight(.bold))

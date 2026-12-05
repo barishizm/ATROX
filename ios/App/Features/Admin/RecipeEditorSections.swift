@@ -14,6 +14,7 @@ extension RecipeEditorView {
                 } label: {
                     ingredientSummary(item)
                 }
+                .contextMenu { moveButtons(in: $draft.ingredients, id: item.id) }
             }
             .onDelete { offsets in
                 withAnimation(.snappy) { draft.ingredients.remove(atOffsets: offsets) }
@@ -120,6 +121,7 @@ extension RecipeEditorView {
                 .lineLimit(2...5)
             ForEach(text.wrappedValue.steps.indices, id: \.self) { index in
                 stepRow(text, index: index)
+                    .contextMenu { moveButtons(in: text.steps, index: index) }
             }
             .onDelete { offsets in withAnimation(.snappy) { text.wrappedValue.steps.remove(atOffsets: offsets) } }
             .onMove { text.wrappedValue.steps.move(fromOffsets: $0, toOffset: $1) }
@@ -147,6 +149,30 @@ extension RecipeEditorView {
                 .accessibilityHidden(true)
             TextField("admin.recipe.step \(index + 1)", text: step(text, index), axis: .vertical)
         }
+    }
+
+    // MARK: Moving
+
+    /// "Move up" / "Move down" for a row's long-press menu, so the order can change without edit mode.
+    @ViewBuilder
+    private func moveButtons<Element>(in list: Binding<[Element]>, index: Int) -> some View {
+        if index > 0 {
+            Button("admin.move.up", systemImage: "arrow.up") { move(list, from: index, by: -1) }
+        }
+        if index < list.wrappedValue.count - 1 {
+            Button("admin.move.down", systemImage: "arrow.down") { move(list, from: index, by: 1) }
+        }
+    }
+
+    private func moveButtons(in list: Binding<[RecipeDraft.Ingredient]>, id: String) -> some View {
+        moveButtons(in: list, index: list.wrappedValue.firstIndex { $0.id == id } ?? 0)
+    }
+
+    private func move<Element>(_ list: Binding<[Element]>, from index: Int, by offset: Int) {
+        let target = index + offset
+        guard list.wrappedValue.indices.contains(index), list.wrappedValue.indices.contains(target) else { return }
+        Haptics.play(.selection)
+        withAnimation(.snappy) { list.wrappedValue.swapAt(index, target) }
     }
 
     /// A binding that stays safe while a row is being deleted or moved.

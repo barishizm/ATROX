@@ -246,6 +246,8 @@ struct FoodEditorView: View {
             let commonId = values.commonId
             values = Values(found)
             values.commonId = commonId
+            // Fetched values are a starting point, not an edit: only changes made after this count as unsaved.
+            original = values
             source = found
             notFound = false
         }
