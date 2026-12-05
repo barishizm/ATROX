@@ -25,8 +25,15 @@ struct RecipesView: View {
                     forYou
                 }
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("nutrition.recipes.all").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("nutrition.recipes.all").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        Text("nutrition.recipes.count \(model.visible.count)")
+                            .font(DSFont.callout.weight(.semibold))
+                            .foregroundStyle(DSColor.textSecondary)
+                            .contentTransition(.numericText(value: Double(model.visible.count)))
+                    }
                     filters
                 }
                 .padding(.horizontal, Spacing.md)
@@ -77,9 +84,9 @@ struct RecipesView: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: Spacing.md) {
                     ForEach(model.forYou) { recipe in
-                        Button { openID = recipe.id } label: { RecipeCard(recipe: recipe) }
-                            .buttonStyle(.plain)
-                            .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.6, 260) }
+                        Button { openID = recipe.id } label: { RecipeCard(recipe: recipe, featured: true) }
+                            .buttonStyle(RecipePressStyle())
+                            .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.66, 280) }
                     }
                 }
                 .scrollTargetLayout()
@@ -173,9 +180,18 @@ struct RecipesView: View {
             LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.md) {
                 ForEach(recipes) { recipe in
                     Button { openID = recipe.id } label: { RecipeCard(recipe: recipe) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(RecipePressStyle())
                 }
             }
         }
+    }
+}
+
+/// Cards shrink a little while pressed.
+private struct RecipePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
     }
 }

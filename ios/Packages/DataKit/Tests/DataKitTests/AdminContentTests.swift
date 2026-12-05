@@ -92,8 +92,21 @@ struct AdminContentTests {
         let draft = RecipeDraft(existing)
         let back = try #require(RecipeRow(id: existing.id, doc: draft.doc, photoPath: nil, updatedAt: "t", deletedAt: nil).recipe)
         #expect(back.perServing == existing.perServing)
-        #expect(back.ingredients.count == existing.ingredients.count)
+        #expect(back.ingredients == existing.ingredients)  // units, details and notes survive an admin edit
         #expect(back.text(language: "en") == existing.text(language: "en"))
+    }
+
+    @Test func draftWritesUnitOnlyWithAPositiveAmount() throws {
+        var draft = RecipeDraft(id: "x")
+        draft.ingredients = [
+            .init(grams: 100, nameEN: "Milk", amount: 100, unit: .milliliter, detailEN: "cold"),
+            .init(grams: 50, nameEN: "Oats", amount: 0, unit: .piece),
+        ]
+        guard case let .object(doc) = draft.doc, case let .array(items) = doc["ingredients"],
+              case let .object(milk) = items[0], case let .object(oats) = items[1] else { Issue.record("shape"); return }
+        #expect(milk["unit"] == .string("ml"))
+        #expect(milk["detail"] == .object(["en": .string("cold"), "tr": .string("cold")]))
+        #expect(oats["unit"] == nil && oats["amount"] == nil)
     }
 
     @Test func mergeReplacesHidesAndAppends() throws {

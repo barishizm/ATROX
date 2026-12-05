@@ -107,6 +107,14 @@ struct RecipeEditorView: View {
                     TextField("admin.recipe.ingredient.en", text: $item.nameEN)
                     TextField("admin.recipe.ingredient.tr", text: $item.nameTR)
                     number("admin.recipe.ingredient.grams", $item.grams)
+                    Picker("admin.recipe.ingredient.unit", selection: $item.unit) {
+                        Text("admin.recipe.ingredient.unit.none").tag(RecipeUnit?.none)
+                        ForEach(RecipeUnit.allCases, id: \.self) { Text($0.pickerKey).tag(Optional($0)) }
+                    }
+                    // Weights come from the grams above; only other units need their own amount.
+                    if let unit = item.unit, !unit.isMass { number("admin.recipe.ingredient.amount", $item.amount) }
+                    TextField("admin.recipe.ingredient.detail.en", text: $item.detailEN)
+                    TextField("admin.recipe.ingredient.detail.tr", text: $item.detailTR)
                 }
             }
             .onDelete { draft.ingredients.remove(atOffsets: $0) }

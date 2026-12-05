@@ -11,25 +11,34 @@
       {
         "id": "egg",
         "grams": 200,
-        "note": {
-          "tr": "4 adet",
-          "en": "4 large"
+        "note": null,
+        "amount": 4,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "tomato",
         "grams": 300,
-        "note": {
-          "tr": "3 orta boy",
-          "en": "3 medium"
+        "note": null,
+        "amount": 3,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "green_pepper",
         "grams": 120,
-        "note": {
-          "tr": "4 sivri biber",
-          "en": "4 long green peppers"
+        "note": null,
+        "amount": 4,
+        "unit": "piece",
+        "detail": {
+          "tr": "sivri",
+          "en": "long"
         }
       },
       {
@@ -38,7 +47,9 @@
         "note": {
           "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -80,23 +91,27 @@
       {
         "id": "egg",
         "grams": 200,
-        "note": {
-          "tr": "4 adet",
-          "en": "4 large"
+        "note": null,
+        "amount": 4,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "greek_yogurt",
         "grams": 250,
-        "note": null
+        "note": null,
+        "amount": 250,
+        "unit": "g"
       },
       {
         "id": "garlic",
         "grams": 5,
-        "note": {
-          "tr": "1 diş",
-          "en": "1 clove"
-        }
+        "note": null,
+        "amount": 1,
+        "unit": "clove"
       },
       {
         "id": "butter",
@@ -104,7 +119,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -149,30 +166,41 @@
         "note": {
           "tr": "1 su bardağı dolusu",
           "en": "1¼ cups"
-        }
+        },
+        "amount": 250,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 100,
-        "note": {
-          "tr": "1 orta boy",
-          "en": "1 medium"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "carrot",
         "grams": 100,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "potato",
         "grams": 100,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
@@ -181,7 +209,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -189,7 +219,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "lemon_juice",
@@ -197,7 +229,9 @@
         "note": {
           "tr": "yarım limon",
           "en": "½ lemon"
-        }
+        },
+        "amount": 30,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -242,14 +276,19 @@
         "note": {
           "tr": "1 su bardağı ince bulgur",
           "en": "1 cup fine bulgur"
-        }
+        },
+        "amount": 200,
+        "unit": "g"
       },
       {
         "id": "chickpea_canned",
         "grams": 200,
-        "note": {
-          "tr": "1 kutu, süzülmüş",
-          "en": "1 can, drained"
+        "note": null,
+        "amount": 1,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
@@ -258,39 +297,45 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "tomato",
         "grams": 200,
-        "note": {
-          "tr": "2 orta boy",
-          "en": "2 medium"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "cucumber",
         "grams": 150,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
         "id": "spring_onion",
         "grams": 50,
-        "note": {
-          "tr": "4 dal",
-          "en": "4 stalks"
-        }
+        "note": null,
+        "amount": 4,
+        "unit": "stalk"
       },
       {
         "id": "parsley",
         "grams": 50,
-        "note": {
-          "tr": "yarım demet",
-          "en": "½ bunch"
-        }
+        "note": null,
+        "amount": 0.5,
+        "unit": "bunch"
       },
       {
         "id": "lemon_juice",
@@ -298,7 +343,9 @@
         "note": {
           "tr": "1 limon",
           "en": "1 lemon"
-        }
+        },
+        "amount": 40,
+        "unit": "ml"
       },
       {
         "id": "olive_oil",
@@ -306,7 +353,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 25,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -348,17 +397,23 @@
       {
         "id": "white_bean_canned",
         "grams": 400,
-        "note": {
-          "tr": "2 kutu, süzülmüş",
-          "en": "2 cans, drained"
+        "note": null,
+        "amount": 2,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
         "id": "onion",
         "grams": 80,
-        "note": {
-          "tr": "1 küçük kırmızı soğan",
-          "en": "1 small red onion"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük, kırmızı",
+          "en": "small, red"
         }
       },
       {
@@ -367,14 +422,19 @@
         "note": {
           "tr": "birkaç dal",
           "en": "a handful"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "tomato",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -383,7 +443,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       },
       {
         "id": "lemon_juice",
@@ -391,7 +453,9 @@
         "note": {
           "tr": "1 limon",
           "en": "1 lemon"
-        }
+        },
+        "amount": 30,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -433,31 +497,38 @@
       {
         "id": "green_beans",
         "grams": 700,
-        "note": null
+        "note": null,
+        "amount": 700,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "tomato",
         "grams": 300,
-        "note": {
-          "tr": "3 orta boy",
-          "en": "3 medium"
+        "note": null,
+        "amount": 3,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "garlic",
         "grams": 10,
-        "note": {
-          "tr": "2 diş",
-          "en": "2 cloves"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "clove"
       },
       {
         "id": "olive_oil",
@@ -465,7 +536,9 @@
         "note": {
           "tr": "3 yemek kaşığı",
           "en": "3 tbsp"
-        }
+        },
+        "amount": 45,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -507,25 +580,34 @@
       {
         "id": "spinach",
         "grams": 500,
-        "note": {
-          "tr": "1 büyük demet",
-          "en": "1 large bunch"
+        "note": null,
+        "amount": 1,
+        "unit": "bunch",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "chickpea_canned",
         "grams": 400,
-        "note": {
-          "tr": "2 kutu, süzülmüş",
-          "en": "2 cans, drained"
+        "note": null,
+        "amount": 2,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
         "id": "onion",
         "grams": 120,
-        "note": {
-          "tr": "1 orta boy",
-          "en": "1 medium"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
@@ -534,7 +616,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -542,7 +626,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "white_rice",
@@ -550,7 +636,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -592,7 +680,9 @@
       {
         "id": "chicken_breast",
         "grams": 400,
-        "note": null
+        "note": null,
+        "amount": 400,
+        "unit": "g"
       },
       {
         "id": "greek_yogurt",
@@ -600,7 +690,9 @@
         "note": {
           "tr": "3 yemek kaşığı",
           "en": "3 tbsp"
-        }
+        },
+        "amount": 60,
+        "unit": "g"
       },
       {
         "id": "tomato_paste",
@@ -608,7 +700,9 @@
         "note": {
           "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -616,22 +710,30 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       },
       {
         "id": "green_pepper",
         "grams": 100,
-        "note": {
-          "tr": "3 sivri biber",
-          "en": "3 long green peppers"
+        "note": null,
+        "amount": 3,
+        "unit": "piece",
+        "detail": {
+          "tr": "sivri",
+          "en": "long"
         }
       },
       {
         "id": "onion",
         "grams": 80,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
@@ -640,14 +742,19 @@
         "note": {
           "tr": "¾ su bardağı pilavlık bulgur",
           "en": "¾ cup coarse bulgur"
-        }
+        },
+        "amount": 140,
+        "unit": "g"
       },
       {
         "id": "tomato",
         "grams": 100,
-        "note": {
-          "tr": "1 orta boy",
-          "en": "1 medium"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       }
     ],
@@ -692,33 +799,45 @@
       {
         "id": "sea_bass",
         "grams": 400,
-        "note": {
-          "tr": "2 büyük fileto",
-          "en": "2 large fillets"
+        "note": null,
+        "amount": 2,
+        "unit": "fillet",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "potato",
         "grams": 300,
-        "note": {
-          "tr": "2 orta boy",
-          "en": "2 medium"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "zucchini",
         "grams": 200,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 medium"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "tomato",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -727,7 +846,9 @@
         "note": {
           "tr": "yarım limon",
           "en": "½ lemon"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "olive_oil",
@@ -735,7 +856,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -777,46 +900,63 @@
       {
         "id": "beef_lean_ground",
         "grams": 500,
-        "note": null
+        "note": null,
+        "amount": 500,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 100,
-        "note": {
-          "tr": "1 orta boy, rendelenmiş",
-          "en": "1 medium, grated"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy, rendelenmiş",
+          "en": "medium, grated"
         }
       },
       {
         "id": "egg",
         "grams": 50,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "potato",
         "grams": 500,
-        "note": {
-          "tr": "4 orta boy",
-          "en": "4 medium"
+        "note": null,
+        "amount": 4,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "green_pepper",
         "grams": 200,
-        "note": {
-          "tr": "6 sivri biber",
-          "en": "6 long green peppers"
+        "note": null,
+        "amount": 6,
+        "unit": "piece",
+        "detail": {
+          "tr": "sivri",
+          "en": "long"
         }
       },
       {
         "id": "tomato",
         "grams": 300,
-        "note": {
-          "tr": "3 orta boy",
-          "en": "3 medium"
+        "note": null,
+        "amount": 3,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
@@ -825,7 +965,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -833,7 +975,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -878,12 +1022,17 @@
         "note": {
           "tr": "1,5 su bardağı",
           "en": "1½ cups"
-        }
+        },
+        "amount": 300,
+        "unit": "g"
       },
       {
         "id": "beef_round",
         "grams": 300,
-        "note": {
+        "note": null,
+        "amount": 300,
+        "unit": "g",
+        "detail": {
           "tr": "kuşbaşı",
           "en": "diced"
         }
@@ -891,9 +1040,12 @@
       {
         "id": "onion",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -902,7 +1054,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -910,14 +1064,19 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       },
       {
         "id": "tomato",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       }
     ],
@@ -965,41 +1124,52 @@
         "note": {
           "tr": "2,5 su bardağı",
           "en": "2½ cups"
-        }
+        },
+        "amount": 300,
+        "unit": "g"
       },
       {
         "id": "egg",
         "grams": 50,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "beef_lean_ground",
         "grams": 300,
-        "note": null
+        "note": null,
+        "amount": 300,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 100,
-        "note": {
-          "tr": "1 orta boy, rendelenmiş",
-          "en": "1 medium, grated"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy, rendelenmiş",
+          "en": "medium, grated"
         }
       },
       {
         "id": "greek_yogurt",
         "grams": 400,
-        "note": null
+        "note": null,
+        "amount": 400,
+        "unit": "g"
       },
       {
         "id": "garlic",
         "grams": 8,
-        "note": {
-          "tr": "2 diş",
-          "en": "2 cloves"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "clove"
       },
       {
         "id": "butter",
@@ -1007,7 +1177,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -1054,7 +1226,9 @@
         "note": {
           "tr": "6 yemek kaşığı",
           "en": "⅔ cup"
-        }
+        },
+        "amount": 60,
+        "unit": "g"
       },
       {
         "id": "soy_milk",
@@ -1062,7 +1236,9 @@
         "note": {
           "tr": "1 su bardağı",
           "en": "¾ cup"
-        }
+        },
+        "amount": 195,
+        "unit": "ml"
       },
       {
         "id": "chia",
@@ -1070,7 +1246,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       },
       {
         "id": "peanut_butter",
@@ -1078,15 +1256,16 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       },
       {
         "id": "banana",
         "grams": 60,
-        "note": {
-          "tr": "yarım muz",
-          "en": "½ banana"
-        }
+        "note": null,
+        "amount": 0.5,
+        "unit": "piece"
       },
       {
         "id": "blueberry",
@@ -1094,7 +1273,9 @@
         "note": {
           "tr": "bir avuç",
           "en": "a handful"
-        }
+        },
+        "amount": 60,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -1134,7 +1315,9 @@
       {
         "id": "greek_yogurt",
         "grams": 250,
-        "note": null
+        "note": null,
+        "amount": 250,
+        "unit": "g"
       },
       {
         "id": "strawberry",
@@ -1142,7 +1325,9 @@
         "note": {
           "tr": "6–7 adet",
           "en": "6–7 berries"
-        }
+        },
+        "amount": 100,
+        "unit": "g"
       },
       {
         "id": "walnut",
@@ -1150,7 +1335,9 @@
         "note": {
           "tr": "3 bütün ceviz içi",
           "en": "3 walnut halves"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       },
       {
         "id": "oats",
@@ -1158,7 +1345,9 @@
         "note": {
           "tr": "3 yemek kaşığı",
           "en": "⅓ cup"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "honey",
@@ -1166,7 +1355,9 @@
         "note": {
           "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -1206,10 +1397,9 @@
       {
         "id": "salmon",
         "grams": 300,
-        "note": {
-          "tr": "2 fileto",
-          "en": "2 fillets"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "fillet"
       },
       {
         "id": "brown_rice",
@@ -1217,7 +1407,9 @@
         "note": {
           "tr": "¾ su bardağı",
           "en": "¾ cup"
-        }
+        },
+        "amount": 140,
+        "unit": "g"
       },
       {
         "id": "soy_sauce",
@@ -1225,7 +1417,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 25,
+        "unit": "ml"
       },
       {
         "id": "honey",
@@ -1233,36 +1427,41 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "g"
       },
       {
         "id": "ginger",
         "grams": 10,
-        "note": {
-          "tr": "2 cm",
-          "en": "2 cm piece"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "cm"
       },
       {
         "id": "edamame",
         "grams": 120,
-        "note": null
+        "note": null,
+        "amount": 120,
+        "unit": "g"
       },
       {
         "id": "cucumber",
         "grams": 150,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
         "id": "avocado",
         "grams": 80,
-        "note": {
-          "tr": "yarım",
-          "en": "½"
-        }
+        "note": null,
+        "amount": 0.5,
+        "unit": "piece"
       }
     ],
     "translations": {
@@ -1306,7 +1505,9 @@
       {
         "id": "chicken_breast",
         "grams": 300,
-        "note": null
+        "note": null,
+        "amount": 300,
+        "unit": "g"
       },
       {
         "id": "brown_rice",
@@ -1314,14 +1515,19 @@
         "note": {
           "tr": "⅔ su bardağı",
           "en": "⅔ cup"
-        }
+        },
+        "amount": 120,
+        "unit": "g"
       },
       {
         "id": "black_bean_canned",
         "grams": 240,
-        "note": {
-          "tr": "1 kutu, süzülmüş",
-          "en": "1 can, drained"
+        "note": null,
+        "amount": 1,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
@@ -1330,22 +1536,30 @@
         "note": {
           "tr": "1 su bardağı",
           "en": "1 cup"
-        }
+        },
+        "amount": 120,
+        "unit": "g"
       },
       {
         "id": "tomato",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "avocado",
         "grams": 100,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
@@ -1354,7 +1568,9 @@
         "note": {
           "tr": "1 misket limonu",
           "en": "1 lime"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "olive_oil",
@@ -1362,7 +1578,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -1406,42 +1624,45 @@
       {
         "id": "chickpea_canned",
         "grams": 500,
-        "note": {
-          "tr": "2 kutu, süzülmüş",
-          "en": "2 cans, drained"
+        "note": null,
+        "amount": 2,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
         "id": "onion",
         "grams": 150,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "tomato_canned",
         "grams": 400,
-        "note": {
-          "tr": "1 kutu",
-          "en": "1 can"
-        }
+        "note": null,
+        "amount": 1,
+        "unit": "can"
       },
       {
         "id": "garlic",
         "grams": 10,
-        "note": {
-          "tr": "3 diş",
-          "en": "3 cloves"
-        }
+        "note": null,
+        "amount": 3,
+        "unit": "clove"
       },
       {
         "id": "ginger",
         "grams": 15,
-        "note": {
-          "tr": "3 cm",
-          "en": "3 cm piece"
-        }
+        "note": null,
+        "amount": 3,
+        "unit": "cm"
       },
       {
         "id": "olive_oil",
@@ -1449,7 +1670,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "cumin",
@@ -1457,7 +1680,9 @@
         "note": {
           "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 5,
+        "unit": "g"
       },
       {
         "id": "spinach",
@@ -1465,7 +1690,9 @@
         "note": {
           "tr": "2 avuç",
           "en": "2 handfuls"
-        }
+        },
+        "amount": 100,
+        "unit": "g"
       },
       {
         "id": "brown_rice",
@@ -1473,7 +1700,9 @@
         "note": {
           "tr": "¾ su bardağı",
           "en": "¾ cup"
-        }
+        },
+        "amount": 150,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -1517,50 +1746,60 @@
       {
         "id": "chicken_thigh",
         "grams": 700,
-        "note": {
-          "tr": "8 derisiz kemiksiz but",
-          "en": "8 skinless boneless thighs"
+        "note": null,
+        "amount": 8,
+        "unit": "piece",
+        "detail": {
+          "tr": "derisiz, kemiksiz",
+          "en": "skinless, boneless"
         }
       },
       {
         "id": "onion",
         "grams": 200,
-        "note": {
-          "tr": "2 orta boy",
-          "en": "2 medium"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "carrot",
         "grams": 200,
-        "note": {
-          "tr": "2 adet",
-          "en": "2 large"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "chickpea_canned",
         "grams": 240,
-        "note": {
-          "tr": "1 kutu, süzülmüş",
-          "en": "1 can, drained"
+        "note": null,
+        "amount": 1,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
         "id": "tomato_canned",
         "grams": 400,
-        "note": {
-          "tr": "1 kutu",
-          "en": "1 can"
-        }
+        "note": null,
+        "amount": 1,
+        "unit": "can"
       },
       {
         "id": "dried_apricot",
         "grams": 60,
-        "note": {
-          "tr": "8 adet",
-          "en": "8 pieces"
-        }
+        "note": null,
+        "amount": 8,
+        "unit": "piece"
       },
       {
         "id": "olive_oil",
@@ -1568,7 +1807,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "couscous",
@@ -1576,7 +1817,9 @@
         "note": {
           "tr": "1,5 su bardağı",
           "en": "1½ cups"
-        }
+        },
+        "amount": 240,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -1620,44 +1863,52 @@
       {
         "id": "pasta_ww",
         "grams": 320,
-        "note": null
+        "note": null,
+        "amount": 320,
+        "unit": "g"
       },
       {
         "id": "turkey_93",
         "grams": 500,
-        "note": null
+        "note": null,
+        "amount": 500,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 120,
-        "note": {
-          "tr": "1 orta boy",
-          "en": "1 medium"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "carrot",
         "grams": 100,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
         "id": "tomato_canned",
         "grams": 600,
-        "note": {
-          "tr": "1,5 kutu",
-          "en": "1½ cans"
-        }
+        "note": null,
+        "amount": 1.5,
+        "unit": "can"
       },
       {
         "id": "garlic",
         "grams": 10,
-        "note": {
-          "tr": "2 diş",
-          "en": "2 cloves"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "clove"
       },
       {
         "id": "olive_oil",
@@ -1665,7 +1916,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 15,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -1709,23 +1962,23 @@
       {
         "id": "chicken_breast",
         "grams": 350,
-        "note": null
+        "note": null,
+        "amount": 350,
+        "unit": "g"
       },
       {
         "id": "garlic",
         "grams": 15,
-        "note": {
-          "tr": "4 diş",
-          "en": "4 cloves"
-        }
+        "note": null,
+        "amount": 4,
+        "unit": "clove"
       },
       {
         "id": "chili",
         "grams": 10,
-        "note": {
-          "tr": "2 adet",
-          "en": "2 chillies"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "piece"
       },
       {
         "id": "green_beans",
@@ -1733,7 +1986,9 @@
         "note": {
           "tr": "bir avuç",
           "en": "a handful"
-        }
+        },
+        "amount": 100,
+        "unit": "g"
       },
       {
         "id": "soy_sauce",
@@ -1741,7 +1996,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       },
       {
         "id": "fish_sauce",
@@ -1749,7 +2006,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       },
       {
         "id": "olive_oil",
@@ -1757,7 +2016,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       },
       {
         "id": "white_rice",
@@ -1765,14 +2026,19 @@
         "note": {
           "tr": "¾ su bardağı",
           "en": "¾ cup"
-        }
+        },
+        "amount": 140,
+        "unit": "g"
       },
       {
         "id": "egg",
         "grams": 100,
-        "note": {
-          "tr": "2 adet",
-          "en": "2 large"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       }
     ],
@@ -1817,7 +2083,10 @@
       {
         "id": "beef_round",
         "grams": 250,
-        "note": {
+        "note": null,
+        "amount": 250,
+        "unit": "g",
+        "detail": {
           "tr": "ince şerit",
           "en": "thin strips"
         }
@@ -1828,7 +2097,9 @@
         "note": {
           "tr": "¾ su bardağı",
           "en": "¾ cup"
-        }
+        },
+        "amount": 140,
+        "unit": "g"
       },
       {
         "id": "spinach",
@@ -1836,35 +2107,44 @@
         "note": {
           "tr": "2 avuç",
           "en": "2 handfuls"
-        }
+        },
+        "amount": 150,
+        "unit": "g"
       },
       {
         "id": "bean_sprouts",
         "grams": 100,
-        "note": null
+        "note": null,
+        "amount": 100,
+        "unit": "g"
       },
       {
         "id": "carrot",
         "grams": 100,
-        "note": {
-          "tr": "1 adet, jülyen",
-          "en": "1, cut into matchsticks"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "jülyen doğranmış",
+          "en": "cut into matchsticks"
         }
       },
       {
         "id": "mushroom",
         "grams": 100,
-        "note": {
-          "tr": "6 adet",
-          "en": "6 mushrooms"
-        }
+        "note": null,
+        "amount": 6,
+        "unit": "piece"
       },
       {
         "id": "egg",
         "grams": 100,
-        "note": {
-          "tr": "2 adet",
-          "en": "2 large"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -1873,7 +2153,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "sesame_oil",
@@ -1881,7 +2163,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       },
       {
         "id": "soy_sauce",
@@ -1889,7 +2173,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -1938,22 +2224,30 @@
         "note": {
           "tr": "1 su bardağı",
           "en": "1 cup"
-        }
+        },
+        "amount": 180,
+        "unit": "g"
       },
       {
         "id": "black_bean_canned",
         "grams": 240,
-        "note": {
-          "tr": "1 kutu, süzülmüş",
-          "en": "1 can, drained"
+        "note": null,
+        "amount": 1,
+        "unit": "can",
+        "detail": {
+          "tr": "süzülmüş",
+          "en": "drained"
         }
       },
       {
         "id": "red_pepper",
         "grams": 150,
-        "note": {
-          "tr": "1 adet",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -1962,15 +2256,16 @@
         "note": {
           "tr": "1 su bardağı",
           "en": "1 cup"
-        }
+        },
+        "amount": 120,
+        "unit": "g"
       },
       {
         "id": "spring_onion",
         "grams": 40,
-        "note": {
-          "tr": "3 dal",
-          "en": "3 stalks"
-        }
+        "note": null,
+        "amount": 3,
+        "unit": "stalk"
       },
       {
         "id": "lemon_juice",
@@ -1978,7 +2273,9 @@
         "note": {
           "tr": "2 misket limonu",
           "en": "2 limes"
-        }
+        },
+        "amount": 40,
+        "unit": "ml"
       },
       {
         "id": "olive_oil",
@@ -1986,14 +2283,19 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "avocado",
         "grams": 100,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       }
     ],
@@ -2039,43 +2341,51 @@
         "note": {
           "tr": "12–14 adet",
           "en": "12–14 shrimp"
-        }
+        },
+        "amount": 250,
+        "unit": "g"
       },
       {
         "id": "rice_paper",
         "grams": 60,
-        "note": {
-          "tr": "8 yaprak",
-          "en": "8 sheets"
-        }
+        "note": null,
+        "amount": 8,
+        "unit": "sheet"
       },
       {
         "id": "rice_noodle",
         "grams": 60,
-        "note": null
+        "note": null,
+        "amount": 60,
+        "unit": "g"
       },
       {
         "id": "lettuce",
         "grams": 80,
-        "note": {
-          "tr": "8 yaprak",
-          "en": "8 leaves"
-        }
+        "note": null,
+        "amount": 8,
+        "unit": "leaf"
       },
       {
         "id": "carrot",
         "grams": 80,
-        "note": {
-          "tr": "1 adet, jülyen",
-          "en": "1, cut into matchsticks"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "jülyen doğranmış",
+          "en": "cut into matchsticks"
         }
       },
       {
         "id": "cucumber",
         "grams": 100,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
@@ -2084,7 +2394,9 @@
         "note": {
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "g"
       },
       {
         "id": "soy_sauce",
@@ -2092,7 +2404,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       }
     ],
     "translations": {
@@ -2136,34 +2450,34 @@
       {
         "id": "tofu_firm",
         "grams": 400,
-        "note": {
-          "tr": "1 paket",
-          "en": "1 block"
-        }
+        "note": null,
+        "amount": 1,
+        "unit": "pack"
       },
       {
         "id": "broccoli",
         "grams": 300,
-        "note": {
-          "tr": "1 orta boy",
-          "en": "1 medium head"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "garlic",
         "grams": 10,
-        "note": {
-          "tr": "2 diş",
-          "en": "2 cloves"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "clove"
       },
       {
         "id": "ginger",
         "grams": 10,
-        "note": {
-          "tr": "2 cm",
-          "en": "2 cm piece"
-        }
+        "note": null,
+        "amount": 2,
+        "unit": "cm"
       },
       {
         "id": "soy_sauce",
@@ -2171,7 +2485,9 @@
         "note": {
           "tr": "1,5 yemek kaşığı",
           "en": "1½ tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "sesame_oil",
@@ -2179,7 +2495,9 @@
         "note": {
           "tr": "2 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 10,
+        "unit": "ml"
       },
       {
         "id": "brown_rice",
@@ -2187,7 +2505,9 @@
         "note": {
           "tr": "⅔ su bardağı",
           "en": "⅔ cup"
-        }
+        },
+        "amount": 120,
+        "unit": "g"
       }
     ],
     "translations": {
@@ -2234,31 +2554,34 @@
         "note": {
           "tr": "1,25 su bardağı",
           "en": "1¼ cups"
-        }
+        },
+        "amount": 250,
+        "unit": "g"
       },
       {
         "id": "onion",
         "grams": 80,
-        "note": {
-          "tr": "1 küçük",
-          "en": "1 small"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük",
+          "en": "small"
         }
       },
       {
         "id": "parsley",
         "grams": 40,
-        "note": {
-          "tr": "yarım demet",
-          "en": "½ bunch"
-        }
+        "note": null,
+        "amount": 0.5,
+        "unit": "bunch"
       },
       {
         "id": "garlic",
         "grams": 10,
-        "note": {
-          "tr": "3 diş",
-          "en": "3 cloves"
-        }
+        "note": null,
+        "amount": 3,
+        "unit": "clove"
       },
       {
         "id": "cumin",
@@ -2266,7 +2589,9 @@
         "note": {
           "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
-        }
+        },
+        "amount": 5,
+        "unit": "g"
       },
       {
         "id": "olive_oil",
@@ -2274,7 +2599,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "tahini",
@@ -2282,7 +2609,9 @@
         "note": {
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
-        }
+        },
+        "amount": 30,
+        "unit": "g"
       },
       {
         "id": "lemon_juice",
@@ -2290,22 +2619,30 @@
         "note": {
           "tr": "yarım limon",
           "en": "½ lemon"
-        }
+        },
+        "amount": 20,
+        "unit": "ml"
       },
       {
         "id": "tomato",
         "grams": 200,
-        "note": {
-          "tr": "2 orta boy",
-          "en": "2 medium"
+        "note": null,
+        "amount": 2,
+        "unit": "piece",
+        "detail": {
+          "tr": "orta boy",
+          "en": "medium"
         }
       },
       {
         "id": "cucumber",
         "grams": 200,
-        "note": {
-          "tr": "1 büyük",
-          "en": "1 large"
+        "note": null,
+        "amount": 1,
+        "unit": "piece",
+        "detail": {
+          "tr": "büyük",
+          "en": "large"
         }
       },
       {
@@ -2314,7 +2651,9 @@
         "note": {
           "tr": "⅔ su bardağı",
           "en": "⅔ cup"
-        }
+        },
+        "amount": 120,
+        "unit": "g"
       }
     ],
     "translations": {
