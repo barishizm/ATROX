@@ -41,6 +41,13 @@ final class AppContainer {
     let catalog: CatalogService?
     /// Public Storage bucket with the exercise images (P027); nil without Supabase.
     let exerciseImageBaseURL: URL?
+    /// Admin-managed recipes and food corrections (server `recipes` / `curated_foods`); nil without Supabase.
+    let contentRemote: (any ContentRemote)?
+    let contentStore: ContentStore?
+    /// Public bucket with admin-uploaded recipe photos.
+    let recipePhotoBaseURL: URL?
+    /// Whether the signed-in user is an admin (asked from the server; the editors only appear when true).
+    var isAdmin = false
     /// Keeps the score model bundle current (P063); nil without Supabase (the embedded bundle is used).
     let modelUpdater: ModelUpdater?
     /// Score orchestration (P064); nil without a local store.
@@ -104,6 +111,8 @@ final class AppContainer {
         health: any HealthService = UnavailableHealthService(),
         catalog: CatalogService? = nil,
         exerciseImageBaseURL: URL? = nil,
+        contentRemote: (any ContentRemote)? = nil,
+        recipePhotoBaseURL: URL? = nil,
         sync: SyncCoordinator? = nil,
         modelUpdater: ModelUpdater? = nil,
         coach: CoachDependencies? = nil,
@@ -124,6 +133,15 @@ final class AppContainer {
         )
         self.contribution = Self.makeContribution(store: modelContainer, scores: scoreService, transport: contributionTransport)
         self.exerciseImageBaseURL = exerciseImageBaseURL
+        self.contentRemote = contentRemote
+        self.recipePhotoBaseURL = recipePhotoBaseURL
+        self.contentStore = contentRemote.map {
+            ContentStore(
+                remote: $0,
+                fileURL: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+                    .appendingPathComponent("admin-content.v1.json")
+            )
+        }
         self.health = health
         self.catalog = catalog
         self.modelContainer = modelContainer
@@ -622,6 +640,8 @@ final class AppContainer {
             health: HealthKitService(),
             catalog: store.map { CatalogService(modelContainer: $0, remote: SupabaseCatalogRemote(configuration: config)) },
             exerciseImageBaseURL: config.url.appendingPathComponent("storage/v1/object/public/exercise-images"),
+            contentRemote: SupabaseContentRemote(configuration: config, accessToken: accessToken),
+            recipePhotoBaseURL: config.url.appendingPathComponent("storage/v1/object/public/recipe-photos"),
             sync: store.map { makeSync(store: $0, appGroupID: info["AppGroupID"] as? String, remote: remote) },
             modelUpdater: makeModelUpdater(config: config, info: info), coach: coach,
             social: SupabaseSocialService(configuration: config, accessToken: accessToken),

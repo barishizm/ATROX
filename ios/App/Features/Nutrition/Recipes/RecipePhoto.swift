@@ -5,6 +5,7 @@ import UIKit
 
 /// A recipe's photo (`recipe-<id>.jpg` in the app bundle), or a branded placeholder until one is added.
 struct RecipePhoto: View {
+    @Environment(AppContainer.self) private var container
     let recipe: Recipe
     var name: String
     var cornerRadius: CGFloat = Radius.md
@@ -12,14 +13,31 @@ struct RecipePhoto: View {
     var body: some View {
         Color.clear
             .overlay {
-                if let image = Self.image(for: recipe.id) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                if let url = remoteURL {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image { image.resizable().scaledToFill() } else { local }
+                    }
                 } else {
-                    placeholder
+                    local
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityHidden(true)
+    }
+
+    /// An admin-uploaded photo (public bucket), when the recipe has one.
+    private var remoteURL: URL? {
+        guard let path = recipe.photoPath else { return nil }
+        return container.recipePhotoBaseURL?.appendingPathComponent(path)
+    }
+
+    @ViewBuilder
+    private var local: some View {
+        if let image = Self.image(for: recipe.id) {
+            Image(uiImage: image).resizable().scaledToFill()
+        } else {
+            placeholder
+        }
     }
 
     private var placeholder: some View {

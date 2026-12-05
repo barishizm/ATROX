@@ -14,6 +14,16 @@ struct CommonFood: Identifiable, Equatable, Sendable {
     var nameKey: String { "food.common.\(id)" }
     var servingKey: String { "food.common.\(id).serving" }
 
+    /// This food with an admin's correction laid over its numbers (per 100 g scaled to the serving).
+    func applying(_ fix: CuratedFood) -> CommonFood {
+        let grams = fix.servingGrams ?? self.grams
+        let factor = grams / 100
+        return CommonFood(
+            id: id, grams: grams, calories: fix.kcalPer100g * factor, proteinG: fix.proteinPer100g * factor,
+            carbsG: fix.carbsPer100g * factor, fatG: fix.fatPer100g * factor
+        )
+    }
+
     /// The name in the app language, which can differ from the device language (in-app language setting).
     func name(in locale: Locale) -> String {
         let language = locale.language.languageCode?.identifier ?? "en"

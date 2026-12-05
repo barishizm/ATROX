@@ -6,27 +6,51 @@ import Observation
 @MainActor
 @Observable
 final class RecipesModel {
-    let all: [Recipe]
+    private(set) var all: [Recipe]
     /// Cuisines in catalog order, for the cuisine chip.
-    let cuisines: [String]
+    private(set) var cuisines: [String]
+    private let bundled: [Recipe]
+    private let content: ContentStore?
+    private var lastRefresh: (NutritionPreferences?, Date, Calendar)?
     private(set) var forYou: [Recipe] = []
     /// Nil when the kitchen questions were skipped; the tab then offers the quiz instead of "For you".
     private(set) var preferences: NutritionPreferences?
     var filter = RecipeFilter()
 
-    init(bundle: Bundle = .main) {
+    init(bundle: Bundle = .main, content: ContentStore? = nil) {
+        self.content = content
         let recipes = bundle.url(forResource: "recipes.v1", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? RecipeCatalog.decode($0) } ?? []
+        bundled = recipes
         all = recipes
+        cuisines = Self.cuisines(of: recipes)
+    }
+
+    private static func cuisines(of recipes: [Recipe]) -> [String] {
         var seen = Set<String>()
-        cuisines = recipes.map(\.cuisine).filter { seen.insert($0).inserted }
+        return recipes.map(\.cuisine).filter { seen.insert($0).inserted }
+    }
+
+    /// Lays the server's recipe changes over the bundled catalog: the cache first (instant, offline), then a refresh.
+    func loadRemote() async {
+        guard let content else { return }
+        apply(await content.merged(bundled: bundled))
+        if await content.refresh() { apply(await content.merged(bundled: bundled)) }
+    }
+
+    private func apply(_ recipes: [Recipe]) {
+        guard recipes != all else { return }
+        all = recipes
+        cuisines = Self.cuisines(of: recipes)
+        if let (preferences, now, calendar) = lastRefresh { refresh(preferences: preferences, now: now, calendar: calendar) }
     }
 
     var visible: [Recipe] { RecipeRecommender.filter(all, filter: filter) }
 
     func refresh(preferences: NutritionPreferences?, now: Date, calendar: Calendar) {
         self.preferences = preferences
+        lastRefresh = (preferences, now, calendar)
         guard let preferences else {
             forYou = []
             return

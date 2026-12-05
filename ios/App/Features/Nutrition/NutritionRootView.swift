@@ -60,12 +60,16 @@ struct NutritionRootView: View {
     private func recipesTab(_ model: NutritionModel) -> some View {
         if let recipes {
             RecipesView(model: recipes, nutrition: model, onQuiz: model.profile == nil ? nil : { showsQuiz = true })
+                .task {
+                    await container.refreshAdmin()
+                    await recipes.loadRemote()
+                }
                 .task(id: showsQuiz) {
                     // Picks up the kitchen answers again after the quiz closes.
                     recipes.refresh(preferences: NutritionPreferences.load(userId: model.userId), now: model.now(), calendar: model.calendar)
                 }
         } else {
-            LoadingState().frame(maxHeight: .infinity).onAppear { recipes = RecipesModel() }
+            LoadingState().frame(maxHeight: .infinity).onAppear { recipes = RecipesModel(content: container.contentStore) }
         }
     }
 
