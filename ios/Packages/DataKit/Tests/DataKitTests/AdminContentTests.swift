@@ -1,6 +1,6 @@
+@testable import DataKit
 import Foundation
 import Testing
-@testable import DataKit
 
 private func recipeDoc(kcal: Int = 300) -> JSONValue {
     var draft = RecipeDraft(id: "test-bowl")

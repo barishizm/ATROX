@@ -135,13 +135,8 @@ final class AppContainer {
         self.exerciseImageBaseURL = exerciseImageBaseURL
         self.contentRemote = contentRemote
         self.recipePhotoBaseURL = recipePhotoBaseURL
-        self.contentStore = contentRemote.map {
-            ContentStore(
-                remote: $0,
-                fileURL: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-                    .appendingPathComponent("admin-content.v1.json")
-            )
-        }
+        let contentFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        self.contentStore = contentRemote.map { ContentStore(remote: $0, fileURL: contentFile?.appendingPathComponent("admin-content.v1.json")) }
         self.health = health
         self.catalog = catalog
         self.modelContainer = modelContainer
