@@ -117,7 +117,7 @@
         "id": "butter",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "2 çay kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -164,7 +164,7 @@
         "id": "red_lentil",
         "grams": 250,
         "note": {
-          "tr": "1 su bardağı dolusu",
+          "tr": "1,5 su bardağı",
           "en": "1¼ cups"
         },
         "amount": 250,
@@ -217,8 +217,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -227,8 +227,8 @@
         "id": "lemon_juice",
         "grams": 30,
         "note": {
-          "tr": "yarım limon",
-          "en": "½ lemon"
+          "tr": "1 küçük limon",
+          "en": "1 small lemon"
         },
         "amount": 30,
         "unit": "ml"
@@ -274,8 +274,8 @@
         "id": "bulgur",
         "grams": 200,
         "note": {
-          "tr": "1 su bardağı ince bulgur",
-          "en": "1 cup fine bulgur"
+          "tr": "1⅓ su bardağı ince bulgur",
+          "en": "1⅓ cups fine bulgur"
         },
         "amount": 200,
         "unit": "g"
@@ -351,8 +351,8 @@
         "id": "olive_oil",
         "grams": 25,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 tatlı kaşığı",
+          "en": "1 tbsp + 2 tsp"
         },
         "amount": 25,
         "unit": "ml"
@@ -451,8 +451,8 @@
         "id": "lemon_juice",
         "grams": 30,
         "note": {
-          "tr": "1 limon",
-          "en": "1 lemon"
+          "tr": "1 küçük limon",
+          "en": "1 small lemon"
         },
         "amount": 30,
         "unit": "ml"
@@ -614,8 +614,8 @@
         "id": "tomato_paste",
         "grams": 20,
         "note": {
-          "tr": "1 yemek kaşığı",
-          "en": "1 tbsp"
+          "tr": "1 tepeleme yemek kaşığı",
+          "en": "1 heaped tbsp"
         },
         "amount": 20,
         "unit": "g"
@@ -624,8 +624,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -740,8 +740,8 @@
         "id": "bulgur",
         "grams": 140,
         "note": {
-          "tr": "¾ su bardağı pilavlık bulgur",
-          "en": "¾ cup coarse bulgur"
+          "tr": "1 su bardağı pilavlık bulgur",
+          "en": "1 cup coarse bulgur"
         },
         "amount": 140,
         "unit": "g"
@@ -1224,8 +1224,8 @@
         "id": "oats",
         "grams": 60,
         "note": {
-          "tr": "6 yemek kaşığı",
-          "en": "⅔ cup"
+          "tr": "⅔ su bardağı yulaf ezmesi",
+          "en": "¾ cup rolled oats"
         },
         "amount": 60,
         "unit": "g"
@@ -1334,7 +1334,7 @@
         "grams": 15,
         "note": {
           "tr": "3 bütün ceviz içi",
-          "en": "3 walnut halves"
+          "en": "about 7 walnut halves"
         },
         "amount": 15,
         "unit": "g"
@@ -1343,8 +1343,8 @@
         "id": "oats",
         "grams": 30,
         "note": {
-          "tr": "3 yemek kaşığı",
-          "en": "⅓ cup"
+          "tr": "⅓ su bardağı yulaf ezmesi",
+          "en": "⅓ cup rolled oats"
         },
         "amount": 30,
         "unit": "g"
@@ -1353,8 +1353,8 @@
         "id": "honey",
         "grams": 10,
         "note": {
-          "tr": "1 tatlı kaşığı",
-          "en": "2 tsp"
+          "tr": "1,5 çay kaşığı",
+          "en": "1½ tsp"
         },
         "amount": 10,
         "unit": "g"
@@ -1418,15 +1418,15 @@
           "tr": "2 yemek kaşığı",
           "en": "2 tbsp"
         },
-        "amount": 25,
+        "amount": 30,
         "unit": "ml"
       },
       {
         "id": "honey",
         "grams": 15,
         "note": {
-          "tr": "1 yemek kaşığı",
-          "en": "1 tbsp"
+          "tr": "1 tatlı kaşığı",
+          "en": "2 tsp"
         },
         "amount": 15,
         "unit": "g"
@@ -1513,7 +1513,7 @@
         "id": "brown_rice",
         "grams": 120,
         "note": {
-          "tr": "⅔ su bardağı",
+          "tr": "¾ su bardağı",
           "en": "⅔ cup"
         },
         "amount": 120,
@@ -1534,8 +1534,8 @@
         "id": "corn",
         "grams": 120,
         "note": {
-          "tr": "1 su bardağı",
-          "en": "1 cup"
+          "tr": "¾ su bardağı",
+          "en": "¾ cup"
         },
         "amount": 120,
         "unit": "g"
@@ -1563,11 +1563,11 @@
         }
       },
       {
-        "id": "lemon_juice",
+        "id": "lime_juice",
         "grams": 20,
         "note": {
-          "tr": "1 misket limonu",
-          "en": "1 lime"
+          "tr": "yarım misket limonu",
+          "en": "½ lime"
         },
         "amount": 20,
         "unit": "ml"
@@ -1576,7 +1576,7 @@
         "id": "olive_oil",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -1592,7 +1592,7 @@
           "Tavuğu tuz, kimyon, toz kırmızı biber ve sarımsak tozuyla ovala.",
           "Zeytinyağında tavuğu her yüzü 5–6 dakika pişir, 5 dakika dinlendirip dilimle.",
           "Fasulye ve mısırı küçük bir tencerede 3 dakika ısıt.",
-          "Domatesi küp doğrayıp kalan limon suyu ve tuzla karıştır; avokadoyu dilimle.",
+          "Domatesi küp doğrayıp kalan misket limonu suyu ve tuzla karıştır; avokadoyu dilimle.",
           "Kaselere pirinç, fasulye, mısır, tavuk, domates ve avokadoyu yan yana diz."
         ],
         "tip": "Haftalık yemek hazırlığına çok uygun; avokadoyu servis anında ekle."
@@ -1668,8 +1668,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -1688,8 +1688,8 @@
         "id": "spinach",
         "grams": 100,
         "note": {
-          "tr": "2 avuç",
-          "en": "2 handfuls"
+          "tr": "3 avuç",
+          "en": "3 handfuls"
         },
         "amount": 100,
         "unit": "g"
@@ -1698,7 +1698,7 @@
         "id": "brown_rice",
         "grams": 150,
         "note": {
-          "tr": "¾ su bardağı",
+          "tr": "1 su bardağı",
           "en": "¾ cup"
         },
         "amount": 150,
@@ -1747,7 +1747,7 @@
         "id": "chicken_thigh",
         "grams": 700,
         "note": null,
-        "amount": 8,
+        "amount": 6,
         "unit": "piece",
         "detail": {
           "tr": "derisiz, kemiksiz",
@@ -1805,8 +1805,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -1816,7 +1816,7 @@
         "grams": 240,
         "note": {
           "tr": "1,5 su bardağı",
-          "en": "1½ cups"
+          "en": "1⅓ cups"
         },
         "amount": 240,
         "unit": "g"
@@ -1977,8 +1977,22 @@
         "id": "chili",
         "grams": 10,
         "note": null,
-        "amount": 2,
-        "unit": "piece"
+        "amount": 4,
+        "unit": "piece",
+        "detail": {
+          "tr": "küçük Tay biberi",
+          "en": "Thai bird's eye"
+        }
+      },
+      {
+        "id": "basil",
+        "grams": 20,
+        "note": {
+          "tr": "1 büyük avuç yaprak",
+          "en": "1 large handful of leaves"
+        },
+        "amount": 20,
+        "unit": "g"
       },
       {
         "id": "green_beans",
@@ -1997,14 +2011,14 @@
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
         },
-        "amount": 10,
+        "amount": 15,
         "unit": "ml"
       },
       {
         "id": "fish_sauce",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -2014,7 +2028,7 @@
         "id": "olive_oil",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -2092,6 +2106,13 @@
         }
       },
       {
+        "id": "garlic",
+        "grams": 5,
+        "note": null,
+        "amount": 1,
+        "unit": "clove"
+      },
+      {
         "id": "white_rice",
         "grams": 140,
         "note": {
@@ -2105,8 +2126,8 @@
         "id": "spinach",
         "grams": 150,
         "note": {
-          "tr": "2 avuç",
-          "en": "2 handfuls"
+          "tr": "5 avuç",
+          "en": "5 handfuls"
         },
         "amount": 150,
         "unit": "g"
@@ -2151,8 +2172,8 @@
         "id": "gochujang",
         "grams": 30,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1,5 yemek kaşığı",
+          "en": "1½ tbsp"
         },
         "amount": 30,
         "unit": "g"
@@ -2161,7 +2182,7 @@
         "id": "sesame_oil",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -2174,7 +2195,7 @@
           "tr": "1 yemek kaşığı",
           "en": "1 tbsp"
         },
-        "amount": 10,
+        "amount": 15,
         "unit": "ml"
       }
     ],
@@ -2254,8 +2275,8 @@
         "id": "corn",
         "grams": 120,
         "note": {
-          "tr": "1 su bardağı",
-          "en": "1 cup"
+          "tr": "¾ su bardağı",
+          "en": "¾ cup"
         },
         "amount": 120,
         "unit": "g"
@@ -2268,11 +2289,11 @@
         "unit": "stalk"
       },
       {
-        "id": "lemon_juice",
+        "id": "lime_juice",
         "grams": 40,
         "note": {
-          "tr": "2 misket limonu",
-          "en": "2 limes"
+          "tr": "1 misket limonu",
+          "en": "1 lime"
         },
         "amount": 40,
         "unit": "ml"
@@ -2281,8 +2302,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -2392,8 +2413,8 @@
         "id": "peanut_butter",
         "grams": 20,
         "note": {
-          "tr": "1 yemek kaşığı",
-          "en": "1 tbsp"
+          "tr": "1 tepeleme yemek kaşığı",
+          "en": "1 heaped tbsp"
         },
         "amount": 20,
         "unit": "g"
@@ -2402,10 +2423,20 @@
         "id": "soy_sauce",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
+        "unit": "ml"
+      },
+      {
+        "id": "lime_juice",
+        "grams": 15,
+        "note": {
+          "tr": "yarım misket limonu",
+          "en": "½ lime"
+        },
+        "amount": 15,
         "unit": "ml"
       }
     ],
@@ -2483,17 +2514,17 @@
         "id": "soy_sauce",
         "grams": 25,
         "note": {
-          "tr": "1,5 yemek kaşığı",
-          "en": "1½ tbsp"
+          "tr": "1 yemek + 1 tatlı kaşığı",
+          "en": "1 tbsp + 2 tsp"
         },
-        "amount": 20,
+        "amount": 25,
         "unit": "ml"
       },
       {
         "id": "sesame_oil",
         "grams": 10,
         "note": {
-          "tr": "2 tatlı kaşığı",
+          "tr": "1 tatlı kaşığı",
           "en": "2 tsp"
         },
         "amount": 10,
@@ -2597,8 +2628,8 @@
         "id": "olive_oil",
         "grams": 20,
         "note": {
-          "tr": "2 yemek kaşığı",
-          "en": "2 tbsp"
+          "tr": "1 yemek + 1 çay kaşığı",
+          "en": "1 tbsp + 1 tsp"
         },
         "amount": 20,
         "unit": "ml"
@@ -2649,8 +2680,8 @@
         "id": "bulgur",
         "grams": 120,
         "note": {
-          "tr": "⅔ su bardağı",
-          "en": "⅔ cup"
+          "tr": "¾ su bardağı",
+          "en": "¾ cup"
         },
         "amount": 120,
         "unit": "g"

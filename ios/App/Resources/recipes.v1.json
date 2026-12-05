@@ -160,7 +160,7 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "2 çay kaşığı"
           },
           "unit": "g"
         }
@@ -219,7 +219,7 @@
           },
           "note": {
             "en": "1¼ cups",
-            "tr": "1 su bardağı dolusu"
+            "tr": "1,5 su bardağı"
           },
           "unit": "g"
         },
@@ -291,8 +291,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -305,8 +305,8 @@
             "tr": "Limon suyu"
           },
           "note": {
-            "en": "½ lemon",
-            "tr": "yarım limon"
+            "en": "1 small lemon",
+            "tr": "1 küçük limon"
           },
           "unit": "ml"
         }
@@ -364,8 +364,8 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "1 cup fine bulgur",
-            "tr": "1 su bardağı ince bulgur"
+            "en": "1⅓ cups fine bulgur",
+            "tr": "1⅓ su bardağı ince bulgur"
           },
           "unit": "g"
         },
@@ -473,8 +473,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 2 tsp",
+            "tr": "1 yemek + 1 tatlı kaşığı"
           },
           "unit": "ml"
         }
@@ -605,8 +605,8 @@
             "tr": "Limon suyu"
           },
           "note": {
-            "en": "1 lemon",
-            "tr": "1 limon"
+            "en": "1 small lemon",
+            "tr": "1 küçük limon"
           },
           "unit": "ml"
         }
@@ -820,8 +820,8 @@
             "tr": "Domates salçası"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
+            "en": "1 heaped tbsp",
+            "tr": "1 tepeleme yemek kaşığı"
           },
           "unit": "g"
         },
@@ -834,8 +834,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -990,8 +990,8 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "¾ cup coarse bulgur",
-            "tr": "¾ su bardağı pilavlık bulgur"
+            "en": "1 cup coarse bulgur",
+            "tr": "1 su bardağı pilavlık bulgur"
           },
           "unit": "g"
         },
@@ -1630,8 +1630,8 @@
             "tr": "Yulaf ezmesi"
           },
           "note": {
-            "en": "⅔ cup",
-            "tr": "6 yemek kaşığı"
+            "en": "¾ cup rolled oats",
+            "tr": "⅔ su bardağı yulaf ezmesi"
           },
           "unit": "g"
         },
@@ -1704,11 +1704,11 @@
         }
       ],
       "per_serving": {
-        "carbs_g": 75.3,
-        "fat_g": 20.1,
+        "carbs_g": 76.2,
+        "fat_g": 19.8,
         "grams": 410,
-        "kcal": 550,
-        "protein_g": 22.8
+        "kcal": 544,
+        "protein_g": 20.5
       },
       "servings": 1,
       "translations": {
@@ -1779,7 +1779,7 @@
             "tr": "Ceviz"
           },
           "note": {
-            "en": "3 walnut halves",
+            "en": "about 7 walnut halves",
             "tr": "3 bütün ceviz içi"
           },
           "unit": "g"
@@ -1793,8 +1793,8 @@
             "tr": "Yulaf ezmesi"
           },
           "note": {
-            "en": "⅓ cup",
-            "tr": "3 yemek kaşığı"
+            "en": "⅓ cup rolled oats",
+            "tr": "⅓ su bardağı yulaf ezmesi"
           },
           "unit": "g"
         },
@@ -1807,18 +1807,18 @@
             "tr": "Bal"
           },
           "note": {
-            "en": "2 tsp",
-            "tr": "1 tatlı kaşığı"
+            "en": "1½ tsp",
+            "tr": "1,5 çay kaşığı"
           },
           "unit": "g"
         }
       ],
       "per_serving": {
-        "carbs_g": 47.7,
-        "fat_g": 17.0,
+        "carbs_g": 48.1,
+        "fat_g": 16.8,
         "grams": 405,
-        "kcal": 460,
-        "protein_g": 32.9
+        "kcal": 457,
+        "protein_g": 31.8
       },
       "servings": 1,
       "translations": {
@@ -1881,7 +1881,7 @@
           "unit": "g"
         },
         {
-          "amount": 25,
+          "amount": 30,
           "grams": 30,
           "id": "soy_sauce",
           "name": {
@@ -1903,8 +1903,8 @@
             "tr": "Bal"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "g"
         },
@@ -2024,7 +2024,7 @@
           },
           "note": {
             "en": "⅔ cup",
-            "tr": "⅔ su bardağı"
+            "tr": "¾ su bardağı"
           },
           "unit": "g"
         },
@@ -2052,8 +2052,8 @@
             "tr": "Mısır (dondurulmuş)"
           },
           "note": {
-            "en": "1 cup",
-            "tr": "1 su bardağı"
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
           },
           "unit": "g"
         },
@@ -2090,14 +2090,14 @@
         {
           "amount": 20,
           "grams": 20,
-          "id": "lemon_juice",
+          "id": "lime_juice",
           "name": {
-            "en": "Lemon juice",
-            "tr": "Limon suyu"
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
           },
           "note": {
-            "en": "1 lime",
-            "tr": "1 misket limonu"
+            "en": "½ lime",
+            "tr": "yarım misket limonu"
           },
           "unit": "ml"
         },
@@ -2111,13 +2111,13 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "ml"
         }
       ],
       "per_serving": {
-        "carbs_g": 85.9,
+        "carbs_g": 86.1,
         "fat_g": 19.2,
         "grams": 530,
         "kcal": 702,
@@ -2145,7 +2145,7 @@
             "Tavuğu tuz, kimyon, toz kırmızı biber ve sarımsak tozuyla ovala.",
             "Zeytinyağında tavuğu her yüzü 5–6 dakika pişir, 5 dakika dinlendirip dilimle.",
             "Fasulye ve mısırı küçük bir tencerede 3 dakika ısıt.",
-            "Domatesi küp doğrayıp kalan limon suyu ve tuzla karıştır; avokadoyu dilimle.",
+            "Domatesi küp doğrayıp kalan misket limonu suyu ve tuzla karıştır; avokadoyu dilimle.",
             "Kaselere pirinç, fasulye, mısır, tavuk, domates ve avokadoyu yan yana diz."
           ],
           "summary": "Kimyonlu tavuk, siyah fasulye, mısır ve avokadolu Meksika usulü kase; tortillasız ve dengeli.",
@@ -2234,8 +2234,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -2262,8 +2262,8 @@
             "tr": "Ispanak"
           },
           "note": {
-            "en": "2 handfuls",
-            "tr": "2 avuç"
+            "en": "3 handfuls",
+            "tr": "3 avuç"
           },
           "unit": "g"
         },
@@ -2277,7 +2277,7 @@
           },
           "note": {
             "en": "¾ cup",
-            "tr": "¾ su bardağı"
+            "tr": "1 su bardağı"
           },
           "unit": "g"
         }
@@ -2329,7 +2329,7 @@
       "id": "chicken_tagine",
       "ingredients": [
         {
-          "amount": 8,
+          "amount": 6,
           "detail": {
             "en": "skinless, boneless",
             "tr": "derisiz, kemiksiz"
@@ -2419,8 +2419,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -2433,7 +2433,7 @@
             "tr": "Kuskus"
           },
           "note": {
-            "en": "1½ cups",
+            "en": "1⅓ cups",
             "tr": "1,5 su bardağı"
           },
           "unit": "g"
@@ -2643,7 +2643,11 @@
           "unit": "clove"
         },
         {
-          "amount": 2,
+          "amount": 4,
+          "detail": {
+            "en": "Thai bird's eye",
+            "tr": "küçük Tay biberi"
+          },
           "grams": 10,
           "id": "chili",
           "name": {
@@ -2652,6 +2656,20 @@
           },
           "note": null,
           "unit": "piece"
+        },
+        {
+          "amount": 20,
+          "grams": 20,
+          "id": "basil",
+          "name": {
+            "en": "Thai or holy basil",
+            "tr": "Tay fesleğeni (ya da fesleğen)"
+          },
+          "note": {
+            "en": "1 large handful of leaves",
+            "tr": "1 büyük avuç yaprak"
+          },
+          "unit": "g"
         },
         {
           "amount": 100,
@@ -2668,7 +2686,7 @@
           "unit": "g"
         },
         {
-          "amount": 10,
+          "amount": 15,
           "grams": 15,
           "id": "soy_sauce",
           "name": {
@@ -2691,7 +2709,7 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "ml"
         },
@@ -2705,7 +2723,7 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "ml"
         },
@@ -2740,11 +2758,11 @@
         }
       ],
       "per_serving": {
-        "carbs_g": 63.3,
-        "fat_g": 15.0,
-        "grams": 375,
-        "kcal": 616,
-        "protein_g": 53.0
+        "carbs_g": 63.5,
+        "fat_g": 15.1,
+        "grams": 385,
+        "kcal": 618,
+        "protein_g": 53.3
       },
       "servings": 2,
       "translations": {
@@ -2801,6 +2819,17 @@
           "unit": "g"
         },
         {
+          "amount": 1,
+          "grams": 5,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": null,
+          "unit": "clove"
+        },
+        {
           "amount": 140,
           "grams": 140,
           "id": "white_rice",
@@ -2823,8 +2852,8 @@
             "tr": "Ispanak"
           },
           "note": {
-            "en": "2 handfuls",
-            "tr": "2 avuç"
+            "en": "5 handfuls",
+            "tr": "5 avuç"
           },
           "unit": "g"
         },
@@ -2889,8 +2918,8 @@
             "tr": "Gochujang (Kore biber salçası)"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1½ tbsp",
+            "tr": "1,5 yemek kaşığı"
           },
           "unit": "g"
         },
@@ -2904,12 +2933,12 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "ml"
         },
         {
-          "amount": 10,
+          "amount": 15,
           "grams": 15,
           "id": "soy_sauce",
           "name": {
@@ -2924,11 +2953,11 @@
         }
       ],
       "per_serving": {
-        "carbs_g": 75.6,
+        "carbs_g": 76.4,
         "fat_g": 14.9,
-        "grams": 498,
-        "kcal": 624,
-        "protein_g": 47.8
+        "grams": 500,
+        "kcal": 628,
+        "protein_g": 48.0
       },
       "servings": 2,
       "translations": {
@@ -3024,8 +3053,8 @@
             "tr": "Mısır (dondurulmuş)"
           },
           "note": {
-            "en": "1 cup",
-            "tr": "1 su bardağı"
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
           },
           "unit": "g"
         },
@@ -3043,14 +3072,14 @@
         {
           "amount": 40,
           "grams": 40,
-          "id": "lemon_juice",
+          "id": "lime_juice",
           "name": {
-            "en": "Lemon juice",
-            "tr": "Limon suyu"
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
           },
           "note": {
-            "en": "2 limes",
-            "tr": "2 misket limonu"
+            "en": "1 lime",
+            "tr": "1 misket limonu"
           },
           "unit": "ml"
         },
@@ -3063,8 +3092,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -3085,10 +3114,10 @@
         }
       ],
       "per_serving": {
-        "carbs_g": 67.8,
+        "carbs_g": 68.0,
         "fat_g": 15.9,
         "grams": 297,
-        "kcal": 461,
+        "kcal": 462,
         "protein_g": 16.0
       },
       "servings": 3,
@@ -3214,8 +3243,8 @@
             "tr": "Yer fıstığı ezmesi"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
+            "en": "1 heaped tbsp",
+            "tr": "1 tepeleme yemek kaşığı"
           },
           "unit": "g"
         },
@@ -3229,16 +3258,30 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
+        },
+        {
+          "amount": 15,
+          "grams": 15,
+          "id": "lime_juice",
+          "name": {
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
+          },
+          "note": {
+            "en": "½ lime",
+            "tr": "yarım misket limonu"
           },
           "unit": "ml"
         }
       ],
       "per_serving": {
-        "carbs_g": 57.6,
+        "carbs_g": 58.3,
         "fat_g": 6.2,
-        "grams": 330,
-        "kcal": 408,
+        "grams": 338,
+        "kcal": 410,
         "protein_g": 31.4
       },
       "servings": 2,
@@ -3329,7 +3372,7 @@
           "unit": "cm"
         },
         {
-          "amount": 20,
+          "amount": 25,
           "grams": 25,
           "id": "soy_sauce",
           "name": {
@@ -3337,8 +3380,8 @@
             "tr": "Soya sosu"
           },
           "note": {
-            "en": "1½ tbsp",
-            "tr": "1,5 yemek kaşığı"
+            "en": "1 tbsp + 2 tsp",
+            "tr": "1 yemek + 1 tatlı kaşığı"
           },
           "unit": "ml"
         },
@@ -3352,7 +3395,7 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
+            "tr": "1 tatlı kaşığı"
           },
           "unit": "ml"
         },
@@ -3491,8 +3534,8 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
           },
           "unit": "ml"
         },
@@ -3563,8 +3606,8 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "⅔ cup",
-            "tr": "⅔ su bardağı"
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
           },
           "unit": "g"
         }
