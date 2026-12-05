@@ -1,6 +1,6 @@
 -- Admin content: only admins write recipes / curated foods / recipe photos; everyone signed in reads; anon nothing.
 begin;
-select plan(19);
+select plan(21);
 select tests.create_two_users();
 insert into public.admin_users (user_id) values (tests.user_a());
 
@@ -20,7 +20,12 @@ select throws_ok($$insert into public.curated_foods (barcode, name, kcal_100g) v
 select throws_ok($$insert into public.curated_foods (barcode, name, kcal_100g, protein_100g, carbs_100g, fat_100g)
   values ('8690000000024', 'Impossible', 100, 60, 60, 10)$$, '23514', null, 'macros above 100 g per 100 g are rejected');
 
+select lives_ok($$insert into storage.objects (bucket_id, name, owner_id) values ('recipe-photos', 'a.jpg', tests.user_a()::text)$$,
+  'admin uploads a recipe photo');
+
 select tests.authenticate_as(tests.user_b());
+select throws_ok($$insert into storage.objects (bucket_id, name, owner_id) values ('recipe-photos', 'b.jpg', tests.user_b()::text)$$,
+  '42501', null, 'a normal user cannot upload a recipe photo');
 select is(public.is_admin(), false, 'a normal user is not an admin');
 select is((select count(*)::int from public.admin_users), 0, 'a normal user cannot read admin_users');
 select is((select count(*)::int from public.recipes), 1, 'a normal user reads recipes (tombstones included)');
