@@ -49,6 +49,12 @@ language sql immutable set search_path = '' as $$
   select array['exercises', 'exercise_translations', 'catalog_versions', 'model_versions', 'coach_limits']
 $$;
 
+-- Admin-managed content (schema_33): everyone signed in reads, writes need public.is_admin() (037_admin_content).
+create or replace function tests.admin_tables() returns text[]
+language sql immutable set search_path = '' as $$
+  select array['admin_users', 'admin_audit', 'recipes', 'curated_foods']
+$$;
+
 -- Two fake users, created as the superuser. Returns the ids as a convenience.
 create or replace function tests.create_user(p_id uuid, p_email text) returns uuid
 language plpgsql set search_path = '' as $$

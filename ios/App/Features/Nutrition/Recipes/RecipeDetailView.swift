@@ -8,6 +8,9 @@ struct RecipeDetailView: View {
     let recipe: Recipe
     let nutrition: NutritionModel
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppContainer.self) private var container
+    @State private var editing = false
     @State private var servings: Int
     @State private var choosingMeal = false
     @State private var saving = false
@@ -44,6 +47,18 @@ struct RecipeDetailView: View {
         .navigationTitle(Text(verbatim: text.name))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { addBar }
+        .toolbar {
+            if container.isAdmin, container.contentRemote != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("admin.recipe.edit", systemImage: "pencil") { editing = true }.accessibilityIdentifier("admin-edit-recipe")
+                }
+            }
+        }
+        .sheet(isPresented: $editing) {
+            if let remote = container.contentRemote {
+                RecipeEditorView(existing: recipe, remote: remote, store: container.contentStore) { dismiss() }
+            }
+        }
         .confirmationDialog("nutrition.recipes.add.meal", isPresented: $choosingMeal, titleVisibility: .visible) {
             ForEach(MealType.allCases, id: \.self) { meal in
                 Button(meal.titleKey) { Task { await add(to: meal) } }

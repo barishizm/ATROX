@@ -4,8 +4,17 @@ import Foundation
 
 /// Food tracking wiring of the composition root.
 extension AppContainer {
-    /// Open Food Facts (stateless); the barcode or search words go straight from the device.
-    var packagedFoods: any PackagedFoodService { OpenFoodFactsClient() }
+    /// Admin-curated barcodes first, then Open Food Facts; the barcode or search words go straight from the device.
+    var packagedFoods: any PackagedFoodService {
+        guard let contentStore else { return OpenFoodFactsClient() }
+        return CuratedPackagedFoodService(base: OpenFoodFactsClient(), curated: { await contentStore.packagedFood(barcode: $0) })
+    }
+
+    /// Asks the server whether this account is an admin. A failure keeps the answer as it was.
+    func refreshAdmin() async {
+        guard let contentRemote else { isAdmin = false; return }
+        if let answer = try? await contentRemote.isAdmin() { isAdmin = answer }
+    }
 
     /// The nutrition screen's model; nil without a user or a local store.
     func makeNutritionModel() async -> NutritionModel? {

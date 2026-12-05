@@ -72,6 +72,8 @@ public struct Recipe: Sendable, Equatable, Identifiable, Decodable {
     public let perServing: RecipeNutrition
     public let ingredients: [RecipeIngredient]
     public let translations: [String: RecipeText]
+    /// File name in the `recipe-photos` bucket when an admin uploaded a photo; the bundled photo is used otherwise.
+    public let photoPath: String?
 
     public var timeBand: RecipeTimeBand { RecipeTimeBand(activeMinutes: activeMinutes) }
 
@@ -101,6 +103,12 @@ public enum RecipeCatalog {
     private struct File: Decodable { let recipes: [Recipe] }
 
     /// Decodes the catalog file written by `tools/recipes/build_recipes.py`.
+    public static func decodeOne(_ data: Data) throws -> Recipe {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(Recipe.self, from: data)
+    }
+
     public static func decode(_ data: Data) throws -> [Recipe] {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

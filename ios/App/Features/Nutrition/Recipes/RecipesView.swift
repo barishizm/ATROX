@@ -9,12 +9,16 @@ struct RecipesView: View {
     /// Opens the nutrition quiz, offered when its kitchen questions were skipped.
     let onQuiz: (() -> Void)?
     @State private var openID: String?
+    @Environment(AppContainer.self) private var container
+    @State private var editing = false
+    @State private var fixingFood = false
 
     private let columns = [GridItem(.flexible(), spacing: Spacing.md), GridItem(.flexible(), spacing: Spacing.md)]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
+                if container.isAdmin, container.contentRemote != nil { adminBar }
                 if model.preferences == nil {
                     if let onQuiz { quizCard(onQuiz) }
                 } else if !model.forYou.isEmpty {
@@ -36,7 +40,28 @@ struct RecipesView: View {
                 RecipeDetailView(recipe: recipe, nutrition: nutrition)
             }
         }
+        .sheet(isPresented: $editing) {
+            if let remote = container.contentRemote {
+                RecipeEditorView(existing: nil, remote: remote, store: container.contentStore) { Task { await model.loadRemote() } }
+            }
+        }
+        .sheet(isPresented: $fixingFood) {
+            if let remote = container.contentRemote {
+                FoodEditorView(remote: remote, store: container.contentStore, lookup: container.packagedFoods) {}
+            }
+        }
         .accessibilityIdentifier("nutrition-recipes")
+    }
+
+    /// Shown to admin accounts only; the server checks the role again on every save.
+    private var adminBar: some View {
+        HStack(spacing: Spacing.sm) {
+            SecondaryButton("admin.recipe.new", systemImage: "plus") { editing = true }
+                .accessibilityIdentifier("admin-new-recipe")
+            SecondaryButton("admin.food.title", systemImage: "barcode") { fixingFood = true }
+                .accessibilityIdentifier("admin-fix-food")
+        }
+        .padding(.horizontal, Spacing.md)
     }
 
     // MARK: For you

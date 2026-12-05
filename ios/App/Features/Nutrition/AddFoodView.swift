@@ -15,6 +15,8 @@ struct AddFoodView: View {
 
     @State private var query = ""
     @State private var packaged: [PackagedFood] = []
+    @State private var fixes: [String: CuratedFood] = [:]
+    @State private var fixing: PackagedFood?
     /// Foods that show the check mark right now (it fades back to "+" after a moment).
     @State private var added: Set<String> = []
     @State private var saveFailed = false
@@ -48,7 +50,7 @@ struct AddFoodView: View {
     private var languageCode: String { locale.language.languageCode?.identifier ?? "en" }
 
     private var foods: [CommonFood] {
-        CommonFood.filter(CommonFood.all, query: query, name: { $0.name(in: locale) })
+        CommonFood.filter(CommonFood.all.map { food in fixes[food.id].map(food.applying) ?? food }, query: query, name: { $0.name(in: locale) })
     }
 
     var body: some View {
@@ -68,6 +70,7 @@ struct AddFoodView: View {
                     .padding(Spacing.md).accessibilityIdentifier("add-food-done")
             }
             .background(DSColor.background.ignoresSafeArea())
+            .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsText) {
                 TextMealView(text: $description, onAnalyze: startText)
@@ -220,6 +223,16 @@ struct AddFoodView: View {
             addButton(done: false) { openEditor(for: food, source: .search) }
         }
         .padding(.vertical, Spacing.sm)
+        .contextMenu {
+            if container.isAdmin, container.contentRemote != nil {
+                Button("admin.food.fix", systemImage: "wrench.and.screwdriver") { fixing = food }
+            }
+        }
+        .sheet(item: $fixing) { food in
+            if let remote = container.contentRemote {
+                FoodEditorView(prefill: food, remote: remote, store: container.contentStore, lookup: container.packagedFoods) {}
+            }
+        }
     }
 
     private func addButton(done: Bool, action: @escaping () -> Void) -> some View {

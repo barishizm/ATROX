@@ -9,7 +9,7 @@ private func make(
     Recipe(
         id: id, cuisine: cuisine, course: course, difficulty: difficulty, activeMinutes: minutes, wait: nil, servings: 2, diet: diet,
         perServing: RecipeNutrition(kcal: kcal, proteinG: protein, carbsG: 50, fatG: 10, grams: 300),
-        ingredients: [], translations: [:]
+        ingredients: [], translations: [:], photoPath: nil
     )
 }
 

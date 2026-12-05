@@ -138,6 +138,7 @@ Cihaz, katkıya izin veren kullanıcı için ayda bir kez **özet** üretir ve `
 
 ### 3.4 Güvenlik
 
+- Admin içeriği (`recipes`, `curated_foods`, `recipe-photos`): okuma giriş yapmış herkese, yazma yalnızca `is_admin()` (tablo `admin_users`, yalnızca SQL ile doldurulur); ayrıntı `docs/ADMIN.md`.
 - Her tabloda RLS açık; politika yoksa erişim yoktur. Her politikanın pgTAP testi vardır.
 - Servis rolü anahtarı yalnızca Edge Function ortamında.
 - Edge Function'lar girdi şemasını doğrular (Zod), kullanıcı başına hız sınırı uygular.
