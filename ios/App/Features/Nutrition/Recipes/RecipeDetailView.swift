@@ -22,7 +22,7 @@ struct RecipeDetailView: View {
     @State private var doneSteps: Set<Int> = []
     @State private var titleVisible = false
 
-    private static let heroHeight: CGFloat = 380
+    private nonisolated static let heroHeight: CGFloat = 380
 
     init(recipe: Recipe, nutrition: NutritionModel) {
         self.recipe = recipe

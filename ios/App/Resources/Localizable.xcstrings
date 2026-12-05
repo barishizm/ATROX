@@ -32342,13 +32342,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill from current data"
+            "value" : "Get data"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut verilerden doldur"
+            "value" : "Verileri getir"
           }
         }
       }
@@ -32444,13 +32444,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein (g)"
+            "value" : "Protein"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein (g)"
+            "value" : "Protein"
           }
         }
       }
@@ -32461,13 +32461,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carbs (g)"
+            "value" : "Carbs"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karbonhidrat (g)"
+            "value" : "Karbonhidrat"
           }
         }
       }
@@ -32478,13 +32478,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fat (g)"
+            "value" : "Fat"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağ (g)"
+            "value" : "Yağ"
           }
         }
       }
@@ -32495,13 +32495,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serving (g, optional)"
+            "value" : "Serving (optional)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porsiyon (g, isteğe bağlı)"
+            "value" : "Porsiyon (isteğe bağlı)"
           }
         }
       }
@@ -32750,13 +32750,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein (g)"
+            "value" : "Protein"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein (g)"
+            "value" : "Protein"
           }
         }
       }
@@ -32767,13 +32767,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carbs (g)"
+            "value" : "Carbs"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karbonhidrat (g)"
+            "value" : "Karbonhidrat"
           }
         }
       }
@@ -32784,13 +32784,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fat (g)"
+            "value" : "Fat"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağ (g)"
+            "value" : "Yağ"
           }
         }
       }
@@ -32801,13 +32801,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serving weight (g)"
+            "value" : "Serving weight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porsiyon ağırlığı (g)"
+            "value" : "Porsiyon ağırlığı"
           }
         }
       }
@@ -32869,13 +32869,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grams (whole recipe)"
+            "value" : "Weight (whole recipe)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gram (tüm tarif)"
+            "value" : "Ağırlık (tüm tarif)"
           }
         }
       }
@@ -32893,40 +32893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Malzeme ekle"
-          }
-        }
-      }
-    },
-    "admin.recipe.english" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English text"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İngilizce metin"
-          }
-        }
-      }
-    },
-    "admin.recipe.turkish" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turkish text (empty falls back to English)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Türkçe metin (boşsa İngilizce kullanılır)"
           }
         }
       }
@@ -33016,23 +32982,6 @@
         }
       }
     },
-    "admin.recipe.photo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotoğraf"
-          }
-        }
-      }
-    },
     "admin.recipe.photo.pick" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33056,13 +33005,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo chosen — pick another"
+            "value" : "Change photo"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotoğraf seçildi — başkasını seç"
+            "value" : "Fotoğrafı değiştir"
           }
         }
       }
@@ -34114,6 +34063,584 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "admin.decrease" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azalt"
+          }
+        }
+      }
+    },
+    "admin.discard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikleri sil"
+          }
+        }
+      }
+    },
+    "admin.discard.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler silinsin mi?"
+          }
+        }
+      }
+    },
+    "admin.food.barcode.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–14 digits"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–14 rakam"
+          }
+        }
+      }
+    },
+    "admin.food.compare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today → correction"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün → düzeltme"
+          }
+        }
+      }
+    },
+    "admin.food.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan or type a barcode to start from the values users see today."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıcıların bugün gördüğü değerlerden başlamak için barkodu tarayın ya da yazın."
+          }
+        }
+      }
+    },
+    "admin.food.looking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking up the product…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün aranıyor…"
+          }
+        }
+      }
+    },
+    "admin.food.perServing %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One serving (%1$lld g) is %2$lld kcal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir porsiyon (%1$lld g) %2$lld kcal."
+          }
+        }
+      }
+    },
+    "admin.food.scan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tara"
+          }
+        }
+      }
+    },
+    "admin.increase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artır"
+          }
+        }
+      }
+    },
+    "admin.preview.carbs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbs"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karbonhidrat"
+          }
+        }
+      }
+    },
+    "admin.preview.fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ"
+          }
+        }
+      }
+    },
+    "admin.preview.grams %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        }
+      }
+    },
+    "admin.preview.kcal %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal"
+          }
+        }
+      }
+    },
+    "admin.preview.mismatch %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The macros add up to about %lld kcal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makroların toplamı yaklaşık %lld kcal."
+          }
+        }
+      }
+    },
+    "admin.preview.protein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein"
+          }
+        }
+      }
+    },
+    "admin.preview.share %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% of energy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerjinin %%%lld'i"
+          }
+        }
+      }
+    },
+    "admin.preview.useEstimate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullan"
+          }
+        }
+      }
+    },
+    "admin.ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to save."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmeye hazır."
+          }
+        }
+      }
+    },
+    "admin.recipe.ingredient.amount.value %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld g"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld g"
+          }
+        }
+      }
+    },
+    "admin.recipe.ingredient.grams.value %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld g"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld g"
+          }
+        }
+      }
+    },
+    "admin.recipe.ingredient.unnamed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New ingredient"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni malzeme"
+          }
+        }
+      }
+    },
+    "admin.recipe.ingredients.footer %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %lld g raw per serving. Tap a row to edit it, swipe to delete, hold and drag to reorder."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porsiyon başına yaklaşık %lld g çiğ malzeme. Düzenlemek için satıra dokunun, silmek için kaydırın, sırasını değiştirmek için basılı tutup sürükleyin."
+          }
+        }
+      }
+    },
+    "admin.recipe.ingredients.total %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld · %2$lld g"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld · %2$lld g"
+          }
+        }
+      }
+    },
+    "admin.recipe.language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil"
+          }
+        }
+      }
+    },
+    "admin.recipe.language.en" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İngilizce"
+          }
+        }
+      }
+    },
+    "admin.recipe.language.tr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turkish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türkçe"
+          }
+        }
+      }
+    },
+    "admin.recipe.minutes.short %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
+          }
+        }
+      }
+    },
+    "admin.recipe.photo.undo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo photo change"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf değişikliğini geri al"
+          }
+        }
+      }
+    },
+    "admin.recipe.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, summary and steps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad, özet ve adımlar"
+          }
+        }
+      }
+    },
+    "admin.recipe.turkish.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty Turkish fields fall back to English."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş bırakılan Türkçe alanlarda İngilizce metin gösterilir."
+          }
+        }
+      }
+    },
+    "admin.recipe.untitled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New recipe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni tarif"
+          }
+        }
+      }
+    },
+    "admin.unit.g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g"
+          }
+        }
+      }
+    },
+    "admin.unit.kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
           }
         }
       }
