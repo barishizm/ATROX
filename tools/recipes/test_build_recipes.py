@@ -55,6 +55,30 @@ class BuildTests(unittest.TestCase):
     def test_plants_only_vegan(self):
         self.assertEqual(self.diet("tomato", "olive_oil"), "vegan")
 
+    def unit_errors(self, **fields):
+        item = dict({"id": "tomato", "grams": 100, "note": None}, **fields)
+        return b.validate([recipe(ingredients=[item])], INGREDIENTS)
+
+    def test_units_are_optional(self):
+        self.assertEqual(self.unit_errors(), [])
+
+    def test_known_unit_with_positive_amount_passes(self):
+        self.assertEqual(self.unit_errors(amount=2, unit="piece", detail={"tr": "orta boy", "en": "medium"}), [])
+        self.assertEqual(self.unit_errors(amount=100, unit="g"), [])
+
+    def test_unknown_unit_fails(self):
+        self.assertTrue(self.unit_errors(amount=2, unit="smidgen"))
+
+    def test_unit_needs_positive_amount(self):
+        self.assertTrue(self.unit_errors(amount=0, unit="piece"))
+        self.assertTrue(self.unit_errors(unit="piece"))
+
+    def test_gram_amount_must_match_grams(self):
+        self.assertTrue(self.unit_errors(amount=90, unit="g"))
+
+    def test_detail_needs_both_languages(self):
+        self.assertTrue(self.unit_errors(amount=1, unit="piece", detail={"en": "medium"}))
+
     def test_time_band_edges(self):
         self.assertEqual([b.time_band(m) for m in (15, 16, 45, 46)], ["quick", "medium", "medium", "relaxed"])
 

@@ -23,6 +23,8 @@ DIFFICULTIES = ("easy", "medium", "hard")
 COURSES = ("breakfast", "soup", "main", "side", "bowl")
 WAITS = (None, "marinate", "overnight")
 MEAT_OR_FISH = {"meat", "fish"}
+# Kitchen units an ingredient's cooking amount may use (RecipeUnit in DataKit). Grams stay the nutrition source.
+UNITS = ("g", "kg", "ml", "l", "piece", "clove", "bunch", "can", "stalk", "sheet", "leaf", "fillet", "pack", "cm")
 # Hand-typed label rows whose kcal differ from 4P + 4C + 9F by more than this share (and 10 kcal) are typos.
 # SR Legacy rows are read from the USDA tables and use food-specific energy factors, so they are not checked.
 ENERGY_TOLERANCE = 0.10
@@ -72,6 +74,19 @@ def _energy_errors(ingredients):
     return errors
 
 
+def _unit_errors(rid, item):
+    unit, amount = item.get("unit"), item.get("amount")
+    if unit is None and amount is None:
+        return []
+    if unit not in UNITS:
+        return [f"{rid}: ingredient {item['id']} unit {unit!r}"]
+    if not isinstance(amount, (int, float)) or amount <= 0:
+        return [f"{rid}: ingredient {item['id']} amount {amount!r}"]
+    if unit == "g" and amount != item["grams"]:
+        return [f"{rid}: ingredient {item['id']} amount {amount} g differs from grams {item['grams']}"]
+    return []
+
+
 def validate(recipes, ingredients):
     errors, seen = [], set()
     used = {item["id"] for r in recipes for item in r["ingredients"]}
@@ -92,9 +107,11 @@ def validate(recipes, ingredients):
         for item in r.get("ingredients", []):
             if item["id"] not in ingredients:
                 errors.append(f"{rid}: unknown ingredient {item['id']}")
-            for lang in LANGUAGES:
-                if item.get("note") is not None and not item["note"].get(lang):
-                    errors.append(f"{rid}: ingredient {item['id']} note missing {lang}")
+            for field in ("note", "detail"):
+                for lang in LANGUAGES:
+                    if item.get(field) is not None and not item[field].get(lang):
+                        errors.append(f"{rid}: ingredient {item['id']} {field} missing {lang}")
+            errors += _unit_errors(rid, item)
         for lang in LANGUAGES:
             t = r.get("translations", {}).get(lang)
             if t is None:

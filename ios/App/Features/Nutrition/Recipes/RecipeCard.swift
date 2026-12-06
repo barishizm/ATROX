@@ -2,42 +2,106 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// A recipe tile: photo, name, time, difficulty and protein per serving.
+/// A recipe tile: the photo with time and cuisine on it, then the name, calories and protein per serving.
+/// `featured` is the taller "For you" card, with the text over the photo.
 struct RecipeCard: View {
     let recipe: Recipe
+    var featured = false
     @Environment(\.locale) private var locale
 
+    private var name: String { recipe.text(language: locale.recipeLanguage).name }
+
     var body: some View {
-        let name = recipe.text(language: locale.recipeLanguage).name
+        Group {
+            if featured { featuredBody } else { tileBody }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Radius.lg))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recipe-card-\(recipe.id)")
+    }
+
+    private var tileBody: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             RecipePhoto(recipe: recipe, name: name)
                 .aspectRatio(4 / 3, contentMode: .fit)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                .overlay(alignment: .topLeading) { timeBadge.padding(Spacing.xs + 2) }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: name)
                     .font(DSFont.headline)
                     .foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
-                HStack(spacing: Spacing.xs) {
-                    Text("nutrition.recipes.minutes \(recipe.activeMinutes)")
-                    Text(verbatim: "·")
-                    Text(recipe.difficulty.titleKey)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .font(DSFont.caption)
-                .foregroundStyle(DSColor.textSecondary)
-                Text("nutrition.recipes.protein \(Int(recipe.perServing.proteinG.rounded()))")
-                    .font(DSFont.caption.weight(.semibold))
-                    .foregroundStyle(DSColor.accent)
+                stats(color: DSColor.textSecondary)
             }
             .padding(.horizontal, Spacing.xs)
+            .padding(.bottom, Spacing.xxs)
         }
         .padding(Spacing.sm)
         .dsGlassFill(cornerRadius: Radius.lg)
-        .contentShape(RoundedRectangle(cornerRadius: Radius.lg))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("recipe-card-\(recipe.id)")
+    }
+
+    private var featuredBody: some View {
+        RecipePhoto(recipe: recipe, name: name, cornerRadius: Radius.lg)
+            .aspectRatio(4 / 5, contentMode: .fit)
+            .overlay {
+                LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            }
+            .overlay(alignment: .topLeading) { timeBadge.padding(Spacing.sm) }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.xs) {
+                        Text(recipe.course.titleKey)
+                        Text(verbatim: "·")
+                        Text(recipe.difficulty.titleKey)
+                    }
+                    .font(DSFont.overline)
+                    .textCase(.uppercase)
+                    .foregroundStyle(.white.opacity(0.75))
+                    Text(verbatim: name)
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    stats(color: .white.opacity(0.85))
+                }
+                .padding(Spacing.md)
+            }
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
+    }
+
+    /// Cooking time on a dark glass pill, readable on any photo.
+    private var timeBadge: some View {
+        Label("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock.fill")
+            .font(DSFont.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, Spacing.sm)
+            .padding(.vertical, Spacing.xs)
+            .dsGlassFill(cornerRadius: 12)
+    }
+
+    private func stats(color: Color) -> some View {
+        HStack(spacing: Spacing.sm) {
+            Label("nutrition.recipes.kcal \(recipe.perServing.kcal)", systemImage: "flame.fill")
+                .labelStyle(TintedIconLabelStyle(tint: DSColor.highlight))
+            Label("nutrition.recipes.protein \(Int(recipe.perServing.proteinG.rounded()))", systemImage: "bolt.fill")
+                .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
+        }
+        .font(DSFont.caption.weight(.semibold))
+        .foregroundStyle(color)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+    }
+}
+
+/// A label whose icon has its own colour and sits close to the text.
+private struct TintedIconLabelStyle: LabelStyle {
+    let tint: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) {
+            configuration.icon.foregroundStyle(tint).imageScale(.small)
+            configuration.title
+        }
     }
 }
 

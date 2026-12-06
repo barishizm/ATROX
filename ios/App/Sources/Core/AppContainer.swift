@@ -46,8 +46,9 @@ final class AppContainer {
     let contentStore: ContentStore?
     /// Public bucket with admin-uploaded recipe photos.
     let recipePhotoBaseURL: URL?
-    /// Whether the signed-in user is an admin (asked from the server; the editors only appear when true).
-    var isAdmin = false
+    /// The server's admin answer for the signed-in account, reset when the session ends; `isAdmin` shows the editors.
+    var adminAccess = AdminAccess.none
+    var isAdmin: Bool { adminAccess.isAdmin }
     /// Keeps the score model bundle current (P063); nil without Supabase (the embedded bundle is used).
     let modelUpdater: ModelUpdater?
     /// Score orchestration (P064); nil without a local store.
@@ -172,6 +173,7 @@ final class AppContainer {
     /// sign-out, except that rows the server has not received stay on the device. Runs once per open session.
     func sessionEndedExternally() async {
         cachedUser = nil
+        adminAccess = .none
         guard sessionIsOpen else { return }
         sessionIsOpen = false
         await endSession(wipesUnsyncedData: false)
@@ -180,6 +182,7 @@ final class AppContainer {
     /// Everything that belongs to the signed-in user and must not outlive the session.
     private func endSession(wipesUnsyncedData: Bool) async {
         cachedUser = nil
+        adminAccess = .none
         workoutEventsTask?.cancel()
         workoutEventsTask = nil
         workoutSession = nil

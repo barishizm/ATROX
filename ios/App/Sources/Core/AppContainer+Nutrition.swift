@@ -10,10 +10,13 @@ extension AppContainer {
         return CuratedPackagedFoodService(base: OpenFoodFactsClient(), curated: { await contentStore.packagedFood(barcode: $0) })
     }
 
-    /// Asks the server whether this account is an admin. A failure keeps the answer as it was.
+    /// Asks the server whether the signed-in account is an admin; see `AdminAccess` for who keeps which answer.
     func refreshAdmin() async {
-        guard let contentRemote else { isAdmin = false; return }
-        if let answer = try? await contentRemote.isAdmin() { isAdmin = answer }
+        let user = await currentUser()?.id
+        guard let contentRemote, user != nil else { adminAccess = .none; return }
+        adminAccess = adminAccess.keeping(user: user)
+        let answer = try? await contentRemote.isAdmin()
+        adminAccess = adminAccess.answered(answer, for: user, currentUser: await currentUser()?.id)
     }
 
     /// The nutrition screen's model; nil without a user or a local store.

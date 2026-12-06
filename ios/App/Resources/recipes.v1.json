@@ -10,42 +10,52 @@
       "id": "menemen",
       "ingredients": [
         {
+          "amount": 4,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 200,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "4 large",
-            "tr": "4 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 3,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 300,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "3 medium",
-            "tr": "3 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 4,
+          "detail": {
+            "en": "long",
+            "tr": "sivri"
+          },
           "grams": 120,
           "id": "green_pepper",
           "name": {
             "en": "Green peppers",
             "tr": "Yeşil biber"
           },
-          "note": {
-            "en": "4 long green peppers",
-            "tr": "4 sivri biber"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "olive_oil",
           "name": {
@@ -55,7 +65,8 @@
           "note": {
             "en": "2 tsp",
             "tr": "1 tatlı kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -103,39 +114,44 @@
       "id": "cilbir",
       "ingredients": [
         {
+          "amount": 4,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 200,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "4 large",
-            "tr": "4 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 250,
           "grams": 250,
           "id": "greek_yogurt",
           "name": {
             "en": "Greek yogurt",
             "tr": "Süzme yoğurt"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
           "grams": 5,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "1 clove",
-            "tr": "1 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "butter",
           "name": {
@@ -144,8 +160,9 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "2 çay kaşığı"
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -193,6 +210,7 @@
       "id": "mercimek_corbasi",
       "ingredients": [
         {
+          "amount": 250,
           "grams": 250,
           "id": "red_lentil",
           "name": {
@@ -201,46 +219,57 @@
           },
           "note": {
             "en": "1¼ cups",
-            "tr": "1 su bardağı dolusu"
-          }
+            "tr": "1,5 su bardağı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 100,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 medium",
-            "tr": "1 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 100,
           "id": "carrot",
           "name": {
             "en": "Carrot",
             "tr": "Havuç"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 100,
           "id": "potato",
           "name": {
             "en": "Potatoes",
             "tr": "Patates"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "tomato_paste",
           "name": {
@@ -250,9 +279,11 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -260,11 +291,13 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "lemon_juice",
           "name": {
@@ -272,9 +305,10 @@
             "tr": "Limon suyu"
           },
           "note": {
-            "en": "½ lemon",
-            "tr": "yarım limon"
-          }
+            "en": "1 small lemon",
+            "tr": "1 küçük limon"
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -322,6 +356,7 @@
       "id": "kisir",
       "ingredients": [
         {
+          "amount": 200,
           "grams": 200,
           "id": "bulgur",
           "name": {
@@ -329,23 +364,28 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "1 cup fine bulgur",
-            "tr": "1 su bardağı ince bulgur"
-          }
+            "en": "1⅓ cups fine bulgur",
+            "tr": "1⅓ su bardağı ince bulgur"
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 200,
           "id": "chickpea_canned",
           "name": {
             "en": "Canned chickpeas, drained",
             "tr": "Haşlanmış nohut (konserve)"
           },
-          "note": {
-            "en": "1 can, drained",
-            "tr": "1 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "tomato_paste",
           "name": {
@@ -355,57 +395,63 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 200,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "2 medium",
-            "tr": "2 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 150,
           "id": "cucumber",
           "name": {
             "en": "Cucumber",
             "tr": "Salatalık"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 4,
           "grams": 50,
           "id": "spring_onion",
           "name": {
             "en": "Spring onions",
             "tr": "Taze soğan"
           },
-          "note": {
-            "en": "4 stalks",
-            "tr": "4 dal"
-          }
+          "note": null,
+          "unit": "stalk"
         },
         {
+          "amount": 0.5,
           "grams": 50,
           "id": "parsley",
           "name": {
             "en": "Parsley",
             "tr": "Maydanoz"
           },
-          "note": {
-            "en": "½ bunch",
-            "tr": "yarım demet"
-          }
+          "note": null,
+          "unit": "bunch"
         },
         {
+          "amount": 40,
           "grams": 40,
           "id": "lemon_juice",
           "name": {
@@ -415,9 +461,11 @@
           "note": {
             "en": "1 lemon",
             "tr": "1 limon"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 25,
           "grams": 25,
           "id": "olive_oil",
           "name": {
@@ -425,9 +473,10 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 2 tsp",
+            "tr": "1 yemek + 1 tatlı kaşığı"
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -475,30 +524,37 @@
       "id": "piyaz",
       "ingredients": [
         {
+          "amount": 2,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 400,
           "id": "white_bean_canned",
           "name": {
             "en": "Canned white beans, drained",
             "tr": "Haşlanmış kuru fasulye (konserve)"
           },
-          "note": {
-            "en": "2 cans, drained",
-            "tr": "2 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small, red",
+            "tr": "küçük, kırmızı"
+          },
           "grams": 80,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 small red onion",
-            "tr": "1 küçük kırmızı soğan"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "parsley",
           "name": {
@@ -508,21 +564,26 @@
           "note": {
             "en": "a handful",
             "tr": "birkaç dal"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -532,9 +593,11 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "lemon_juice",
           "name": {
@@ -542,9 +605,10 @@
             "tr": "Limon suyu"
           },
           "note": {
-            "en": "1 lemon",
-            "tr": "1 limon"
-          }
+            "en": "1 small lemon",
+            "tr": "1 küçük limon"
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -592,51 +656,59 @@
       "id": "zeytinyagli_taze_fasulye",
       "ingredients": [
         {
+          "amount": 700,
           "grams": 700,
           "id": "green_beans",
           "name": {
             "en": "Green beans",
             "tr": "Taze fasulye"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 3,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 300,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "3 medium",
-            "tr": "3 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 2,
           "grams": 10,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "2 cloves",
-            "tr": "2 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 45,
           "grams": 40,
           "id": "olive_oil",
           "name": {
@@ -646,7 +718,8 @@
           "note": {
             "en": "3 tbsp",
             "tr": "3 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -694,42 +767,52 @@
       "id": "nohutlu_ispanak",
       "ingredients": [
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 500,
           "id": "spinach",
           "name": {
             "en": "Spinach",
             "tr": "Ispanak"
           },
-          "note": {
-            "en": "1 large bunch",
-            "tr": "1 büyük demet"
-          }
+          "note": null,
+          "unit": "bunch"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 400,
           "id": "chickpea_canned",
           "name": {
             "en": "Canned chickpeas, drained",
             "tr": "Haşlanmış nohut (konserve)"
           },
-          "note": {
-            "en": "2 cans, drained",
-            "tr": "2 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 120,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 medium",
-            "tr": "1 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "tomato_paste",
           "name": {
@@ -737,11 +820,13 @@
             "tr": "Domates salçası"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
-          }
+            "en": "1 heaped tbsp",
+            "tr": "1 tepeleme yemek kaşığı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -749,11 +834,13 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "white_rice",
           "name": {
@@ -763,7 +850,8 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -811,15 +899,18 @@
       "id": "tavuk_sis_bulgur",
       "ingredients": [
         {
+          "amount": 400,
           "grams": 400,
           "id": "chicken_breast",
           "name": {
             "en": "Chicken breast",
             "tr": "Tavuk göğsü"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 60,
           "grams": 60,
           "id": "greek_yogurt",
           "name": {
@@ -829,9 +920,11 @@
           "note": {
             "en": "3 tbsp",
             "tr": "3 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "tomato_paste",
           "name": {
@@ -841,9 +934,11 @@
           "note": {
             "en": "2 tsp",
             "tr": "1 tatlı kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -853,33 +948,41 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 3,
+          "detail": {
+            "en": "long",
+            "tr": "sivri"
+          },
           "grams": 100,
           "id": "green_pepper",
           "name": {
             "en": "Green peppers",
             "tr": "Yeşil biber"
           },
-          "note": {
-            "en": "3 long green peppers",
-            "tr": "3 sivri biber"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 80,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 140,
           "grams": 140,
           "id": "bulgur",
           "name": {
@@ -887,21 +990,25 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "¾ cup coarse bulgur",
-            "tr": "¾ su bardağı pilavlık bulgur"
-          }
+            "en": "1 cup coarse bulgur",
+            "tr": "1 su bardağı pilavlık bulgur"
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 100,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "1 medium",
-            "tr": "1 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         }
       ],
       "per_serving": {
@@ -951,54 +1058,67 @@
       "id": "firinda_levrek",
       "ingredients": [
         {
+          "amount": 2,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 400,
           "id": "sea_bass",
           "name": {
             "en": "Sea bass fillets",
             "tr": "Levrek fileto"
           },
-          "note": {
-            "en": "2 large fillets",
-            "tr": "2 büyük fileto"
-          }
+          "note": null,
+          "unit": "fillet"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 300,
           "id": "potato",
           "name": {
             "en": "Potatoes",
             "tr": "Patates"
           },
-          "note": {
-            "en": "2 medium",
-            "tr": "2 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 200,
           "id": "zucchini",
           "name": {
             "en": "Zucchini",
             "tr": "Kabak"
           },
-          "note": {
-            "en": "1 medium",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "lemon_juice",
           "name": {
@@ -1008,9 +1128,11 @@
           "note": {
             "en": "½ lemon",
             "tr": "yarım limon"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -1020,7 +1142,8 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -1068,75 +1191,93 @@
       "id": "izmir_kofte",
       "ingredients": [
         {
+          "amount": 500,
           "grams": 500,
           "id": "beef_lean_ground",
           "name": {
             "en": "Lean ground beef (90/10)",
             "tr": "Az yağlı kıyma (%10)"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium, grated",
+            "tr": "orta boy, rendelenmiş"
+          },
           "grams": 100,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 medium, grated",
-            "tr": "1 orta boy, rendelenmiş"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 50,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 4,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 500,
           "id": "potato",
           "name": {
             "en": "Potatoes",
             "tr": "Patates"
           },
-          "note": {
-            "en": "4 medium",
-            "tr": "4 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 6,
+          "detail": {
+            "en": "long",
+            "tr": "sivri"
+          },
           "grams": 200,
           "id": "green_pepper",
           "name": {
             "en": "Green peppers",
             "tr": "Yeşil biber"
           },
-          "note": {
-            "en": "6 long green peppers",
-            "tr": "6 sivri biber"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 3,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 300,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "3 medium",
-            "tr": "3 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "tomato_paste",
           "name": {
@@ -1146,9 +1287,11 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -1158,7 +1301,8 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -1206,6 +1350,7 @@
       "id": "etli_kuru_fasulye",
       "ingredients": [
         {
+          "amount": 300,
           "grams": 300,
           "id": "navy_bean_dry",
           "name": {
@@ -1215,33 +1360,41 @@
           "note": {
             "en": "1½ cups",
             "tr": "1,5 su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 300,
+          "detail": {
+            "en": "diced",
+            "tr": "kuşbaşı"
+          },
           "grams": 300,
           "id": "beef_round",
           "name": {
             "en": "Lean beef, diced",
             "tr": "Yağsız dana eti (kuşbaşı)"
           },
-          "note": {
-            "en": "diced",
-            "tr": "kuşbaşı"
-          }
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "tomato_paste",
           "name": {
@@ -1251,9 +1404,11 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -1263,19 +1418,23 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         }
       ],
       "per_serving": {
@@ -1325,6 +1484,7 @@
       "id": "manti",
       "ingredients": [
         {
+          "amount": 300,
           "grams": 300,
           "id": "flour_ap",
           "name": {
@@ -1334,63 +1494,74 @@
           "note": {
             "en": "2½ cups",
             "tr": "2,5 su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 50,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 300,
           "grams": 300,
           "id": "beef_lean_ground",
           "name": {
             "en": "Lean ground beef (90/10)",
             "tr": "Az yağlı kıyma (%10)"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium, grated",
+            "tr": "orta boy, rendelenmiş"
+          },
           "grams": 100,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 medium, grated",
-            "tr": "1 orta boy, rendelenmiş"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 400,
           "grams": 400,
           "id": "greek_yogurt",
           "name": {
             "en": "Greek yogurt",
             "tr": "Süzme yoğurt"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 2,
           "grams": 8,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "2 cloves",
-            "tr": "2 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "butter",
           "name": {
@@ -1400,7 +1571,8 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -1450,6 +1622,7 @@
       "id": "overnight_oats",
       "ingredients": [
         {
+          "amount": 60,
           "grams": 60,
           "id": "oats",
           "name": {
@@ -1457,11 +1630,13 @@
             "tr": "Yulaf ezmesi"
           },
           "note": {
-            "en": "⅔ cup",
-            "tr": "6 yemek kaşığı"
-          }
+            "en": "¾ cup rolled oats",
+            "tr": "⅔ su bardağı yulaf ezmesi"
+          },
+          "unit": "g"
         },
         {
+          "amount": 195,
           "grams": 200,
           "id": "soy_milk",
           "name": {
@@ -1471,9 +1646,11 @@
           "note": {
             "en": "¾ cup",
             "tr": "1 su bardağı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "chia",
           "name": {
@@ -1483,9 +1660,11 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "peanut_butter",
           "name": {
@@ -1495,21 +1674,22 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 0.5,
           "grams": 60,
           "id": "banana",
           "name": {
             "en": "Banana",
             "tr": "Muz"
           },
-          "note": {
-            "en": "½ banana",
-            "tr": "yarım muz"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 60,
           "grams": 60,
           "id": "blueberry",
           "name": {
@@ -1519,15 +1699,16 @@
           "note": {
             "en": "a handful",
             "tr": "bir avuç"
-          }
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
-        "carbs_g": 75.3,
-        "fat_g": 20.1,
+        "carbs_g": 76.2,
+        "fat_g": 19.8,
         "grams": 410,
-        "kcal": 550,
-        "protein_g": 22.8
+        "kcal": 544,
+        "protein_g": 20.5
       },
       "servings": 1,
       "translations": {
@@ -1565,15 +1746,18 @@
       "id": "greek_yogurt_bowl",
       "ingredients": [
         {
+          "amount": 250,
           "grams": 250,
           "id": "greek_yogurt",
           "name": {
             "en": "Greek yogurt",
             "tr": "Süzme yoğurt"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 100,
           "grams": 100,
           "id": "strawberry",
           "name": {
@@ -1583,9 +1767,11 @@
           "note": {
             "en": "6–7 berries",
             "tr": "6–7 adet"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "walnut",
           "name": {
@@ -1593,11 +1779,13 @@
             "tr": "Ceviz"
           },
           "note": {
-            "en": "3 walnut halves",
+            "en": "about 7 walnut halves",
             "tr": "3 bütün ceviz içi"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "oats",
           "name": {
@@ -1605,11 +1793,13 @@
             "tr": "Yulaf ezmesi"
           },
           "note": {
-            "en": "⅓ cup",
-            "tr": "3 yemek kaşığı"
-          }
+            "en": "⅓ cup rolled oats",
+            "tr": "⅓ su bardağı yulaf ezmesi"
+          },
+          "unit": "g"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "honey",
           "name": {
@@ -1617,17 +1807,18 @@
             "tr": "Bal"
           },
           "note": {
-            "en": "2 tsp",
-            "tr": "1 tatlı kaşığı"
-          }
+            "en": "1½ tsp",
+            "tr": "1,5 çay kaşığı"
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
-        "carbs_g": 47.7,
-        "fat_g": 17.0,
+        "carbs_g": 48.1,
+        "fat_g": 16.8,
         "grams": 405,
-        "kcal": 460,
-        "protein_g": 32.9
+        "kcal": 457,
+        "protein_g": 31.8
       },
       "servings": 1,
       "translations": {
@@ -1665,18 +1856,18 @@
       "id": "salmon_teriyaki_bowl",
       "ingredients": [
         {
+          "amount": 2,
           "grams": 300,
           "id": "salmon",
           "name": {
             "en": "Salmon fillets",
             "tr": "Somon fileto"
           },
-          "note": {
-            "en": "2 fillets",
-            "tr": "2 fileto"
-          }
+          "note": null,
+          "unit": "fillet"
         },
         {
+          "amount": 140,
           "grams": 140,
           "id": "brown_rice",
           "name": {
@@ -1686,9 +1877,11 @@
           "note": {
             "en": "¾ cup",
             "tr": "¾ su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "soy_sauce",
           "name": {
@@ -1698,9 +1891,11 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "honey",
           "name": {
@@ -1708,54 +1903,58 @@
             "tr": "Bal"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
-          }
+            "en": "2 tsp",
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 2,
           "grams": 10,
           "id": "ginger",
           "name": {
             "en": "Fresh ginger",
             "tr": "Taze zencefil"
           },
-          "note": {
-            "en": "2 cm piece",
-            "tr": "2 cm"
-          }
+          "note": null,
+          "unit": "cm"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "edamame",
           "name": {
             "en": "Frozen edamame",
             "tr": "Edamame (dondurulmuş)"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 150,
           "id": "cucumber",
           "name": {
             "en": "Cucumber",
             "tr": "Salatalık"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 0.5,
           "grams": 80,
           "id": "avocado",
           "name": {
             "en": "Avocado",
             "tr": "Avokado"
           },
-          "note": {
-            "en": "½",
-            "tr": "yarım"
-          }
+          "note": null,
+          "unit": "piece"
         }
       ],
       "per_serving": {
@@ -1805,15 +2004,18 @@
       "id": "burrito_bowl",
       "ingredients": [
         {
+          "amount": 300,
           "grams": 300,
           "id": "chicken_breast",
           "name": {
             "en": "Chicken breast",
             "tr": "Tavuk göğsü"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "brown_rice",
           "name": {
@@ -1822,22 +2024,27 @@
           },
           "note": {
             "en": "⅔ cup",
-            "tr": "⅔ su bardağı"
-          }
+            "tr": "¾ su bardağı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 240,
           "id": "black_bean_canned",
           "name": {
             "en": "Canned black beans, drained",
             "tr": "Siyah fasulye (konserve)"
           },
-          "note": {
-            "en": "1 can, drained",
-            "tr": "1 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "corn",
           "name": {
@@ -1845,47 +2052,57 @@
             "tr": "Mısır (dondurulmuş)"
           },
           "note": {
-            "en": "1 cup",
-            "tr": "1 su bardağı"
-          }
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 100,
           "id": "avocado",
           "name": {
             "en": "Avocado",
             "tr": "Avokado"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
           "grams": 20,
-          "id": "lemon_juice",
+          "id": "lime_juice",
           "name": {
-            "en": "Lemon juice",
-            "tr": "Limon suyu"
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
           },
           "note": {
-            "en": "1 lime",
-            "tr": "1 misket limonu"
-          }
+            "en": "½ lime",
+            "tr": "yarım misket limonu"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "olive_oil",
           "name": {
@@ -1894,12 +2111,13 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
-        "carbs_g": 85.9,
+        "carbs_g": 86.1,
         "fat_g": 19.2,
         "grams": 530,
         "kcal": 702,
@@ -1927,7 +2145,7 @@
             "Tavuğu tuz, kimyon, toz kırmızı biber ve sarımsak tozuyla ovala.",
             "Zeytinyağında tavuğu her yüzü 5–6 dakika pişir, 5 dakika dinlendirip dilimle.",
             "Fasulye ve mısırı küçük bir tencerede 3 dakika ısıt.",
-            "Domatesi küp doğrayıp kalan limon suyu ve tuzla karıştır; avokadoyu dilimle.",
+            "Domatesi küp doğrayıp kalan misket limonu suyu ve tuzla karıştır; avokadoyu dilimle.",
             "Kaselere pirinç, fasulye, mısır, tavuk, domates ve avokadoyu yan yana diz."
           ],
           "summary": "Kimyonlu tavuk, siyah fasulye, mısır ve avokadolu Meksika usulü kase; tortillasız ve dengeli.",
@@ -1945,66 +2163,70 @@
       "id": "chana_masala",
       "ingredients": [
         {
+          "amount": 2,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 500,
           "id": "chickpea_canned",
           "name": {
             "en": "Canned chickpeas, drained",
             "tr": "Haşlanmış nohut (konserve)"
           },
-          "note": {
-            "en": "2 cans, drained",
-            "tr": "2 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
           "grams": 400,
           "id": "tomato_canned",
           "name": {
             "en": "Canned tomatoes",
             "tr": "Konserve domates"
           },
-          "note": {
-            "en": "1 can",
-            "tr": "1 kutu"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 3,
           "grams": 10,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "3 cloves",
-            "tr": "3 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 3,
           "grams": 15,
           "id": "ginger",
           "name": {
             "en": "Fresh ginger",
             "tr": "Taze zencefil"
           },
-          "note": {
-            "en": "3 cm piece",
-            "tr": "3 cm"
-          }
+          "note": null,
+          "unit": "cm"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -2012,11 +2234,13 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 5,
           "grams": 5,
           "id": "cumin",
           "name": {
@@ -2026,9 +2250,11 @@
           "note": {
             "en": "2 tsp",
             "tr": "1 tatlı kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 100,
           "grams": 100,
           "id": "spinach",
           "name": {
@@ -2036,11 +2262,13 @@
             "tr": "Ispanak"
           },
           "note": {
-            "en": "2 handfuls",
-            "tr": "2 avuç"
-          }
+            "en": "3 handfuls",
+            "tr": "3 avuç"
+          },
+          "unit": "g"
         },
         {
+          "amount": 150,
           "grams": 150,
           "id": "brown_rice",
           "name": {
@@ -2049,8 +2277,9 @@
           },
           "note": {
             "en": "¾ cup",
-            "tr": "¾ su bardağı"
-          }
+            "tr": "1 su bardağı"
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -2100,78 +2329,89 @@
       "id": "chicken_tagine",
       "ingredients": [
         {
+          "amount": 6,
+          "detail": {
+            "en": "skinless, boneless",
+            "tr": "derisiz, kemiksiz"
+          },
           "grams": 700,
           "id": "chicken_thigh",
           "name": {
             "en": "Skinless chicken thighs",
             "tr": "Derisiz tavuk but"
           },
-          "note": {
-            "en": "8 skinless boneless thighs",
-            "tr": "8 derisiz kemiksiz but"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 200,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "2 medium",
-            "tr": "2 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 200,
           "id": "carrot",
           "name": {
             "en": "Carrot",
             "tr": "Havuç"
           },
-          "note": {
-            "en": "2 large",
-            "tr": "2 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 240,
           "id": "chickpea_canned",
           "name": {
             "en": "Canned chickpeas, drained",
             "tr": "Haşlanmış nohut (konserve)"
           },
-          "note": {
-            "en": "1 can, drained",
-            "tr": "1 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 1,
           "grams": 400,
           "id": "tomato_canned",
           "name": {
             "en": "Canned tomatoes",
             "tr": "Konserve domates"
           },
-          "note": {
-            "en": "1 can",
-            "tr": "1 kutu"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 8,
           "grams": 60,
           "id": "dried_apricot",
           "name": {
             "en": "Dried apricots",
             "tr": "Kuru kayısı"
           },
-          "note": {
-            "en": "8 pieces",
-            "tr": "8 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -2179,11 +2419,13 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 240,
           "grams": 240,
           "id": "couscous",
           "name": {
@@ -2191,9 +2433,10 @@
             "tr": "Kuskus"
           },
           "note": {
-            "en": "1½ cups",
+            "en": "1⅓ cups",
             "tr": "1,5 su bardağı"
-          }
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -2243,72 +2486,81 @@
       "id": "turkey_bolognese",
       "ingredients": [
         {
+          "amount": 320,
           "grams": 320,
           "id": "pasta_ww",
           "name": {
             "en": "Whole-wheat pasta",
             "tr": "Tam buğday makarna"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 500,
           "grams": 500,
           "id": "turkey_93",
           "name": {
             "en": "Lean ground turkey (93/7)",
             "tr": "Hindi kıyma"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 120,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 medium",
-            "tr": "1 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 100,
           "id": "carrot",
           "name": {
             "en": "Carrot",
             "tr": "Havuç"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1.5,
           "grams": 600,
           "id": "tomato_canned",
           "name": {
             "en": "Canned tomatoes",
             "tr": "Konserve domates"
           },
-          "note": {
-            "en": "1½ cans",
-            "tr": "1,5 kutu"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 2,
           "grams": 10,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "2 cloves",
-            "tr": "2 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "olive_oil",
           "name": {
@@ -2318,7 +2570,8 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
@@ -2368,39 +2621,58 @@
       "id": "pad_krapow",
       "ingredients": [
         {
+          "amount": 350,
           "grams": 350,
           "id": "chicken_breast",
           "name": {
             "en": "Chicken breast",
             "tr": "Tavuk göğsü"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 4,
           "grams": 15,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "4 cloves",
-            "tr": "4 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 4,
+          "detail": {
+            "en": "Thai bird's eye",
+            "tr": "küçük Tay biberi"
+          },
           "grams": 10,
           "id": "chili",
           "name": {
             "en": "Red chillies",
             "tr": "Acı kırmızı biber"
           },
-          "note": {
-            "en": "2 chillies",
-            "tr": "2 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
+          "grams": 20,
+          "id": "basil",
+          "name": {
+            "en": "Thai or holy basil",
+            "tr": "Tay fesleğeni (ya da fesleğen)"
+          },
+          "note": {
+            "en": "1 large handful of leaves",
+            "tr": "1 büyük avuç yaprak"
+          },
+          "unit": "g"
+        },
+        {
+          "amount": 100,
           "grams": 100,
           "id": "green_beans",
           "name": {
@@ -2410,9 +2682,11 @@
           "note": {
             "en": "a handful",
             "tr": "bir avuç"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "soy_sauce",
           "name": {
@@ -2422,9 +2696,11 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "fish_sauce",
           "name": {
@@ -2433,10 +2709,12 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "olive_oil",
           "name": {
@@ -2445,10 +2723,12 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 140,
           "grams": 140,
           "id": "white_rice",
           "name": {
@@ -2458,27 +2738,31 @@
           "note": {
             "en": "¾ cup",
             "tr": "¾ su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 100,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "2 large",
-            "tr": "2 adet"
-          }
+          "note": null,
+          "unit": "piece"
         }
       ],
       "per_serving": {
-        "carbs_g": 63.3,
-        "fat_g": 15.0,
-        "grams": 375,
-        "kcal": 616,
-        "protein_g": 53.0
+        "carbs_g": 63.5,
+        "fat_g": 15.1,
+        "grams": 385,
+        "kcal": 618,
+        "protein_g": 53.3
       },
       "servings": 2,
       "translations": {
@@ -2520,18 +2804,33 @@
       "id": "bibimbap",
       "ingredients": [
         {
+          "amount": 250,
+          "detail": {
+            "en": "thin strips",
+            "tr": "ince şerit"
+          },
           "grams": 250,
           "id": "beef_round",
           "name": {
             "en": "Lean beef, diced",
             "tr": "Yağsız dana eti (kuşbaşı)"
           },
-          "note": {
-            "en": "thin strips",
-            "tr": "ince şerit"
-          }
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "grams": 5,
+          "id": "garlic",
+          "name": {
+            "en": "Garlic",
+            "tr": "Sarımsak"
+          },
+          "note": null,
+          "unit": "clove"
+        },
+        {
+          "amount": 140,
           "grams": 140,
           "id": "white_rice",
           "name": {
@@ -2541,9 +2840,11 @@
           "note": {
             "en": "¾ cup",
             "tr": "¾ su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 150,
           "grams": 150,
           "id": "spinach",
           "name": {
@@ -2551,56 +2852,65 @@
             "tr": "Ispanak"
           },
           "note": {
-            "en": "2 handfuls",
-            "tr": "2 avuç"
-          }
+            "en": "5 handfuls",
+            "tr": "5 avuç"
+          },
+          "unit": "g"
         },
         {
+          "amount": 100,
           "grams": 100,
           "id": "bean_sprouts",
           "name": {
             "en": "Bean sprouts",
             "tr": "Maş fasulyesi filizi"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "cut into matchsticks",
+            "tr": "jülyen doğranmış"
+          },
           "grams": 100,
           "id": "carrot",
           "name": {
             "en": "Carrot",
             "tr": "Havuç"
           },
-          "note": {
-            "en": "1, cut into matchsticks",
-            "tr": "1 adet, jülyen"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 6,
           "grams": 100,
           "id": "mushroom",
           "name": {
             "en": "White mushrooms",
             "tr": "Kültür mantarı"
           },
-          "note": {
-            "en": "6 mushrooms",
-            "tr": "6 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 100,
           "id": "egg",
           "name": {
             "en": "Eggs",
             "tr": "Yumurta"
           },
-          "note": {
-            "en": "2 large",
-            "tr": "2 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "gochujang",
           "name": {
@@ -2608,11 +2918,13 @@
             "tr": "Gochujang (Kore biber salçası)"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1½ tbsp",
+            "tr": "1,5 yemek kaşığı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "sesame_oil",
           "name": {
@@ -2621,10 +2933,12 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 15,
           "grams": 15,
           "id": "soy_sauce",
           "name": {
@@ -2634,15 +2948,16 @@
           "note": {
             "en": "1 tbsp",
             "tr": "1 yemek kaşığı"
-          }
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
-        "carbs_g": 75.6,
+        "carbs_g": 76.4,
         "fat_g": 14.9,
-        "grams": 498,
-        "kcal": 624,
-        "protein_g": 47.8
+        "grams": 500,
+        "kcal": 628,
+        "protein_g": 48.0
       },
       "servings": 2,
       "translations": {
@@ -2686,6 +3001,7 @@
       "id": "quinoa_black_bean_salad",
       "ingredients": [
         {
+          "amount": 180,
           "grams": 180,
           "id": "quinoa",
           "name": {
@@ -2695,33 +3011,41 @@
           "note": {
             "en": "1 cup",
             "tr": "1 su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "drained",
+            "tr": "süzülmüş"
+          },
           "grams": 240,
           "id": "black_bean_canned",
           "name": {
             "en": "Canned black beans, drained",
             "tr": "Siyah fasulye (konserve)"
           },
-          "note": {
-            "en": "1 can, drained",
-            "tr": "1 kutu, süzülmüş"
-          }
+          "note": null,
+          "unit": "can"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 150,
           "id": "red_pepper",
           "name": {
             "en": "Red bell pepper",
             "tr": "Kırmızı biber"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 adet"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "corn",
           "name": {
@@ -2729,35 +3053,38 @@
             "tr": "Mısır (dondurulmuş)"
           },
           "note": {
-            "en": "1 cup",
-            "tr": "1 su bardağı"
-          }
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 3,
           "grams": 40,
           "id": "spring_onion",
           "name": {
             "en": "Spring onions",
             "tr": "Taze soğan"
           },
-          "note": {
-            "en": "3 stalks",
-            "tr": "3 dal"
-          }
+          "note": null,
+          "unit": "stalk"
         },
         {
+          "amount": 40,
           "grams": 40,
-          "id": "lemon_juice",
+          "id": "lime_juice",
           "name": {
-            "en": "Lemon juice",
-            "tr": "Limon suyu"
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
           },
           "note": {
-            "en": "2 limes",
-            "tr": "2 misket limonu"
-          }
+            "en": "1 lime",
+            "tr": "1 misket limonu"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -2765,28 +3092,32 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 100,
           "id": "avocado",
           "name": {
             "en": "Avocado",
             "tr": "Avokado"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         }
       ],
       "per_serving": {
-        "carbs_g": 67.8,
+        "carbs_g": 68.0,
         "fat_g": 15.9,
         "grams": 297,
-        "kcal": 461,
+        "kcal": 462,
         "protein_g": 16.0
       },
       "servings": 3,
@@ -2827,6 +3158,7 @@
       "id": "shrimp_spring_rolls",
       "ingredients": [
         {
+          "amount": 250,
           "grams": 250,
           "id": "shrimp",
           "name": {
@@ -2836,66 +3168,74 @@
           "note": {
             "en": "12–14 shrimp",
             "tr": "12–14 adet"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 8,
           "grams": 60,
           "id": "rice_paper",
           "name": {
             "en": "Rice paper wrappers",
             "tr": "Pirinç kâğıdı"
           },
-          "note": {
-            "en": "8 sheets",
-            "tr": "8 yaprak"
-          }
+          "note": null,
+          "unit": "sheet"
         },
         {
+          "amount": 60,
           "grams": 60,
           "id": "rice_noodle",
           "name": {
             "en": "Rice vermicelli",
             "tr": "Pirinç eriştesi"
           },
-          "note": null
+          "note": null,
+          "unit": "g"
         },
         {
+          "amount": 8,
           "grams": 80,
           "id": "lettuce",
           "name": {
             "en": "Lettuce",
             "tr": "Marul"
           },
-          "note": {
-            "en": "8 leaves",
-            "tr": "8 yaprak"
-          }
+          "note": null,
+          "unit": "leaf"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "cut into matchsticks",
+            "tr": "jülyen doğranmış"
+          },
           "grams": 80,
           "id": "carrot",
           "name": {
             "en": "Carrot",
             "tr": "Havuç"
           },
-          "note": {
-            "en": "1, cut into matchsticks",
-            "tr": "1 adet, jülyen"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 100,
           "id": "cucumber",
           "name": {
             "en": "Cucumber",
             "tr": "Salatalık"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "peanut_butter",
           "name": {
@@ -2903,11 +3243,13 @@
             "tr": "Yer fıstığı ezmesi"
           },
           "note": {
-            "en": "1 tbsp",
-            "tr": "1 yemek kaşığı"
-          }
+            "en": "1 heaped tbsp",
+            "tr": "1 tepeleme yemek kaşığı"
+          },
+          "unit": "g"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "soy_sauce",
           "name": {
@@ -2916,15 +3258,30 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
+        },
+        {
+          "amount": 15,
+          "grams": 15,
+          "id": "lime_juice",
+          "name": {
+            "en": "Lime juice",
+            "tr": "Misket limonu suyu"
+          },
+          "note": {
+            "en": "½ lime",
+            "tr": "yarım misket limonu"
+          },
+          "unit": "ml"
         }
       ],
       "per_serving": {
-        "carbs_g": 57.6,
+        "carbs_g": 58.3,
         "fat_g": 6.2,
-        "grams": 330,
-        "kcal": 408,
+        "grams": 338,
+        "kcal": 410,
         "protein_g": 31.4
       },
       "servings": 2,
@@ -2967,54 +3324,55 @@
       "id": "tofu_broccoli",
       "ingredients": [
         {
+          "amount": 1,
           "grams": 400,
           "id": "tofu_firm",
           "name": {
             "en": "Firm tofu",
             "tr": "Sert tofu"
           },
-          "note": {
-            "en": "1 block",
-            "tr": "1 paket"
-          }
+          "note": null,
+          "unit": "pack"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 300,
           "id": "broccoli",
           "name": {
             "en": "Broccoli",
             "tr": "Brokoli"
           },
-          "note": {
-            "en": "1 medium head",
-            "tr": "1 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 2,
           "grams": 10,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "2 cloves",
-            "tr": "2 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 2,
           "grams": 10,
           "id": "ginger",
           "name": {
             "en": "Fresh ginger",
             "tr": "Taze zencefil"
           },
-          "note": {
-            "en": "2 cm piece",
-            "tr": "2 cm"
-          }
+          "note": null,
+          "unit": "cm"
         },
         {
+          "amount": 25,
           "grams": 25,
           "id": "soy_sauce",
           "name": {
@@ -3022,11 +3380,13 @@
             "tr": "Soya sosu"
           },
           "note": {
-            "en": "1½ tbsp",
-            "tr": "1,5 yemek kaşığı"
-          }
+            "en": "1 tbsp + 2 tsp",
+            "tr": "1 yemek + 1 tatlı kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 10,
           "grams": 10,
           "id": "sesame_oil",
           "name": {
@@ -3035,10 +3395,12 @@
           },
           "note": {
             "en": "2 tsp",
-            "tr": "2 tatlı kaşığı"
-          }
+            "tr": "1 tatlı kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "brown_rice",
           "name": {
@@ -3048,7 +3410,8 @@
           "note": {
             "en": "⅔ cup",
             "tr": "⅔ su bardağı"
-          }
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {
@@ -3098,6 +3461,7 @@
       "id": "baked_falafel_bowl",
       "ingredients": [
         {
+          "amount": 250,
           "grams": 250,
           "id": "chickpea_dry",
           "name": {
@@ -3107,45 +3471,48 @@
           "note": {
             "en": "1¼ cups",
             "tr": "1,25 su bardağı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "small",
+            "tr": "küçük"
+          },
           "grams": 80,
           "id": "onion",
           "name": {
             "en": "Onion",
             "tr": "Kuru soğan"
           },
-          "note": {
-            "en": "1 small",
-            "tr": "1 küçük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 0.5,
           "grams": 40,
           "id": "parsley",
           "name": {
             "en": "Parsley",
             "tr": "Maydanoz"
           },
-          "note": {
-            "en": "½ bunch",
-            "tr": "yarım demet"
-          }
+          "note": null,
+          "unit": "bunch"
         },
         {
+          "amount": 3,
           "grams": 10,
           "id": "garlic",
           "name": {
             "en": "Garlic",
             "tr": "Sarımsak"
           },
-          "note": {
-            "en": "3 cloves",
-            "tr": "3 diş"
-          }
+          "note": null,
+          "unit": "clove"
         },
         {
+          "amount": 5,
           "grams": 5,
           "id": "cumin",
           "name": {
@@ -3155,9 +3522,11 @@
           "note": {
             "en": "2 tsp",
             "tr": "1 tatlı kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "olive_oil",
           "name": {
@@ -3165,11 +3534,13 @@
             "tr": "Zeytinyağı"
           },
           "note": {
-            "en": "2 tbsp",
-            "tr": "2 yemek kaşığı"
-          }
+            "en": "1 tbsp + 1 tsp",
+            "tr": "1 yemek + 1 çay kaşığı"
+          },
+          "unit": "ml"
         },
         {
+          "amount": 30,
           "grams": 30,
           "id": "tahini",
           "name": {
@@ -3179,9 +3550,11 @@
           "note": {
             "en": "2 tbsp",
             "tr": "2 yemek kaşığı"
-          }
+          },
+          "unit": "g"
         },
         {
+          "amount": 20,
           "grams": 20,
           "id": "lemon_juice",
           "name": {
@@ -3191,33 +3564,41 @@
           "note": {
             "en": "½ lemon",
             "tr": "yarım limon"
-          }
+          },
+          "unit": "ml"
         },
         {
+          "amount": 2,
+          "detail": {
+            "en": "medium",
+            "tr": "orta boy"
+          },
           "grams": 200,
           "id": "tomato",
           "name": {
             "en": "Tomatoes",
             "tr": "Domates"
           },
-          "note": {
-            "en": "2 medium",
-            "tr": "2 orta boy"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 1,
+          "detail": {
+            "en": "large",
+            "tr": "büyük"
+          },
           "grams": 200,
           "id": "cucumber",
           "name": {
             "en": "Cucumber",
             "tr": "Salatalık"
           },
-          "note": {
-            "en": "1 large",
-            "tr": "1 büyük"
-          }
+          "note": null,
+          "unit": "piece"
         },
         {
+          "amount": 120,
           "grams": 120,
           "id": "bulgur",
           "name": {
@@ -3225,9 +3606,10 @@
             "tr": "Bulgur"
           },
           "note": {
-            "en": "⅔ cup",
-            "tr": "⅔ su bardağı"
-          }
+            "en": "¾ cup",
+            "tr": "¾ su bardağı"
+          },
+          "unit": "g"
         }
       ],
       "per_serving": {

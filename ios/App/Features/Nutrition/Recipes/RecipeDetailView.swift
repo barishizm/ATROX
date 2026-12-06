@@ -2,8 +2,9 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The recipe page template every recipe uses: photo, tags, per-serving macros, scalable ingredients, steps, a tip,
-/// and a button that logs one serving to the diary.
+/// The recipe page template every recipe uses: a full-bleed photo, quick facts, per-serving macros, scalable
+/// ingredients in kitchen units that can be ticked off, steps that can be ticked off, cooking mode, a tip, and a
+/// button that logs one serving to the diary.
 struct RecipeDetailView: View {
     let recipe: Recipe
     let nutrition: NutritionModel
@@ -16,6 +17,12 @@ struct RecipeDetailView: View {
     @State private var saving = false
     @State private var added = false
     @State private var failed = false
+    @State private var cooking = false
+    @State private var checkedIngredients: Set<Int> = []
+    @State private var doneSteps: Set<Int> = []
+    @State private var titleVisible = false
+
+    private nonisolated static let heroHeight: CGFloat = 380
 
     init(recipe: Recipe, nutrition: NutritionModel) {
         self.recipe = recipe
@@ -27,25 +34,35 @@ struct RecipeDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                RecipePhoto(recipe: recipe, name: text.name, cornerRadius: Radius.xl)
-                    .frame(height: 260)
-                header
-                macros
-                ingredients
-                steps
-                if let tip = text.tip { tipCard(tip) }
-                Text("nutrition.recipes.sources")
-                    .font(DSFont.caption)
-                    .foregroundStyle(DSColor.textTertiary)
+            VStack(alignment: .leading, spacing: 0) {
+                hero
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    header
+                    facts
+                    macros
+                    ingredients
+                    steps
+                    if let tip = text.tip { tipCard(tip) }
+                    Text("nutrition.recipes.sources")
+                        .font(DSFont.caption)
+                        .foregroundStyle(DSColor.textTertiary)
+                }
+                .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.md)
+                .padding(.bottom, Spacing.xl)
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
+        .ignoresSafeArea(edges: .top)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top > Self.heroHeight - 120
+        } action: { _, visible in
+            withAnimation(.easeInOut(duration: 0.2)) { titleVisible = visible }
+        }
         .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(Text(verbatim: text.name))
+        .navigationTitle(Text(verbatim: titleVisible ? text.name : ""))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackgroundVisibility(titleVisible ? .automatic : .hidden, for: .navigationBar)
         .safeAreaInset(edge: .bottom) { addBar }
         .toolbar {
             if container.isAdmin, container.contentRemote != nil {
@@ -59,12 +76,37 @@ struct RecipeDetailView: View {
                 RecipeEditorView(existing: recipe, remote: remote, store: container.contentStore) { dismiss() }
             }
         }
+        .fullScreenCover(isPresented: $cooking) { RecipeCookingView(name: text.name, steps: text.steps) }
         .confirmationDialog("nutrition.recipes.add.meal", isPresented: $choosingMeal, titleVisibility: .visible) {
             ForEach(MealType.allCases, id: \.self) { meal in
                 Button(meal.titleKey) { Task { await add(to: meal) } }
             }
         }
         .accessibilityIdentifier("recipe-detail-\(recipe.id)")
+    }
+
+    // MARK: Hero
+
+    /// The photo runs under the status bar and stretches when pulled down; the bottom fades into the page.
+    private var hero: some View {
+        RecipePhoto(recipe: recipe, name: text.name, cornerRadius: 0)
+            .frame(height: Self.heroHeight)
+            .overlay(alignment: .bottom) {
+                LinearGradient(
+                    colors: [DSColor.background.opacity(0), DSColor.background.opacity(0.6), DSColor.background],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 160)
+            }
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 120)
+            }
+            .clipped()
+            .visualEffect { content, proxy in
+                let pull = max(0, proxy.frame(in: .scrollView).minY)
+                return content.scaleEffect(1 + pull / Self.heroHeight, anchor: .bottom)
+            }
     }
 
     // MARK: Header
@@ -78,18 +120,19 @@ struct RecipeDetailView: View {
                 Text(recipe.course.titleKey)
             }
             .font(DSFont.overline)
+            .textCase(.uppercase)
             .foregroundStyle(DSColor.textSecondary)
             Text(verbatim: text.name)
                 .font(DSFont.display)
                 .foregroundStyle(DSColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: text.summary)
                 .font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary)
-            ScrollView(.horizontal) {
+                .fixedSize(horizontal: false, vertical: true)
+            if recipe.diet != .anything || recipe.wait != nil {
                 HStack(spacing: Spacing.sm) {
-                    TagChip("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock", style: .accent)
-                    TagChip(recipe.difficulty.titleKey, systemImage: "chart.bar.fill")
                     if recipe.diet != .anything {
                         TagChip(recipe.diet.recipeTitleKey, systemImage: "leaf.fill", style: .success)
                     }
@@ -97,58 +140,117 @@ struct RecipeDetailView: View {
                         TagChip(wait.titleKey, systemImage: wait == .overnight ? "moon.zzz.fill" : "timer", style: .highlight)
                     }
                 }
+                .padding(.top, Spacing.xxs)
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
         }
+        .padding(.top, -Spacing.xl)
+    }
+
+    // MARK: Facts
+
+    private var facts: some View {
+        HStack(spacing: 0) {
+            fact("clock.fill", value: Text("nutrition.recipes.minutes \(recipe.activeMinutes)"), label: "nutrition.recipes.fact.time")
+            factDivider
+            fact("flame.fill", value: Text(verbatim: "\(recipe.perServing.kcal)"), label: "nutrition.recipes.macro.kcal")
+            factDivider
+            fact("chart.bar.fill", value: Text(recipe.difficulty.titleKey), label: "nutrition.recipes.filter.difficulty")
+            factDivider
+            fact("person.2.fill", value: Text(verbatim: "\(recipe.servings)"), label: "nutrition.recipes.fact.servings")
+        }
+        .padding(.vertical, Spacing.md)
+        .dsGlassFill(cornerRadius: Radius.lg)
+        .accessibilityIdentifier("recipe-facts")
+    }
+
+    private func fact(_ systemImage: String, value: Text, label: LocalizedStringKey) -> some View {
+        VStack(spacing: Spacing.xs) {
+            Image(systemName: systemImage).font(.callout).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+            value.font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var factDivider: some View {
+        Rectangle().fill(DSColor.separator).frame(width: 1, height: 36)
     }
 
     // MARK: Macros
 
     private var macros: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("nutrition.recipes.perServing").dsOverline()
+        let serving = recipe.perServing
+        let protein = serving.proteinG * 4, carbs = serving.carbsG * 4, fat = serving.fatG * 9
+        let total = max(1, protein + carbs + fat)
+        return Card {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("nutrition.recipes.perServing").dsOverline()
+                    Spacer()
+                    Text("nutrition.recipes.kcal \(serving.kcal)")
+                        .font(DSFont.numericSmall)
+                        .foregroundStyle(DSColor.textPrimary)
+                }
+                GeometryReader { proxy in
+                    HStack(spacing: 3) {
+                        Capsule().fill(DSColor.accentFill).frame(width: max(4, proxy.size.width * protein / total - 2))
+                        Capsule().fill(DSColor.highlightFill).frame(width: max(4, proxy.size.width * carbs / total - 2))
+                        Capsule().fill(DSColor.textTertiary)
+                    }
+                }
+                .frame(height: 8)
+                .accessibilityHidden(true)
                 HStack(alignment: .top) {
-                    macro("nutrition.recipes.macro.kcal", value: "\(recipe.perServing.kcal)")
-                    macro("nutrition.recipes.macro.protein", value: grams(recipe.perServing.proteinG))
-                    macro("nutrition.recipes.macro.carbs", value: grams(recipe.perServing.carbsG))
-                    macro("nutrition.recipes.macro.fat", value: grams(recipe.perServing.fatG))
+                    macro("nutrition.recipes.macro.protein", grams: serving.proteinG, share: protein / total, color: DSColor.accentFill)
+                    macro("nutrition.recipes.macro.carbs", grams: serving.carbsG, share: carbs / total, color: DSColor.highlight)
+                    macro("nutrition.recipes.macro.fat", grams: serving.fatG, share: fat / total, color: DSColor.textTertiary)
                 }
             }
         }
+        .accessibilityIdentifier("recipe-macros")
     }
 
-    private func macro(_ title: LocalizedStringKey, value: String) -> some View {
+    private func macro(_ title: LocalizedStringKey, grams: Double, share: Double, color: Color) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            HStack(spacing: Spacing.xs) {
+                Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Text("nutrition.recipes.grams \(Int(grams.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+                .font(DSFont.caption)
+                .foregroundStyle(DSColor.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func grams(_ value: Double) -> String { "\(Int(value.rounded())) g" }
-
     // MARK: Ingredients
 
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack {
-                sectionTitle("nutrition.recipes.ingredients")
-                Spacer()
-                Stepper(value: $servings, in: 1...8) {
-                    Text("nutrition.recipes.servings \(servings)")
-                        .font(DSFont.callout.weight(.semibold))
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    sectionTitle("nutrition.recipes.ingredients")
+                    Text("nutrition.recipes.ingredients.count \(recipe.ingredients.count)")
+                        .font(DSFont.caption)
                         .foregroundStyle(DSColor.textSecondary)
                 }
-                .fixedSize()
-                .accessibilityIdentifier("recipe-servings")
+                Spacer()
+                servingsControl
             }
             VStack(spacing: 0) {
                 ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
                     if index > 0 { Divider().overlay(DSColor.separator) }
-                    ingredientRow(ingredient)
+                    RecipeIngredientRow(
+                        recipe: recipe, ingredient: ingredient, servings: servings,
+                        usesPounds: nutrition.profile?.weightUnit == .pounds,
+                        checked: Binding(
+                            get: { checkedIngredients.contains(index) },
+                            set: { if $0 { checkedIngredients.insert(index) } else { checkedIngredients.remove(index) } }
+                        )
+                    )
                 }
             }
             .padding(.horizontal, Spacing.md)
@@ -156,65 +258,126 @@ struct RecipeDetailView: View {
         }
     }
 
-    private func ingredientRow(_ ingredient: RecipeIngredient) -> some View {
-        let language = locale.recipeLanguage
-        let amount = recipe.grams(of: ingredient, servings: servings)
-        return HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: ingredient.name[language] ?? ingredient.name["en"] ?? ingredient.id)
-                    .font(DSFont.body)
-                    .foregroundStyle(DSColor.textPrimary)
-                // The kitchen measure is written for the recipe's own serving count.
-                if servings == recipe.servings, let note = ingredient.note?[language] ?? ingredient.note?["en"] {
-                    Text(verbatim: note).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                }
-            }
-            Spacer(minLength: Spacing.md)
-            Group {
-                if nutrition.profile?.weightUnit == .pounds {
-                    Text("nutrition.recipes.ounces \(ingredient.ounces(grams: amount).formatted(.number.precision(.fractionLength(0...2))))")
-                } else {
-                    Text("nutrition.recipes.grams \(max(1, Int(amount.rounded())))")
-                }
-            }
-            .font(DSFont.numericSmall)
-            .foregroundStyle(DSColor.textPrimary)
+    /// − 2 servings + : scales every ingredient amount.
+    private var servingsControl: some View {
+        HStack(spacing: 0) {
+            servingsButton("minus", label: "nutrition.recipes.servings.fewer", enabled: servings > 1) { servings -= 1 }
+            Text("nutrition.recipes.servings \(servings)")
+                .font(DSFont.callout.weight(.semibold))
+                .foregroundStyle(DSColor.textPrimary)
+                .contentTransition(.numericText(value: Double(servings)))
+                .frame(minWidth: 84)
+            servingsButton("plus", label: "nutrition.recipes.servings.more", enabled: servings < 12) { servings += 1 }
         }
-        .padding(.vertical, Spacing.sm + 2)
-        .accessibilityElement(children: .combine)
+        .padding(Spacing.xxs)
+        .dsGlassFill(cornerRadius: 22)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recipe-servings")
+    }
+
+    private func servingsButton(_ systemImage: String, label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.play(.selection)
+            withAnimation(.snappy) { action() }
+        } label: {
+            Image(systemName: systemImage)
+                .font(.callout.weight(.bold))
+                .foregroundStyle(enabled ? DSColor.accent : DSColor.textTertiary)
+                .frame(width: 36, height: 36)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text(label))
     }
 
     // MARK: Steps
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionTitle("nutrition.recipes.steps")
-            ForEach(Array(text.steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .top, spacing: Spacing.md) {
-                    Text(verbatim: "\(index + 1)")
-                        .font(DSFont.numericSmall)
+            HStack(alignment: .center) {
+                sectionTitle("nutrition.recipes.steps")
+                Spacer()
+                Button {
+                    Haptics.play(.medium)
+                    cooking = true
+                } label: {
+                    Label("nutrition.recipes.cook.start", systemImage: "play.fill")
+                        .font(DSFont.callout.weight(.semibold))
                         .foregroundStyle(DSColor.onAccent)
-                        .frame(width: 28, height: 28)
-                        .background(DSColor.accent, in: Circle())
-                        .accessibilityHidden(true)
-                    Text(verbatim: step)
-                        .font(DSFont.body)
-                        .foregroundStyle(DSColor.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Spacing.md)
+                        .frame(minHeight: 36)
+                        .background(DSColor.accentFill, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(text.steps.isEmpty)
+                .accessibilityIdentifier("recipe-cook-start")
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(text.steps.enumerated()), id: \.offset) { index, step in
+                    stepRow(index: index, step: step, isLast: index == text.steps.count - 1)
                 }
             }
         }
     }
 
+    private func stepRow(index: Int, step: String, isLast: Bool) -> some View {
+        let done = doneSteps.contains(index)
+        return Button {
+            Haptics.play(.selection)
+            withAnimation(.snappy(duration: 0.25)) {
+                if done { doneSteps.remove(index) } else { doneSteps.insert(index) }
+            }
+        } label: {
+            HStack(alignment: .top, spacing: Spacing.md) {
+                VStack(spacing: 0) {
+                    ZStack {
+                        Circle().fill(done ? DSColor.success : DSColor.accentFill)
+                        if done {
+                            Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(DSColor.onAccent)
+                        } else {
+                            Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.onAccent)
+                        }
+                    }
+                    .frame(width: 30, height: 30)
+                    if !isLast {
+                        Rectangle().fill(DSColor.separator).frame(width: 2).frame(maxHeight: .infinity)
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(verbatim: step)
+                    .font(DSFont.body)
+                    .foregroundStyle(done ? DSColor.textTertiary : DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
+                    .padding(.bottom, isLast ? 0 : Spacing.lg)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(done ? .isSelected : [])
+        .accessibilityIdentifier("recipe-step-\(index + 1)")
+    }
+
     private func tipCard(_ tip: String) -> some View {
-        Card {
+        HStack(alignment: .top, spacing: Spacing.md) {
+            Image(systemName: "lightbulb.max.fill")
+                .font(.title3)
+                .foregroundStyle(DSColor.highlight)
+                .frame(width: 40, height: 40)
+                .background(DSColor.highlight.opacity(0.15), in: Circle())
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Label("nutrition.recipes.tip", systemImage: "lightbulb.fill")
-                    .font(DSFont.headline)
-                    .foregroundStyle(DSColor.highlight)
-                Text(verbatim: tip).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.highlight)
+                Text(verbatim: tip).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.highlight.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(DSColor.highlight.opacity(0.3), lineWidth: 1))
     }
 
     private func sectionTitle(_ key: LocalizedStringKey) -> some View {

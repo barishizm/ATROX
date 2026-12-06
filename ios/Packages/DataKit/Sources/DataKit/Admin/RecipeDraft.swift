@@ -7,11 +7,45 @@ public struct RecipeDraft: Sendable, Equatable {
         public var grams: Double
         public var nameEN: String
         public var nameTR: String
-        public init(id: String = UUID().uuidString.lowercased(), grams: Double = 0, nameEN: String = "", nameTR: String = "") {
+        /// The cooking amount in `unit`; 0 or no unit shows grams.
+        public var amount: Double
+        public var unit: RecipeUnit?
+        public var detailEN: String
+        public var detailTR: String
+        /// The household measure ("2 tbsp"), kept as it was: the editor does not show it.
+        public var note: [String: String]?
+
+        public init(
+            id: String = UUID().uuidString.lowercased(), grams: Double = 0, nameEN: String = "", nameTR: String = "",
+            amount: Double = 0, unit: RecipeUnit? = nil, detailEN: String = "", detailTR: String = "", note: [String: String]? = nil
+        ) {
             self.id = id
             self.grams = grams
             self.nameEN = nameEN
             self.nameTR = nameTR
+            self.amount = amount
+            self.unit = unit
+            self.detailEN = detailEN
+            self.detailTR = detailTR
+            self.note = note
+        }
+
+        /// The stored JSON of this ingredient.
+        var doc: JSONValue {
+            var fields: [String: JSONValue] = [
+                "id": .string(id), "grams": .number(grams),
+                "name": .object(["en": .string(nameEN), "tr": .string(nameTR.isEmpty ? nameEN : nameTR)]),
+            ]
+            if let unit, amount > 0 {
+                fields["amount"] = .number(amount)
+                fields["unit"] = .string(unit.rawValue)
+            }
+            let detail = detailEN.trimmingCharacters(in: .whitespaces)
+            if !detail.isEmpty {
+                fields["detail"] = .object(["en": .string(detail), "tr": .string(detailTR.isEmpty ? detail : detailTR)])
+            }
+            if let note { fields["note"] = .object(note.mapValues { .string($0) }) }
+            return .object(fields)
         }
     }
 
@@ -58,7 +92,11 @@ public struct RecipeDraft: Sendable, Equatable {
         fatG = recipe.perServing.fatG
         servingGrams = Double(recipe.perServing.grams)
         ingredients = recipe.ingredients.map {
-            Ingredient(id: $0.id, grams: $0.grams, nameEN: $0.name["en"] ?? "", nameTR: $0.name["tr"] ?? "")
+            Ingredient(
+                id: $0.id, grams: $0.grams, nameEN: $0.name["en"] ?? "", nameTR: $0.name["tr"] ?? "",
+                amount: $0.amount ?? 0, unit: $0.unit, detailEN: $0.detail?["en"] ?? "", detailTR: $0.detail?["tr"] ?? "",
+                note: $0.note
+            )
         }
         func text(_ code: String) -> Text {
             var value = Text()
@@ -112,12 +150,7 @@ public struct RecipeDraft: Sendable, Equatable {
                 "kcal": .int(Int(kcal.rounded())), "protein_g": .number(proteinG), "carbs_g": .number(carbsG),
                 "fat_g": .number(fatG), "grams": .int(Int(servingGrams.rounded())),
             ]),
-            "ingredients": .array(listed.map { item in
-                .object([
-                    "id": .string(item.id), "grams": .number(item.grams),
-                    "name": .object(["en": .string(item.nameEN), "tr": .string(item.nameTR.isEmpty ? item.nameEN : item.nameTR)]),
-                ])
-            }),
+            "ingredients": .array(listed.map(\.doc)),
             "translations": .object(["en": textValue(en, fallback: Text()), "tr": textValue(tr, fallback: en)]),
         ]
         if let wait { fields["wait"] = .string(wait.rawValue) }
