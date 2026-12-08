@@ -44,10 +44,10 @@ struct WorkoutLiveActivity: Widget {
 
 enum LiveStyle {
     /// Same values as `DSColor` on the dark palette; the extension does not link DesignSystem.
-    /// `accent` is the foreground-safe blue (#74A0FF), `accentFill` the exact brand blue (#105BFF).
-    static let accent = Color(red: 0x74 / 255, green: 0xA0 / 255, blue: 1)
-    static let accentFill = Color(red: 0x10 / 255, green: 0x5B / 255, blue: 1)
-    static let background = Color(red: 0x21 / 255, green: 0x23 / 255, blue: 0x2E / 255)
+    /// `accent` is the foreground-safe blue (#8CADFA), `accentFill` the exact brand blue (#3A6BE0), `background` the ink (#16181D).
+    static let accent = Color(red: 0x8C / 255, green: 0xAD / 255, blue: 0xFA / 255)
+    static let accentFill = Color(red: 0x3A / 255, green: 0x6B / 255, blue: 0xE0 / 255)
+    static let background = Color(red: 0x16 / 255, green: 0x18 / 255, blue: 0x1D / 255)
 }
 
 // MARK: Content

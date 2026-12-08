@@ -12,3 +12,6 @@ The meal icons in `ios/App/Resources/Assets.xcassets/Meal{Breakfast,Lunch,Dinner
 AI-generated (Higgsfield, GPT Image 2.6, medium quality, transparent background, 1024×1024): a coffee mug, a bowl of
 penne, a bowl of salad and a red apple, each prompted as a "soft 3D icon, matte felt texture like a plush toy". The
 output is cropped to its alpha bounds with 4% padding and saved at 72 px (@2x) and 108 px (@3x).
+
+The water cup icons in `ios/App/Resources/Assets.xcassets/Water{Tea,Glass,Large,Jug}.imageset` are made the same way:
+a Turkish tea glass on a saucer, a short glass of water, a tall glass of water with an ice cube and a glass water jug.

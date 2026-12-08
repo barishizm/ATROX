@@ -21,11 +21,12 @@ struct WaterCard: View {
     @State private var confirmed: Double?
     @State private var tick = 0
 
-    private static let cups: [(ml: Double, symbol: String, name: LocalizedStringKey, label: String)] = [
-        (125, "cup.and.saucer.fill", "nutrition.water.cup.tea", "125 ml"),
-        (250, "mug.fill", "nutrition.water.cup.glass", "250 ml"),
-        (500, "waterbottle.fill", "nutrition.water.cup.large", "500 ml"),
-        (1000, "flask.fill", "nutrition.water.cup.jug", "1 L")
+    /// `image` is the cup's illustration in the asset catalog.
+    private static let cups: [(ml: Double, image: String, name: LocalizedStringKey, label: String)] = [
+        (125, "WaterTea", "nutrition.water.cup.tea", "125 ml"),
+        (250, "WaterGlass", "nutrition.water.cup.glass", "250 ml"),
+        (500, "WaterLarge", "nutrition.water.cup.large", "500 ml"),
+        (1000, "WaterJug", "nutrition.water.cup.jug", "1 L")
     ]
 
     /// 1 = the goal, where the water reaches the top of the card.
@@ -57,9 +58,10 @@ struct WaterCard: View {
                 ZStack {
                     // A paler swell behind the front wave, out of step with it, gives the water depth.
                     WaterSurface(level: level, phase: -phase * 0.8 + 1.7)
-                        .fill(tint.opacity(0.28))
+                        .fill(tint.opacity(0.35))
+                    // Clear sky blue at the surface, deepening to real deep water below, never faded into the black.
                     WaterSurface(level: level, phase: phase)
-                        .fill(LinearGradient(colors: [tint.opacity(0.78), tint.opacity(0.32), tint.opacity(0.12)], startPoint: .top, endPoint: .bottom))
+                        .fill(LinearGradient(stops: [.init(color: tint, location: 0), .init(color: tint.opacity(0.8), location: 0.3), .init(color: DSColor.nutritionWaterDeep, location: 1)], startPoint: .top, endPoint: .bottom))
                     WaterSurface(level: level, phase: phase, edgeOnly: true)
                         .stroke(LinearGradient(colors: [.white.opacity(0.55), tint, .white.opacity(0.55)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5)
                 }
@@ -93,15 +95,23 @@ struct WaterCard: View {
         .frame(minHeight: 150)
     }
 
-    private func cupButton(_ cup: (ml: Double, symbol: String, name: LocalizedStringKey, label: String)) -> some View {
+    private func cupButton(_ cup: (ml: Double, image: String, name: LocalizedStringKey, label: String)) -> some View {
         let done = confirmed == cup.ml
         return Button { add(cup.ml) } label: {
             VStack(spacing: Spacing.xs) {
-                Image(systemName: done ? "checkmark" : cup.symbol).font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                    .contentTransition(.symbolEffect(.replace))
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 52, height: 52)
-                    .glassEffect(Glass.regular.tint(done ? DSColor.success : tint.opacity(0.7)).interactive(), in: Circle())
+                ZStack {
+                    if done {
+                        Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                            .transition(.scale.combined(with: .opacity))
+                    } else {
+                        Image(cup.image).resizable().scaledToFit().frame(width: 36, height: 36)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .dsAnimation(.snappy, value: done)
+                .frame(width: 52, height: 52)
+                .glassEffect(done ? Glass.regular.tint(DSColor.success).interactive() : Glass.regular.interactive(), in: Circle())
+                .accessibilityHidden(true)
                 Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
                 Text(verbatim: cup.label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }

@@ -107,61 +107,62 @@ public struct Palette: Sendable {
 
     public func level(_ level: ScoreLevel) -> RGB { levels[level.rawValue] }
 
-    /// Brand palette: pure black base, #105BFF blue, #FE8500 orange. Surfaces are lighter steps of the base.
+    /// Brand palette (2026-12-08): black base with neutral graphite surfaces, #3A6BE0 blue, #F0904A apricot, #16181D ink.
+    /// Every hue sits at the same muted-but-vivid chroma so they can share a screen without shouting.
     public static let dark = Palette(
         background: RGB(hex: 0x000000),
-        surface: RGB(hex: 0x2A2D3A),
-        surfaceRaised: RGB(hex: 0x343847),
-        surfaceOverlay: RGB(hex: 0x3E4354),
-        separator: RGB(hex: 0x4B5164),
-        textPrimary: RGB(hex: 0xF4F5F9),
-        textSecondary: RGB(hex: 0xB6BBC8),
-        textTertiary: RGB(hex: 0xA0A6B5),
-        accent: RGB(hex: 0x74A0FF), // #105BFF lightened until it holds AA on every dark surface
-        accentFill: RGB(hex: 0x105BFF),
+        surface: RGB(hex: 0x1E2026),
+        surfaceRaised: RGB(hex: 0x282A31),
+        surfaceOverlay: RGB(hex: 0x32353D),
+        separator: RGB(hex: 0x3E414A),
+        textPrimary: RGB(hex: 0xF3F4F6),
+        textSecondary: RGB(hex: 0xB0B4BD),
+        textTertiary: RGB(hex: 0x9599A3),
+        accent: RGB(hex: 0x8CADFA), // #3A6BE0 lightened until it holds AA on every dark surface
+        accentFill: RGB(hex: 0x3A6BE0),
         onAccent: RGB(hex: 0xFFFFFF),
-        highlight: RGB(hex: 0xFE8500),
-        highlightFill: RGB(hex: 0xFE8500),
-        onHighlight: RGB(hex: 0x21232E),
-        success: RGB(hex: 0x3DDC97),
-        warning: RGB(hex: 0xFFC53D),
-        error: RGB(hex: 0xFF7777),
+        highlight: RGB(hex: 0xF0904A),
+        highlightFill: RGB(hex: 0xF0904A),
+        onHighlight: RGB(hex: 0x16181D),
+        success: RGB(hex: 0x5CC98E),
+        warning: RGB(hex: 0xE9B949),
+        error: RGB(hex: 0xF07A70),
         levels: [
             RGB(hex: 0x9AA3B2), // beginner  – steel
-            RGB(hex: 0x4CC2FF), // developing – sky
-            RGB(hex: 0x2EE6C5), // intermediate – teal
-            RGB(hex: 0xFFC53D), // advanced – amber
-            RGB(hex: 0xFF8A3D), // expert – orange
-            RGB(hex: 0xC48BFF)  // elite – violet
+            RGB(hex: 0x5BB8F0), // developing – sky
+            RGB(hex: 0x4FCDB4), // intermediate – teal
+            RGB(hex: 0xE9B949), // advanced – amber
+            RGB(hex: 0xF0904A), // expert – apricot
+            RGB(hex: 0xB79AF5)  // elite – violet
         ]
     )
 
     /// Same hues, darkened so they hold AA on white/light-gray surfaces.
     public static let light = Palette(
-        background: RGB(hex: 0xF2F4F7),
+        background: RGB(hex: 0xF4F5F7),
         surface: RGB(hex: 0xFFFFFF),
-        surfaceRaised: RGB(hex: 0xEDEFF3),
-        surfaceOverlay: RGB(hex: 0xE1E5EB),
-        separator: RGB(hex: 0xD3D8E0),
-        textPrimary: RGB(hex: 0x21232E),
-        textSecondary: RGB(hex: 0x474F5B),
-        textTertiary: RGB(hex: 0x515A68),
-        accent: RGB(hex: 0x0E51E3), // #105BFF nudged darker so tinted chips hold AA
-        accentFill: RGB(hex: 0x105BFF),
+        surfaceRaised: RGB(hex: 0xEEF0F3),
+        surfaceOverlay: RGB(hex: 0xE3E6EA),
+        separator: RGB(hex: 0xD6DAE0),
+        textPrimary: RGB(hex: 0x16181D),
+        textSecondary: RGB(hex: 0x4A4F59),
+        textTertiary: RGB(hex: 0x575C66),
+        accent: RGB(hex: 0x2850B4), // #3A6BE0 darkened so tinted chips hold AA
+        accentFill: RGB(hex: 0x3A6BE0),
         onAccent: RGB(hex: 0xFFFFFF),
-        highlight: RGB(hex: 0x934D00), // #FE8500 darkened for AA text on light surfaces
-        highlightFill: RGB(hex: 0xFE8500),
-        onHighlight: RGB(hex: 0x21232E),
-        success: RGB(hex: 0x076B41),
-        warning: RGB(hex: 0x7A4F00),
-        error: RGB(hex: 0xB32323),
+        highlight: RGB(hex: 0x95480A), // #F0904A darkened for AA text on light surfaces
+        highlightFill: RGB(hex: 0xF0904A),
+        onHighlight: RGB(hex: 0x16181D),
+        success: RGB(hex: 0x186639),
+        warning: RGB(hex: 0x7A5200),
+        error: RGB(hex: 0x9E2F26),
         levels: [
-            RGB(hex: 0x515A68),
-            RGB(hex: 0x095F91),
-            RGB(hex: 0x076B59),
-            RGB(hex: 0x7A4F00),
-            RGB(hex: 0x9C4100),
-            RGB(hex: 0x7336BB)
+            RGB(hex: 0x575C66),
+            RGB(hex: 0x0B6396),
+            RGB(hex: 0x0A6B5A),
+            RGB(hex: 0x7A5200),
+            RGB(hex: 0x95480A),
+            RGB(hex: 0x6E43BF)
         ]
     )
 }
