@@ -194,17 +194,17 @@ struct RecipeDetailView: View {
                 }
                 GeometryReader { proxy in
                     HStack(spacing: 3) {
-                        Capsule().fill(DSColor.accentFill).frame(width: max(4, proxy.size.width * protein / total - 2))
-                        Capsule().fill(DSColor.highlightFill).frame(width: max(4, proxy.size.width * carbs / total - 2))
-                        Capsule().fill(DSColor.textTertiary)
+                        Capsule().fill(DSColor.nutritionProtein).frame(width: max(4, proxy.size.width * protein / total - 2))
+                        Capsule().fill(DSColor.nutritionCarbs).frame(width: max(4, proxy.size.width * carbs / total - 2))
+                        Capsule().fill(DSColor.nutritionFat)
                     }
                 }
                 .frame(height: 8)
                 .accessibilityHidden(true)
                 HStack(alignment: .top) {
-                    macro("nutrition.recipes.macro.protein", grams: serving.proteinG, share: protein / total, color: DSColor.accentFill)
-                    macro("nutrition.recipes.macro.carbs", grams: serving.carbsG, share: carbs / total, color: DSColor.highlight)
-                    macro("nutrition.recipes.macro.fat", grams: serving.fatG, share: fat / total, color: DSColor.textTertiary)
+                    macro("nutrition.recipes.macro.protein", grams: serving.proteinG, share: protein / total, color: DSColor.nutritionProtein)
+                    macro("nutrition.recipes.macro.carbs", grams: serving.carbsG, share: carbs / total, color: DSColor.nutritionCarbs)
+                    macro("nutrition.recipes.macro.fat", grams: serving.fatG, share: fat / total, color: DSColor.nutritionFat)
                 }
             }
         }

@@ -36,7 +36,7 @@ göre yüzdelik dilim) üretir; DeepSeek V4.1 Flash tabanlı **AI Spor Koçu** k
 - **AI Koç:** Supabase Edge Function proxy → yalnızca resmi DeepSeek API `deepseek-flash` (OpenRouter kullanılmaz,
   2026-11-14). API anahtarı asla uygulamaya girmez.
 - **Gelir:** Freemium, StoreKit 2 aboneliği. **Diller:** Türkçe + İngilizce (String Catalog).
-- **Tasarım:** Koyu, atletik, veri odaklı; üç marka rengi (`#21232E` zemin, `#105BFF` mavi, `#FE8500` turuncu); Liquid Glass ile uyumlu.
+- **Tasarım:** Koyu, atletik, veri odaklı; modern-minimal, üç marka rengi (`#16181D` mürekkep, `#3A6BE0` mavi, `#F0904A` kayısı); Liquid Glass ile uyumlu.
 
 ## Depo yapısı (hedef)
 

@@ -33,9 +33,7 @@ struct NutritionMealsCard: View {
         return HStack(spacing: Spacing.sm) {
             Button { onOpen(meal) } label: {
                 HStack(spacing: Spacing.sm) {
-                    Image(systemName: meal.systemImage).font(.title3).foregroundStyle(tint)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .frame(width: 44, height: 44).glassEffect(Glass.regular, in: Circle()).accessibilityHidden(true)
+                    MealBadge(image: meal.imageName, share: model.mealBudgets?[meal].map { Double(eaten) / Double(max($0, 1)) }, tint: tint)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         HStack(spacing: Spacing.xxs) {
                             Text(meal.titleKey).font(DSFont.headline)
@@ -61,6 +59,30 @@ struct NutritionMealsCard: View {
             .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
         }
         .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
+    }
+}
+
+/// The meal's illustration on a glass disc, ringed by how much of the meal's share of the day is eaten.
+private struct MealBadge: View {
+    /// Asset name of the meal's illustration.
+    let image: String
+    /// Eaten over the meal's budget; nil before a target is set, when the ring is left out.
+    let share: Double?
+    let tint: Color
+
+    var body: some View {
+        ZStack {
+            Color.clear.glassEffect(Glass.regular, in: Circle())
+            if let share, share > 0 {
+                Circle().trim(from: 0, to: min(share, 1))
+                    .stroke(share > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .dsAnimation(.easeOut(duration: 0.6), value: share)
+            }
+            Image(image).resizable().scaledToFit().frame(width: 30, height: 30)
+        }
+        .frame(width: 44, height: 44)
+        .accessibilityHidden(true)
     }
 }
 

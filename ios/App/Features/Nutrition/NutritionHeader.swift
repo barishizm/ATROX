@@ -60,7 +60,7 @@ struct NutritionHeader<Options: View>: View {
     }
 }
 
-/// Diary | Recipes switch under the header, drawn as a glass capsule with a tinted glass thumb.
+/// Diary | Recipes switch under the header, drawn as a glass capsule with a neutral thumb, so it sits with every block colour.
 struct NutritionTabPicker: View {
     @Binding var selection: NutritionTab
     @Namespace private var pill
@@ -70,11 +70,11 @@ struct NutritionTabPicker: View {
             ForEach(NutritionTab.allCases) { tab in
                 Button { withAnimation(.snappy) { selection = tab } } label: {
                     Text(tab.titleKey).font(DSFont.headline)
-                        .foregroundStyle(selection == tab ? DSColor.onAccent : DSColor.textPrimary)
+                        .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
                             if selection == tab {
-                                Capsule().fill(DSColor.accentFill).matchedGeometryEffect(id: "pill", in: pill)
+                                Capsule().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
                         .contentShape(Capsule())
@@ -99,7 +99,8 @@ struct NutritionBackdrop: View {
         ZStack {
             Color.black
             if let tint {
-                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: .top, startRadius: 0, endRadius: 520)
+                // Centred a little below the top edge, so the brightest light sits behind the tab switch, not under the header.
+                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: UnitPoint(x: 0.5, y: 0.12), startRadius: 0, endRadius: 560)
             }
         }
         .animation(.easeInOut(duration: 0.45), value: tint)

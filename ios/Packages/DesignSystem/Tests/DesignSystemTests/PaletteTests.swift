@@ -35,13 +35,14 @@ import Testing
         }
     }
 
-    /// The three brand colors are exact: #21232E base, #105BFF blue fill, #FE8500 orange fill.
+    /// The three brand colors are exact: #16181D ink, #3A6BE0 blue fill, #F0904A apricot fill.
     @Test func brandColorsAreExact() {
         #expect(Palette.dark.background == RGB(hex: 0x000000))
-        #expect(Palette.light.textPrimary == RGB(hex: 0x21232E))
+        #expect(Palette.light.textPrimary == RGB(hex: 0x16181D))
         for p in [Palette.dark, Palette.light] {
-            #expect(p.accentFill == RGB(hex: 0x105BFF))
-            #expect(p.highlightFill == RGB(hex: 0xFE8500))
+            #expect(p.accentFill == RGB(hex: 0x3A6BE0))
+            #expect(p.highlightFill == RGB(hex: 0xF0904A))
+            #expect(p.onHighlight == RGB(hex: 0x16181D))
         }
     }
 
@@ -71,6 +72,30 @@ import Testing
             #expect(l == l.sorted())
         } else {
             #expect(l[1] > l[0] && l[2] < l[1] && l[3] < l[2])
+        }
+    }
+}
+
+@Suite struct NutritionPaletteTests {
+    static let foreground: [(String, NutritionPalette.Pair)] = [
+        ("green", NutritionPalette.green), ("water", NutritionPalette.water),
+        ("protein", NutritionPalette.protein), ("carbs", NutritionPalette.carbs), ("fat", NutritionPalette.fat)
+    ]
+
+    /// Block and macro colours are used as text and icons on cards, so they hold AA there.
+    @Test(arguments: foreground) func readableOnSurfaces(name: String, pair: NutritionPalette.Pair) {
+        for surface in [Palette.dark.background, Palette.dark.surface, Palette.dark.surfaceRaised] {
+            #expect(RGB.contrast(pair.dark, surface) >= 4.5, "dark \(name) on \(surface)")
+        }
+        for surface in [Palette.light.surface, Palette.light.surfaceRaised] {
+            #expect(RGB.contrast(pair.light, surface) >= 4.5, "light \(name) on \(surface)")
+        }
+    }
+
+    /// The diary's action buttons put ink on the dark-mode block colours.
+    @Test func inkHoldsOnBlockFills() {
+        for fill in [NutritionPalette.green.dark, NutritionPalette.water.dark, Palette.dark.highlightFill] {
+            #expect(RGB.contrast(Palette.dark.onHighlight, fill) >= 4.5, "ink on \(fill)")
         }
     }
 }

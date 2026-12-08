@@ -9,7 +9,7 @@ enum DiaryBlock: String, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .calories: DSColor.nutritionGreen
-        case .water: DSColor.nutritionTeal
+        case .water: DSColor.nutritionWater
         case .fasting: DSColor.highlight
         }
     }
@@ -80,7 +80,7 @@ struct DiaryNextStrip: View {
     static let height: CGFloat = 52
 }
 
-/// The main action of a block, filled in the block's colour with dark text so it holds contrast on any hue.
+/// The main action of a block, filled in the block's colour with ink text so it holds contrast on any hue.
 struct DiaryActionButton: View {
     let title: LocalizedStringKey
     let tint: Color
@@ -94,7 +94,7 @@ struct DiaryActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(DSFont.headline).foregroundStyle(Color.black)
+            Text(title).font(DSFont.headline).foregroundStyle(DSColor.onHighlight)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                 .background(tint, in: Capsule())
         }

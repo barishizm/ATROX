@@ -92,7 +92,9 @@ struct NutritionRootView: View {
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
                 .background {
-                    LinearGradient(colors: [.black, .black.opacity(0.9), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                    // Fades out to nothing at its lower edge, so the block's glow runs on under the header instead of
+                    // stopping at a dark line.
+                    LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.55), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
                         .ignoresSafeArea(edges: .top)
                 }
         }
