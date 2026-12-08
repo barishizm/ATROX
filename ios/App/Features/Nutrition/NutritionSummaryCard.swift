@@ -95,7 +95,8 @@ struct NutritionSummaryCard: View {
             .accessibilityIdentifier("nutrition-target-edit")
         } else {
             VStack(spacing: Spacing.xs) {
-                Text("nutrition.target.missing").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                Text("nutrition.target.missing").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 SecondaryButton("nutrition.target.set", systemImage: "target") { onTarget() }
                     .accessibilityIdentifier("nutrition-target-set")
             }

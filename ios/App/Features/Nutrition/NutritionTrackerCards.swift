@@ -16,6 +16,7 @@ struct WaterCard: View {
     let model: NutritionModel
     @Environment(\.locale) private var locale
     @Environment(\.diaryTint) private var tint
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The cup whose button is showing its confirmation.
     @State private var confirmed: Double?
     @State private var tick = 0
@@ -51,25 +52,39 @@ struct WaterCard: View {
         let level = min(max(progress, 0), 1)
         let topShape = UnevenRoundedRectangle(topLeadingRadius: Radius.lg, topTrailingRadius: Radius.lg, style: .continuous)
         return ZStack {
-            TimelineView(.animation) { context in
-                WaterSurface(level: level, phase: context.date.timeIntervalSinceReferenceDate * 2.2)
-                    .fill(LinearGradient(colors: [tint.opacity(0.85), tint.opacity(0.45)], startPoint: .top, endPoint: .bottom))
-                    .animation(.easeInOut(duration: 1.1), value: level)
+            TimelineView(.animation(paused: reduceMotion)) { context in
+                let phase = context.date.timeIntervalSinceReferenceDate * 2.2
+                ZStack {
+                    // A paler swell behind the front wave, out of step with it, gives the water depth.
+                    WaterSurface(level: level, phase: -phase * 0.8 + 1.7)
+                        .fill(tint.opacity(0.28))
+                    WaterSurface(level: level, phase: phase)
+                        .fill(LinearGradient(colors: [tint.opacity(0.78), tint.opacity(0.32), tint.opacity(0.12)], startPoint: .top, endPoint: .bottom))
+                    WaterSurface(level: level, phase: phase, edgeOnly: true)
+                        .stroke(LinearGradient(colors: [.white.opacity(0.55), tint, .white.opacity(0.55)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5)
+                }
+                .animation(.easeInOut(duration: 1.1), value: level)
             }
             .clipShape(topShape)
             VStack(spacing: Spacing.sm) {
                 Image(systemName: "drop.fill").font(.title).foregroundStyle(tint).accessibilityHidden(true)
                 Text("nutrition.water.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: liters(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
-                Text("nutrition.water.goal \(liters(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .contentTransition(.numericText(value: model.waterMl))
+                    .dsAnimation(.snappy, value: model.waterMl)
+                    .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
+                // Drawn over the water as it rises, so it is lightened from the primary text rather than greyed.
+                Text("nutrition.water.goal \(liters(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if model.waterMl > 0 {
                 Button { Task { await model.removeWater() } } label: {
                     Image(systemName: "arrow.uturn.backward").font(.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        .frame(width: 34, height: 34).glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Circle())
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 }
+                .padding(Spacing.xxs)
                 .accessibilityLabel(Text("nutrition.water.undo"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
@@ -118,6 +133,8 @@ struct WaterCard: View {
 private struct WaterSurface: Shape {
     var level: CGFloat
     var phase: Double
+    /// Only the wavy surface line, for the highlight drawn along the top of the water.
+    var edgeOnly = false
 
     var animatableData: CGFloat {
         get { level }
@@ -129,11 +146,20 @@ private struct WaterSurface: Shape {
         guard level > 0.001 else { return path }
         let top = rect.height * (1 - level)
         let amplitude = 5 * sin(Double.pi * Double(min(level, 1)))
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
         for x in stride(from: rect.minX, through: rect.maxX, by: 4) {
             let y = top + amplitude * sin(Double(x / max(rect.width, 1)) * 2 * .pi * 1.5 + phase)
-            path.addLine(to: CGPoint(x: x, y: y))
+            if x == rect.minX {
+                if edgeOnly { path.move(to: CGPoint(x: x, y: y)) } else {
+                    path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+                    path.addLine(to: CGPoint(x: x, y: y))
+                }
+            } else {
+                path.addLine(to: CGPoint(x: x, y: y))
+            }
         }
+        // The stride can stop short of the right edge; finish the surface there.
+        path.addLine(to: CGPoint(x: rect.maxX, y: top + amplitude * sin(2 * .pi * 1.5 + phase)))
+        guard !edgeOnly else { return path }
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         path.closeSubpath()
         return path
@@ -145,6 +171,7 @@ struct FastingCard: View {
     let model: NutritionModel
     let onStart: () -> Void
     @Environment(\.diaryTint) private var tint
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Card {
@@ -166,6 +193,7 @@ struct FastingCard: View {
             Text("nutrition.fasting.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             ring(progress: 0) {
                 Image(systemName: "hourglass").font(.system(size: 44)).foregroundStyle(tint).accessibilityHidden(true)
+                    .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 4)), isActive: !reduceMotion)
             }
             Text("nutrition.fasting.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             if let last = model.lastFinishedFast, let end = last.input.endedAt {
@@ -195,15 +223,9 @@ struct FastingCard: View {
         }
     }
 
-    private func ring(progress: Double, @ViewBuilder center: () -> some View) -> some View {
-        ZStack {
-            Circle().stroke(DSColor.separator, lineWidth: 14)
-            Circle().trim(from: 0, to: progress)
-                .stroke(tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            center()
-        }
-        .frame(width: 150, height: 150)
+    private func ring(progress: Double, @ViewBuilder center: @escaping () -> some View) -> some View {
+        DiaryRing(progress: progress, tint: tint) { center() }
+            .frame(width: 150, height: 150)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 

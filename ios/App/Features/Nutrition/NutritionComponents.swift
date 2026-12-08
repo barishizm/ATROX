@@ -17,23 +17,20 @@ struct CalorieRing: View {
     }
 
     var body: some View {
-        ZStack {
-            Circle().stroke(DSColor.separator, lineWidth: 14)
-            Circle()
-                .trim(from: 0, to: min(progress, 1))
-                .stroke(progress > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.easeOut(duration: 0.4), value: progress)
+        DiaryRing(progress: progress, tint: tint, overTint: DSColor.warning) {
             VStack(spacing: Spacing.xxs) {
                 if target != nil {
                     let left = Int((allowance - consumed).rounded())
                     Text(verbatim: "\(abs(left))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                        .contentTransition(.numericText(value: Double(left)))
                     Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 } else {
                     Text(verbatim: "\(Int(consumed.rounded()))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                        .contentTransition(.numericText(value: consumed))
                     Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             }
+            .dsAnimation(.snappy, value: consumed)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: 150, height: 150)
@@ -52,14 +49,19 @@ struct MacroBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            HStack(spacing: Spacing.xxs + 2) {
+                Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
+                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            }
             Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
             GeometryReader { proxy in
+                let width = proxy.size.width * min(fraction, 1)
                 ZStack(alignment: .leading) {
                     Capsule().fill(DSColor.separator)
-                    Capsule().fill(tint).frame(width: proxy.size.width * min(fraction, 1))
+                    Capsule().fill(tint).frame(width: fraction > 0 ? max(width, 6) : 0)
                 }
+                .dsAnimation(.easeOut(duration: 0.6), value: fraction)
             }
             .frame(height: 6)
         }

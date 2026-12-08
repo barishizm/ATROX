@@ -99,7 +99,8 @@ struct NutritionBackdrop: View {
         ZStack {
             Color.black
             if let tint {
-                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: .top, startRadius: 0, endRadius: 520)
+                // Centred a little below the top edge, so the brightest light sits behind the tab switch, not under the header.
+                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: UnitPoint(x: 0.5, y: 0.12), startRadius: 0, endRadius: 560)
             }
         }
         .animation(.easeInOut(duration: 0.45), value: tint)
