@@ -33,7 +33,7 @@ struct NutritionMealsCard: View {
         return HStack(spacing: Spacing.sm) {
             Button { onOpen(meal) } label: {
                 HStack(spacing: Spacing.sm) {
-                    MealBadge(symbol: meal.systemImage, share: model.mealBudgets?[meal].map { Double(eaten) / Double(max($0, 1)) }, tint: tint)
+                    MealBadge(image: meal.imageName, share: model.mealBudgets?[meal].map { Double(eaten) / Double(max($0, 1)) }, tint: tint)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         HStack(spacing: Spacing.xxs) {
                             Text(meal.titleKey).font(DSFont.headline)
@@ -62,9 +62,10 @@ struct NutritionMealsCard: View {
     }
 }
 
-/// The meal's symbol on a glass disc, ringed by how much of the meal's share of the day is eaten.
+/// The meal's illustration on a glass disc, ringed by how much of the meal's share of the day is eaten.
 private struct MealBadge: View {
-    let symbol: String
+    /// Asset name of the meal's illustration.
+    let image: String
     /// Eaten over the meal's budget; nil before a target is set, when the ring is left out.
     let share: Double?
     let tint: Color
@@ -78,8 +79,7 @@ private struct MealBadge: View {
                     .rotationEffect(.degrees(-90))
                     .dsAnimation(.easeOut(duration: 0.6), value: share)
             }
-            Image(systemName: symbol).font(.title3).foregroundStyle(tint)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            Image(image).resizable().scaledToFit().frame(width: 30, height: 30)
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)

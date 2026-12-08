@@ -85,6 +85,16 @@ extension MealType {
         }
     }
 
+    /// A small AI-generated illustration (Higgsfield; see tools/README.md): coffee, pasta, salad, apple.
+    var imageName: String {
+        switch self {
+        case .breakfast: "MealBreakfast"
+        case .lunch: "MealLunch"
+        case .dinner: "MealDinner"
+        case .snack: "MealSnack"
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .breakfast: "sunrise"
