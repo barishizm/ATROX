@@ -61,9 +61,19 @@ struct WaterCard: View {
                         .fill(tint.opacity(0.35))
                     // Clear sky blue at the surface, deepening to real deep water below, never faded into the black.
                     WaterSurface(level: level, phase: phase)
-                        .fill(LinearGradient(stops: [.init(color: tint, location: 0), .init(color: tint.opacity(0.8), location: 0.3), .init(color: DSColor.nutritionWaterDeep, location: 1)], startPoint: .top, endPoint: .bottom))
+                        .fill(LinearGradient(
+                            stops: [
+                                .init(color: tint, location: 0),
+                                .init(color: tint.opacity(0.8), location: 0.3),
+                                .init(color: DSColor.nutritionWaterDeep, location: 1)
+                            ],
+                            startPoint: .top, endPoint: .bottom
+                        ))
                     WaterSurface(level: level, phase: phase, edgeOnly: true)
-                        .stroke(LinearGradient(colors: [.white.opacity(0.55), tint, .white.opacity(0.55)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5)
+                        .stroke(
+                            LinearGradient(colors: [.white.opacity(0.55), tint, .white.opacity(0.55)], startPoint: .leading, endPoint: .trailing),
+                            lineWidth: 1.5
+                        )
                 }
                 .animation(.easeInOut(duration: 1.1), value: level)
             }
