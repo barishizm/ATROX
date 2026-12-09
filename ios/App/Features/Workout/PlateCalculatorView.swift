@@ -63,7 +63,7 @@ struct PlateCalculatorView: View {
                 alternatives
             }
             .scrollContentBackground(.hidden)
-            .background(DSColor.background)
+            .workoutScreen()
             .navigationTitle("plates.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } } }

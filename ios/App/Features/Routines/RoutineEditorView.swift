@@ -25,7 +25,7 @@ struct RoutineEditorView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("routine.editor.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }

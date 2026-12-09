@@ -3,58 +3,62 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The overall 0–100 strength score card on the Workout tab (P067). Its model also feeds the widgets and publishes
-/// the score to the social layer.
-struct TodayRootView: View {
-    @Environment(AppContainer.self) private var container
-    @State private var model: TodayModel?
-    @State private var failed = false
+/// The overall 0–100 strength score on the Workout tab (P067): the ring on the left, what changed on the right.
+/// Its model belongs to `WorkoutRootView`, which also feeds the week strip and today's day from it.
+struct StrengthScoreCard: View {
+    let model: TodayModel
+    let onOpenAnalysis: () -> Void
 
     var body: some View {
         Group {
-            if let model {
-                if model.isLoading { LoadingState() } else { scoreCard(model) }
-            } else if failed {
-                ErrorState(message: "today.error") { Task { await prepare() } }
-            } else {
-                LoadingState()
+            switch model.status {
+            case .noData: noScore
+            case .provisional(let missing): scored(provisional: true, missing: missing)
+            case .full: scored(provisional: false, missing: [])
             }
         }
-        .frame(maxWidth: .infinity)
-        .howItWorksButton()
-        .task(id: container.unitRevision) { await prepare(rebuild: container.unitRevision > 0) }
-        .task(id: TodayReload(data: container.dataRevision, plan: model?.planSignature)) { await model?.load() }
         .accessibilityIdentifier("today-root")
     }
 
-    // MARK: Score
-
-    @ViewBuilder
-    private func scoreCard(_ model: TodayModel) -> some View {
-        switch model.status {
-        case .noData: noScoreCard(model)
-        case .provisional(let missing): scoreHero(model, provisional: true, missing: missing)
-        case .full: scoreHero(model, provisional: false, missing: [])
-        }
-    }
-
-    private func scoreHero(_ model: TodayModel, provisional: Bool, missing: [String]) -> some View {
+    private func scored(provisional: Bool, missing: [String]) -> some View {
         Card {
-            VStack(spacing: Spacing.md) {
-                HStack {
-                    Text("today.score.title").font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
-                    Spacer()
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                HStack(alignment: .center, spacing: Spacing.md) {
+                    if let overall = model.overall {
+                        ScoreRing(score: overall.score, diameter: 92, lineWidth: 9, showsLevel: false)
+                            .accessibilityIdentifier("today-score-ring")
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text("today.score.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        if let overall = model.overall {
+                            Text(verbatim: ScoreLevel(score: overall.score).localizedName(locale: model.context.locale))
+                                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.level(ScoreLevel(score: overall.score)))
+                        }
+                        changeText
+                        if provisional {
+                            Label("today.score.provisional", systemImage: "hourglass")
+                                .font(DSFont.footnote).foregroundStyle(DSColor.warning)
+                        }
+                    }
+                    Spacer(minLength: 0)
                     if let overall = model.overall, !provisional {
                         OverallShareButton(score: overall.score, population: model.population)
+                            .foregroundStyle(DSColor.textSecondary)
                     }
                 }
-                if let overall = model.overall {
-                    ScoreRing(score: overall.score, diameter: 190, lineWidth: 16).frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("today-score-ring")
+                if provisional { provisionalHint }
+                Button(action: onOpenAnalysis) {
+                    HStack {
+                        Text("workout.score.open")
+                        Spacer()
+                        Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
+                    }
+                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    .frame(minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
                 }
-                if provisional { TagChip("today.score.provisional", systemImage: "hourglass", style: .warning) }
-                changeText(model)
-                if provisional { provisionalHint(model, missing: missing) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("today-open-analysis")
             }
         }
         .accessibilityElement(children: .contain)
@@ -62,39 +66,41 @@ struct TodayRootView: View {
     }
 
     @ViewBuilder
-    private func changeText(_ model: TodayModel) -> some View {
+    private var changeText: some View {
         if let change = model.facts?.overallChange, abs(change) >= 0.5 {
             let value = Int(change.rounded())
             Text("today.score.change \(value > 0 ? "+\(value)" : "\(value)")")
-                .font(DSFont.callout).foregroundStyle(value > 0 ? DSColor.success : DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(value > 0 ? DSColor.success : DSColor.textSecondary)
                 .accessibilityIdentifier("today-score-change")
         }
     }
 
-    private func provisionalHint(_ model: TodayModel, missing: [String]) -> some View {
+    private var provisionalHint: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("today.score.provisional.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("today.score.provisional.body").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             if let name = model.hintName {
                 Label("today.score.hint \(name)", systemImage: "plus.circle")
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .accessibilityIdentifier("today-score-hint")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func noScoreCard(_ model: TodayModel) -> some View {
+    private var noScore: some View {
         Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("today.score.title").font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
-                Text(noScoreMessage(model)).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("today.score.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today-score-empty")
     }
 
-    private func noScoreMessage(_ model: TodayModel) -> LocalizedStringKey {
+    private var noScoreMessage: LocalizedStringKey {
         switch model.unavailable {
         case .noBodyweight: "today.score.none.weight"
         case .noProfile: "today.score.none.profile"
@@ -102,21 +108,10 @@ struct TodayRootView: View {
         default: "today.score.none"
         }
     }
-
-    private func prepare(rebuild: Bool = false) async {
-        if rebuild { model = nil }
-        guard model == nil else { return }
-        guard let created = await container.makeTodayModel() else {
-            failed = true
-            return
-        }
-        model = created
-        await created.load()
-    }
 }
 
-/// What makes the Today tab reload: new data, or a changed active program or weekly plan.
-private struct TodayReload: Hashable {
+/// What makes the Workout tab's score and plan reload: new data, or a changed active program or weekly plan.
+struct TodayReload: Hashable {
     let data: AppContainer.DataRevision
     let plan: String?
 }

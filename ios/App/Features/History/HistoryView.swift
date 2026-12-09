@@ -18,7 +18,7 @@ struct HistoryView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("history.title")
         .task { await prepare() }
         .accessibilityIdentifier("history-root")
@@ -63,6 +63,7 @@ struct HistoryView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .overlay(alignment: .bottom) { undoBanner(model) }
         .task(id: container.historyEvents.version) { if model.didLoad { await model.refresh() } }
@@ -87,7 +88,7 @@ struct HistoryView: View {
                         .accessibilityIdentifier("history-month-next")
                 }
                 MonthCalendarView(month: model.month, trainedDays: model.monthSummary.trainedDays, calendar: model.calendar)
-                Divider()
+                Divider().overlay(DSColor.separator)
                 monthTotals(model)
             }
         }
@@ -97,7 +98,7 @@ struct HistoryView: View {
 
     private func monthTotals(_ model: HistoryModel) -> some View {
         let summary = model.monthSummary
-        return HStack {
+        return HStack(alignment: .top, spacing: Spacing.md) {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: HistoryContext.durationText(summary.totalDuration))
             totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
@@ -106,11 +107,12 @@ struct HistoryView: View {
     }
 
     private func totalCell(_ title: LocalizedStringKey, value: String) -> some View {
-        VStack(spacing: Spacing.xxs) {
-            Text(title).dsOverline()
-            Text(verbatim: value).font(DSFont.numericSmall).minimumScaleFactor(0.7).lineLimit(1)
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                .minimumScaleFactor(0.6).lineLimit(1)
+            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -120,12 +122,12 @@ struct HistoryView: View {
                 Text(verbatim: model.title(of: workout, fallback: defaultTitle)).font(DSFont.headline)
                 Spacer()
                 Text(workout.startedAt, format: .dateTime.day().month(.abbreviated))
-                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary).lineLimit(2)
             Text(verbatim: "\(HistoryContext.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
-                .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("history-row")
@@ -142,7 +144,7 @@ struct HistoryView: View {
                     .accessibilityIdentifier("history-undo")
             }
             .padding(Spacing.md)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
             .padding(Spacing.md)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: pending.id) {

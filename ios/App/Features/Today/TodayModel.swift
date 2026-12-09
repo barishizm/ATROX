@@ -36,11 +36,15 @@ final class TodayModel {
     private(set) var unavailable: ScoreUnavailable?
     /// The exercise that would cover a missing pattern of a provisional score.
     private(set) var hintName: String?
+    /// Exercise id → name in the app language (the Workout tab's day preview).
+    private(set) var names: [String: String] = [:]
+    /// Day numbers (`ScoreCalculator.dayNumber`) with at least one finished workout (the week strip).
+    private(set) var trainedDays: Set<Int> = []
 
     let context: HistoryContext
     @ObservationIgnored private let center: ScoreCenter
     @ObservationIgnored private let stats: TrainingStats
-    private let planStore: RoutinePlanStore
+    let planStore: RoutinePlanStore
     @ObservationIgnored private let profile: ProfileInput?
     @ObservationIgnored private let calendar: Calendar
     /// Keeps the stored insights fresh: the weekly summary and the coach's get_insights read them without refreshing.
@@ -66,6 +70,8 @@ final class TodayModel {
 
     func load() async {
         let names = await context.loadNames()
+        self.names = names
+        trainedDays = Set(await stats.workoutCalendar(userId: context.userId).keys)
         let overview = center.overview
         overall = overview?.overall
         population = overview?.population ?? .gym

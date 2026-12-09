@@ -91,8 +91,9 @@ struct NutritionTabPicker: View {
     }
 }
 
-/// Black page background with a soft glow in the colour of the block on screen; it cross-fades as you swipe.
-struct NutritionBackdrop: View {
+/// Black page background with a soft glow in the colour of what is on screen (a diary block, the Workout tab); it
+/// cross-fades when the colour changes.
+struct GlowBackdrop: View {
     var tint: Color?
 
     var body: some View {

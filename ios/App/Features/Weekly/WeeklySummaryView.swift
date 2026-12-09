@@ -24,7 +24,7 @@ struct WeeklySummaryView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("weekly.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
@@ -60,11 +60,9 @@ struct WeeklySummaryView: View {
                     .frame(minHeight: HitTarget.minimum)
             }
             .accessibilityIdentifier("weekly-week-picker")
-            Picker("weekly.layout", selection: $layout) {
-                Text("weekly.layout.stories").tag(Layout.stories)
-                Text("weekly.layout.list").tag(Layout.list)
+            CapsulePicker(items: [Layout.stories, .list], selection: $layout, title: { $0 == .stories ? "weekly.layout.stories" : "weekly.layout.list" }) {
+                "weekly-layout-\($0 == .stories ? "stories" : "list")"
             }
-            .pickerStyle(.segmented)
             .padding(.horizontal, Spacing.md)
             .accessibilityIdentifier("weekly-layout")
         }
@@ -94,7 +92,7 @@ struct WeeklySummaryView: View {
                                     Text(verbatim: card.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                                     Spacer()
                                     if !card.value.isEmpty {
-                                        Text(verbatim: card.value).font(DSFont.headline).foregroundStyle(DSColor.accent)
+                                        Text(verbatim: card.value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                                     }
                                 }
                                 if card.isLoading {
@@ -133,12 +131,13 @@ private struct StoryCardView: View {
     var body: some View {
         Card {
             VStack(spacing: Spacing.md) {
-                Image(systemName: card.icon).font(.system(size: 36)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                Text(verbatim: card.title).font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
                 if !card.value.isEmpty {
-                    Text(verbatim: card.value).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
-                        .minimumScaleFactor(0.5).lineLimit(1)
+                    Text(verbatim: card.value).font(.system(size: 64, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(DSColor.textPrimary)
+                        .minimumScaleFactor(0.4).lineLimit(1)
                 }
+                Label { Text(verbatim: card.title) } icon: { Image(systemName: card.icon).foregroundStyle(DSColor.accent) }
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 if card.isLoading {
                     Text(verbatim: "Placeholder comment text that stands in while the coach writes.")
                         .font(DSFont.body).multilineTextAlignment(.center).redacted(reason: .placeholder)

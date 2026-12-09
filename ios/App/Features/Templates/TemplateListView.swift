@@ -20,7 +20,7 @@ struct TemplateListView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("template.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
@@ -46,6 +46,7 @@ struct TemplateListView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .navigationDestination(item: $opened) { id in
             if let template = model.template(id: id) { TemplateDetailView(model: model, template: template) }
@@ -59,12 +60,14 @@ struct TemplateListView: View {
                     Text(verbatim: template.name.resolve(languageCode: languageCode))
                         .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: Spacing.sm)
-                    if highlighted { TagChip("template.badge.fit", style: .accent) }
+                    if highlighted {
+                        Text("template.badge.fit").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    }
                 }
                 Text(verbatim: template.audience.resolve(languageCode: languageCode))
                     .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 Text("template.summary \(template.daysPerWeek) \(template.estimatedMinutes)")
-                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
             }
             .padding(.vertical, Spacing.xs)
         }
@@ -94,7 +97,7 @@ struct TemplateDetailView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle(template.name.resolve(languageCode: languageCode))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { footer }
@@ -113,11 +116,17 @@ struct TemplateDetailView: View {
                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             Text(verbatim: template.audience.resolve(languageCode: languageCode))
                 .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            HStack(spacing: Spacing.sm) {
-                TagChip("template.chip.days \(template.daysPerWeek)", systemImage: "calendar")
-                TagChip("template.chip.minutes \(template.estimatedMinutes)", systemImage: "clock")
-                TagChip(template.level == .beginner ? "template.level.beginner" : "template.level.intermediate")
+            HStack(alignment: .top, spacing: Spacing.xl) {
+                WorkoutFigure(value: "\(template.daysPerWeek)", label: "workout.figure.daysPerWeek")
+                WorkoutFigure(value: "~\(template.estimatedMinutes)", label: "workout.figure.minutes")
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(template.level == .beginner ? "template.level.beginner" : "template.level.intermediate")
+                        .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                    Text("workout.figure.level").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
             }
+            .padding(.top, Spacing.xs)
         }
     }
 
@@ -148,9 +157,12 @@ struct TemplateDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: day.name.resolve(languageCode: languageCode))
                 .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    ForEach(Array(day.exercises.enumerated()), id: \.offset) { _, exercise in exerciseRow(exercise) }
+            Card(padding: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(day.exercises.enumerated()), id: \.offset) { index, exercise in
+                        if index > 0 { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
+                        exerciseRow(exercise).padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
+                    }
                 }
             }
         }
@@ -162,10 +174,10 @@ struct TemplateDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: model.exerciseName(shownId, languageCode: languageCode))
-                    .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 Text("template.exercise.target \(target.sets) \(target.repsMin) \(target.repsMax)")
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             if exercise.isFlagged, !useAlternatives {
                 if let alternative = exercise.alternativeId {
@@ -186,11 +198,11 @@ struct TemplateDetailView: View {
     }
 
     private var footer: some View {
-        PrimaryButton("template.action.use") { settingUp = true }
-        .accessibilityIdentifier("template-use")
-        .padding(Spacing.lg)
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
-        .background(DSColor.background)
+        WorkoutActionButton("template.action.use") { settingUp = true }
+            .accessibilityIdentifier("template-use")
+            .padding(.horizontal, Spacing.md).padding(.top, Spacing.lg).padding(.bottom, Spacing.sm)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+            .background { WorkoutBottomFade() }
     }
 }

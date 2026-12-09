@@ -25,7 +25,7 @@ struct WorkoutSummaryView: View {
                 }
                 .padding(Spacing.md)
             }
-            .background(DSColor.background)
+            .workoutScreen()
             .navigationTitle("summary.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,26 +55,37 @@ struct WorkoutSummaryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Label("summary.headline", systemImage: "checkmark.seal.fill")
-                .font(DSFont.title).foregroundStyle(DSColor.accent)
+            Text("summary.headline")
+                .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             TextField("summary.name.placeholder", text: $model.name)
-                .textFieldStyle(.roundedBorder)
+                .font(DSFont.headline)
+                .padding(.horizontal, Spacing.md)
+                .frame(minHeight: HitTarget.minimum)
+                .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
                 .accessibilityIdentifier("summary-name")
         }
     }
 
     private var stats: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
-            StatTile("summary.duration", value: model.durationText)
-            StatTile("summary.volume", value: model.volumeText, unit: model.unit.symbol)
-            StatTile("summary.sets", value: "\(model.summary.setCount)")
-            StatTile("summary.exercises", value: "\(model.summary.exerciseCount)")
+        Card {
+            Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
+                GridRow {
+                    WorkoutFigure(value: model.durationText, label: "summary.duration").frame(maxWidth: .infinity, alignment: .leading)
+                    WorkoutFigure(value: "\(model.volumeText) \(model.unit.symbol)", label: "summary.volume").frame(maxWidth: .infinity, alignment: .leading)
+                }
+                GridRow {
+                    WorkoutFigure(value: "\(model.summary.setCount)", label: "summary.sets").frame(maxWidth: .infinity, alignment: .leading)
+                    WorkoutFigure(value: "\(model.summary.exerciseCount)", label: "summary.exercises").frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private var recordsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("summary.records")
+            WorkoutSectionTitle("summary.records")
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     ForEach(model.recordRows) { row in
@@ -99,7 +110,7 @@ struct WorkoutSummaryView: View {
 
     private var musclesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("summary.muscles")
+            WorkoutSectionTitle("summary.muscles")
             Card {
                 if model.muscleIntensities.isEmpty {
                     Text("summary.muscles.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -113,7 +124,7 @@ struct WorkoutSummaryView: View {
 
     private var comparisonSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("summary.comparison")
+            WorkoutSectionTitle("summary.comparison")
             Card {
                 if let change = model.volumeChange, let comparison = model.summary.comparison {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -134,7 +145,7 @@ struct WorkoutSummaryView: View {
 
     private var feelingSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("summary.feeling")
+            WorkoutSectionTitle("summary.feeling")
             HStack(spacing: Spacing.sm) {
                 ForEach(1...5, id: \.self) { value in
                     Button {
@@ -154,7 +165,7 @@ struct WorkoutSummaryView: View {
 
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("summary.notes")
+            WorkoutSectionTitle("summary.notes")
             TextField("summary.notes.placeholder", text: $model.notes, axis: .vertical)
                 .lineLimit(3...6)
                 .textFieldStyle(.roundedBorder)

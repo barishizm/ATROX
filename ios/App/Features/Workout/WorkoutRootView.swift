@@ -2,14 +2,20 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The Workout tab. Without a program it offers one thing: create. With programs it lists them (the active one is
-/// marked) and offers to continue a running workout. Below sits the 0–100 score of everything trained so far.
+/// The Workout tab. "Today" leads with the day the plan holds for today: its exercises and one Start button, with the
+/// week above it so any other day is one tap away. "Programs" lists the programs. Same world as the Calories tab.
 struct WorkoutRootView: View {
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(ActiveWorkoutPresenter.self) private var presenter
+    @Environment(\.locale) private var locale
     @State private var model: RoutineListModel?
+    @State private var today: TodayModel?
     @State private var failed = false
+    @State private var tab: WorkoutTab = .today
+    /// The weekday picked in the strip; nil follows today.
+    @State private var pickedWeekday: Int?
+    @State private var showsHowItWorks = false
 
     var body: some View {
         Group {
@@ -21,9 +27,13 @@ struct WorkoutRootView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
-        .navigationTitle("shell.tabbar.workout")
+        .workoutScreen()
+        .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
+        .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
+        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature)) { await today?.load() }
+        .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
+        .accessibilityIdentifier("workout-root")
     }
 
     /// Builds the model once; coming back to the tab only reloads it, so state such as the undo bar survives.
@@ -41,121 +51,263 @@ struct WorkoutRootView: View {
         }
     }
 
+    private func prepareToday(rebuild: Bool) async {
+        if rebuild { today = nil }
+        guard today == nil, let made = await container.makeTodayModel() else { return }
+        today = made
+        await made.load()
+    }
+
     @ViewBuilder
     private func content(_ model: RoutineListModel) -> some View {
         switch model.loadState {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
-        case .loaded:
-            if model.routines.isEmpty { emptyHero } else { home(model) }
+        case .loaded: page(model)
+        }
+    }
+
+    // MARK: - Page
+
+    private func page(_ model: RoutineListModel) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                if model.routines.isEmpty {
+                    emptyBlock
+                    scoreCard
+                } else {
+                    switch tab {
+                    case .today: todayTab(model)
+                    case .programs: programsTab(model)
+                    }
+                }
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
+        }
+        .scrollIndicators(.hidden)
+        .refreshable {
+            await model.load()
+            await today?.load()
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
+        .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
+    }
+
+    private func pinnedHeader(_ model: RoutineListModel) -> some View {
+        VStack(spacing: Spacing.sm) {
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) { headerControls }
+            if !model.routines.isEmpty {
+                CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
+            }
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
+        .background { WorkoutHeaderFade() }
+    }
+
+    @ViewBuilder
+    private var headerControls: some View {
+        let streak = today?.facts?.streakWeeks ?? 0
+        Button { router.push(.weeklySummary) } label: {
+            HStack(spacing: Spacing.xxs) {
+                Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
+                Text(verbatim: "\(streak)").font(DSFont.numericMedium)
+            }
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("workout.streak.a11y \(streak)"))
+        .accessibilityHint(Text("weekly.title"))
+        .accessibilityIdentifier("workout-streak")
+        Button { router.push(.history) } label: { Image(systemName: "clock.arrow.circlepath") }
+            .accessibilityLabel(Text("history.title"))
+            .accessibilityIdentifier("workout-history")
+        Menu {
+            Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
+            Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
+            Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
+            Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
+        } label: {
+            Image(systemName: "ellipsis").frame(minWidth: 28, minHeight: HitTarget.minimum)
+        }
+        .accessibilityLabel(Text("workout.more"))
+        .accessibilityIdentifier("workout-menu")
+    }
+
+    private func dayTitle(_ weekday: Date.FormatStyle.Symbol.Weekday) -> Text {
+        let month: Date.FormatStyle.Symbol.Month = weekday == .wide ? .wide : .abbreviated
+        return Text(verbatim: Date().formatted(.dateTime.weekday(weekday).month(month).day().locale(locale)))
+    }
+
+    // MARK: - Today
+
+    @ViewBuilder
+    private func todayTab(_ model: RoutineListModel) -> some View {
+        let week = WorkoutWeek.make(
+            today: Date(), calendar: .current, routines: model.routines,
+            dayByWeekday: model.plan.dayByWeekday, trainedDays: today?.trainedDays ?? []
+        )
+        let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
+        WeekStrip(week: week, selected: selected?.weekday) { day in
+            withAnimation(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday }
+        }
+        if let selected {
+            if let hero = heroDay(for: selected, week: week, routines: model.routines) {
+                DayCard(
+                    routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
+                    names: today?.names ?? [:], hasActiveWorkout: presenter.hasActiveWorkout, isDone: selected.trained,
+                    onStart: { Task { await presenter.start(routineId: hero.routine.id, dayId: hero.day.id, container: container) } },
+                    onContinue: { presenter.resume() }
+                )
+                .id(hero.day.id)
+                .transition(.opacity)
+            } else {
+                RestDayCard(
+                    date: selected.date, next: week.nextPlanned(after: selected.weekday), hasActiveWorkout: presenter.hasActiveWorkout,
+                    onNext: { day in withAnimation(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday } },
+                    onStartEmpty: { Task { await presenter.startEmpty(container: container) } },
+                    onContinue: { presenter.resume() }
+                )
+            }
+        }
+        scoreCard
+    }
+
+    /// The day to show for a strip day: what the weekly plan puts there; for today without a weekly plan at all,
+    /// the next day of the active program (`TodayModel.plan`).
+    private func heroDay(
+        for day: WorkoutWeek.Day, week: WorkoutWeek, routines: [RoutineSnapshot]
+    ) -> (routine: RoutineSnapshot, day: RoutineDaySnapshot)? {
+        if let planned = day.planned { return lookup(routineId: planned.routineId, dayId: planned.dayId, in: routines) }
+        guard day.isToday, week.plannedCount == 0, case .planned(let next)? = today?.plan else { return nil }
+        return lookup(routineId: next.routineId, dayId: next.dayId, in: routines)
+    }
+
+    private func lookup(routineId: UUID, dayId: UUID, in routines: [RoutineSnapshot]) -> (routine: RoutineSnapshot, day: RoutineDaySnapshot)? {
+        guard let routine = routines.first(where: { $0.id == routineId }),
+              let day = routine.days.first(where: { $0.id == dayId }) else { return nil }
+        return (routine, day)
+    }
+
+    @ViewBuilder
+    private var scoreCard: some View {
+        if let today, !today.isLoading {
+            StrengthScoreCard(model: today) { container.requestedTab = .analysis }
         }
     }
 
     // MARK: - No program yet
 
-    private var emptyHero: some View {
-        VStack(spacing: Spacing.lg) {
-            Spacer(minLength: 0)
-            ZStack {
-                Circle().fill(DSColor.accent.opacity(0.07)).frame(width: 190, height: 190)
-                Circle().fill(DSColor.accent.opacity(0.13)).frame(width: 138, height: 138)
-                Circle().fill(DSColor.accentFill).frame(width: 92, height: 92)
-                    .dsShadow(.raised)
-                Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 38, weight: .semibold))
-                    .foregroundStyle(DSColor.onAccent)
-                    .rotationEffect(.degrees(-35))
-            }
-            .accessibilityHidden(true)
-            VStack(spacing: Spacing.sm) {
-                Text("workout.empty.title")
-                    .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("workout.empty.message")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.md)
-            PrimaryButton("workout.create.button", systemImage: "plus") { router.push(.create) }
-                .padding(.horizontal, Spacing.xl)
-                .accessibilityIdentifier("workout-create")
-            TodayRootView().padding(.horizontal, Spacing.md)
-            Spacer(minLength: 0)
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    // MARK: - Has programs
-
-    private func home(_ model: RoutineListModel) -> some View {
-        ScrollView {
-            VStack(spacing: Spacing.md) {
+    private var emptyBlock: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("workout.empty.title").font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("workout.empty.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
+                    .accessibilityIdentifier("workout-create")
                 if presenter.hasActiveWorkout {
-                    PrimaryButton("workout.continue", systemImage: "play.fill") { presenter.resume() }
+                    WorkoutQuietButton(title: "workout.continue", systemImage: "play.fill") { presenter.resume() }
                         .accessibilityIdentifier("continue-workout")
                 }
-                ForEach(model.routines) { routine in
-                    programCard(routine, model: model)
-                }
-                TodayRootView()
             }
-            .padding(Spacing.md)
         }
-        .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { router.push(.create) } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("workout.create.button")
-                    .accessibilityIdentifier("workout-create")
+        .padding(.top, Spacing.md)
+    }
+
+    // MARK: - Programs
+
+    @ViewBuilder
+    private func programsTab(_ model: RoutineListModel) -> some View {
+        Card(padding: 0) {
+            VStack(spacing: 0) {
+                ForEach(Array(weekOrdered(model.routines, plan: model.plan).enumerated()), id: \.element.id) { index, routine in
+                    if index > 0 { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
+                    programRow(routine, model: model)
+                }
             }
+        }
+        HStack(spacing: Spacing.sm) {
+            WorkoutQuietButton(title: "routine.list.new", systemImage: "plus") { router.push(.create) }
+                .accessibilityIdentifier("workout-create")
+            WorkoutQuietButton(title: "routine.list.templates", systemImage: "square.grid.2x2") { router.push(.templates) }
+                .accessibilityIdentifier("workout-templates")
         }
     }
 
-    private func programCard(_ routine: RoutineSnapshot, model: RoutineListModel) -> some View {
+    private func programRow(_ routine: RoutineSnapshot, model: RoutineListModel) -> some View {
         let isActive = model.plan.activeRoutineId == routine.id
-        return Card {
-            HStack(spacing: Spacing.sm) {
-                NavigationLink(value: Self.destination(of: routine)) {
-                    HStack(spacing: Spacing.md) {
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
-                            if isActive { TagChip("routine.badge.active", style: .accent) }
-                            Text(verbatim: routine.name)
-                                .font(DSFont.title).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                            Group {
-                                if routine.days.count == 1 {
-                                    Text("routine.day.exerciseCount \(routine.exerciseCount)")
-                                } else {
-                                    Text("routine.summary \(routine.days.count) \(routine.exerciseCount)")
-                                }
-                            }
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        return HStack(spacing: Spacing.xs) {
+            NavigationLink(value: Self.destination(of: routine)) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    HStack(spacing: Spacing.sm) {
+                        Text(verbatim: routine.name)
+                            .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                        if isActive {
+                            Text("routine.badge.active").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent)
                         }
-                        Spacer(minLength: Spacing.sm)
                     }
-                    .contentShape(Rectangle())
+                    Text(verbatim: programMeta(routine, plan: model.plan))
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
-                .buttonStyle(.plain)
-                Menu {
-                    Button { model.setActive(routine.id) } label: {
-                        Label("routine.action.setActive", systemImage: "checkmark.circle")
-                    }
-                    Button { Task { await model.duplicate(routine.id, name: "\(routine.name) 2") } } label: {
-                        Label("routine.action.duplicate", systemImage: "plus.square.on.square")
-                    }
-                    Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
-                        Label("routine.action.delete", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(.body, weight: .semibold)).foregroundStyle(DSColor.textSecondary)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                }
-                .accessibilityLabel("routine.action.more")
-                .accessibilityIdentifier("program-menu-\(routine.name)")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, Spacing.md)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            Menu {
+                Button { model.setActive(routine.id) } label: { Label("routine.action.setActive", systemImage: "checkmark.circle") }
+                Button { Task { await model.duplicate(routine.id, name: "\(routine.name) 2") } } label: {
+                    Label("routine.action.duplicate", systemImage: "plus.square.on.square")
+                }
+                Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
+                    Label("routine.action.delete", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(.body, weight: .semibold)).foregroundStyle(DSColor.textSecondary)
+                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+            }
+            .accessibilityLabel("routine.action.more")
+            .accessibilityIdentifier("program-menu-\(routine.name)")
         }
+        .padding(.leading, Spacing.md)
+        .padding(.trailing, Spacing.xs)
         .accessibilityIdentifier("program-card-\(routine.name)")
+    }
+
+    /// "6 exercises · Mon, Thu" (the weekdays the plan gives its days).
+    private func programMeta(_ routine: RoutineSnapshot, plan: RoutinePlanStore) -> String {
+        let count = routine.days.count == 1
+            ? String(localized: "routine.day.exerciseCount \(routine.exerciseCount)", locale: locale)
+            : String(localized: "routine.summary \(routine.days.count) \(routine.exerciseCount)", locale: locale)
+        var calendar = Calendar.current
+        calendar.locale = locale
+        let weekdays = Set(routine.days.flatMap { plan.weekdays(of: $0.id) })
+        let ordered = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }.filter(weekdays.contains)
+        let names = ordered.map { calendar.shortWeekdaySymbols[$0 - 1] }
+        // Template programs are already named "Push · Mon"; don't repeat the day underneath.
+        guard !names.isEmpty, !names.allSatisfy({ routine.name.localizedCaseInsensitiveContains($0) }) else { return count }
+        return count + " · " + names.joined(separator: ", ")
+    }
+
+    /// Programs in the order the week meets them (first planned weekday); unplanned ones keep their order at the end.
+    private func weekOrdered(_ routines: [RoutineSnapshot], plan: RoutinePlanStore) -> [RoutineSnapshot] {
+        var calendar = Calendar.current
+        calendar.locale = locale
+        func position(_ routine: RoutineSnapshot) -> Int {
+            let weekdays = routine.days.flatMap { plan.weekdays(of: $0.id) }
+            return weekdays.map { ($0 - calendar.firstWeekday + 7) % 7 }.min() ?? 7
+        }
+        return routines.enumerated()
+            .sorted { (position($0.element), $0.offset) < (position($1.element), $1.offset) }
+            .map(\.element)
     }
 
     /// A one-day program opens its day (the exercise list with Start Workout); a longer one opens the program.
@@ -173,11 +325,24 @@ struct WorkoutRootView: View {
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)
-        .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
         .padding(.horizontal, Spacing.md)
         .task(id: model.lastDeleted?.id) {
             try? await Task.sleep(for: .seconds(6))
             model.dismissUndo()
+        }
+    }
+}
+
+/// The two halves of the Workout tab.
+enum WorkoutTab: String, CaseIterable, Identifiable {
+    case today, programs
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .today: "workout.tab.today"
+        case .programs: "routine.list.title"
         }
     }
 }

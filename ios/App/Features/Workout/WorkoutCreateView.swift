@@ -14,31 +14,38 @@ struct WorkoutCreateView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 Text("workout.create.subtitle")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .padding(.bottom, Spacing.xs)
-                option(
-                    "workout.create.scratch.title", "workout.create.scratch.message", icon: "square.and.pencil", id: "create-scratch"
-                ) {
-                    settingUp = true
+                    .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        option(
+                            "workout.create.scratch.title", "workout.create.scratch.message", icon: "square.and.pencil", id: "create-scratch"
+                        ) {
+                            settingUp = true
+                        }
+                        Divider().overlay(DSColor.separator).padding(.leading, 56)
+                        NavigationLink(value: WorkoutRoute.templates) {
+                            optionLabel("workout.create.template.title", "workout.create.template.message", icon: "square.grid.2x2")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("create-template")
+                    }
                 }
-                NavigationLink(value: WorkoutRoute.templates) {
-                    optionLabel("workout.create.template.title", "workout.create.template.message", icon: "square.grid.2x2")
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("create-template")
-                option(
-                    "workout.start.empty", "workout.create.quick.message", icon: "bolt.fill", id: "create-quick-workout"
-                ) {
-                    Task {
-                        await presenter.startEmpty(container: container)
-                        // Leave Create behind so finishing the workout returns to the Workout home.
-                        dismiss()
+                Card(padding: 0) {
+                    option(
+                        "workout.start.empty", "workout.create.quick.message", icon: "bolt.fill", id: "create-quick-workout"
+                    ) {
+                        Task {
+                            await presenter.startEmpty(container: container)
+                            // Leave Create behind so finishing the workout returns to the Workout home.
+                            dismiss()
+                        }
                     }
                 }
             }
             .padding(Spacing.md)
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("workout.create.title")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $settingUp) {
@@ -61,22 +68,23 @@ struct WorkoutCreateView: View {
     }
 
     private func optionLabel(_ title: LocalizedStringKey, _ message: LocalizedStringKey, icon: String) -> some View {
-        Card(padding: Spacing.md) {
-            HStack(spacing: Spacing.md) {
-                Image(systemName: icon)
-                    .font(.system(.title3, weight: .semibold)).foregroundStyle(DSColor.accent)
-                    .frame(width: 52, height: 52)
-                    .background(DSColor.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text(message)
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: Spacing.sm)
-                Image(systemName: "chevron.right").font(DSFont.callout).foregroundStyle(DSColor.textTertiary)
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+            Image(systemName: icon)
+                .font(.system(.title3, weight: .semibold)).foregroundStyle(DSColor.accent)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text(message)
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: Spacing.sm)
+            Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                .accessibilityHidden(true)
         }
+        .padding(Spacing.md)
+        .contentShape(Rectangle())
     }
 }

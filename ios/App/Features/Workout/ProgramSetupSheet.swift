@@ -102,7 +102,7 @@ struct ProgramSetupSheet: View {
                     questions
                 }
             }
-            .background(DSColor.background)
+            .workoutScreen()
             .navigationTitle("workout.setup.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
