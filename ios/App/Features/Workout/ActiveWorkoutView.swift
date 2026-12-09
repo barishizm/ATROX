@@ -57,7 +57,7 @@ struct ActiveWorkoutView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(DSColor.background)
+            .workoutScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -282,9 +282,10 @@ struct ActiveWorkoutView: View {
     private var columnHeads: some View {
         HStack(spacing: Spacing.sm) {
             Text("workout.col.set").frame(width: 44)
-            // The column only gets what the fixed-width fields leave over, so the title shrinks instead of wrapping
-            // letter by letter.
-            Text("workout.col.previous").lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+            // The column only gets what the fixed-width fields leave over: too narrow for a word, so a symbol stands in.
+            Image(systemName: "clock.arrow.circlepath")
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(Text("workout.col.previous"))
             Text(verbatim: model.unit.symbol.uppercased()).frame(width: 72)
             Text("workout.col.reps").frame(width: 56)
             if showsRir { Text("RIR").frame(width: 44) }

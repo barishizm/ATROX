@@ -8,7 +8,6 @@ struct RoutineDayView: View {
     let routineId: UUID
     let dayId: UUID
     @Environment(AppContainer.self) private var container
-    @Environment(ActiveWorkoutPresenter.self) private var presenter
     @Environment(\.locale) private var locale
     @State private var model: RoutineEditorModel?
     @State private var failed = false
@@ -29,7 +28,7 @@ struct RoutineDayView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
         .accessibilityIdentifier("routine-day-root")
@@ -85,6 +84,7 @@ struct RoutineDayView: View {
                 }
                 ForEach(Array(day.exercises.enumerated()), id: \.element.id) { index, exercise in
                     row(exercise, index: index, day: day, model: model)
+                        .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
                 }
                 .onMove { source, destination in
                     Task { await model.moveExercises(dayId: dayId, from: source, to: destination) }
@@ -92,12 +92,14 @@ struct RoutineDayView: View {
             } header: {
                 listHeader(day)
             }
-            .listRowBackground(DSColor.surface)
+            .workoutListRow()
+            .listSectionSeparator(.hidden)
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(Spacing.xs)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
-        .safeAreaInset(edge: .bottom) { startBar(day) }
         .toolbar { toolbar(model, day: day) }
         .sheet(isPresented: $picking) {
             NavigationStack {
@@ -128,45 +130,40 @@ struct RoutineDayView: View {
     // MARK: Header, analysis, start
 
     private func header(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             Text(verbatim: Self.title(of: day, routine: model.routine))
                 .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text(verbatim: Self.summary(day, locale: locale))
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            HStack(alignment: .top, spacing: Spacing.xl) {
+                WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
+                WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
+                WorkoutFigure(value: "\(Self.estimatedMinutes(day))", label: "workout.figure.minutes")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Spacing.md).padding(.top, Spacing.lg).padding(.bottom, Spacing.md)
+        .padding(.bottom, Spacing.lg)
         .accessibilityElement(children: .combine)
     }
 
     /// The muscles this day works, shaded by how many sets reach them.
     private func analysisCard(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
         let intensities = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
-        return HStack(alignment: .center, spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
+        return Card {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text("routine.day.analysis").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: 0)
-                Text("routine.day.setsTotal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                Text(verbatim: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })")
-                    .font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                MuscleMapView(intensities: MuscleIntensities.heatmap(intensities), style: .default)
+                    .frame(height: 170)
+                    .frame(maxWidth: .infinity)
             }
-            Spacer(minLength: 0)
-            MuscleMapView(intensities: MuscleIntensities.heatmap(intensities), style: .default)
-                .frame(height: 150)
         }
-        .padding(Spacing.md)
-        .background(DSColor.background, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).stroke(DSColor.separator))
-        .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.md)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("routine-day-analysis")
     }
 
     private func listHeader(_ day: RoutineDaySnapshot) -> some View {
         HStack {
-            Text("routine.day.listSummary \(day.exercises.count) \(day.exercises.reduce(0) { $0 + $1.input.targetSets })")
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("summary.exercises")
+                .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             Spacer()
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
@@ -177,16 +174,6 @@ struct RoutineDayView: View {
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
-    }
-
-    private func startBar(_ day: RoutineDaySnapshot) -> some View {
-        PrimaryButton("workout.start.day", systemImage: "play.circle") {
-            Task { await presenter.start(routineId: routineId, dayId: dayId, container: container) }
-        }
-        .disabled(day.exercises.isEmpty)
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .background(.bar)
-        .accessibilityIdentifier("routine-day-start")
     }
 
     /// A one-day program is shown (and renamed) by the program's name, the one its card carries.

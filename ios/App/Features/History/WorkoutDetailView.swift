@@ -39,7 +39,7 @@ struct WorkoutDetailView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("history.detail.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
@@ -81,6 +81,7 @@ struct WorkoutDetailView: View {
             actionsSection(workout, model: model)
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -142,14 +143,22 @@ struct WorkoutDetailView: View {
                 TextField("summary.notes.placeholder", text: $notesText, axis: .vertical).lineLimit(2...6)
                     .accessibilityIdentifier("history-notes")
             } else {
-                Text(verbatim: workout.name ?? String(localized: "workout.title.default")).font(DSFont.title)
-                if let notes = workout.notes { Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(verbatim: workout.name ?? String(localized: "workout.title.default")).font(DSFont.display)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    if let notes = workout.notes {
+                        Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).padding(.top, Spacing.xs)
+                    }
+                }
+                .padding(.vertical, Spacing.xs)
             }
-            LabeledContent("history.detail.date") {
-                Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
+            HStack(alignment: .top, spacing: Spacing.xl) {
+                WorkoutFigure(value: model.durationText, label: "summary.duration")
+                WorkoutFigure(value: model.volumeText, label: "summary.volume")
             }
-            LabeledContent("summary.duration") { Text(verbatim: model.durationText) }
-            LabeledContent("summary.volume") { Text(verbatim: model.volumeText).monospacedDigit() }
+            .padding(.vertical, Spacing.xs)
             HStack(spacing: Spacing.xs) {
                 Text("summary.feeling")
                 Spacer()
@@ -199,8 +208,10 @@ struct WorkoutDetailView: View {
             )
         } label: {
             HStack {
-                Text(verbatim: working ? "" : Self.badge(set.input.setType)).font(DSFont.caption)
-                    .foregroundStyle(DSColor.textSecondary).frame(width: 20)
+                if !working {
+                    Text(verbatim: Self.badge(set.input.setType)).font(DSFont.caption)
+                        .foregroundStyle(DSColor.textSecondary).frame(width: 20)
+                }
                 Text(verbatim: model.context.setText(set.input)).font(DSFont.numericSmall)
                     .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
                 if let rir = set.input.rir {
@@ -209,7 +220,7 @@ struct WorkoutDetailView: View {
                 Spacer()
                 if let kind = model.recordKinds[set.id]?.first {
                     Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill")
-                        .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent)
+                        .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.highlight)
                         .accessibilityIdentifier("history-set-record")
                 }
             }
@@ -246,15 +257,21 @@ struct WorkoutDetailView: View {
                 naming = true
             }
             .accessibilityIdentifier("history-convert")
-            Button("history.delete", systemImage: "trash", role: .destructive) { confirmsDelete = true }
-                .confirmationDialog("history.delete.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
-                    Button("history.delete", role: .destructive) {
-                        Task { await model.delete(title: workout.name ?? String(localized: "workout.title.default")) }
-                    }
-                } message: {
-                    Text("history.delete.message")
+            Button(role: .destructive) { confirmsDelete = true } label: {
+                Label {
+                    Text("history.delete")
+                } icon: {
+                    Image(systemName: "trash").foregroundStyle(DSColor.error)
                 }
-                .accessibilityIdentifier("history-delete")
+            }
+            .confirmationDialog("history.delete.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
+                Button("history.delete", role: .destructive) {
+                    Task { await model.delete(title: workout.name ?? String(localized: "workout.title.default")) }
+                }
+            } message: {
+                Text("history.delete.message")
+            }
+            .accessibilityIdentifier("history-delete")
         }
     }
 }

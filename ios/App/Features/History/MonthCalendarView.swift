@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// One month as a grid; days with a workout carry an accent dot.
+/// One month as a grid; days with a workout carry an apricot dot, as in the Workout tab's week strip.
 struct MonthCalendarView: View {
     let month: Date
     let trainedDays: Set<Int>
@@ -31,7 +31,7 @@ struct MonthCalendarView: View {
                         VStack(spacing: 2) {
                             Text(verbatim: "\(day)").font(DSFont.callout).monospacedDigit()
                                 .foregroundStyle(trainedDays.contains(day) ? DSColor.textPrimary : DSColor.textSecondary)
-                            Circle().fill(trainedDays.contains(day) ? DSColor.accent : .clear).frame(width: 6, height: 6)
+                            Circle().fill(trainedDays.contains(day) ? DSColor.highlight : .clear).frame(width: 5, height: 5)
                         }
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .accessibilityElement(children: .combine)

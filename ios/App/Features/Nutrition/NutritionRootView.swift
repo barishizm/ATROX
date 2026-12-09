@@ -30,7 +30,7 @@ struct NutritionRootView: View {
             }
         }
         .dsGlassSurfaces()
-        .background(NutritionBackdrop(tint: tab == .diary ? block.tint : nil).ignoresSafeArea())
+        .background(GlowBackdrop(tint: tab == .diary ? block.tint : nil).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }

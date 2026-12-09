@@ -31,6 +31,27 @@ import Testing
         #expect(two.upperBound.timeIntervalSince(two.lowerBound) == 8 * 86_400)
     }
 
+    @Test func chartYScaleEndsOnARoundGridlineAboveTheTopValue() {
+        #expect(ExerciseHistoryView.yScale(max: 0).top == 100 && ExerciseHistoryView.yScale(max: 0).step == 25)
+        #expect(ExerciseHistoryView.yScale(max: 50).top == 60 && ExerciseHistoryView.yScale(max: 50).step == 20)
+        #expect(ExerciseHistoryView.yScale(max: 100).top == 150 && ExerciseHistoryView.yScale(max: 100).step == 50)
+        for value in [7.5, 42, 50, 137.5, 600, 12_345] {
+            let scale = ExerciseHistoryView.yScale(max: value)
+            #expect(scale.top > value)
+            #expect(scale.top / scale.step <= 4)
+        }
+    }
+
+    @Test func rirStopsRunInHalfStepsUpToFourPlus() {
+        #expect(AddSetSheet.stops.count == 10)
+        #expect(AddSetSheet.stops.first == 0 && AddSetSheet.stops.last == 4.5)
+        #expect(AddSetSheet.stopIndex(0) == 0)
+        #expect(AddSetSheet.stopIndex(1) == 2)
+        #expect(AddSetSheet.stopIndex(2.5) == 5)
+        #expect(AddSetSheet.stopIndex(4.5) == 9)
+        #expect(AddSetSheet.stopIndex(9) == 9 && AddSetSheet.stopIndex(-1) == 0)
+    }
+
     @Test func rangesMapToTheirDayCounts() {
         #expect(ProgressRange.month.days == 30)
         #expect(ProgressRange.quarter.days == 90)

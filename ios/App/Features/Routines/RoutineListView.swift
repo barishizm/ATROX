@@ -22,7 +22,7 @@ struct RoutineListView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("routine.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }

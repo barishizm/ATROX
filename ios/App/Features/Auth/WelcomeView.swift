@@ -13,17 +13,13 @@ struct WelcomeView: View {
     private struct IntroPage: Identifiable {
         let image: String
         let caption: LocalizedStringKey
-        /// Which part of the photo survives the side crop on tall screens (keeps the mascot in view).
-        var focus: Alignment = .center
-        /// A UI graphic rather than a photo: shown whole (never cropped) on this backdrop colour.
-        var fitBackdrop: Color?
         var id: String { image }
     }
 
     private static let pages = [
-        IntroPage(image: "IntroTracking", caption: "auth.intro.page.tracking", focus: .trailing),
+        IntroPage(image: "IntroTracking", caption: "auth.intro.page.tracking"),
         IntroPage(image: "IntroNutrition", caption: "auth.intro.page.nutrition"),
-        IntroPage(image: "IntroAnalysis", caption: "auth.intro.page.analysis", fitBackdrop: Color(red: 21 / 255, green: 28 / 255, blue: 36 / 255))
+        IntroPage(image: "IntroAnalysis", caption: "auth.intro.page.analysis")
     ]
 
     private var isLast: Bool { page == Self.pages.count - 1 }
@@ -33,13 +29,11 @@ struct WelcomeView: View {
             ZStack {
                 ZStack {
                     ForEach(Array(Self.pages.enumerated()), id: \.element.id) { index, item in
-                        (item.fitBackdrop ?? .black)
-                            .overlay(alignment: item.fitBackdrop == nil ? item.focus : .top) {
-                                if item.fitBackdrop == nil {
-                                    Image(item.image).resizable().scaledToFill()
-                                } else {
-                                    Image(item.image).resizable().scaledToFit()
-                                }
+                        // The art is drawn for ~9:19.5 with a dark filler strip at the bottom (under the caption
+                        // panel), so pin it to the top: squatter screens drop filler instead of the subject.
+                        Color.black
+                            .overlay(alignment: .top) {
+                                Image(item.image).resizable().scaledToFill()
                             }
                             .clipped()
                             .opacity(index == page ? 1 : 0)

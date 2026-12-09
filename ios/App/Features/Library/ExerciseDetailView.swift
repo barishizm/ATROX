@@ -27,7 +27,7 @@ struct ExerciseDetailView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("exercise.detail.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }

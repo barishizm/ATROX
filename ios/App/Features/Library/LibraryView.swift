@@ -29,7 +29,7 @@ struct LibraryView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("library.exercises.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
