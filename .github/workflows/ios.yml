@@ -154,16 +154,20 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
+      # Generic destination: the build needs no simulator device, so a runner whose simulator list is
+      # not ready yet ("Unable to find a device matching ... iPhone 17") no longer fails the build.
+      # arm64 only: the hosted runners and their simulators are Apple silicon.
       - name: Build for testing
         run: |
           set -euo pipefail
           xcodebuild build-for-testing \
             -project ios/ATROX.xcodeproj \
             -scheme ATROX \
-            -destination "platform=iOS Simulator,name=${SIMULATOR_NAME}" \
+            -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
-            -skipPackagePluginValidation
+            -skipPackagePluginValidation \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
 
       # tar keeps symlinks and permissions inside the .app / .xctest bundles.
       # CommonFoodsTests reads the string catalog by #filePath, so it rides along under workspace/.
