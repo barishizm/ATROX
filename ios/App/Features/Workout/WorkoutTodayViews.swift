@@ -86,11 +86,10 @@ struct DayCard: View {
     let isToday: Bool
     let date: Date
     let names: [String: String]
-    let hasActiveWorkout: Bool
     /// A workout was logged on this day already.
     var isDone = false
+    /// Opens the day's page, where an exercise is picked and its sets are logged.
     let onStart: () -> Void
-    let onContinue: () -> Void
     @Environment(\.locale) private var locale
 
     private static let previewLimit = 6
@@ -186,10 +185,7 @@ struct DayCard: View {
 
     @ViewBuilder
     private var action: some View {
-        if hasActiveWorkout {
-            WorkoutActionButton("workout.continue", systemImage: "play.fill", action: onContinue)
-                .accessibilityIdentifier("continue-workout")
-        } else if isDone {
+        if isDone {
             WorkoutQuietButton(title: "workout.start.again", systemImage: "arrow.counterclockwise", action: onStart)
                 .disabled(day.exercises.isEmpty)
                 .accessibilityIdentifier("today-start")
@@ -202,14 +198,11 @@ struct DayCard: View {
     }
 }
 
-/// A strip day without a planned session: says so, and offers the next planned day or a one-off workout.
+/// A strip day without a planned session: says so, and offers the next planned day.
 struct RestDayCard: View {
     let date: Date
     let next: WorkoutWeek.Day?
-    let hasActiveWorkout: Bool
     let onNext: (WorkoutWeek.Day) -> Void
-    let onStartEmpty: () -> Void
-    let onContinue: () -> Void
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -222,19 +215,12 @@ struct RestDayCard: View {
                         .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if hasActiveWorkout {
-                    WorkoutActionButton("workout.continue", systemImage: "play.fill", action: onContinue)
-                        .accessibilityIdentifier("continue-workout")
-                } else {
-                    if let next, let planned = next.planned {
-                        let weekday = next.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
-                        WorkoutActionButton(verbatim: Text("workout.rest.next \(planned.name) \(weekday)"), systemImage: "arrow.right") {
-                            onNext(next)
-                        }
-                        .accessibilityIdentifier("today-next-day")
+                if let next, let planned = next.planned {
+                    let weekday = next.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
+                    WorkoutActionButton(verbatim: Text("workout.rest.next \(planned.name) \(weekday)"), systemImage: "arrow.right") {
+                        onNext(next)
                     }
-                    WorkoutQuietButton(title: "workout.start.empty", systemImage: "bolt.fill", action: onStartEmpty)
-                        .accessibilityIdentifier("today-start-empty")
+                    .accessibilityIdentifier("today-next-day")
                 }
             }
         }

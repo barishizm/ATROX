@@ -8,7 +8,6 @@ struct RoutineDayView: View {
     let routineId: UUID
     let dayId: UUID
     @Environment(AppContainer.self) private var container
-    @Environment(ActiveWorkoutPresenter.self) private var presenter
     @Environment(\.locale) private var locale
     @State private var model: RoutineEditorModel?
     @State private var failed = false
@@ -101,7 +100,6 @@ struct RoutineDayView: View {
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
-        .safeAreaInset(edge: .bottom) { startBar(day) }
         .toolbar { toolbar(model, day: day) }
         .sheet(isPresented: $picking) {
             NavigationStack {
@@ -176,23 +174,6 @@ struct RoutineDayView: View {
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
-    }
-
-    private func startBar(_ day: RoutineDaySnapshot) -> some View {
-        Group {
-            if presenter.hasActiveWorkout {
-                WorkoutActionButton("workout.continue", systemImage: "play.fill") { presenter.resume() }
-            } else {
-                WorkoutActionButton("workout.start.now", systemImage: "play.fill") {
-                    Task { await presenter.start(routineId: routineId, dayId: dayId, container: container) }
-                }
-                .disabled(day.exercises.isEmpty)
-                .opacity(day.exercises.isEmpty ? 0.45 : 1)
-            }
-        }
-        .padding(.horizontal, Spacing.md).padding(.top, Spacing.lg).padding(.bottom, Spacing.sm)
-        .background { WorkoutBottomFade() }
-        .accessibilityIdentifier("routine-day-start")
     }
 
     /// A one-day program is shown (and renamed) by the program's name, the one its card carries.

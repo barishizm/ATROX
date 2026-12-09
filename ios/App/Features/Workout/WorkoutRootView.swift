@@ -7,7 +7,6 @@ import SwiftUI
 struct WorkoutRootView: View {
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
-    @Environment(ActiveWorkoutPresenter.self) private var presenter
     @Environment(\.locale) private var locale
     @State private var model: RoutineListModel?
     @State private var today: TodayModel?
@@ -158,18 +157,15 @@ struct WorkoutRootView: View {
             if let hero = heroDay(for: selected, week: week, routines: model.routines) {
                 DayCard(
                     routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
-                    names: today?.names ?? [:], hasActiveWorkout: presenter.hasActiveWorkout, isDone: selected.trained,
-                    onStart: { Task { await presenter.start(routineId: hero.routine.id, dayId: hero.day.id, container: container) } },
-                    onContinue: { presenter.resume() }
+                    names: today?.names ?? [:], isDone: selected.trained,
+                    onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
                 )
                 .id(hero.day.id)
                 .transition(.opacity)
             } else {
                 RestDayCard(
-                    date: selected.date, next: week.nextPlanned(after: selected.weekday), hasActiveWorkout: presenter.hasActiveWorkout,
-                    onNext: { day in withAnimation(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday } },
-                    onStartEmpty: { Task { await presenter.startEmpty(container: container) } },
-                    onContinue: { presenter.resume() }
+                    date: selected.date, next: week.nextPlanned(after: selected.weekday),
+                    onNext: { day in withAnimation(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday } }
                 )
             }
         }
@@ -212,10 +208,6 @@ struct WorkoutRootView: View {
                 }
                 WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
-                if presenter.hasActiveWorkout {
-                    WorkoutQuietButton(title: "workout.continue", systemImage: "play.fill") { presenter.resume() }
-                        .accessibilityIdentifier("continue-workout")
-                }
             }
         }
         .padding(.top, Spacing.md)
