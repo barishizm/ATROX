@@ -1,0 +1,206 @@
+import Charts
+import DesignSystem
+import SwiftUI
+
+// The Analysis tab lives in the Workout tab's world (`workoutScreen()`): black ground, one blue glow, glass cards,
+// numbers first. These are the pieces its three sections and detail pages share.
+
+/// A glass card with a headline and an optional control on the right; the body follows below.
+struct AnalysisCard<Accessory: View, Content: View>: View {
+    let title: LocalizedStringKey
+    var identifier: String?
+    @ViewBuilder var accessory: () -> Accessory
+    @ViewBuilder var content: () -> Content
+
+    init(
+        _ title: LocalizedStringKey, identifier: String? = nil,
+        @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() },
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.title = title
+        self.identifier = identifier
+        self.accessory = accessory
+        self.content = content
+    }
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                HStack(alignment: .center, spacing: Spacing.sm) {
+                    Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: Spacing.sm)
+                    accessory()
+                }
+                content()
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier ?? "")
+    }
+}
+
+/// A small glass capsule that opens a menu: the current choice and an up-down chevron.
+struct ChipMenu<Items: View>: View {
+    let label: Text
+    @ViewBuilder var items: () -> Items
+
+    var body: some View {
+        Menu { items() } label: {
+            HStack(spacing: Spacing.xxs) {
+                label.lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+            }
+            .font(DSFont.footnote.weight(.semibold))
+            .foregroundStyle(DSColor.textPrimary)
+            .padding(.horizontal, Spacing.sm)
+            .frame(minHeight: 32)
+            .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .menuOrder(.fixed)
+    }
+}
+
+/// The figure a chart card leads with: a large number, its unit, and what it is (the date, or "sets this week").
+struct AnalysisReadout: View {
+    let value: String
+    var unit: String?
+    let caption: String
+    var note: LocalizedStringKey?
+    var noteTint: Color = DSColor.highlight
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(verbatim: value).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText())
+                if let unit, !unit.isEmpty {
+                    Text(verbatim: unit).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
+                }
+            }
+            HStack(spacing: Spacing.sm) {
+                Text(verbatim: caption).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                if let note {
+                    Label(note, systemImage: "star.fill").labelStyle(.titleAndIcon)
+                        .font(DSFont.footnote.weight(.semibold)).foregroundStyle(noteTint)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Quiet text in place of a chart that has too little data.
+struct AnalysisEmptyText: View {
+    let key: LocalizedStringKey
+
+    var body: some View {
+        Text(key).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+    }
+}
+
+/// A thin horizontal meter: a faint track and a rounded fill.
+struct MeterBar: View {
+    /// 0…1.
+    let fraction: Double
+    var tint: Color = DSColor.accent
+    var height: CGFloat = 6
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(DSColor.textPrimary.opacity(0.08))
+                Capsule().fill(tint)
+                    .frame(width: fraction > 0 ? max(height, proxy.size.width * min(fraction, 1)) : 0)
+            }
+        }
+        .frame(height: height)
+        .dsAnimation(.snappy, value: fraction)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Quiet chart axes: a trailing value axis with hairline grid, and a few date labels along the bottom.
+    func analysisAxes(dates: Bool = true) -> some View {
+        self
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(DSColor.separator)
+                    AxisValueLabel().font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                }
+            }
+            .chartXAxis {
+                if dates {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    }
+                }
+            }
+    }
+}
+
+/// The scrubbing tag over a chart: the value and its date on a raised plate.
+struct ScrubTag: View {
+    let value: String
+    let date: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(verbatim: value).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+            Text(date, format: .dateTime.day().month(.abbreviated).year()).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        }
+        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
+        .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+    }
+}
+
+/// The soft fill under a line chart: the line's hue fading to nothing at the baseline.
+enum ChartFill {
+    static func under(_ tint: Color) -> LinearGradient {
+        LinearGradient(colors: [tint.opacity(0.28), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// A second-level switch: plain words in a row, the picked one bright with a short accent bar under it. It sits
+/// under the section capsule without repeating its shape.
+struct TextTabs<Item: Hashable & Identifiable>: View {
+    let items: [Item]
+    @Binding var selection: Item
+    let title: (Item) -> LocalizedStringKey
+    let identifier: (Item) -> String
+    @Namespace private var bar
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            ForEach(items) { item in
+                let isOn = item == selection
+                Button {
+                    guard !isOn else { return }
+                    Haptics.play(.selection)
+                    withAnimation(.snappy) { selection = item }
+                } label: {
+                    VStack(spacing: Spacing.xxs) {
+                        Text(title(item)).font(DSFont.footnote.weight(.semibold))
+                            .foregroundStyle(isOn ? DSColor.textPrimary : DSColor.textSecondary)
+                            .lineLimit(1)
+                        ZStack {
+                            if isOn { Capsule().fill(DSColor.accent).matchedGeometryEffect(id: "bar", in: bar) }
+                        }
+                        .frame(width: 14, height: 2)
+                    }
+                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .accessibilityIdentifier(identifier(item))
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+}

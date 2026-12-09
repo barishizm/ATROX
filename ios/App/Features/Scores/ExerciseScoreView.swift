@@ -26,7 +26,7 @@ struct ExerciseScoreView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("scorescreen.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) } }

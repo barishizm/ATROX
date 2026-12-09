@@ -2,22 +2,33 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The Analysis tab: muscle views (P066), progress charts (P068) and insights (P069).
+/// The Analysis tab: muscle views (P066), progress charts (P068) and insights (P069). It shares the Workout and
+/// Calories world: a pinned title with a glass capsule of controls, a capsule switch between the three sections,
+/// and glass cards on a black ground with one blue glow.
 struct AnalysisRootView: View {
     enum Section: String, CaseIterable, Identifiable {
         case muscles, progress, insights
         var id: String { rawValue }
+
+        var titleKey: LocalizedStringKey {
+            switch self {
+            case .muscles: "analysis.section.muscles"
+            case .progress: "analysis.section.progress"
+            case .insights: "analysis.section.insights"
+            }
+        }
     }
 
     let router: TabRouter<AnalysisRoute>
     @Environment(AppContainer.self) private var container
-    @Environment(\.locale) private var locale
     @State private var section: Section = .muscles
     @State private var model: MuscleAnalysisModel?
     @State private var progressModel: ProgressModel?
     @State private var insightsModel: InsightsModel?
     @State private var actions = InsightActions()
     @State private var failed = false
+    @State private var showsHowItWorks = false
+    private static let topAnchor = "analysis-top"
 
     var body: some View {
         Group {
@@ -29,8 +40,8 @@ struct AnalysisRootView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
-        .navigationTitle("shell.tabbar.analysis")
+        .workoutScreen()
+        .toolbar(.hidden, for: .navigationBar)
         .task(id: container.unitRevision) { await prepare(rebuild: container.unitRevision > 0) }
         .task(id: section) { await prepareSection() }
         .task(id: container.dataRevision) {
@@ -44,50 +55,79 @@ struct AnalysisRootView: View {
                 router.push(.exerciseDetail(catalogId: id))
             }
         }
+        .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
         .accessibilityIdentifier("analysis-root")
     }
 
+    /// The outgoing section leaves at once and the new one fades in from the top, so the two never draw over each other.
+    private static let sectionSwap = AnyTransition.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.22)), removal: .identity)
+
     private func content(_ model: MuscleAnalysisModel) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                Picker("analysis.section", selection: $section) {
-                    Text("analysis.section.muscles").tag(Section.muscles)
-                    Text("analysis.section.progress").tag(Section.progress)
-                    Text("analysis.section.insights").tag(Section.insights)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    Color.clear.frame(height: 0).id(Self.topAnchor)
+                    switch section {
+                    case .muscles: MuscleOverviewView(model: model).transition(Self.sectionSwap)
+                    case .progress: progressContent.transition(Self.sectionSwap)
+                    case .insights: insightsContent.transition(Self.sectionSwap)
+                    }
                 }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("analysis-section-picker")
-                switch section {
-                case .muscles: muscleContent(model)
-                case .progress: progressContent
-                case .insights: insightsContent
-                }
+                .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.sm)
+                .padding(.bottom, Spacing.xl)
             }
-            .padding(Spacing.md)
+            .onChange(of: section) { proxy.scrollTo(Self.topAnchor, anchor: .top) }
         }
+        .scrollIndicators(.hidden)
+        .refreshable {
+            await model.load()
+            await progressModel?.load()
+            await insightsModel?.load()
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
     }
 
-    private func muscleContent(_ model: MuscleAnalysisModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            SectionHeader("muscles.title", subtitle: "muscles.subtitle")
-            Picker("muscles.mode", selection: Binding(get: { model.mode }, set: { model.mode = $0 })) {
-                Text("muscles.mode.score").tag(MuscleAnalysisModel.Mode.score)
-                Text("muscles.mode.load").tag(MuscleAnalysisModel.Mode.load)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("muscle-mode-picker")
-            mapCard(model)
-            if model.mode == .score, let reason = model.unavailable { unavailableCard(reason) }
-            legend(model)
-            list(model)
+    private func pinnedHeader(_ model: MuscleAnalysisModel) -> some View {
+        VStack(spacing: Spacing.sm) {
+            WorkoutHeader(title: Text("shell.tabbar.analysis"), shortTitle: Text("shell.tabbar.analysis")) { headerControls(model) }
+            CapsulePicker(items: Section.allCases, selection: $section, title: \.titleKey) { "analysis-section-\($0.rawValue)" }
+                .accessibilityIdentifier("analysis-section-picker")
         }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
+        .background { WorkoutHeaderFade() }
+    }
+
+    /// The overall strength score (opens its curve under Progress) and how the scores work.
+    @ViewBuilder
+    private func headerControls(_ model: MuscleAnalysisModel) -> some View {
+        if let overall = model.overall {
+            Button {
+                progressModel?.scoreScope = .overall
+                withAnimation(.snappy) { section = .progress }
+            } label: {
+                HStack(spacing: Spacing.xxs) {
+                    Image(systemName: "bolt.fill").foregroundStyle(DSColor.accent)
+                    Text(verbatim: "\(Int(overall.rounded()))").font(DSFont.numericMedium).contentTransition(.numericText())
+                }
+                .frame(minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("analysis.overall.a11y \(Int(overall.rounded()))"))
+            .accessibilityIdentifier("analysis-overall")
+        }
+        Button { showsHowItWorks = true } label: { Image(systemName: "info.circle") }
+            .accessibilityLabel(Text("how.open"))
+            .accessibilityIdentifier("analysis-how")
     }
 
     @ViewBuilder private var progressContent: some View {
         if let progressModel {
             ProgressChartsView(model: progressModel)
         } else {
-            LoadingState()
+            LoadingState().frame(minHeight: 240)
         }
     }
 
@@ -97,7 +137,7 @@ struct AnalysisRootView: View {
                 Task { await actions.perform(item, container: container) { router.push(.exerciseDetail(catalogId: $0)) } }
             }
         } else {
-            LoadingState()
+            LoadingState().frame(minHeight: 240)
         }
     }
 
@@ -115,63 +155,6 @@ struct AnalysisRootView: View {
         }
     }
 
-    // MARK: Map
-
-    private func mapCard(_ model: MuscleAnalysisModel) -> some View {
-        Card {
-            MuscleMapView(intensities: model.intensities, style: .default) { muscle in
-                router.push(.muscle(muscle.rawValue))
-            }
-            .frame(maxWidth: .infinity)
-            // The list below carries the same information for VoiceOver (P066): the map is decoration there.
-            .accessibilityHidden(true)
-        }
-        .accessibilityIdentifier("muscle-map")
-    }
-
-    private func legend(_ model: MuscleAnalysisModel) -> some View {
-        Group {
-            switch model.mode {
-            case .score: Text(model.hasScores ? "muscles.legend.score" : "muscles.empty.score")
-            case .load: Text(model.hasLoad ? "muscles.legend.load" : "muscles.empty.load")
-            }
-        }
-        .font(DSFont.footnote)
-        .foregroundStyle(DSColor.textSecondary)
-    }
-
-    private func unavailableMessage(_ reason: ScoreUnavailable) -> LocalizedStringKey {
-        switch reason {
-        case .noBodyweight: "muscles.unavailable.weight"
-        case .noProfile: "muscles.unavailable.profile"
-        case .noModel: "score.unavailable.model"
-        }
-    }
-
-    private func unavailableCard(_ reason: ScoreUnavailable) -> some View {
-        Card {
-            HStack(alignment: .top, spacing: Spacing.sm) {
-                Image(systemName: "info.circle").foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                Text(unavailableMessage(reason))
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            }
-        }
-    }
-
-    // MARK: List
-
-    private func list(_ model: MuscleAnalysisModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            ForEach(model.listRows) { row in
-                NavigationLink(value: AnalysisRoute.muscle(row.muscle.rawValue)) {
-                    MuscleRowView(row: row, mode: model.mode, locale: locale)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("muscle-row-\(row.muscle.rawValue)")
-            }
-        }
-    }
-
     private func prepare(rebuild: Bool = false) async {
         if rebuild {
             model = nil
@@ -186,53 +169,6 @@ struct AnalysisRootView: View {
         model = created
         await created.load()
         if rebuild { await prepareSection() }
-    }
-}
-
-/// One muscle in the list: name, score or sets, change and the "weakest" / "not trained" flags.
-struct MuscleRowView: View {
-    let row: MuscleAnalysisModel.Row
-    let mode: MuscleAnalysisModel.Mode
-    let locale: Locale
-
-    var body: some View {
-        Card(padding: Spacing.sm) {
-            HStack(spacing: Spacing.sm) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    flags
-                }
-                Spacer(minLength: Spacing.sm)
-                value
-                Image(systemName: "chevron.right").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
-            }
-            .frame(minHeight: HitTarget.minimum - Spacing.md)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var flags: some View {
-        switch mode {
-        case .score:
-            if row.isWeak { TagChip("muscles.weak", systemImage: "arrow.down.right",
-                style: .warning) } else if row.score == nil { Text("muscles.noScore").font(DSFont.caption).foregroundStyle(DSColor.textTertiary) }
-        case .load:
-            if row.sets == 0 { TagChip("muscles.neglected", systemImage: "exclamationmark.triangle", style: .warning) }
-        }
-    }
-
-    @ViewBuilder private var value: some View {
-        switch mode {
-        case .score:
-            if let score = row.score {
-                VStack(alignment: .trailing, spacing: Spacing.xxs) {
-                    Text(verbatim: "\(Int(score.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    ChangeLabel(change: row.change)
-                }
-            }
-        case .load:
-            Text("muscles.sets \(MuscleFormat.sets(row.sets, locale: locale))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-        }
     }
 }
 

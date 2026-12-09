@@ -4,28 +4,33 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The "Progress" section of the Analysis tab (P068): range picker, then one card per chart.
+/// The Progress section of the Analysis tab (P068): one range switch for the whole section, then a glass card per
+/// chart. Each card leads with its number; scrubbing a chart moves that number to the point under the finger.
 struct ProgressChartsView: View {
     let model: ProgressModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            Picker("progress.range", selection: Binding(get: { model.range }, set: { model.range = $0 })) {
-                ForEach(ChartRange.allCases) { range in Text(LocalizedStringKey.dynamic("progress.range.\(range.rawValue)")).tag(range) }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("progress-range-picker")
+            TextTabs(
+                items: ChartRange.allCases, selection: Binding(get: { model.range }, set: { model.range = $0 }),
+                title: { LocalizedStringKey.dynamic("progress.range.\($0.rawValue)") }
+            ) { "progress-range-\($0.rawValue)" }
+                .padding(.horizontal, Spacing.xs)
+                .accessibilityLabel(Text("progress.range"))
+                .accessibilityIdentifier("progress-range-picker")
             if model.hasData {
                 E1RMCard(model: model)
-                PaceCard(model: model)
                 ScoreSeriesCard(model: model)
                 VolumeCard(model: model)
                 FrequencyCard(model: model)
                 BodyweightCard(model: model)
             } else {
                 Card {
-                    Text(emptyMessage)
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    HStack(alignment: .top, spacing: Spacing.sm) {
+                        Image(systemName: "chart.xyaxis.line").foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                        Text(emptyMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .accessibilityIdentifier("progress-empty")
             }
@@ -41,53 +46,9 @@ struct ProgressChartsView: View {
     }
 }
 
-// MARK: - Shared pieces
-
-private struct ChartCard<Content: View, Header: View>: View {
-    let title: LocalizedStringKey
-    let identifier: String
-    @ViewBuilder var header: Header
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    header
-                    content
-                }
-            }
-            .accessibilityIdentifier(identifier)
-        }
-    }
-}
-
-/// What the finger is on (or the latest value): big number plus caption.
-private struct Readout: View {
-    let value: String
-    let caption: String
-    var note: LocalizedStringKey?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-            Text(verbatim: caption).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-            if let note { Text(note).font(DSFont.caption).foregroundStyle(DSColor.success) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct EmptyChartText: View {
-    let key: LocalizedStringKey
-    var body: some View {
-        Text(key).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
-    }
-}
-
 // MARK: - e1RM
 
+/// Estimated 1RM of one exercise: sessions, trend, plateau stretches and the Pro outlook; the pace verdict underneath.
 private struct E1RMCard: View {
     let model: ProgressModel
     @Environment(AppContainer.self) private var container
@@ -102,29 +63,31 @@ private struct E1RMCard: View {
     }
 
     var body: some View {
-        ChartCard(title: "progress.e1rm.title", identifier: "progress-e1rm") {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
+        AnalysisCard("progress.e1rm.title", identifier: "progress-e1rm") {
+            ChipMenu(label: Text(verbatim: model.exerciseName)) {
                 Picker("progress.exercise", selection: Binding(get: { model.exerciseId ?? "" }, set: { model.exerciseId = $0 })) {
                     ForEach(model.exercises) { option in Text(verbatim: option.name).tag(option.id) }
                 }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("progress-exercise-picker")
-                readout
             }
+            .accessibilityLabel(Text("progress.exercise"))
+            .accessibilityValue(Text(verbatim: model.exerciseName))
+            .accessibilityIdentifier("progress-exercise-picker")
         } content: {
+            if let point = selectedPoint ?? model.e1rmPoints.last {
+                AnalysisReadout(
+                    value: model.weightText(point.e1rmKg), caption: model.dateText(point.date),
+                    note: point.isRecord ? "progress.record" : nil
+                )
+            }
             if model.e1rmPoints.count >= 2 {
                 chart
                 legend
                 if isLocked && hasProContent { LockedFeatureCard(feature: .forecast) }
             } else {
-                EmptyChartText(key: "progress.e1rm.empty")
+                AnalysisEmptyText(key: "progress.e1rm.empty")
             }
-        }
-    }
-
-    @ViewBuilder private var readout: some View {
-        if let point = selectedPoint ?? model.e1rmPoints.last {
-            Readout(value: model.weightText(point.e1rmKg), caption: model.dateText(point.date), note: point.isRecord ? "progress.record" : nil)
+            Divider().overlay(DSColor.separator)
+            PaceFooter(model: model)
         }
     }
 
@@ -155,73 +118,82 @@ private struct E1RMCard: View {
                 RectangleMark(
                     xStart: .value("start", ScoreCalculator.date(ofDay: zone.startDay)), xEnd: .value("end", ScoreCalculator.date(ofDay: zone.endDay))
                 )
-                .foregroundStyle(DSColor.warning.opacity(0.14))
+                .foregroundStyle(DSColor.warning.opacity(0.12))
             }
             ForEach(forecastRows) { row in
-                AreaMark(x: .value("date", row.date), yStart: .value("low", model.displayWeight(row.low)), yEnd: .value("high",
-                    model.displayWeight(row.high)), series: .value("s", "band"))
-                    .foregroundStyle(DSColor.accent.opacity(0.18))
+                AreaMark(
+                    x: .value("date", row.date), yStart: .value("low", model.displayWeight(row.low)),
+                    yEnd: .value("high", model.displayWeight(row.high)), series: .value("s", "band")
+                )
+                .foregroundStyle(DSColor.accent.opacity(0.16))
                 LineMark(x: .value("date", row.date), y: .value("e1RM", model.displayWeight(row.mid)), series: .value("s", "forecast"))
-                    .foregroundStyle(DSColor.accent.opacity(0.7)).lineStyle(StrokeStyle(lineWidth: 2, dash: [2, 4]))
+                    .foregroundStyle(DSColor.accent.opacity(0.7)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 4]))
             }
             ForEach(model.progress?.trendLine ?? []) { point in
                 LineMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)), series: .value("s", "trend"))
-                    .foregroundStyle(DSColor.textSecondary).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                    .foregroundStyle(DSColor.textTertiary).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
             ForEach(model.e1rmPoints) { point in
                 LineMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)), series: .value("s", "sessions"))
-                    .foregroundStyle(DSColor.accent).lineStyle(StrokeStyle(lineWidth: 2))
-                PointMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)))
-                    .foregroundStyle(point.isRecord ? DSColor.success : DSColor.accent).symbolSize(point.isRecord ? 70 : 24)
+                    .foregroundStyle(DSColor.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+                if point.isRecord {
+                    PointMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)))
+                        .foregroundStyle(DSColor.highlight).symbolSize(44)
+                }
             }
             if let point = selectedPoint {
                 RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary).lineStyle(StrokeStyle(lineWidth: 1))
+                PointMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)))
+                    .foregroundStyle(DSColor.textPrimary).symbolSize(60)
             }
         }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: .automatic(includesZero: false))
-        .chartYAxisLabel(model.unit.symbol, position: .topLeading)
         .chartXSelection(value: $selection)
-        .frame(height: 230)
+        .analysisAxes()
+        .frame(height: 220)
         .accessibilityLabel(Text("progress.e1rm.title"))
         .accessibilityValue(Text(verbatim: model.e1rmPoints.last.map { model.weightText($0.e1rmKg) } ?? ""))
     }
 
     private var legend: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Label("progress.legend.record", systemImage: "circle.fill").foregroundStyle(DSColor.success)
-            if !isLocked, !model.plateauZones.isEmpty { Label("progress.legend.plateau", systemImage: "square.fill").foregroundStyle(DSColor.warning) }
-            if !isLocked, model.progress?.forecast.isEmpty == false { Label("progress.legend.forecast",
-                systemImage: "ellipsis").foregroundStyle(DSColor.accent) }
+        HStack(spacing: Spacing.md) {
+            LegendKey(title: "progress.legend.record", tint: DSColor.highlight, shape: .dot)
+            if !isLocked, !model.plateauZones.isEmpty { LegendKey(title: "progress.legend.plateau", tint: DSColor.warning, shape: .block) }
+            if !isLocked, model.progress?.forecast.isEmpty == false { LegendKey(title: "progress.legend.forecast", tint: DSColor.accent, shape: .dash) }
         }
-        .font(DSFont.caption)
-        .labelStyle(.titleAndIcon)
     }
 }
 
-// MARK: - Progress score
-
-private struct PaceCard: View {
+/// How fast the exercise is moving for the user's level: a verdict, the two monthly rates, and what it is based on.
+private struct PaceFooter: View {
     let model: ProgressModel
 
     var body: some View {
-        ChartCard(title: "progress.pace.title", identifier: "progress-pace") { EmptyView() } content: {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("progress.pace.title").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
             switch model.pace {
             case .unknown:
                 Text("progress.pace.unknown").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             case .faster, .onTrack, .slower:
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.sm) {
-                        Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
-                        Text(headline).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    }
-                    if let observed = model.observedPercentText, let expected = model.expectedPercentText {
-                        Text("progress.pace.detail \(observed) \(expected)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    }
-                    Text("progress.pace.explain").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
+                    Text(headline).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                if let observed = model.observedPercentText, let expected = model.expectedPercentText {
+                    Text("progress.pace.detail \(observed) \(expected)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("progress.pace.explain").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("progress-pace")
     }
 
     private var headline: LocalizedStringKey {
@@ -234,13 +206,31 @@ private struct PaceCard: View {
 
     private var icon: String {
         switch model.pace {
-        case .faster: "arrow.up.right.circle.fill"
-        case .slower: "arrow.down.right.circle.fill"
-        default: "equal.circle.fill"
+        case .faster: "arrow.up.right"
+        case .slower: "arrow.down.right"
+        default: "arrow.right"
         }
     }
 
     private var color: Color { model.pace == .faster ? DSColor.success : (model.pace == .slower ? DSColor.warning : DSColor.accent) }
+}
+
+private struct LegendKey: View {
+    enum Shape { case dot, block, dash }
+    let title: LocalizedStringKey
+    let tint: Color
+    let shape: Shape
+
+    var body: some View {
+        HStack(spacing: Spacing.xxs) {
+            switch shape {
+            case .dot: Circle().fill(tint).frame(width: 7, height: 7)
+            case .block: RoundedRectangle(cornerRadius: 2).fill(tint.opacity(0.4)).frame(width: 10, height: 8)
+            case .dash: Capsule().fill(tint).frame(width: 10, height: 2)
+            }
+            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        }
+    }
 }
 
 // MARK: - Score over time
@@ -250,55 +240,74 @@ private struct ScoreSeriesCard: View {
     @State private var selection: Date?
 
     var body: some View {
-        ChartCard(title: "progress.score.title", identifier: "progress-score") {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
+        AnalysisCard("progress.score.title", identifier: "progress-score") {
+            ChipMenu(label: Text(scopeTitle(model.scoreScope))) {
                 Picker("progress.score.scope", selection: Binding(get: { model.scoreScope }, set: { model.scoreScope = $0 })) {
-                    Text("progress.score.scope.overall").tag(ProgressModel.ScoreScope.overall)
-                    Text("progress.score.scope.exercise").tag(ProgressModel.ScoreScope.exercise)
-                    Text("progress.score.scope.muscle").tag(ProgressModel.ScoreScope.muscle)
-                }
-                .pickerStyle(.segmented)
-                if model.scoreScope == .muscle {
-                    Picker("progress.score.muscle", selection: Binding(get: { model.muscle ?? "" }, set: { model.muscle = $0 })) {
-                        ForEach(model.muscles, id: \.self) { key in
-                            Text(verbatim: Muscle(rawValue: key)?.localizedName(locale: model.locale) ?? key).tag(key)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                }
-                if let point = selectedPoint ?? model.scorePoints.last {
-                    Readout(value: "\(Int(point.score.rounded()))", caption: model.dateText(point.date))
+                    ForEach(ProgressModel.ScoreScope.allCases) { scope in Text(scopeTitle(scope)).tag(scope) }
                 }
             }
+            .accessibilityLabel(Text("progress.score.scope"))
         } content: {
-            if model.scorePoints.count >= 2 {
-                Chart {
-                    ForEach(model.scorePoints, id: \.date) { point in
-                        LineMark(x: .value("date", point.date), y: .value("score", point.score)).foregroundStyle(DSColor.accent)
-                            .interpolationMethod(.monotone)
-                    }
-                    if let point = selectedPoint {
-                        RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary)
-                        PointMark(x: .value("date", point.date), y: .value("score", point.score)).foregroundStyle(DSColor.accent)
+            // The muscle choice gets its own line so the header never holds a title and two chips.
+            if model.scoreScope == .muscle, !model.muscles.isEmpty {
+                ChipMenu(label: Text(verbatim: muscleName(model.muscle ?? ""))) {
+                    Picker("progress.score.muscle", selection: Binding(get: { model.muscle ?? "" }, set: { model.muscle = $0 })) {
+                        ForEach(model.muscles, id: \.self) { key in Text(verbatim: muscleName(key)).tag(key) }
                     }
                 }
-                .chartYScale(domain: 0...100)
-                .chartXSelection(value: $selection)
-                .frame(height: 180)
-                .accessibilityLabel(Text("progress.score.title"))
-                .dsChartDescriptor(ChartAccessibility.descriptor(
-                    title: String(localized: "progress.score.title", locale: model.locale),
-                    points: model.scorePoints.map { ChartSeriesPoint(date: $0.date, value: $0.score) },
-                    yTitle: String(localized: "progress.score.title", locale: model.locale), locale: model.locale))
+                .accessibilityLabel(Text("progress.score.muscle"))
+            }
+            if let point = selectedPoint ?? model.scorePoints.last {
+                AnalysisReadout(value: "\(Int(point.score.rounded()))", unit: "/ 100", caption: model.dateText(point.date))
+            }
+            if model.scorePoints.count >= 2 {
+                chart
             } else {
-                EmptyChartText(key: "progress.score.empty")
+                AnalysisEmptyText(key: "progress.score.empty")
             }
         }
+    }
+
+    private var chart: some View {
+        Chart {
+            ForEach(model.scorePoints, id: \.date) { point in
+                AreaMark(x: .value("date", point.date), y: .value("score", point.score))
+                    .foregroundStyle(ChartFill.under(DSColor.accent))
+                    .interpolationMethod(.monotone)
+                LineMark(x: .value("date", point.date), y: .value("score", point.score))
+                    .foregroundStyle(DSColor.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            if let point = selectedPoint {
+                RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary)
+                PointMark(x: .value("date", point.date), y: .value("score", point.score)).foregroundStyle(DSColor.textPrimary).symbolSize(60)
+            }
+        }
+        .chartYScale(domain: 0...100)
+        .chartXSelection(value: $selection)
+        .analysisAxes()
+        .frame(height: 180)
+        .accessibilityLabel(Text("progress.score.title"))
+        .dsChartDescriptor(ChartAccessibility.descriptor(
+            title: String(localized: "progress.score.title", locale: model.locale),
+            points: model.scorePoints.map { ChartSeriesPoint(date: $0.date, value: $0.score) },
+            yTitle: String(localized: "progress.score.title", locale: model.locale), locale: model.locale))
     }
 
     private var selectedPoint: ScorePoint? {
         selection.flatMap { ProgressModel.nearest(model.scorePoints, to: $0, at: \.date) }
     }
+
+    private func scopeTitle(_ scope: ProgressModel.ScoreScope) -> LocalizedStringKey {
+        switch scope {
+        case .overall: "progress.score.scope.overall"
+        case .exercise: "progress.score.scope.exercise"
+        case .muscle: "progress.score.scope.muscle"
+        }
+    }
+
+    private func muscleName(_ key: String) -> String { Muscle(rawValue: key)?.localizedName(locale: model.locale) ?? key }
 }
 
 // MARK: - Volume
@@ -308,26 +317,30 @@ private struct VolumeCard: View {
     @State private var stacked = false
     @State private var selection: Date?
 
+    /// One hue in six steps, darkest for the biggest groups, so the stack reads as one colour.
     private static let shades: [VolumeBucket: Double] = [.chest: 1, .back: 0.8, .shoulders: 0.62, .arms: 0.46, .legs: 0.32, .core: 0.2]
 
     var body: some View {
-        ChartCard(title: "progress.volume.title", identifier: "progress-volume") {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Picker("progress.volume.mode", selection: $stacked) {
+        AnalysisCard("progress.volume.title", identifier: "progress-volume") {
+            ChipMenu(label: Text(stacked ? "progress.volume.mode.muscle" : "progress.volume.mode.total")) {
+                Picker("progress.volume.mode", selection: $stacked.animation(.snappy)) {
                     Text("progress.volume.mode.total").tag(false)
                     Text("progress.volume.mode.muscle").tag(true)
                 }
-                .pickerStyle(.segmented)
-                if let week = selectedWeek ?? model.volume.last {
-                    Readout(value: "\(week.totalSets)", caption: model.dateText(week.date), note: "progress.volume.caption")
-                }
             }
+            .accessibilityLabel(Text("progress.volume.mode"))
         } content: {
+            if let week = selectedWeek ?? model.volume.last {
+                AnalysisReadout(
+                    value: "\(week.totalSets)",
+                    caption: String(localized: "progress.volume.caption", locale: model.locale) + " · " + model.dateText(week.date)
+                )
+            }
             if model.volume.contains(where: { $0.totalSets > 0 }) {
                 chart
                 if stacked { legend }
             } else {
-                EmptyChartText(key: "progress.volume.empty")
+                AnalysisEmptyText(key: "progress.volume.empty")
             }
         }
     }
@@ -336,31 +349,36 @@ private struct VolumeCard: View {
 
     private var chart: some View {
         Chart {
-            if stacked {
-                ForEach(model.volume) { week in
+            ForEach(model.volume) { week in
+                if stacked {
                     ForEach(VolumeBucket.allCases) { bucket in
                         BarMark(x: .value("week", week.date, unit: .weekOfYear), y: .value("sets", week.buckets[bucket] ?? 0))
                             .foregroundStyle(DSColor.accent.opacity(Self.shades[bucket] ?? 0.5))
                     }
-                }
-            } else {
-                ForEach(model.volume) { week in
-                    BarMark(x: .value("week", week.date, unit: .weekOfYear), y: .value("sets", week.totalSets)).foregroundStyle(DSColor.accent)
+                } else {
+                    BarMark(x: .value("week", week.date, unit: .weekOfYear), y: .value("sets", week.totalSets))
+                        .foregroundStyle(isPicked(week) ? DSColor.textPrimary : DSColor.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                 }
             }
-            if let week = selectedWeek { RuleMark(x: .value("week", week.date, unit: .weekOfYear)).foregroundStyle(DSColor.textTertiary) }
+            if stacked, let week = selectedWeek {
+                RuleMark(x: .value("week", week.date, unit: .weekOfYear)).foregroundStyle(DSColor.textTertiary)
+            }
         }
         .chartXSelection(value: $selection)
-        .frame(height: 190)
+        .analysisAxes()
+        .frame(height: 180)
         .accessibilityLabel(Text("progress.volume.title"))
         .accessibilityValue(Text(verbatim: model.volume.last.map { "\($0.totalSets)" } ?? ""))
     }
 
+    private func isPicked(_ week: WeekVolume) -> Bool { selectedWeek?.id == week.id }
+
     private var legend: some View {
-        HStack(spacing: Spacing.sm) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), alignment: .leading)], alignment: .leading, spacing: Spacing.xs) {
             ForEach(VolumeBucket.allCases) { bucket in
                 HStack(spacing: Spacing.xxs) {
-                    Circle().fill(DSColor.accent.opacity(Self.shades[bucket] ?? 0.5)).frame(width: 8, height: 8)
+                    RoundedRectangle(cornerRadius: 2).fill(DSColor.accent.opacity(Self.shades[bucket] ?? 0.5)).frame(width: 10, height: 10)
                     Text(LocalizedStringKey.dynamic("progress.bucket.\(bucket.rawValue)")).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             }
@@ -371,38 +389,64 @@ private struct VolumeCard: View {
 
 // MARK: - Calendar
 
+/// Six months of training days as a grid of rounded cells, one column per week.
 private struct FrequencyCard: View {
     let model: ProgressModel
 
     var body: some View {
-        ChartCard(title: "progress.frequency.title", identifier: "progress-frequency") {
-            Text("progress.frequency.summary \(workoutCount) \(activeDays)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-        } content: {
+        AnalysisCard("progress.frequency.title", identifier: "progress-frequency") {
             if workoutCount > 0 {
-                Chart(model.calendarCells) { cell in
-                    RectangleMark(x: .value("week", cell.week), y: .value("day", 6 - cell.weekday), width: .fixed(9), height: .fixed(9))
-                        .foregroundStyle(color(cell.workouts))
-                        .cornerRadius(2)
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    HStack(spacing: Spacing.lg) {
+                        WorkoutFigure(value: "\(workoutCount)", label: workoutCount == 1 ? "analysis.frequency.workout" : "analysis.frequency.workouts")
+                        WorkoutFigure(value: "\(activeDays)", label: activeDays == 1 ? "analysis.frequency.day" : "analysis.frequency.days")
+                        WorkoutFigure(value: perWeek, label: "analysis.frequency.perWeek")
+                    }
+                    grid
+                    HStack(spacing: Spacing.xxs) {
+                        Text("analysis.legend.less").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        ForEach([0, 1, 2], id: \.self) { count in
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color(count)).frame(width: 9, height: 9)
+                        }
+                        Text("analysis.legend.moreDays").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                    }
+                    .accessibilityHidden(true)
                 }
-                .chartXAxis(.hidden)
-                .chartYAxis(.hidden)
-                .chartYScale(domain: 0...6)
-                .frame(height: 100)
-                .accessibilityLabel(Text("progress.frequency.title"))
-                .accessibilityValue(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
             } else {
-                EmptyChartText(key: "progress.frequency.empty")
+                AnalysisEmptyText(key: "progress.frequency.empty")
             }
         }
+    }
+
+    /// Cells sized from the card's width; the grid keeps the shape of 7 rows by the number of weeks shown.
+    private var grid: some View {
+        let weeks = CGFloat((model.calendarCells.map(\.week).max() ?? 0) + 1)
+        let gapRatio: CGFloat = 0.3
+        return Canvas { context, size in
+            let side = size.width / (weeks + (weeks - 1) * gapRatio)
+            let gap = side * gapRatio
+            for cell in model.calendarCells {
+                let rect = CGRect(x: CGFloat(cell.week) * (side + gap), y: CGFloat(cell.weekday) * (side + gap), width: side, height: side)
+                context.fill(Path(roundedRect: rect, cornerRadius: side * 0.28), with: .color(color(cell.workouts)))
+            }
+        }
+        .aspectRatio((weeks + (weeks - 1) * gapRatio) / (7 + 6 * gapRatio), contentMode: .fit)
+        .accessibilityHidden(true)
     }
 
     private var workoutCount: Int { model.calendarCells.reduce(0) { $0 + $1.workouts } }
     private var activeDays: Int { model.calendarCells.filter { $0.workouts > 0 }.count }
 
+    private var perWeek: String {
+        (FrequencyCalendar.workoutsPerWeek(model.calendarCells) ?? 0).formatted(.number.precision(.fractionLength(1)).locale(model.locale))
+    }
+
     private func color(_ count: Int) -> Color {
         switch count {
-        case 0: DSColor.surfaceOverlay
-        case 1: DSColor.accent.opacity(0.6)
+        case 0: DSColor.textPrimary.opacity(0.07)
+        case 1: DSColor.accent.opacity(0.55)
         default: DSColor.accent
         }
     }
@@ -415,48 +459,62 @@ private struct BodyweightCard: View {
     @State private var selection: Date?
 
     var body: some View {
-        ChartCard(title: "progress.body.title", identifier: "progress-body") {
+        AnalysisCard("progress.body.title", identifier: "progress-body") {
             if let point = selectedWeight ?? model.bodyweightPoints.last {
-                Readout(value: model.weightText(point.weightKg), caption: model.dateText(point.date))
+                AnalysisReadout(value: model.weightText(point.weightKg), caption: model.dateText(point.date))
             }
-        } content: {
             if model.bodyweightPoints.count >= 2 {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    Chart {
-                        ForEach(model.bodyweightPoints) { point in
-                            LineMark(x: .value("date", point.date), y: .value("weight", model.displayWeight(point.weightKg))).foregroundStyle(DSColor.accent)
-                        }
-                        if let point = selectedWeight {
-                            RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary)
-                        }
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .chartYAxisLabel(model.unit.symbol, position: .topLeading)
-                    .chartXSelection(value: $selection)
-                    .frame(height: 140)
-                    relative
-                }
+                chart
+                relative
             } else {
-                EmptyChartText(key: "progress.body.empty")
+                AnalysisEmptyText(key: "progress.body.empty")
             }
         }
     }
 
     private var selectedWeight: BodyweightPoint? { selection.flatMap { ProgressModel.nearest(model.bodyweightPoints, to: $0, at: \.date) } }
 
+    private var chart: some View {
+        Chart {
+            ForEach(model.bodyweightPoints) { point in
+                LineMark(x: .value("date", point.date), y: .value("weight", model.displayWeight(point.weightKg)))
+                    .foregroundStyle(DSColor.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            if let point = selectedWeight {
+                RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary)
+                PointMark(x: .value("date", point.date), y: .value("weight", model.displayWeight(point.weightKg)))
+                    .foregroundStyle(DSColor.textPrimary).symbolSize(60)
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXSelection(value: $selection)
+        .analysisAxes()
+        .frame(height: 150)
+    }
+
     @ViewBuilder private var relative: some View {
         if model.relativePoints.count >= 2 {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("progress.body.relative \(model.exerciseName)").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                if let last = model.relativePoints.last {
-                    Text("progress.body.relative.value \(last.ratio.formatted(.number.precision(.fractionLength(2)).locale(model.locale)))")
-                        .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Divider().overlay(DSColor.separator)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("progress.body.relative \(model.exerciseName)").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    Spacer(minLength: Spacing.sm)
+                    if let last = model.relativePoints.last {
+                        Text(verbatim: "× " + last.ratio.formatted(.number.precision(.fractionLength(2)).locale(model.locale)))
+                            .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                    }
                 }
                 Chart(model.relativePoints) { point in
-                    LineMark(x: .value("date", point.date), y: .value("ratio", point.ratio)).foregroundStyle(DSColor.success)
+                    LineMark(x: .value("date", point.date), y: .value("ratio", point.ratio))
+                        .foregroundStyle(DSColor.success)
+                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        .interpolationMethod(.monotone)
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
-                .frame(height: 120)
+                .analysisAxes()
+                .frame(height: 110)
                 .accessibilityLabel(Text("progress.body.relative \(model.exerciseName)"))
                 .dsChartDescriptor(ChartAccessibility.descriptor(
                     title: model.exerciseName,

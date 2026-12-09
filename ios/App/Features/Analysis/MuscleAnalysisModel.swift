@@ -28,6 +28,8 @@ final class MuscleAnalysisModel {
     private(set) var isLoading = true
     private(set) var rows: [Row] = []
     private(set) var unavailable: ScoreUnavailable?
+    /// The overall strength score, when there is one.
+    private(set) var overall: Double?
     var mode: Mode = .score
 
     let userId: UUID
@@ -46,6 +48,7 @@ final class MuscleAnalysisModel {
         let changes = await stats.muscleChanges(userId: userId, population: population)
         rows = Self.rows(overview: center.overview, report: report, changes: changes)
         unavailable = center.overview == nil ? center.unavailable : nil
+        overall = center.overview?.overall?.score
         isLoading = false
     }
 
@@ -92,6 +95,32 @@ final class MuscleAnalysisModel {
 
     var hasScores: Bool { rows.contains { $0.score != nil } }
     var hasLoad: Bool { rows.contains { $0.sets > 0 } }
+
+    func row(for muscle: Muscle) -> Row? { rows.first { $0.muscle == muscle } }
+
+    // MARK: Body groups
+
+    /// One of the six body groups (chest, back, shoulders, arms, legs, core) and the muscles in it.
+    struct BodyGroup: Identifiable, Equatable {
+        let bucket: VolumeBucket
+        /// Members in the order of the current mode (`sorted(_:mode:)`).
+        let members: [Row]
+        /// Weighted sets of the members in the last 7 days, summed as the weekly volume chart sums them.
+        let sets: Double
+        var id: VolumeBucket { bucket }
+        var scoredCount: Int { members.filter { $0.score != nil }.count }
+    }
+
+    var groups: [BodyGroup] { Self.groups(rows, mode: mode) }
+
+    /// The rows folded into the six groups, in the order of `VolumeBucket.allCases`; empty groups are left out.
+    nonisolated static func groups(_ rows: [Row], mode: Mode) -> [BodyGroup] {
+        VolumeBucket.allCases.compactMap { bucket in
+            let members = rows.filter { VolumeBucket.bucket(for: $0.muscle.rawValue) == bucket }
+            guard !members.isEmpty else { return nil }
+            return BodyGroup(bucket: bucket, members: sorted(members, mode: mode), sets: members.reduce(0) { $0 + $1.sets })
+        }
+    }
 }
 
 /// State of one muscle's detail page.

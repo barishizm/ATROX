@@ -156,6 +156,15 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(cells.first { $0.day == today - 2 }?.workouts == 0)
     }
 
+    @Test func workoutsPerWeekCountsFromTheFirstTrainedWeek() {
+        let today = ScoreCalculator.dayNumber(Date(timeIntervalSince1970: 1_794_657_600), calendar: utc)  // a Saturday
+        let oneWeek = FrequencyCalendar.cells(workouts: [today: 2, today - 1: 1], today: today, calendar: utc)
+        #expect(FrequencyCalendar.workoutsPerWeek(oneWeek) == 3)
+        let threeWeeks = FrequencyCalendar.cells(workouts: [today: 2, today - 1: 1, today - 14: 1], today: today, calendar: utc)
+        #expect(FrequencyCalendar.workoutsPerWeek(threeWeeks) == 4.0 / 3.0)
+        #expect(FrequencyCalendar.workoutsPerWeek(FrequencyCalendar.cells(workouts: [:], today: today, calendar: utc)) == nil)
+    }
+
     @Test func perDayCountsWorkoutsOfTheSameDay() {
         let morning = Date(timeIntervalSince1970: 1_794_657_600 - 7_200), evening = Date(timeIntervalSince1970: 1_794_657_600 + 3_600)
         let counts = FrequencyCalendar.perDay([morning, evening, evening.addingTimeInterval(-86_400)], calendar: utc)

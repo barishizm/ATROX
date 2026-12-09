@@ -54,17 +54,24 @@ public enum MuscleIntensities {
 }
 
 /// Front/back body map. Each muscle's 0…1 intensity is mapped onto the accent color; tapping a region reports
-/// the muscle. Regions are VoiceOver elements labelled with the muscle name and value.
+/// the muscle. Regions are VoiceOver elements labelled with the muscle name and value. With a `selected` muscle the
+/// other regions only fade (their intensities and spoken values stay true), and tapping a shared region again steps
+/// to its next muscle, so every muscle of a shared region can be picked.
 public struct MuscleMapView: View {
     private let intensities: [Muscle: Double]
+    private let selected: Muscle?
     private let style: MuscleMapStyle
     private let onSelect: ((Muscle) -> Void)?
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(intensities: [Muscle: Double], style: MuscleMapStyle = .default, onSelect: ((Muscle) -> Void)? = nil) {
+    public init(
+        intensities: [Muscle: Double], selected: Muscle? = nil, style: MuscleMapStyle = .default,
+        onSelect: ((Muscle) -> Void)? = nil
+    ) {
         self.intensities = intensities
+        self.selected = selected
         self.style = style
         self.onSelect = onSelect
     }
@@ -116,21 +123,27 @@ public struct MuscleMapView: View {
                 .accessibilityHidden(true)
         } else {
             let level = Self.intensity(of: region.muscles, in: intensities)
+            let isPicked = selected.map(region.muscles.contains) ?? false
             shape
                 .fill(Self.fill(level: level, highlight: highlight))
+                .opacity(Self.emphasis(of: region.muscles, selected: selected))
+                .overlay { if isPicked { shape.stroke(DSColor.textPrimary, lineWidth: 1.5) } }
                 .contentShape(shape)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: level)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selected)
                 .onTapGesture { select(region) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: region.muscles, locale: locale)))
                 .accessibilityValue(Text(Self.accessibilityValue(for: region.muscles, intensities: intensities, locale: locale)))
                 .accessibilityAddTraits(onSelect == nil ? [] : .isButton)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
                 .accessibilityAction { select(region) }
         }
     }
 
     private func select(_ region: MuscleMapRegion) {
-        guard let onSelect, let muscle = Self.tappedMuscle(in: region.muscles, intensities: intensities) else { return }
+        guard let onSelect,
+              let muscle = Self.nextSelection(in: region.muscles, intensities: intensities, current: selected) else { return }
         onSelect(muscle)
     }
 
@@ -150,6 +163,32 @@ public struct MuscleMapView: View {
             if value > bestValue { best = muscle; bestValue = value }
         }
         return best
+    }
+
+    /// Muscle reported for a tap given the current pick. Outside the region: the strongest muscle. Inside a shared
+    /// region: the next one, strongest first, then the rest in listed order; on the last one it reports the pick
+    /// itself so the caller can clear it.
+    nonisolated static func nextSelection(in muscles: [Muscle], intensities: [Muscle: Double], current: Muscle?) -> Muscle? {
+        guard let first = tappedMuscle(in: muscles, intensities: intensities) else { return nil }
+        let order = [first] + muscles.filter { $0 != first }
+        guard let current, let index = order.firstIndex(of: current) else { return first }
+        return index + 1 < order.count ? order[index + 1] : current
+    }
+
+    /// The muscle a second tap on `muscle`'s shared region would pick (lats → middle back), or nil when its region
+    /// holds only it or the next tap would clear the pick.
+    nonisolated public static func nextInSharedRegion(after muscle: Muscle, intensities: [Muscle: Double]) -> Muscle? {
+        guard let region = (MuscleMapGeometry.front + MuscleMapGeometry.back).first(where: {
+            $0.muscles.count > 1 && $0.muscles.contains(muscle)
+        }) else { return nil }
+        let next = nextSelection(in: region.muscles, intensities: intensities, current: muscle)
+        return next == muscle ? nil : next
+    }
+
+    /// Full strength with nothing picked or for the picked region; the rest steps back.
+    nonisolated static func emphasis(of muscles: [Muscle], selected: Muscle?) -> Double {
+        guard let selected else { return 1 }
+        return muscles.contains(selected) ? 1 : 0.3
     }
 
     nonisolated static func fill(level: Double, highlight: Color) -> Color {
