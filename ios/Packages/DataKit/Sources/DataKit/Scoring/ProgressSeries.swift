@@ -251,6 +251,13 @@ public enum FrequencyCalendar {
         (calendar.component(.weekday, from: date) - calendar.firstWeekday + 7) % 7
     }
 
+    /// Workouts per week from the first week with a workout through the last week shown; nil when there is none.
+    /// Counting from the first trained week keeps an empty run-up from dragging the average down.
+    public static func workoutsPerWeek(_ cells: [CalendarCell]) -> Double? {
+        guard let first = cells.filter({ $0.workouts > 0 }).map(\.week).min(), let last = cells.map(\.week).max() else { return nil }
+        return Double(cells.reduce(0) { $0 + $1.workouts }) / Double(last - first + 1)
+    }
+
     /// Counts finished workouts per day number.
     public static func perDay(_ dates: [Date], calendar: Calendar = .current) -> [Int: Int] {
         var out: [Int: Int] = [:]

@@ -22,7 +22,7 @@ struct MuscleDetailView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle(Muscle(rawValue: muscleName)?.localizedName(locale: locale) ?? muscleName)
         .navigationBarTitleDisplayMode(.inline)
         .howItWorksButton()
@@ -34,61 +34,78 @@ struct MuscleDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 hero(model)
-                MuscleMapView(primary: [model.muscle], style: .default)
-                    .frame(maxWidth: .infinity, maxHeight: 220)
-                    .accessibilityHidden(true)
                 weeklySection(model)
                 contributionsSection(model)
             }
-            .padding(Spacing.md)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
         }
+        .scrollIndicators(.hidden)
     }
 
     // MARK: Score
 
-    @ViewBuilder
+    /// The score ring beside the muscle on the body, and the two figures that move it: this week's sets and the
+    /// four-week change.
     private func hero(_ model: MuscleDetailModel) -> some View {
-        if let score = model.score {
-            VStack(spacing: Spacing.sm) {
-                ScoreRing(score: score).frame(maxWidth: .infinity)
-                if let change = model.change, abs(change) >= 0.5 {
-                    let value = Int(change.rounded())
-                    Text("muscles.detail.trend \(value > 0 ? "+\(value)" : "\(value)")")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        Card {
+            VStack(spacing: Spacing.md) {
+                HStack(alignment: .center, spacing: Spacing.md) {
+                    if let score = model.score {
+                        ScoreRing(score: score, diameter: 132, lineWidth: 12).frame(maxWidth: .infinity)
+                    } else {
+                        Text("muscles.detail.noScore").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    MuscleMapView(primary: [model.muscle], style: .default)
+                        .frame(maxWidth: 150, maxHeight: 160)
+                        .accessibilityHidden(true)
+                }
+                Divider().overlay(DSColor.separator)
+                HStack(alignment: .top) {
+                    WorkoutFigure(value: MuscleFormat.sets(model.last7Days, locale: locale), label: "analysis.detail.week")
+                    Spacer(minLength: Spacing.sm)
+                    WorkoutFigure(value: changeText(model.change), label: "analysis.detail.change", alignment: .trailing)
                         .accessibilityIdentifier("muscle-trend")
                 }
             }
-        } else {
-            Card {
-                Text("muscles.detail.noScore").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            }
         }
+    }
+
+    private func changeText(_ change: Double?) -> String {
+        guard let change, abs(change) >= 0.5 else { return "—" }
+        let value = Int(change.rounded())
+        return value > 0 ? "+\(value)" : "\(value)"
     }
 
     // MARK: Weekly volume
 
     private func weeklySection(_ model: MuscleDetailModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("muscles.detail.weekly").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Chart(model.weeklyBars, id: \.weeksAgo) { bar in
-                        BarMark(x: .value("week", weekLabel(bar.weeksAgo)), y: .value("sets", bar.sets))
-                            .foregroundStyle(DSColor.accent)
-                            .annotation(position: .top) {
-                                Text(verbatim: MuscleFormat.sets(bar.sets, locale: locale)).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                            }
+        AnalysisCard("muscles.detail.weekly", identifier: "muscle-weekly") {
+            Chart(model.weeklyBars, id: \.weeksAgo) { bar in
+                BarMark(x: .value("week", weekLabel(bar.weeksAgo)), y: .value("sets", bar.sets), width: .ratio(0.55))
+                    .foregroundStyle(bar.weeksAgo == 0 ? DSColor.accent : DSColor.accent.opacity(0.45))
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .annotation(position: .top) {
+                        Text(verbatim: MuscleFormat.sets(bar.sets, locale: locale)).font(DSFont.caption.weight(.semibold))
+                            .foregroundStyle(DSColor.textSecondary)
                     }
-                    .frame(height: 140)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("muscles.detail.weekly.a11y \(weeklySummary(model))"))
-                    Text("muscles.detail.weekAxis").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
-                    Text("muscles.detail.week7 \(MuscleFormat.sets(model.last7Days, locale: locale))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    Text("muscles.detail.rule").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
-                }
             }
-            .accessibilityIdentifier("muscle-weekly")
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks { _ in AxisValueLabel().font(DSFont.caption).foregroundStyle(DSColor.textSecondary) }
+            }
+            .frame(height: 150)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("muscles.detail.weekly.a11y \(weeklySummary(model))"))
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("muscles.detail.weekAxis")
+                Text("muscles.detail.rule")
+            }
+            .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -102,39 +119,58 @@ struct MuscleDetailView: View {
 
     // MARK: Contributions
 
+    /// The exercises behind the score, each with its own score and its share of this muscle's score.
     private func contributionsSection(_ model: MuscleDetailModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("muscles.detail.contributions").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-            let items = model.detail?.contributions ?? []
+        let items = model.detail?.contributions ?? []
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            WorkoutSectionTitle("muscles.detail.contributions").padding(.horizontal, Spacing.xs)
             if items.isEmpty {
-                Card { Text("muscles.detail.noContributions").font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+                Card {
+                    Text("muscles.detail.noContributions").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                }
             } else {
-                ForEach(items) { item in
-                    NavigationLink(value: AnalysisRoute.exerciseScore(catalogId: item.exerciseId)) {
-                        Card(padding: Spacing.sm) {
-                            HStack(spacing: Spacing.sm) {
-                                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                                    Text(verbatim: model.name(of: item.exerciseId)).font(DSFont.callout.weight(.semibold))
-                                        .foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                                    Text(LocalizedStringKey.dynamic("muscles.role.\(item.role.rawValue)"))
-                                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                                }
-                                Spacer(minLength: Spacing.sm)
-                                VStack(alignment: .trailing, spacing: Spacing.xxs) {
-                                    Text(verbatim: "\(Int(item.score.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                                    Text(verbatim: item.share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
-                                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                                }
-                            }
-                            .frame(minHeight: HitTarget.minimum - Spacing.md)
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            if index > 0 { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
+                            contributionRow(item, model: model)
                         }
-                        .accessibilityElement(children: .combine)
                     }
-                    .buttonStyle(.plain)
                 }
                 Text("muscles.detail.shareNote").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.xs)
             }
         }
+    }
+
+    private func contributionRow(_ item: MuscleContribution, model: MuscleDetailModel) -> some View {
+        NavigationLink(value: AnalysisRoute.exerciseScore(catalogId: item.exerciseId)) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: model.name(of: item.exerciseId)).font(DSFont.callout.weight(.semibold))
+                            .foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                        Text(LocalizedStringKey.dynamic("muscles.role.\(item.role.rawValue)"))
+                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    }
+                    Spacer(minLength: Spacing.sm)
+                    Text(verbatim: "\(Int(item.score.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                HStack(spacing: Spacing.sm) {
+                    MeterBar(fraction: item.share, height: 4)
+                    Text(verbatim: item.share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .frame(minWidth: 36, alignment: .trailing)
+                }
+            }
+            .padding(Spacing.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private func prepare() async {

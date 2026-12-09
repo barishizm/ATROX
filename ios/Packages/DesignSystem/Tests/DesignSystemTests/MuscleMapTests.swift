@@ -49,6 +49,30 @@ import Testing
         #expect(MuscleMapView.tappedMuscle(in: [], intensities: [:]) == nil)
     }
 
+    @Test func tappingASharedRegionAgainStepsThroughItsMuscles() {
+        let values: [Muscle: Double] = [.middleBack: 0.9, .lats: 0.2]
+        let region: [Muscle] = [.lats, .middleBack]
+        #expect(MuscleMapView.nextSelection(in: region, intensities: values, current: nil) == .middleBack)
+        #expect(MuscleMapView.nextSelection(in: region, intensities: values, current: .chest) == .middleBack)
+        #expect(MuscleMapView.nextSelection(in: region, intensities: values, current: .middleBack) == .lats)
+        #expect(MuscleMapView.nextSelection(in: region, intensities: values, current: .lats) == .lats)  // last: caller clears
+        #expect(MuscleMapView.nextSelection(in: [.chest], intensities: [:], current: .chest) == .chest)
+        #expect(MuscleMapView.nextSelection(in: [], intensities: [:], current: nil) == nil)
+    }
+
+    @Test func sharedRegionNamesTheMuscleASecondTapPicks() {
+        let values: [Muscle: Double] = [.middleBack: 0.9, .lats: 0.2]
+        #expect(MuscleMapView.nextInSharedRegion(after: .middleBack, intensities: values) == .lats)
+        #expect(MuscleMapView.nextInSharedRegion(after: .lats, intensities: values) == nil)
+        #expect(MuscleMapView.nextInSharedRegion(after: .chest, intensities: values) == nil)
+    }
+
+    @Test func selectionFadesOtherRegionsWithoutTouchingIntensities() {
+        #expect(MuscleMapView.emphasis(of: [.chest], selected: nil) == 1)
+        #expect(MuscleMapView.emphasis(of: [.lats, .middleBack], selected: .lats) == 1)
+        #expect(MuscleMapView.emphasis(of: [.chest], selected: .lats) < 1)
+    }
+
     @Test func exerciseHelperMakesPrimaryWinOverSecondary() {
         let map = MuscleIntensities.exercise(primary: [.chest, .shoulders], secondary: [.shoulders, .triceps])
         #expect(map[.chest] == 1 && map[.shoulders] == 1)

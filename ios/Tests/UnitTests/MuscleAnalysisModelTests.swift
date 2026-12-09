@@ -31,4 +31,25 @@ import Testing
         let sorted = MuscleAnalysisModel.sorted(rows, mode: .load).map(\.muscle)
         #expect(sorted == [.biceps, .calves, .lats, .chest])
     }
+
+    @Test func groupsFoldEveryMuscleIntoSixBodyGroups() {
+        let report = MuscleReport(last7Days: [:], weekly: [:])
+        let rows = MuscleAnalysisModel.rows(overview: nil, report: report, changes: [:])
+        let groups = MuscleAnalysisModel.groups(rows, mode: .score)
+        #expect(groups.map(\.bucket) == VolumeBucket.allCases)
+        #expect(groups.reduce(0) { $0 + $1.members.count } == Muscle.allCases.count)
+    }
+
+    @Test func groupSetsAreSummedAndScoresStayPerMuscle() {
+        let rows = [
+            row(.lats, score: 60, sets: 4), row(.middleBack, score: 40, sets: 2), row(.traps, score: nil, sets: 1.5),
+            row(.chest, score: nil, sets: 0),
+        ]
+        let groups = MuscleAnalysisModel.groups(rows, mode: .score)
+        let back = groups.first { $0.bucket == .back }
+        #expect(back?.sets == 7.5)
+        #expect(back?.scoredCount == 2)
+        #expect(back?.members.map(\.muscle) == [.lats, .middleBack, .traps])
+        #expect(groups.first { $0.bucket == .chest }?.sets == 0)
+    }
 }
