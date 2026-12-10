@@ -34,6 +34,16 @@ enum Celebration: Identifiable, Equatable {
         }
     }
 
+    /// Two XP toasts in a row as one: the sum, the newer source, every goal either completed.
+    static func merging(_ earlier: Celebration?, _ later: Celebration) -> Celebration? {
+        guard case .xp(let first, let firstSource, let firstGoals, let firstPerfect)? = earlier,
+              case .xp(let second, let secondSource, let secondGoals, let secondPerfect) = later else { return nil }
+        return .xp(
+            gained: first + second, source: secondSource ?? firstSource,
+            goals: firstGoals + secondGoals.filter { !firstGoals.contains($0) }, perfectDay: firstPerfect || secondPerfect
+        )
+    }
+
     /// What the moment says in a change, in the order it is shown.
     static func from(_ change: ProgressionChange, week: [Bool]) -> [Celebration] {
         var result: [Celebration] = []
@@ -91,6 +101,8 @@ final class RewardCenter {
     }
 
     func reset() {
+        isHeld = false
+        dismissTask?.cancel()
         userId = nil
         loader = nil
         snapshot = .empty
@@ -101,6 +113,19 @@ final class RewardCenter {
 
     /// Recomputes quietly (sync, Health, returning to the app).
     func refreshQuietly() async { await refresh(celebrate: false) }
+
+    @ObservationIgnored private var scheduledRecount: Task<Void, Never>?
+
+    /// Something was saved (a deletion, an undo, a sync pull): recount quietly once saves settle. The wait also lets a
+    /// log the user made reach `didLog()` first, so this recount never swallows the change it would celebrate.
+    func scheduleQuietRefresh() {
+        scheduledRecount?.cancel()
+        scheduledRecount = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            await self?.refreshQuietly()
+        }
+    }
 
     /// The user just logged something: recompute and celebrate what changed.
     func didLog() async { await refresh(celebrate: true) }
@@ -140,13 +165,23 @@ final class RewardCenter {
 
     /// Lets the waiting moments play. The summary already counted the XP, so its toast is dropped.
     func release(droppingXP: Bool = true) {
+        guard isHeld else { return }
         isHeld = false
         if droppingXP { queue.removeAll { if case .xp = $0 { true } else { false } } }
         if current == nil { advance() }
     }
 
     func enqueue(_ moments: [Celebration]) {
-        queue.append(contentsOf: moments)
+        for moment in moments {
+            // Quick taps (four glasses in a row) add up in one toast instead of queueing four.
+            if !isHeld, let merged = Celebration.merging(current, moment) {
+                show(merged)
+            } else if let merged = Celebration.merging(queue.last, moment) {
+                queue[queue.count - 1] = merged
+            } else {
+                queue.append(moment)
+            }
+        }
         if current == nil { advance() }
     }
 
@@ -162,12 +197,15 @@ final class RewardCenter {
 
     private func advance() {
         guard current == nil, !isHeld, !queue.isEmpty else { return }
-        let next = queue.removeFirst()
-        current = next
+        show(queue.removeFirst())
+    }
+
+    private func show(_ moment: Celebration) {
+        current = moment
         dismissTask?.cancel()
         dismissTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: next.duration)
-            guard !Task.isCancelled, self?.current == next else { return }
+            try? await Task.sleep(for: moment.duration)
+            guard !Task.isCancelled, self?.current == moment else { return }
             self?.dismissCurrent()
         }
     }

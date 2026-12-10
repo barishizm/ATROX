@@ -102,7 +102,7 @@ struct MascotView: View {
                         withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) { appeared = true }
                     }
                 }
-                guard breathes, !reduceMotion else { return }
+                guard breathes, !reduceMotion, IdleMotion.isAllowed else { return }
                 withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true).delay(0.3)) { breathing = true }
             }
             .onChange(of: hopTrigger) { _, _ in hop() }
@@ -156,4 +156,12 @@ private struct BubbleShape: Shape {
         path.closeSubpath()
         return path
     }
+}
+
+/// Endless idle loops (breathing, a flickering flame) are off under UI tests, which wait for the app to go idle.
+enum IdleMotion {
+    static let isAllowed: Bool = {
+        let args = ProcessInfo.processInfo.arguments
+        return !args.contains { $0.hasPrefix("-uitest") } || args.contains("-uitest-celebrations")
+    }()
 }

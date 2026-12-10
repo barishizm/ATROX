@@ -110,13 +110,7 @@ struct MainTabView: View {
             #endif
         }
         // Sync, Health and edits elsewhere move the numbers quietly; only the user's own logs celebrate.
-        .task(id: container.dataRevision) {
-            // A save the user made celebrates through its own `didLog()` straight away; waiting here keeps this quiet
-            // recount from getting there first and swallowing the change it would have celebrated.
-            try? await Task.sleep(for: .seconds(1.5))
-            guard !Task.isCancelled else { return }
-            await container.rewards.refreshQuietly()
-        }
+        .onChange(of: container.dataRevision) { container.rewards.scheduleQuietRefresh() }
         .background(CelebrationWindowInstaller(container: container))
         .alert("workout.stale.title", isPresented: $workoutPresenter.asksAboutStaleWorkout) {
             Button("workout.stale.finish") { Task { await workoutPresenter.finishStale(container: container) } }
@@ -130,7 +124,8 @@ struct MainTabView: View {
         } message: {
             Text("workout.unavailable.message")
         }
-        .fullScreenCover(isPresented: $workoutPresenter.isPresented) {
+        // However the workout screen goes away, moments held for its summary are let go.
+        .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: { container.rewards.release() }) {
             if let summary = workoutPresenter.summary {
                 WorkoutSummaryView(model: summary) {
                     workoutPresenter.summaryDone()

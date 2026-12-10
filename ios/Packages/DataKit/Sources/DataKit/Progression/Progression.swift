@@ -45,7 +45,7 @@ public enum XPRules {
     public static let workoutsPerDay = 2
     public static let meal = 10
     public static let mealsPerDay = 5
-    /// Paid for each full 250 ml glass, up to the day's goal, so every glass gets an answer.
+    /// Paid for each 250 ml glass (pro rata, per half glass), up to the day's goal, so every glass gets an answer.
     public static let waterGlass = 2
     public static let waterGlassMl = 250.0
     /// On top of the glasses, once the day's goal is reached.
@@ -184,9 +184,10 @@ public enum Progression {
         for date in weighDays { add(.weighIn, XPRules.weighIn, on: date) }
         for (date, ml) in waterByDay {
             let counted = waterGoalMl > 0 ? min(ml, waterGoalMl) : ml
-            let glasses = Int((counted / XPRules.waterGlassMl).rounded(.down))
+            // Paid per half glass, so a 125 ml tea glass counts too.
+            let glassXP = Int((counted * Double(XPRules.waterGlass) / XPRules.waterGlassMl).rounded(.down))
             let goal = waterGoalMl > 0 && ml >= waterGoalMl ? XPRules.waterGoal : 0
-            add(.water, glasses * XPRules.waterGlass + goal, on: date)
+            add(.water, glassXP + goal, on: date)
         }
 
         let goalDays = Set(workoutsByDay.keys).union(foodsByDay.keys).union(waterByDay.keys)

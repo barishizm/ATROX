@@ -45,8 +45,10 @@ import Testing
     }
 
     @Test func waterPaysPerGlassUpToTheGoalPlusAGoalBonus() {
-        let half = ActivityHistory(water: [.init(at: daysAgo(0), ml: 125)])
-        #expect(Progression.snapshot(half, waterGoalMl: 2000, now: now, calendar: calendar).ledger.bySource[.water] == nil)
+        let tea = ActivityHistory(water: [.init(at: daysAgo(0), ml: 125)])
+        #expect(Progression.snapshot(tea, waterGoalMl: 2000, now: now, calendar: calendar).ledger.bySource[.water] == XPRules.waterGlass / 2)
+        let sip = ActivityHistory(water: [.init(at: daysAgo(0), ml: 100)])
+        #expect(Progression.snapshot(sip, waterGoalMl: 2000, now: now, calendar: calendar).ledger.bySource[.water] == nil)
         let short = ActivityHistory(water: [.init(at: daysAgo(0), ml: 1500)])
         #expect(Progression.snapshot(short, waterGoalMl: 2000, now: now, calendar: calendar).ledger.bySource[.water] == 6 * XPRules.waterGlass)
         let met = ActivityHistory(water: [.init(at: daysAgo(0), ml: 1500), .init(at: daysAgo(0, hour: 16), ml: 500)])

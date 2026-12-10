@@ -14,6 +14,7 @@ extension AppContainer {
             let wroteConsent = Self.savedConsents(note)
             MainActor.assumeIsolated {
                 self?.sync?.noteLocalChange()
+                self?.rewards.scheduleQuietRefresh()
                 if affectsScores { self?.scoresMayHaveChanged() }
                 if wroteConsent { self?.pushConsents() }
             }

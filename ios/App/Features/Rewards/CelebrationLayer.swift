@@ -232,7 +232,7 @@ struct FlickerFlame: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !lit)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !lit || !IdleMotion.isAllowed)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let sway = reduceMotion || !lit ? 0 : sin(t * 7.1) * 0.5 + sin(t * 11.3) * 0.5
             Image(systemName: "flame.fill")

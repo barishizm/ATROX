@@ -94,6 +94,43 @@ struct RewardCenterTests {
         }
     }
 
+    @Test func quickLogsAddUpInOneToast() async {
+        let box = HistoryBox()
+        let center = await makeCenter(box)
+        await box.set(ActivityHistory(water: [.init(at: hoursAgo(0.2), ml: 250)]))
+        await center.didLog()
+        await box.set(ActivityHistory(water: [.init(at: hoursAgo(0.2), ml: 250), .init(at: hoursAgo(0.1), ml: 250)]))
+        await center.didLog()
+        #expect(center.current == .xp(gained: 2 * XPRules.waterGlass, source: .water, goals: [], perfectDay: false))
+    }
+
+    @Test func releaseWithoutAHoldKeepsTheQueue() async {
+        let box = HistoryBox()
+        let center = await makeCenter(box)
+        await box.set(ActivityHistory(foods: [hoursAgo(0.1)]))
+        await center.didLog()
+        // Closing some other cover must not throw away the toast that is up.
+        center.release()
+        guard case .xp = center.current else {
+            Issue.record("Expected the XP toast to stay, got \(String(describing: center.current))")
+            return
+        }
+    }
+
+    @Test func signingOutLetsGoOfAHold() async {
+        let box = HistoryBox()
+        let center = await makeCenter(box)
+        center.hold()
+        center.reset()
+        await center.configure(userId: UUID()) { (await box.history, 2000) }
+        await box.set(ActivityHistory(foods: [hoursAgo(0.1)]))
+        await center.didLog()
+        guard case .xp = center.current else {
+            Issue.record("A hold from the last session silenced the next one: \(String(describing: center.current))")
+            return
+        }
+    }
+
     @Test func turnedOffCelebrationsStillCount() async {
         let box = HistoryBox()
         let center = await makeCenter(box, enabled: false)
