@@ -1,49 +1,60 @@
 import DataKit
 import DesignSystem
+import StrengthKit
 import SwiftUI
 
-/// The Profile tab: who I am to other people (header, counts, what I share) and the way in to settings.
+/// The Profile tab: who I am (picture ringed by my strength level, name, followers), what I have done (streak, score,
+/// workouts, this week) and what I am climbing towards (milestones). With social on, the sections others see follow;
+/// with it off, an invitation to join. Settings and finding people sit in the header capsule.
 ///
-/// With social off it is a quiet local page: my name, my numbers, and an invitation to join. Joining makes the
-/// profile private with nothing shared; the sharing settings decide what followers see.
+/// Same world as the Workout and Analysis tabs: black ground, one blue glow, glass cards, numbers first.
 struct ProfileRootView: View {
     let model: ProfileModel
     @Environment(\.locale) private var locale
     @Environment(AppContainer.self) private var container
     @State private var social: SocialModel?
+    /// Streak, workout count and the overall score, read the same way the widgets read them (nothing is published).
+    @State private var stats: TodayModel?
     @State private var showsForm = false
+    @State private var milestone: MilestoneLadderKind?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                if let social, social.phase == .on, !social.viewUnsupported { socialContent(social) } else { localContent }
                 if let sync = container.sync, sync.isAvailable,
                    SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
                     SyncStatusCard(sync: sync)
                 }
-                rows
+                hero
+                actions
+                statistics
+                milestones
+                if let social, isSocialOn { socialBlock(social) }
+                more
             }
-            .padding(Spacing.md)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
+            .profileColumn()
         }
-        .background(DSColor.background)
-        .toolbar(removing: .title)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                NavigationLink(value: ProfileRoute.findPeople) { Image(systemName: "person.badge.plus") }
-                    .accessibilityLabel("social.find").accessibilityIdentifier("profile-find")
-                NavigationLink(value: ProfileRoute.settings) { Image(systemName: "gearshape") }
-                    .accessibilityLabel("profile.row.settings").accessibilityIdentifier("profile-settings")
-            }
-        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .workoutScreen()
+        .toolbar(.hidden, for: .navigationBar)
         .refreshable { await reload() }
         .task { await prepare() }
+        .task(id: container.dataRevision) { await loadStats() }
         .onAppear { if let social { Task { await social.load() } } }
         .sheet(isPresented: $showsForm) {
             if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
         }
+        .sheet(item: $milestone) { MilestoneSheet(item: $0) }
         .accessibilityIdentifier("profile-root")
+    }
+
+    private var isSocialOn: Bool {
+        guard let social else { return false }
+        return social.phase == .on && !social.viewUnsupported && social.profile != nil
     }
 
     private func prepare() async {
@@ -53,150 +64,270 @@ struct ProfileRootView: View {
         await created.load()
     }
 
+    private func loadStats() async {
+        if stats == nil { stats = await container.makeTodayModel(forWidgets: true) }
+        await stats?.load()
+    }
+
     private func reload() async {
         await model.load()
         await social?.load()
+        await stats?.load()
     }
 
-    // MARK: Social on
+    // MARK: Header
 
-    @ViewBuilder private func socialContent(_ social: SocialModel) -> some View {
-        if let profile = social.profile {
-            let person = social.view?.person ?? SocialPerson(
-                id: model.userId, username: profile.username, displayName: profile.displayName, bio: profile.bio,
-                avatar: profile.avatar, isPrivate: profile.isPrivate, isMe: true
-            )
-            ProfileHeader(
-                person: person, followers: social.view?.followersCount ?? 0, following: social.view?.followingCount ?? 0,
-                canOpenLists: social.view != nil, isMe: true
-            )
+    private var header: some View {
+        WorkoutHeader(title: Text("shell.tabbar.profile"), shortTitle: Text("shell.tabbar.profile")) {
+            if container.social != nil {
+                NavigationLink(value: ProfileRoute.findPeople) {
+                    Image(systemName: "person.badge.plus").frame(minWidth: 28, minHeight: HitTarget.minimum)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("social.find"))
+                .accessibilityIdentifier("profile-find")
+            }
+            NavigationLink(value: ProfileRoute.settings) {
+                Image(systemName: "gearshape").frame(minWidth: 28, minHeight: HitTarget.minimum)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("profile.row.settings"))
+            .accessibilityIdentifier("profile-settings")
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
+        .background { WorkoutHeaderFade() }
+    }
+
+    // MARK: Identity
+
+    private var level: LevelProgress? { stats?.overall.map { LevelProgress(score: $0.score) } }
+
+    private var person: SocialPerson? {
+        guard isSocialOn, let profile = social?.profile else { return nil }
+        return social?.view?.person ?? SocialPerson(
+            id: model.userId, username: profile.username, displayName: profile.displayName, bio: profile.bio,
+            avatar: profile.avatar, isPrivate: profile.isPrivate, isMe: true
+        )
+    }
+
+    private var hero: some View {
+        VStack(spacing: Spacing.md) {
+            LevelAvatar(progress: level, size: 96) {
+                if let person { AvatarView(avatar: person.avatar, size: 96) } else { InitialAvatar(name: model.displayName) }
+            }
+            VStack(spacing: Spacing.xxs) {
+                Group {
+                    if let person { Text(verbatim: person.displayName) } else if let name = model.displayName {
+                        Text(verbatim: name)
+                    } else { Text("profile.summary.noName") }
+                }
+                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .multilineTextAlignment(.center).lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+                subtitle
+            }
+            if let person, !person.bio.isEmpty {
+                Text(verbatim: person.bio).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            if let view = social?.view, isSocialOn {
+                HStack(spacing: Spacing.lg) {
+                    NavigationLink(value: ProfileRoute.followList(.followers, nil)) {
+                        ProfileCount(value: view.followersCount, label: "social.followers")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("profile-count-followers")
+                    Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 28)
+                    NavigationLink(value: ProfileRoute.followList(.following, nil)) {
+                        ProfileCount(value: view.followingCount, label: "social.followingcount")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("profile-count-following")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, Spacing.sm)
+    }
+
+    private var subtitle: some View {
+        HStack(spacing: Spacing.xs) {
+            if let person {
+                Text(verbatim: "@\(person.username)")
+                if person.isPrivate { Image(systemName: "lock.fill").imageScale(.small).accessibilityLabel(Text("social.private")) }
+            }
+            if let year = model.profile?.createdAt.formatted(.dateTime.year().locale(locale)) {
+                if person != nil { Text(verbatim: "·").accessibilityHidden(true) }
+                Text("profile.joined.since \(year)")
+            }
+        }
+        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        .lineLimit(1).minimumScaleFactor(0.8)
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let social, isSocialOn, let profile = social.profile {
             HStack(spacing: Spacing.sm) {
-                Button { showsForm = true } label: { Text("social.edit").frame(maxWidth: .infinity, minHeight: 36) }
-                    .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(DSColor.textPrimary)
+                WorkoutQuietButton(title: "social.edit", systemImage: "pencil") { showsForm = true }
                     .accessibilityIdentifier("profile-edit-social")
                 ShareLink(item: FindPeopleView.invitation(for: profile.username)) {
-                    Label("social.invite", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 36)
+                    Label("social.invite", systemImage: "square.and.arrow.up")
+                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .padding(.horizontal, Spacing.lg)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                        .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(DSColor.textPrimary)
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("profile-invite")
             }
-            if let view = social.view, view.pendingCount > 0 {
-                requestsRow(count: view.pendingCount)
-            }
-            if (social.view?.followingCount ?? 0) > 0 {
-                navRow("social.ranking.title", systemImage: "trophy", route: .ranking, id: "profile-ranking")
-            }
-            if let view = social.view {
-                ProfileSections(view: view, unit: model.weightUnit, ownProfile: profile)
-            } else if social.viewFailed {
-                Text("social.error.generic").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-    }
-
-    private func requestsRow(count: Int) -> some View {
-        NavigationLink(value: ProfileRoute.followList(.requests, nil)) {
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "person.crop.circle.badge.plus").foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                Text("social.requests.count \(count)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: Spacing.sm)
-                chevron
-            }
-            .padding(Spacing.md).frame(minHeight: HitTarget.button)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("profile-requests")
-    }
-
-    // MARK: Social off
-
-    @ViewBuilder private var localContent: some View {
-        HStack(spacing: Spacing.md) {
-            Text(verbatim: String((model.displayName ?? "A").prefix(1)).uppercased())
-                .font(.system(.title, design: .rounded, weight: .bold))
-                .frame(width: 72, height: 72)
-                .background(DSColor.surfaceOverlay, in: Circle())
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Group {
-                    if let name = model.displayName { Text(verbatim: name) } else { Text("profile.summary.noName") }
-                }
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary).lineLimit(2)
-                .accessibilityAddTraits(.isHeader)
-                if let year = model.profile?.createdAt.formatted(.dateTime.year().locale(locale)) {
-                    Text("profile.joined \(year)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        localStats
-        if let social {
+        } else if let social {
             switch social.phase {
             case .off: SocialJoinCard(model: social)
-            case .failed: EmptyView()
-            default: ProgressView().frame(maxWidth: .infinity)
+            case .loading: ProgressView().frame(maxWidth: .infinity)
+            default: EmptyView()
             }
         }
     }
 
-    private var localStats: some View {
-        HStack(spacing: Spacing.sm) {
-            if let kg = model.latestWeightKg {
-                let unit = model.weightUnit
-                StatTile(
-                    "profile.stat.weight",
-                    value: unit.value(fromKilograms: kg).formatted(.number.precision(.fractionLength(0...1)).locale(locale)),
-                    unit: unit.symbol
-                )
-            }
-            if let height = model.profile?.input.heightCm {
-                switch model.lengthUnit {
-                case .centimeters: StatTile("profile.stat.height", value: height.formatted(.number.precision(.fractionLength(0))), unit: "cm")
-                case .feetInches: StatTile("profile.stat.height", value: LengthFormat.string(centimeters: height, unit: .feetInches, locale: locale))
+    // MARK: Statistics
+
+    private var statistics: some View {
+        let facts = stats?.facts
+        let streak = facts?.streakWeeks ?? 0
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            WorkoutSectionTitle("profile.stats.title")
+            Grid(horizontalSpacing: Spacing.sm, verticalSpacing: Spacing.sm) {
+                GridRow {
+                    tileButton(open: { milestone = MilestoneLadderKind(kind: .streak, value: streak) }) {
+                        ProfileStatTile(
+                            systemImage: "flame.fill", tint: streak > 0 ? DSColor.highlight : DSColor.textTertiary,
+                            value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak")
+                        )
+                    }
+                    .accessibilityIdentifier("profile-stat-streak")
+                    tileButton(open: { container.requestedTab = .analysis }) { scoreTile }
+                        .accessibilityIdentifier("profile-stat-score")
+                }
+                GridRow {
+                    tileButton(open: { milestone = MilestoneLadderKind(kind: .workouts, value: facts?.finishedWorkouts ?? 0) }) {
+                        ProfileStatTile(
+                            systemImage: "dumbbell.fill", value: (facts?.finishedWorkouts ?? 0).formatted(.number.locale(locale)),
+                            label: Text("profile.stat.workouts")
+                        )
+                    }
+                    .accessibilityIdentifier("profile-stat-workouts")
+                    tileButton(open: { container.requestedTab = .workout }) { weekTile(facts) }
+                        .accessibilityIdentifier("profile-stat-week")
                 }
             }
-            if let age = model.age { StatTile("profile.stat.age", value: "\(age)") }
         }
     }
 
-    // MARK: Rows
-
-    @ViewBuilder private var rows: some View {
-        VStack(spacing: 0) {
-            row("profile.row.measurements", systemImage: "scalemass", route: .measurements, id: "profile-measurements", trailing: "\(model.measurements.count)")
-            Divider().padding(.leading, 52)
-            row("profile.row.pro", systemImage: "bolt.fill", route: .paywall, id: "profile-pro", tint: DSColor.highlight)
-        }
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+    private var scoreTile: some View {
+        let overall = stats?.overall
+        let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textTertiary
+        let value = overall.map { "\(Int($0.score.rounded()))" } ?? "—"
+        let label: Text = overall.map { Text(verbatim: ScoreLevel(score: $0.score).localizedName(locale: locale)) } ?? Text("profile.stat.score")
+        return ProfileStatTile(systemImage: "bolt.fill", tint: tint, value: value, label: label)
     }
 
-    private func row(
-        _ title: LocalizedStringKey, systemImage: String, route: ProfileRoute, id: String, tint: Color = DSColor.accent, trailing: String? = nil
-    ) -> some View {
-        NavigationLink(value: route) {
-            HStack(spacing: Spacing.md) {
-                Image(systemName: systemImage).foregroundStyle(tint).frame(width: 24).accessibilityHidden(true)
-                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: Spacing.sm)
-                if let trailing { Text(verbatim: trailing).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary) }
-                chevron
+    /// A stat tile is a way in: the streak and workout counts open their ladders, the score opens Analysis and the
+    /// week opens Workout.
+    private func tileButton<Tile: View>(open: @escaping () -> Void, @ViewBuilder tile: () -> Tile) -> some View {
+        Button {
+            Haptics.play(.selection)
+            open()
+        } label: { tile() }
+        .buttonStyle(PressScaleStyle())
+    }
+
+    private func weekTile(_ facts: DashboardFacts?) -> some View {
+        let done = facts?.workoutsThisWeek ?? 0
+        let goal = max(facts?.goal ?? 1, 1)
+        return ProfileStatTile(
+            systemImage: "calendar", tint: done >= goal ? DSColor.success : DSColor.accent,
+            value: "\(done)/\(goal)", label: Text("profile.stat.week"), fraction: Double(done) / Double(goal)
+        )
+    }
+
+    // MARK: Milestones
+
+    private var milestones: some View {
+        let facts = stats?.facts
+        let items = [
+            MilestoneLadderKind(kind: .workouts, value: facts?.finishedWorkouts ?? 0),
+            MilestoneLadderKind(kind: .streak, value: facts?.streakWeeks ?? 0),
+            MilestoneLadderKind(kind: .weighIns, value: model.measurements.count),
+        ]
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            WorkoutSectionTitle("profile.milestones.title")
+            ProfileGroup {
+                LevelRow(progress: level)
+                    .accessibilityIdentifier("profile-level")
+                ForEach(items) { item in
+                    ProfileDivider(inset: 76)
+                    Button {
+                        Haptics.play(.selection)
+                        milestone = item
+                    } label: { MilestoneRow(item: item) }
+                    .buttonStyle(RowPressStyle())
+                    .accessibilityIdentifier("profile-milestone-\(item.id)")
+                }
             }
-            .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.button)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
     }
 
-    private func navRow(_ title: LocalizedStringKey, systemImage: String, route: ProfileRoute, id: String) -> some View {
-        row(title, systemImage: systemImage, route: route, id: id)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+    // MARK: Social
+
+    @ViewBuilder private func socialBlock(_ social: SocialModel) -> some View {
+        let pending = social.view?.pendingCount ?? 0
+        let following = social.view?.followingCount ?? 0
+        if pending > 0 || following > 0 {
+            ProfileGroup {
+                if pending > 0 {
+                    ProfileNavRow(
+                        "social.requests.count \(pending)", systemImage: "person.crop.circle.badge.plus",
+                        route: .followList(.requests, nil), tint: DSColor.highlight, identifier: "profile-requests"
+                    )
+                }
+                if pending > 0, following > 0 { ProfileDivider() }
+                if following > 0 {
+                    ProfileNavRow("social.ranking.title", systemImage: "trophy.fill", route: .ranking, identifier: "profile-ranking")
+                }
+            }
+        }
+        if let view = social.view, let profile = social.profile {
+            ProfileSections(view: view, unit: model.weightUnit, ownProfile: profile, showsStats: false)
+        } else if social.viewFailed {
+            Text("social.error.generic").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity)
+        }
     }
 
-    private var chevron: some View {
-        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+    // MARK: More
+
+    private var more: some View {
+        ProfileGroup {
+            ProfileNavRow(
+                "profile.row.measurements", systemImage: "scalemass.fill", route: .measurements, identifier: "profile-measurements"
+            ) {
+                if let kg = model.latestWeightKg {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(verbatim: model.weightUnit.value(fromKilograms: kg)
+                            .formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
+                            .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                        Text(verbatim: model.weightUnit.symbol).font(DSFont.caption)
+                    }
+                }
+            }
+            ProfileDivider()
+            ProfileNavRow(
+                "profile.row.pro", systemImage: "bolt.fill", route: .paywall, tint: DSColor.highlight, identifier: "profile-pro"
+            )
+        }
     }
 }
 

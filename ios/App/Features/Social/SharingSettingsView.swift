@@ -14,7 +14,7 @@ struct SharingSettingsView: View {
         Group {
             if let model { content(model) } else { LoadingState() }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("social.sharing.title")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -50,6 +50,7 @@ struct SharingSettingsView: View {
                     Button("social.edit") { editing = true }.accessibilityIdentifier("social-edit")
                 }
             }
+            .workoutListRow()
             Section {
                 Toggle("social.setting.private", isOn: bind(model, \.isPrivate)).accessibilityIdentifier("sharing-private")
                 Toggle("social.setting.discoverable", isOn: bind(model, \.isDiscoverable)).accessibilityIdentifier("sharing-discoverable")
@@ -58,6 +59,7 @@ struct SharingSettingsView: View {
             } footer: {
                 Text(profile.isPrivate ? "social.setting.private.on" : "social.setting.private.off")
             }
+            .workoutListRow()
             Section {
                 Toggle("social.setting.score", isOn: bind(model, \.sharesScore)).accessibilityIdentifier("sharing-score")
                 level("social.section.activity", model: model, profile: profile, key: \.activity, id: "activity")
@@ -69,6 +71,7 @@ struct SharingSettingsView: View {
             } footer: {
                 Text("social.setting.visible.footer")
             }
+            .workoutListRow()
             if let key = model.errorKey {
                 Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
             }
@@ -81,6 +84,7 @@ struct SharingSettingsView: View {
                     }
                 }
             }
+            .workoutListRow()
             Section {
                 Button("social.turnoff", role: .destructive) { confirmsOff = true }
                     .confirmationDialog("social.turnoff.confirm", isPresented: $confirmsOff, titleVisibility: .visible) {
@@ -88,7 +92,9 @@ struct SharingSettingsView: View {
                     } message: { Text("social.turnoff.body") }
                     .accessibilityIdentifier("social-turnoff")
             } footer: { Text("social.turnoff.footer") }
+            .workoutListRow()
         }
+        .scrollContentBackground(.hidden)
         .tint(DSColor.accent)
         .disabled(model.isBusy)
         .sheet(isPresented: $editing) { NavigationStack { SocialProfileForm(model: model, isNew: false) } }

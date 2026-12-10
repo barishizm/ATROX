@@ -144,18 +144,26 @@ struct SocialJoinCard: View {
     @State private var showsForm = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("social.off.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            Button("social.off.cta") { showsForm = true }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(DSColor.accentFill)
-                .foregroundStyle(DSColor.onAccent)
-                .padding(.top, Spacing.xs)
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(alignment: .top, spacing: Spacing.md) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DSColor.accent)
+                    .frame(width: 44, height: 44)
+                    .background(DSColor.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("social.off.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            WorkoutActionButton("social.off.cta") { showsForm = true }
                 .accessibilityIdentifier("social-join")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .sheet(isPresented: $showsForm) { NavigationStack { SocialProfileForm(model: model, isNew: true) } }
         .accessibilityIdentifier("social-off")
     }

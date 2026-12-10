@@ -37,9 +37,12 @@ struct ContributionPreviewView: View {
                     ProgressView()
                 }
             }
-            .padding(Spacing.md)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
+            .profileColumn()
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("settings.contribution.preview")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.loadContributionPreview() }

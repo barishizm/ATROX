@@ -109,22 +109,36 @@ struct MeterBar: View {
     let fraction: Double
     var tint: Color = DSColor.accent
     var height: CGFloat = 6
+    /// False until the bar is on screen, so it fills from empty the first time it is seen.
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let value = shown ? fraction : 0
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(DSColor.textPrimary.opacity(0.08))
                 Capsule().fill(tint)
-                    .frame(width: fraction > 0 ? max(height, proxy.size.width * min(fraction, 1)) : 0)
+                    .frame(width: value > 0 ? max(height, proxy.size.width * min(value, 1)) : 0)
             }
         }
         .frame(height: height)
         .dsAnimation(.snappy, value: fraction)
+        .onAppear {
+            guard !shown else { return }
+            if reduceMotion { shown = true } else { withAnimation(.smooth(duration: 0.6).delay(0.1)) { shown = true } }
+        }
         .accessibilityHidden(true)
     }
 }
 
 extension View {
+    /// A selection tick each time a chart scrub lands on a different data point (not on every finger move, and not
+    /// when the finger lifts).
+    func scrubFeedback(_ date: Date?) -> some View {
+        sensoryFeedback(.selection, trigger: date) { _, new in new != nil }
+    }
+
     /// Quiet chart axes: a trailing value axis with hairline grid, and a few date labels along the bottom.
     func analysisAxes(dates: Bool = true) -> some View {
         self

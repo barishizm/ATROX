@@ -3,7 +3,8 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// Units, language, theme, privacy and the account actions.
+/// Settings hub: who I am (account and sync), how the app looks, and the doors to the longer pages (workout, coach,
+/// privacy, about). Short on purpose: every list of switches lives one level down.
 struct SettingsView: View {
     let model: ProfileModel
     let account: AccountModel
@@ -13,59 +14,254 @@ struct SettingsView: View {
     @State private var confirmsSignOut = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
     @State private var unsyncedCount = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                accountCard
+                section("settings.section.profile") {
+                    ProfileNavRow("profile.row.edit", systemImage: "person.text.rectangle", route: .editProfile, identifier: "profile-edit")
+                    ProfileDivider()
+                    ProfileNavRow(
+                        "profile.row.measurements", systemImage: "scalemass", route: .measurements, identifier: "profile-measurements"
+                    )
+                    if container.social != nil {
+                        ProfileDivider()
+                        ProfileNavRow("social.sharing.title", systemImage: "person.2", route: .sharing, identifier: "settings-sharing")
+                    }
+                }
+                section("settings.section.preferences") { preferences }
+                section("settings.section.app") {
+                    ProfileNavRow(
+                        "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings, tint: DSColor.highlight,
+                        identifier: "settings-workout"
+                    )
+                    if container.coach != nil {
+                        ProfileDivider()
+                        ProfileNavRow(
+                            "settings.coach.section", systemImage: "sparkles", route: .coachSettings, identifier: "settings-coach"
+                        )
+                    }
+                    ProfileDivider()
+                    ProfileNavRow(
+                        "settings.row.data", systemImage: "hand.raised", route: .privacySettings, tint: DSColor.success,
+                        identifier: "settings-privacy"
+                    )
+                    ProfileDivider()
+                    ProfileNavRow(
+                        "profile.row.about", systemImage: "info.circle", route: .about, tint: DSColor.textSecondary,
+                        identifier: "profile-about"
+                    )
+                }
+                section("settings.section.account") { accountActions }
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
+            .profileColumn()
+        }
+        .scrollIndicators(.hidden)
+        .workoutScreen()
+        .navigationTitle("settings.title")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("settings-screen")
+    }
+
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(title).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                .padding(.leading, Spacing.xs)
+                .accessibilityAddTraits(.isHeader)
+            ProfileGroup(content: content)
+        }
+    }
+
+    // MARK: Account
+
+    /// The signed-in address and, when sync runs, when it last reached the server, with "Sync now".
+    private var accountCard: some View {
+        ProfileGroup {
+            HStack(spacing: Spacing.md) {
+                ProfileIcon(systemImage: "person.crop.circle.fill")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    if let email = model.email {
+                        Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
+                    } else {
+                        Text(verbatim: "—").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
+            .frame(minHeight: HitTarget.button)
+            .accessibilityElement(children: .combine)
+            if let sync = container.sync, sync.isAvailable {
+                ProfileDivider()
+                syncRow(sync)
+            }
+        }
+    }
+
+    private func syncRow(_ sync: SyncCoordinator) -> some View {
+        let canSync = SyncStatusPresenter.canSyncNow(phase: sync.phase)
+        return Button { sync.request(.manual) } label: {
+            ProfileRowLabel("sync.action.now", systemImage: "arrow.triangle.2.circlepath", subtitle: lastSynced(sync), showsChevron: false) {
+                if !canSync { ProgressView() }
+            }
+        }
+        .buttonStyle(RowPressStyle())
+        .disabled(!canSync)
+        .accessibilityIdentifier("settings-sync-now")
+    }
+
+    private func lastSynced(_ sync: SyncCoordinator) -> Text {
+        if let date = sync.lastSyncedAt {
+            Text("sync.status.lastSynced \(date.formatted(.relative(presentation: .named).locale(locale)))")
+        } else {
+            Text("sync.status.never")
+        }
+    }
+
+    // MARK: Preferences
+
+    @ViewBuilder private var preferences: some View {
+        @Bindable var language = container.language
+        menuRow("settings.units", systemImage: "ruler", value: model.unitSystem == .imperial
+            ? Text("onboarding.units.imperial") : Text("onboarding.units.metric"), identifier: "settings-units") {
+            Picker("settings.units", selection: Binding(
+                get: { model.unitSystem }, set: { value in
+                    Task {
+                        await model.setUnitSystem(value)
+                        container.unitRevision += 1
+                        await workoutPresenter.rebuild(container: container)
+                    }
+                }
+            )) {
+                Text("onboarding.units.metric").tag(UnitSystem.metric)
+                Text("onboarding.units.imperial").tag(UnitSystem.imperial)
+            }
+        }
+        ProfileDivider()
+        menuRow("settings.language.title", systemImage: "globe", value: languageName(language.language), identifier: "settings-language") {
+            Picker("settings.language.title", selection: $language.language) {
+                ForEach(AppLanguage.allCases) { option in
+                    if let name = option.nativeName { Text(verbatim: name).tag(option) } else {
+                        Text("settings.language.system").tag(option)
+                    }
+                }
+            }
+        }
+        ProfileDivider()
+        menuRow("settings.theme", systemImage: "circle.lefthalf.filled", value: themeName(container.appearance.theme),
+                identifier: "settings-theme") {
+            Picker("settings.theme", selection: Binding(
+                get: { container.appearance.theme }, set: { value in Task { await model.setTheme(value) } }
+            )) {
+                Text("settings.theme.system").tag(ThemePreference.system)
+                Text("settings.theme.dark").tag(ThemePreference.dark)
+                Text("settings.theme.light").tag(ThemePreference.light)
+            }
+        }
+    }
+
+    /// A row that opens a menu of choices; the current one shows on the right.
+    private func menuRow<Choices: View>(
+        _ title: LocalizedStringKey, systemImage: String, value: Text, identifier: String, @ViewBuilder choices: () -> Choices
+    ) -> some View {
+        Menu { choices() } label: {
+            ProfileRowLabel(title, systemImage: systemImage, showsChevron: false) {
+                HStack(spacing: Spacing.xxs) {
+                    value
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .menuOrder(.fixed)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func languageName(_ language: AppLanguage) -> Text {
+        language.nativeName.map { Text(verbatim: $0) } ?? Text("settings.language.system")
+    }
+
+    private func themeName(_ theme: ThemePreference) -> Text {
+        switch theme {
+        case .system: Text("settings.theme.system")
+        case .dark: Text("settings.theme.dark")
+        case .light: Text("settings.theme.light")
+        }
+    }
+
+    // MARK: Account actions
+
+    @ViewBuilder private var accountActions: some View {
+        exportRow
+        ProfileDivider()
+        Button {
+            Task {
+                unsyncedCount = await container.sync?.unsyncedCount() ?? 0
+                confirmsSignOut = true
+            }
+        } label: {
+            ProfileRowLabel("account.signOut", systemImage: "rectangle.portrait.and.arrow.right", tint: DSColor.error, showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .confirmationDialog("account.signOut.confirm", isPresented: $confirmsSignOut, titleVisibility: .visible) {
+            Button("account.signOut", role: .destructive) { Task { await container.signOut() } }
+        } message: {
+            if workoutPresenter.hasActiveWorkout {
+                Text("account.signOut.activeWorkout")
+            } else if unsyncedCount > 0 {
+                Text("account.signOut.unsynced \(unsyncedCount)")
+            } else {
+                Text("account.signOut.localData")
+            }
+        }
+        .accessibilityIdentifier("settings-sign-out")
+        ProfileDivider()
+        NavigationLink(value: ProfileRoute.deleteAccount) {
+            ProfileRowLabel("account.delete", systemImage: "trash", tint: DSColor.error)
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("settings-delete-account")
+    }
+
+    @ViewBuilder private var exportRow: some View {
+        if account.isExporting {
+            ProfileRowLabel("account.export.working", systemImage: "square.and.arrow.up", showsChevron: false) { ProgressView() }
+        } else if let url = account.exportURL {
+            ShareLink(item: url) {
+                ProfileRowLabel("account.export.share", systemImage: "square.and.arrow.up", showsChevron: false)
+            }
+            .buttonStyle(RowPressStyle())
+            .accessibilityIdentifier("settings-export-share")
+        } else {
+            Button { Task { await account.export() } } label: {
+                ProfileRowLabel(
+                    "account.export", systemImage: "square.and.arrow.down", subtitle: account.exportFailed ? Text("account.export.failed") : nil,
+                    showsChevron: false
+                )
+            }
+            .buttonStyle(RowPressStyle())
+            .accessibilityIdentifier("settings-export")
+        }
+    }
+}
+
+/// Settings > Workout: what the workout screen does on its own, the Sunday summary, and the bar and plates I own.
+struct WorkoutSettingsView: View {
+    let model: ProfileModel
+    @Environment(AppContainer.self) private var container
     @AppStorage(WorkoutPreferences.showRirKey) private var showsRir = true
     @AppStorage(WorkoutPreferences.keepAwakeKey) private var keepAwake = true
     @AppStorage(WorkoutPreferences.restAutoStartKey) private var restAutoStart = true
     @AppStorage(WorkoutPreferences.liveActivityKey) private var liveActivity = true
-    @AppStorage(AnalyticsService.enabledKey) private var analyticsEnabled = true
 
     var body: some View {
-        @Bindable var language = container.language
         Form {
-            Section("settings.section.profile") {
-                if container.social != nil {
-                    NavigationLink(value: ProfileRoute.sharing) { Label("social.sharing.title", systemImage: "person.2") }
-                        .accessibilityIdentifier("settings-sharing")
-                }
-                NavigationLink(value: ProfileRoute.editProfile) { Label("profile.row.edit", systemImage: "person.text.rectangle") }
-                    .accessibilityIdentifier("profile-edit")
-                NavigationLink(value: ProfileRoute.measurements) { Label("profile.row.measurements", systemImage: "scalemass") }
-                    .accessibilityIdentifier("profile-measurements")
-                NavigationLink(value: ProfileRoute.about) { Label("profile.row.about", systemImage: "info.circle") }
-                    .accessibilityIdentifier("profile-about")
-            }
-            Section("settings.section.preferences") {
-                Picker("settings.units", selection: Binding(
-                    get: { model.unitSystem }, set: { value in
-                        Task {
-                            await model.setUnitSystem(value)
-                            container.unitRevision += 1
-                            await workoutPresenter.rebuild(container: container)
-                        }
-                    }
-                )) {
-                    Text("onboarding.units.metric").tag(UnitSystem.metric)
-                    Text("onboarding.units.imperial").tag(UnitSystem.imperial)
-                }
-                .accessibilityIdentifier("settings-units")
-                Picker("settings.language.title", selection: $language.language) {
-                    ForEach(AppLanguage.allCases) { option in
-                        if let name = option.nativeName { Text(verbatim: name).tag(option) } else {
-                            Text("settings.language.system").tag(option)
-                        }
-                    }
-                }
-                .accessibilityIdentifier("settings-language")
-                Picker("settings.theme", selection: Binding(
-                    get: { container.appearance.theme }, set: { value in Task { await model.setTheme(value) } }
-                )) {
-                    Text("settings.theme.system").tag(ThemePreference.system)
-                    Text("settings.theme.dark").tag(ThemePreference.dark)
-                    Text("settings.theme.light").tag(ThemePreference.light)
-                }
-                .accessibilityIdentifier("settings-theme")
-            }
-            Section("settings.section.workout") {
+            Section {
                 Toggle("settings.workout.rir", isOn: $showsRir).accessibilityIdentifier("settings-workout-rir")
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake).accessibilityIdentifier("settings-workout-awake")
                 Toggle("settings.workout.restAuto", isOn: $restAutoStart).accessibilityIdentifier("settings-workout-rest")
@@ -73,103 +269,65 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings-workout-live-activity")
                     .onChange(of: liveActivity) { Task { await container.liveActivity?.preferenceChanged() } }
             }
+            .workoutListRow()
             WeeklySummarySettingsSection()
             PlateSettingsSection(unit: model.unitSystem == .imperial ? .pounds : .kilograms)
-            CoachSettingsSection()
-            privacy
-            accountSection
         }
-        .scrollContentBackground(.hidden)
-        .background(DSColor.background)
-        .navigationTitle("settings.title")
+        .profileForm()
+        .navigationTitle("settings.section.workout")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-screen")
+        .accessibilityIdentifier("settings-workout-screen")
     }
+}
 
-    private var privacy: some View {
-        Section {
-            Toggle("settings.contribution", isOn: Binding(
-                get: { model.isContributing }, set: { value in Task { await model.setContribution(value) } }
-            ))
-            .accessibilityIdentifier("settings-contribution")
-            if model.isContributing {
-                NavigationLink(value: ProfileRoute.contributionPreview) { Text("settings.contribution.preview") }
-                    .accessibilityIdentifier("settings-contribution-preview")
-            }
-            Toggle("settings.analytics", isOn: $analyticsEnabled)
-                .accessibilityIdentifier("settings-analytics")
-            NavigationLink(value: ProfileRoute.consentHistory) { Text("settings.consentHistory") }
-                .accessibilityIdentifier("settings-consent-history")
-        } header: {
-            SettingsInfoHeader("settings.section.privacy") {
+/// Settings > AI Coach: the coach's consent, usage, memory and comments.
+struct CoachSettingsView: View {
+    var body: some View {
+        Form { CoachSettingsSection().workoutListRow() }
+            .profileForm()
+            .navigationTitle("settings.coach.section")
+            .navigationBarTitleDisplayMode(.inline)
+            .accessibilityIdentifier("settings-coach-screen")
+    }
+}
+
+/// Settings > Privacy: the anonymous model contribution, usage statistics and the consent record.
+struct PrivacySettingsView: View {
+    let model: ProfileModel
+    @AppStorage(AnalyticsService.enabledKey) private var analyticsEnabled = true
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("settings.contribution", isOn: Binding(
+                    get: { model.isContributing }, set: { value in Task { await model.setContribution(value) } }
+                ))
+                .accessibilityIdentifier("settings-contribution")
+                if model.isContributing {
+                    NavigationLink(value: ProfileRoute.contributionPreview) { Text("settings.contribution.preview") }
+                        .accessibilityIdentifier("settings-contribution-preview")
+                }
+            } footer: {
                 Text("settings.contribution.footer")
+            }
+            .workoutListRow()
+            Section {
+                Toggle("settings.analytics", isOn: $analyticsEnabled)
+                    .accessibilityIdentifier("settings-analytics")
+            } footer: {
                 Text("settings.analytics.footer")
             }
+            .workoutListRow()
+            Section {
+                NavigationLink(value: ProfileRoute.consentHistory) { Text("settings.consentHistory") }
+                    .accessibilityIdentifier("settings-consent-history")
+            }
+            .workoutListRow()
         }
-    }
-
-    private var accountSection: some View {
-        Section("settings.section.account") {
-            if let email = model.email { LabeledContent("settings.account.email") { Text(verbatim: email) } }
-            syncRow
-            Button("account.signOut", role: .destructive) {
-                Task {
-                    unsyncedCount = await container.sync?.unsyncedCount() ?? 0
-                    confirmsSignOut = true
-                }
-            }
-            .confirmationDialog("account.signOut.confirm", isPresented: $confirmsSignOut, titleVisibility: .visible) {
-                Button("account.signOut", role: .destructive) { Task { await container.signOut() } }
-            } message: {
-                if workoutPresenter.hasActiveWorkout {
-                    Text("account.signOut.activeWorkout")
-                } else if unsyncedCount > 0 {
-                    Text("account.signOut.unsynced \(unsyncedCount)")
-                } else {
-                    Text("account.signOut.localData")
-                }
-            }
-                .accessibilityIdentifier("settings-sign-out")
-            exportRow
-            NavigationLink(value: ProfileRoute.deleteAccount) {
-                Text("account.delete").foregroundStyle(DSColor.error)
-            }
-            .accessibilityIdentifier("settings-delete-account")
-        }
-    }
-
-    /// Manual sync; the Profile card only appears when sync needs attention.
-    @ViewBuilder private var syncRow: some View {
-        if let sync = container.sync, sync.isAvailable {
-            Button { sync.request(.manual) } label: {
-                LabeledContent("sync.action.now") {
-                    if !SyncStatusPresenter.canSyncNow(phase: sync.phase) {
-                        ProgressView()
-                    } else if let date = sync.lastSyncedAt {
-                        Text("sync.status.lastSynced \(date.formatted(.relative(presentation: .named).locale(locale)))")
-                    } else {
-                        Text("sync.status.never")
-                    }
-                }
-            }
-            .disabled(!SyncStatusPresenter.canSyncNow(phase: sync.phase))
-            .accessibilityIdentifier("settings-sync-now")
-        }
-    }
-
-    @ViewBuilder private var exportRow: some View {
-        if account.isExporting {
-            HStack { Text("account.export.working"); Spacer(); ProgressView() }
-        } else if let url = account.exportURL {
-            ShareLink(item: url) { Label("account.export.share", systemImage: "square.and.arrow.up") }
-                .accessibilityIdentifier("settings-export-share")
-        } else {
-            Button("account.export") { Task { await account.export() } }
-                .accessibilityIdentifier("settings-export")
-            if account.exportFailed {
-                Text("account.export.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
-            }
-        }
+        .profileForm()
+        .navigationTitle("settings.row.data")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("settings-privacy-screen")
     }
 }
 
@@ -180,7 +338,7 @@ struct ConsentHistoryView: View {
     var body: some View {
         List {
             if model.consentHistory.isEmpty {
-                Text("consent.history.empty").foregroundStyle(DSColor.textSecondary)
+                Text("consent.history.empty").foregroundStyle(DSColor.textSecondary).workoutListRow()
             }
             ForEach(model.consentHistory) { entry in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -199,10 +357,9 @@ struct ConsentHistoryView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            .listRowBackground(DSColor.surface)
+            .workoutListRow()
         }
-        .scrollContentBackground(.hidden)
-        .background(DSColor.background)
+        .profileForm()
         .navigationTitle("settings.consentHistory")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("consent-history")
@@ -245,23 +402,13 @@ struct PlateSettingsSection: View {
                     Text(verbatim: "\(PlateCalculatorView.format(unit == .kilograms ? customBarKg : customBarKg * 2.2046226218)) \(symbol)")
                 }
             }
-            ForEach(PlateDefaults.denominations(for: unit), id: \.self) { plate in
-                Toggle(isOn: Binding(
-                    get: { PlatePreferences.decode(owned.wrappedValue).contains(plate) },
-                    set: { isOn in
-                        var plates = Set(PlatePreferences.decode(owned.wrappedValue))
-                        if isOn { plates.insert(plate) } else { plates.remove(plate) }
-                        owned.wrappedValue = PlatePreferences.encode(plates.sorted(by: >))
-                    }
-                )) {
-                    Text(verbatim: "\(PlateCalculatorView.format(plate)) \(symbol)")
-                }
-            }
+            PlateChips(plates: PlateDefaults.denominations(for: unit), symbol: symbol, owned: owned)
         } header: {
             SettingsInfoHeader("settings.section.plates") {
                 Text("settings.plates.footer")
             }
         }
+        .workoutListRow()
     }
 
     private static func name(_ type: BarType, unit: PlateUnit) -> String {
@@ -273,6 +420,46 @@ struct PlateSettingsSection: View {
         }
         guard let weight = type.weight(in: unit) else { return name }
         return "\(name) · \(PlateCalculatorView.format(weight)) \(unit == .kilograms ? "kg" : "lb")"
+    }
+}
+
+/// The plates I own as chips to tap on and off: lit when owned. Stored the same way the toggles stored them.
+private struct PlateChips: View {
+    let plates: [Double]
+    let symbol: String
+    @Binding var owned: String
+
+    var body: some View {
+        let selected = Set(PlatePreferences.decode(owned))
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("settings.plates.owned").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: Spacing.sm)], spacing: Spacing.sm) {
+                ForEach(plates, id: \.self) { plate in
+                    let isOn = selected.contains(plate)
+                    Button {
+                        Haptics.play(.selection)
+                        var next = selected
+                        if isOn { next.remove(plate) } else { next.insert(plate) }
+                        owned = PlatePreferences.encode(next.sorted(by: >))
+                    } label: {
+                        Text(verbatim: "\(PlateCalculatorView.format(plate)) \(symbol)")
+                            .font(DSFont.numericSmall)
+                            .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                            .background {
+                                Capsule().fill(isOn ? DSColor.accentFill : Color.clear)
+                                Capsule().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
+                            }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier("settings-plate-\(PlateCalculatorView.format(plate))")
+                }
+            }
+        }
+        .padding(.vertical, Spacing.xs)
+        .animation(.snappy, value: owned)
     }
 }
 
@@ -295,6 +482,7 @@ struct WeeklySummarySettingsSection: View {
                 Text("settings.weekly.footer")
             }
         }
+        .workoutListRow()
         .onChange(of: enabled) { _, isOn in
             Task {
                 if isOn { _ = await UserNotificationService().requestAuthorization() }

@@ -19,7 +19,7 @@ struct ProfileEditView: View {
                 LoadingState()
             }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("profile.edit.title")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -47,6 +47,7 @@ struct ProfileEditView: View {
                 }
                 HeightPicker(heightCm: $edit.heightCm, unitSystem: edit.unitSystem)
             }
+            .workoutListRow()
             Section("profile.edit.section.training") {
                 Picker("profile.edit.experience", selection: $edit.experience) {
                     Text("onboarding.experience.none").tag(Experience.noExperience)
@@ -71,6 +72,7 @@ struct ProfileEditView: View {
                     Text("onboarding.equipment.bodyweight").tag(EquipmentAccess.bodyweightOnly)
                 }
             }
+            .workoutListRow()
             Section("profile.edit.section.limitations") {
                 ForEach(BodyLimitation.allCases, id: \.self) { area in
                     Toggle(Self.title(for: area), isOn: Binding(
@@ -80,17 +82,19 @@ struct ProfileEditView: View {
                 }
                 TextField("onboarding.limits.note", text: Binding(get: { edit.limitationNote }, set: { edit.setNote($0) }), axis: .vertical)
             }
+            .workoutListRow()
             if model.actionFailed {
-                Text("profile.edit.error").font(DSFont.footnote).foregroundStyle(DSColor.error)
+                Text("profile.edit.error").font(DSFont.footnote).foregroundStyle(DSColor.error).listRowBackground(Color.clear)
             }
         }
         .scrollContentBackground(.hidden)
+        .tint(DSColor.accent)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("profile.edit.save") {
                     isSaving = true
                     Task {
-                        if await model.saveProfile(edit.input()) { dismiss() }
+                        if await model.saveProfile(edit.input()) { Haptics.play(.success); dismiss() }
                         isSaving = false
                     }
                 }

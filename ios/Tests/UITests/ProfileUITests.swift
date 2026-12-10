@@ -34,8 +34,14 @@ final class ProfileUITests: XCTestCase {
     func testProfileSummaryShowsSeededData() throws {
         let app = launch()
         XCTAssertTrue(app.staticTexts["Ada Lovelace"].waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["ADA@EXAMPLE.COM"].exists)
-        XCTAssertTrue(app.staticTexts["61"].exists, "Latest weight")
+        // The latest weight is the trailing value of the Body measurements row.
+        let weightRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Body measurements", "61")).firstMatch
+        for _ in 0..<4 where !weightRow.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(weightRow.exists, "Latest weight \(app.debugDescription)")
+        // The account email lives at the top of Settings.
+        open(app, "Settings")
+        let email = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "ada@example.com")).firstMatch
+        XCTAssertTrue(email.waitForExistence(timeout: 10), app.debugDescription)
     }
 
     @MainActor

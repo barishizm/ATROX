@@ -183,6 +183,7 @@ struct ExerciseHistoryView: View {
         .chartXScale(domain: domain)
         .chartYScale(domain: 0...scale.top)
         .chartXSelection(value: $scrubbed)
+        .scrubFeedback(picked?.date)
         .chartYAxis {
             AxisMarks(position: .trailing, values: Array(stride(from: 0, through: scale.top, by: scale.step))) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(DSColor.separator)
