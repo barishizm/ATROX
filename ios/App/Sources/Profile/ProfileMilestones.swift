@@ -1,5 +1,5 @@
-import Foundation
 import DesignSystem
+import Foundation
 
 /// One ladder of round numbers to climb (workouts done, weeks in a row, weigh-ins): the rungs already reached and the
 /// way to the next one. Derived from facts the app already has; nothing is stored.
