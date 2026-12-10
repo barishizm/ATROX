@@ -25,7 +25,7 @@ extension AppContainer {
         let profiles = SwiftDataProfileRepository(modelContainer: modelContainer)
         let measurements = SwiftDataMeasurementRepository(modelContainer: modelContainer)
         let userId = user.id
-        return NutritionModel(
+        let model = NutritionModel(
             userId: userId, repository: SwiftDataNutritionRepository(modelContainer: modelContainer),
             diary: SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() }), measurements: measurements,
             health: health
@@ -38,6 +38,8 @@ extension AppContainer {
                 weeklyFrequency: profile.weeklyFrequency, weightUnit: profile.unitSystem == .imperial ? .pounds : .kilograms
             )
         }
+        model.onLogged = { [weak self] in self?.rewardsDidLog() }
+        return model
     }
 
     /// The user's food-photo consent; one per user.

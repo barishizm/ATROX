@@ -3,7 +3,7 @@ import Foundation
 
 /// Water, notes, fasting and weight of the nutrition diary.
 extension NutritionModel {
-    static let glassMl = 250.0
+    nonisolated static let glassMl = 250.0
 
     // MARK: Derived
 
@@ -12,9 +12,12 @@ extension NutritionModel {
     var waterMl: Double { logs(.water).reduce(0) { $0 + $1.input.amount } }
 
     /// 35 ml per kg of body weight in whole glasses, 2 L without a weight.
-    var waterGoalMl: Double {
+    var waterGoalMl: Double { Self.waterGoal(weightKg: weightKg) }
+
+    /// The water goal for a body weight; also what the XP for "water goal reached" is measured against.
+    nonisolated static func waterGoal(weightKg: Double?) -> Double {
         guard let kg = weightKg else { return 2000 }
-        return max((kg * 35 / Self.glassMl).rounded() * Self.glassMl, 1500)
+        return max((kg * 35 / glassMl).rounded() * glassMl, 1500)
     }
 
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
@@ -68,6 +71,7 @@ extension NutritionModel {
         let input = DiaryLogInput(kind: .water, at: moment(), amount: ml)
         guard let saved = await add(input) else { return }
         await health?.saveWater(id: saved.id, milliliters: ml, date: input.at)
+        onLogged?()
     }
 
     func removeWater() async {
@@ -121,6 +125,7 @@ extension NutritionModel {
             }
             await reloadDiary()
             profile = await loadProfile()
+            onLogged?()
             return true
         } catch {
             return false

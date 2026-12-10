@@ -88,10 +88,18 @@ final class ActiveWorkoutPresenter {
         let names = model.exerciseNames(of: workout)
         model.recordHits = []
         if let recorder = container.workoutHealthRecorder() { Task { await recorder.record(workoutId: workout.id) } }
+        // The summary shows the XP itself; the streak and rank moments wait until it closes.
+        container.rewards.hold()
+        await container.rewards.didLog()
         summary = await container.makeSummaryModel(
             workout: workout, records: records, names: names, unit: model.unit, decimalSeparator: model.decimalSeparator
         )
-        if summary == nil { ended() }
+        summary?.reward = container.rewards.lastChange
+        summary?.rank = container.rewards.snapshot.rank
+        if summary == nil {
+            container.rewards.release(droppingXP: false)
+            ended()
+        }
     }
 
     /// The summary was saved: close the screen.

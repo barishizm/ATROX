@@ -75,8 +75,11 @@ struct NutritionRootView: View {
 
     private func content(_ model: NutritionModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            NutritionTabPicker(selection: $tab)
-                .padding(.horizontal, Spacing.md)
+            HStack(spacing: Spacing.sm) {
+                NutritionTabPicker(selection: $tab)
+                RankChip(size: HitTarget.minimum + 8)
+            }
+            .padding(.horizontal, Spacing.md)
             switch tab {
             case .diary: pager(model)
             case .recipes:
