@@ -15,6 +15,9 @@ struct WorkoutSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     header
+                    if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
+                        WorkoutRewardCard(change: reward, rank: rank, hasRecords: !model.recordRows.isEmpty)
+                    }
                     stats
                     if !model.recordRows.isEmpty { recordsSection }
                     musclesSection
@@ -91,6 +94,7 @@ struct WorkoutSummaryView: View {
                     ForEach(model.recordRows) { row in
                         HStack {
                             Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+                                .symbolEffect(.bounce.up, options: .nonRepeating, value: model.recordRows.count)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(verbatim: row.exercise).font(DSFont.callout)
                                 Text(ActiveWorkoutView.recordName(row.kind))

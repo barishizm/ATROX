@@ -27,6 +27,7 @@ struct ProfileRootView: View {
                 }
                 hero
                 actions
+                ProgressCard()
                 statistics
                 milestones
                 if let social, isSocialOn { socialBlock(social) }

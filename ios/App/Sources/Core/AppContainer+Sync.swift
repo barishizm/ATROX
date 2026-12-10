@@ -5,15 +5,16 @@ import SwiftData
 /// Sync wiring of the composition root (P044/P045).
 extension AppContainer {
     /// Every save of a SwiftData context (repositories, the sync engine itself) asks for a debounced sync; the
-    /// coordinator skips it when nothing is pending.
+    /// coordinator skips it when nothing is pending. Installed even without sync or scores: the XP recount follows
+    /// every save too (a deleted meal, an undone glass).
     func observeLocalSaves() {
-        guard sync != nil || scoreService != nil else { return }
         saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] note in
             // Saves of the scores' own output (snapshots, insights) still sync but cannot change a score.
             let affectsScores = ScoreTrigger.isRelevant(saveNotification: note)
             let wroteConsent = Self.savedConsents(note)
             MainActor.assumeIsolated {
                 self?.sync?.noteLocalChange()
+                self?.rewards.scheduleQuietRefresh()
                 if affectsScores { self?.scoresMayHaveChanged() }
                 if wroteConsent { self?.pushConsents() }
             }

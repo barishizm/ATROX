@@ -35,6 +35,8 @@ final class ProfileModel {
     private let health: any HealthService
     private let contributionService: ContributionService?
     private let workouts: (any WorkoutRepository)?
+    /// Called after the user added a weigh-in, so the rewards can count it.
+    @ObservationIgnored var onLogged: (@MainActor () -> Void)?
     private let now: () -> Date
     private let calendar: Calendar
 
@@ -135,6 +137,7 @@ final class ProfileModel {
         }
         // Mirror into Health when the user allowed it; a failure there never blocks the local save.
         if didSave, await health.canWriteWeight() { await health.saveWeight(kilograms: weightKg, date: date) }
+        if didSave { onLogged?() }
         return didSave
     }
 

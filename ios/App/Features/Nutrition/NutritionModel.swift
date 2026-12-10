@@ -57,6 +57,8 @@ final class NutritionModel {
     @ObservationIgnored let loadProfile: @Sendable () async -> NutritionProfile?
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored let now: @Sendable () -> Date
+    /// Called after the user logged food, water or a weigh-in, so the rewards can count it.
+    @ObservationIgnored var onLogged: (@MainActor () -> Void)?
 
     init(
         userId: UUID, repository: any NutritionRepository, diary: (any DiaryRepository)? = nil,
@@ -135,6 +137,7 @@ final class NutritionModel {
             if !calendar.isDate(input.eatenAt, inSameDayAs: day) { day = input.eatenAt }
             try await reloadDay()
             try await reloadTrackedDays()
+            onLogged?()
             return true
         } catch {
             return false

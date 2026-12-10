@@ -22,6 +22,10 @@ final class WorkoutSummaryModel {
     private(set) var errorKey: String?
     /// The coach's comment on this workout (P083): hidden until one could appear, a skeleton while it is written.
     private(set) var comment: CommentState = .hidden
+    /// What this workout earned (XP, a streak day, a rank); nil before the rewards have loaded.
+    var reward: ProgressionChange?
+    /// The rank after this workout, for the meter.
+    var rank: XPRank?
 
     enum CommentState: Equatable {
         case hidden

@@ -83,6 +83,8 @@ final class AppContainer {
     @ObservationIgnored var widgetsDirty = false
     /// Version counter and pending undo of the workout history (P042).
     let historyEvents = HistoryEvents()
+    /// XP, rank, streak and the celebration queue (`AppContainer+Rewards`).
+    let rewards = AppContainer.makeRewardCenter()
     @ObservationIgnored let catalogCache = CatalogCache()
     /// Moves when the display unit changes; screens that captured the unit when they were built rebuild their models.
     var unitRevision = 0
@@ -197,6 +199,7 @@ final class AppContainer {
         await coach?.repository.clear()
         coachConsentState = nil
         foodConsentState = nil
+        rewards.reset()
         UserDefaultsOnboardingDraftStore().clearAll()
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
@@ -304,22 +307,6 @@ final class AppContainer {
             health: health,
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
             localeCode: language.effectiveLocale().language.languageCode?.identifier ?? "en"
-        )
-    }
-
-    /// Builds the Profile tab's model for the signed-in user; nil when there is no user or no local store.
-    func makeProfileModel() async -> ProfileModel? {
-        guard let modelContainer, let user = await currentUser() else { return nil }
-        return ProfileModel(
-            userId: user.id,
-            email: user.email,
-            profiles: SwiftDataProfileRepository(modelContainer: modelContainer),
-            measurements: SwiftDataMeasurementRepository(modelContainer: modelContainer),
-            settings: SwiftDataSettingsRepository(modelContainer: modelContainer),
-            consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),
-            appearance: appearance,
-            health: health, contribution: contribution,
-            workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer)
         )
     }
 
