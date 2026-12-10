@@ -41,10 +41,12 @@ struct ProfileSections: View {
     let unit: WeightUnit
     /// Set on my own profile: each section then names who can see it and links to the sharing settings.
     var ownProfile: SocialProfile?
+    /// Off on my own profile, whose page already shows the same figures from the device.
+    var showsStats = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            if let stats = view.stats { StatsStrip(stats: stats) }
+            if showsStats, let stats = view.stats { StatsStrip(stats: stats) }
             ForEach(ProfileSection.allCases, id: \.self) { section in
                 let access = section.access(in: view)
                 if access != .hidden || ownProfile != nil {
@@ -62,18 +64,23 @@ struct ProfileSections: View {
     }
 
     private func header(_ section: ProfileSection, access: SectionAccess) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(section.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            Spacer()
+        HStack(alignment: .center) {
+            Text(section.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Spacing.sm)
             if let ownProfile {
                 NavigationLink(value: ProfileRoute.sharing) {
                     HStack(spacing: Spacing.xxs) {
                         Image(systemName: Self.symbol(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                         Text(Self.audience(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                     }
-                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    .padding(.horizontal, Spacing.sm)
+                    .frame(minHeight: 28)
+                    .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
                     .frame(minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("profile-audience-\(section)")
             }
         }
@@ -118,7 +125,7 @@ private struct GroupedRows<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -126,7 +133,7 @@ private struct EmptySection: View {
     var body: some View {
         Text("social.section.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -135,7 +142,7 @@ private struct LockedRow: View {
         Label("social.section.locked", systemImage: "lock.fill")
             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .accessibilityIdentifier("section-locked")
     }
 }
@@ -148,17 +155,17 @@ private struct StatsStrip: View {
         HStack(spacing: 0) {
             cell("social.stat.week", value: "\(stats.weeklyWorkouts)")
             if stats.workoutsTotal > 0 {
-                Divider().frame(height: 32)
+                Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32)
                 cell("social.stat.total", value: stats.workoutsTotal.formatted(.number.locale(locale)))
             }
             if let score = stats.score {
-                Divider().frame(height: 32)
+                Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32)
                 cell("social.stat.score", value: "\(score)", footnote: ScoreLevel(score: Double(score)).localizedName(locale: locale))
             }
         }
-        .padding(.vertical, Spacing.sm)
+        .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("profile-stats")
     }
@@ -181,7 +188,7 @@ private struct ActivityList: View {
     var body: some View {
         GroupedRows {
             ForEach(Array(workouts.enumerated()), id: \.element.id) { index, workout in
-                if index > 0 { Divider().padding(.leading, Spacing.md) }
+                if index > 0 { Rectangle().fill(DSColor.separator).frame(height: 0.5).padding(.leading, Spacing.md) }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(workout.name.isEmpty ? String(localized: "social.activity.untitled", locale: locale) : workout.name)
@@ -211,7 +218,7 @@ private struct ProgramList: View {
     var body: some View {
         GroupedRows {
             ForEach(Array(programs.enumerated()), id: \.element.id) { index, program in
-                if index > 0 { Divider().padding(.leading, Spacing.md) }
+                if index > 0 { Rectangle().fill(DSColor.separator).frame(height: 0.5).padding(.leading, Spacing.md) }
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         ForEach(program.days) { day in
@@ -261,7 +268,7 @@ private struct RecordList: View {
     var body: some View {
         GroupedRows {
             ForEach(Array(records.enumerated()), id: \.offset) { index, record in
-                if index > 0 { Divider().padding(.leading, Spacing.md) }
+                if index > 0 { Rectangle().fill(DSColor.separator).frame(height: 0.5).padding(.leading, Spacing.md) }
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: record.exercise).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
@@ -313,7 +320,7 @@ private struct BodyWeightBlock: View {
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 

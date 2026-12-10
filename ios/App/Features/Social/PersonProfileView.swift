@@ -20,7 +20,7 @@ struct PersonProfileView: View {
         Group {
             if let model { content(model) } else { LoadingState() }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
         .accessibilityIdentifier("person-profile")
@@ -58,12 +58,14 @@ struct PersonProfileView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 ProfileHeader(person: person, followers: view.followersCount, following: view.followingCount,
-                              canOpenLists: !person.isPrivate || person.iFollow == .following, isMe: person.isMe)
+                              canOpenLists: !person.isPrivate || person.iFollow == .following, isMe: person.isMe,
+                              score: view.stats?.score)
                 if !person.isMe {
-                    HStack(spacing: Spacing.sm) {
+                    VStack(spacing: Spacing.xs) {
                         followAction(person, model: model)
                         if person.followsMe { Text("social.followsyou").font(DSFont.caption).foregroundStyle(DSColor.textSecondary) }
                     }
+                    .frame(maxWidth: .infinity)
                 }
                 if let key = model.errorKey { Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error) }
                 if view.showsAnything {
@@ -75,10 +77,12 @@ struct PersonProfileView: View {
                         .frame(maxWidth: .infinity).padding(Spacing.lg).accessibilityIdentifier("person-nothing")
                 }
             }
-            .padding(Spacing.md)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, Spacing.xl)
+            .profileColumn()
         }
+        .scrollIndicators(.hidden)
         .refreshable { await model.load() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -103,15 +107,25 @@ struct PersonProfileView: View {
     }
 
     private func followAction(_ person: SocialPerson, model: PersonProfileModel) -> some View {
-        Button {
+        let isNew = person.iFollow == .none
+        return Button {
+            Haptics.play(.light)
             if person.iFollow == .following { confirmsUnfollowing = true } else { Task { await model.toggleFollow() } }
         } label: {
-            Text(actionLabel(person)).font(DSFont.headline).frame(maxWidth: .infinity, minHeight: 36)
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: isNew ? "person.badge.plus" : (person.iFollow == .requested ? "clock" : "checkmark"))
+                    .accessibilityHidden(true)
+                Text(actionLabel(person)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .font(DSFont.headline)
+            .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
+            .padding(.horizontal, Spacing.lg)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+            .background { if isNew { Capsule().fill(DSColor.accentFill) } }
+            .glassEffect(isNew ? Glass.identity : Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+            .contentShape(Capsule())
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .tint(person.iFollow == .none ? DSColor.accentFill : DSColor.surfaceOverlay)
-        .foregroundStyle(person.iFollow == .none ? DSColor.onAccent : DSColor.textPrimary)
+        .buttonStyle(PressScaleStyle())
         .disabled(model.isBusy)
         .confirmationDialog("social.unfollow.confirm \(person.username)", isPresented: $confirmsUnfollowing, titleVisibility: .visible) {
             Button("social.unfollow", role: .destructive) { Task { await model.toggleFollow() } }
@@ -130,52 +144,51 @@ struct PersonProfileView: View {
     }
 }
 
-/// Avatar, name, bio and the three counts. Counts open the follower lists when the viewer may see them.
+/// Picture ringed by the strength level (when the person shares a score), name, @username, bio and the two counts.
+/// Counts open the follower lists when the viewer may see them.
 struct ProfileHeader: View {
     let person: SocialPerson
     let followers: Int
     let following: Int
     let canOpenLists: Bool
     let isMe: Bool
-    @Environment(\.locale) private var locale
+    var score: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(spacing: Spacing.md) {
-                AvatarView(avatar: person.avatar, size: 72)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: person.displayName).font(DSFont.title).foregroundStyle(DSColor.textPrimary).lineLimit(2)
-                        .accessibilityAddTraits(.isHeader)
-                    HStack(spacing: Spacing.xs) {
-                        Text(verbatim: "@\(person.username)")
-                        if person.isPrivate { Image(systemName: "lock.fill").imageScale(.small).accessibilityLabel("social.private") }
-                    }
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        VStack(spacing: Spacing.md) {
+            LevelAvatar(progress: score.map { LevelProgress(score: Double($0)) }, size: 88) {
+                AvatarView(avatar: person.avatar, size: 88)
+            }
+            VStack(spacing: Spacing.xxs) {
+                Text(verbatim: person.displayName).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    .multilineTextAlignment(.center).lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: Spacing.xs) {
+                    Text(verbatim: "@\(person.username)")
+                    if person.isPrivate { Image(systemName: "lock.fill").imageScale(.small).accessibilityLabel(Text("social.private")) }
                 }
-                Spacer(minLength: 0)
+                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             }
             if !person.bio.isEmpty {
                 Text(verbatim: person.bio).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: Spacing.lg) {
                 count(followers, label: "social.followers", kind: .followers)
+                Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 28)
                 count(following, label: "social.followingcount", kind: .following)
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder private func count(_ value: Int, label: LocalizedStringKey, kind: FollowListKind) -> some View {
-        let text = HStack(spacing: Spacing.xs) {
-            Text(verbatim: value.formatted(.number.locale(locale))).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-            Text(label).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-        }
-        .frame(minHeight: HitTarget.minimum)
         if canOpenLists {
-            NavigationLink(value: ProfileRoute.followList(kind, isMe ? nil : person.id)) { text }
+            NavigationLink(value: ProfileRoute.followList(kind, isMe ? nil : person.id)) { ProfileCount(value: value, label: label) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile-count-\(kind.rawValue)")
         } else {
-            text.accessibilityElement(children: .combine)
+            ProfileCount(value: value, label: label)
         }
     }
 }
@@ -213,6 +226,8 @@ struct ReportView: View {
             if sent { Label("social.report.sent", systemImage: "checkmark.circle.fill").foregroundStyle(DSColor.success) }
             if let key = model.errorKey { Text(LocalizedStringKey(key)).foregroundStyle(DSColor.error) }
         }
+        .scrollContentBackground(.hidden)
+        .workoutScreen(glow: false)
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

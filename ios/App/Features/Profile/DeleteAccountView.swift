@@ -13,8 +13,10 @@ struct DeleteAccountView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 44))
+                    .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(DSColor.error)
+                    .frame(width: 64, height: 64)
+                    .background(DSColor.error.opacity(0.16), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .accessibilityHidden(true)
                 if account.deletionStep == .confirm { confirmStep } else { explainStep }
             }
@@ -22,7 +24,7 @@ struct DeleteAccountView: View {
             .frame(maxWidth: 520, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(DSColor.background)
+        .workoutScreen(glow: false)
         .navigationTitle("account.delete.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { if account.deletionStep == nil { account.beginDeletion() } }
@@ -43,9 +45,9 @@ struct DeleteAccountView: View {
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("delete-manage-subscription")
             }
-            PrimaryButton("account.delete.continue") { account.continueToConfirmation() }
+            WorkoutActionButton("account.delete.continue") { account.continueToConfirmation() }
                 .accessibilityIdentifier("delete-continue")
-            SecondaryButton("common.cancel") { dismiss() }
+            WorkoutQuietButton(title: "common.cancel") { dismiss() }
         }
     }
 
@@ -61,7 +63,7 @@ struct DeleteAccountView: View {
                 .focused($fieldFocused)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.button)
-                .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityLabel(Text("account.delete.confirm.field"))
                 .accessibilityIdentifier("delete-confirm-field")
             if account.deleteFailed {
@@ -75,13 +77,15 @@ struct DeleteAccountView: View {
                     Text("account.delete.final")
                 }
                 .font(DSFont.headline)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                .background(DSColor.error.opacity(account.canDelete ? 1 : 0.35), in: Capsule())
+                .contentShape(Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(DSColor.error)
+            .buttonStyle(PressScaleStyle())
             .disabled(!account.canDelete)
             .accessibilityIdentifier("delete-final")
-            SecondaryButton("common.cancel") { dismiss() }
+            WorkoutQuietButton(title: "common.cancel") { dismiss() }
         }
         .task { fieldFocused = true }
     }

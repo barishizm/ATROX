@@ -12,7 +12,7 @@ struct FindPeopleView: View {
         Group {
             if let model { content(model) } else { LoadingState() }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("social.find")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -37,19 +37,23 @@ struct FindPeopleView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let me = model.profile {
-                    ShareLink(item: Self.invitation(for: me.username)) {
-                        Label("social.invite", systemImage: "link")
-                            .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(Spacing.md).frame(minHeight: HitTarget.button)
-                            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                    ProfileGroup {
+                        ShareLink(item: Self.invitation(for: me.username)) {
+                            ProfileRowLabel("social.invite", systemImage: "link", subtitle: Text(verbatim: "@\(me.username)"))
+                        }
+                        .buttonStyle(RowPressStyle())
                     }
                     .padding(.bottom, Spacing.md)
                     .accessibilityIdentifier("social-invite")
                 }
-                ForEach(model.results) { person in
-                    PersonRow(person: person, isBusy: model.isBusy, opensProfile: true) { Task { await model.toggleFollow(person) } }
-                    Divider()
+                if !model.results.isEmpty {
+                    ProfileGroup {
+                        ForEach(Array(model.results.enumerated()), id: \.element.id) { index, person in
+                            if index > 0 { ProfileDivider(inset: 76) }
+                            PersonRow(person: person, isBusy: model.isBusy, opensProfile: true) { Task { await model.toggleFollow(person) } }
+                                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                        }
+                    }
                 }
                 if model.searched, model.results.isEmpty {
                     Text("social.search.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -61,6 +65,8 @@ struct FindPeopleView: View {
                 Text("social.search.footer").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).padding(.top, Spacing.md)
             }
             .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.sm)
+            .profileColumn()
         }
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("social.search.prompt"))

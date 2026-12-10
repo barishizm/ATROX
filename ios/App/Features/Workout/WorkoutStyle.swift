@@ -8,11 +8,14 @@ import SwiftUI
 extension View {
     /// Black ground with the brand-blue glow, and DesignSystem cards and buttons drawn as glass.
     /// Lists keep their opaque rows (`DSColor.surface`) so long content stays calm.
+    /// The ground is always black, so the content is drawn in the dark scheme even when the app runs Light; otherwise
+    /// the adaptive text colours turn dark on black.
     func workoutScreen(glow: Bool = true) -> some View {
         self
             .dsGlassSurfaces()
             .scrollContentBackground(.hidden)
             .background(GlowBackdrop(tint: glow ? DSColor.accent : nil).ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
     }
 
     /// A list row on the Workout ground: the opaque surface the grouped lists use, so rows sit like the glass cards.
@@ -78,6 +81,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
         }
         .padding(Spacing.xxs)
         .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
     }
 }
@@ -126,7 +130,10 @@ struct WorkoutQuietButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            Haptics.play(.light)
+            action()
+        } label: {
             HStack(spacing: Spacing.sm) {
                 if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
                 Text(title).lineLimit(1).minimumScaleFactor(0.8)
@@ -137,7 +144,7 @@ struct WorkoutQuietButton: View {
             .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
     }
 }
 
@@ -146,7 +153,16 @@ struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .dsAnimation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// A row inside a glass group that navigates: a faint wash while the finger is down, so the tap reads before the push.
+struct RowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(DSColor.textPrimary.opacity(configuration.isPressed ? 0.08 : 0))
+            .dsAnimation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

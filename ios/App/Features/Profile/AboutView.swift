@@ -7,27 +7,61 @@ struct AboutView: View {
     @State private var modelVersion: String?
 
     var body: some View {
-        List {
-            Section {
-                LabeledContent("about.version") { Text(verbatim: Self.versionString) }
-                    .accessibilityIdentifier("about-version")
-                LabeledContent("about.model") {
-                    if let modelVersion { Text(verbatim: modelVersion) } else { Text("about.model.none").foregroundStyle(DSColor.textSecondary) }
+        ScrollView {
+            VStack(spacing: Spacing.lg) {
+                VStack(spacing: Spacing.sm) {
+                    Image("MascotCool")
+                        .resizable().scaledToFill()
+                        .frame(width: 96, height: 96)
+                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
+                        .accessibilityHidden(true)
+                    Text(verbatim: "ATROX").font(.system(.title, design: .rounded, weight: .heavy)).foregroundStyle(DSColor.textPrimary)
+                        .tracking(2)
+                    Text("about.tagline").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .multilineTextAlignment(.center)
                 }
-                .accessibilityIdentifier("about-model")
-                NavigationLink(value: ProfileRoute.howItWorks) { Text("how.title") }
-                    .accessibilityIdentifier("about-how-it-works")
-                NavigationLink(value: ProfileRoute.licenses) { Text("about.licenses") }
-                    .accessibilityIdentifier("about-licenses")
+                .frame(maxWidth: .infinity)
+                .padding(.top, Spacing.md)
+                ProfileGroup {
+                    infoRow("about.version", systemImage: "app.badge", value: Text(verbatim: Self.versionString))
+                        .accessibilityIdentifier("about-version")
+                    ProfileDivider()
+                    infoRow(
+                        "about.model", systemImage: "cpu",
+                        value: modelVersion.map { Text(verbatim: $0) } ?? Text("about.model.none")
+                    )
+                    .accessibilityIdentifier("about-model")
+                }
+                ProfileGroup {
+                    ProfileNavRow("how.title", systemImage: "function", route: .howItWorks, identifier: "about-how-it-works")
+                    ProfileDivider()
+                    ProfileNavRow(
+                        "about.licenses", systemImage: "doc.text", route: .licenses, tint: DSColor.textSecondary,
+                        identifier: "about-licenses"
+                    )
+                }
             }
-            .listRowBackground(DSColor.surface)
+            .padding(.horizontal, Spacing.md)
+            .padding(.bottom, Spacing.xl)
+            .profileColumn()
         }
-        .scrollContentBackground(.hidden)
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle("about.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { modelVersion = await container.scoringModelInfo()?.version }
         .accessibilityIdentifier("about-screen")
+    }
+
+    private func infoRow(_ title: LocalizedStringKey, systemImage: String, value: Text) -> some View {
+        HStack(spacing: Spacing.md) {
+            ProfileIcon(systemImage: systemImage, tint: DSColor.textSecondary)
+            Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+            Spacer(minLength: Spacing.sm)
+            value.font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+        }
+        .padding(.horizontal, Spacing.md)
+        .frame(minHeight: HitTarget.button)
     }
 
     static var versionString: String {
@@ -70,10 +104,9 @@ struct LicensesView: View {
             } footer: {
                 Text("about.licenses.footer")
             }
-            .listRowBackground(DSColor.surface)
+            .workoutListRow()
         }
-        .scrollContentBackground(.hidden)
-        .background(DSColor.background)
+        .profileForm()
         .navigationTitle("about.licenses")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("licenses-screen")

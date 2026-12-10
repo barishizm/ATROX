@@ -16,6 +16,10 @@ enum ProfileRoute: Hashable, Sendable {
     case editProfile
     case measurements
     case settings
+    /// Settings > Workout, AI Coach and Privacy.
+    case workoutSettings
+    case coachSettings
+    case privacySettings
     case consentHistory
     case contributionPreview
     case deleteAccount

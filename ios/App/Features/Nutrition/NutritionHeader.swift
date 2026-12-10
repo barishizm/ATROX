@@ -86,6 +86,7 @@ struct NutritionTabPicker: View {
         }
         .padding(Spacing.xxs)
         .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")
     }

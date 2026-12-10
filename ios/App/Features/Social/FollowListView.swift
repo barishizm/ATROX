@@ -2,6 +2,10 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
+extension FollowListKind: @retroactive Identifiable {
+    public var id: String { rawValue }
+}
+
 /// Followers and following (and, on my own profile, the requests waiting for me) behind one segmented control.
 struct FollowListView: View {
     @Environment(AppContainer.self) private var container
@@ -21,15 +25,12 @@ struct FollowListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("social.lists", selection: $kind) {
-                ForEach(kinds, id: \.self) { Text(Self.title($0)).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
-            .accessibilityIdentifier("follow-tabs")
+            CapsulePicker(items: kinds, selection: $kind, title: { Self.title($0) }) { "follow-tab-\($0.rawValue)" }
+                .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
+                .accessibilityIdentifier("follow-tabs")
             if let model { list(model) } else { LoadingState() }
         }
-        .background(DSColor.background)
+        .workoutScreen()
         .navigationTitle(Self.title(kind))
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -59,17 +60,25 @@ struct FollowListView: View {
             EmptyState(systemImage: kind == .requests ? "tray" : "person.2", title: Self.emptyTitle(kind), message: Self.emptyBody(kind, mine: owner == nil))
         } else {
             ScrollView {
-                LazyVStack(spacing: 0) {
+                VStack(spacing: Spacing.sm) {
                     if let key = model.errorKey {
-                        Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error).padding(.bottom, Spacing.sm)
+                        Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
                     }
-                    ForEach(people) { person in
-                        row(person, model: model)
-                        Divider()
+                    ProfileGroup {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
+                                if index > 0 { ProfileDivider(inset: 76) }
+                                row(person, model: model).padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.xs)
+                .padding(.bottom, Spacing.xl)
+                .profileColumn()
             }
+            .scrollIndicators(.hidden)
             .refreshable { await model.load(kind) }
         }
     }

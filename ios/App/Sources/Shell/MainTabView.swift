@@ -71,6 +71,7 @@ struct MainTabView: View {
         // Top: a soft fade (no hard line) so scrolled content stays legible behind the status bar and title.
         .scrollEdgeEffectHidden(true, for: .bottom)
         .scrollEdgeEffectStyle(.soft, for: .top)
+        .sensoryFeedback(.selection, trigger: selection)
         .modifier(MiniBarAccessory(isEnabled: showsMiniBar) {
             if let model = workoutPresenter.model, model.isActive, !workoutPresenter.isPresented {
                 MiniWorkoutBar(model: model) { workoutPresenter.resume() }

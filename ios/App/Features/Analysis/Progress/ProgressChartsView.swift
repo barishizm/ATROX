@@ -152,6 +152,7 @@ private struct E1RMCard: View {
         .chartXScale(domain: xDomain)
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXSelection(value: $selection)
+        .scrubFeedback(selectedPoint?.date)
         .analysisAxes()
         .frame(height: 220)
         .accessibilityLabel(Text("progress.e1rm.title"))
@@ -286,6 +287,7 @@ private struct ScoreSeriesCard: View {
         }
         .chartYScale(domain: 0...100)
         .chartXSelection(value: $selection)
+        .scrubFeedback(selectedPoint?.date)
         .analysisAxes()
         .frame(height: 180)
         .accessibilityLabel(Text("progress.score.title"))
@@ -366,6 +368,7 @@ private struct VolumeCard: View {
             }
         }
         .chartXSelection(value: $selection)
+        .scrubFeedback(selectedWeek?.date)
         .analysisAxes()
         .frame(height: 180)
         .accessibilityLabel(Text("progress.volume.title"))
@@ -490,6 +493,7 @@ private struct BodyweightCard: View {
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXSelection(value: $selection)
+        .scrubFeedback(selectedWeight?.date)
         .analysisAxes()
         .frame(height: 150)
     }
