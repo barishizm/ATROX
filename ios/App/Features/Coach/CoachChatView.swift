@@ -241,7 +241,6 @@ struct CoachChatView: View {
             Image(systemName: "plus")
                 .font(.system(size: 18, weight: .regular))
                 .foregroundStyle(DSColor.textPrimary)
-                .rotationEffect(.degrees(showsAttachOptions ? 45 : 0))
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
         }
@@ -252,7 +251,7 @@ struct CoachChatView: View {
     }
 
     private var attachAnimation: Animation {
-        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.34, dampingFraction: 0.82)
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)
     }
 
     private func setAttachPanel(_ open: Bool) {
@@ -281,9 +280,10 @@ struct CoachChatView: View {
                 attachPanel
                     .padding(.leading, Spacing.md)
                     .padding(.bottom, Spacing.sm)
+                    // A small bubble on the "+" that swells into the panel, and shrinks back into it on close.
                     .transition(reduceMotion
                         ? .opacity
-                        : .scale(scale: 0.35, anchor: .bottomLeading).combined(with: .opacity))
+                        : .scale(scale: 0.08, anchor: Self.bubbleAnchor).combined(with: .opacity))
             }
         }
     }
@@ -312,6 +312,8 @@ struct CoachChatView: View {
     }
 
     private static let panelRadius: CGFloat = 40
+    /// Where the "+" sits inside the open panel (bottom-left corner), so the bubble grows out of the button itself.
+    private static let bubbleAnchor = UnitPoint(x: 0.08, y: 0.83)
 
     /// Think harder stays where it is: it switches on (or off) and the panel closes; free accounts see the paywall.
     private func toggleThinkHarder() {
@@ -332,7 +334,8 @@ struct CoachChatView: View {
                     .font(.system(size: 20, weight: .regular))
                     .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                     .frame(width: 48, height: 48)
-                    .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: Circle())
+                    // No circle at rest; it fills with the accent only while the option is on.
+                    .background(isOn ? DSColor.accentFill : .clear, in: Circle())
                 Text(title).font(.system(size: 20, weight: .regular)).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
