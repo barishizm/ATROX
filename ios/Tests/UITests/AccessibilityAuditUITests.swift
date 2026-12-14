@@ -22,7 +22,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     @MainActor
     private func select(_ tab: String, in app: XCUIApplication) {
-        let button = app.tabBars.buttons[tab]
+        let button = app.buttons["tab-\(tab)"]
         XCTAssertTrue(button.waitForExistence(timeout: 15), app.debugDescription)
         button.tap()
     }
@@ -30,7 +30,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     @MainActor
     func testCriticalTabsPassAudit() throws {
         let app = launch()
-        for tab in ["Calories", "Workout", "Analysis", "Coach", "Profile"] {
+        for tab in ["nutrition", "workout", "analysis", "coach", "profile"] {
             select(tab, in: app)
             try app.performAccessibilityAudit(for: Self.auditTypes)
         }
@@ -59,7 +59,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     @MainActor
     private func startWorkoutWithExercise(_ app: XCUIApplication) {
-        select("Workout", in: app)
+        select("workout", in: app)
         // No program yet: "Create" opens the choices; the quick workout needs no program.
         // The Workout tab loads slowly on CI (Debug build), so wait for the button before tapping.
         let create = app.buttons["workout-create"].firstMatch

@@ -10,7 +10,7 @@ final class ProfileUITests: XCTestCase {
         app.launchArguments += extra
         app.launchArguments += ["-uitest-fake-auth", "-uitest-onboarded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let profileTab = app.tabBars.buttons["Profile"]
+        let profileTab = app.buttons["tab-profile"]
         XCTAssertTrue(profileTab.waitForExistence(timeout: 15), app.debugDescription)
         profileTab.tap()
         return app

@@ -11,7 +11,7 @@ final class CoachUITests: XCTestCase {
             "-uitest-fake-auth", "-uitest-onboarded", "-uitest-fake-coach", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
         app.launch()
-        let tab = app.tabBars.buttons["Coach"]
+        let tab = app.buttons["tab-coach"]
         XCTAssertTrue(tab.waitForExistence(timeout: 15), app.debugDescription)
         tab.tap()
         if acceptConsent {
