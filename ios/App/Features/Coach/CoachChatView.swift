@@ -25,6 +25,7 @@ struct CoachChatView: View {
     @State private var attachmentFailed = false
     @State private var dictationDenied = false
     @State private var dictation = SpeechDictation()
+    @State private var reader = SpeechReader()
     /// The draft as it was when dictation started; what is spoken is added after it.
     @State private var dictationBase = ""
     @FocusState private var inputFocused: Bool
@@ -75,7 +76,10 @@ struct CoachChatView: View {
             guard dictation.isListening, !spoken.isEmpty else { return }
             model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
         }
-        .onDisappear { dictation.stop() }
+        .onDisappear {
+            dictation.stop()
+            reader.stop()
+        }
         .task { await model.watchConnectivity() }
         .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
@@ -115,7 +119,9 @@ struct CoachChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Spacing.lg) {
                         ForEach(session.messages) { message in
-                            CoachMessageRow(message: message, model: model, activityKey: activityKey(for: message))
+                            CoachMessageRow(
+                                message: message, model: model, activityKey: activityKey(for: message), reader: reader
+                            )
                                 .id(message.id)
                         }
                         Color.clear.frame(height: 1).id("coach-bottom")
@@ -184,7 +190,6 @@ struct CoachChatView: View {
                 .foregroundStyle(DSColor.textPrimary)
                 .rotationEffect(.degrees(showsAttachOptions ? 45 : 0))
                 .frame(width: Self.controlSize, height: Self.controlSize)
-                
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -450,7 +455,10 @@ struct CoachChatView: View {
     // MARK: Attachments and dictation
 
     private func toggleDictation() {
-        if !dictation.isListening { dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if !dictation.isListening {
+            reader.stop()
+            dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         Task {
             await dictation.toggle(locale: locale)
             if dictation.state == .denied { dictationDenied = true }
