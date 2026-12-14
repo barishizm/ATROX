@@ -17,6 +17,8 @@ struct CoachChatView: View {
     @State private var showsThreads = false
     /// The three starters on an empty conversation; drawn again each time a conversation starts empty.
     @State private var starters = CoachSuggestion.randomThree()
+    /// The greeting above them, drawn at the same moment so it stays put while the screen is shown.
+    @State private var greetingKey = CoachGreeting.randomKey(for: Date())
     @State private var showsPaywall = false
     @State private var showsAttachOptions = false
     @State private var showsPhotos = false
@@ -154,8 +156,10 @@ struct CoachChatView: View {
     private var emptyConversation: some View {
         VStack(spacing: Spacing.lg) {
             Spacer()
-            Text(verbatim: CoachGreeting.text(for: Date(), firstName: model.firstName, locale: locale))
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
+                // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
+                .font(.custom("SnellRoundhand-Bold", size: 34, relativeTo: .title))
+                .foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
             VStack(spacing: Spacing.sm) {
@@ -169,7 +173,10 @@ struct CoachChatView: View {
         .padding(.horizontal, Spacing.md)
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
-        .onAppear { starters = CoachSuggestion.randomThree() }
+        .onAppear {
+            starters = CoachSuggestion.randomThree()
+            greetingKey = CoachGreeting.randomKey(for: Date())
+        }
     }
 
     private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {

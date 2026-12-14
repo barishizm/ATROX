@@ -80,6 +80,30 @@ import Testing
         #expect(CoachGreeting.text(for: evening, firstName: nil, locale: tr, calendar: calendar) == "İyi akşamlar")
         #expect(CoachGreeting.text(for: evening, firstName: "Mehmet", locale: Locale(identifier: "en"), calendar: calendar) == "Good evening, Mehmet")
     }
+
+    @Test func aDrawnGreetingIsTheTimeOfDayOrAGeneralOne() {
+        let date = Date()
+        let allowed = Set([CoachGreeting.key(for: date)] + (1...CoachGreeting.generalCount).map { "coach.greeting.general.\($0)" })
+        for _ in 0..<500 {
+            #expect(allowed.contains(CoachGreeting.randomKey(for: date)))
+        }
+    }
+
+    @Test(arguments: ["en", "tr"])
+    func everyGeneralGreetingIsTranslatedWithAndWithoutTheName(language: String) {
+        let locale = Locale(identifier: language)
+        #expect(CoachGreeting.generalCount == 50)
+        var seen = Set<String>()
+        for index in 1...CoachGreeting.generalCount {
+            let key = "coach.greeting.general.\(index)"
+            let plain = CoachGreeting.text(key: key, firstName: nil, locale: locale)
+            let named = CoachGreeting.text(key: key, firstName: "Ada", locale: locale)
+            #expect(plain != key && !plain.contains("%@"), "\(language) \(key)")
+            #expect(named.contains("Ada") && !named.contains("%@"), "\(language) \(key) named")
+            seen.insert(plain)
+        }
+        #expect(seen.count == CoachGreeting.generalCount, "no two greetings read the same")
+    }
 }
 
 @MainActor
