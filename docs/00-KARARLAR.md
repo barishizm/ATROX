@@ -36,6 +36,7 @@ Son güncelleme: 2026-11-11. Bu dosya projenin "anayasası"dır; buradaki bir ka
 | 15 | Health/Watch | HealthKit + Live Activity v1.0'da; Watch uygulaması v1.x |
 | 16 | Tasarım | Koyu, atletik, veri odaklı, modern-minimal. Üç marka rengi (2026-12-08, kullanıcı kararı; 2026-11-14 tarihli `#21232E`/`#105BFF`/`#FE8500` setinin yerine): `#16181D` mürekkep (açık modda metin, dolgu üstü koyu yazı), `#3A6BE0` ana vurgu (mavi), `#F0904A` ikincil vurgu (kayısı: seri, rekor, oruç). Tüm tonlar aynı "mat ama canlı" doygunlukta seçildi. Koyu zeminde mavi metin/ikon için AA'yı geçen açık ton `#8CADFA` kullanılır. Koyu modda zemin siyah, yüzeyler nötr grafit (`#1E2026`/`#282A31`). Değerler `Palette.swift`te, AA testleri `PaletteTests`te. |
 | 16a | Tasarım (Kalori ekranı) | Kalori sekmesinin Diary blokları kendi renklerini taşır (2026-12-03, 2026-12-08 güncellendi): Kalori yaprak yeşili (`DSColor.nutritionGreen`, `#7AD08A`), Su gök mavisi (`DSColor.nutritionWater`, `#5BB8F0`, derinliğe `nutritionWaterDeep` ile iner; turkuaz yosunlu göründüğü için bırakıldı), Oruç marka kayısısı (`DSColor.highlight`). Makrolar sekme genelinde tek skalada: protein mavi, karbonhidrat amber, yağ gül. Diary/Recipes seçicisi nötr. Üç marka rengi kuralına yalnızca bu sekme için istisnadır. |
+| 16b | Tasarım (yüzeyler) | Liquid Glass temasından çıkıldı (2026-12-14, kullanıcı kararı): uygulama "modern ve minimal" çizgiye geçer. Yeni ekranlarda `glassEffect`/`.glass` buton stilleri kullanılmaz; yerine düz `surfaceRaised` yüzey + ince `separator` çizgisi ve standart `bordered`/`borderedProminent` butonlar. Araç çubuğu butonları ayrı durur, ortak cam kapsül gizlenir (`sharedBackgroundVisibility(.hidden)`). İlk uygulandığı yer Koç ekranı; diğer ekranlar kademeli taşınır. |
 | 17 | Skorlanan türler | Ağırlıklı + vücut ağırlığı hareketleri; kardiyo yalnızca kaydedilir |
 | 18 | Veri katkısı | İsteğe bağlı, anonim, güven veren dille (uygulama biçimi için §4'e bak) |
 | 19 | Sosyal | Paylaşılabilir skor kartı + takip grafiği (2026-12-02, kullanıcı onayı: tek yönlü takip, arkadaşlığın yerini aldı; eski kabul edilmiş arkadaşlıklar karşılıklı takibe dönüşür). Hesap varsayılan **gizli** (takip isteği onay ister), "açık hesap" seçeneği var. Antrenman, program, rekor ve vücut ağırlığı her biri için kapalı / takipçiler / herkes düzeyinde paylaşılır (varsayılan kapalı). Sıralama takip edilenler arasında. |
@@ -96,7 +97,7 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
 
 ### 5.1 LLM
 
-- `deepseek-v4-flash` adı emekli; güncel model **DeepSeek-V4.1-Flash-1017**, resmi API adı `deepseek-flash`.
+- `deepseek-v4-flash` adı emekli; güncel model **DeepSeek-V4.1-Flash-1214** (2026-12-14, 1017'nin yerine; fiyat ve çağrı biçimi aynı, paralel araç çağrısı yapar), resmi API adı `deepseek-flash` (takma ad en yeni sürüme yönlenir, kod değişikliği gerekmez).
   1M bağlam, araç çağırma, JSON çıktısı, görsel girdi; düşünme modu varsayılan açık.
 - Resmi fiyat (1M token): girdi $0.30 (yoğun) / $0.15 (sakin), önbellek isabeti $0.006 / $0.003, çıktı $1.20 / $0.60.
   Yoğun saat: hafta içi 01:00–04:00 ve 06:00–10:00 UTC.

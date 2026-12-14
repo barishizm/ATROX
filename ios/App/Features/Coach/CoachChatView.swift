@@ -15,6 +15,10 @@ struct CoachChatView: View {
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsThreads = false
+    /// The three starters on an empty conversation; drawn again each time a conversation starts empty.
+    @State private var starters = CoachSuggestion.randomThree()
+    /// The greeting above them, drawn at the same moment so it stays put while the screen is shown.
+    @State private var greetingKey = CoachGreeting.randomKey(for: Date())
     @State private var showsPaywall = false
     @State private var showsAttachOptions = false
     @State private var showsPhotos = false
@@ -92,20 +96,27 @@ struct CoachChatView: View {
 
     // MARK: Toolbar
 
-    /// Both conversation controls share one glass capsule on the trailing side, beside the large title.
+    /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). Both take the send button's blue.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                .tint(DSColor.accentFill)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
             Button {
                 dictation.stop()
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
+                .tint(DSColor.accentFill)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Messages
@@ -141,21 +152,63 @@ struct CoachChatView: View {
         return key
     }
 
-    /// A fresh conversation: one quiet line, and the composer below does the rest.
+    /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
-        VStack(spacing: Spacing.sm) {
+        VStack(spacing: Spacing.lg) {
             Spacer()
-            Text(verbatim: CoachGreeting.text(for: Date(), firstName: model.firstName, locale: locale))
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
+                // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
+                .font(.custom("Noteworthy-Bold", size: 30, relativeTo: .title))
+                .foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
-            Spacer()
+            VStack(spacing: Spacing.sm) {
+                ForEach(starters) { suggestion in
+                    suggestionRow(suggestion)
+                }
+            }
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, Spacing.lg)
+        .padding(.horizontal, Spacing.md)
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
+        .onAppear {
+            starters = CoachSuggestion.randomThree()
+            greetingKey = CoachGreeting.randomKey(for: Date())
+        }
+    }
+
+    private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
+        Button {
+            inputFocused = false
+            dictation.stop()
+            model.sendSuggestion(suggestion)
+        } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: suggestion.systemImage)
+                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(1)
+                    Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
+                    .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+            // No fill: only the composer's thin rim of light.
+            .lightRim(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.canSendSuggestion)
+        .accessibilityIdentifier("coach-suggestion")
     }
 
     // MARK: Bottom area
@@ -299,21 +352,7 @@ struct CoachChatView: View {
             }
         }
         .background(DSColor.background, in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay {
-            // A thin rim of light, brightest across the middle and fading towards both ends.
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        stops: [
-                            .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
-                            .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
-                            .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
-                        ],
-                        startPoint: .leading, endPoint: .trailing
-                    ),
-                    lineWidth: 1
-                )
-        }
+        .lightRim(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .onTapGesture { inputFocused = true }
     }
@@ -437,12 +476,12 @@ struct CoachChatView: View {
             }
             if isFree {
                 Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                    .buttonStyle(.glassProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
+                    .buttonStyle(.borderedProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
             }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .coachPanel()
         .accessibilityIdentifier("coach-quota-exhausted")
     }
 
@@ -533,7 +572,7 @@ struct CoachChatView: View {
         }
         .font(DSFont.callout)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .glassEffect(Glass.regular, in: Capsule())
+        .coachPanel(Capsule())
         .accessibilityIdentifier("coach-banner")
     }
 
@@ -548,19 +587,19 @@ struct CoachChatView: View {
                     Text(Self.message(for: error)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.glass).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }
             .padding(Spacing.md)
-            .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .coachPanel()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("coach-error")
         }
@@ -585,4 +624,32 @@ struct CoachChatView: View {
     static let circleInset: CGFloat = 5
     static let inset: CGFloat = 2
     static let cornerRadius: CGFloat = 24
+}
+
+extension View {
+    /// A thin rim of light along `shape`, brightest across the middle and fading towards both ends (the composer's edge).
+    func lightRim<S: InsettableShape>(_ shape: S) -> some View {
+        overlay {
+            shape.strokeBorder(
+                LinearGradient(
+                    stops: [
+                        .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
+                        .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
+                        .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
+                    ],
+                    startPoint: .leading, endPoint: .trailing
+                ),
+                lineWidth: 1
+            )
+        }
+    }
+
+    /// Flat, minimal panel for the coach's inline notices: a solid raised surface with a hairline edge.
+    func coachPanel<S: InsettableShape>(_ shape: S) -> some View {
+        background(shape.fill(DSColor.surfaceRaised)).overlay(shape.strokeBorder(DSColor.separator, lineWidth: 0.5))
+    }
+
+    func coachPanel() -> some View {
+        coachPanel(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+    }
 }

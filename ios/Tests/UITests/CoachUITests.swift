@@ -33,16 +33,27 @@ final class CoachUITests: XCTestCase {
     }
 
     @MainActor
-    func testEmptyConversationIsQuietAndOffersAttachments() throws {
+    func testEmptyConversationOffersStartersAndAttachments() throws {
         let app = launch()
         XCTAssertTrue(app.staticTexts["coach-empty"].waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.buttons["coach-suggestion"].exists)
+        XCTAssertEqual(app.buttons.matching(identifier: "coach-suggestion").count, 3, "three starter prompts")
         XCTAssertFalse(app.staticTexts["coach-quota"].exists, "usage lives in Settings now")
         XCTAssertTrue(app.buttons["coach-dictation"].exists, "the empty field offers dictation")
         app.buttons["coach-attach"].tap()
         XCTAssertTrue(app.buttons["coach-attach-photos"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.buttons["coach-attach-file"].exists)
         XCTAssertTrue(app.textFields["coach-input"].exists, "the field stays while the panel is open")
+    }
+
+    @MainActor
+    func testTappingAStarterSendsItsFullPromptAtOnce() throws {
+        let app = launch()
+        // Three of 25 starters are drawn at random, so the test taps whichever comes first.
+        let starter = app.buttons.matching(identifier: "coach-suggestion").firstMatch
+        XCTAssertTrue(starter.waitForExistence(timeout: 10), app.debugDescription)
+        starter.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["coach-user-message"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["coach-suggestion"].exists, "starters leave once the conversation begins")
     }
 
     @MainActor
