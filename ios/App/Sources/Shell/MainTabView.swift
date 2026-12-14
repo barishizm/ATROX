@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// The five-tab shell. Each tab owns a `NavigationStack` driven by its typed route enum.
@@ -10,6 +11,12 @@ struct MainTabView: View {
     @State private var workoutPresenter = ActiveWorkoutPresenter()
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    /// The bar steps aside while the keyboard is up, so a focused field sits straight on the keyboard.
+    @State private var keyboardVisible = false
+    /// Tabs opened at least once; only these are built, and they stay alive afterwards.
+    @State private var visited: Set<AppTab> = []
+    /// The window's bottom safe area (the home indicator), so the bar can sit a little into it instead of on top.
+    @State private var homeIndicatorInset: CGFloat = 0
 
     private var showsMiniBar: Bool {
         guard let model = workoutPresenter.model else { return false }
@@ -17,66 +24,43 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        TabView(selection: $selection) {
-            Tab(AppTab.nutrition.title, systemImage: AppTab.nutrition.systemImage, value: AppTab.nutrition) {
-                NavigationStack { NutritionRootView() }
-                    .id(locale.identifier)
-            }
-            Tab(AppTab.workout.title, systemImage: AppTab.workout.systemImage, value: AppTab.workout) {
-                NavigationStack(path: $workout.path) {
-                    WorkoutRootView(router: workout)
-                        .navigationDestination(for: WorkoutRoute.self) { route in
-                            switch route {
-                            case .exerciseLibrary: LibraryView()
-                            case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
-                            case .routines: RoutineListView()
-                            case .create: WorkoutCreateView()
-                            case .templates: TemplateListView()
-                            case .routine(let id): RoutineEditorView(routineId: id)
-                            case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
-                            case .history: HistoryView()
-                            case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
-                            case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
-                            case .weeklySummary: WeeklySummaryView()
-                            }
-                        }
+        // Our own shell rather than `TabView`: a hidden system tab bar still takes the bottom safe area, and a
+        // `NavigationStack` ignores a SwiftUI bottom inset from outside, so the bar gets real space instead: the tabs
+        // end where it begins and nothing (pushed screens included) lays out under it. Every visited tab stays alive
+        // (its stack and scroll position kept); the others wait until first opened.
+        VStack(spacing: 0) {
+            ZStack {
+                ForEach(AppTab.allCases, id: \.self) { tab in
+                    if visited.contains(tab) {
+                        let isSelected = tab == selection
+                        tabContent(tab)
+                            .opacity(isSelected ? 1 : 0)
+                            .allowsHitTesting(isSelected)
+                            .accessibilityHidden(!isSelected)
+                            .zIndex(isSelected ? 1 : 0)
+                    }
                 }
-                .environment(\.finishCreation) { [workout] in workout.popToRoot() }
-                .id(locale.identifier)
             }
-            Tab(AppTab.analysis.title, systemImage: AppTab.analysis.systemImage, value: AppTab.analysis) {
-                NavigationStack(path: $analysis.path) {
-                    AnalysisRootView(router: analysis)
-                        .navigationDestination(for: AnalysisRoute.self) { route in
-                            switch route {
-                            case .muscle(let name): MuscleDetailView(muscleName: name)
-                            case .exerciseScore(let id): ExerciseScoreView(exerciseID: id)
-                            case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
-                            }
-                        }
-                }
-                .id(locale.identifier)
-            }
-            Tab(AppTab.coach.title, systemImage: AppTab.coach.systemImage, value: AppTab.coach) {
-                NavigationStack(path: $coach.path) {
-                    CoachRootView()
-                }
-                .id(locale.identifier)
-            }
-            Tab(AppTab.profile.title, systemImage: AppTab.profile.systemImage, value: AppTab.profile) {
-                ProfileTabView(router: profile)
-            }
+            .frame(maxHeight: .infinity)
+            bottomBar
         }
-        // Bottom: no opaque band, content flows under the floating glass tab bar.
-        // Top: a soft fade (no hard line) so scrolled content stays legible behind the status bar and title.
+        // Measured on a layer that ignores the keyboard, so the value stays the home indicator's while the keyboard
+        // comes and goes (reading it from the content picked up the keyboard's height mid-animation and pushed the
+        // bar off the bottom of the screen).
+        .background {
+            Color.clear
+                .ignoresSafeArea(.keyboard)
+                .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.bottom }) { homeIndicatorInset = $0 }
+                .accessibilityHidden(true)
+        }
+        .onChange(of: selection, initial: true) { _, tab in visited.insert(tab) }
+        // Bottom: no edge effect, the bar draws its own fade. Top: a soft fade (no hard line) so scrolled content
+        // stays legible behind the status bar and title.
         .scrollEdgeEffectHidden(true, for: .bottom)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .sensoryFeedback(.selection, trigger: selection)
-        .modifier(MiniBarAccessory(isEnabled: showsMiniBar) {
-            if let model = workoutPresenter.model, model.isActive, !workoutPresenter.isPresented {
-                MiniWorkoutBar(model: model) { workoutPresenter.resume() }
-            }
-        })
+        .task { await trackKeyboardShow() }
+        .task { await trackKeyboardHide() }
         .environment(workoutPresenter)
         .onChange(of: container.requestedTab) { _, tab in
             guard let tab else { return }
@@ -139,6 +123,119 @@ struct MainTabView: View {
         .accessibilityIdentifier("main-tabs")
     }
 
+    @ViewBuilder
+    private func tabContent(_ tab: AppTab) -> some View {
+        switch tab {
+        case .nutrition:
+            NavigationStack { NutritionRootView() }
+                .id(locale.identifier)
+        case .workout:
+            NavigationStack(path: $workout.path) {
+                WorkoutRootView(router: workout)
+                    .navigationDestination(for: WorkoutRoute.self) { route in
+                        switch route {
+                        case .exerciseLibrary: LibraryView()
+                        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
+                        case .routines: RoutineListView()
+                        case .create: WorkoutCreateView()
+                        case .templates: TemplateListView()
+                        case .routine(let id): RoutineEditorView(routineId: id)
+                        case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
+                        case .history: HistoryView()
+                        case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
+                        case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
+                        case .weeklySummary: WeeklySummaryView()
+                        }
+                    }
+            }
+            .environment(\.finishCreation) { [workout] in workout.popToRoot() }
+            .id(locale.identifier)
+        case .analysis:
+            NavigationStack(path: $analysis.path) {
+                AnalysisRootView(router: analysis)
+                    .navigationDestination(for: AnalysisRoute.self) { route in
+                        switch route {
+                        case .muscle(let name): MuscleDetailView(muscleName: name)
+                        case .exerciseScore(let id): ExerciseScoreView(exerciseID: id)
+                        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
+                        }
+                    }
+            }
+            .id(locale.identifier)
+        case .coach:
+            NavigationStack(path: $coach.path) {
+                CoachRootView()
+            }
+            .id(locale.identifier)
+        case .profile:
+            ProfileTabView(router: profile)
+        }
+    }
+
+    /// The mini workout bar (while a workout runs in the background) over the tab row, on a background that fades
+    /// out upwards instead of ending in a line.
+    @ViewBuilder
+    private var bottomBar: some View {
+        if !keyboardVisible {
+            VStack(spacing: Spacing.sm) {
+                if showsMiniBar, let model = workoutPresenter.model {
+                    MiniWorkoutBar(model: model) { workoutPresenter.resume() }
+                        .frame(height: AtroxTabBar.itemHeight)
+                        .background(DSColor.surface, in: Capsule(style: .continuous))
+                        .padding(.horizontal, Spacing.md)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                AtroxTabBar(selection: $selection, onReselect: popToRoot)
+            }
+            .padding(.top, Spacing.sm)
+            .padding(.bottom, barBottomPadding)
+            .background {
+                DSColor.background
+                    .ignoresSafeArea(edges: .bottom)
+                    // A short fade over the content's last points, so the bar has no visible top edge.
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [DSColor.background.opacity(0), DSColor.background], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Spacing.md)
+                            .offset(y: -Spacing.md)
+                    }
+                    .allowsHitTesting(false)
+            }
+            .animation(.snappy, value: showsMiniBar)
+            .transition(.opacity)
+        }
+    }
+
+    /// The whole home-indicator inset under the icons leaves an oversized gap; on phones with a home indicator the bar
+    /// moves into it and keeps a fixed gap above the indicator, elsewhere it keeps a small margin.
+    private var barBottomPadding: CGFloat {
+        homeIndicatorInset > 0 ? Self.gapAboveHomeIndicator - homeIndicatorInset : Spacing.sm
+    }
+
+    private static let gapAboveHomeIndicator: CGFloat = 18
+
+    /// Tapping the selected tab again takes it back to its root, as the system bar did.
+    private func popToRoot(_ tab: AppTab) {
+        switch tab {
+        case .nutrition: break
+        case .workout: workout.popToRoot()
+        case .analysis: analysis.popToRoot()
+        case .coach: coach.popToRoot()
+        case .profile: profile.popToRoot()
+        }
+    }
+
+    private func trackKeyboardShow() async {
+        for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillShowNotification) {
+            keyboardVisible = true
+        }
+    }
+
+    private func trackKeyboardHide() async {
+        for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
+            keyboardVisible = false
+        }
+    }
+
     /// Opens a deep link in the right tab (P088).
     private func open(_ link: DeepLink) {
         switch link {
@@ -154,21 +251,6 @@ struct MainTabView: View {
             selection = .profile
             profile.popToRoot()
             profile.push(.invite(username: username))
-        }
-    }
-}
-
-/// Hides the bottom accessory entirely when there is nothing to show (iOS 26.1+);
-/// on 26.0 the accessory API has no way to be disabled, so it stays as before.
-private struct MiniBarAccessory<Accessory: View>: ViewModifier {
-    let isEnabled: Bool
-    @ViewBuilder let accessory: () -> Accessory
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: isEnabled, content: accessory)
-        } else {
-            content.tabViewBottomAccessory(content: accessory)
         }
     }
 }

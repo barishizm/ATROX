@@ -9,7 +9,7 @@ final class ActiveWorkoutUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-uitest-fake-auth", "-uitest-onboarded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let workoutTab = app.tabBars.buttons["Workout"]
+        let workoutTab = app.buttons["tab-workout"]
         XCTAssertTrue(workoutTab.waitForExistence(timeout: 15), app.debugDescription)
         workoutTab.tap()
         // No program yet: "Create" opens the choices; the quick workout needs no program.

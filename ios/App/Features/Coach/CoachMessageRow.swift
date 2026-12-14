@@ -2,12 +2,15 @@ import CoachKit
 import DesignSystem
 import SwiftUI
 
-/// One bubble: the user's message on the right, the coach's answer (Markdown, copy, proposal cards) on the left.
+/// One bubble: the user's message on the right, the coach's answer (Markdown, copy / read aloud, proposal cards)
+/// on the left.
 struct CoachMessageRow: View {
     let message: CoachMessage
     let model: CoachModel
     let activityKey: String?
+    let reader: SpeechReader
     @Environment(\.locale) private var locale
+    @State private var copied = false
     /// Previews read from this device's photo store for a message that came back from the server.
     @State private var stored: [Data] = []
 
@@ -97,7 +100,7 @@ struct CoachMessageRow: View {
                         .foregroundStyle(DSColor.textPrimary)
                         .textSelection(.enabled)
                     if message.status == .partial { partialNote }
-                    if message.status == .complete { copyButton }
+                    if message.status == .complete { actions }
                 }
                 .accessibilityIdentifier("coach-answer")
             }
@@ -132,16 +135,54 @@ struct CoachMessageRow: View {
             .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
     }
 
-    private var copyButton: some View {
-        Button {
-            UIPasteboard.general.string = message.text
-        } label: {
-            Label("coach.message.copy", systemImage: "doc.on.doc").font(DSFont.footnote)
+    /// Copy and read aloud: icons only, in the quiet tone of the text around them.
+    private var actions: some View {
+        // The 44pt touch areas overlap a little so the glyphs sit close together.
+        HStack(spacing: -12) {
+            actionButton(
+                copied ? "checkmark" : "doc.on.doc",
+                label: copied ? "coach.message.copied" : "coach.message.copy",
+                id: "coach-copy"
+            ) {
+                UIPasteboard.general.string = message.text
+                copied = true
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    copied = false
+                }
+            }
+            actionButton(
+                reader.isSpeaking(message.id) ? "stop.circle" : "speaker.wave.2",
+                label: reader.isSpeaking(message.id) ? "coach.message.stopReading" : "coach.message.readAloud",
+                id: "coach-read-aloud",
+                active: reader.isSpeaking(message.id)
+            ) {
+                reader.toggle(id: message.id, text: message.text, locale: locale)
+            }
         }
-        .foregroundStyle(DSColor.textTertiary)
-        .frame(minHeight: HitTarget.minimum, alignment: .leading)
-        .accessibilityIdentifier("coach-copy")
+        // Lines the first icon up with the text above it.
+        .padding(.leading, -Self.iconInset)
     }
+
+    private func actionButton(
+        _ symbol: String, label: LocalizedStringKey, id: String, active: Bool = false, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .regular))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(active ? DSColor.textPrimary : DSColor.textTertiary)
+        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+
+    /// Half the gap between a 44pt target and its glyph.
+    private static let iconInset: CGFloat = 15
 
     /// "Looking at your workout history…" for `coach.tool.<name>`; unknown tools get a generic line.
     static func activityText(_ key: String, locale: Locale) -> String {

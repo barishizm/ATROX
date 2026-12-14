@@ -165,8 +165,9 @@ struct OnboardingViewModelTests {
         #expect(env.model.canAdvance)
     }
 
-    @Test func unitSystemDefaultsFromDeviceRegion() throws {
-        #expect(try Self.harness(locale: Locale(identifier: "en_US")).model.draft.unitSystem == .imperial)
+    /// A new draft starts metric whatever the device region; the picker on the body screen switches it.
+    @Test func unitSystemStartsMetricWhateverTheDeviceRegion() throws {
+        #expect(try Self.harness(locale: Locale(identifier: "en_US")).model.draft.unitSystem == .metric)
         #expect(try Self.harness(locale: Locale(identifier: "tr_TR")).model.draft.unitSystem == .metric)
     }
 

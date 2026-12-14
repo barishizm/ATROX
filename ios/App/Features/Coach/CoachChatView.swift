@@ -7,8 +7,8 @@ import SwiftUI
 
 /// The conversation: messages, tool activity, cards, the floating composer, and the failure states.
 ///
-/// The composer is Liquid Glass, like the tab bar under it: an attach button and one field whose trailing control
-/// switches between dictation, send and stop. Usage figures live in Settings > AI Coach, not here.
+/// The composer is one rounded field over the tab bar: attach on the leading edge, dictation and a filled send / stop
+/// button on the trailing edge, each in its own circle. Usage figures live in Settings > AI Coach, not here.
 struct CoachChatView: View {
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
@@ -25,6 +25,7 @@ struct CoachChatView: View {
     @State private var attachmentFailed = false
     @State private var dictationDenied = false
     @State private var dictation = SpeechDictation()
+    @State private var reader = SpeechReader()
     /// The draft as it was when dictation started; what is spoken is added after it.
     @State private var dictationBase = ""
     @FocusState private var inputFocused: Bool
@@ -75,7 +76,10 @@ struct CoachChatView: View {
             guard dictation.isListening, !spoken.isEmpty else { return }
             model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
         }
-        .onDisappear { dictation.stop() }
+        .onDisappear {
+            dictation.stop()
+            reader.stop()
+        }
         .task { await model.watchConnectivity() }
         .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
@@ -115,7 +119,9 @@ struct CoachChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Spacing.lg) {
                         ForEach(session.messages) { message in
-                            CoachMessageRow(message: message, model: model, activityKey: activityKey(for: message))
+                            CoachMessageRow(
+                                message: message, model: model, activityKey: activityKey(for: message), reader: reader
+                            )
                                 .id(message.id)
                         }
                         Color.clear.frame(height: 1).id("coach-bottom")
@@ -160,7 +166,7 @@ struct CoachChatView: View {
             if case .failed(let error) = session.state { failure(error) }
             if model.quotaExhausted { quotaExhausted } else { composer }
         }
-        .padding(.horizontal, Spacing.md).padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
+        .padding(.horizontal, Spacing.md).padding(.top, Spacing.xs).padding(.bottom, Spacing.lg)
     }
 
     private var offlineBanner: some View {
@@ -171,8 +177,8 @@ struct CoachChatView: View {
             .accessibilityIdentifier("coach-offline")
     }
 
-    /// One glass capsule, as wide as the tab bar under it: attach on the leading edge, the field in the middle, and
-    /// dictation / send / stop on the trailing edge, both controls the same size so the capsule is symmetric.
+    /// One rounded field: attach on the leading edge, the text in the middle, dictation and send / stop on the
+    /// trailing edge, every control the same circle size so the field is symmetric.
     private var composer: some View { field }
 
     /// Opens the attach panel. A plain button, not a `Menu`: a menu would morph out of the composer's glass and take
@@ -180,8 +186,8 @@ struct CoachChatView: View {
     private var attachMenu: some View {
         Button { setAttachPanel(!showsAttachOptions) } label: {
             Image(systemName: "plus")
-                .font(.system(.title3, weight: .regular))
-                .foregroundStyle(DSColor.textSecondary)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(DSColor.textPrimary)
                 .rotationEffect(.degrees(showsAttachOptions ? 45 : 0))
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
@@ -268,16 +274,22 @@ struct CoachChatView: View {
     private var field: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.attachments.isEmpty { attachmentStrip }
-            HStack(alignment: .bottom, spacing: 0) {
+            HStack(alignment: .bottom, spacing: Spacing.sm) {
                 attachMenu
                 TextField(dictation.isListening ? "coach.input.listening" : "coach.input.placeholder", text: $model.draft, axis: .vertical)
                     .lineLimit(1...6)
                     .font(DSFont.body)
                     .focused($inputFocused)
-                    .padding(.vertical, 13)
+                    .padding(.vertical, 11)
+                    .padding(.leading, Spacing.xs)
                     .accessibilityIdentifier("coach-input")
-                trailingControl
+                // The two touch areas overlap a little so the microphone sits close to send.
+                HStack(spacing: -8) {
+                    dictationControl
+                    sendControl
+                }
             }
+            .padding(Self.inset)
             if model.characterCount >= CoachSession.maxMessageLength - 300 {
                 Text(verbatim: "\(model.characterCount)/\(CoachSession.maxMessageLength)")
                     .font(DSFont.caption).monospacedDigit()
@@ -286,47 +298,71 @@ struct CoachChatView: View {
                     .accessibilityIdentifier("coach-counter")
             }
         }
-        .frame(minHeight: Self.controlSize)
-        .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Self.controlSize / 2, style: .continuous))
+        .background(DSColor.background, in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+        .overlay {
+            // A thin rim of light, brightest across the middle and fading towards both ends.
+            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
+                            .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
+                            .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
+                        ],
+                        startPoint: .leading, endPoint: .trailing
+                    ),
+                    lineWidth: 1
+                )
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+        .onTapGesture { inputFocused = true }
     }
 
-    /// Dictation while the field is empty, send once there is something to send, stop while the coach answers.
+    /// Dictation, in its own tinted circle; it fills with the accent while listening.
+    private var dictationControl: some View {
+        Button(action: toggleDictation) {
+            Image(systemName: dictation.isListening ? "waveform" : "mic")
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(dictation.isListening ? DSColor.onAccent : DSColor.textPrimary)
+                .symbolEffect(.variableColor.iterative, isActive: dictation.isListening)
+                .frame(width: Self.controlSize, height: Self.controlSize)
+                .background(Circle().fill(dictation.isListening ? DSColor.accentFill : .clear).padding(Self.circleInset))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.isOnline || session.isBusy)
+        .accessibilityLabel(Text(dictation.isListening ? "coach.dictation.stop" : "coach.dictation"))
+        .accessibilityIdentifier("coach-dictation")
+    }
+
+    /// The filled button on the trailing edge: stop while the coach answers, send otherwise (dimmed until there is
+    /// something to send).
     @ViewBuilder
-    private var trailingControl: some View {
+    private var sendControl: some View {
         if session.isBusy {
             Button { model.stop() } label: { filledGlyph("stop.fill") }
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text("coach.stop")).accessibilityIdentifier("coach-stop")
-        } else if model.canSend && !dictation.isListening {
+        } else {
+            let canSend = model.canSend && !dictation.isListening
             Button {
                 dictation.stop()
                 model.send()
-            } label: { filledGlyph("arrow.up") }
+            } label: { filledGlyph("arrow.up", resting: !canSend) }
+                .buttonStyle(.plain)
+                .disabled(!canSend)
+                .animation(.snappy, value: canSend)
                 .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
-                .transition(.scale.combined(with: .opacity))
-        } else {
-            Button(action: toggleDictation) {
-                Image(systemName: dictation.isListening ? "waveform" : "mic")
-                    .font(.system(.title3, weight: .regular))
-                    .foregroundStyle(dictation.isListening ? DSColor.onAccent : DSColor.textSecondary)
-                    .symbolEffect(.variableColor.iterative, isActive: dictation.isListening)
-                    .frame(width: 34, height: 34)
-                    .background(dictation.isListening ? DSColor.accentFill : .clear, in: Circle())
-                    .frame(width: Self.controlSize, height: Self.controlSize)
-                    .contentShape(Circle())
-            }
-            .disabled(!model.isOnline)
-            .accessibilityLabel(Text(dictation.isListening ? "coach.dictation.stop" : "coach.dictation"))
-            .accessibilityIdentifier("coach-dictation")
         }
     }
 
-    private func filledGlyph(_ name: String) -> some View {
+    /// `resting`: nothing to send yet. A soft tint of the accent, not a faded white, so the button still reads as send.
+    private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
-            .font(.system(.subheadline, weight: .bold))
-            .foregroundStyle(DSColor.onAccent)
-            .frame(width: 34, height: 34)
-            .background(DSColor.accentFill, in: Circle())
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(resting ? DSColor.textPrimary.opacity(0.75) : DSColor.background)
             .frame(width: Self.controlSize, height: Self.controlSize)
+            .background(Circle().fill(resting ? DSColor.accentFill.opacity(0.55) : DSColor.textPrimary).padding(Self.circleInset))
             .contentShape(Circle())
     }
 
@@ -423,7 +459,10 @@ struct CoachChatView: View {
     // MARK: Attachments and dictation
 
     private func toggleDictation() {
-        if !dictation.isListening { dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if !dictation.isListening {
+            reader.stop()
+            dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         Task {
             await dictation.toggle(locale: locale)
             if dictation.state == .denied { dictationDenied = true }
@@ -540,6 +579,10 @@ struct CoachChatView: View {
         }
     }
 
-    /// The attach button and the field share this height, matching the floating tab bar's controls.
-    static let controlSize: CGFloat = 48
+    /// Hit area of every composer control (the accessibility minimum); the drawn circle sits `circleInset` inside it,
+    /// so it reads as 34pt. With `inset` around the row the one-line field is 48pt tall.
+    static let controlSize: CGFloat = 44
+    static let circleInset: CGFloat = 5
+    static let inset: CGFloat = 2
+    static let cornerRadius: CGFloat = 24
 }

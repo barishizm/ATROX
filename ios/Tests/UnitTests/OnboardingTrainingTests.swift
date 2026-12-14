@@ -43,7 +43,7 @@ struct OnboardingTrainingTests {
         env.model.setEquipment(.homeDumbbell)
         await env.model.advance()
         #expect(env.model.step == .limitations)
-        #expect(!env.model.canAdvance)
+        #expect(env.model.canAdvance)  // "No limitations" is the starting answer
     }
 
     @Test func weeklyFrequencyIsClampedToOneThroughSeven() throws {

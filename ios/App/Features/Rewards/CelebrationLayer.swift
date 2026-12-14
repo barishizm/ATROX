@@ -174,7 +174,7 @@ private struct Sparks: View {
         .accessibilityHidden(true)
     }
 
-    private func angle(_ index: Int) -> Double { -Double.pi / 2 + Double(index - 1) * 0.9 }
+    private nonisolated func angle(_ index: Int) -> Double { -Double.pi / 2 + Double(index - 1) * 0.9 }
 
     private struct Spark {
         var scale = 0.0
@@ -310,7 +310,7 @@ struct WeekDots: View {
 private struct RankUpMoment: View {
     let rank: Int
     let next: XPRank
-    let done: () -> Void
+    let done: @MainActor @Sendable () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var ring: Double = 0
