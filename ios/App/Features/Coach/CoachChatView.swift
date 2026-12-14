@@ -283,8 +283,11 @@ struct CoachChatView: View {
                     .padding(.vertical, 11)
                     .padding(.leading, Spacing.xs)
                     .accessibilityIdentifier("coach-input")
-                dictationControl
-                sendControl
+                // The two touch areas overlap a little so the microphone sits close to send.
+                HStack(spacing: -8) {
+                    dictationControl
+                    sendControl
+                }
             }
             .padding(Self.inset)
             if model.characterCount >= CoachSession.maxMessageLength - 300 {
@@ -345,7 +348,7 @@ struct CoachChatView: View {
             Button {
                 dictation.stop()
                 model.send()
-            } label: { filledGlyph("arrow.up").opacity(canSend ? 1 : 0.35) }
+            } label: { filledGlyph("arrow.up", resting: !canSend) }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
                 .animation(.snappy, value: canSend)
@@ -353,12 +356,13 @@ struct CoachChatView: View {
         }
     }
 
-    private func filledGlyph(_ name: String) -> some View {
+    /// `resting`: nothing to send yet. A soft tint of the accent, not a faded white, so the button still reads as send.
+    private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
             .font(.system(size: 15, weight: .bold))
-            .foregroundStyle(DSColor.background)
+            .foregroundStyle(resting ? DSColor.textPrimary.opacity(0.75) : DSColor.background)
             .frame(width: Self.controlSize, height: Self.controlSize)
-            .background(Circle().fill(DSColor.textPrimary).padding(Self.circleInset))
+            .background(Circle().fill(resting ? DSColor.accentFill.opacity(0.55) : DSColor.textPrimary).padding(Self.circleInset))
             .contentShape(Circle())
     }
 

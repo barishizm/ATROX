@@ -137,7 +137,8 @@ struct CoachMessageRow: View {
 
     /// Copy and read aloud: icons only, in the quiet tone of the text around them.
     private var actions: some View {
-        HStack(spacing: 0) {
+        // The 44pt touch areas overlap a little so the glyphs sit close together.
+        HStack(spacing: -12) {
             actionButton(
                 copied ? "checkmark" : "doc.on.doc",
                 label: copied ? "coach.message.copied" : "coach.message.copy",
@@ -168,7 +169,7 @@ struct CoachMessageRow: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .regular))
+                .font(.system(size: 14, weight: .regular))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .contentShape(Rectangle())
