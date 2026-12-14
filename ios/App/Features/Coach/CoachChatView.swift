@@ -15,6 +15,8 @@ struct CoachChatView: View {
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsThreads = false
+    /// The three starters on an empty conversation; drawn again each time a conversation starts empty.
+    @State private var starters = CoachSuggestion.randomThree()
     @State private var showsPaywall = false
     @State private var showsAttachOptions = false
     @State private var showsPhotos = false
@@ -157,7 +159,7 @@ struct CoachChatView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
             VStack(spacing: Spacing.sm) {
-                ForEach(CoachSuggestion.allCases) { suggestion in
+                ForEach(starters) { suggestion in
                     suggestionRow(suggestion)
                 }
             }
@@ -167,6 +169,7 @@ struct CoachChatView: View {
         .padding(.horizontal, Spacing.md)
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
+        .onAppear { starters = CoachSuggestion.randomThree() }
     }
 
     private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
@@ -182,16 +185,18 @@ struct CoachChatView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(1)
                     Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .lineLimit(1)
                 }
-                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .coachPanel()
+            // No fill: only the composer's thin rim of light.
+            .lightRim(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -340,21 +345,7 @@ struct CoachChatView: View {
             }
         }
         .background(DSColor.background, in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
-        .overlay {
-            // A thin rim of light, brightest across the middle and fading towards both ends.
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        stops: [
-                            .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
-                            .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
-                            .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
-                        ],
-                        startPoint: .leading, endPoint: .trailing
-                    ),
-                    lineWidth: 1
-                )
-        }
+        .lightRim(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .onTapGesture { inputFocused = true }
     }
@@ -629,6 +620,23 @@ struct CoachChatView: View {
 }
 
 extension View {
+    /// A thin rim of light along `shape`, brightest across the middle and fading towards both ends (the composer's edge).
+    func lightRim<S: InsettableShape>(_ shape: S) -> some View {
+        overlay {
+            shape.strokeBorder(
+                LinearGradient(
+                    stops: [
+                        .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
+                        .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
+                        .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
+                    ],
+                    startPoint: .leading, endPoint: .trailing
+                ),
+                lineWidth: 1
+            )
+        }
+    }
+
     /// Flat, minimal panel for the coach's inline notices: a solid raised surface with a hairline edge.
     func coachPanel<S: InsettableShape>(_ shape: S) -> some View {
         background(shape.fill(DSColor.surfaceRaised)).overlay(shape.strokeBorder(DSColor.separator, lineWidth: 0.5))

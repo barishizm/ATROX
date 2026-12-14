@@ -48,11 +48,11 @@ final class CoachUITests: XCTestCase {
     @MainActor
     func testTappingAStarterSendsItsFullPromptAtOnce() throws {
         let app = launch()
-        let starter = app.buttons.matching(identifier: "coach-suggestion").firstMatch // "Review my last 4 weeks"
+        // Three of 25 starters are drawn at random, so the test taps whichever comes first.
+        let starter = app.buttons.matching(identifier: "coach-suggestion").firstMatch
         XCTAssertTrue(starter.waitForExistence(timeout: 10), app.debugDescription)
         starter.tap()
-        let sent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Review my training from the last 4 weeks")).firstMatch
-        XCTAssertTrue(sent.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["coach-user-message"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.buttons["coach-suggestion"].exists, "starters leave once the conversation begins")
     }
 

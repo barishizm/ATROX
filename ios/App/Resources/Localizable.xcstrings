@@ -37107,53 +37107,36 @@
         }
       }
     },
-    "coach.suggestion.program.prompt" : {
+    "coach.suggestion.review.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Design a 4-week training program for me based on my profile, goal, the days I can train, my equipment and my current strength scores.\n- For each training day, list the exercises with sets, reps, target RPE and rest time.\n- Explain how the load should progress from week 1 to week 4, and when to deload.\n- Give extra priority to my weakest lifts relative to my scores, without neglecting the rest.\n- Keep each session realistic in length.\nWhen it's ready, propose it as a program I can apply in the app."
+            "value" : "Review my last 4 weeks"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profilime, hedefime, antrenman yapabildiğim günlere, ekipmanıma ve mevcut güç skorlarıma göre bana 4 haftalık bir antrenman programı hazırla.\n- Her antrenman günü için hareketleri set, tekrar, hedef RPE ve dinlenme süresiyle yaz.\n- Yükün 1. haftadan 4. haftaya nasıl artacağını ve ne zaman deload yapılacağını açıkla.\n- Skorlarıma göre en zayıf hareketlerime ekstra öncelik ver, diğerlerini de ihmal etme.\n- Her antrenmanın süresi gerçekçi olsun.\nHazır olduğunda, uygulamada uygulayabileceğim bir program olarak öner."
+            "value" : "Son 4 haftamı değerlendir"
           }
         }
       }
     },
-    "coach.suggestion.program.subtitle" : {
+    "coach.suggestion.review.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A 4-week plan around my goal and scores"
+            "value" : "What's working, what to change"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedefime ve skorlarıma göre 4 haftalık plan"
-          }
-        }
-      }
-    },
-    "coach.suggestion.program.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Build my next program"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki programımı hazırla"
+            "value" : "Ne işe yarıyor, ne değişmeli"
           }
         }
       }
@@ -37175,36 +37158,87 @@
         }
       }
     },
-    "coach.suggestion.review.subtitle" : {
+    "coach.suggestion.program.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What's progressing, what's stalled, what to change"
+            "value" : "Build my next program"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne ilerliyor, ne durdu, neyi değiştirmeliyim"
+            "value" : "Sıradaki programımı hazırla"
           }
         }
       }
     },
-    "coach.suggestion.review.title" : {
+    "coach.suggestion.program.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review my last 4 weeks"
+            "value" : "4 weeks around my goal"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son 4 haftamı değerlendir"
+            "value" : "Hedefime göre 4 hafta"
+          }
+        }
+      }
+    },
+    "coach.suggestion.program.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design a 4-week training program for me based on my profile, goal, the days I can train, my equipment and my current strength scores.\n- For each training day, list the exercises with sets, reps, target RPE and rest time.\n- Explain how the load should progress from week 1 to week 4, and when to deload.\n- Give extra priority to my weakest lifts relative to my scores, without neglecting the rest.\n- Keep each session realistic in length.\nWhen it's ready, propose it as a program I can apply in the app."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilime, hedefime, antrenman yapabildiğim günlere, ekipmanıma ve mevcut güç skorlarıma göre bana 4 haftalık bir antrenman programı hazırla.\n- Her antrenman günü için hareketleri set, tekrar, hedef RPE ve dinlenme süresiyle yaz.\n- Yükün 1. haftadan 4. haftaya nasıl artacağını ve ne zaman deload yapılacağını açıkla.\n- Skorlarıma göre en zayıf hareketlerime ekstra öncelik ver, diğerlerini de ihmal etme.\n- Her antrenmanın süresi gerçekçi olsun.\nHazır olduğunda, uygulamada uygulayabileceğim bir program olarak öner."
+          }
+        }
+      }
+    },
+    "coach.suggestion.weakest.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise my weakest lift"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En zayıf hareketimi geliştir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.weakest.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the gap, close it in 6 weeks"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açığı bul, 6 haftada kapat"
           }
         }
       }
@@ -37226,36 +37260,1124 @@
         }
       }
     },
-    "coach.suggestion.weakest.subtitle" : {
+    "coach.suggestion.plateau.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find the gap and a 6-week plan to close it"
+            "value" : "Break my plateau"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açığı bul ve 6 haftada kapatma planı"
+            "value" : "Platomu kır"
           }
         }
       }
     },
-    "coach.suggestion.weakest.title" : {
+    "coach.suggestion.plateau.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raise my weakest lift"
+            "value" : "Unstick a lift that stopped moving"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En zayıf hareketimi geliştir"
+            "value" : "Duran hareketi yeniden ilerlet"
+          }
+        }
+      }
+    },
+    "coach.suggestion.plateau.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the lift in my logged workouts that has stopped progressing for the longest time.\n1. Show me the numbers that prove it has stalled (best sets and estimated 1RM over recent weeks).\n2. Diagnose the likely cause from my data: volume, intensity, frequency, exercise order or recovery.\n3. Give me a concrete 4-week change to break through it, with sets, reps, loads as a percentage of my estimated 1RM and one variation to add.\n4. Tell me what result to expect by the end of the 4 weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiğim antrenmanlarda en uzun süredir ilerlemeyen hareketi bul.\n1. Takıldığını gösteren rakamları göster (son haftalardaki en iyi setler ve tahmini 1RM).\n2. Verilerime bakarak olası nedeni teşhis et: hacim, yoğunluk, sıklık, hareket sırası ya da toparlanma.\n3. Bu platoyu kırmam için somut bir 4 haftalık değişiklik ver: set, tekrar, tahmini 1RM'imin yüzdesi olarak yükler ve eklenecek bir varyasyon.\n4. 4 haftanın sonunda nasıl bir sonuç beklemem gerektiğini söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.deload.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do I need a deload?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deload gerekli mi?"
+          }
+        }
+      }
+    },
+    "coach.suggestion.deload.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check my fatigue signals"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorgunluk işaretlerime bak"
+          }
+        }
+      }
+    },
+    "coach.suggestion.deload.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on my recent workouts, tell me whether I need a deload right now.\n1. Look for fatigue signals in my data: falling reps at the same weight, rising RPE, missed sessions or long streaks of hard training.\n2. Give me a clear yes or no, and explain why.\n3. If yes, design a one-week deload that keeps my main lifts but cuts volume and intensity, with exact sets, reps and loads.\n4. Tell me how to restart the week after the deload."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son antrenmanlarıma bakarak şu an deload'a ihtiyacım olup olmadığını söyle.\n1. Verilerimde yorgunluk işaretleri ara: aynı ağırlıkta düşen tekrarlar, yükselen RPE, kaçan antrenmanlar ya da uzun süredir aralıksız ağır çalışma.\n2. Net bir evet ya da hayır ver ve nedenini açıkla.\n3. Evetse, ana hareketlerimi koruyup hacmi ve yoğunluğu düşüren bir haftalık deload hazırla; set, tekrar ve yükleri tam olarak yaz.\n4. Deload'dan sonraki hafta nasıl yeniden başlayacağımı söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.balance.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check my muscle balance"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas dengemi kontrol et"
+          }
+        }
+      }
+    },
+    "coach.suggestion.balance.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push vs pull, front vs back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İtme-çekme, ön-arka dengesi"
+          }
+        }
+      }
+    },
+    "coach.suggestion.balance.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse the balance of my training using my logged workouts from the last 4 weeks.\n1. Compare my weekly sets for push vs pull, quads vs hamstrings and glutes, and upper vs lower body.\n2. Point out any imbalance that could hold back my progress or raise injury risk, with the numbers.\n3. Suggest specific exercises, sets and reps to add or remove to fix it, without making my sessions longer than they are now."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 4 haftada kaydettiğim antrenmanlara bakarak antrenmanımın dengesini analiz et.\n1. İtme ve çekme, ön bacak ve arka bacak ile kalça, üst ve alt vücut için haftalık set sayılarımı karşılaştır.\n2. İlerlememi yavaşlatabilecek ya da sakatlık riskini artırabilecek dengesizlikleri rakamlarla göster.\n3. Bunu düzeltmek için eklemem ya da çıkarmam gereken hareketleri set ve tekrarlarıyla öner; antrenmanlarım şimdikinden uzun olmasın."
+          }
+        }
+      }
+    },
+    "coach.suggestion.volume.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is my volume right?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacmim doğru mu?"
+          }
+        }
+      }
+    },
+    "coach.suggestion.volume.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly sets per muscle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas başına haftalık set"
+          }
+        }
+      }
+    },
+    "coach.suggestion.volume.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count my weekly hard sets per muscle group from my last 4 weeks of workouts.\n1. Show the totals in a short list.\n2. Compare each one with a sensible range for my goal and training experience, and mark which are too low, about right or too high.\n3. Tell me exactly how many sets to add or remove for each muscle, and in which exercises.\n4. Explain how to increase volume gradually so I can recover."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 4 haftalık antrenmanlarıma göre her kas grubu için haftalık zorlu set sayımı hesapla.\n1. Toplamları kısa bir liste olarak göster.\n2. Her birini hedefime ve antrenman deneyimime uygun bir aralıkla karşılaştır; hangilerinin az, uygun ya da fazla olduğunu belirt.\n3. Her kas için kaç set eklemem ya da çıkarmam gerektiğini ve bunu hangi hareketlerde yapacağımı söyle.\n4. Toparlanabilmem için hacmi kademeli olarak nasıl artıracağımı açıkla."
+          }
+        }
+      }
+    },
+    "coach.suggestion.today.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan today's workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü antrenmanımı planla"
+          }
+        }
+      }
+    },
+    "coach.suggestion.today.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on what I did last"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son yaptıklarıma göre"
+          }
+        }
+      }
+    },
+    "coach.suggestion.today.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan my workout for today based on my program and my most recent sessions.\n1. Tell me which muscles are recovered and which I trained hardest in the last few days.\n2. Give me today's session: exercises in order, sets, reps, the exact weights to use and rest times, picking loads from my recent numbers.\n3. Add a short warm-up for the first lift.\n4. Keep it under 60 minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programıma ve son antrenmanlarıma göre bugünkü antrenmanımı planla.\n1. Hangi kasların toparlandığını ve son birkaç günde hangilerini en çok çalıştığımı söyle.\n2. Bugünün antrenmanını ver: sırasıyla hareketler, set, tekrar, son rakamlarıma göre seçilmiş tam ağırlıklar ve dinlenme süreleri.\n3. İlk hareket için kısa bir ısınma ekle.\n4. 60 dakikayı geçmesin."
+          }
+        }
+      }
+    },
+    "coach.suggestion.warmup.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build my warm-up"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isınmamı hazırla"
+          }
+        }
+      }
+    },
+    "coach.suggestion.warmup.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramp up to my working sets"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışma setlerime kademeli geçiş"
+          }
+        }
+      }
+    },
+    "coach.suggestion.warmup.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a warm-up for the first main lift of my next workout.\n1. Start with 3–5 minutes of general warm-up and a few mobility drills that suit that lift.\n2. Then give me ramp-up sets with exact weights and reps, based on my recent working weights, that get me ready without tiring me out.\n3. Keep the whole warm-up under 12 minutes and explain briefly why each part is there."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sonraki antrenmanımın ilk ana hareketi için bir ısınma hazırla.\n1. 3–5 dakikalık genel ısınma ve o harekete uygun birkaç mobilite egzersiziyle başla.\n2. Sonra son çalışma ağırlıklarıma göre, beni yormadan hazırlayacak kademeli setleri tam ağırlık ve tekrarlarıyla ver.\n3. Isınmanın tamamı 12 dakikayı geçmesin ve her bölümün neden orada olduğunu kısaca açıkla."
+          }
+        }
+      }
+    },
+    "coach.suggestion.short.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only 30 minutes today"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün sadece 30 dakikam var"
+          }
+        }
+      }
+    },
+    "coach.suggestion.short.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short, effective session"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa ve etkili bir antrenman"
+          }
+        }
+      }
+    },
+    "coach.suggestion.short.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I only have 30 minutes to train today. Using my program and recent workouts, give me the most effective session I can do in that time.\n1. Pick the exercises that matter most for my goal right now.\n2. Give sets, reps, weights from my recent numbers and rest times, using supersets where it makes sense.\n3. Tell me what I'm skipping and how to make up for it later in the week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün antrenman için sadece 30 dakikam var. Programıma ve son antrenmanlarıma göre bu sürede yapabileceğim en etkili antrenmanı ver.\n1. Şu an hedefim için en önemli hareketleri seç.\n2. Set, tekrar, son rakamlarıma göre ağırlık ve dinlenme sürelerini ver; mantıklı olan yerlerde süperset kullan.\n3. Neyi atladığımı ve bunu hafta içinde nasıl telafi edeceğimi söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.home.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train at home this week"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta evde antrenman"
+          }
+        }
+      }
+    },
+    "coach.suggestion.home.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimal equipment, same goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az ekipman, aynı hedef"
+          }
+        }
+      }
+    },
+    "coach.suggestion.home.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can't go to the gym this week and only have my body weight and maybe a pair of dumbbells or resistance bands.\n1. Adapt my current program so I keep my progress, with the same number of training days.\n2. For each day, give exercises, sets, reps and tempo, and explain how to make each one harder without heavier weights.\n3. Tell me which lifts these replace, so I can return to the gym without losing ground."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta spor salonuna gidemiyorum; sadece vücut ağırlığım ve belki bir çift dambıl ya da direnç bandım var.\n1. İlerlememi korumam için mevcut programımı aynı gün sayısıyla uyarla.\n2. Her gün için hareketleri, set, tekrar ve tempoyla ver; daha ağır yük olmadan her birini nasıl zorlaştıracağımı açıkla.\n3. Bunların hangi hareketlerin yerini tuttuğunu söyle ki salona geri dönünce geride kalmayayım."
+          }
+        }
+      }
+    },
+    "coach.suggestion.squat.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve my squat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squat'ımı geliştir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.squat.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique and progression"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teknik ve ilerleme planı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.squat.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me improve my squat.\n1. Look at my squat history and estimated 1RM, and where my squat score stands compared with people like me.\n2. List the most common technique faults and give me one simple cue for each.\n3. Give me a 6-week squat progression with sets, reps and loads based on my numbers, plus two accessory exercises that target the usual weak points.\n4. Tell me what estimated 1RM is a realistic target after 6 weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squat'ımı geliştirmeme yardım et.\n1. Squat geçmişime, tahmini 1RM'ime ve squat skorumun benzer kişilere göre nerede durduğuna bak.\n2. En sık görülen teknik hataları sırala ve her biri için basit bir ipucu ver.\n3. Rakamlarıma göre set, tekrar ve yüklerle 6 haftalık bir squat ilerleme planı ver; yaygın zayıf noktaları hedefleyen iki yardımcı hareket ekle.\n4. 6 hafta sonunda gerçekçi bir tahmini 1RM hedefinin ne olduğunu söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.bench.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve my bench press"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench press'imi geliştir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.bench.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique and progression"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teknik ve ilerleme planı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.bench.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me improve my bench press.\n1. Look at my bench history and estimated 1RM, and where my bench score stands compared with people like me.\n2. Explain setup, bar path and leg drive in a few clear cues.\n3. Give me a 6-week bench progression with sets, reps and loads based on my numbers, plus accessory work for chest, shoulders and triceps.\n4. Tell me what estimated 1RM is a realistic target after 6 weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench press'imi geliştirmeme yardım et.\n1. Bench geçmişime, tahmini 1RM'ime ve bench skorumun benzer kişilere göre nerede durduğuna bak.\n2. Kurulumu, bar yolunu ve bacak itişini birkaç net ipucuyla açıkla.\n3. Rakamlarıma göre set, tekrar ve yüklerle 6 haftalık bir bench ilerleme planı ver; göğüs, omuz ve triseps için yardımcı çalışmalar ekle.\n4. 6 hafta sonunda gerçekçi bir tahmini 1RM hedefinin ne olduğunu söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.deadlift.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve my deadlift"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlift'imi geliştir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.deadlift.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique and progression"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teknik ve ilerleme planı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.deadlift.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me improve my deadlift safely.\n1. Look at my deadlift history and estimated 1RM, and where my deadlift score stands compared with people like me.\n2. Explain how to set up, brace and keep the bar close, in a few clear cues.\n3. Give me a 6-week deadlift progression with sets, reps and loads based on my numbers, plus accessory work for my back, glutes and hamstrings.\n4. Tell me what estimated 1RM is a realistic target after 6 weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlift'imi güvenli şekilde geliştirmeme yardım et.\n1. Deadlift geçmişime, tahmini 1RM'ime ve deadlift skorumun benzer kişilere göre nerede durduğuna bak.\n2. Kurulumu, karın sıkılığını ve barı vücuda yakın tutmayı birkaç net ipucuyla açıkla.\n3. Rakamlarıma göre set, tekrar ve yüklerle 6 haftalık bir deadlift ilerleme planı ver; sırt, kalça ve arka bacak için yardımcı çalışmalar ekle.\n4. 6 hafta sonunda gerçekçi bir tahmini 1RM hedefinin ne olduğunu söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.pullup.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More pull-ups"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla barfiks"
+          }
+        }
+      }
+    },
+    "coach.suggestion.pullup.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan to add reps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar artırma planı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.pullup.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to do more pull-ups.\n1. Based on my logged pull-ups or back exercises, estimate where I am now.\n2. Give me a 6-week plan, 2–3 times a week, that adds reps: progressions, negatives or assisted sets if needed, and sets and reps for each week.\n3. Add one or two back and grip exercises that help.\n4. Tell me how many pull-ups I can realistically expect at the end."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla barfiks çekebilmek istiyorum.\n1. Kaydettiğim barfiks ya da sırt hareketlerime bakarak şu an nerede olduğumu tahmin et.\n2. Haftada 2–3 kez uygulayacağım ve tekrar sayımı artıracak 6 haftalık bir plan ver: gerekirse ilerleme hareketleri, negatifler ya da destekli setler; her hafta için set ve tekrar.\n3. İşe yarayacak bir iki sırt ve kavrama hareketi ekle.\n4. Sonunda gerçekçi olarak kaç barfiks bekleyebileceğimi söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.protein.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set my protein target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein hedefimi belirle"
+          }
+        }
+      }
+    },
+    "coach.suggestion.protein.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily grams and how to hit them"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük gram ve nasıl tutturulur"
+          }
+        }
+      }
+    },
+    "coach.suggestion.protein.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using my body weight, goal and training, tell me how much protein I should eat per day.\n1. Give a daily target in grams and explain the range it comes from.\n2. Split it across my meals in a practical way.\n3. Suggest simple, common foods and portions that get me there, including a few quick high-protein snacks.\n4. Tell me whether my recent food log is close to that target, if I have one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiloma, hedefime ve antrenmanıma göre günde ne kadar protein yemem gerektiğini söyle.\n1. Gram cinsinden günlük bir hedef ver ve hangi aralıktan geldiğini açıkla.\n2. Bunu öğünlerime pratik bir şekilde böl.\n3. Bu hedefe ulaştıracak basit, yaygın yiyecekleri ve porsiyonları öner; birkaç hızlı yüksek proteinli ara öğün de ekle.\n4. Yemek günlüğüm varsa, son kayıtlarımın bu hedefe ne kadar yakın olduğunu söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.cut.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep strength while cutting"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ yakarken gücümü koru"
+          }
+        }
+      }
+    },
+    "coach.suggestion.cut.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lose fat, not my lifts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ kaybet, kaldırdığını değil"
+          }
+        }
+      }
+    },
+    "coach.suggestion.cut.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to lose fat without losing strength.\n1. Suggest a sensible calorie deficit and weekly rate of weight loss for my body weight.\n2. Tell me how to adjust my current program while dieting: what to keep heavy, how much volume to cut and how to handle fatigue.\n3. Give me a daily protein target.\n4. Tell me which numbers in my workouts show that I'm keeping my strength, and what to do if they start dropping."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç kaybetmeden yağ yakmak istiyorum.\n1. Kiloma göre makul bir kalori açığı ve haftalık kilo kaybı hızı öner.\n2. Diyet yaparken mevcut programımı nasıl ayarlayacağımı söyle: neyi ağır tutmalıyım, hacmi ne kadar düşürmeliyim, yorgunluğu nasıl yönetmeliyim.\n3. Günlük bir protein hedefi ver.\n4. Antrenmanlarımda gücümü koruduğumu gösteren rakamların hangileri olduğunu ve düşmeye başlarsa ne yapacağımı söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.bulk.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a lean bulk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temiz bir bulk planla"
+          }
+        }
+      }
+    },
+    "coach.suggestion.bulk.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain muscle, limit fat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas kazan, yağı sınırla"
+          }
+        }
+      }
+    },
+    "coach.suggestion.bulk.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to build muscle with as little fat gain as possible.\n1. Suggest a calorie surplus and a target rate of weight gain per month for my body weight and experience.\n2. Give me daily protein, carbohydrate and fat targets.\n3. Tell me how to adjust my program to make the most of the surplus, with weekly sets per muscle.\n4. Tell me how to check every 2–4 weeks whether I'm gaining too fast or too slow, and how to adjust."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olabildiğince az yağ alarak kas kazanmak istiyorum.\n1. Kiloma ve deneyimime göre bir kalori fazlası ve aylık hedef kilo artış hızı öner.\n2. Günlük protein, karbonhidrat ve yağ hedeflerini ver.\n3. Bu fazladan en iyi şekilde yararlanmak için programımı nasıl ayarlayacağımı kas başına haftalık setlerle söyle.\n4. 2–4 haftada bir çok hızlı mı çok yavaş mı kilo aldığımı nasıl kontrol edeceğimi ve nasıl ayarlayacağımı anlat."
+          }
+        }
+      }
+    },
+    "coach.suggestion.recovery.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve my recovery"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toparlanmamı iyileştir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.recovery.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep, rest days, soreness"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku, dinlenme günleri, ağrı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.recovery.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me recover better between workouts.\n1. Look at how my training is spread across the week and whether my rest days are in the right places.\n2. Give me practical targets for sleep, protein and daily activity.\n3. Tell me how to tell normal soreness from a sign that I'm doing too much.\n4. Suggest one change to my weekly schedule that would help recovery the most."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlar arasında daha iyi toparlanmama yardım et.\n1. Antrenmanlarımın haftaya nasıl dağıldığına ve dinlenme günlerimin doğru yerde olup olmadığına bak.\n2. Uyku, protein ve günlük hareket için pratik hedefler ver.\n3. Normal kas ağrısını, fazla yüklendiğimin işaretinden nasıl ayıracağımı anlat.\n4. Haftalık planımda toparlanmaya en çok yardım edecek tek değişikliği öner."
+          }
+        }
+      }
+    },
+    "coach.suggestion.cardio.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add cardio the right way"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kardiyoyu doğru ekle"
+          }
+        }
+      }
+    },
+    "coach.suggestion.cardio.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness without losing strength"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç kaybetmeden kondisyon"
+          }
+        }
+      }
+    },
+    "coach.suggestion.cardio.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to add cardio without hurting my strength gains.\n1. Tell me how many cardio sessions per week and how long, for my goal.\n2. Recommend the type (easy steady cardio vs intervals) and the best days for it around my lifting.\n3. Explain how to keep it from interfering with my leg days.\n4. Give me a simple 4-week cardio progression."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç kazanımlarıma zarar vermeden kardiyo eklemek istiyorum.\n1. Hedefime göre haftada kaç kardiyo seansı ve ne kadar süre yapmam gerektiğini söyle.\n2. Türünü (hafif sabit tempo ya da interval) ve ağırlık antrenmanlarıma göre en uygun günleri öner.\n3. Bacak günlerimi olumsuz etkilememesi için ne yapacağımı açıkla.\n4. Basit bir 4 haftalık kardiyo ilerleme planı ver."
+          }
+        }
+      }
+    },
+    "coach.suggestion.compare.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I compare?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nerede duruyorum?"
+          }
+        }
+      }
+    },
+    "coach.suggestion.compare.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My scores, explained"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skorlarımın anlamı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.compare.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain my strength scores to me.\n1. For each lift I have a score for, tell me what my percentile means compared with people of my sex, age and body weight.\n2. Tell me which lifts are my strengths and which are my weak points.\n3. Explain what would move each score up by 10 points, in kilograms or reps.\n4. Tell me which single lift would raise my overall picture the most if I focused on it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç skorlarımı bana açıkla.\n1. Skoru olan her hareket için yüzdelik dilimimin benimle aynı cinsiyet, yaş ve kilodaki kişilere göre ne anlama geldiğini söyle.\n2. Hangi hareketlerin güçlü yanlarım, hangilerinin zayıf noktalarım olduğunu belirt.\n3. Her skoru 10 puan yükseltmek için kilogram ya da tekrar olarak ne gerektiğini açıkla.\n4. Odaklanırsam genel tablomu en çok yükseltecek tek hareketin hangisi olduğunu söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.goal.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a 12-week goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 haftalık hedef koy"
+          }
+        }
+      }
+    },
+    "coach.suggestion.goal.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Realistic targets for my lifts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hareketlerim için gerçekçi hedefler"
+          }
+        }
+      }
+    },
+    "coach.suggestion.goal.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me set realistic goals for the next 12 weeks.\n1. Based on my training history, experience and recent rate of progress, suggest a target for each of my main lifts.\n2. Explain why each target is realistic and not too easy.\n3. Break each goal into checkpoints at weeks 4 and 8.\n4. Tell me what I need to do consistently each week to reach them."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önümüzdeki 12 hafta için gerçekçi hedefler koymama yardım et.\n1. Antrenman geçmişime, deneyimime ve son ilerleme hızıma göre her ana hareketim için bir hedef öner.\n2. Her hedefin neden gerçekçi olduğunu ve neden fazla kolay olmadığını açıkla.\n3. Her hedefi 4. ve 8. haftada kontrol noktalarına böl.\n4. Bunlara ulaşmak için her hafta düzenli olarak ne yapmam gerektiğini söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.mobility.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix my mobility gaps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilite eksiklerimi gider"
+          }
+        }
+      }
+    },
+    "coach.suggestion.mobility.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move better in my main lifts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana hareketlerde daha iyi hareket"
+          }
+        }
+      }
+    },
+    "coach.suggestion.mobility.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me improve the mobility I need for my main lifts.\n1. Based on the exercises I do, tell me which joints and positions matter most (for example hips, ankles, thoracic spine, shoulders).\n2. Give me a quick self-test for each one.\n3. Give me a 10-minute routine I can do before training or on rest days, with exact drills, reps and holds.\n4. Tell me how long it usually takes to see a difference."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana hareketlerim için gereken mobiliteyi geliştirmeme yardım et.\n1. Yaptığım hareketlere göre hangi eklemlerin ve pozisyonların en önemli olduğunu söyle (örneğin kalça, ayak bileği, sırt, omuz).\n2. Her biri için hızlı bir kendi kendine test ver.\n3. Antrenmandan önce ya da dinlenme günlerinde yapabileceğim 10 dakikalık bir rutin ver; egzersizleri, tekrarları ve bekleme sürelerini tam olarak yaz.\n4. Farkı görmenin genelde ne kadar sürdüğünü söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.split.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the best split for me"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bana en uygun bölünmeyi seç"
+          }
+        }
+      }
+    },
+    "coach.suggestion.split.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full body, upper/lower or PPL"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full body, üst/alt ya da PPL"
+          }
+        }
+      }
+    },
+    "coach.suggestion.split.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help me choose the best training split.\n1. Based on how many days I can train, my goal and my experience, compare full body, upper/lower and push/pull/legs for me.\n2. Recommend one and explain why it fits me best.\n3. Show me a sample week with that split, with the main exercises for each day.\n4. Tell me how my current training would change if I switched."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uygun antrenman bölünmesini seçmeme yardım et.\n1. Antrenman yapabildiğim gün sayısına, hedefime ve deneyimime göre full body, üst/alt ve itme/çekme/bacak bölünmelerini benim için karşılaştır.\n2. Birini öner ve bana neden en uygun olduğunu açıkla.\n3. O bölünmeyle örnek bir hafta göster; her gün için ana hareketleri yaz.\n4. Geçiş yaparsam mevcut antrenmanımın nasıl değişeceğini söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.injury.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train around a sore spot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrıyan bölgeyle antrenman"
+          }
+        }
+      }
+    },
+    "coach.suggestion.injury.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep training safely"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenle devam et"
+          }
+        }
+      }
+    },
+    "coach.suggestion.injury.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have some pain or discomfort and want to keep training safely. First ask me where it hurts and what movements make it worse.\nThen:\n1. Tell me which of my usual exercises to pause or change, and what to replace them with.\n2. Suggest how to keep the rest of my program going.\n3. Tell me the warning signs that mean I should stop and see a doctor or physiotherapist.\nDon't diagnose me; keep the advice general and cautious."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yerimde ağrı ya da rahatsızlık var ve güvenle antrenmana devam etmek istiyorum. Önce bana nerenin ağrıdığını ve hangi hareketlerin kötüleştirdiğini sor.\nSonra:\n1. Her zamanki hareketlerimden hangilerini bırakmam ya da değiştirmem gerektiğini ve yerine ne koyacağımı söyle.\n2. Programımın geri kalanını nasıl sürdüreceğimi öner.\n3. Durup bir doktora ya da fizyoterapiste gitmem gerektiğini gösteren uyarı işaretlerini söyle.\nTeşhis koyma; tavsiyelerin genel ve temkinli olsun."
           }
         }
       }
