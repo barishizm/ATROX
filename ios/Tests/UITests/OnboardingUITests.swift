@@ -115,8 +115,9 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Never shared"].waitForExistence(timeout: 5), app.debugDescription)
         contribute.tap()
 
-        // The best-sets question is not asked for now: the flow goes straight to the result.
-        XCTAssertTrue(app.buttons["Let's go"].waitForExistence(timeout: 10), app.debugDescription)
+        // The best-sets question is not asked for now, and there is no result screen: onboarding ends after the
+        // consents and the app opens on the diary.
+        XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertFalse(app.staticTexts["Your best sets"].exists)
     }
 

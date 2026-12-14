@@ -74,6 +74,8 @@ struct WelcomeView: View {
         .background(Color.black)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.clearError() }
+        // A container: without it the identifier would replace the ones on the buttons inside.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("auth-welcome")
     }
 
