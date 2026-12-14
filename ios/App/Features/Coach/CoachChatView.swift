@@ -268,10 +268,11 @@ struct CoachChatView: View {
     }
 
     /// The panel grows out of the "+" corner; a tap anywhere else closes it.
-    @ViewBuilder
     private var attachLayer: some View {
-        if showsAttachOptions {
-            ZStack(alignment: .bottomLeading) {
+        // The stack is always there: a transition only runs on a view inserted into a container that already exists,
+        // so the panel must not ride in on a parent that appears with it.
+        ZStack(alignment: .bottomLeading) {
+            if showsAttachOptions {
                 Color.clear
                     .contentShape(Rectangle())
                     .ignoresSafeArea()
