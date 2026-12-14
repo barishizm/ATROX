@@ -166,6 +166,16 @@ final class CoachModel {
         deliver(text, attachments: sent)
     }
 
+    /// Whether a starter prompt can go out now (online, consented, not streaming, quota left); the draft may be empty.
+    var canSendSuggestion: Bool { isOnline && session.canSend && !isOverLimit }
+
+    /// Sends one of the empty screen's starter prompts as the user's own message, in the app's language.
+    func sendSuggestion(_ suggestion: CoachSuggestion) {
+        guard canSendSuggestion else { return }
+        draft = LocalizedText.string(suggestion.promptKey, locale: locale, arguments: [])
+        send()
+    }
+
     /// What attachments sent without text say, so the coach knows what is asked.
     private func defaultLine(for first: CoachAttachment) -> String {
         if photoCount(in: attachments) > 1 { return LocalizedText.string("coach.attach.default.photos", locale: locale, arguments: []) }

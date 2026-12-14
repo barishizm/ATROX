@@ -37106,6 +37106,159 @@
           }
         }
       }
+    },
+    "coach.suggestion.program.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design a 4-week training program for me based on my profile, goal, the days I can train, my equipment and my current strength scores.\n- For each training day, list the exercises with sets, reps, target RPE and rest time.\n- Explain how the load should progress from week 1 to week 4, and when to deload.\n- Give extra priority to my weakest lifts relative to my scores, without neglecting the rest.\n- Keep each session realistic in length.\nWhen it's ready, propose it as a program I can apply in the app."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilime, hedefime, antrenman yapabildiğim günlere, ekipmanıma ve mevcut güç skorlarıma göre bana 4 haftalık bir antrenman programı hazırla.\n- Her antrenman günü için hareketleri set, tekrar, hedef RPE ve dinlenme süresiyle yaz.\n- Yükün 1. haftadan 4. haftaya nasıl artacağını ve ne zaman deload yapılacağını açıkla.\n- Skorlarıma göre en zayıf hareketlerime ekstra öncelik ver, diğerlerini de ihmal etme.\n- Her antrenmanın süresi gerçekçi olsun.\nHazır olduğunda, uygulamada uygulayabileceğim bir program olarak öner."
+          }
+        }
+      }
+    },
+    "coach.suggestion.program.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A 4-week plan around my goal and scores"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefime ve skorlarıma göre 4 haftalık plan"
+          }
+        }
+      }
+    },
+    "coach.suggestion.program.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build my next program"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki programımı hazırla"
+          }
+        }
+      }
+    },
+    "coach.suggestion.review.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review my training from the last 4 weeks using my logged workouts and strength scores. Tell me:\n1. Which muscle groups and movement patterns I'm training too much or too little, based on my weekly sets.\n2. Which lifts are progressing and which have stalled, with the actual numbers (weight, reps, estimated 1RM).\n3. Whether my training volume and frequency fit my goal.\n4. The three most important changes I should make next week, in order of impact.\nBe concrete and specific to my data, not generic advice."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiğim antrenmanlara ve güç skorlarıma bakarak son 4 haftalık antrenmanımı değerlendir. Bana şunları söyle:\n1. Haftalık set sayılarıma göre hangi kas gruplarını ve hareket kalıplarını fazla ya da az çalışıyorum.\n2. Hangi hareketlerde ilerliyorum, hangilerinde takıldım; gerçek rakamlarla (ağırlık, tekrar, tahmini 1RM).\n3. Antrenman hacmim ve sıklığım hedefime uygun mu.\n4. Önümüzdeki hafta yapmam gereken en önemli üç değişiklik, etkisine göre sıralı.\nGenel tavsiye verme; somut ol ve benim verilerime özel konuş."
+          }
+        }
+      }
+    },
+    "coach.suggestion.review.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's progressing, what's stalled, what to change"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne ilerliyor, ne durdu, neyi değiştirmeliyim"
+          }
+        }
+      }
+    },
+    "coach.suggestion.review.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review my last 4 weeks"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 4 haftamı değerlendir"
+          }
+        }
+      }
+    },
+    "coach.suggestion.weakest.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at my strength scores and find the lift where my percentile is lowest compared with people of my sex, age and body weight.\n1. Tell me which lift it is and how far behind my other lifts it is.\n2. Explain the most likely reasons it lags (technique, weak muscles, too little practice, programming).\n3. Give me a 6-week plan to raise it: how to progress the main lift, 2–3 accessory exercises with sets and reps, and the key technique cues.\n4. Tell me which numbers to watch so I know it's working."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç skorlarıma bak ve benimle aynı cinsiyet, yaş ve kilodaki kişilere göre yüzdelik dilimimin en düşük olduğu hareketi bul.\n1. Bu hareketin hangisi olduğunu ve diğer hareketlerimin ne kadar gerisinde kaldığını söyle.\n2. Geride kalmasının en olası nedenlerini açıkla (teknik, zayıf kaslar, az pratik, programlama).\n3. Onu geliştirmem için 6 haftalık bir plan ver: ana hareketin nasıl ilerletileceği, set ve tekrarlarıyla 2–3 yardımcı hareket ve en önemli teknik ipuçları.\n4. İşe yaradığını anlamak için hangi rakamları takip etmem gerektiğini söyle."
+          }
+        }
+      }
+    },
+    "coach.suggestion.weakest.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the gap and a 6-week plan to close it"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açığı bul ve 6 haftada kapatma planı"
+          }
+        }
+      }
+    },
+    "coach.suggestion.weakest.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise my weakest lift"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En zayıf hareketimi geliştir"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

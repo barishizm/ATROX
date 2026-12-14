@@ -148,21 +148,55 @@ struct CoachChatView: View {
         return key
     }
 
-    /// A fresh conversation: one quiet line, and the composer below does the rest.
+    /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
-        VStack(spacing: Spacing.sm) {
+        VStack(spacing: Spacing.lg) {
             Spacer()
             Text(verbatim: CoachGreeting.text(for: Date(), firstName: model.firstName, locale: locale))
                 .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
-            Spacer()
+            VStack(spacing: Spacing.sm) {
+                ForEach(CoachSuggestion.allCases) { suggestion in
+                    suggestionRow(suggestion)
+                }
+            }
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, Spacing.lg)
+        .padding(.horizontal, Spacing.md)
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
+    }
+
+    private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
+        Button {
+            inputFocused = false
+            dictation.stop()
+            model.sendSuggestion(suggestion)
+        } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: suggestion.systemImage)
+                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
+                    .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+            .coachPanel()
+            .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.canSendSuggestion)
+        .accessibilityIdentifier("coach-suggestion")
     }
 
     // MARK: Bottom area
