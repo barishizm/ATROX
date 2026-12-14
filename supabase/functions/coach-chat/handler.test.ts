@@ -265,6 +265,20 @@ Deno.test("coach-chat: free tier keeps thinking off; a new thread gets a fresh i
   assert(/^[0-9a-f-]{36}$/.test(events.at(-1)?.data.thread_id));
 });
 
+Deno.test("coach-chat: think harder turns thinking on for pro on any message, never for free", async () => {
+  const pro = setup({ service: new FakeService("pro", PRO) });
+  await (await pro.handler(chat({ message: "How was my week?", locale: "en", thinking: true }))).text();
+  assertEquals((pro.llm as ScriptedLLM).calls[0].thinking, true);
+
+  const plain = setup({ service: new FakeService("pro", PRO) });
+  await (await plain.handler(chat({ message: "How was my week?", locale: "en" }))).text();
+  assertEquals((plain.llm as ScriptedLLM).calls[0].thinking, false);
+
+  const free = setup();
+  await (await free.handler(chat({ message: "How was my week?", locale: "en", thinking: true }))).text();
+  assertEquals((free.llm as ScriptedLLM).calls[0].thinking, false);
+});
+
 Deno.test("an overflowing thread is summarised after the turn and the summary is stored with usage", async () => {
   const overflow = Array.from({ length: 4 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `old ${i}`, created_at: `2026-11-01T10:00:0${i}+00:00` }));
   const { handler, db, service } = setup({

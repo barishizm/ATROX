@@ -10,9 +10,12 @@ public struct CoachChatRequest: Sendable, Equatable {
     public let timeZone: String
     /// Kept with the request, so a retry sends the photos or file again.
     public let attachments: [CoachAttachment]
+    /// "Think harder": asks for DeepSeek's thinking mode. The server honours it only on tiers that allow thinking.
+    public let thinking: Bool
 
     public init(
-        threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String, attachments: [CoachAttachment] = []
+        threadId: UUID?, clientMessageId: UUID, message: String, locale: String, timeZone: String,
+        attachments: [CoachAttachment] = [], thinking: Bool = false
     ) {
         self.threadId = threadId
         self.clientMessageId = clientMessageId
@@ -20,6 +23,7 @@ public struct CoachChatRequest: Sendable, Equatable {
         self.locale = locale
         self.timeZone = timeZone
         self.attachments = attachments
+        self.thinking = thinking
     }
 
     var jsonBody: Data {
@@ -29,6 +33,8 @@ public struct CoachChatRequest: Sendable, Equatable {
         ]
         if let threadId { body["thread_id"] = threadId.uuidString.lowercased() }
         body.merge(CoachAttachment.json(attachments)) { current, _ in current }
+        // Only when on: a server from before the flag rejects keys it does not know.
+        if thinking { body["thinking"] = true }
         return (try? JSONSerialization.data(withJSONObject: body)) ?? Data()
     }
 }

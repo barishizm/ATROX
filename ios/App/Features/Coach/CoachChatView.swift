@@ -288,45 +288,89 @@ struct CoachChatView: View {
         }
     }
 
+    /// The attach menu: large icon circles and labels on one flat rounded sheet with the composer's rim of light.
     private var attachPanel: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: Spacing.lg - Spacing.xs) {
             if CameraPicker.isAvailable {
-                attachRow("coach.attach.camera", symbol: "camera", id: "coach-attach-camera") { showsCamera = true }
+                attachRow("coach.attach.camera", symbol: "camera", id: "coach-attach-camera") { pick { showsCamera = true } }
                     .disabled(model.photoSlotsLeft == 0)
             }
-            attachRow("coach.attach.photos", symbol: "photo", id: "coach-attach-photos") { showsPhotos = true }
+            attachRow("coach.attach.photos", symbol: "photo", id: "coach-attach-photos") { pick { showsPhotos = true } }
                 .disabled(model.photoSlotsLeft == 0)
-            attachRow("coach.attach.file", symbol: "paperclip", id: "coach-attach-file") { showsFiles = true }
+            attachRow("coach.attach.file", symbol: "paperclip", id: "coach-attach-file") { pick { showsFiles = true } }
+            attachRow(
+                "coach.attach.think", symbol: "brain", id: "coach-attach-think", isOn: model.thinkHarder, action: toggleThinkHarder
+            )
         }
-        .padding(Spacing.sm + Spacing.xs)
-        .frame(width: 232, alignment: .leading)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.35), radius: 24, y: 10)
+        .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
+        .frame(width: 280, alignment: .leading)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
+        .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
+        .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach-attach-panel")
     }
 
-    private func attachRow(_ title: LocalizedStringKey, symbol: String, id: String, action: @escaping () -> Void) -> some View {
-        Button { pick(action) } label: {
-            HStack(spacing: Spacing.md) {
+    private static let panelRadius: CGFloat = 40
+
+    /// Think harder stays where it is: it switches on (or off) and the panel closes; free accounts see the paywall.
+    private func toggleThinkHarder() {
+        guard model.canThinkHarder else {
+            pick { showsPaywall = true }
+            return
+        }
+        model.thinkHarder.toggle()
+        setAttachPanel(false)
+    }
+
+    private func attachRow(
+        _ title: LocalizedStringKey, symbol: String, id: String, isOn: Bool = false, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.md + Spacing.xs) {
                 Image(systemName: symbol)
-                    .font(.system(.body, weight: .medium))
-                    .foregroundStyle(DSColor.textPrimary)
-                    .frame(width: 44, height: 44)
-                    .background(DSColor.surfaceRaised, in: Circle())
-                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
+                    .frame(width: 48, height: 48)
+                    .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: Circle())
+                Text(title).font(.system(size: 20, weight: .regular)).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
+                if isOn {
+                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                        .accessibilityHidden(true)
+                }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Shown in the composer while "Think harder" is on; tapping it turns it off.
+    private var thinkChip: some View {
+        Button { model.thinkHarder = false } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "brain").font(.footnote.weight(.semibold))
+                Text("coach.attach.think").font(DSFont.footnote.weight(.semibold))
+                Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(DSColor.textSecondary)
+            }
+            .foregroundStyle(DSColor.accentFill)
+            .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
+            .background(DSColor.accentFill.opacity(0.15), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("coach.attach.think.off"))
+        .accessibilityIdentifier("coach-think-chip")
+        .padding(.horizontal, Spacing.md).padding(.top, Spacing.sm)
     }
 
     private var field: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.attachments.isEmpty { attachmentStrip }
+            if model.thinkHarder && model.canThinkHarder { thinkChip }
             HStack(alignment: .bottom, spacing: Spacing.sm) {
                 attachMenu
                 TextField(dictation.isListening ? "coach.input.listening" : "coach.input.placeholder", text: $model.draft, axis: .vertical)

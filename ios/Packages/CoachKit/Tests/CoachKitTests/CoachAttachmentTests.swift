@@ -13,6 +13,13 @@ import Testing
         #expect(Set(json.keys) == ["client_message_id", "message", "locale", "time_zone"], "older servers reject unknown keys")
     }
 
+    @Test func thinkHarderAddsTheFlagOnlyWhenOn() throws {
+        let on = try body(CoachChatRequest(threadId: nil, clientMessageId: UUID(), message: "hi", locale: "en", timeZone: "UTC", thinking: true))
+        #expect(on["thinking"] as? Bool == true)
+        let off = try body(CoachChatRequest(threadId: nil, clientMessageId: UUID(), message: "hi", locale: "en", timeZone: "UTC", thinking: false))
+        #expect(off["thinking"] == nil)
+    }
+
     @Test func aPhotoIsSentAsBase64Jpeg() throws {
         let jpeg = Data([0xFF, 0xD8, 0xFF, 0x01])
         let json = try body(CoachChatRequest(

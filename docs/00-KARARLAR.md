@@ -51,7 +51,7 @@ Antrenman kaydı asla ücretli olmaz. Kapılar tek yerde (`FeatureGate`, `ios/Ap
 | Antrenman kaydı, rutinler, geçmiş, rekorlar | Tam | Tam |
 | Hareket skoru, kas grubu ve genel skor | Tam (salon referans grubu) | Tam |
 | Temel grafikler (e1RM çizgisi, eğilim, hacim, sıklık, vücut ağırlığı, skor serisi) | Tam | Tam |
-| AI koç | Günde 5 mesaj, düşünme kapalı | ~100 mesaj/gün, programlarda düşünme açık |
+| AI koç | Günde 5 mesaj, düşünme kapalı | ~100 mesaj/gün, programlarda ve "Daha derin düşün" seçiliyken düşünme açık |
 | Proaktif koç yorumları (antrenman sonrası, haftalık) | Yalnızca cihaz üstü antrenman yorumu | Sunucu yorumları |
 | Gelişim tahmini ve plato analizi | Kilitli (çizgi ve eğilim açık) | Açık |
 | İçgörü geçmişi | Son 14 gün | Tamamı |

@@ -54,6 +54,9 @@ final class CoachModel {
     var draft = ""
     /// Photos (up to `maxPhotos`) and at most one file waiting in the composer; they go out with the next message.
     private(set) var attachments: [CoachAttachment] = []
+    /// "Think harder" from the attach menu: the coach's next messages ask for DeepSeek's thinking mode until it is
+    /// turned off again. Pro only; the server ignores the flag on the free tier.
+    var thinkHarder = false
     var banner: Banner?
 
     @ObservationIgnored private let repository: CoachRepository
@@ -187,6 +190,9 @@ final class CoachModel {
 
     private func photoCount(in list: [CoachAttachment]) -> Int { list.filter(\.isPhoto).count }
 
+    /// Free accounts get the paywall from "Think harder"; an unknown tier (no quota seen yet) may try, the server decides.
+    var canThinkHarder: Bool { session.quota?.tier != .free }
+
     func stop() {
         session.cancel()
         remember()
@@ -216,7 +222,7 @@ final class CoachModel {
 
     private func deliver(_ text: String, attachments: [CoachAttachment] = []) {
         banner = nil
-        session.send(text, attachments: attachments)
+        session.send(text, attachments: attachments, thinking: thinkHarder && canThinkHarder)
         // The history keeps the photos' previews on this device (the server keeps only a marker).
         let previews = attachments.compactMap { attachment -> Data? in
             guard case .image(_, let preview) = attachment else { return nil }

@@ -30526,6 +30526,40 @@
         }
       }
     },
+    "coach.attach.think" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Think harder"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha derin düşün"
+          }
+        }
+      }
+    },
+    "coach.attach.think.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off Think harder"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha derin düşünmeyi kapat"
+          }
+        }
+      }
+    },
     "coach.attach.remove" : {
       "extractionState" : "manual",
       "localizations" : {
