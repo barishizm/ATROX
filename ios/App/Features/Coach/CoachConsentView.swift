@@ -17,7 +17,7 @@ struct CoachConsentView: View {
                     Image(systemName: "bubble.left.and.text.bubble.right.fill")
                         .font(.title2).foregroundStyle(DSColor.accent)
                         .frame(width: 56, height: 56)
-                        .glassEffect(Glass.regular, in: Circle())
+                        .background(Circle().fill(DSColor.surfaceRaised))
                         .accessibilityHidden(true)
                     Text("coach.consent.short.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     Text("coach.consent.short.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
@@ -63,7 +63,7 @@ struct CoachConsentView: View {
             Button { Task { await model.accept() } } label: {
                 Text("coach.consent.accept").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.glassProminent).tint(DSColor.accentFill)
+            .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
             .accessibilityIdentifier("coach-consent-accept")
             Button { Task { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)

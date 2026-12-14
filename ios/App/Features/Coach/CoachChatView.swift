@@ -92,12 +92,16 @@ struct CoachChatView: View {
 
     // MARK: Toolbar
 
-    /// Both conversation controls share one glass capsule on the trailing side, beside the large title.
+    /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome).
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
             Button {
                 dictation.stop()
                 model.newConversation()
@@ -106,6 +110,7 @@ struct CoachChatView: View {
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Messages
@@ -437,12 +442,12 @@ struct CoachChatView: View {
             }
             if isFree {
                 Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                    .buttonStyle(.glassProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
+                    .buttonStyle(.borderedProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
             }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .coachPanel()
         .accessibilityIdentifier("coach-quota-exhausted")
     }
 
@@ -533,7 +538,7 @@ struct CoachChatView: View {
         }
         .font(DSFont.callout)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .glassEffect(Glass.regular, in: Capsule())
+        .coachPanel(Capsule())
         .accessibilityIdentifier("coach-banner")
     }
 
@@ -548,19 +553,19 @@ struct CoachChatView: View {
                     Text(Self.message(for: error)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.glass).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }
             .padding(Spacing.md)
-            .glassEffect(Glass.regular, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .coachPanel()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("coach-error")
         }
@@ -585,4 +590,15 @@ struct CoachChatView: View {
     static let circleInset: CGFloat = 5
     static let inset: CGFloat = 2
     static let cornerRadius: CGFloat = 24
+}
+
+extension View {
+    /// Flat, minimal panel for the coach's inline notices: a solid raised surface with a hairline edge.
+    func coachPanel<S: InsettableShape>(_ shape: S) -> some View {
+        background(shape.fill(DSColor.surfaceRaised)).overlay(shape.strokeBorder(DSColor.separator, lineWidth: 0.5))
+    }
+
+    func coachPanel() -> some View {
+        coachPanel(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+    }
 }
