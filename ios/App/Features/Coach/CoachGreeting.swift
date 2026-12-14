@@ -1,10 +1,11 @@
 import Foundation
 
-/// The empty conversation's greeting: the time of day on the device, or one of 50 general greetings, drawn at random
-/// each time an empty conversation appears.
+/// The empty conversation's greeting, drawn at random each time an empty conversation appears: half the time the plain
+/// time-of-day greeting ("İyi akşamlar"), otherwise that time slot's "thoughts" line ("Evening thoughts?") or one of
+/// the greetings that fit any hour ("Where should we begin?").
 enum CoachGreeting {
-    /// How many general greetings the String Catalog holds (`coach.greeting.general.1` … `.50`), each with a named form.
-    static let generalCount = 50
+    /// How many any-hour greetings the String Catalog holds (`coach.greeting.extra.1` … `.5`), each with a named form.
+    static let extraCount = 5
 
     /// 05–11 morning, 12–16 afternoon, 17–21 evening, otherwise night.
     static func key(for date: Date, calendar: Calendar = .current) -> String {
@@ -16,10 +17,16 @@ enum CoachGreeting {
         }
     }
 
-    /// Every greeting has the same chance: the time-of-day one or any of the general ones.
+    /// Every key `randomKey(for:)` can return at this hour.
+    static func keys(for date: Date, calendar: Calendar = .current) -> [String] {
+        let slot = key(for: date, calendar: calendar)
+        return [slot, slot + ".thoughts"] + (1...extraCount).map { "coach.greeting.extra.\($0)" }
+    }
+
+    /// Half the time the plain time-of-day greeting, otherwise one of the others, each as likely.
     static func randomKey(for date: Date, calendar: Calendar = .current) -> String {
-        let pick = Int.random(in: 0...generalCount)
-        return pick == 0 ? key(for: date, calendar: calendar) : "coach.greeting.general.\(pick)"
+        let all = keys(for: date, calendar: calendar)
+        return Bool.random() ? all[0] : all.dropFirst().randomElement() ?? all[0]
     }
 
     /// The time-of-day greeting: "İyi akşamlar, Barış" when the profile has a first name, otherwise just the greeting.

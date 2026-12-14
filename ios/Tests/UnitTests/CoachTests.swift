@@ -81,28 +81,36 @@ import Testing
         #expect(CoachGreeting.text(for: evening, firstName: "Mehmet", locale: Locale(identifier: "en"), calendar: calendar) == "Good evening, Mehmet")
     }
 
-    @Test func aDrawnGreetingIsTheTimeOfDayOrAGeneralOne() {
-        let date = Date()
-        let allowed = Set([CoachGreeting.key(for: date)] + (1...CoachGreeting.generalCount).map { "coach.greeting.general.\($0)" })
-        for _ in 0..<500 {
-            #expect(allowed.contains(CoachGreeting.randomKey(for: date)))
+    @Test func aDrawnGreetingFitsTheHourAndIsOftenThePlainOne() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        let evening = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 20)))
+        let allowed = CoachGreeting.keys(for: evening, calendar: calendar)
+        #expect(allowed.count == 2 + CoachGreeting.extraCount)
+        #expect(allowed.contains("coach.greeting.evening.thoughts") && !allowed.contains("coach.greeting.morning.thoughts"))
+        var plain = 0
+        for _ in 0..<1000 {
+            let key = CoachGreeting.randomKey(for: evening, calendar: calendar)
+            #expect(allowed.contains(key))
+            if key == "coach.greeting.evening" { plain += 1 }
         }
+        #expect((350...650).contains(plain), "about half are the plain time-of-day greeting")
     }
 
     @Test(arguments: ["en", "tr"])
-    func everyGeneralGreetingIsTranslatedWithAndWithoutTheName(language: String) {
+    func everyGreetingIsTranslatedWithAndWithoutTheName(language: String) {
         let locale = Locale(identifier: language)
-        #expect(CoachGreeting.generalCount == 50)
+        let keys = ["morning", "afternoon", "evening", "night"].flatMap { ["coach.greeting.\($0)", "coach.greeting.\($0).thoughts"] }
+            + (1...CoachGreeting.extraCount).map { "coach.greeting.extra.\($0)" }
         var seen = Set<String>()
-        for index in 1...CoachGreeting.generalCount {
-            let key = "coach.greeting.general.\(index)"
+        for key in keys {
             let plain = CoachGreeting.text(key: key, firstName: nil, locale: locale)
             let named = CoachGreeting.text(key: key, firstName: "Ada", locale: locale)
             #expect(plain != key && !plain.contains("%@"), "\(language) \(key)")
             #expect(named.contains("Ada") && !named.contains("%@"), "\(language) \(key) named")
             seen.insert(plain)
         }
-        #expect(seen.count == CoachGreeting.generalCount, "no two greetings read the same")
+        #expect(seen.count == keys.count, "no two greetings read the same")
     }
 }
 

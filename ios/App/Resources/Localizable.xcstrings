@@ -38382,1702 +38382,308 @@
         }
       }
     },
-    "coach.greeting.general.1" : {
+    "coach.greeting.morning.thoughts" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ready to lift?"
+            "value" : "Morning thoughts?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaldırmaya hazır mısın?"
+            "value" : "Sabah sabah aklında ne var?"
           }
         }
       }
     },
-    "coach.greeting.general.1.named %@" : {
+    "coach.greeting.morning.thoughts.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ready to lift, %@?"
+            "value" : "Morning thoughts, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaldırmaya hazır mısın, %@?"
+            "value" : "Sabah sabah aklında ne var, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.2" : {
+    "coach.greeting.afternoon.thoughts" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What are we training today?"
+            "value" : "Afternoon check-in"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün neyi çalışıyoruz?"
+            "value" : "Öğleden sonra molası"
           }
         }
       }
     },
-    "coach.greeting.general.2.named %@" : {
+    "coach.greeting.afternoon.thoughts.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What are we training today, %@?"
+            "value" : "Afternoon check-in, %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün neyi çalışıyoruz, %@?"
+            "value" : "Öğleden sonra molası, %@"
           }
         }
       }
     },
-    "coach.greeting.general.3" : {
+    "coach.greeting.evening.thoughts" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's get stronger"
+            "value" : "Evening thoughts?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hadi daha güçlü olalım"
+            "value" : "Bu akşam aklında ne var?"
           }
         }
       }
     },
-    "coach.greeting.general.3.named %@" : {
+    "coach.greeting.evening.thoughts.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's get stronger, %@"
+            "value" : "Evening thoughts, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hadi daha güçlü olalım, %@"
+            "value" : "Bu akşam aklında ne var, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.4" : {
+    "coach.greeting.night.thoughts" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Good to see you"
+            "value" : "Late-night thoughts?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seni görmek güzel"
+            "value" : "Gece gece aklında ne var?"
           }
         }
       }
     },
-    "coach.greeting.general.4.named %@" : {
+    "coach.greeting.night.thoughts.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Good to see you, %@"
+            "value" : "Late-night thoughts, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seni görmek güzel, %@"
+            "value" : "Gece gece aklında ne var, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.5" : {
+    "coach.greeting.extra.1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome back"
+            "value" : "What's on your mind today?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekrar hoş geldin"
+            "value" : "Bugün aklında ne var?"
           }
         }
       }
     },
-    "coach.greeting.general.5.named %@" : {
+    "coach.greeting.extra.1.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome back, %@"
+            "value" : "What's on your mind today, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekrar hoş geldin, %@"
+            "value" : "Bugün aklında ne var, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.6" : {
+    "coach.greeting.extra.2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How's the body feeling?"
+            "value" : "Where should we begin?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vücudun nasıl hissediyor?"
+            "value" : "Nereden başlayalım?"
           }
         }
       }
     },
-    "coach.greeting.general.6.named %@" : {
+    "coach.greeting.extra.2.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How's the body feeling, %@?"
+            "value" : "Where should we begin, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vücudun nasıl hissediyor, %@?"
+            "value" : "Nereden başlayalım, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.7" : {
+    "coach.greeting.extra.3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time to move some weight"
+            "value" : "Ready to dive in?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biraz ağırlık kaldırma zamanı"
+            "value" : "Başlamaya hazır mısın?"
           }
         }
       }
     },
-    "coach.greeting.general.7.named %@" : {
+    "coach.greeting.extra.3.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time to move some weight, %@"
+            "value" : "Ready to dive in, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biraz ağırlık kaldırma zamanı, %@"
+            "value" : "Başlamaya hazır mısın, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.8" : {
+    "coach.greeting.extra.4" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What's the plan?"
+            "value" : "What are we working on today?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan ne?"
+            "value" : "Bugün ne üzerinde çalışıyoruz?"
           }
         }
       }
     },
-    "coach.greeting.general.8.named %@" : {
+    "coach.greeting.extra.4.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What's the plan, %@?"
+            "value" : "What are we working on today, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan ne, %@?"
+            "value" : "Bugün ne üzerinde çalışıyoruz, %@?"
           }
         }
       }
     },
-    "coach.greeting.general.9" : {
+    "coach.greeting.extra.5" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's make today count"
+            "value" : "How can I help today?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünü değerli kılalım"
+            "value" : "Bugün nasıl yardımcı olabilirim?"
           }
         }
       }
     },
-    "coach.greeting.general.9.named %@" : {
+    "coach.greeting.extra.5.named %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's make today count, %@"
+            "value" : "How can I help today, %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünü değerli kılalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.10" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your coach is here"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koçun burada"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.10.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your coach is here, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koçun burada, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.11" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One rep closer"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir tekrar daha yakınsın"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.11.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One rep closer, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir tekrar daha yakınsın, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.12" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready for a new PR?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni bir rekora hazır mısın?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.12.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready for a new PR, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni bir rekora hazır mısın, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.13" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's build something"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi bir şeyler inşa edelim"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.13.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's build something, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi bir şeyler inşa edelim, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.14" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How can I help?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nasıl yardımcı olabilirim?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.14.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How can I help, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nasıl yardımcı olabilirim, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.15" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strong day ahead"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güçlü bir gün seni bekliyor"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.15.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strong day ahead, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güçlü bir gün seni bekliyor, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.16" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consistency wins"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstikrar kazandırır"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.16.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consistency wins, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstikrar kazandırır, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.17" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's talk training"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenman konuşalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.17.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's talk training, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenman konuşalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.18" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small steps, big lifts"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük adımlar, büyük kaldırışlar"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.18.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small steps, big lifts, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük adımlar, büyük kaldırışlar, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.19" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back for more?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazlası için mi geldin?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.19.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back for more, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazlası için mi geldin, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.20" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's check your progress"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelişimine bakalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.20.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's check your progress, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelişimine bakalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.21" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's on your mind?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aklında ne var?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.21.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's on your mind, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aklında ne var, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.22" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's a good day to train"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün antrenman için güzel bir gün"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.22.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's a good day to train, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün antrenman için güzel bir gün, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.23" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's raise the bar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çıtayı yükseltelim"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.23.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's raise the bar, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çıtayı yükseltelim, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.24" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chalk up"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tozla ellerini"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.24.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chalk up, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tozla ellerini, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.25" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready when you are"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sen hazırsan ben hazırım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.25.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hey %@, ready when you are"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sen hazırsan ben hazırım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.26" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Progress over perfection"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mükemmellik değil, ilerleme"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.26.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Progress over perfection, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mükemmellik değil, ilerleme, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.27" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's plan your next session"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki antrenmanını planlayalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.27.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's plan your next session, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki antrenmanını planlayalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.28" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every set counts"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her set önemli"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.28.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every set counts, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her set önemli, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.29" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feeling strong today?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün güçlü hissediyor musun?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.29.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feeling strong today, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün güçlü hissediyor musun, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.30" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's get to work"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi işe koyulalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.30.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's get to work, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi işe koyulalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.31" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Great to have you here"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada olman harika"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.31.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Great to have you here, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada olman harika, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.32" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stronger than last week?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçen haftadan güçlü müsün?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.32.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stronger than last week, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçen haftadan güçlü müsün, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.33" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's find your next win"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki kazanımını bulalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.33.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's find your next win, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki kazanımını bulalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.34" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask me anything"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bana her şeyi sorabilirsin"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.34.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask me anything, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bana her şeyi sorabilirsin, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.35" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep showing up"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelmeye devam"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.35.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep showing up, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelmeye devam, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.36" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The bar is waiting"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bar seni bekliyor"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.36.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The bar is waiting, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bar seni bekliyor, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.37" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's sharpen your program"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programını keskinleştirelim"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.37.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's sharpen your program, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programını keskinleştirelim, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.38" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest well, lift well"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi dinlen, iyi kaldır"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.38.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest well, lift well, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi dinlen, iyi kaldır, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.39" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's today's goal?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünün hedefi ne?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.39.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's today's goal, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünün hedefi ne, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.40" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's break a plateau"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi bir platoyu kıralım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.40.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's break a plateau, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi bir platoyu kıralım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.41" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strength is a habit"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç bir alışkanlıktır"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.41.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strength is a habit, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç bir alışkanlıktır, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.42" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nice to see you again"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seni yeniden görmek güzel"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.42.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nice to see you again, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seni yeniden görmek güzel, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.43" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's train smart"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akıllıca çalışalım"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.43.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's train smart, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akıllıca çalışalım, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.44" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to level up?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviye atlamaya hazır mısın?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.44.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to level up, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviye atlamaya hazır mısın, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.45" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your numbers are waiting"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rakamların seni bekliyor"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.45.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your numbers are waiting, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rakamların seni bekliyor, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.46" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's keep the streak going"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seriyi sürdürelim"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.46.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's keep the streak going, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seriyi sürdürelim, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.47" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuel up and lift"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi beslen, ağır kaldır"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.47.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuel up and lift, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi beslen, ağır kaldır, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.48" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What should we improve?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neyi geliştirelim?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.48.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What should we improve, %@?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neyi geliştirelim, %@?"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.49" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Big goals start here"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Büyük hedefler burada başlar"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.49.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Big goals start here, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Büyük hedefler burada başlar, %@"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.50" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's do this"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi yapalım şunu"
-          }
-        }
-      }
-    },
-    "coach.greeting.general.50.named %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's do this, %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi yapalım şunu, %@"
+            "value" : "Bugün nasıl yardımcı olabilirim, %@?"
           }
         }
       }
