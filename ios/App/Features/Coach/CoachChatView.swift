@@ -17,8 +17,8 @@ struct CoachChatView: View {
     @State private var showsThreads = false
     /// The three starters on an empty conversation; drawn again each time a conversation starts empty.
     @State private var starters = CoachSuggestion.randomThree()
-    /// The greeting above them, drawn at the same moment so it stays put while the screen is shown.
-    @State private var greetingKey = CoachGreeting.randomKey(for: Date())
+    /// The time-of-day greeting above them, read when the empty conversation appears so it stays put while shown.
+    @State private var greetingKey = CoachGreeting.key(for: Date())
     @State private var showsPaywall = false
     @State private var showsAttachOptions = false
     @State private var showsPhotos = false
@@ -175,7 +175,7 @@ struct CoachChatView: View {
         .onTapGesture { inputFocused = false }
         .onAppear {
             starters = CoachSuggestion.randomThree()
-            greetingKey = CoachGreeting.randomKey(for: Date())
+            greetingKey = CoachGreeting.key(for: Date())
         }
     }
 
