@@ -158,7 +158,7 @@ struct CoachChatView: View {
             Spacer()
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
                 // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
-                .font(.custom("SnellRoundhand-Bold", size: 34, relativeTo: .title))
+                .font(.custom("Noteworthy-Bold", size: 30, relativeTo: .title))
                 .foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
