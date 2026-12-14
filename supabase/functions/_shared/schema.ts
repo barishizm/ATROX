@@ -35,6 +35,8 @@ export const coachChatRequest = z.object({
   /** Optional attachments (added 2026-12); older apps never send them. */
   images: z.array(coachImage).min(1).max(MAX_IMAGES).optional(),
   document: coachDocument.optional(),
+  /** "Think harder" in the attach menu (added 2026-12); honoured only on tiers that allow thinking. */
+  thinking: z.boolean().optional(),
 }).strict();
 
 function isTimeZone(value: string): boolean {

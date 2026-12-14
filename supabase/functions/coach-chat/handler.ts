@@ -210,7 +210,7 @@ async function* streamTurn(turn: {
   db: CoachDb;
   userId: string;
   threadId: string;
-  input: { message: string; locale: string; time_zone?: string; client_message_id?: string } & Attachments;
+  input: { message: string; locale: string; time_zone?: string; client_message_id?: string; thinking?: boolean } & Attachments;
   messages: ChatInput[];
   quota: QuotaDecision;
   context: UserContext | null;
@@ -244,7 +244,7 @@ async function* streamTurn(turn: {
         maxOutputTokensTurn: quota.limits.max_output_tokens_turn,
         maxOutputTokensCall: deps.settings.maxOutputTokensCall,
         turnTimeoutMs: deps.settings.turnTimeoutMs,
-        thinking: quota.limits.thinking && PROGRAM_WORK.test(input.message),
+        thinking: quota.limits.thinking && (input.thinking === true || PROGRAM_WORK.test(input.message)),
       },
       locale: input.locale,
       onCall: (record) => calls.push(record),

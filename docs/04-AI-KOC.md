@@ -31,8 +31,9 @@ Koç yalnızca resmi DeepSeek API'yi kullanır (OpenRouter kullanılmaz — kull
 
 - **Yeniden deneme:** 408/429/5xx/zaman aşımı/ağ hatasında, akış başlamadan önce aynı API'ye bir kez daha
   gidilir. Akış başladıktan sonra yeniden başlatılmaz; anahtar eksikse denenmez.
-- **Düşünme modu:** Sıradan sohbet için kapalı (hız ve maliyet), program oluşturma gibi çok adımlı işlerde açık
-  (yalnızca Pro). `thinking: {type: "enabled" | "disabled"}` her istekte açıkça gönderilir.
+- **Düşünme modu:** Sıradan sohbet için kapalı (hız ve maliyet), program oluşturma gibi çok adımlı işlerde ve
+  kullanıcı + menüsünden "Daha derin düşün"ü açtığında (`thinking: true` isteği, 2026-12-14) açık (yalnızca Pro;
+  ücretsiz katmanda bayrak yok sayılır, uygulama paywall gösterir). `thinking: {type: "enabled" | "disabled"}` her istekte açıkça gönderilir.
 - **Maliyet kaydı:** Her istekte sağlayıcı, girdi/önbellek/çıktı token'ları, hesaplanan maliyet ve gecikme
   `coach_usage` tablosuna yazılır; kotalar bu veriyle ayarlanır.
 
