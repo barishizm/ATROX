@@ -97,7 +97,7 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
 
 ### 5.1 LLM
 
-- `deepseek-v4-flash` adı emekli; güncel model **DeepSeek-V4.1-Flash-1017**, resmi API adı `deepseek-flash`.
+- `deepseek-v4-flash` adı emekli; güncel model **DeepSeek-V4.1-Flash-1214** (2026-12-14, 1017'nin yerine; fiyat ve çağrı biçimi aynı, paralel araç çağrısı yapar), resmi API adı `deepseek-flash` (takma ad en yeni sürüme yönlenir, kod değişikliği gerekmez).
   1M bağlam, araç çağırma, JSON çıktısı, görsel girdi; düşünme modu varsayılan açık.
 - Resmi fiyat (1M token): girdi $0.30 (yoğun) / $0.15 (sakin), önbellek isabeti $0.006 / $0.003, çıktı $1.20 / $0.60.
   Yoğun saat: hafta içi 01:00–04:00 ve 06:00–10:00 UTC.
