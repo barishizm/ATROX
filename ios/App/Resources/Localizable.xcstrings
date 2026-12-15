@@ -38398,6 +38398,22 @@
           }
         }
       }
+    },
+    "muscles.legend.unscored" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not scored"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puansız"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

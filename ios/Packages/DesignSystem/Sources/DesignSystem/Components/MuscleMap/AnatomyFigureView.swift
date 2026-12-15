@@ -4,12 +4,14 @@ import ImageIO
 import SwiftUI
 
 /// Rendered anatomical figure: the front and back of a male body, turned slightly off-axis, with each of the 17
-/// catalog muscles tinted by its 0…1 intensity on the same ramp as `MuscleMapView`. Tapping reports the muscle under
+/// catalog muscles tinted either by its 0…1 intensity on the same ramp as `MuscleMapView`, or by the colour of its
+/// score level (`DSColor.level`); a muscle with neither keeps the neutral grey. Tapping reports the muscle under
 /// the finger; with a `selected` muscle everything else steps back. Each muscle is a VoiceOver element placed over
 /// its area. The pictures are pre-rendered from BodyParts3D (© The Database Center for Life Science, CC BY 4.0;
 /// see the app's acknowledgements): a neutral base per side, one coverage mask per muscle and a hit map.
 public struct AnatomyFigureView: View {
     private let intensities: [Muscle: Double]
+    private let levels: [Muscle: ScoreLevel]?
     private let selected: Muscle?
     private let onSelect: ((Muscle) -> Void)?
 
@@ -18,6 +20,15 @@ public struct AnatomyFigureView: View {
 
     public init(intensities: [Muscle: Double], selected: Muscle? = nil, onSelect: ((Muscle) -> Void)? = nil) {
         self.intensities = intensities
+        levels = nil
+        self.selected = selected
+        self.onSelect = onSelect
+    }
+
+    /// Each scored muscle in the colour of its level; unscored muscles stay grey.
+    public init(levels: [Muscle: ScoreLevel], selected: Muscle? = nil, onSelect: ((Muscle) -> Void)? = nil) {
+        intensities = [:]
+        self.levels = levels
         self.selected = selected
         self.onSelect = onSelect
     }
@@ -70,6 +81,7 @@ public struct AnatomyFigureView: View {
         }
         .compositingGroup()
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: intensities)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: levels)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selected)
         .accessibilityHidden(true)
     }
@@ -78,7 +90,13 @@ public struct AnatomyFigureView: View {
     @ViewBuilder
     private func tint(_ muscle: Muscle, mask: CGImage, highlight: Color) -> some View {
         let level = MuscleIntensities.clamped(intensities[muscle])
-        if level > 0 {
+        if let levels {
+            if let scoreLevel = levels[muscle] {
+                let color = DSColor.level(scoreLevel)
+                Rectangle().fill(color).mask { picture(mask).luminanceToAlpha() }.blendMode(.color)
+                Rectangle().fill(color.opacity(0.45)).mask { picture(mask).luminanceToAlpha() }.blendMode(.softLight)
+            }
+        } else if level > 0 {
             Rectangle()
                 .fill(MuscleMapView.fill(level: level, highlight: highlight))
                 .mask { picture(mask).luminanceToAlpha() }
@@ -104,7 +122,7 @@ public struct AnatomyFigureView: View {
                         .offset(x: box.minX * size.width, y: box.minY * size.height)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text(muscle.localizedName(locale: locale)))
-                        .accessibilityValue(Text(MuscleMapView.accessibilityValue(for: [muscle], intensities: intensities, locale: locale)))
+                        .accessibilityValue(Text(accessibilityValue(muscle)))
                         .accessibilityAddTraits(onSelect == nil ? [] : .isButton)
                         .accessibilityAddTraits(selected == muscle ? .isSelected : [])
                         .accessibilityAction { onSelect?(muscle) }
@@ -112,6 +130,11 @@ public struct AnatomyFigureView: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private func accessibilityValue(_ muscle: Muscle) -> String {
+        guard let levels else { return MuscleMapView.accessibilityValue(for: [muscle], intensities: intensities, locale: locale) }
+        return levels[muscle].map { $0.localizedName(locale: locale) } ?? ""
     }
 
     private static func frontLabel(_ locale: Locale) -> String { Muscle.localized("musclemap.front", locale: locale) ?? "Front" }

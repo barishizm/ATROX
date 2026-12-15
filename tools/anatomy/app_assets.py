@@ -5,7 +5,7 @@
 import sys, os, json
 import numpy as np
 from PIL import Image
-rdir, mdir, out = sys.argv[1:4]; H = int(sys.argv[4]) if len(sys.argv) > 4 else 900
+rdir, mdir, out = sys.argv[1:4]; H = int(sys.argv[4]) if len(sys.argv) > 4 else 1200
 os.makedirs(out, exist_ok=True)
 idx = json.load(open(os.path.join(mdir, "figure_index.json")))
 groups = sorted(idx["groups"])
@@ -25,6 +25,7 @@ for face, v in views.items():
     stack = []
     for g in groups:
         m = fit(Image.open(os.path.join(mdir, f"{v}_{g}.png")).convert("L"))
+        m = m.point(lambda v: min(255, round(v / 17) * 17))  # 16 grey steps: same edge, a fraction of the bytes
         m.save(os.path.join(out, f"anatomy_{face}_{g}.png"), optimize=True); stack.append(np.asarray(m))
     S = np.stack(stack)                                  # 17 x H x W
     hit = np.where(S.max(0) >= 128, S.argmax(0) + 1, 0).astype(np.uint8)

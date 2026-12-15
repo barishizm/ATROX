@@ -24,17 +24,17 @@ $B stage1.blend  --python head_faceless.py -- stage1f.blend # faceless mannequin
 $B stage1f.blend --python pose_volume.py -- stage1p.blend 13 1.6   # A-pose (13°), athletic soft-tissue field
 $B stage1p.blend --python stage2.py -- stage2.blend renders all     # material, lights, cameras, renders (20° views)
 $B stage2.blend  --python figure_masks.py -- figure                 # one coverage mask per group and view
-python3 app_assets.py renders figure ../../ios/Packages/DesignSystem/Sources/DesignSystem/AnatomyFigure 900
+python3 app_assets.py renders figure ../../ios/Packages/DesignSystem/Sources/DesignSystem/AnatomyFigure 1200
 ```
 
 `export.py` writes a USDZ of the same model for a possible interactive 3D view. The app does not use it.
 
 ## App assets
 
-`app_assets.py` crops both views to one shared frame and scales them to 900 px high. For each view it writes:
+`app_assets.py` crops both views to one shared frame and scales them to 1200 px high (sharp at full width on a 3x phone). For each view it writes:
 
 - `anatomy_<view>_base.png`: the neutral render (RGBA).
-- `anatomy_<view>_<muscle>.png`: one grey coverage mask per muscle; the body occludes correctly.
+- `anatomy_<view>_<muscle>.png`: one grey coverage mask per muscle, posterised to 16 steps; the body occludes correctly.
 - `anatomy_<view>_hit.png`: a hit map. Each pixel's value is the 1-based index of its muscle in `Muscle.allCases`, which is alphabetical by raw value; 0 means no muscle.
 
 The helper scripts handle measuring and checking:
