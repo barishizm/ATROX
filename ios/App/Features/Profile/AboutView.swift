@@ -85,6 +85,9 @@ struct LicenseEntry: Identifiable, Equatable {
         LicenseEntry(
             name: "react-native-body-highlighter (muscle map paths)", license: "MIT",
             url: URL(string: "https://github.com/HichamELBSI/react-native-body-highlighter")!),
+        LicenseEntry(
+            name: "BodyParts3D, © The Database Center for Life Science (anatomical figure, modified)", license: "CC BY 4.0",
+            url: URL(string: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html")!),
     ]
 }
 

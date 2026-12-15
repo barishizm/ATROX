@@ -139,6 +139,12 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
   middle back, neck, quadriceps, shoulders, traps, triceps.
 - **Kas haritası:** `react-native-body-highlighter` (MIT) SVG yolları SwiftUI `Shape`'e çevrilebilir; LICENSE dosyası
   P029'da teyit edilecek ve atıf eklenecek.
+- **Analiz › Kaslar figürü (2026-12-15, kullanıcı kararı):** Analiz sekmesinin Kaslar bölümünde SVG harita yerine
+  BodyParts3D 3.0'dan (DBCLS, **CC BY 4.0**, yalnızca atıf) render edilmiş, hafif açılı (20°) sabit ön/arka anatomik
+  figür kullanılır: nötr taban görsel + kas grubu başına maske + dokunma haritası (`DesignSystem/AnatomyFigure`,
+  `AnatomyFigureView`). Diğer ekranlardaki küçük haritalar SVG olarak kalır. **Z-Anatomy kullanılmaz:** CC BY-SA 4.0
+  ve bakımcısı modeli kullanan uygulamanın tüm kodunun açılmasını istiyor (Z-Anatomy/Models-of-human-anatomy #6, #13,
+  #14). Atıf Hakkında › Açık kaynak lisansları ekranında. Görselleri üreten hat: `tools/anatomy/`.
 
 ## 6. Bilinçli olarak v1.0 dışında bırakılanlar
 

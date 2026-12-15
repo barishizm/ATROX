@@ -27,11 +27,11 @@ struct MuscleOverviewView: View {
                 TextTabs(items: MuscleAnalysisModel.Mode.allCases, selection: modeBinding, title: modeTitle) { "muscle-mode-\($0.rawValue)" }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("muscle-mode-picker")
-                MuscleMapView(intensities: model.intensities, selected: selected) { muscle in
+                AnatomyFigureView(intensities: model.intensities, selected: selected) { muscle in
                     Haptics.play(.light)
                     withAnimation(.snappy) { selected = selected == muscle ? nil : muscle }
                 }
-                .frame(maxWidth: .infinity, maxHeight: 300)
+                .frame(maxWidth: .infinity, maxHeight: 340)
                 .padding(.bottom, Spacing.xs)
                 Divider().overlay(DSColor.separator)
                 if let selected, let row = model.row(for: selected) {
@@ -64,10 +64,6 @@ struct MuscleOverviewView: View {
                         if row.isWeak {
                             Text("muscles.weak").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.warning)
                         }
-                    }
-                    if let next = MuscleMapView.nextInSharedRegion(after: row.muscle, intensities: model.intensities) {
-                        Text("analysis.selection.next \(next.localizedName(locale: locale))")
-                            .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
                     }
                 }
                 Spacer(minLength: Spacing.sm)

@@ -15,3 +15,8 @@ output is cropped to its alpha bounds with 4% padding and saved at 72 px (@2x) a
 
 The water cup icons in `ios/App/Resources/Assets.xcassets/Water{Tea,Glass,Large,Jug}.imageset` are made the same way:
 a Turkish tea glass on a saucer, a short glass of water, a tall glass of water with an ice cube and a glass water jug.
+
+## Anatomy figure
+
+The rendered muscle figure on the Analysis tab comes from BodyParts3D (CC BY 4.0) through the Blender pipeline in
+`anatomy/`. See `anatomy/README.md`.
