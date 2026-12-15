@@ -5,4 +5,6 @@ enum AnalysisRoute: Hashable, Sendable {
     /// Muscle detail page; the value is the catalog muscle name (`"lower_back"`).
     case muscle(String)
     case exerciseScore(catalogId: String)
+    /// Weigh-ins and body measurements (the Profile tab's screen, reached from the body block).
+    case measurements
 }

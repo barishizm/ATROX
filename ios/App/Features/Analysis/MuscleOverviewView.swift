@@ -7,6 +7,9 @@ import SwiftUI
 /// A level key follows, then every muscle as data, grouped by body part.
 struct MuscleOverviewView: View {
     let model: MuscleAnalysisModel
+    /// Weigh-ins and profile for the body block; nil while it loads.
+    var bodyModel: ProfileModel?
+    var onIdealPath: () -> Void = {}
     @Environment(\.locale) private var locale
     @State private var selected: Muscle?
     @ScaledMetric(relativeTo: .callout) private var keyColumn: CGFloat = 104
@@ -17,6 +20,7 @@ struct MuscleOverviewView: View {
             if model.mode == .score, let reason = model.unavailable { DashedNotice(message: unavailableMessage(reason)) }
             legend
             focusLine
+            if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
             musclesSection
         }
     }
