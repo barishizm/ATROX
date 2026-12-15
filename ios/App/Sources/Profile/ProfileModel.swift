@@ -1,6 +1,7 @@
 import DataKit
 import Foundation
 import Observation
+import UIKit
 
 /// State behind the Profile tab: profile, weight history, settings and the consent choice that settings shows.
 @MainActor
@@ -24,6 +25,8 @@ final class ProfileModel {
     /// What the anonymous contribution sent (or would send) for last month; nil while loading or when there is nothing.
     private(set) var contributionPreview: (payload: ContributionPayload, wasSent: Bool)?
     private(set) var contributionPreviewLoaded = false
+    /// Which poses each weigh-in has a progress photo for (on-device only).
+    private(set) var photoIndex: [UUID: Set<ProgressPose>] = [:]
 
     let userId: UUID
     let email: String?
@@ -35,6 +38,7 @@ final class ProfileModel {
     private let health: any HealthService
     private let contributionService: ContributionService?
     private let workouts: (any WorkoutRepository)?
+    let photos: ProgressPhotoStore
     /// Called after the user added a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
     private let now: () -> Date
@@ -44,7 +48,7 @@ final class ProfileModel {
         userId: UUID, email: String?, profiles: any ProfileRepository, measurements: any MeasurementRepository,
         settings: any SettingsRepository, consents: ConsentService, appearance: AppearanceSettings,
         health: any HealthService = UnavailableHealthService(), contribution: ContributionService? = nil,
-        workouts: (any WorkoutRepository)? = nil,
+        workouts: (any WorkoutRepository)? = nil, photos: ProgressPhotoStore = .shared,
         now: @escaping () -> Date = { Date() }, calendar: Calendar = .current
     ) {
         self.userId = userId
@@ -57,6 +61,7 @@ final class ProfileModel {
         self.health = health
         self.contributionService = contribution
         self.workouts = workouts
+        self.photos = photos
         self.now = now
         self.calendar = calendar
     }
@@ -67,6 +72,7 @@ final class ProfileModel {
         do {
             profile = try await profiles.profile(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
+            photoIndex = photos.index(userId: userId)
             settings = try await settingsRepository.settings(userId: userId).input
             try await refreshConsent()
             // This device's choice is authoritative until sync exists (Faz 11); keep the stored row in step with it.
@@ -129,10 +135,30 @@ final class ProfileModel {
     // MARK: Measurements
 
     @discardableResult
-    func addMeasurement(weightKg: Double, date: Date) async -> Bool {
+    func addMeasurement(
+        weightKg: Double, date: Date, bodyFatPct: Double? = nil,
+        circumferences: BodyCircumferences = BodyCircumferences(), photos images: [ProgressPose: UIImage] = [:]
+    ) async -> Bool {
         guard OnboardingRules.isValidWeight(kg: weightKg) else { return false }
+        // One entry per day, as the Calories weigh-in keeps it: a second save that day updates the first, keeping
+        // what the form left empty (body fat, tape sites, photo poses).
+        let sameDay = measurements.first { calendar.isDate($0.input.date, inSameDayAs: date) }
+        var tape = sameDay?.input.circumferences ?? BodyCircumferences()
+        for site in BodyCircumferences.Site.allCases where circumferences[site] != nil { tape[site] = circumferences[site] }
+        let input = MeasurementInput(
+            date: sameDay?.input.date ?? date, weightKg: weightKg, bodyFatPct: bodyFatPct ?? sameDay?.input.bodyFatPct,
+            circumferences: tape
+        )
         let didSave = await perform { [self] in
-            try await measurementRepository.add(MeasurementInput(date: date, weightKg: weightKg), userId: userId)
+            let saved = if let sameDay {
+                try await measurementRepository.update(id: sameDay.id, with: input)
+            } else {
+                try await measurementRepository.add(input, userId: userId)
+            }
+            for (pose, image) in images {
+                try photos.save(image, userId: userId, measurementId: saved.id, pose: pose)
+            }
+            photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
         // Mirror into Health when the user allowed it; a failure there never blocks the local save.
@@ -166,6 +192,8 @@ final class ProfileModel {
     func deleteMeasurement(id: UUID) async {
         await perform { [self] in
             try await measurementRepository.delete(id: id)
+            photos.delete(userId: userId, measurementId: id)
+            photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
     }

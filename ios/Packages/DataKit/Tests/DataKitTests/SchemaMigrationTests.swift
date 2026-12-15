@@ -54,6 +54,11 @@ struct SchemaMigrationTests {
         static var stages: [MigrationStage] { [] }
     }
 
+    private enum Only10: SchemaMigrationPlan {
+        static var schemas: [any VersionedSchema.Type] { [SchemaV10.self] }
+        static var stages: [MigrationStage] { [] }
+    }
+
     private static let versions: [MigrationVersion] = [
         MigrationVersion(name: "V1", schema: SchemaV1.self, plan: Only1.self),
         MigrationVersion(name: "V2", schema: SchemaV2.self, plan: Only2.self),
@@ -64,6 +69,7 @@ struct SchemaMigrationTests {
         MigrationVersion(name: "V7", schema: SchemaV7.self, plan: Only7.self),
         MigrationVersion(name: "V8", schema: SchemaV8.self, plan: Only8.self),
         MigrationVersion(name: "V9", schema: SchemaV9.self, plan: Only9.self),
+        MigrationVersion(name: "V10", schema: SchemaV10.self, plan: Only10.self),
     ]
 
     @Test func everyHistoricalVersionIsCoveredByThePlan() {
@@ -83,7 +89,7 @@ struct SchemaMigrationTests {
             let config = ModelConfiguration(schema: schema, url: folder.appendingPathComponent("ATROX.store"))
             let old = try ModelContainer(for: schema, migrationPlan: version.plan, configurations: config)
             let context = ModelContext(old)
-            let row = BodyMeasurement(userId: testUser, input: MeasurementInput(date: Date(timeIntervalSince1970: 1_700_000_000), weightKg: 82.5),
+            let row = SchemaV1.BodyMeasurement(userId: testUser, input: MeasurementInput(date: Date(timeIntervalSince1970: 1_700_000_000), weightKg: 82.5),
                 now: Date(timeIntervalSince1970: 1_700_000_000))
             rowId = row.id
             context.insert(row)
@@ -95,5 +101,6 @@ struct SchemaMigrationTests {
         #expect(rows.count == 1)
         #expect(rows.first?.id == rowId)
         #expect(rows.first?.weightKg == 82.5)
+        #expect(rows.first?.circumferences.isEmpty == true)
     }
 }

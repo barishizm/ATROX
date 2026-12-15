@@ -106,6 +106,11 @@ public actor SwiftDataMeasurementRepository: MeasurementRepository {
     private func validate(_ input: MeasurementInput) throws {
         guard (20...400).contains(input.weightKg) else { throw DataError.invalidValue("weightKg") }
         if let fat = input.bodyFatPct, !(2...70).contains(fat) { throw DataError.invalidValue("bodyFatPct") }
+        for site in BodyCircumferences.Site.allCases {
+            if let cm = input.circumferences[site], !BodyCircumferences.validRangeCm.contains(cm) {
+                throw DataError.invalidValue("\(site.rawValue)Cm")
+            }
+        }
     }
 }
 

@@ -85,7 +85,8 @@ Bu bölüm bilinçli olarak basit tutuldu: tek kullanıcı kendi verisini düzen
 
 **Kullanıcı verisi (RLS: `user_id = auth.uid()`)**
 
-`profiles` · `user_settings` · `consents` (tür, sürüm, verildi/geri alındı, zaman) · `body_measurements` ·
+`profiles` · `user_settings` · `consents` (tür, sürüm, verildi/geri alındı, zaman) · `body_measurements` (kilo, yağ
+oranı ve 13 isteğe bağlı çevre ölçüsü `*_cm`, schema_35; ilerleme fotoğrafları sunucuya gitmez, yalnızca cihazda) ·
 `custom_exercises` · `routines` · `routine_days` · `routine_exercises` · `workouts` · `workout_exercises` · `sets` ·
 `personal_records` · `score_snapshots` · `insights` · `coach_threads` · `coach_messages` · `coach_memory` · `coach_usage` ·
 `entitlements` (yalnızca servis rolü yazar; işlem+ortam başına bir satır, Pro kuralı `entitlement_tier()`)

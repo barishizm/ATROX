@@ -50,12 +50,18 @@ public struct MeasurementInput: Sendable, Equatable {
     public var weightKg: Double
     public var bodyFatPct: Double?
     public var source: MeasurementSource
+    /// Tape measurements taken the same day (V11); empty for a plain weigh-in.
+    public var circumferences: BodyCircumferences
 
-    public init(date: Date, weightKg: Double, bodyFatPct: Double? = nil, source: MeasurementSource = .manual) {
+    public init(
+        date: Date, weightKg: Double, bodyFatPct: Double? = nil, source: MeasurementSource = .manual,
+        circumferences: BodyCircumferences = BodyCircumferences()
+    ) {
         self.date = date
         self.weightKg = weightKg
         self.bodyFatPct = bodyFatPct
         self.source = source
+        self.circumferences = circumferences
     }
 }
 
@@ -124,7 +130,9 @@ extension BodyMeasurement {
         MeasurementSnapshot(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             syncState: syncState,
-            input: MeasurementInput(date: date, weightKg: weightKg, bodyFatPct: bodyFatPct, source: source)
+            input: MeasurementInput(
+                date: date, weightKg: weightKg, bodyFatPct: bodyFatPct, source: source, circumferences: circumferences
+            )
         )
     }
 }

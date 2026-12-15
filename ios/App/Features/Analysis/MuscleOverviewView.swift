@@ -17,7 +17,7 @@ struct MuscleOverviewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             figureSection
-            if model.mode == .score, let reason = model.unavailable { DashedNotice(message: unavailableMessage(reason)) }
+            if model.mode == .score, let reason = model.unavailable { notice(reason) }
             legend
             focusLine
             if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
@@ -161,6 +161,18 @@ struct MuscleOverviewView: View {
         switch model.mode {
         case .score: model.hasScores ? "analysis.map.hint" : "muscles.empty.score"
         case .load: model.hasLoad ? "analysis.map.hint" : "muscles.empty.load"
+        }
+    }
+
+    /// Without a body weight the note leads straight to the form that fixes it.
+    @ViewBuilder
+    private func notice(_ reason: ScoreUnavailable) -> some View {
+        if reason == .noBodyweight {
+            NavigationLink(value: AnalysisRoute.addMeasurement) { DashedNotice(message: unavailableMessage(reason)) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("muscle-notice-weight")
+        } else {
+            DashedNotice(message: unavailableMessage(reason))
         }
     }
 

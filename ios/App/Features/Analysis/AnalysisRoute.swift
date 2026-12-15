@@ -7,4 +7,6 @@ enum AnalysisRoute: Hashable, Sendable {
     case exerciseScore(catalogId: String)
     /// Weigh-ins and body measurements (the Profile tab's screen, reached from the body block).
     case measurements
+    /// The Add Measurements form (weight, progress photos, tape).
+    case addMeasurement
 }

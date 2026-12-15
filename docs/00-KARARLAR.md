@@ -145,6 +145,20 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
   `AnatomyFigureView`). Diğer ekranlardaki küçük haritalar SVG olarak kalır. **Z-Anatomy kullanılmaz:** CC BY-SA 4.0
   ve bakımcısı modeli kullanan uygulamanın tüm kodunun açılmasını istiyor (Z-Anatomy/Models-of-human-anatomy #6, #13,
   #14). Atıf Hakkında › Açık kaynak lisansları ekranında. Görselleri üreten hat: `tools/anatomy/`.
+  Figür tam genişlikte durur; Güç görünümünde her skorlu kas kendi seviye rengini (`DSColor.level`) alır, altında
+  "Puansız" + altı seviyelik renk açıklaması bulunur (marka renkleri ve 6 seviye korunur, 2026-12-15).
+
+### 5.5 Vücut ölçüleri ve ilerleme fotoğrafları (2026-12-15, kullanıcı kararı)
+
+- Kaslar bölümünde figürün altında vücut bloğu: Kilo, BMI, Yağ oranı, FFMI kutuları; Ölçüler ve İdeal gelişim
+  (Gelişim bölümündeki genel skorun seviyeye göre beklenen hızla karşılaştırması) satırları; ilerleme fotoğrafları.
+  BMI profil boyuyla, FFMI ayrıca yağ oranıyla hesaplanır (`BodyComposition`); eksikse tahmin yapılmaz.
+- Ölçü Ekle ekranı: tarih, kilo (zorunlu), ön/yan/arka fotoğraf ve 13 çevre ölçüsü (boyun, omuz, göğüs, sağ/sol kol,
+  sağ/sol ön kol, bel, kalça, sağ/sol bacak, sağ/sol baldır) + yağ oranı. Çevreler cm saklanır (SchemaV11,
+  `body_measurements.*_cm`, schema_35), birim gösterimde çevrilir.
+- **İlerleme fotoğrafları yalnızca cihazda** tutulur (`ProgressPhotoStore`, Application Support, dosya koruması):
+  sunucuya ve Storage'a gönderilmez, senkronize olmaz; kullanıcı çıkış yaptığında silinir. Bulut yedeği ayrı bir
+  gizlilik kararı gerektirir.
 
 ## 6. Bilinçli olarak v1.0 dışında bırakılanlar
 

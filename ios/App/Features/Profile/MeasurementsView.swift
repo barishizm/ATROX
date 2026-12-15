@@ -26,6 +26,7 @@ struct MeasurementsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
+            if !latestTape.isEmpty { tapeSection }
             if model.isHealthAvailable { healthSection }
             if !model.measurements.isEmpty {
                 Section("measurements.history") {
@@ -50,7 +51,7 @@ struct MeasurementsView: View {
                     .accessibilityIdentifier("measurements-add")
             }
         }
-        .sheet(isPresented: $showingAdd) { AddMeasurementSheet(model: model) }
+        .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
         .accessibilityIdentifier("measurements-screen")
     }
 
@@ -103,6 +104,38 @@ struct MeasurementsView: View {
             Text("measurements.change").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The newest reading of each tape site, with its step from the reading before it.
+    private var latestTape: [(site: BodyCircumferences.Site, value: Double, step: Double?)] {
+        BodyCircumferences.Site.allCases.compactMap { site in
+            let readings = model.measurements.compactMap { $0.input.circumferences[site] }
+            guard let value = readings.first else { return nil }
+            return (site, value, readings.dropFirst().first.map { value - $0 })
+        }
+    }
+
+    private var tapeSection: some View {
+        let inches = model.lengthUnit == .feetInches
+        let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).locale(locale)
+        return Section("measurements.tape.title") {
+            ForEach(latestTape, id: \.site) { row in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(LocalizedStringKey.dynamic("measurements.site.\(row.site.rawValue)")).foregroundStyle(DSColor.textPrimary)
+                    Spacer(minLength: Spacing.sm)
+                    if let step = row.step, abs(step) >= 0.05 {
+                        Text(verbatim: (inches ? step / 2.54 : step).formatted(format.sign(strategy: .always())))
+                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    }
+                    Text(verbatim: "\((inches ? row.value / 2.54 : row.value).formatted(format)) \(inches ? "in" : "cm")")
+                        .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                }
+                .frame(minHeight: HitTarget.minimum - 8)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .workoutListRow()
+        .accessibilityIdentifier("measurements-tape")
     }
 
     /// Apple Health (P023): importing is an explicit button; the permission sheet appears on its first press.
@@ -217,69 +250,5 @@ struct WeightChart: View {
             points: points.map { ChartSeriesPoint(date: $0.date, value: unit.value(fromKilograms: $0.kilograms)) },
             yTitle: String(localized: "measurements.chart.title", locale: locale), unit: unit.symbol, locale: locale))
         .accessibilityIdentifier("weight-chart")
-    }
-}
-
-private struct AddMeasurementSheet: View {
-    let model: ProfileModel
-    @State private var weightText = ""
-    @State private var date = Date()
-    @State private var showsInvalid = false
-    @State private var isSaving = false
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        Text("measurements.add.weight")
-                        TextField("", text: $weightText)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("measurement-weight")
-                        Text(verbatim: model.weightUnit.symbol).foregroundStyle(DSColor.textSecondary)
-                    }
-                    DatePicker("measurements.add.date", selection: $date, in: ...Date(), displayedComponents: .date)
-                }
-                .workoutListRow()
-                if showsInvalid || model.actionFailed {
-                    Text("measurements.add.invalid").font(DSFont.footnote).foregroundStyle(DSColor.error)
-                }
-            }
-            .profileForm()
-            .navigationTitle("measurements.add")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("profile.edit.save", action: save)
-                        .disabled(weightText.isEmpty || isSaving)
-                        .accessibilityIdentifier("measurement-save")
-                }
-            }
-            .task {
-                if weightText.isEmpty, let kg = model.latestWeightKg {
-                    weightText = model.weightUnit.value(fromKilograms: kg)
-                        .formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
-                }
-            }
-        }
-        .presentationDetents([.medium])
-    }
-
-    private func save() {
-        guard let kg = WeightFormat.kilograms(from: weightText, unit: model.weightUnit, locale: locale),
-              OnboardingRules.isValidWeight(kg: kg) else {
-            showsInvalid = true
-            return
-        }
-        showsInvalid = false
-        isSaving = true
-        Task {
-            if await model.addMeasurement(weightKg: kg, date: date) { Haptics.play(.success); dismiss() }
-            isSaving = false
-        }
     }
 }

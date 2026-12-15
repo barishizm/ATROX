@@ -159,6 +159,7 @@ struct MainTabView: View {
                         case .exerciseScore(let id): ExerciseScoreView(exerciseID: id)
                         case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
                         case .measurements: AnalysisMeasurementsView()
+                        case .addMeasurement: AnalysisMeasurementsView(adding: true)
                         }
                     }
             }

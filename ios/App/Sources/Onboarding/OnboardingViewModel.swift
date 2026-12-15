@@ -468,7 +468,10 @@ final class OnboardingViewModel {
         let input = MeasurementInput(date: today, weightKg: draft.weightKg, source: .manual)
         if let latest = try await measurements.latest(userId: userId),
            latest.input.source == .manual, calendar.isDate(latest.input.date, inSameDayAs: today) {
-            try await measurements.update(id: latest.id, with: input)
+            // Keep any tape measurements already taken that day.
+            var kept = input
+            kept.circumferences = latest.input.circumferences
+            try await measurements.update(id: latest.id, with: kept)
         } else {
             try await measurements.add(input, userId: userId)
         }

@@ -32,9 +32,15 @@ struct BodyOverviewSection: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("body-ideal-path")
             if model.measurements.isEmpty {
-                DashedNotice(message: "body.empty.message", title: "body.empty.title").padding(.top, Spacing.xs)
-                    .accessibilityIdentifier("body-empty")
+                NavigationLink(value: AnalysisRoute.addMeasurement) {
+                    DashedNotice(message: "body.empty.message", title: "body.empty.title")
+                }
+                .buttonStyle(.plain)
+                .padding(.top, Spacing.xs)
+                .accessibilityIdentifier("body-empty")
             }
+            ProgressPhotosStrip(model: model)
+                .padding(.top, Spacing.md)
         }
         .accessibilityIdentifier("body-overview")
     }
@@ -131,15 +137,17 @@ struct BodyLinkRow: View {
     }
 }
 
-/// The measurements screen reached from Analysis; it loads its own profile model like the other pushed pages.
+/// The measurements screen (or straight its Add form) reached from Analysis; it loads its own profile model like the
+/// other pushed pages.
 struct AnalysisMeasurementsView: View {
+    var adding = false
     @Environment(AppContainer.self) private var container
     @State private var model: ProfileModel?
 
     var body: some View {
         Group {
             if let model {
-                MeasurementsView(model: model)
+                if adding { AddMeasurementView(model: model) } else { MeasurementsView(model: model) }
             } else {
                 LoadingState()
             }
@@ -148,6 +156,123 @@ struct AnalysisMeasurementsView: View {
             guard model == nil, let created = await container.makeProfileModel() else { return }
             await created.load()
             model = created
+        }
+    }
+}
+
+/// Progress photo sets, newest first: three small frames and the day each. Empty, it is one dashed invitation that
+/// opens the Add Measurements form. Photos stay on the device (`ProgressPhotoStore`).
+struct ProgressPhotosStrip: View {
+    let model: ProfileModel
+    @State private var viewing: PhotoRef?
+    @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .body) private var thumbWidth: CGFloat = 64
+
+    struct PhotoRef: Identifiable, Hashable {
+        let measurementId: UUID
+        let pose: ProgressPose
+        var id: String { "\(measurementId)-\(pose.rawValue)" }
+    }
+
+    private var sets: [MeasurementSnapshot] {
+        Array(model.measurements.filter { !(model.photoIndex[$0.id] ?? []).isEmpty }.prefix(12))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            WorkoutSectionTitle("measurements.photos").padding(.horizontal, Spacing.xs)
+            if sets.isEmpty {
+                NavigationLink(value: AnalysisRoute.addMeasurement) { empty }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("body-photos-empty")
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: Spacing.md) {
+                        ForEach(sets) { set in photoSet(set) }
+                    }
+                    .padding(.horizontal, Spacing.xs)
+                }
+                .scrollIndicators(.hidden)
+                .accessibilityIdentifier("body-photos")
+            }
+        }
+        .fullScreenCover(item: $viewing) { ref in
+            PhotoViewer(image: model.photos.image(userId: model.userId, measurementId: ref.measurementId, pose: ref.pose))
+        }
+    }
+
+    private var empty: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+        return VStack(spacing: Spacing.md) {
+            Image(systemName: "photo.on.rectangle.angled").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
+                .frame(width: 56, height: 56).background(DSColor.surfaceOverlay, in: Circle())
+                .accessibilityHidden(true)
+            Text("body.photos.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .overlay(shape.strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 5])))
+        .contentShape(shape)
+    }
+
+    private func photoSet(_ set: MeasurementSnapshot) -> some View {
+        let poses = model.photoIndex[set.id] ?? []
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.xs) {
+                ForEach(ProgressPose.allCases.filter { poses.contains($0) }) { pose in
+                    Button { viewing = PhotoRef(measurementId: set.id, pose: pose) } label: {
+                        PhotoThumb(url: model.photos.url(userId: model.userId, measurementId: set.id, pose: pose))
+                            .frame(width: thumbWidth, height: thumbWidth * 4 / 3)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(LocalizedStringKey.dynamic("measurements.pose.\(pose.rawValue)")))
+                }
+            }
+            Text(set.input.date, format: .dateTime.day().month(.abbreviated).year().locale(locale))
+                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        }
+    }
+}
+
+/// A small photo decoded off the main thread.
+private struct PhotoThumb: View {
+    let url: URL
+    @State private var image: UIImage?
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
+            .fill(DSColor.surfaceOverlay)
+            .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .task(id: url) {
+                let path = url.path(percentEncoded: false)
+                image = await Task.detached(priority: .utility) {
+                    UIImage(contentsOfFile: path)?.preparingThumbnail(of: CGSize(width: 240, height: 320))
+                }.value
+            }
+    }
+}
+
+/// One progress photo filling the screen.
+private struct PhotoViewer: View {
+    let image: UIImage?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.black.ignoresSafeArea()
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityHidden(true)
+            }
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(DSFont.headline).foregroundStyle(.white)
+                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                    .background(Color.white.opacity(0.15), in: Circle())
+            }
+            .accessibilityLabel(Text("common.done"))
+            .padding(Spacing.md)
         }
     }
 }

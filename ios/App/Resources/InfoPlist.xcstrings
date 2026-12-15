@@ -41,13 +41,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX uses the camera to photograph meals for calorie estimates, to scan product barcodes, and to take photos you send to the AI Coach. A photo is only sent when you tap to analyze or send it."
+            "value" : "ATROX uses the camera to photograph meals for calorie estimates, to scan product barcodes, to take photos you send to the AI Coach, and to take progress photos. A meal or Coach photo is only sent when you tap to analyze or send it; progress photos stay on your device."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX kamerayı kalori tahmini için yemek fotoğrafı çekmek, ürün barkodu okumak ve AI Koç’a göndereceğin fotoğrafları çekmek için kullanır. Fotoğraf yalnızca analiz et veya gönder’e dokunduğunda gönderilir."
+            "value" : "ATROX kamerayı kalori tahmini için yemek fotoğrafı çekmek, ürün barkodu okumak, AI Koç’a göndereceğin fotoğrafları ve ilerleme fotoğraflarını çekmek için kullanır. Yemek ve Koç fotoğrafları yalnızca analiz et veya gönder’e dokunduğunda gönderilir; ilerleme fotoğrafları cihazında kalır."
           }
         }
       }

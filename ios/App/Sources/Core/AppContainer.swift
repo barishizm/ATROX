@@ -205,6 +205,8 @@ final class AppContainer {
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
         purchases.stop()
         await sync?.signOut(keepingUnsynced: !wipesUnsyncedData)
+        // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.
+        if wipesUnsyncedData { ProgressPhotoStore.shared.deleteAll() }
     }
 
     /// Lets the Live Activity buttons ("skip", "+15 s") drive the rest timer (P038).
