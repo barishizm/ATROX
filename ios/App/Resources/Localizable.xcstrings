@@ -30787,13 +30787,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To answer for you, the coach needs to see part of your training data."
+            "value" : "To answer for you, the coach looks at part of your data."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sana özel yanıt verebilmesi için koçun antrenman verinin bir kısmını görmesi gerekir."
+            "value" : "Sana özel yanıt verebilmek için koç, verinin bir kısmını görür."
           }
         }
       }
@@ -30804,13 +30804,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile summary, scores, workout history and what you send the coach"
+            "value" : "Your profile, scores, workouts and what you send the coach"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil özetin, skorların, antrenman geçmişin ve koça gönderdiklerin"
+            "value" : "Profilin, skorların, antrenmanların ve koça gönderdiklerin"
           }
         }
       }
@@ -30821,30 +30821,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go through ATROX’s server to DeepSeek, which runs the AI model"
+            "value" : "Sent to a third-party AI service"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX sunucusu üzerinden yapay zekâ modelini işleten DeepSeek’e gider"
-          }
-        }
-      }
-    },
-    "coach.consent.short.notsent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your name, email, account identifiers and raw Apple Health data are never sent"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adın, e-postan, hesap kimliklerin ve Apple Sağlık’tan ham veriler gönderilmez"
+            "value" : "Üçüncü taraf bir yapay zekâ hizmetine gönderilir"
           }
         }
       }
