@@ -68,13 +68,17 @@ struct AddMeasurementView: View {
         .navigationTitle("measurements.add")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // While typing, the keyboard's Done takes the bottom; Save comes back with the keyboard gone.
+            // While typing the keyboard owns the bottom; Save comes back with the keyboard gone.
             if focusedField == nil { saveBar }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("common.done") { focusedField = nil }
+            // The number pad has no return key; Done sits in the bar so it never covers the field being typed in.
+            // The item stays put and only its button comes and goes: swapping toolbar items rebuilds the bar and drops focus.
+            ToolbarItem(placement: .confirmationAction) {
+                if focusedField != nil {
+                    Button("common.done") { focusedField = nil }
+                        .accessibilityIdentifier("measurement-done")
+                }
             }
         }
         .task {

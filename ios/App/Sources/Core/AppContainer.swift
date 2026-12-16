@@ -31,6 +31,8 @@ final class AppContainer {
     @ObservationIgnored var sessionIsOpen = false
     /// The signed-in user as of the last session restore; cleared whenever a session ends.
     @ObservationIgnored private var cachedUser: AuthUser?
+    /// The Analysis tab's loaded profile model, shared with the measurement pages it pushes so they open at once.
+    @ObservationIgnored var analysisProfileModel: ProfileModel?
     let authFlow: AuthFlowModel
     let passwordRecovery: PasswordRecoveryModel
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
@@ -184,6 +186,7 @@ final class AppContainer {
     /// Everything that belongs to the signed-in user and must not outlive the session.
     private func endSession(wipesUnsyncedData: Bool) async {
         cachedUser = nil
+        analysisProfileModel = nil
         adminAccess = .none
         workoutEventsTask?.cancel()
         workoutEventsTask = nil

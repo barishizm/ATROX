@@ -137,8 +137,9 @@ struct BodyLinkRow: View {
     }
 }
 
-/// The measurements screen (or straight its Add form) reached from Analysis; it loads its own profile model like the
-/// other pushed pages.
+/// The measurements screen (or straight its Add form) reached from Analysis. It shows the profile model the Analysis
+/// tab already loaded (`AppContainer.analysisProfileModel`), so it opens without a wait; only without one does it load
+/// its own.
 struct AnalysisMeasurementsView: View {
     var adding = false
     @Environment(AppContainer.self) private var container
@@ -146,14 +147,15 @@ struct AnalysisMeasurementsView: View {
 
     var body: some View {
         Group {
-            if let model {
+            if let model = model ?? container.analysisProfileModel {
                 if adding { AddMeasurementView(model: model) } else { MeasurementsView(model: model) }
             } else {
                 LoadingState()
             }
         }
         .task {
-            guard model == nil, let created = await container.makeProfileModel() else { return }
+            guard model == nil, container.analysisProfileModel == nil else { return }
+            guard let created = await container.makeProfileModel() else { return }
             await created.load()
             model = created
         }

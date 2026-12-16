@@ -178,12 +178,18 @@ struct AnalysisRootView: View {
             return
         }
         model = created
+        // The body block loads alongside the muscles, so neither waits on the other.
+        async let body: Void = prepareBody()
         await created.load()
-        if let body = await container.makeProfileModel() {
-            await body.load()
-            bodyModel = body
-        }
+        await body
         if rebuild { await prepareSection() }
+    }
+
+    private func prepareBody() async {
+        guard let body = await container.makeProfileModel() else { return }
+        await body.load()
+        bodyModel = body
+        container.analysisProfileModel = body
     }
 }
 
