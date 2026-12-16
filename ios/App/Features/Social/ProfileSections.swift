@@ -46,7 +46,11 @@ struct ProfileSections: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            if showsStats, let stats = view.stats { StatsStrip(stats: stats) }
+            // Workout counts are activity: the server sends them as 0 unless the viewer may see activity (schema_36),
+            // so they are drawn only then. With no counts and no shared score there is nothing to show.
+            if showsStats, let stats = view.stats, view.activityAccess == .visible || stats.score != nil {
+                StatsStrip(stats: stats, showsCounts: view.activityAccess == .visible)
+            }
             ForEach(ProfileSection.allCases, id: \.self) { section in
                 let access = section.access(in: view)
                 if access != .hidden || ownProfile != nil {
@@ -149,17 +153,20 @@ private struct LockedRow: View {
 
 private struct StatsStrip: View {
     let stats: SharedStats
+    var showsCounts = true
     @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: 0) {
-            cell("social.stat.week", value: "\(stats.weeklyWorkouts)")
-            if stats.workoutsTotal > 0 {
-                Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32)
-                cell("social.stat.total", value: stats.workoutsTotal.formatted(.number.locale(locale)))
+            if showsCounts {
+                cell("social.stat.week", value: "\(stats.weeklyWorkouts)")
+                if stats.workoutsTotal > 0 {
+                    Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32)
+                    cell("social.stat.total", value: stats.workoutsTotal.formatted(.number.locale(locale)))
+                }
             }
             if let score = stats.score {
-                Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32)
+                if showsCounts { Rectangle().fill(DSColor.separator).frame(width: 0.5, height: 32) }
                 cell("social.stat.score", value: "\(score)", footnote: ScoreLevel(score: Double(score)).localizedName(locale: locale))
             }
         }

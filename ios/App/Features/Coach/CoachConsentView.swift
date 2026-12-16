@@ -10,36 +10,43 @@ import SwiftUI
 struct CoachConsentView: View {
     let model: CoachConsentModel
 
+    /// Apple 5.1.2(i) and GDPR Art. 7(3)/13 ask, before consent, for: what is shared, with which third-party AI, why,
+    /// and that it can be withdrawn. Those four stay here; everything else lives behind "Read the details".
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                        .font(.title2).foregroundStyle(DSColor.accent)
-                        .frame(width: 56, height: 56)
-                        .background(Circle().fill(DSColor.surfaceRaised))
-                        .accessibilityHidden(true)
-                    Text("coach.consent.short.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    Text("coach.consent.short.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
-                }
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    point("chart.bar.doc.horizontal", "coach.consent.short.sent")
-                    point("arrow.up.forward.circle", "coach.consent.short.recipient")
-                    point("eye.slash", "coach.consent.short.notsent")
-                    point("arrow.uturn.backward.circle", "coach.consent.short.withdraw")
-                }
-                NavigationLink { CoachConsentDetailView() } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Text("coach.consent.details")
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: Spacing.xl) {
+                    VStack(spacing: Spacing.md) {
+                        // Scales with Dynamic Type like the text below it, so the page keeps its proportions.
+                        Text(verbatim: "ATROX")
+                            .font(.system(.largeTitle, design: .rounded, weight: .black)).tracking(4)
+                            .foregroundStyle(DSColor.textPrimary)
+                            .accessibilityLabel(Text("coach.consent.short.title"))
+                            .accessibilityAddTraits(.isHeader)
+                        Text("coach.consent.short.intro").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .multilineTextAlignment(.center)
                     }
-                    .font(DSFont.callout.weight(.semibold))
-                    .foregroundStyle(DSColor.accent)
-                    .frame(minHeight: HitTarget.minimum)
+                    // Each point is kept to two lines at the default text size.
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        point("chart.bar.doc.horizontal", "coach.consent.short.sent")
+                        point("arrow.up.forward.circle", "coach.consent.short.recipient")
+                        point("arrow.uturn.backward.circle", "coach.consent.short.withdraw")
+                    }
+                    NavigationLink { CoachConsentDetailView() } label: {
+                        HStack(spacing: Spacing.xs) {
+                            Text("coach.consent.details")
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                        .font(DSFont.callout.weight(.semibold))
+                        .foregroundStyle(DSColor.accent)
+                        .frame(minHeight: HitTarget.minimum)
+                    }
+                    .accessibilityIdentifier("coach-consent-details")
                 }
-                .accessibilityIdentifier("coach-consent-details")
+                .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .padding(.horizontal, Spacing.lg).padding(.top, Spacing.md).padding(.bottom, Spacing.lg)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .accessibilityIdentifier("coach-consent")
@@ -63,7 +70,7 @@ struct CoachConsentView: View {
             Button { Task { await model.accept() } } label: {
                 Text("coach.consent.accept").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
+            .buttonStyle(.glassProminent).tint(DSColor.accentFill)
             .accessibilityIdentifier("coach-consent-accept")
             Button { Task { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)

@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(
             name: "DesignSystem",
-            resources: [.process("Resources")],
+            resources: [.process("Resources"), .copy("AnatomyFigure")],
             swiftSettings: [.swiftLanguageMode(.v6), .enableUpcomingFeature("StrictConcurrency")]
         ),
         .testTarget(

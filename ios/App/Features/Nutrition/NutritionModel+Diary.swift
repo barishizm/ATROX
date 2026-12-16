@@ -118,7 +118,8 @@ extension NutritionModel {
         do {
             if let latest = weights.first, calendar.isDate(latest.input.date, inSameDayAs: now()) {
                 _ = try await measurementRepository.update(id: latest.id, with: MeasurementInput(
-                    date: latest.input.date, weightKg: next, bodyFatPct: latest.input.bodyFatPct, source: latest.input.source
+                    date: latest.input.date, weightKg: next, bodyFatPct: latest.input.bodyFatPct, source: latest.input.source,
+                    circumferences: latest.input.circumferences
                 ))
             } else {
                 _ = try await measurementRepository.add(input, userId: userId)

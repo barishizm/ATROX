@@ -177,22 +177,20 @@ import Testing
         #expect(recorder.requests.withLock { $0.first?.url?.path } == "/rest/v1/rpc/follow_user")
     }
 
-    @Test func olderServersAreRecognisedAndSavedWithTheLegacyFunction() async throws {
+    @Test func olderServersAreRecognisedAndNoLegacyFunctionIsCalled() async throws {
         let missing = service(status: 404, body: #"{"code":"PGRST202","message":"Could not find the function"}"#)
         await #expect(throws: SocialError.unsupported) { _ = try await missing.followList(.followers, of: nil) }
 
+        // The friend-era functions are closed to clients (schema_37): a missing save function is reported, not worked around.
         let recorder = Recorder()
-        let legacy = SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "a", accessToken: { "t" }) { request in
+        let old = SupabaseSocialService(baseURL: URL(string: "https://x.test")!, anonKey: "a", accessToken: { "t" }) { request in
             recorder.requests.withLock { $0.append(request) }
-            if request.url?.path.hasSuffix("update_my_social_profile") == true {
-                return (Data(), HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!)
-            }
-            let row = #"{"username":"me","display_name":"Me","avatar_emoji":"💪","avatar_color":"ember","is_discoverable":false,"share_score":false}"#
-            return (Data(row.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            return (Data(), HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!)
         }
-        let saved = try await legacy.saveProfile(SocialProfile(username: "me", displayName: "Me"))
-        #expect(saved.username == "me" && saved.isPrivate)
-        #expect(recorder.requests.withLock { $0.last?.url?.path } == "/rest/v1/rpc/upsert_my_profile")
+        await #expect(throws: SocialError.unsupported) { _ = try await old.saveProfile(SocialProfile(username: "me", displayName: "Me")) }
+        await #expect(throws: SocialError.unsupported) { _ = try await old.ranking(.score) }
+        #expect(recorder.requests.withLock { $0.map { $0.url?.path ?? "" } }
+            == ["/rest/v1/rpc/update_my_social_profile", "/rest/v1/rpc/follow_leaderboard"])
     }
 }
 

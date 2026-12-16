@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 
 extension SchemaV1 {
-    /// Weight (and optional body fat) on a given day. Mirrors `public.body_measurements`.
+    /// Weight (and optional body fat) on a given day. Frozen V1 class: since V11 the live model is
+    /// `SchemaV11.BodyMeasurement`, which adds the tape measurements.
     @Model
     public final class BodyMeasurement: SyncableRecord {
         @Attribute(.unique) public var id: UUID

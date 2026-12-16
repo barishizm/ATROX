@@ -96,6 +96,24 @@ struct SyncEngineTests {
         #expect(try device.fetch(BodyMeasurement.self, id: row.id)?.syncState == .synced)
     }
 
+    @Test func tapeMeasurementsSyncBetweenDevices() async throws {
+        let server = server()
+        let deviceA = try SyncDevice(server: server, clock: TestClock())
+        let deviceB = try SyncDevice(server: server, clock: TestClock())
+        var tape = BodyCircumferences()
+        tape.rightArmCm = 38.5
+        let row = try await deviceA.measurements.add(
+            MeasurementInput(date: deviceA.clock.now, weightKg: 80, circumferences: tape), userId: testUser
+        )
+        try await deviceA.engine.sync()
+        #expect(await server.row(.bodyMeasurements, id: row.id)?["right_arm_cm"] == .number(38.5))
+        #expect(await server.row(.bodyMeasurements, id: row.id)?["waist_cm"]?.isNull == true)
+
+        try await deviceB.engine.sync()
+        let copy = try #require(try await deviceB.measurements.all(userId: testUser).first)
+        #expect(copy.input.circumferences == tape)
+    }
+
     @Test func dataMovesBetweenTwoDevices() async throws {
         let server = server()
         let deviceA = try SyncDevice(server: server, clock: TestClock())

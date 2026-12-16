@@ -2,6 +2,7 @@ import DataKit
 import Foundation
 import SwiftData
 import Testing
+import UIKit
 
 @testable import ATROX
 
@@ -17,7 +18,10 @@ struct ProfileModelTests {
 
     private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    static func makeHarness(profile: Bool = true, health: any HealthService = UnavailableHealthService()) async throws -> Harness {
+    static func makeHarness(
+        profile: Bool = true, health: any HealthService = UnavailableHealthService(),
+        photos: ProgressPhotoStore = ProgressPhotoStore(root: FileManager.default.temporaryDirectory.appending(path: "ProgressPhotos-\(UUID())"))
+    ) async throws -> Harness {
         let container = try DataStore.inMemory()
         let defaults = UserDefaults(suiteName: "ProfileModelTests-\(UUID())")!
         let appearance = AppearanceSettings(defaults: defaults)
@@ -35,7 +39,7 @@ struct ProfileModelTests {
         let model = ProfileModel(
             userId: userId, email: "ada@example.com", profiles: profiles, measurements: measurements,
             settings: SwiftDataSettingsRepository(modelContainer: container), consents: consentService,
-            appearance: appearance, health: health, now: { now }, calendar: Calendar(identifier: .gregorian)
+            appearance: appearance, health: health, photos: photos, now: { now }, calendar: Calendar(identifier: .gregorian)
         )
         return Harness(model: model, appearance: appearance, consents: consentService, measurements: measurements, userId: userId)
     }
@@ -93,6 +97,31 @@ struct ProfileModelTests {
         let newest = try #require(env.model.measurements.first)
         await env.model.deleteMeasurement(id: newest.id)
         #expect(env.model.measurements.map(\.input.weightKg) == [71])
+    }
+
+    @Test func aSecondSaveTheSameDayUpdatesThatEntryAndKeepsWhatItLeftEmpty() async throws {
+        let env = try await Self.makeHarness()
+        await env.model.load()
+        var first = BodyCircumferences()
+        first.waistCm = 82
+        first.neckCm = 38
+        #expect(await env.model.addMeasurement(weightKg: 80, date: Self.now, bodyFatPct: 15, circumferences: first))
+        var second = BodyCircumferences()
+        second.waistCm = 81
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: 30, height: 40)).image { _ in }
+        #expect(await env.model.addMeasurement(weightKg: 79.5, date: Self.now.addingTimeInterval(3_600), circumferences: second,
+            photos: [.front: photo]))
+
+        #expect(env.model.measurements.count == 1)
+        let entry = try #require(env.model.measurements.first)
+        #expect(entry.input.weightKg == 79.5)
+        #expect(entry.input.bodyFatPct == 15)
+        #expect(entry.input.circumferences.waistCm == 81)
+        #expect(entry.input.circumferences.neckCm == 38)
+        #expect(env.model.photoIndex[entry.id] == [.front])
+
+        await env.model.deleteMeasurement(id: entry.id)
+        #expect(env.model.photoIndex.isEmpty)
     }
 
     @Test func unitSwitchUpdatesProfileAndSettingsTogether() async throws {

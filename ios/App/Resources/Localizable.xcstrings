@@ -30787,13 +30787,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To answer for you, the coach needs to see part of your training data."
+            "value" : "To answer for you, the coach looks at part of your data."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sana özel yanıt verebilmesi için koçun antrenman verinin bir kısmını görmesi gerekir."
+            "value" : "Sana özel yanıt verebilmek için koç, verinin bir kısmını görür."
           }
         }
       }
@@ -30804,13 +30804,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile summary, scores, workout history and what you send the coach"
+            "value" : "Your profile, scores, workouts and what you send the coach"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil özetin, skorların, antrenman geçmişin ve koça gönderdiklerin"
+            "value" : "Profilin, skorların, antrenmanların ve koça gönderdiklerin"
           }
         }
       }
@@ -30821,30 +30821,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go through ATROX’s server to DeepSeek, which runs the AI model"
+            "value" : "Sent to a third-party AI service"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX sunucusu üzerinden yapay zekâ modelini işleten DeepSeek’e gider"
-          }
-        }
-      }
-    },
-    "coach.consent.short.notsent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your name, email, account identifiers and raw Apple Health data are never sent"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adın, e-postan, hesap kimliklerin ve Apple Sağlık’tan ham veriler gönderilmez"
+            "value" : "Üçüncü taraf bir yapay zekâ hizmetine gönderilir"
           }
         }
       }
@@ -38412,6 +38395,694 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir yerimde ağrı ya da rahatsızlık var ve güvenle antrenmana devam etmek istiyorum. Önce bana nerenin ağrıdığını ve hangi hareketlerin kötüleştirdiğini sor.\nSonra:\n1. Her zamanki hareketlerimden hangilerini bırakmam ya da değiştirmem gerektiğini ve yerine ne koyacağımı söyle.\n2. Programımın geri kalanını nasıl sürdüreceğimi öner.\n3. Durup bir doktora ya da fizyoterapiste gitmem gerektiğini gösteren uyarı işaretlerini söyle.\nTeşhis koyma; tavsiyelerin genel ve temkinli olsun."
+          }
+        }
+      }
+    },
+    "muscles.legend.unscored" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not scored"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puansız"
+          }
+        }
+      }
+    },
+    "body.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut"
+          }
+        }
+      }
+    },
+    "body.stat.weight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodyweight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo"
+          }
+        }
+      }
+    },
+    "body.stat.bmi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BMI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BMI"
+          }
+        }
+      }
+    },
+    "body.stat.fat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body fat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ oranı"
+          }
+        }
+      }
+    },
+    "body.stat.ffmi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FFMI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FFMI"
+          }
+        }
+      }
+    },
+    "body.stat.needsHeight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your height in Profile"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boyunu Profil'e ekle"
+          }
+        }
+      }
+    },
+    "body.stat.needsFat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a body-fat reading"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ oranı gerekli"
+          }
+        }
+      }
+    },
+    "body.measurements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measurements"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçüler"
+          }
+        }
+      }
+    },
+    "body.measurements.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track visible progress over time"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünen gelişimini zaman içinde izle"
+          }
+        }
+      }
+    },
+    "body.ideal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideal progress"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İdeal gelişim"
+          }
+        }
+      }
+    },
+    "body.ideal.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how your progress matches the pace expected for your level"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelişiminin seviyene göre beklenen hıza ne kadar uyduğunu gör"
+          }
+        }
+      }
+    },
+    "body.empty.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your body data shows here"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut verilerin burada görünecek"
+          }
+        }
+      }
+    },
+    "body.empty.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your weight and measurements, and your sex and height in Profile, to see your body figures."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut verilerini görmek için kilonu ve ölçülerini ekle; cinsiyetini ve boyunu Profil'de gir."
+          }
+        }
+      }
+    },
+    "measurements.photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress photos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlerleme fotoğrafları"
+          }
+        }
+      }
+    },
+    "measurements.photos.info.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your photos stay on this phone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafların bu telefonda kalır"
+          }
+        }
+      }
+    },
+    "measurements.photos.info.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress photos are stored only on this device and are never sent to ATROX's servers. Signing out deletes them."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlerleme fotoğrafları yalnızca bu cihazda saklanır, ATROX sunucularına hiç gönderilmez. Çıkış yaptığında silinir."
+          }
+        }
+      }
+    },
+    "measurements.pose.front" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önden"
+          }
+        }
+      }
+    },
+    "measurements.pose.side" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yandan"
+          }
+        }
+      }
+    },
+    "measurements.pose.back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadan"
+          }
+        }
+      }
+    },
+    "measurements.photo.camera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take photo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf çek"
+          }
+        }
+      }
+    },
+    "measurements.photo.library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from library"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitaplıktan seç"
+          }
+        }
+      }
+    },
+    "measurements.photo.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        }
+      }
+    },
+    "measurements.region.upper" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upper body"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üst vücut"
+          }
+        }
+      }
+    },
+    "measurements.region.core" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gövde"
+          }
+        }
+      }
+    },
+    "measurements.region.lower" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower body"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt vücut"
+          }
+        }
+      }
+    },
+    "measurements.site.neck" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neck"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boyun"
+          }
+        }
+      }
+    },
+    "measurements.site.shoulder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoulders"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omuz"
+          }
+        }
+      }
+    },
+    "measurements.site.chest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göğüs"
+          }
+        }
+      }
+    },
+    "measurements.site.rightArm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right arm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ kol"
+          }
+        }
+      }
+    },
+    "measurements.site.leftArm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left arm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol kol"
+          }
+        }
+      }
+    },
+    "measurements.site.rightForearm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right forearm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ ön kol"
+          }
+        }
+      }
+    },
+    "measurements.site.leftForearm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left forearm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol ön kol"
+          }
+        }
+      }
+    },
+    "measurements.site.waist" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waist"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bel"
+          }
+        }
+      }
+    },
+    "measurements.site.hip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hips"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalça"
+          }
+        }
+      }
+    },
+    "measurements.site.rightThigh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right thigh"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ bacak"
+          }
+        }
+      }
+    },
+    "measurements.site.leftThigh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left thigh"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol bacak"
+          }
+        }
+      }
+    },
+    "measurements.site.rightCalf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right calf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ baldır"
+          }
+        }
+      }
+    },
+    "measurements.site.leftCalf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left calf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol baldır"
+          }
+        }
+      }
+    },
+    "measurements.add.bodyFat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body fat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağ oranı"
+          }
+        }
+      }
+    },
+    "measurements.add.invalid.all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the values: weight is required, the others must be realistic."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değerleri kontrol et: kilo zorunlu, diğerleri gerçekçi olmalı."
+          }
+        }
+      }
+    },
+    "measurements.tape.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tape measurements"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çevre ölçüleri"
+          }
+        }
+      }
+    },
+    "body.photos.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take photos as often as you like to track your progress accurately"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelişimini doğru izlemek için istediğin sıklıkta fotoğraf çekmeye başla"
           }
         }
       }

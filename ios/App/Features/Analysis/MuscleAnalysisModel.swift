@@ -72,6 +72,11 @@ final class MuscleAnalysisModel {
         }
     }
 
+    /// Score mode: each scored muscle's level, which colours it on the figure.
+    var levels: [Muscle: ScoreLevel] {
+        Dictionary(uniqueKeysWithValues: rows.compactMap { row in row.score.map { (row.muscle, ScoreLevel(score: $0)) } })
+    }
+
     /// Score mode: scored muscles best first, then unscored ones. Load mode: the most neglected first.
     var listRows: [Row] {
         Self.sorted(rows, mode: mode)

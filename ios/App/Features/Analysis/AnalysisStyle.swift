@@ -218,3 +218,42 @@ struct TextTabs<Item: Hashable & Identifiable>: View {
         .accessibilityElement(children: .contain)
     }
 }
+
+/// A note that something is missing: icon and text in a dashed outline, so it reads as a gap to fill rather than data.
+/// With an action the whole box is the button.
+struct DashedNotice: View {
+    let message: LocalizedStringKey
+    var title: LocalizedStringKey?
+    var systemImage = "info.circle"
+    var action: (() -> Void)?
+
+    var body: some View {
+        if let action {
+            Button(action: action) { content }
+                .buttonStyle(.plain)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+                Text(title ?? message).font(title == nil ? DSFont.body : DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if title != nil {
+                Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface.opacity(0.6), in: shape)
+        .overlay(shape.strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 5])))
+        .contentShape(shape)
+        .accessibilityElement(children: .combine)
+    }
+}

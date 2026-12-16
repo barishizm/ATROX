@@ -22,6 +22,22 @@ import Testing
         #expect(saved.input.source == .manual)
     }
 
+    @Test func tapeMeasurementsAreStoredAndChecked() async throws {
+        let repo = try makeRepo()
+        var tape = BodyCircumferences()
+        tape.waistCm = 82.5
+        tape.leftCalfCm = 38
+        let saved = try await repo.add(MeasurementInput(date: day(0), weightKg: 80, circumferences: tape), userId: testUser)
+        #expect(saved.input.circumferences == tape)
+        #expect(try await repo.all(userId: testUser).first?.input.circumferences[.waist] == 82.5)
+
+        var slip = BodyCircumferences()
+        slip.chestCm = 400
+        await #expect(throws: DataError.invalidValue("chestCm")) {
+            try await repo.add(MeasurementInput(date: day(0), weightKg: 80, circumferences: slip), userId: testUser)
+        }
+    }
+
     @Test func allIsNewestFirstAndScopedToUser() async throws {
         let repo = try makeRepo()
         try await repo.add(MeasurementInput(date: day(-14), weightKg: 79), userId: testUser)

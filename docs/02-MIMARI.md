@@ -85,7 +85,8 @@ Bu bölüm bilinçli olarak basit tutuldu: tek kullanıcı kendi verisini düzen
 
 **Kullanıcı verisi (RLS: `user_id = auth.uid()`)**
 
-`profiles` · `user_settings` · `consents` (tür, sürüm, verildi/geri alındı, zaman) · `body_measurements` ·
+`profiles` · `user_settings` · `consents` (tür, sürüm, verildi/geri alındı, zaman) · `body_measurements` (kilo, yağ
+oranı ve 13 isteğe bağlı çevre ölçüsü `*_cm`, schema_35; ilerleme fotoğrafları sunucuya gitmez, yalnızca cihazda) ·
 `custom_exercises` · `routines` · `routine_days` · `routine_exercises` · `workouts` · `workout_exercises` · `sets` ·
 `personal_records` · `score_snapshots` · `insights` · `coach_threads` · `coach_messages` · `coach_memory` · `coach_usage` ·
 `entitlements` (yalnızca servis rolü yazar; işlem+ortam başına bir satır, Pro kuralı `entitlement_tier()`)
@@ -100,6 +101,10 @@ Bu bölüm bilinçli olarak basit tutuldu: tek kullanıcı kendi verisini düzen
 `friendships` (eski istemciler için gölge; tetikleyici `follows`'a yansıtır) · `reports` · `security definer` fonksiyonlar.
 Başkasının antrenman/program/rekor/kilo verisi tablolardan okunmaz: `profile_view(hedef)` sunucuda sahibin paylaşım düzeylerini ve
 takip durumunu uygular, bölümleri `visible|locked|hidden` olarak döndürür; sahip tabloları yalnızca sahibine açık kalır (RLS değişmedi).
+`public_profiles` tablosu da yalnızca sahibine okunur (schema_36); başkalarının profili yalnızca RPC'lerden gelir. Antrenman sayıları
+(profil istatistikleri, haftalık sıralama) etkinlik paylaşımına bağlıdır. Engellenen taraf engeli öğrenmez: takip/istek
+denemesi "profil yok" ile aynı yanıtı alır. İlişki yardımcıları (`social_is_blocked`, `social_are_friends`, `social_follows`)
+istemciye kapalıdır; avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
 
 **Anonim (kullanıcı kimliği YOK)**
 
@@ -146,6 +151,16 @@ Cihaz, katkıya izin veren kullanıcı için ayda bir kez **özet** üretir ve `
 - LLM'e giden veride ad, soyad, e-posta, kullanıcı kimliği bulunmaz.
 - HealthKit verisi (boy, kilo, doğum tarihi, cinsiyet, Sağlık'taki kilo geçmişi) cihazda kalır: ham haliyle ne LLM'e (AI Koç bağlamı) ne de anonim katkıya (`contribute`) gider. Yalnızca kullanıcının onayıyla profile/ölçümlere kopyalanan değerler (kaynak = `healthkit`) o akışların normal kurallarına tabidir (LLM'de bantlama/yuvarlama, katkıda `bodyweight_kg` tam sayı ve `age_band`/`height_band`).
 - İsteğe bağlı sertleştirme (P102): App Attest ile yalnızca gerçek uygulamadan gelen isteklerin kabulü.
+- Veritabanı denetimi (2026-12-16, Supabase güvenlik denetleyicisi + elle inceleme, schema_36). Bilerek kabul edilen uyarılar:
+  `authenticated_security_definer_function_executable` (27 adet) uygulamanın kendi RPC'leridir; hepsi `auth.uid()` ile kapsanır,
+  `search_path = ''` sabittir, `anon` çalıştıramaz. schema_37 ile 27'den 20'ye indi: eski arkadaşlık RPC'leri (`send_request`,
+  `respond_request`, `remove_friend`, `search_users`, `resolve_invite`, `friends_leaderboard`, `upsert_my_profile`) istemciye
+  kapatıldı (fonksiyonlar duruyor, gerekirse tek `grant` ile geri açılır); engeller hâlâ `friendships` tablosunda olduğu için
+  `block_user` / `unblock_user` / `list_social` açık. `coach_limits` yalnızca giriş yapmış kullanıcıya okunur (`anon` kapalı).
+  Kalan 20 uyarı ancak her gövdeyi `private` şemasına taşıyıp `public`'te `security invoker` sarmalayıcı bırakarak susar; bu
+  erişimi değiştirmez (uygulama yine çağırır), yalnızca denetleyiciyi susturur. Sızdırılmış parola koruması (HaveIBeenPwned) SQL değil, Auth ayarıdır ve panelden
+  açılır (Authentication › Providers › Email; ücretli plan gerektirebilir). `supabase config push` kullanılmaz: `config.toml`
+  sağlayıcı yer tutucuları uzak projede girişleri kapatır.
 
 ## 4. Ortamlar
 

@@ -113,6 +113,20 @@ public struct MeasurementDTO: SyncDTO {
     public var weightKg: Double
     public var bodyFatPct: Double?
     public var source: String
+    // Tape measurements (schema_35); null when not taken.
+    public var neckCm: Double?
+    public var shoulderCm: Double?
+    public var chestCm: Double?
+    public var rightArmCm: Double?
+    public var leftArmCm: Double?
+    public var rightForearmCm: Double?
+    public var leftForearmCm: Double?
+    public var waistCm: Double?
+    public var hipCm: Double?
+    public var rightThighCm: Double?
+    public var leftThighCm: Double?
+    public var rightCalfCm: Double?
+    public var leftCalfCm: Double?
 }
 
 extension BodyMeasurement: SyncableModel {
@@ -121,7 +135,20 @@ extension BodyMeasurement: SyncableModel {
     public func makeDTO() -> MeasurementDTO {
         MeasurementDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
-            date: SyncTime.day(date), weightKg: weightKg, bodyFatPct: bodyFatPct, source: sourceRaw
+            date: SyncTime.day(date), weightKg: weightKg, bodyFatPct: bodyFatPct, source: sourceRaw,
+            neckCm: neckCm,
+            shoulderCm: shoulderCm,
+            chestCm: chestCm,
+            rightArmCm: rightArmCm,
+            leftArmCm: leftArmCm,
+            rightForearmCm: rightForearmCm,
+            leftForearmCm: leftForearmCm,
+            waistCm: waistCm,
+            hipCm: hipCm,
+            rightThighCm: rightThighCm,
+            leftThighCm: leftThighCm,
+            rightCalfCm: rightCalfCm,
+            leftCalfCm: leftCalfCm
         )
     }
 
@@ -132,6 +159,19 @@ extension BodyMeasurement: SyncableModel {
         weightKg = dto.weightKg
         bodyFatPct = dto.bodyFatPct
         sourceRaw = dto.source
+        neckCm = dto.neckCm
+        shoulderCm = dto.shoulderCm
+        chestCm = dto.chestCm
+        rightArmCm = dto.rightArmCm
+        leftArmCm = dto.leftArmCm
+        rightForearmCm = dto.rightForearmCm
+        leftForearmCm = dto.leftForearmCm
+        waistCm = dto.waistCm
+        hipCm = dto.hipCm
+        rightThighCm = dto.rightThighCm
+        leftThighCm = dto.leftThighCm
+        rightCalfCm = dto.rightCalfCm
+        leftCalfCm = dto.leftCalfCm
     }
 
     public convenience init(syncDTO dto: MeasurementDTO) {

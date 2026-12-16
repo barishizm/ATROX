@@ -10,6 +10,5 @@ public enum SchemaV1: VersionedSchema {
 }
 
 public typealias UserProfile = SchemaV1.UserProfile
-public typealias BodyMeasurement = SchemaV1.BodyMeasurement
 public typealias UserSettings = SchemaV1.UserSettings
 public typealias ConsentRecord = SchemaV1.ConsentRecord

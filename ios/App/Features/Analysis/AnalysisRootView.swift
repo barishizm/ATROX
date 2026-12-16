@@ -25,6 +25,7 @@ struct AnalysisRootView: View {
     @State private var model: MuscleAnalysisModel?
     @State private var progressModel: ProgressModel?
     @State private var insightsModel: InsightsModel?
+    @State private var bodyModel: ProfileModel?
     @State private var actions = InsightActions()
     @State private var failed = false
     @State private var showsHowItWorks = false
@@ -48,6 +49,7 @@ struct AnalysisRootView: View {
             await model?.load()
             await progressModel?.load()
             await insightsModel?.load()
+            await bodyModel?.load()
         }
         .sheet(item: $actions.sheet) { sheet in
             InsightSuggestionsSheet(sheet: sheet) { id in
@@ -68,7 +70,9 @@ struct AnalysisRootView: View {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
                     switch section {
-                    case .muscles: MuscleOverviewView(model: model).transition(Self.sectionSwap)
+                    case .muscles:
+                        MuscleOverviewView(model: model, bodyModel: bodyModel) { showProgress() }
+                            .transition(Self.sectionSwap)
                     case .progress: progressContent.transition(Self.sectionSwap)
                     case .insights: insightsContent.transition(Self.sectionSwap)
                     }
@@ -84,6 +88,7 @@ struct AnalysisRootView: View {
             await model.load()
             await progressModel?.load()
             await insightsModel?.load()
+            await bodyModel?.load()
         }
         .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
     }
@@ -104,8 +109,7 @@ struct AnalysisRootView: View {
     private func headerControls(_ model: MuscleAnalysisModel) -> some View {
         if let overall = model.overall {
             Button {
-                progressModel?.scoreScope = .overall
-                withAnimation(.snappy) { section = .progress }
+                showProgress()
             } label: {
                 HStack(spacing: Spacing.xxs) {
                     Image(systemName: "bolt.fill").foregroundStyle(DSColor.accent)
@@ -121,6 +125,12 @@ struct AnalysisRootView: View {
         Button { showsHowItWorks = true } label: { Image(systemName: "info.circle") }
             .accessibilityLabel(Text("how.open"))
             .accessibilityIdentifier("analysis-how")
+    }
+
+    /// The overall score's curve under Progress, with its pace against what is expected for the level.
+    private func showProgress() {
+        progressModel?.scoreScope = .overall
+        withAnimation(.snappy) { section = .progress }
     }
 
     @ViewBuilder private var progressContent: some View {
@@ -160,6 +170,7 @@ struct AnalysisRootView: View {
             model = nil
             progressModel = nil
             insightsModel = nil
+            bodyModel = nil
         }
         guard model == nil else { return }
         guard let created = await container.makeMuscleAnalysisModel() else {
@@ -167,8 +178,18 @@ struct AnalysisRootView: View {
             return
         }
         model = created
+        // The body block loads alongside the muscles, so neither waits on the other.
+        async let body: Void = prepareBody()
         await created.load()
+        await body
         if rebuild { await prepareSection() }
+    }
+
+    private func prepareBody() async {
+        guard let body = await container.makeProfileModel() else { return }
+        await body.load()
+        bodyModel = body
+        container.analysisProfileModel = body
     }
 }
 

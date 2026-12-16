@@ -139,6 +139,26 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
   middle back, neck, quadriceps, shoulders, traps, triceps.
 - **Kas haritası:** `react-native-body-highlighter` (MIT) SVG yolları SwiftUI `Shape`'e çevrilebilir; LICENSE dosyası
   P029'da teyit edilecek ve atıf eklenecek.
+- **Analiz › Kaslar figürü (2026-12-15, kullanıcı kararı):** Analiz sekmesinin Kaslar bölümünde SVG harita yerine
+  BodyParts3D 3.0'dan (DBCLS, **CC BY 4.0**, yalnızca atıf) render edilmiş, hafif açılı (20°) sabit ön/arka anatomik
+  figür kullanılır: nötr taban görsel + kas grubu başına maske + dokunma haritası (`DesignSystem/AnatomyFigure`,
+  `AnatomyFigureView`). Diğer ekranlardaki küçük haritalar SVG olarak kalır. **Z-Anatomy kullanılmaz:** CC BY-SA 4.0
+  ve bakımcısı modeli kullanan uygulamanın tüm kodunun açılmasını istiyor (Z-Anatomy/Models-of-human-anatomy #6, #13,
+  #14). Atıf Hakkında › Açık kaynak lisansları ekranında. Görselleri üreten hat: `tools/anatomy/`.
+  Figür tam genişlikte durur; Güç görünümünde her skorlu kas kendi seviye rengini (`DSColor.level`) alır, altında
+  "Puansız" + altı seviyelik renk açıklaması bulunur (marka renkleri ve 6 seviye korunur, 2026-12-15).
+
+### 5.5 Vücut ölçüleri ve ilerleme fotoğrafları (2026-12-15, kullanıcı kararı)
+
+- Kaslar bölümünde figürün altında vücut bloğu: Kilo, BMI, Yağ oranı, FFMI kutuları; Ölçüler ve İdeal gelişim
+  (Gelişim bölümündeki genel skorun seviyeye göre beklenen hızla karşılaştırması) satırları; ilerleme fotoğrafları.
+  BMI profil boyuyla, FFMI ayrıca yağ oranıyla hesaplanır (`BodyComposition`); eksikse tahmin yapılmaz.
+- Ölçü Ekle ekranı: tarih, kilo (zorunlu), ön/yan/arka fotoğraf ve 13 çevre ölçüsü (boyun, omuz, göğüs, sağ/sol kol,
+  sağ/sol ön kol, bel, kalça, sağ/sol bacak, sağ/sol baldır) + yağ oranı. Çevreler cm saklanır (SchemaV11,
+  `body_measurements.*_cm`, schema_35), birim gösterimde çevrilir.
+- **İlerleme fotoğrafları yalnızca cihazda** tutulur (`ProgressPhotoStore`, Application Support, dosya koruması):
+  sunucuya ve Storage'a gönderilmez, senkronize olmaz; kullanıcı çıkış yaptığında silinir. Bulut yedeği ayrı bir
+  gizlilik kararı gerektirir.
 
 ## 6. Bilinçli olarak v1.0 dışında bırakılanlar
 
