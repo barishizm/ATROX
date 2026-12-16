@@ -70,17 +70,7 @@ public struct SupabaseSocialService: SocialService {
             "p_share_records": profile.records.rawValue,
             "p_share_body_weight": profile.bodyWeight.rawValue
         ]
-        let data: Data
-        do {
-            data = try await rpc("update_my_social_profile", body)
-        } catch SocialError.unsupported {
-            // An older server: identity and the two original switches only.
-            data = try await rpc("upsert_my_profile", [
-                "p_username": body["p_username"] as Any, "p_display_name": body["p_display_name"] as Any,
-                "p_avatar_emoji": "💪", "p_avatar_color": "ember",
-                "p_is_discoverable": profile.isDiscoverable, "p_share_score": profile.sharesScore
-            ])
-        }
+        let data = try await rpc("update_my_social_profile", body)
         guard let row = try? JSONDecoder().decode(ProfileRow.self, from: data) else { throw SocialError.failed }
         return row.profile
     }
@@ -164,9 +154,7 @@ public struct SupabaseSocialService: SocialService {
     }
 
     public func ranking(_ period: RankingPeriod) async throws -> [RankingEntry] {
-        let body = ["p_period": period.rawValue]
-        let data: Data
-        do { data = try await rpc("follow_leaderboard", body) } catch SocialError.unsupported { data = try await rpc("friends_leaderboard", body) }
+        let data = try await rpc("follow_leaderboard", ["p_period": period.rawValue])
         return try Self.decode([RankRow].self, data).map(\.entry)
     }
 

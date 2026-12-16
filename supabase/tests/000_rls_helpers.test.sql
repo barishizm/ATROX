@@ -3,7 +3,7 @@
 -- This file is intentionally NOT wrapped in a rolled-back transaction: it creates the `tests` schema that the
 -- other test files rely on. It runs first (alphabetical order) against a freshly reset local database.
 --
--- REGISTRY: every table in `public` must be listed in exactly one of tests.owner_tables() / tests.catalog_tables().
+-- REGISTRY: every table in `public` must be listed in exactly one of the table classes below (001 checks).
 -- When you add a table in a migration, add it here AND write its tests; 001_rls_audit.test.sql fails otherwise.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -46,7 +46,13 @@ $$;
 -- Public, read-only reference tables (readable by everyone, writable only by service_role / migrations).
 create or replace function tests.catalog_tables() returns text[]
 language sql immutable set search_path = '' as $$
-  select array['exercises', 'exercise_translations', 'catalog_versions', 'model_versions', 'coach_limits']
+  select array['exercises', 'exercise_translations', 'catalog_versions', 'model_versions']
+$$;
+
+-- Read-only reference tables for signed-in users only (schema_37): no personal data, but anon gets nothing (040).
+create or replace function tests.signed_in_reference_tables() returns text[]
+language sql immutable set search_path = '' as $$
+  select array['coach_limits']
 $$;
 
 -- Admin-managed content (schema_33): everyone signed in reads, writes need public.is_admin() (037_admin_content).

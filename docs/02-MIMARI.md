@@ -153,8 +153,12 @@ Cihaz, katkıya izin veren kullanıcı için ayda bir kez **özet** üretir ve `
 - İsteğe bağlı sertleştirme (P102): App Attest ile yalnızca gerçek uygulamadan gelen isteklerin kabulü.
 - Veritabanı denetimi (2026-12-16, Supabase güvenlik denetleyicisi + elle inceleme, schema_36). Bilerek kabul edilen uyarılar:
   `authenticated_security_definer_function_executable` (27 adet) uygulamanın kendi RPC'leridir; hepsi `auth.uid()` ile kapsanır,
-  `search_path = ''` sabittir, `anon` çalıştıramaz. Eski arkadaşlık RPC'leri eski sürümler için durur. `coach_limits` kişisel veri
-  içermeyen herkese açık referans tablodur. Sızdırılmış parola koruması (HaveIBeenPwned) SQL değil, Auth ayarıdır ve panelden
+  `search_path = ''` sabittir, `anon` çalıştıramaz. schema_37 ile 27'den 20'ye indi: eski arkadaşlık RPC'leri (`send_request`,
+  `respond_request`, `remove_friend`, `search_users`, `resolve_invite`, `friends_leaderboard`, `upsert_my_profile`) istemciye
+  kapatıldı (fonksiyonlar duruyor, gerekirse tek `grant` ile geri açılır); engeller hâlâ `friendships` tablosunda olduğu için
+  `block_user` / `unblock_user` / `list_social` açık. `coach_limits` yalnızca giriş yapmış kullanıcıya okunur (`anon` kapalı).
+  Kalan 20 uyarı ancak her gövdeyi `private` şemasına taşıyıp `public`'te `security invoker` sarmalayıcı bırakarak susar; bu
+  erişimi değiştirmez (uygulama yine çağırır), yalnızca denetleyiciyi susturur. Sızdırılmış parola koruması (HaveIBeenPwned) SQL değil, Auth ayarıdır ve panelden
   açılır (Authentication › Providers › Email; ücretli plan gerektirebilir). `supabase config push` kullanılmaz: `config.toml`
   sağlayıcı yer tutucuları uzak projede girişleri kapatır.
 
