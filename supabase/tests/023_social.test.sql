@@ -29,8 +29,8 @@ select tests.authenticate_as(tests.user_a());
 select is((select count(*) from public.public_profiles where user_id = tests.user_b()), 0::bigint,
   'A cannot read B: not discoverable, not friends');
 select tests.authenticate_as(tests.user_b());
-select is((select count(*) from public.public_profiles where user_id = tests.user_a()), 1::bigint,
-  'B can read A: discoverable');
+select is((select count(*) from public.public_profiles where user_id = tests.user_a()), 0::bigint,
+  'B cannot read A''s row directly even when A is discoverable: other profiles come only through the RPCs (schema_36)');
 select is((select count(*) from public.search_users('ali')), 1::bigint, 'search finds a discoverable user by prefix');
 select is((select count(*) from public.search_users('lice')), 0::bigint, 'search is prefix based, not substring');
 select is((select count(*) from public.search_users('a')), 0::bigint, 'search needs at least two characters');
@@ -40,8 +40,8 @@ select is(public.send_request(tests.user_a()), 'outgoing', 'B asks A');
 select tests.authenticate_as(tests.user_a());
 select is((select count(*) from public.list_social() where relation = 'incoming'), 1::bigint, 'A sees the incoming request');
 select is(public.respond_request(tests.user_b(), true), 'friend', 'A accepts');
-select is((select count(*) from public.public_profiles where user_id = tests.user_b()), 1::bigint,
-  'friends can read a non-discoverable profile');
+select is((select count(*) from public.public_profiles where user_id = tests.user_a()), 1::bigint,
+  'the own row stays readable');
 
 -- ===== score visibility =====
 select tests.clear_authentication();
@@ -62,7 +62,8 @@ select is((select count(*) from public.search_users('ali')), 0::bigint, 'blocked
 select tests.authenticate_as(tests.user_a());
 select is((select count(*) from public.public_profiles where user_id = tests.user_b()), 0::bigint, 'blocked side cannot read the blocker either');
 select is((select count(*) from public.list_social()), 0::bigint, 'blocked side sees nothing about the block');
-select throws_ok($$select public.send_request(tests.user_b())$$, '42501', 'blocked', 'blocked side cannot send a request');
+select throws_ok($$select public.send_request(tests.user_b())$$, '22023', 'profile_required',
+  'blocked side cannot send a request and is not told about the block (schema_36)');
 
 -- ===== impersonation / anon =====
 select throws_ok($$insert into public.friendships (requester_id, addressee_id) values (tests.user_a(), tests.user_b())$$, '42501', null,

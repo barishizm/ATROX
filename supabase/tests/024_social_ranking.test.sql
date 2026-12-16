@@ -1,6 +1,6 @@
 -- P087 · Ranking and score publishing: order, ties, privacy of the published value, monthly progress.
 begin;
-select plan(13);
+select plan(14);
 
 select tests.create_two_users();
 
@@ -21,6 +21,11 @@ select throws_ok($$select * from public.social_score_history$$, '42501', null, '
 select tests.clear_authentication();
 select public.social_publish(tests.user_a(), 60, false, 4);
 select public.social_publish(tests.user_b(), 72, true, 2);
+select tests.authenticate_as(tests.user_a());
+select is((select value from public.friends_leaderboard('weekly') where username = 'bob'), null,
+  'weekly workouts stay hidden while the person does not share activity (schema_36)');
+select tests.clear_authentication();
+update public.public_profiles set share_activity = 'followers' where user_id = tests.user_b();
 select tests.authenticate_as(tests.user_a());
 select is((select array_agg(username order by rank, username) from public.friends_leaderboard('score')),
   array['bob', 'alice'], 'score ranking: higher score first');

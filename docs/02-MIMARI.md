@@ -101,6 +101,10 @@ oranı ve 13 isteğe bağlı çevre ölçüsü `*_cm`, schema_35; ilerleme foto�
 `friendships` (eski istemciler için gölge; tetikleyici `follows`'a yansıtır) · `reports` · `security definer` fonksiyonlar.
 Başkasının antrenman/program/rekor/kilo verisi tablolardan okunmaz: `profile_view(hedef)` sunucuda sahibin paylaşım düzeylerini ve
 takip durumunu uygular, bölümleri `visible|locked|hidden` olarak döndürür; sahip tabloları yalnızca sahibine açık kalır (RLS değişmedi).
+`public_profiles` tablosu da yalnızca sahibine okunur (schema_36); başkalarının profili yalnızca RPC'lerden gelir. Antrenman sayıları
+(profil istatistikleri, haftalık sıralama) etkinlik paylaşımına bağlıdır. Engellenen taraf engeli öğrenmez: takip/istek
+denemesi "profil yok" ile aynı yanıtı alır. İlişki yardımcıları (`social_is_blocked`, `social_are_friends`, `social_follows`)
+istemciye kapalıdır; avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
 
 **Anonim (kullanıcı kimliği YOK)**
 
@@ -147,6 +151,12 @@ Cihaz, katkıya izin veren kullanıcı için ayda bir kez **özet** üretir ve `
 - LLM'e giden veride ad, soyad, e-posta, kullanıcı kimliği bulunmaz.
 - HealthKit verisi (boy, kilo, doğum tarihi, cinsiyet, Sağlık'taki kilo geçmişi) cihazda kalır: ham haliyle ne LLM'e (AI Koç bağlamı) ne de anonim katkıya (`contribute`) gider. Yalnızca kullanıcının onayıyla profile/ölçümlere kopyalanan değerler (kaynak = `healthkit`) o akışların normal kurallarına tabidir (LLM'de bantlama/yuvarlama, katkıda `bodyweight_kg` tam sayı ve `age_band`/`height_band`).
 - İsteğe bağlı sertleştirme (P102): App Attest ile yalnızca gerçek uygulamadan gelen isteklerin kabulü.
+- Veritabanı denetimi (2026-12-16, Supabase güvenlik denetleyicisi + elle inceleme, schema_36). Bilerek kabul edilen uyarılar:
+  `authenticated_security_definer_function_executable` (27 adet) uygulamanın kendi RPC'leridir; hepsi `auth.uid()` ile kapsanır,
+  `search_path = ''` sabittir, `anon` çalıştıramaz. Eski arkadaşlık RPC'leri eski sürümler için durur. `coach_limits` kişisel veri
+  içermeyen herkese açık referans tablodur. Sızdırılmış parola koruması (HaveIBeenPwned) SQL değil, Auth ayarıdır ve panelden
+  açılır (Authentication › Providers › Email; ücretli plan gerektirebilir). `supabase config push` kullanılmaz: `config.toml`
+  sağlayıcı yer tutucuları uzak projede girişleri kapatır.
 
 ## 4. Ortamlar
 
