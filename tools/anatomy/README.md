@@ -22,10 +22,17 @@ $B --python bp3d_import.py -- <bp3d_dir> bp3d.blend       # OBJ parts -> one sce
 $B bp3d.blend    --python build.py -- stage1.blend         # selection, stable IDs, 17 app groups, skin caps
 $B stage1.blend  --python head_faceless.py -- stage1f.blend # faceless mannequin head, neck rim tucked in
 $B stage1f.blend --python pose_volume.py -- stage1p.blend 13 1.6   # A-pose (13°), athletic soft-tissue field
-$B stage1p.blend --python stage2.py -- stage2.blend renders all     # material, lights, cameras, renders (20° views)
+                                                                    # (env ARM_G=0.9, BACK_G=0.7: fuller arms and upper back)
+$B stage1p.blend --python sacral_cover.py -- stage1c.blend          # tissue sheet over the lumbar region and sacrum
+$B stage1c.blend --python stage2.py -- stage2.blend renders all     # material, lights, cameras, renders (20° views)
 $B stage2.blend  --python figure_masks.py -- figure                 # one coverage mask per group and view
 python3 app_assets.py renders figure ../../ios/Packages/DesignSystem/Sources/DesignSystem/AnatomyFigure 1200
 ```
+
+`sacral_cover.py` exists because BodyParts3D has no thoracolumbar fascia or fat over the lower back: without it the
+sacrum and the posterior iliac spines show as bare bone between the glutes, with a gap at the top of the cleft. The
+sheet is a height field draped over that region from behind; its lumbar part belongs to `lower_back` (it is what you
+see of the erectors on a real back), its sacral part has no group.
 
 `export.py` writes a USDZ of the same model for a possible interactive 3D view. The app does not use it.
 
