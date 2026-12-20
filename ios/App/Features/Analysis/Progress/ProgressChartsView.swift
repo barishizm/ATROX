@@ -4,7 +4,7 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The Progress section of the Analysis tab (P068): one range switch for the whole section, then a glass card per
+/// The Progress section of the Analysis tab (P068): one range switch for the whole section, then a card per
 /// chart. Each card leads with its number; scrubbing a chart moves that number to the point under the finger.
 struct ProgressChartsView: View {
     let model: ProgressModel

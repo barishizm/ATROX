@@ -2,10 +2,24 @@ import Charts
 import DesignSystem
 import SwiftUI
 
-// The Analysis tab lives in the Workout tab's world (`workoutScreen()`): black ground, one blue glow, glass cards,
-// numbers first. These are the pieces its three sections and detail pages share.
+// The Analysis tab follows the flat design of 2026-12-14 (no Liquid Glass): a plain black ground with no glow, opaque
+// cards with a hairline, numbers first. `analysisScreen()` sets that up; these are the pieces its sections and detail
+// pages share.
 
-/// A glass card with a headline and an optional control on the right; the body follows below.
+extension View {
+    /// Plain black ground, no light, and DesignSystem cards, buttons and chrome drawn flat (`dsGlassSurfaces(false)`).
+    /// The ground is always black, so the content is drawn in the dark scheme even when the app runs Light; otherwise
+    /// the adaptive text colours turn dark on black.
+    func analysisScreen() -> some View {
+        self
+            .dsGlassSurfaces(false)
+            .scrollContentBackground(.hidden)
+            .background(Color.black.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+    }
+}
+
+/// A card with a headline and an optional control on the right; the body follows below.
 struct AnalysisCard<Accessory: View, Content: View>: View {
     let title: LocalizedStringKey
     var identifier: String?
@@ -40,7 +54,7 @@ struct AnalysisCard<Accessory: View, Content: View>: View {
     }
 }
 
-/// A small glass capsule that opens a menu: the current choice and an up-down chevron.
+/// A small capsule that opens a menu: the current choice and an up-down chevron.
 struct ChipMenu<Items: View>: View {
     let label: Text
     @ViewBuilder var items: () -> Items
@@ -55,7 +69,7 @@ struct ChipMenu<Items: View>: View {
             .foregroundStyle(DSColor.textPrimary)
             .padding(.horizontal, Spacing.sm)
             .frame(minHeight: 32)
-            .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+            .dsChromeSurface(Capsule(), interactive: true)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

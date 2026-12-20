@@ -53,7 +53,7 @@ struct WorkoutHeader<Controls: View>: View {
     }
 }
 
-/// Two or three choices in a glass capsule with a white thumb, as on the Calories tab.
+/// Two or three choices in a capsule with a white thumb, as on the Calories tab: glass on glass screens, flat elsewhere.
 struct CapsulePicker<Item: Hashable & Identifiable>: View {
     let items: [Item]
     @Binding var selection: Item
@@ -80,7 +80,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
             }
         }
         .padding(Spacing.xxs)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .dsChromeSurface(Capsule())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
     }
