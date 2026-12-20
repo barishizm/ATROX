@@ -41,10 +41,11 @@ def ss(a, b, x):
 xs = np.arange(X0, X1 + 1e-9, STEP); zs = np.arange(Z0, Z1 + 1e-9, STEP)
 Y = np.full((len(zs), len(xs)), -0.10)
 hitm = np.zeros(Y.shape, bool)
+hitg = np.full(Y.shape, "", dtype=object)
 for iz, z in enumerate(zs):
     for ix, x in enumerate(xs):
-        hit, loc, *_ = sc.ray_cast(dg, Vector((x, 2.0, z)), Vector((0, -1, 0)))
-        if hit: Y[iz, ix] = loc.y; hitm[iz, ix] = True
+        hit, loc, _n, _i, hob, _m = sc.ray_cast(dg, Vector((x, 2.0, z)), Vector((0, -1, 0)))
+        if hit: Y[iz, ix] = loc.y; hitm[iz, ix] = True; hitg[iz, ix] = hob.get("group") or ""
 
 def shift(a, dz, dx, fill):
     out = np.full_like(a, fill)
@@ -98,10 +99,12 @@ for i in range(len(zs) - 1):
         # corner would show from the front.
         if any(raised[c] for c in cells) and all(raised[c] or (hitm[c] and Y[c] > 0.0) for c in cells):
             faces.append(q)
-# The lumbar part of the sheet lies over the erector spinae (the thoracolumbar fascia is what you see of them on a
-# real back), so it joins the lower_back group: otherwise the sheet would hide almost all of that group in the back
-# view and its score colour and tap target would vanish. The sacral part stays ungrouped, like bone.
+# Labels. Where the sheet lies over a muscle of its own group (gluteus medius, the glutes, the obliques) that part takes
+# the group of the muscle under it, so the sheet steals no colour or tap area from them. The rest is the
+# thoracolumbar fascia: above the V boundary over the erectors it joins lower_back (otherwise the sheet would hide
+# almost all of that group in the back view), below it, over the sacrum, it has no group, like bone.
 SPLIT_Z = float(os.environ.get("SPLIT_Z", "0.945"))
+KEEP_UNDER = {"abductors", "abdominals", "glutes"}
 def make(name, fs, group):
     used = sorted({v for f in fs for v in f}); remap = {v: n for n, v in enumerate(used)}
     me = bpy.data.meshes.new(name)
@@ -116,17 +119,26 @@ def make(name, fs, group):
     if group: ob["group"] = group
     ob["source"] = "ATROX: soft-tissue cover over the lower back and sacrum (thoracolumbar fascia, fat pad), height field"
     return ob
-for n in ("sacral_cover", "lumbar_cover"):
-    o = sc.objects.get(n)
-    if o: bpy.data.objects.remove(o, do_unlink=True)
-# The boundary is a shallow V pointing down to the top of the sacrum (the upper half of the sacral diamond), not a
-# straight cut across the back.
+# The lumbar boundary is a shallow V pointing down to the top of the sacrum (the upper half of the sacral diamond).
 def is_lumbar(f):
     x = sum(verts[v][0] for v in f) / 4; z = sum(verts[v][2] for v in f) / 4
     return z >= SPLIT_Z - 0.035 + min(0.6 * abs(x), 0.035)
-upper = [f for f in faces if is_lumbar(f)]
-lower = [f for f in faces if not is_lumbar(f)]
-make("lumbar_cover", upper, "lower_back"); make("sacral_cover", lower, None)
+def under(c):
+    # the muscle seen from behind at this cell; a hit on the front half (through the cleft) does not count
+    return hitg[c] if hitm[c] and Y[c] > 0.0 and hitg[c] in KEEP_UNDER else ""
+nxz = len(xs)
+def label(f):
+    gs = [under(divmod(v, nxz)) for v in f]
+    best = max(set(gs), key=gs.count)
+    if best and gs.count(best) >= 2: return best
+    return "lower_back" if is_lumbar(f) else None
+parts = {}
+for f in faces: parts.setdefault(label(f), []).append(f)
+for o in [o for o in sc.objects if o.get("atrox_id", "").endswith("_cover") or o.get("atrox_id", "").startswith("cover_")]:
+    bpy.data.objects.remove(o, do_unlink=True)
+for g, fs in parts.items():
+    make("sacral_cover" if g is None else "lumbar_cover" if g == "lower_back" else "cover_" + g, fs, g)
+print("COVER parts", {str(g): len(fs) for g, fs in parts.items()})
 print("COVER cells", int(raised.sum()), "of", raised.size, "max fill mm", round(float(fill.max()) * 1000, 1), "faces", len(faces))
 sc["atrox_sacral_cover"] = "close %.3f blur %.3f cleft %.3f" % (CLOSE_R, BLUR, CLEFT_D)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
