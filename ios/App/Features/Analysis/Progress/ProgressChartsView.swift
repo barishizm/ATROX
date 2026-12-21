@@ -112,49 +112,26 @@ private struct E1RMCard: View {
         return start...max(end, start.addingTimeInterval(86_400))
     }
 
+    /// Every training day is a dot (the day's best e1RM, record days in the highlight colour); the Pro outlook and
+    /// plateau stretches are drawn only when unlocked.
     private var chart: some View {
-        Chart {
-            ForEach(Array((isLocked ? [] : model.plateauZones).enumerated()), id: \.offset) { _, zone in
-                RectangleMark(
-                    xStart: .value("start", ScoreCalculator.date(ofDay: zone.startDay)), xEnd: .value("end", ScoreCalculator.date(ofDay: zone.endDay))
-                )
-                .foregroundStyle(DSColor.warning.opacity(0.12))
-            }
-            ForEach(forecastRows) { row in
-                AreaMark(
-                    x: .value("date", row.date), yStart: .value("low", model.displayWeight(row.low)),
-                    yEnd: .value("high", model.displayWeight(row.high)), series: .value("s", "band")
-                )
-                .foregroundStyle(DSColor.accent.opacity(0.16))
-                LineMark(x: .value("date", row.date), y: .value("e1RM", model.displayWeight(row.mid)), series: .value("s", "forecast"))
-                    .foregroundStyle(DSColor.accent.opacity(0.7)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 4]))
-            }
-            ForEach(model.progress?.trendLine ?? []) { point in
-                LineMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)), series: .value("s", "trend"))
-                    .foregroundStyle(DSColor.textTertiary).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-            }
-            ForEach(model.e1rmPoints) { point in
-                LineMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)), series: .value("s", "sessions"))
-                    .foregroundStyle(DSColor.accent)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-                if point.isRecord {
-                    PointMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)))
-                        .foregroundStyle(DSColor.highlight).symbolSize(44)
-                }
-            }
-            if let point = selectedPoint {
-                RuleMark(x: .value("date", point.date)).foregroundStyle(DSColor.textTertiary).lineStyle(StrokeStyle(lineWidth: 1))
-                PointMark(x: .value("date", point.date), y: .value("e1RM", model.displayWeight(point.e1rmKg)))
-                    .foregroundStyle(DSColor.textPrimary).symbolSize(60)
-            }
-        }
-        .chartXScale(domain: xDomain)
-        .chartYScale(domain: .automatic(includesZero: false))
-        .chartXSelection(value: $selection)
+        DGLineChart(
+            content: DGLineChart.Content(
+                points: model.e1rmPoints.map { DGLineChart.Point(date: $0.date, value: model.displayWeight($0.e1rmKg), isMarked: $0.isRecord) },
+                trend: (model.progress?.trendLine ?? []).map { DGLineChart.Point(date: $0.date, value: model.displayWeight($0.e1rmKg)) },
+                outlook: forecastRows.map {
+                    DGLineChart.Band(date: $0.date, mid: model.displayWeight($0.mid), low: model.displayWeight($0.low), high: model.displayWeight($0.high))
+                },
+                shaded: (isLocked ? [] : model.plateauZones).map {
+                    ScoreCalculator.date(ofDay: $0.startDay)...ScoreCalculator.date(ofDay: max($0.endDay, $0.startDay))
+                },
+                xDomain: xDomain, locale: model.locale
+            ),
+            selection: $selection
+        )
         .scrubFeedback(selectedPoint?.date)
-        .analysisAxes()
         .frame(height: 220)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("progress.e1rm.title"))
         .accessibilityValue(Text(verbatim: model.e1rmPoints.last.map { model.weightText($0.e1rmKg) } ?? ""))
     }
