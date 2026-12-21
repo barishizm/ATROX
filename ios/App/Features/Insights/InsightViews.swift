@@ -44,7 +44,7 @@ struct InsightCardView: View {
                     .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     .padding(.horizontal, Spacing.md)
                     .frame(minHeight: HitTarget.minimum)
-                    .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+                    .dsChromeSurface(Capsule(), interactive: true)
                     .contentShape(Capsule())
                 }
                 .buttonStyle(PressScaleStyle())

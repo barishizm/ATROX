@@ -12,6 +12,7 @@
 #   so the layer order of muscles is kept. k is a smooth body-region field (shoulders, chest, back, arms, thighs
 #   high; abdomen front low for a V-taper; zero at the head, hand and foot caps).
 # Run: blender -b in.blend --python pose_volume.py -- <out.blend> [ABDUCT_DEG] [VOLUME_SCALE]
+#   env ARM_G, BACK_G: regional gains for the arms and the posterior thorax (see below).
 import bpy, sys, math, time, os
 import numpy as np
 from mathutils import Vector, kdtree
@@ -131,9 +132,28 @@ def field(P):
                 out += w[:, None] * G[i0[:, 0] + dx, i0[:, 1] + dy, i0[:, 2] + dz]
     return out
 print("VOLUME grid", tuple(shape), round(time.time() - t0, 1), "s")
+# Regional gains on top of the height profile, both smooth functions of position so neighbouring muscles still move
+# together (no per-object scaling):
+#   ARM_G: upper arm, elbow and forearm. Weight = inverse-square share of the arm bones (humerus, radius, ulna) against
+#     every other bone, the same blend the A-pose uses, so the deltoid and the arm bellies fill out while the chest and
+#     the back next to the shoulder only follow part of the way.
+#   BACK_G: the posterior thorax (trapezius, latissimus, rhomboids, the back of the deltoid): behind the coronal plane
+#     between the lower ribs and the base of the neck, faded out over the arms so they are not boosted twice.
+ARM_G, BACK_G = float(os.environ.get("ARM_G", "0.9")), float(os.environ.get("BACK_G", "0.7"))
+arm_bones = [o for o in bones if any(o["atrox_id"].startswith(k) for k in ("humerus", "radius", "ulna"))]
+kA, _ = kd_of(arm_bones); kO, _ = kd_of([o for o in bones if o not in arm_bones])
+def arm_share(P):
+    out = np.empty(len(P))
+    for i, p in enumerate(P):
+        ia, io = 1 / max(kA.find(p)[2], 1e-4) ** 2, 1 / max(kO.find(p)[2], 1e-4) ** 2
+        out[i] = ia / (ia + io)
+    return out
 for o in soft:
     P = world(o)
     k = np.interp(P[:, 2], ZK[:, 0], ZK[:, 1])
+    wa = ss(0.35, 0.75, arm_share(P))
+    wb = ss(-0.02, 0.06, P[:, 1]) * ss(1.02, 1.12, P[:, 2]) * ss(1.50, 1.40, P[:, 2]) * (1 - wa)
+    k = k * (1 + ARM_G * wa + BACK_G * wb)
     # V-taper: the front of the abdomen and the waist stay lean
     belly = ss(0.0, -0.07, P[:, 1]) * ss(0.90, 0.97, P[:, 2]) * ss(1.24, 1.16, P[:, 2]) * ss(0.16, 0.10, np.abs(P[:, 0]))
     k = k * (1 - 0.85 * belly)
@@ -151,6 +171,6 @@ for o in soft:
     put(o, P + (VSCALE * (k * onbone + dip) * fade)[:, None] * field(P))
 print("VOLUME done", round(time.time() - t0, 1), "s")
 sc["atrox_pose"] = "A-pose: glenohumeral abduction %.1f deg" % math.degrees(THETA)
-sc["atrox_volume"] = "soft-tissue thickening field, scale %.2f" % VSCALE
+sc["atrox_volume"] = "soft-tissue thickening field, scale %.2f, arm gain %.2f, back gain %.2f" % (VSCALE, ARM_G, BACK_G)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
 print("SAVED", OUT, round(time.time() - t0, 1), "s")

@@ -19,12 +19,34 @@ extension View {
         environment(\.dsGlassSurfaces, enabled)
     }
 
+    /// The surface of a custom control (a capsule switch, a chip): Liquid Glass where `dsGlassSurfaces` is on, else
+    /// the flat look of the 2026-12-14 design: the `surface` fill and a hairline, no blur and no shadow.
+    public func dsChromeSurface<S: InsettableShape>(_ shape: S, interactive: Bool = false) -> some View {
+        modifier(ChromeSurface(shape: shape, interactive: interactive))
+    }
+
     /// Interactive-looking glass fill for a custom control, with an optional tint (e.g. the accent for a selection).
     public func dsGlassFill(_ tint: Color? = nil, cornerRadius: CGFloat = Radius.md, interactive: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         var glass = Glass.regular.tint(tint ?? Color.black.opacity(0.4))
         if interactive { glass = glass.interactive() }
         return glassEffect(glass, in: shape)
+    }
+}
+
+private struct ChromeSurface<S: InsettableShape>: ViewModifier {
+    let shape: S
+    let interactive: Bool
+    @Environment(\.dsGlassSurfaces) private var glass
+
+    func body(content: Content) -> some View {
+        if glass {
+            content.glassEffect(interactive ? Glass.regular.tint(dsGlassDim).interactive() : Glass.regular.tint(dsGlassDim), in: shape)
+        } else {
+            content
+                .background(DSColor.surface, in: shape)
+                .overlay(shape.strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1))
+        }
     }
 }
 

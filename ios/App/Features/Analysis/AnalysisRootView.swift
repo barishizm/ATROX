@@ -2,9 +2,9 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The Analysis tab: muscle views (P066), progress charts (P068) and insights (P069). It shares the Workout and
-/// Calories world: a pinned title with a glass capsule of controls, a capsule switch between the three sections,
-/// and glass cards on a black ground with one blue glow.
+/// The Analysis tab: muscle views (P066), progress charts (P068) and insights (P069). Minimal and flat: no title and no
+/// toolbar buttons, only the capsule switch between the three sections pinned on solid black, and opaque cards on a
+/// black ground with no glow (`analysisScreen()`). How the scores work is a quiet link at the foot of Muscles.
 struct AnalysisRootView: View {
     enum Section: String, CaseIterable, Identifiable {
         case muscles, progress, insights
@@ -41,7 +41,7 @@ struct AnalysisRootView: View {
                 LoadingState()
             }
         }
-        .workoutScreen()
+        .analysisScreen()
         .toolbar(.hidden, for: .navigationBar)
         .task(id: container.unitRevision) { await prepare(rebuild: container.unitRevision > 0) }
         .task(id: section) { await prepareSection() }
@@ -71,8 +71,11 @@ struct AnalysisRootView: View {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
                     switch section {
                     case .muscles:
-                        MuscleOverviewView(model: model, bodyModel: bodyModel) { showProgress() }
-                            .transition(Self.sectionSwap)
+                        MuscleOverviewView(
+                            model: model, bodyModel: bodyModel,
+                            onOverall: { showProgress() }, onIdealPath: { showProgress() }, onHowItWorks: { showsHowItWorks = true }
+                        )
+                        .transition(Self.sectionSwap)
                     case .progress: progressContent.transition(Self.sectionSwap)
                     case .insights: insightsContent.transition(Self.sectionSwap)
                     }
@@ -90,41 +93,17 @@ struct AnalysisRootView: View {
             await insightsModel?.load()
             await bodyModel?.load()
         }
-        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
     }
 
-    private func pinnedHeader(_ model: MuscleAnalysisModel) -> some View {
-        VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: Text("shell.tabbar.analysis"), shortTitle: Text("shell.tabbar.analysis")) { headerControls(model) }
-            CapsulePicker(items: Section.allCases, selection: $section, title: \.titleKey) { "analysis-section-\($0.rawValue)" }
-                .accessibilityIdentifier("analysis-section-picker")
-        }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.xs)
-        .background { WorkoutHeaderFade() }
-    }
-
-    /// The overall strength score (opens its curve under Progress) and how the scores work.
-    @ViewBuilder
-    private func headerControls(_ model: MuscleAnalysisModel) -> some View {
-        if let overall = model.overall {
-            Button {
-                showProgress()
-            } label: {
-                HStack(spacing: Spacing.xxs) {
-                    Image(systemName: "bolt.fill").foregroundStyle(DSColor.accent)
-                    Text(verbatim: "\(Int(overall.rounded()))").font(DSFont.numericMedium).contentTransition(.numericText())
-                }
-                .frame(minHeight: HitTarget.minimum)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("analysis.overall.a11y \(Int(overall.rounded()))"))
-            .accessibilityIdentifier("analysis-overall")
-        }
-        Button { showsHowItWorks = true } label: { Image(systemName: "info.circle") }
-            .accessibilityLabel(Text("how.open"))
-            .accessibilityIdentifier("analysis-how")
+    /// The section switch alone, on opaque black: content scrolling up passes under it instead of showing through.
+    private var pinnedHeader: some View {
+        CapsulePicker(items: Section.allCases, selection: $section, title: \.titleKey) { "analysis-section-\($0.rawValue)" }
+            .accessibilityIdentifier("analysis-section-picker")
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.sm)
+            .background(Color.black.ignoresSafeArea(edges: .top))
     }
 
     /// The overall score's curve under Progress, with its pace against what is expected for the level.

@@ -22,7 +22,7 @@ struct MuscleDetailView: View {
                 LoadingState()
             }
         }
-        .workoutScreen()
+        .analysisScreen()
         .navigationTitle(Muscle(rawValue: muscleName)?.localizedName(locale: locale) ?? muscleName)
         .navigationBarTitleDisplayMode(.inline)
         .howItWorksButton()

@@ -2,62 +2,75 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The Muscles section of the Analysis tab. The figure fills the width with every scored muscle in its level colour,
-/// and is the only selector: tapping a muscle focuses it and shows its figures underneath, with one link to its page.
-/// A level key follows, then every muscle as data, grouped by body part.
+/// The Muscles section of the Analysis tab: strength only. The overall score leads (it opens its curve under Progress),
+/// then the figure fills the width with every scored muscle in its level colour. The figure is the only selector:
+/// tapping a muscle focuses it and shows its figures underneath, with one link to its page. A level key follows, the
+/// body block, every muscle as data grouped by body part, and last a quiet link to how the scores work.
 struct MuscleOverviewView: View {
     let model: MuscleAnalysisModel
     /// Weigh-ins and profile for the body block; nil while it loads.
     var bodyModel: ProfileModel?
+    var onOverall: () -> Void = {}
     var onIdealPath: () -> Void = {}
+    var onHowItWorks: () -> Void = {}
     @Environment(\.locale) private var locale
     @State private var selected: Muscle?
     @ScaledMetric(relativeTo: .callout) private var keyColumn: CGFloat = 104
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
+            if let overall = model.overall { overallRow(overall) }
             figureSection
-            if model.mode == .score, let reason = model.unavailable { notice(reason) }
+            if let reason = model.unavailable { notice(reason) }
             legend
             focusLine
             if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
             musclesSection
+            howItWorksLink
         }
+    }
+
+    // MARK: Overall
+
+    /// The overall strength score as the page's one large number; the row opens its curve under Progress.
+    private func overallRow(_ overall: Double) -> some View {
+        let value = Int(overall.rounded())
+        return Button(action: onOverall) {
+            HStack(alignment: .center, spacing: Spacing.md) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: "\(value)").font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                        .contentTransition(.numericText())
+                    Text("analysis.overall.title").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+                Spacer(minLength: Spacing.sm)
+                Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.xs)
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("analysis.overall.a11y \(value)"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("analysis-overall")
     }
 
     // MARK: Figure
 
     private var figureSection: some View {
         VStack(spacing: Spacing.md) {
-            TextTabs(items: MuscleAnalysisModel.Mode.allCases, selection: modeBinding, title: modeTitle) { "muscle-mode-\($0.rawValue)" }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("muscle-mode-picker")
-            figure
-                .frame(maxWidth: .infinity, maxHeight: 560)
+            AnatomyFigureView(levels: model.levels, selected: selected) { muscle in
+                Haptics.play(.light)
+                withAnimation(.snappy) { selected = selected == muscle ? nil : muscle }
+            }
+            .frame(maxWidth: .infinity, maxHeight: 560)
             if let selected, let row = model.row(for: selected) {
                 Card { selection(row) }.transition(.opacity)
             }
         }
         .accessibilityIdentifier("muscle-map")
-    }
-
-    @ViewBuilder private var figure: some View {
-        let pick: (Muscle) -> Void = { muscle in
-            Haptics.play(.light)
-            withAnimation(.snappy) { selected = selected == muscle ? nil : muscle }
-        }
-        switch model.mode {
-        case .score: AnatomyFigureView(levels: model.levels, selected: selected, onSelect: pick)
-        case .load: AnatomyFigureView(intensities: model.intensities, selected: selected, onSelect: pick)
-        }
-    }
-
-    private var modeBinding: Binding<MuscleAnalysisModel.Mode> {
-        Binding(get: { model.mode }, set: { model.mode = $0 })
-    }
-
-    private func modeTitle(_ mode: MuscleAnalysisModel.Mode) -> LocalizedStringKey {
-        mode == .score ? "muscles.mode.score" : "muscles.mode.load"
     }
 
     /// The picked muscle: name and group, its figure and change, and the one way into its page.
@@ -97,14 +110,11 @@ struct MuscleOverviewView: View {
         .accessibilityIdentifier("muscle-selection")
     }
 
-    /// What the colours mean: the level key in strength mode, the ramp in load mode, and that the figure can be tapped.
+    /// What the colours mean: the level key, and that the figure can be tapped.
     private var legend: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            switch model.mode {
-            case .score: levelKey
-            case .load: if hasData { scale }
-            }
-            Text(legendText).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            levelKey
+            Text(model.hasScores ? "analysis.map.hint" : "muscles.empty.score").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Spacing.xs)
@@ -135,35 +145,6 @@ struct MuscleOverviewView: View {
         }
     }
 
-    private var hasData: Bool { model.mode == .score ? model.hasScores : model.hasLoad }
-
-    /// The colour ramp of the map with its two ends named.
-    private var scale: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            LinearGradient(
-                colors: [0, 0.25, 0.5, 0.75, 1].map { DSColor.surfaceOverlay.mix(with: DSColor.accent, by: 0.2 + 0.8 * $0) },
-                startPoint: .leading, endPoint: .trailing
-            )
-            .frame(height: 6)
-            .clipShape(Capsule())
-            .accessibilityHidden(true)
-            HStack {
-                Text(model.mode == .score ? "analysis.legend.lower" : "analysis.legend.fewer")
-                Spacer()
-                Text(model.mode == .score ? "analysis.legend.higher" : "analysis.legend.more")
-            }
-            .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var legendText: LocalizedStringKey {
-        switch model.mode {
-        case .score: model.hasScores ? "analysis.map.hint" : "muscles.empty.score"
-        case .load: model.hasLoad ? "analysis.map.hint" : "muscles.empty.load"
-        }
-    }
-
     /// Without a body weight the note leads straight to the form that fixes it.
     @ViewBuilder
     private func notice(_ reason: ScoreUnavailable) -> some View {
@@ -186,21 +167,12 @@ struct MuscleOverviewView: View {
 
     // MARK: Focus
 
-    /// One sentence on what needs attention: the weakest muscles (strength view) or how many went untrained (load view).
+    /// One sentence on what needs attention: the weakest muscles.
     @ViewBuilder
     private var focusLine: some View {
-        let rows = model.rows
-        switch model.mode {
-        case .score:
-            let weak = rows.filter(\.isWeak).map { $0.muscle.localizedName(locale: locale) }
-            if !weak.isEmpty {
-                focus(icon: "arrow.down.right", tint: DSColor.warning, text: Text("analysis.focus.weak \(weak.formatted(.list(type: .and).locale(locale)))"))
-            }
-        case .load:
-            let untrained = rows.filter { $0.sets == 0 }.count
-            if model.hasLoad, untrained > 0 {
-                focus(icon: "moon.zzz", tint: DSColor.textSecondary, text: Text("analysis.focus.untrained \(untrained) \(rows.count)"))
-            }
+        let weak = model.rows.filter(\.isWeak).map { $0.muscle.localizedName(locale: locale) }
+        if !weak.isEmpty {
+            focus(icon: "arrow.down.right", tint: DSColor.warning, text: Text("analysis.focus.weak \(weak.formatted(.list(type: .and).locale(locale)))"))
         }
     }
 
@@ -218,7 +190,6 @@ struct MuscleOverviewView: View {
 
     private var musclesSection: some View {
         let groups = model.groups
-        let peakSets = model.rows.map(\.sets).max() ?? 0
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("analysis.groups.title")
                 .padding(.horizontal, Spacing.xs)
@@ -226,21 +197,34 @@ struct MuscleOverviewView: View {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                         if index > 0 { Divider().overlay(DSColor.separator) }
-                        MuscleGroupBlock(group: group, mode: model.mode, peakSets: peakSets)
+                        MuscleGroupBlock(group: group)
                     }
                 }
             }
             .accessibilityIdentifier("muscle-groups")
         }
     }
+
+    // MARK: How it works
+
+    /// The way into how the scores are worked out: small, last, out of the way of the data.
+    private var howItWorksLink: some View {
+        Button(action: onHowItWorks) {
+            Label("how.open", systemImage: "info.circle")
+                .labelStyle(.titleAndIcon)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("analysis-how")
+    }
 }
 
-/// One body part as data: its muscles with a meter and a figure each. A part with a single muscle is that one line;
-/// a larger part gets a quiet heading with how many muscles are scored (strength) or its summed sets (load).
+/// One body part as data: its muscles with a meter and a score each. A part with a single muscle is that one line;
+/// a larger part gets a quiet heading with how many of its muscles are scored.
 private struct MuscleGroupBlock: View {
     let group: MuscleAnalysisModel.BodyGroup
-    let mode: MuscleAnalysisModel.Mode
-    let peakSets: Double
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -251,13 +235,8 @@ private struct MuscleGroupBlock: View {
                         .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Spacing.sm)
-                    Group {
-                        switch mode {
-                        case .score: Text("analysis.group.scored \(group.scoredCount) \(group.members.count)")
-                        case .load: Text("analysis.selection.sets \(MuscleFormat.sets(group.sets, locale: locale))")
-                        }
-                    }
-                    .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                    Text("analysis.group.scored \(group.scoredCount) \(group.members.count)")
+                        .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
                 }
             }
             ForEach(group.members) { row in line(row) }
@@ -266,38 +245,22 @@ private struct MuscleGroupBlock: View {
     }
 
     private func line(_ row: MuscleAnalysisModel.Row) -> some View {
-        let hasValue = mode == .score ? row.score != nil : row.sets > 0
-        let weak = row.isWeak && mode == .score
-        return HStack(spacing: Spacing.sm) {
+        HStack(spacing: Spacing.sm) {
             Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1)
-            if weak {
+            if row.isWeak {
                 Circle().fill(DSColor.warning).frame(width: 6, height: 6).accessibilityHidden(true)
             }
             Spacer(minLength: Spacing.sm)
-            MeterBar(fraction: fraction(row), tint: weak ? DSColor.warning : DSColor.accent, height: 4).frame(width: 72)
+            MeterBar(fraction: (row.score ?? 0) / 100, tint: row.isWeak ? DSColor.warning : DSColor.accent, height: 4).frame(width: 72)
                 .accessibilityHidden(true)
-            Text(verbatim: valueText(row))
-                .font(DSFont.numericSmall).foregroundStyle(hasValue ? DSColor.textPrimary : DSColor.textTertiary)
+            Text(verbatim: row.score.map { "\(Int($0.rounded()))" } ?? "—")
+                .font(DSFont.numericSmall).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)
                 .contentTransition(.numericText())
                 .frame(minWidth: 32, alignment: .trailing)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(weak ? "muscles.weak" : ""))
+        .accessibilityValue(Text(row.isWeak ? "muscles.weak" : ""))
         .accessibilityIdentifier("muscle-row-\(row.muscle.rawValue)")
-    }
-
-    private func valueText(_ row: MuscleAnalysisModel.Row) -> String {
-        switch mode {
-        case .score: row.score.map { "\(Int($0.rounded()))" } ?? "—"
-        case .load: MuscleFormat.sets(row.sets, locale: locale)
-        }
-    }
-
-    private func fraction(_ row: MuscleAnalysisModel.Row) -> Double {
-        switch mode {
-        case .score: (row.score ?? 0) / 100
-        case .load: peakSets > 0 ? row.sets / peakSets : 0
-        }
     }
 }
