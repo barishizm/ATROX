@@ -287,6 +287,14 @@ final class AppContainer {
     @ObservationIgnored private(set) var debugUser: AuthUser?
     /// Saves the debug session so it survives a relaunch; set only by `live()` (tests and UI tests keep it in memory).
     @ObservationIgnored var debugSessionStore: DebugSessionStore?
+    /// The developer Pro switch; set only by `live()`, so tests and UI tests never see a saved value.
+    @ObservationIgnored var debugProSwitch: DebugProSwitch?
+
+    /// Turns the developer Pro switch on or off; every Pro gate follows at once.
+    func setDebugPro(_ isOn: Bool) {
+        debugProSwitch?.isOn = isOn
+        purchases.entitlements.debugForcesPro = isOn
+    }
 
     func debugSignIn() {
         let user = debugSessionStore?.signIn().user
@@ -676,6 +684,9 @@ final class AppContainer {
     private static func withDebugSession(_ container: AppContainer) -> AppContainer {
         #if DEBUG
         container.debugSessionStore = DebugSessionStore()
+        let proSwitch = DebugProSwitch()
+        container.debugProSwitch = proSwitch
+        container.purchases.entitlements.debugForcesPro = proSwitch.isOn
         #endif
         return container
     }

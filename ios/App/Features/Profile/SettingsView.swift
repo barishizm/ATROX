@@ -54,6 +54,11 @@ struct SettingsView: View {
                     )
                 }
                 section("settings.section.account") { accountActions }
+                #if DEBUG
+                if container.debugProSwitch != nil {
+                    section("settings.section.developer") { debugProRow }
+                }
+                #endif
             }
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.sm)
@@ -193,6 +198,22 @@ struct SettingsView: View {
         case .light: Text("settings.theme.light")
         }
     }
+
+    #if DEBUG
+    /// Debug builds only: every Pro gate opens without a purchase, and closes again when switched off.
+    private var debugProRow: some View {
+        ProfileRowLabel(
+            "settings.debug.pro", systemImage: "crown", tint: DSColor.highlight, subtitle: Text("settings.debug.pro.footer"),
+            showsChevron: false
+        ) {
+            Toggle("settings.debug.pro", isOn: Binding(
+                get: { container.purchases.entitlements.debugForcesPro }, set: { container.setDebugPro($0) }
+            ))
+            .labelsHidden()
+            .accessibilityIdentifier("settings-debug-pro")
+        }
+    }
+    #endif
 
     // MARK: Account actions
 

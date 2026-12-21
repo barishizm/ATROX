@@ -3767,6 +3767,54 @@
         }
       }
     },
+    "settings.debug.pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (testing)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (test)"
+          }
+        }
+      }
+    },
+    "settings.debug.pro.footer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocks every Pro feature without a purchase. Debug builds only."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın almadan tüm Pro özelliklerini açar. Yalnızca debug build'de."
+          }
+        }
+      }
+    },
+    "settings.section.developer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geliştirici"
+          }
+        }
+      }
+    },
     "workout.stale.title" : {
       "localizations" : {
         "en" : {
