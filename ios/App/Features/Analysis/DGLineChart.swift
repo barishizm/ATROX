@@ -148,7 +148,7 @@ struct DGLineChart: UIViewRepresentable {
             chart.rightAxis.axisMinimum = scale.min
             chart.rightAxis.axisMaximum = scale.max
             chart.rightAxis.setLabelCount(4, force: true)
-            chart.rightAxis.valueFormatter = DefaultAxisValueFormatter(decimals: scale.step < 1 ? 1 : 0)
+            chart.rightAxis.valueFormatter = DefaultAxisValueFormatter(decimals: Self.decimals(scale.min, scale.step))
         }
         chart.xAxis.axisMinimum = x(content.window.lowerBound)
         chart.xAxis.axisMaximum = x(content.window.upperBound)
@@ -171,19 +171,31 @@ struct DGLineChart: UIViewRepresentable {
         return set
     }
 
-    /// Four round value lines with the data in the middle, like Health's 75 / 80 / 85 / 90: the scale spans at
-    /// least a tenth of the value so a flat line stays flat instead of being blown up to fill the chart.
+    /// Four round value lines with the data centred between the outer two: the scale leaves about a sixth of its
+    /// height free above and below the data, spans at least a tenth of the value (so a flat line stays flat), and
+    /// starts on a round number. Steps include 1.5, 3, 4 and 6 so the data can sit in the middle instead of being
+    /// pushed against one edge.
     nonisolated static func valueScale(low: Double, high: Double) -> (min: Double, max: Double, step: Double) {
         let span = max(high - low, abs(high) * 0.1, 1e-6)
+        let mid = (low + high) / 2
         let magnitude = pow(10, floor(log10(span / 3)))
-        let steps = [1, 2, 2.5, 5, 10, 20, 25, 50].map { $0 * magnitude }
-        for step in steps where step * 3 >= span {
-            let bottom = floor(((low + high) / 2 - step * 1.5) / step) * step
+        let factors: [Double] = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50]
+        for step in factors.map({ $0 * magnitude }) where step * 3 >= span * 1.3 {
+            let unit = pow(10, floor(log10(step))) / (step.truncatingRemainder(dividingBy: pow(10, floor(log10(step)))) == 0 ? 1 : 2)
+            let bottom = ((mid - step * 1.5) / unit).rounded() * unit
             if bottom <= low, bottom + step * 3 >= high { return (bottom, bottom + step * 3, step) }
         }
-        let step = steps.last ?? 1
-        let bottom = floor(low / step) * step
+        let step = 50 * magnitude
+        let bottom = ((mid - step * 1.5) / magnitude).rounded() * magnitude
         return (bottom, bottom + step * 3, step)
+    }
+
+    /// Fewest decimals that write every value line exactly (0, 1 or 2).
+    nonisolated static func decimals(_ values: Double...) -> Int {
+        [0, 1, 2].first { places in
+            let factor = pow(10, Double(places))
+            return values.allSatisfy { abs(($0 * factor).rounded() - $0 * factor) < 1e-6 }
+        } ?? 2
     }
 
     // MARK: Coordinator
