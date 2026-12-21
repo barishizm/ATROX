@@ -4,7 +4,7 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// Full-screen exercise score (P065): ring + sentence, "where you are in the distribution", group switcher, confidence
+/// Full-screen exercise score (P065): number, crowd of one hundred + sentence, "where you are in the distribution", group switcher, confidence
 /// with reasons, next-level target and the set behind the score.
 struct ExerciseScoreView: View {
     let exerciseID: String
@@ -100,13 +100,19 @@ struct ExerciseScoreView: View {
     }
 
     private func hero(_ model: ExerciseScoreModel, score: Double) -> some View {
-        VStack(spacing: Spacing.md) {
-            ScoreRing(score: score)
-                .frame(maxWidth: .infinity)
+        let level = ScoreLevel(score: score)
+        return VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
+                Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 72).foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText())
+                Text(verbatim: level.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.level(level))
+            }
+            .accessibilityHidden(true)
+            PopulationField(score: score)
             if let percentile = model.percentile {
                 sentence(model, percentile: percentile)
                     .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("score-sentence")
             }
         }

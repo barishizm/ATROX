@@ -94,7 +94,7 @@ struct MilestoneBadge: View {
             .overlay(alignment: .bottomTrailing) {
                 if earned {
                     Text(verbatim: "\(tier)")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 11, weight: .heavy).width(.condensed))
                         .foregroundStyle(DSColor.onHighlight)
                         .frame(minWidth: 18, minHeight: 18)
                         .background(DSColor.highlightFill, in: Circle())

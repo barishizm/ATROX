@@ -476,6 +476,23 @@ final class AppContainer {
         )
     }
 
+    /// What to load next on each exercise of a program day, ready to show ("62,5 kg × 8"), keyed by the routine row.
+    /// The same calculation the live workout pre-fills its sets with; rows without history are absent.
+    func nextTargets(for day: RoutineDaySnapshot) async -> [UUID: String] {
+        guard let modelContainer, let context = await makeHistoryContext() else { return [:] }
+        let lookup = ProgressionLookup(
+            userId: context.userId, workouts: context.workouts,
+            progression: await progressionContext(userId: context.userId, modelContainer: modelContainer)
+        )
+        var targets: [UUID: String] = [:]
+        for row in day.exercises {
+            if let suggestion = try? await lookup(row.ref, target: row.input).suggestion {
+                targets[row.id] = context.targetText(suggestion)
+            }
+        }
+        return targets
+    }
+
     /// Screen model of the active workout (P036) around the shared `WorkoutSession`; nil without user or store.
     func makeActiveWorkoutModel() async -> ActiveWorkoutModel? {
         guard let modelContainer, let user = await currentUser(), let session = await activeWorkoutSession() else { return nil }

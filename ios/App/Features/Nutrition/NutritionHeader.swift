@@ -46,21 +46,18 @@ struct NutritionHeader<Options: View>: View {
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
-                Button(action: onCalendar) { Image(systemName: "calendar").font(.title3.weight(.semibold)) }
+                Button(action: onCalendar) { Image(systemName: "calendar").font(.title3.weight(.semibold)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
                     .accessibilityLabel(Text("nutrition.calendar.open"))
                     .accessibilityIdentifier("nutrition-calendar")
                 options()
             }
             .foregroundStyle(DSColor.textPrimary)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.horizontal, Spacing.md)
-            .frame(minHeight: HitTarget.minimum)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
         }
     }
 }
 
-/// Diary | Recipes switch under the header, drawn as a glass capsule with a neutral thumb, so it sits with every block colour.
+/// Diary | Recipes switch under the header, drawn as a capsule with a neutral thumb, so it sits with every block colour.
 struct NutritionTabPicker: View {
     @Binding var selection: NutritionTab
     @Namespace private var pill
@@ -85,27 +82,10 @@ struct NutritionTabPicker: View {
             }
         }
         .padding(Spacing.xxs)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .dsChromeSurface(Capsule())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")
-    }
-}
-
-/// Black page background with a soft glow in the colour of what is on screen (a diary block, the Workout tab); it
-/// cross-fades when the colour changes.
-struct GlowBackdrop: View {
-    var tint: Color?
-
-    var body: some View {
-        ZStack {
-            Color.black
-            if let tint {
-                // Centred a little below the top edge, so the brightest light sits behind the tab switch, not under the header.
-                RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.08), .clear], center: UnitPoint(x: 0.5, y: 0.12), startRadius: 0, endRadius: 560)
-            }
-        }
-        .animation(.easeInOut(duration: 0.45), value: tint)
     }
 }
 

@@ -10,7 +10,7 @@ struct FoodProPromoView: View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Button(action: onClose) {
                 Image(systemName: "chevron.left").font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                    .frame(width: 44, height: 44).glassEffect(Glass.regular.interactive(), in: Circle())
+                    .frame(width: 44, height: 44).background(DSColor.surfaceRaised, in: Circle())
             }
             .accessibilityLabel(Text("nutrition.camera.close"))
             .accessibilityIdentifier("food-promo-close")

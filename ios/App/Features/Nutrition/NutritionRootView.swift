@@ -29,8 +29,7 @@ struct NutritionRootView: View {
                 LoadingState()
             }
         }
-        .dsGlassSurfaces()
-        .background(GlowBackdrop(tint: tab == .diary ? block.tint : nil).ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }
@@ -96,13 +95,7 @@ struct NutritionRootView: View {
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
                 .background {
-                    // Fades out to nothing at its lower edge, so the block's glow runs on under the header instead of
-                    // stopping at a dark line.
-                    LinearGradient(
-                        stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.55), .init(color: .clear, location: 1)],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                        .ignoresSafeArea(edges: .top)
+                    WorkoutHeaderFade()
                 }
         }
     }

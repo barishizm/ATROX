@@ -30,13 +30,15 @@ struct WorkoutKeypadView: View {
                 } label: {
                     Image(systemName: "arrow.right").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 }
-                .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
+                .buttonStyle(KeypadKeyStyle(isPrimary: true))
                 .accessibilityLabel("workout.keypad.next")
                 .accessibilityIdentifier("keypad-next")
             }
         }
-        .padding(Spacing.md)
-        .background(.bar)
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.sm)
+        .background(DSColor.surface)
         .accessibilityIdentifier("workout-keypad")
     }
 
@@ -50,7 +52,11 @@ struct WorkoutKeypadView: View {
                 .font(DSFont.numericLarge)
                 .monospacedDigit()
                 .accessibilityIdentifier("keypad-value")
-            Button { Task { await model.dismissKeypad() } } label: { Image(systemName: "keyboard.chevron.compact.down") }
+            Button { Task { await model.dismissKeypad() } } label: { 
+                Image(systemName: "keyboard.chevron.compact.down").foregroundStyle(DSColor.textSecondary)
+                    .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
                 .accessibilityLabel("workout.keypad.close")
                 .accessibilityIdentifier("keypad-close")
         }
@@ -62,8 +68,8 @@ struct WorkoutKeypadView: View {
 
     private func stepKey(_ direction: Int) -> some View {
         let amount = editing.keypad.field == .weight ? model.plateStep : 1
-        let text = Text(verbatim: (direction > 0 ? "+" : "−") + WorkoutKeypad.format(amount, field: editing.keypad.field))
-        return key(text, id: direction > 0 ? "keypad-plus" : "keypad-minus") { model.pressStep(direction) }
+        let number = WorkoutKeypad.format(amount, field: editing.keypad.field).replacingOccurrences(of: ".", with: model.decimalSeparator)
+        return key(Text(verbatim: (direction > 0 ? "+" : "−") + number), id: direction > 0 ? "keypad-plus" : "keypad-minus") { model.pressStep(direction) }
     }
 
     private func key(_ title: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
@@ -75,9 +81,10 @@ struct WorkoutKeypadView: View {
             Haptics.play(.light)
             action()
         } label: {
-            title.font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.button)
+            title.font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(KeypadKeyStyle())
         .accessibilityIdentifier(id)
     }
 
@@ -88,8 +95,22 @@ struct WorkoutKeypadView: View {
         } label: {
             Image(systemName: systemName).frame(maxWidth: .infinity, minHeight: HitTarget.button)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(KeypadKeyStyle())
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
+    }
+}
+
+/// A flat key that lights up while the finger is on it.
+private struct KeypadKeyStyle: ButtonStyle {
+    var isPrimary = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
+        configuration.label
+            .foregroundStyle(isPrimary ? DSColor.onAccent : DSColor.textPrimary)
+            .background(isPrimary ? DSColor.accentFill : DSColor.surfaceOverlay, in: shape)
+            .overlay(shape.fill(DSColor.textPrimary.opacity(configuration.isPressed ? 0.16 : 0)))
+            .contentShape(shape)
     }
 }

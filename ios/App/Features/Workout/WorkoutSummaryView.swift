@@ -3,8 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// Shown right after a workout is finished (P041): duration, volume, sets, muscles, records, comparison with the
-/// last similar workout, and an optional name, note and feeling. The coach comment and the score change are
-/// placeholder until the score change lands.
+/// last similar workout, and an optional name, note and feeling. The coach comment comes last, when there is one.
 struct WorkoutSummaryView: View {
     @Bindable var model: WorkoutSummaryModel
     let done: () -> Void
@@ -24,7 +23,7 @@ struct WorkoutSummaryView: View {
                     comparisonSection
                     feelingSection
                     notesSection
-                    placeholders
+                    coachComment
                 }
                 .padding(Spacing.md)
             }
@@ -65,7 +64,7 @@ struct WorkoutSummaryView: View {
                 .font(DSFont.headline)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)
-                .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+                .dsChromeSurface(Capsule())
                 .accessibilityIdentifier("summary-name")
         }
     }
@@ -174,16 +173,6 @@ struct WorkoutSummaryView: View {
                 .lineLimit(3...6)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("summary-notes")
-        }
-    }
-
-    private var placeholders: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            coachComment
-            Card {
-                Label("summary.score.placeholder", systemImage: "chart.line.uptrend.xyaxis")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            }
         }
     }
 

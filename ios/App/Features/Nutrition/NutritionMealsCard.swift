@@ -52,7 +52,7 @@ struct NutritionMealsCard: View {
             Button { onAdd(meal) } label: {
                 Image(systemName: "plus").font(.title3.weight(.bold)).foregroundStyle(DSColor.textPrimary)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 40, height: 40).glassEffect(Glass.regular.tint(tint.opacity(0.7)).interactive(), in: Circle())
+                    .frame(width: 40, height: 40).background(DSColor.surfaceOverlay, in: Circle())
                     .frame(width: HitTarget.minimum, height: HitTarget.minimum)
             }
             .accessibilityLabel(Text("nutrition.add.more"))
@@ -62,7 +62,7 @@ struct NutritionMealsCard: View {
     }
 }
 
-/// The meal's illustration on a glass disc, ringed by how much of the meal's share of the day is eaten.
+/// The meal's illustration on a quiet disc, ringed by how much of the meal's share of the day is eaten.
 private struct MealBadge: View {
     /// Asset name of the meal's illustration.
     let image: String
@@ -72,7 +72,7 @@ private struct MealBadge: View {
 
     var body: some View {
         ZStack {
-            Color.clear.glassEffect(Glass.regular, in: Circle())
+            Circle().fill(DSColor.surfaceRaised)
             if let share, share > 0 {
                 Circle().trim(from: 0, to: min(share, 1))
                     .stroke(share > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))

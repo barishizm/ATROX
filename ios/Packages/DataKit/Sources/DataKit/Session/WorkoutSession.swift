@@ -129,7 +129,7 @@ public final class WorkoutSession {
               let day = routine.days.first(where: { $0.id == dayId })
         else { throw WorkoutSessionError.unknownRoutineDay }
         var drafts: [WorkoutExerciseDraft] = []
-        var found: [(last: [SetInput], suggestion: ProgressionSuggestion?)] = []
+        var found: [ProgressionLookup.Result] = []
         for row in day.exercises {
             let entry = try await lookup(row.ref, target: row.input)
             found.append(entry)
@@ -164,7 +164,7 @@ public final class WorkoutSession {
         try await ensureCanStart()
         var drafts: [WorkoutExerciseDraft] = []
         var lastTimes: [[SetInput]] = []
-        var found: [(last: [SetInput], suggestion: ProgressionSuggestion?)] = []
+        var found: [ProgressionLookup.Result] = []
         let targets = try await programTargets(
             for: source.exercises.map(\.ref), routineId: source.routineId, dayId: source.routineDayId
         )
@@ -463,29 +463,9 @@ public final class WorkoutSession {
         try await workouts.lastSets(userId: userId, ref: ref).map(\.input)
     }
 
-    /// How many finished sessions the progression engine looks at (it needs four to spot a three-session stall).
-    private static let progressionSessions = 6
-
     /// Last time's completed sets plus the progression engine's target built from the recent sessions.
-    private func lookup(
-        _ ref: ExerciseRef, target: RoutineExerciseInput?
-    ) async throws -> (last: [SetInput], suggestion: ProgressionSuggestion?) {
-        let sessions = try await workouts.history(userId: userId, ref: ref, limit: Self.progressionSessions)
-        let last = sessions.first?.sets.map(\.input) ?? []
-        let history = sessions.map { session in
-            session.sets.map(\.input).filter { $0.setType != .warmup && $0.setType != .drop && $0.reps >= 1 }
-                .map { ProgressionSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir) }
-        }
-        let range = ProgressionEngine.defaultRepRange
-        let repMin = target?.targetRepsMin ?? target?.targetRepsMax ?? range.lowerBound
-        let repMax = target?.targetRepsMax ?? target?.targetRepsMin ?? range.upperBound
-        let suggestion = ProgressionEngine.suggest(
-            ProgressionInput(
-                history: history, repMin: repMin, repMax: repMax, targetRir: target?.targetRir,
-                loadClass: progression.loadClass(ref), roundingStepKg: progression.roundingStepKg
-            )
-        )
-        return (last, suggestion)
+    private func lookup(_ ref: ExerciseRef, target: RoutineExerciseInput?) async throws -> ProgressionLookup.Result {
+        try await ProgressionLookup(userId: userId, workouts: workouts, progression: progression)(ref, target: target)
     }
 
     private func reload() async throws {

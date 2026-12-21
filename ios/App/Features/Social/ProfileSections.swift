@@ -80,7 +80,7 @@ struct ProfileSections: View {
                     .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .padding(.horizontal, Spacing.sm)
                     .frame(minHeight: 28)
-                    .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+                    .dsChromeSurface(Capsule(), interactive: true)
                     .frame(minHeight: HitTarget.minimum)
                     .contentShape(Rectangle())
                 }
@@ -129,7 +129,7 @@ private struct GroupedRows<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -137,7 +137,7 @@ private struct EmptySection: View {
     var body: some View {
         Text("social.section.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -146,7 +146,7 @@ private struct LockedRow: View {
         Label("social.section.locked", systemImage: "lock.fill")
             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .accessibilityIdentifier("section-locked")
     }
 }
@@ -172,7 +172,7 @@ private struct StatsStrip: View {
         }
         .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("profile-stats")
     }
@@ -327,7 +327,7 @@ private struct BodyWeightBlock: View {
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 

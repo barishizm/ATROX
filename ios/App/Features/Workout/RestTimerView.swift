@@ -2,64 +2,70 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Rest countdown strip above the keypad: a ring with the remaining time, −15 / +15 and skip.
+/// Rest countdown above the keypad: the clock large enough to read from the bench, a line that runs out with the time,
+/// −15 / +15 and skip.
 struct RestTimerView: View {
     let timer: RestTimerController
 
     var body: some View {
         if timer.isRunning {
-            HStack(spacing: Spacing.md) {
-                TimelineView(.animation(minimumInterval: 0.25)) { context in
-                    ring(at: context.date)
+            VStack(spacing: 0) {
+                TimelineView(.animation(minimumInterval: 0.1)) { context in
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            DSColor.surfaceOverlay
+                            DSColor.accent.frame(width: proxy.size.width * timer.fraction(at: context.date))
+                        }
+                    }
+                    .frame(height: 3)
                 }
-                Spacer(minLength: 0)
-                stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus")
-                stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
-                Button { Task { await timer.skip() } } label: {
-                    Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.onAccent)
-                        .padding(.horizontal, Spacing.md)
-                        .frame(minHeight: HitTarget.button)
-                        .background(DSColor.accentFill, in: Capsule())
+                .accessibilityHidden(true)
+                HStack(spacing: Spacing.sm) {
+                    TimelineView(.periodic(from: .now, by: 0.25)) { context in clock(at: context.date) }
+                    Spacer(minLength: 0)
+                    stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus")
+                    stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
+                    Button { Task { await timer.skip() } } label: {
+                        Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.accent)
+                            .lineLimit(1)
+                            .padding(.horizontal, Spacing.md)
+                            .frame(minHeight: HitTarget.button)
+                            .background(DSColor.surfaceOverlay, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityIdentifier("rest-skip")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("rest-skip")
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, Spacing.sm)
-            .background(.bar)
+            .background(DSColor.surface)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("rest-timer")
         }
     }
 
-    private func ring(at date: Date) -> some View {
-        let remaining = timer.remaining(at: date)
-        return ZStack {
-            Circle().stroke(DSColor.surfaceRaised, lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: timer.fraction(at: date))
-                .stroke(DSColor.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text(verbatim: ActiveWorkoutFormat.clock(remaining.rounded(.up)))
-                .font(DSFont.numericSmall)
-                .lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: 64, height: 64)
-        .task(id: timer.run?.endsAt) { await tickUntilDue() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("workout.rest.title")
-        .accessibilityValue(ActiveWorkoutFormat.clock(remaining.rounded(.up)))
-        .accessibilityIdentifier("rest-ring")
+    private func clock(at date: Date) -> some View {
+        let text = ActiveWorkoutFormat.clock(timer.remaining(at: date).rounded(.up))
+        return Text(verbatim: text)
+            .dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .task(id: timer.run?.endsAt) { await tickUntilDue() }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("workout.rest.title")
+            .accessibilityValue(text)
+            .accessibilityIdentifier("rest-ring")
     }
 
     private func stepButton(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
-            Text(verbatim: label).font(DSFont.headline)
+            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                 .frame(minWidth: HitTarget.button, minHeight: HitTarget.button)
-                .background(DSColor.surfaceRaised, in: Capsule())
+                .background(DSColor.surfaceOverlay, in: Capsule())
+                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier(id)
     }
 

@@ -108,6 +108,11 @@ struct MainTabView: View {
         } message: {
             Text("workout.unavailable.message")
         }
+        .alert("workout.error.title", isPresented: $workoutPresenter.startFailed) {
+            Button("workout.ok", role: .cancel) {}
+        } message: {
+            Text("workout.error.generic")
+        }
         // However the workout screen goes away, moments held for its summary are let go.
         .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: { container.rewards.release() }) {
             if let summary = workoutPresenter.summary {

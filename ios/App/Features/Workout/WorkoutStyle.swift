@@ -1,31 +1,29 @@
 import DesignSystem
 import SwiftUI
 
-// The Workout tab shares the Calories tab's world: a black ground lit by one soft glow, glass chrome and glass cards,
-// numbers first. Its one colour is the brand blue; apricot (`highlight`) only marks what the user did (trained days,
-// records). Every Workout screen goes through `workoutScreen()` so the tab reads as one place.
+// One world for the whole app (docs/00-KARARLAR.md 16b): a black ground, hairlines and space, condensed numbers first.
+// The brand blue is for actions; apricot (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
-    /// Black ground with the brand-blue glow, and DesignSystem cards and buttons drawn as glass.
-    /// Lists keep their opaque rows (`DSColor.surface`) so long content stays calm.
-    /// The ground is always black, so the content is drawn in the dark scheme even when the app runs Light; otherwise
-    /// the adaptive text colours turn dark on black.
-    func workoutScreen(glow: Bool = true) -> some View {
+    /// The app's ground: plain black, DesignSystem cards and buttons drawn flat. The ground is always black, so the
+    /// content is drawn in the dark scheme even when the app runs Light; otherwise the adaptive text colours turn dark
+    /// on black.
+    func workoutScreen() -> some View {
         self
-            .dsGlassSurfaces()
+            .dsGlassSurfaces(false)
             .scrollContentBackground(.hidden)
-            .background(GlowBackdrop(tint: glow ? DSColor.accent : nil).ignoresSafeArea())
+            .background(Color.black.ignoresSafeArea())
             .environment(\.colorScheme, .dark)
     }
 
-    /// A list row on the Workout ground: the opaque surface the grouped lists use, so rows sit like the glass cards.
+    /// A list row on the black ground: the same surface as `Card`.
     func workoutListRow() -> some View {
-        listRowBackground(DSColor.surface.opacity(0.82))
+        listRowBackground(DSColor.surface)
             .listRowSeparatorTint(DSColor.separator)
     }
 }
 
-/// Title on the left, a glass capsule of controls on the right; the Calories header's shape.
+/// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.
 struct WorkoutHeader<Controls: View>: View {
     let title: Text
     /// Used when `title` does not fit on one line.
@@ -42,18 +40,15 @@ struct WorkoutHeader<Controls: View>: View {
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
-            HStack(spacing: Spacing.md) { controls() }
+            HStack(spacing: Spacing.xs) { controls() }
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(DSColor.textPrimary)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: HitTarget.minimum)
-                .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
         }
     }
 }
 
-/// Two or three choices in a capsule with a white thumb, as on the Calories tab: glass on glass screens, flat elsewhere.
+/// Two or three choices in a capsule with a white thumb.
 struct CapsulePicker<Item: Hashable & Identifiable>: View {
     let items: [Item]
     @Binding var selection: Item
@@ -90,11 +85,13 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
 struct WorkoutActionButton: View {
     let title: Text
     var systemImage: String?
+    var isLoading = false
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, systemImage: String? = nil, isLoading: Bool = false, action: @escaping () -> Void) {
         self.title = Text(title)
         self.systemImage = systemImage
+        self.isLoading = isLoading
         self.action = action
     }
 
@@ -110,7 +107,11 @@ struct WorkoutActionButton: View {
             action()
         } label: {
             HStack(spacing: Spacing.sm) {
-                if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
+                if isLoading {
+                    ProgressView().tint(DSColor.onAccent)
+                } else if let systemImage {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                }
                 title.lineLimit(1).minimumScaleFactor(0.8)
             }
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
@@ -123,7 +124,7 @@ struct WorkoutActionButton: View {
     }
 }
 
-/// A quiet glass capsule for the second action next to a `WorkoutActionButton`.
+/// A quiet outlined capsule for the second action next to a `WorkoutActionButton`.
 struct WorkoutQuietButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
@@ -141,7 +142,7 @@ struct WorkoutQuietButton: View {
             .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+            .dsChromeSurface(Capsule(), interactive: true)
             .contentShape(Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -157,7 +158,7 @@ struct PressScaleStyle: ButtonStyle {
     }
 }
 
-/// A row inside a glass group that navigates: a faint wash while the finger is down, so the tap reads before the push.
+/// A row inside a group that navigates: a faint wash while the finger is down, so the tap reads before the push.
 struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -205,9 +206,10 @@ struct WorkoutSectionTitle<Trailing: View>: View {
 struct WorkoutHeaderFade: View {
     var body: some View {
         LinearGradient(
-            stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.55), .init(color: .clear, location: 1)],
+            stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
             startPoint: .top, endPoint: .bottom
         )
+        .padding(.bottom, -Spacing.sm)
         .ignoresSafeArea(edges: .top)
     }
 }
@@ -215,7 +217,7 @@ struct WorkoutHeaderFade: View {
 /// The black fade under a pinned bottom action, so the list scrolls out beneath it.
 struct WorkoutBottomFade: View {
     var body: some View {
-        LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .center)
+        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
             .ignoresSafeArea(edges: .bottom)
     }
 }

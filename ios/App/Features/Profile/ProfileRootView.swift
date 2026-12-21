@@ -178,7 +178,7 @@ struct ProfileRootView: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.horizontal, Spacing.lg)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+                        .dsChromeSurface(Capsule(), interactive: true)
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

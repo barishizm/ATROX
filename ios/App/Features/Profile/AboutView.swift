@@ -16,7 +16,7 @@ struct AboutView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
                         .accessibilityHidden(true)
-                    Text(verbatim: "ATROX").font(.system(.title, design: .rounded, weight: .heavy)).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "ATROX").font(.system(.title, weight: .heavy).width(.condensed)).foregroundStyle(DSColor.textPrimary)
                         .tracking(2)
                     Text("about.tagline").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                         .multilineTextAlignment(.center)

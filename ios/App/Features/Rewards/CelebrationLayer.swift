@@ -97,7 +97,8 @@ private struct XPToast: View {
         .padding(.vertical, Spacing.sm)
         .frame(maxWidth: 340, alignment: .leading)
         // Tinted dark enough that the header underneath never reads through the text.
-        .glassEffect(.regular.tint(DSColor.background.opacity(0.78)), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
         .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
         .padding(.horizontal, Spacing.md)
         .accessibilityElement(children: .combine)
@@ -214,7 +215,8 @@ private struct StreakCard: View {
             Spacer(minLength: 0)
         }
         .padding(Spacing.md)
-        .glassEffect(.regular.tint(DSColor.background.opacity(0.78)), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
         .shadow(color: .black.opacity(0.2), radius: 22, y: 10)
         .accessibilityElement(children: .combine)
         .task {
@@ -319,12 +321,8 @@ private struct RankUpMoment: View {
 
     var body: some View {
         ZStack {
-            // Blurred and dark enough that whatever screen is underneath never competes with the moment.
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(.black.opacity(0.6))
-            }
-            .environment(\.colorScheme, .dark)
+            // Dark enough that whatever screen is underneath never competes with the moment.
+            Rectangle().fill(.black.opacity(0.9))
             .ignoresSafeArea()
             .opacity(shown ? 1 : 0)
             ConfettiBurst(trigger: burst, origin: UnitPoint(x: 0.5, y: 0.36), count: 110)
@@ -340,7 +338,7 @@ private struct RankUpMoment: View {
                     VStack(spacing: 0) {
                         Text("rewards.rank.label").font(DSFont.overline).foregroundStyle(.white.opacity(0.7)).textCase(.uppercase)
                         CountUpText(from: rank - 1, to: rank, duration: 0.3, delay: 0.75)
-                            .font(.system(size: 64, weight: .heavy, design: .rounded).monospacedDigit())
+                            .font(.system(size: 64, weight: .heavy).width(.condensed).monospacedDigit())
                             .foregroundStyle(.white)
                     }
                 }

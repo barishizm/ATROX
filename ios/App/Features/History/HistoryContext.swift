@@ -1,6 +1,7 @@
 import DataKit
 import Foundation
 import Observation
+import StrengthKit
 
 /// What the history screens (P042) share: the user's repositories, the editor that keeps records true, display
 /// settings and the exercise names. Built by `AppContainer.makeHistoryContext()`.
@@ -20,6 +21,11 @@ struct HistoryContext: Sendable {
 
     /// "100 kg × 5" for a set.
     func setText(_ input: SetInput) -> String { "\(weightText(input.weightKg)) × \(input.reps)" }
+
+    /// The next session's target of an exercise: "62,5 kg × 8", or "× 12" for a bodyweight movement.
+    func targetText(_ suggestion: ProgressionSuggestion) -> String {
+        suggestion.weightKg > 0 ? "\(weightText(suggestion.weightKg)) × \(suggestion.reps)" : "× \(suggestion.reps)"
+    }
 
     /// "1 h 05 min" / "42 min".
     static func durationText(_ seconds: TimeInterval) -> String {

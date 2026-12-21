@@ -2,11 +2,11 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-// The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, one blue glow, glass cards,
+// The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, flat cards,
 // numbers first. Apricot (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
 // only the Profile screens use; the shared ones come from WorkoutStyle and AnalysisStyle.
 
-/// A glass block of rows separated by hairlines; the rows bring their own padding.
+/// A block of rows separated by hairlines; the rows bring their own padding.
 struct ProfileGroup<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
@@ -14,7 +14,7 @@ struct ProfileGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -152,7 +152,7 @@ struct ProfileStatTile: View {
         .padding(.horizontal, Spacing.sm + 4)
         .padding(.vertical, Spacing.sm + 4)
         .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -216,7 +216,7 @@ struct InitialAvatar: View {
         ZStack {
             LinearGradient(colors: [DSColor.accent.opacity(0.55), DSColor.accent.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Text(verbatim: String((name ?? "A").prefix(1)).uppercased())
-                .font(.system(size: 38, weight: .bold, design: .rounded))
+                .font(.system(size: 38, weight: .bold).width(.condensed))
                 .foregroundStyle(DSColor.textPrimary)
         }
         .accessibilityHidden(true)

@@ -81,7 +81,7 @@ struct ScoreWidgetView: View {
                     ZStack {
                         Ring(progress: Double(score.value) / 100)
                         VStack(spacing: 0) {
-                            Text(verbatim: "\(score.value)").font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                            Text(verbatim: "\(score.value)").font(.system(size: 34, weight: .bold).width(.condensed).monospacedDigit())
                                 .minimumScaleFactor(0.6).lineLimit(1)
                             if score.isProvisional {
                                 Text("widget.score.provisional").font(.system(size: 9)).foregroundStyle(.secondary)
@@ -222,7 +222,7 @@ struct WeeklyGoalView: View {
                         Ring(progress: entry.weeklyProgress)
                         VStack(spacing: 0) {
                             Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)")
-                                .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                                .font(.system(size: 26, weight: .bold).width(.condensed).monospacedDigit())
                                 .minimumScaleFactor(0.6).lineLimit(1)
                             Text("widget.weekly.workouts").font(.system(size: 9)).foregroundStyle(.secondary)
                         }

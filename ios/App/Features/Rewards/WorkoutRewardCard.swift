@@ -18,7 +18,7 @@ struct WorkoutRewardCard: View {
                 MascotView(pose: hasRecords ? .flex : .lift, size: 96, breathes: true, hopTrigger: hop, popsIn: true)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     CountUpText(to: change.gainedXP, duration: 0.9, delay: 0.35) { "+\($0) XP" }
-                        .font(.system(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit())
+                        .font(.system(.largeTitle, weight: .heavy).width(.condensed).monospacedDigit())
                         .foregroundStyle(DSColor.accent)
                     Text("rewards.rank \(rank.rank)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     GlintMeter(fraction: rank.fraction, tint: DSColor.accent, height: 9)
@@ -34,7 +34,7 @@ struct WorkoutRewardCard: View {
                 Spacer(minLength: 0)
             }
             .padding(Spacing.md)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             if hasRecords {
                 ConfettiBurst(trigger: burst, origin: UnitPoint(x: 0.2, y: 0.6), count: 70, duration: 2.4)
                     .frame(height: 420)

@@ -43,7 +43,7 @@ struct ShareCardView: View {
 
     private var header: some View {
         HStack {
-            Text(verbatim: "ATROX").font(.system(size: 44, weight: .black, design: .rounded)).tracking(6).foregroundStyle(ink)
+            Text(verbatim: "ATROX").font(.system(size: 44, weight: .black).width(.condensed)).tracking(6).foregroundStyle(ink)
             Spacer()
             Text(kindKey).font(.system(size: 32, weight: .semibold)).tracking(2).foregroundStyle(DSColor.accent)
         }
@@ -64,7 +64,7 @@ struct ShareCardView: View {
                 ring(score)
             } else if let headline = content.headline {
                 Image(systemName: "trophy.fill").font(.system(size: isStory ? 120 : 80)).foregroundStyle(DSColor.highlight)
-                Text(verbatim: headline).font(.system(size: isStory ? 150 : 110, weight: .heavy, design: .rounded))
+                Text(verbatim: headline).font(.system(size: isStory ? 150 : 110, weight: .heavy).width(.condensed))
                     .foregroundStyle(ink).minimumScaleFactor(0.4).lineLimit(1)
             }
             if !content.title.isEmpty {
@@ -90,7 +90,7 @@ struct ShareCardView: View {
             Circle().stroke(Color.white.opacity(0.12), lineWidth: 36)
             Circle().trim(from: 0, to: Double(score) / 100)
                 .stroke(color, style: StrokeStyle(lineWidth: 36, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text(verbatim: "\(score)").font(.system(size: diameter * 0.46, weight: .heavy, design: .rounded)).foregroundStyle(ink)
+            Text(verbatim: "\(score)").font(.system(size: diameter * 0.46, weight: .heavy).width(.condensed)).foregroundStyle(ink)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -102,7 +102,7 @@ struct ShareCardView: View {
                     if stat.isVerbatim {
                         Text(verbatim: stat.label).font(.system(size: 40, weight: .bold)).foregroundStyle(ink)
                     } else {
-                        Text(verbatim: stat.value).font(.system(size: 52, weight: .heavy, design: .rounded)).foregroundStyle(ink)
+                        Text(verbatim: stat.value).font(.system(size: 52, weight: .heavy).width(.condensed)).foregroundStyle(ink)
                         Text(LocalizedStringKey(stat.label)).font(.system(size: 28, weight: .medium)).foregroundStyle(muted)
                     }
                 }

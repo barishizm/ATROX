@@ -25,12 +25,29 @@ extension View {
         modifier(ChromeSurface(shape: shape, interactive: interactive))
     }
 
-    /// Interactive-looking glass fill for a custom control, with an optional tint (e.g. the accent for a selection).
+    /// Fill of a custom control, with an optional tint for a selected or focused state: Liquid Glass where
+    /// `dsGlassSurfaces` is on (over a photo), else the flat surface with a hairline.
     public func dsGlassFill(_ tint: Color? = nil, cornerRadius: CGFloat = Radius.md, interactive: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        var glass = Glass.regular.tint(tint ?? Color.black.opacity(0.4))
-        if interactive { glass = glass.interactive() }
-        return glassEffect(glass, in: shape)
+        modifier(TintedSurface(tint: tint, shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous), interactive: interactive))
+    }
+}
+
+private struct TintedSurface: ViewModifier {
+    let tint: Color?
+    let shape: RoundedRectangle
+    let interactive: Bool
+    @Environment(\.dsGlassSurfaces) private var glass
+
+    func body(content: Content) -> some View {
+        if glass {
+            let effect = Glass.regular.tint(tint ?? dsGlassDim)
+            content.glassEffect(interactive ? effect.interactive() : effect, in: shape)
+        } else {
+            content
+                .background { if let tint { shape.fill(tint) } }
+                .background(DSColor.surface, in: shape)
+                .overlay(shape.strokeBorder(tint ?? DSColor.separator.opacity(0.6), lineWidth: 1))
+        }
     }
 }
 

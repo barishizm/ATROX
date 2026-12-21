@@ -13,6 +13,8 @@ final class ActiveWorkoutPresenter {
     var asksAboutStaleWorkout = false
     /// The program day a link or shortcut pointed to no longer exists.
     var routineUnavailable = false
+    /// The workout could not be started for another reason (the store refused it).
+    var startFailed = false
     /// The summary of the workout that was just finished; shown in place of the workout screen.
     private(set) var summary: WorkoutSummaryModel?
 
@@ -71,7 +73,9 @@ final class ActiveWorkoutPresenter {
             do { try await model.session.start(routineId: routineId, dayId: dayId) } catch WorkoutSessionError.unknownRoutineDay {
                 routineUnavailable = true
                 await container.refreshWidgets()
-            } catch {}
+            } catch {
+                startFailed = true
+            }
         }
         isPresented = model.isActive
     }

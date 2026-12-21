@@ -75,7 +75,7 @@ struct TextMealView: View {
             Task { await dictation.toggle(locale: locale) }
         } label: {
             Image(systemName: dictation.isListening ? "stop.fill" : "mic.fill").font(.title3).foregroundStyle(DSColor.accent)
-                .frame(width: 44, height: 44).glassEffect(Glass.regular.tint(dictation.isListening ? DSColor.accentFill : .clear).interactive(), in: Circle())
+                .frame(width: 44, height: 44).background(dictation.isListening ? DSColor.accentFill : DSColor.surfaceRaised, in: Circle())
                 .symbolEffect(.pulse, isActive: dictation.isListening)
         }
         .accessibilityLabel(Text(dictation.isListening ? "nutrition.text.mic.stop" : "nutrition.text.mic"))

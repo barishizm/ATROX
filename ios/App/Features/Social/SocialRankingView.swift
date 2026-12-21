@@ -123,7 +123,7 @@ private struct Podium: View {
             Text(verbatim: entry.displayName).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.8)
             VStack(spacing: Spacing.xxs) {
-                Text(verbatim: "\(entry.rank)").font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(tint)
+                Text(verbatim: "\(entry.rank)").font(.system(.title2, weight: .heavy).width(.condensed)).foregroundStyle(tint)
                 if let value = entry.value {
                     Text(verbatim: SocialRankingModel.valueText(value, period: period))
                         .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)

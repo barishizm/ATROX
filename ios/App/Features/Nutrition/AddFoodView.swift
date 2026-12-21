@@ -104,7 +104,7 @@ struct AddFoodView: View {
         return Text(verbatim: "\(eaten)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).minimumScaleFactor(0.5).lineLimit(1)
             .frame(width: 36, height: 36)
             .overlay(Circle().strokeBorder(DSColor.accent, lineWidth: 2.5))
-            .padding(4).glassEffect(Glass.regular, in: Circle())
+            .padding(4).background(DSColor.surfaceRaised, in: Circle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("nutrition.addfood.calories.a11y \(eaten)"))
             .accessibilityIdentifier("add-food-ring")

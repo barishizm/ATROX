@@ -44,7 +44,7 @@ struct RecipePhoto: View {
         ZStack {
             LinearGradient(colors: [DSColor.surfaceRaised, DSColor.accent.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Text(verbatim: String(name.prefix(1)))
-                .font(.system(size: 72, weight: .heavy, design: .rounded))
+                .font(.system(size: 72, weight: .heavy).width(.condensed))
                 .foregroundStyle(.white.opacity(0.14))
             VStack {
                 HStack {

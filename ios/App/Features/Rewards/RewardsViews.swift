@@ -68,13 +68,13 @@ struct RankChip: View {
                     .rotationEffect(.degrees(-90))
                     .dsAnimation(.spring(response: 0.7, dampingFraction: 0.8), value: snapshot.rank.fraction)
                 Text(verbatim: "\(snapshot.rank.rank)")
-                    .font(.system(size: size * 0.36, weight: .heavy, design: .rounded).monospacedDigit())
+                    .font(.system(size: size * 0.36, weight: .heavy).width(.condensed).monospacedDigit())
                     .foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(snapshot.rank.rank)))
             }
             .padding(5)
             .frame(width: size, height: size)
-            .glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Circle())
+            .dsChromeSurface(Circle(), interactive: true)
         }
         .buttonStyle(.plain)
         .symbolEffect(.bounce, value: snapshot.ledger.total)
