@@ -27,6 +27,7 @@ final class OnboardingViewModel {
     private let consents: ConsentService
     private let engine: any ScoreEngine
     private let health: any HealthService
+    private let healthConnection: HealthConnection
     private let workouts: any WorkoutRepository
     /// The "best sets" question is not asked for now; the flow goes from the consents straight to the result.
     private let asksBestSets: Bool
@@ -43,6 +44,7 @@ final class OnboardingViewModel {
         consents: ConsentService,
         engine: any ScoreEngine = ModelScoreEngine(),
         health: any HealthService = UnavailableHealthService(),
+        healthConnection: HealthConnection = HealthConnection(),
         workouts: any WorkoutRepository,
         asksBestSets: Bool = false,
         deviceLocale: Locale = .current,
@@ -58,6 +60,7 @@ final class OnboardingViewModel {
         self.consents = consents
         self.engine = engine
         self.health = health
+        self.healthConnection = healthConnection
         self.workouts = workouts
         self.asksBestSets = asksBestSets
         self.localeCode = localeCode
@@ -245,6 +248,8 @@ final class OnboardingViewModel {
         healthFoundNothing = false
         defer { isReadingHealth = false }
         _ = await health.requestAuthorization()
+        // Seeing the sheet connects Health: weigh-ins entered there are imported once the profile exists.
+        healthConnection.markConnected(userId: userId)
         let suggestion = OnboardingHealthRules.sanitized(await health.bodyProfile(), now: now(), calendar: calendar)
         healthSuggestion = suggestion.isEmpty ? nil : suggestion
         healthFoundNothing = suggestion.isEmpty

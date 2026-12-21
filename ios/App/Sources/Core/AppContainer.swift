@@ -39,6 +39,15 @@ final class AppContainer {
     let modelContainer: ModelContainer?
     /// Apple Health (P023); `UnavailableHealthService` where Health does not exist.
     let health: any HealthService
+    /// Copies new Health weigh-ins in automatically once the user connected Health (`AppContainer+Health`).
+    @ObservationIgnored var healthImporter: HealthAutoImporter?
+    /// Goes up when weigh-ins were imported from Health; part of `dataRevision`, so open screens reload.
+    private(set) var healthRevision = 0
+    /// Goes up when Health's burned energy changed; only the Calories figure follows it (it changes every few minutes
+    /// with a watch, too often to reload every screen).
+    private(set) var healthEnergyRevision = 0
+    /// The task following Health's changes; started again after the user connected Health.
+    @ObservationIgnored var healthListening: Task<Void, Never>?
     /// Exercise catalog import and sync (P028); nil when there is no local store.
     let catalog: CatalogService?
     /// Public Storage bucket with the exercise images (P027); nil without Supabase.
@@ -91,10 +100,13 @@ final class AppContainer {
     /// Moves when the display unit changes; screens that captured the unit when they were built rebuild their models.
     var unitRevision = 0
     /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
-    /// and completed sync passes (a restore on a new device, a workout pulled from another device).
-    var dataRevision: DataRevision { DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt) }
+    /// and completed sync passes (a restore on a new device, a workout pulled from another device), and data Apple
+    /// Health brought in (weigh-ins, burned energy).
+    var dataRevision: DataRevision {
+        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision)
+    }
 
-    struct DataRevision: Hashable { let history: Int; let syncedAt: Date? }
+    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int }
     /// One rest timer for the app; it outlives the workout screen (minimizing keeps it running).
     let restTimer: RestTimerController = {
         let timer = RestTimerController(notifications: UserNotificationService())
@@ -244,6 +256,13 @@ final class AppContainer {
     }
 
     /// The signed-in user, or nil when signed out / auth is not configured.
+    func healthDataChanged(_ kind: HealthDataKind) {
+        switch kind {
+        case .weight: healthRevision += 1
+        case .activeEnergy: healthEnergyRevision += 1
+        }
+    }
+
     func currentUser() async -> AuthUser? {
         // Dozens of call sites ask; restoring the session each time hit the Keychain (and sometimes the network).
         // The user is remembered until the session ends.

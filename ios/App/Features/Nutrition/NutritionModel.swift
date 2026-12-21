@@ -53,6 +53,9 @@ final class NutritionModel {
     @ObservationIgnored private let repository: any NutritionRepository
     @ObservationIgnored let diary: (any DiaryRepository)?
     @ObservationIgnored let health: (any HealthService)?
+    @ObservationIgnored let healthConnection: HealthConnection
+    /// Called once the user connected Health, so the first import runs at once.
+    @ObservationIgnored var onHealthConnected: (@MainActor () async -> Void)?
     @ObservationIgnored let measurementRepository: (any MeasurementRepository)?
     @ObservationIgnored let loadProfile: @Sendable () async -> NutritionProfile?
     @ObservationIgnored let calendar: Calendar
@@ -63,7 +66,7 @@ final class NutritionModel {
     init(
         userId: UUID, repository: any NutritionRepository, diary: (any DiaryRepository)? = nil,
         measurements: (any MeasurementRepository)? = nil, health: (any HealthService)? = nil,
-        calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() },
+        healthConnection: HealthConnection = HealthConnection(), calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() },
         loadProfile: @escaping @Sendable () async -> NutritionProfile?
     ) {
         self.userId = userId
@@ -71,6 +74,7 @@ final class NutritionModel {
         self.diary = diary
         self.measurementRepository = measurements
         self.health = health
+        self.healthConnection = healthConnection
         self.calendar = calendar
         self.now = now
         self.loadProfile = loadProfile
@@ -199,19 +203,19 @@ extension NutritionModel {
     /// Never asked yet: the figure invites a tap instead of showing a number.
     var needsHealthConnect: Bool { showsBurned && !askedHealthEnergy }
 
-    private static func askedKey(_ userId: UUID) -> String { "nutrition.healthEnergyAsked.\(userId.uuidString)" }
-
     func reloadBurned() async {
         guard let health, health.isAvailable else { burnedKcal = nil; return }
-        askedHealthEnergy = UserDefaults.standard.bool(forKey: Self.askedKey(userId))
+        askedHealthEnergy = healthConnection.isConnected(userId: userId)
         burnedKcal = askedHealthEnergy ? await health.activeEnergyBurned(on: day) : nil
     }
 
     /// Shows the Health permission sheet for the first time, then reads the day's energy. Call it from a button.
+    /// This connects Health for the whole app: weigh-ins entered there are imported from then on.
     func connectHealthEnergy() async {
         guard let health, health.isAvailable else { return }
         _ = await health.requestAuthorization()
-        UserDefaults.standard.set(true, forKey: Self.askedKey(userId))
+        healthConnection.markConnected(userId: userId)
+        await onHealthConnected?()
         await reloadBurned()
     }
 }

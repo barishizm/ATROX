@@ -19,9 +19,9 @@ final class ProfileModel {
     private(set) var consentHistory: [ConsentSnapshot] = []
     /// A save or delete went wrong; the screen that triggered it shows a message.
     private(set) var actionFailed = false
-    /// Outcome of the last "sync with Apple Health" press; nil until the user presses it.
-    private(set) var healthSync: HealthSyncOutcome?
-    private(set) var isSyncingHealth = false
+    /// The user connected Apple Health; new weigh-ins there are then imported by themselves (`HealthAutoImporter`).
+    private(set) var isHealthConnected = false
+    private(set) var isConnectingHealth = false
     /// What the anonymous contribution sent (or would send) for last month; nil while loading or when there is nothing.
     private(set) var contributionPreview: (payload: ContributionPayload, wasSent: Bool)?
     private(set) var contributionPreviewLoaded = false
@@ -36,18 +36,22 @@ final class ProfileModel {
     private let consents: ConsentService
     private let appearance: AppearanceSettings
     private let health: any HealthService
+    private let healthConnection: HealthConnection
     private let contributionService: ContributionService?
     private let workouts: (any WorkoutRepository)?
     let photos: ProgressPhotoStore
     /// Called after the user added a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
+    /// Called once the user connected Health, so the first import runs at once.
+    @ObservationIgnored var onHealthConnected: (@MainActor () async -> Void)?
     private let now: () -> Date
     private let calendar: Calendar
 
     init(
         userId: UUID, email: String?, profiles: any ProfileRepository, measurements: any MeasurementRepository,
         settings: any SettingsRepository, consents: ConsentService, appearance: AppearanceSettings,
-        health: any HealthService = UnavailableHealthService(), contribution: ContributionService? = nil,
+        health: any HealthService = UnavailableHealthService(), healthConnection: HealthConnection = HealthConnection(),
+        contribution: ContributionService? = nil,
         workouts: (any WorkoutRepository)? = nil, photos: ProgressPhotoStore = .shared,
         now: @escaping () -> Date = { Date() }, calendar: Calendar = .current
     ) {
@@ -59,6 +63,7 @@ final class ProfileModel {
         self.consents = consents
         self.appearance = appearance
         self.health = health
+        self.healthConnection = healthConnection
         self.contributionService = contribution
         self.workouts = workouts
         self.photos = photos
@@ -73,6 +78,7 @@ final class ProfileModel {
             profile = try await profiles.profile(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
             photoIndex = photos.index(userId: userId)
+            isHealthConnected = healthConnection.isConnected(userId: userId)
             settings = try await settingsRepository.settings(userId: userId).input
             try await refreshConsent()
             // This device's choice is authoritative until sync exists (Faz 11); keep the stored row in step with it.
@@ -167,26 +173,24 @@ final class ProfileModel {
         return didSave
     }
 
-    /// "Sync with Apple Health": asks for permission if needed, then imports readings newer than the local ones.
-    /// Denied or unavailable Health simply imports nothing.
-    func syncWithHealth() async {
-        guard health.isAvailable, !isSyncingHealth else { return }
-        isSyncingHealth = true
-        healthSync = nil
-        defer { isSyncingHealth = false }
+    /// "Connect Apple Health": shows the permission sheet, then imports what Health has. After this, new readings arrive
+    /// without a press. Denied or unavailable Health simply imports nothing.
+    func connectHealth() async {
+        guard health.isAvailable, !isConnectingHealth else { return }
+        isConnectingHealth = true
+        defer { isConnectingHealth = false }
         _ = await health.requestAuthorization()
-        let start = HealthImport.startDate(existing: measurements, now: now(), calendar: calendar)
-        let samples = await health.weightSamples(since: start)
-        let fresh = HealthImport.newMeasurements(from: samples, existing: measurements, calendar: calendar)
-        guard !fresh.isEmpty else {
-            healthSync = .imported(0)
-            return
-        }
-        let didSave = await perform { [self] in
-            for input in fresh { try await measurementRepository.add(input, userId: userId) }
-            measurements = try await measurementRepository.all(userId: userId)
-        }
-        healthSync = didSave ? .imported(fresh.count) : .failed
+        healthConnection.markConnected(userId: userId)
+        isHealthConnected = true
+        await onHealthConnected?()
+        await reloadMeasurements()
+    }
+
+    /// Health brought new weigh-ins in while the screen was open (Health may have been connected from another screen).
+    func reloadMeasurements() async {
+        isHealthConnected = healthConnection.isConnected(userId: userId)
+        guard let fresh = try? await measurementRepository.all(userId: userId) else { return }
+        measurements = fresh
     }
 
     func deleteMeasurement(id: UUID) async {
@@ -246,11 +250,6 @@ final class ProfileModel {
             return false
         }
     }
-}
-
-enum HealthSyncOutcome: Equatable {
-    case imported(Int)
-    case failed
 }
 
 private extension SettingsInput {

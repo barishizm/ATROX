@@ -18,6 +18,7 @@ struct ATROXApp: App {
         DiagnosticsCollector.shared.start()
         AppAnalytics.shared.appLaunched()
         BackgroundSync.shared.register()
+        live.startHealthObservers()
         WeeklySummaryBackground.shared.register()
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
     }
@@ -48,6 +49,7 @@ struct ATROXApp: App {
                 Task { await container.purchases.refresh() }
                 container.openPendingIntentLink()
                 Task { await container.refreshWidgets() }
+                Task { await container.importFromHealth() }
             case .background:
                 container.sync?.appEnteredBackground()
                 BackgroundSync.shared.schedule()

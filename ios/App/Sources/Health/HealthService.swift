@@ -1,5 +1,6 @@
 import DataKit
 import Foundation
+import Synchronization
 
 /// What Apple Health knows about the user's body. Every field is optional: the user may have shared only some of them.
 struct HealthBodyProfile: Sendable, Equatable {
@@ -14,10 +15,32 @@ struct HealthBodyProfile: Sendable, Equatable {
 
 /// One body-mass reading from Health.
 struct HealthWeightSample: Sendable, Equatable {
+    /// Health's own id of the sample; the automatic import remembers which ones it has already looked at.
+    let id: UUID
     let date: Date
     let weightKg: Double
     /// Written by this app earlier; never imported back (it already exists locally).
     let isFromThisApp: Bool
+
+    init(id: UUID = UUID(), date: Date, weightKg: Double, isFromThisApp: Bool) {
+        self.id = id
+        self.date = date
+        self.weightKg = weightKg
+        self.isFromThisApp = isFromThisApp
+    }
+}
+
+/// The kinds of Health data the app reads and follows for changes.
+enum HealthDataKind: Sendable, CaseIterable {
+    case weight
+    case activeEnergy
+}
+
+/// Health gained (or lost) data of one kind. `finish` tells Health the change was handled, which lets a background
+/// wake end; call it once, after the import.
+struct HealthChange: Sendable {
+    let kind: HealthDataKind
+    let finish: @Sendable () -> Void
 }
 
 /// The app's door to Apple Health (P023). Health data stays on the device: it is never sent to the coach or to the
@@ -48,6 +71,12 @@ protocol HealthService: HealthWorkoutWriting {
     /// Removes the water sample written for `id`; true when nothing is left in Health for it.
     @discardableResult
     func deleteWater(id: UUID) async -> Bool
+    /// Every change to the kinds in `HealthDataKind` while the stream is consumed (one consumer). Health also reports
+    /// once per kind when the stream starts. Empty and finished where Health does not exist.
+    func changes() -> AsyncStream<HealthChange>
+    /// Lets Health wake the app in the background when new readings arrive (needs the background-delivery
+    /// entitlement). Harmless to call again; failures are only logged.
+    func enableBackgroundDelivery() async
 }
 
 /// Used where Health does not exist: every button that needs it stays hidden.
@@ -63,6 +92,8 @@ struct UnavailableHealthService: HealthService {
     func deleteWater(id: UUID) async -> Bool { true }
     func saveWorkout(id: UUID, start: Date, end: Date) async -> UUID? { nil }
     func deleteWorkout(uuid: UUID) async -> Bool { false }
+    func changes() -> AsyncStream<HealthChange> { AsyncStream { $0.finish() } }
+    func enableBackgroundDelivery() async {}
 }
 
 /// In-memory Health for tests and UI tests (`-uitest-fake-health`).
@@ -78,6 +109,9 @@ actor FakeHealthService: HealthService {
     private let activeEnergy: Double
     /// App water log id -> ml written to Health.
     private(set) var waters: [UUID: Double] = [:]
+    private(set) var backgroundDeliveryEnabled = false
+    /// One per `changes()` call still being consumed, as Health runs one set of observer queries per call.
+    private nonisolated let listeners = ChangeListeners()
 
     init(
         isAvailable: Bool = true, authorizationGranted: Bool = true,
@@ -88,6 +122,32 @@ actor FakeHealthService: HealthService {
         self.authorizationGranted = authorizationGranted
         self.profile = profile
         self.samples = samples
+    }
+
+    nonisolated func changes() -> AsyncStream<HealthChange> {
+        let (stream, continuation) = AsyncStream.makeStream(of: HealthChange.self)
+        let id = UUID()
+        listeners.items.withLock { $0[id] = continuation }
+        continuation.onTermination = { [listeners] _ in _ = listeners.items.withLock { $0.removeValue(forKey: id) } }
+        return stream
+    }
+
+    /// How many `changes()` streams are being consumed.
+    nonisolated var listenerCount: Int { listeners.items.withLock { $0.count } }
+
+    func enableBackgroundDelivery() async { backgroundDeliveryEnabled = true }
+
+    /// A reading entered in Health by someone else (a scale, the Health app); announces the change.
+    func receive(_ sample: HealthWeightSample) {
+        samples.append(sample)
+        emit(.weight)
+    }
+
+    /// Announces a change of `kind`, as Health's observer query would.
+    nonisolated func emit(_ kind: HealthDataKind, finish: @escaping @Sendable () -> Void = {}) {
+        for continuation in listeners.items.withLock({ Array($0.values) }) {
+            continuation.yield(HealthChange(kind: kind, finish: finish))
+        }
     }
 
     func requestAuthorization() async -> Bool {
@@ -137,4 +197,9 @@ actor FakeHealthService: HealthService {
         workouts = workouts.filter { $0.value != uuid }
         return true
     }
+}
+
+/// The fake's open `changes()` streams.
+private final class ChangeListeners: Sendable {
+    let items = Mutex<[UUID: AsyncStream<HealthChange>.Continuation]>([:])
 }

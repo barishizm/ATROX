@@ -60,7 +60,7 @@ final class HealthKitService: HealthService, @unchecked Sendable {
         do {
             return try await descriptor.result(for: store).map {
                 HealthWeightSample(
-                    date: $0.endDate, weightKg: $0.quantity.doubleValue(for: Self.kilogram),
+                    id: $0.uuid, date: $0.endDate, weightKg: $0.quantity.doubleValue(for: Self.kilogram),
                     isFromThisApp: $0.sourceRevision.source == HKSource.default()
                 )
             }
@@ -171,6 +171,47 @@ final class HealthKitService: HealthService, @unchecked Sendable {
         }
     }
 
+    func changes() -> AsyncStream<HealthChange> {
+        guard isAvailable else { return AsyncStream { $0.finish() } }
+        let (stream, continuation) = AsyncStream.makeStream(of: HealthChange.self)
+        let queries = QueryBox(HealthDataKind.allCases.map { kind in
+            HKObserverQuery(sampleType: Self.sampleType(of: kind), predicate: nil) { _, completion, error in
+                let done = CompletionBox(completion)
+                if let error {
+                    // Usually "not authorized yet": nothing to read, and Health must still hear that we are done.
+                    // `AppContainer.healthConnected` starts the observers again after the permission sheet.
+                    Log.app.error("Health observer failed for \(String(describing: kind)): \(error)")
+                    done.call()
+                    return
+                }
+                continuation.yield(HealthChange(kind: kind) { done.call() })
+            }
+        })
+        let store = self.store
+        queries.items.forEach(store.execute)
+        continuation.onTermination = { _ in queries.items.forEach(store.stop) }
+        return stream
+    }
+
+    func enableBackgroundDelivery() async {
+        guard isAvailable else { return }
+        // A new weigh-in should appear at once; burned energy streams in all day, so hourly is enough.
+        for (kind, frequency) in [(HealthDataKind.weight, HKUpdateFrequency.immediate), (.activeEnergy, .hourly)] {
+            do {
+                try await store.enableBackgroundDelivery(for: Self.sampleType(of: kind), frequency: frequency)
+            } catch {
+                Log.app.error("Health background delivery failed for \(String(describing: kind)): \(error)")
+            }
+        }
+    }
+
+    private static func sampleType(of kind: HealthDataKind) -> HKQuantityType {
+        switch kind {
+        case .weight: bodyMass
+        case .activeEnergy: activeEnergy
+        }
+    }
+
     private func latestValue(of type: HKQuantityType, unit: HKUnit) async -> Double? {
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: type)],
@@ -179,5 +220,27 @@ final class HealthKitService: HealthService, @unchecked Sendable {
         )
         let sample = try? await descriptor.result(for: store).first
         return sample?.quantity.doubleValue(for: unit)
+    }
+}
+
+/// The observer queries of one `changes()` stream, stopped together when it ends. HealthKit query objects are used
+/// only through the thread-safe `HKHealthStore`.
+private final class QueryBox: @unchecked Sendable {
+    let items: [HKObserverQuery]
+    init(_ items: [HKObserverQuery]) { self.items = items }
+}
+
+/// Health's "change handled" callback; calling it twice is harmless here.
+private final class CompletionBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var completion: (() -> Void)?
+    init(_ completion: @escaping () -> Void) { self.completion = completion }
+
+    func call() {
+        let pending = lock.withLock {
+            defer { completion = nil }
+            return completion
+        }
+        pending?()
     }
 }
