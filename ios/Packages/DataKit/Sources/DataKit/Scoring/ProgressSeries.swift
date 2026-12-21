@@ -7,20 +7,21 @@ import StrengthKit
 
 // MARK: - Time range
 
-/// The range selector of the progress charts (1M / 3M / 6M / 1Y / All).
+/// The range selector of the progress charts, laid out like Apple Health: a week and a month of days, three and six
+/// months of weeks, a year of months.
 public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
-    case month, quarter, halfYear, year, all
+    case week, month, quarter, halfYear, year
 
     public var id: String { rawValue }
 
-    /// Days the range reaches back from today; nil = the whole history.
+    /// Days the range reaches back from today (today is the last of them).
     public var days: Int? {
         switch self {
-        case .month: 30
-        case .quarter: 91
-        case .halfYear: 182
-        case .year: 365
-        case .all: nil
+        case .week: 6
+        case .month: 29
+        case .quarter: 90
+        case .halfYear: 181
+        case .year: 364
         }
     }
 
@@ -31,12 +32,87 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
         guard let start = startDay(today: today) else { return day <= today }
         return day >= start && day <= today
     }
+
+    /// What one chart point stands for: a day over a week or a month, a week over three and six months, a month over
+    /// a year.
+    public var bucket: ChartBucket {
+        switch self {
+        case .week, .month: .day
+        case .quarter, .halfYear: .week
+        case .year: .month
+        }
+    }
+
+    /// The span the chart shows, in whole buckets ending with the one holding `now`: the last 7 or 30 days, the last
+    /// 13 or 26 weeks, the last 12 months.
+    public func window(endingAt now: Date, calendar: Calendar = .current) -> DateInterval {
+        let (count, component): (Int, Calendar.Component) = switch self {
+        case .week: (7, .day)
+        case .month: (30, .day)
+        case .quarter: (13, .weekOfYear)
+        case .halfYear: (26, .weekOfYear)
+        case .year: (12, .month)
+        }
+        let current = calendar.dateInterval(of: bucket.component, for: now) ?? DateInterval(start: now, duration: 86_400)
+        let start = calendar.date(byAdding: component, value: -(count - 1), to: current.start) ?? current.start
+        return DateInterval(start: start, end: current.end)
+    }
+
+    /// Where the vertical grid lines and their labels go: every day over a week, every week start over a month,
+    /// every month start over three months and longer.
+    public func ticks(in window: DateInterval, calendar: Calendar = .current) -> [Date] {
+        let component: Calendar.Component = switch self {
+        case .week: .day
+        case .month: .weekOfYear
+        case .quarter, .halfYear, .year: .month
+        }
+        var ticks: [Date] = []
+        var cursor = calendar.dateInterval(of: component, for: window.start)?.start ?? window.start
+        while cursor < window.end {
+            if cursor >= window.start { ticks.append(cursor) }
+            guard let next = calendar.date(byAdding: component, value: 1, to: cursor), next > cursor else { break }
+            cursor = next
+        }
+        return ticks
+    }
+}
+
+/// The span one chart point stands for.
+public enum ChartBucket: Sendable, Equatable {
+    case day, week, month
+
+    var component: Calendar.Component {
+        switch self {
+        case .day: .day
+        case .week: .weekOfYear
+        case .month: .month
+        }
+    }
 }
 
 public enum SeriesTools {
     /// Items inside the range, input order kept.
     public static func filter<T>(_ items: [T], day: (T) -> Int, range: ChartRange, today: Int) -> [T] {
         items.filter { range.contains(day: day($0), today: today) }
+    }
+
+    /// One point per day, week or month: the highest item of each span, at its own date (the first one on a tie, so
+    /// a record keeps its place). Input must be in date order; the output is too.
+    public static func bucketMax<T>(
+        _ items: [T], by bucket: ChartBucket, date: (T) -> Date, value: (T) -> Double, calendar: Calendar = .current
+    ) -> [T] {
+        var out: [T] = []
+        var currentStart: Date?
+        for item in items {
+            let start = calendar.dateInterval(of: bucket.component, for: date(item))?.start ?? date(item)
+            if start == currentStart, let last = out.last {
+                if value(item) > value(last) { out[out.count - 1] = item }
+            } else {
+                out.append(item)
+                currentStart = start
+            }
+        }
+        return out
     }
 
     /// Thins a long series to about `limit` points so a two-year history stays smooth to scroll: every bucket keeps
@@ -99,6 +175,16 @@ public struct ForecastBand: Sendable, Equatable, Identifiable {
     public var id: Double { weeks }
 }
 
+/// The e1RM line of one range: its points, and the last point before the window that the line comes in from.
+public struct ProgressChartSeries: Sendable, Equatable {
+    public var points: [ProgressPoint]
+    public var lead: ProgressPoint?
+    public var window: DateInterval
+
+    /// Mean of the shown points (the readout's "average").
+    public var average: Double? { points.isEmpty ? nil : points.map(\.e1rmKg).reduce(0, +) / Double(points.count) }
+}
+
 public enum ProgressSeries {
     /// Marks record sessions (a new all-time best e1RM). The first session is the first record.
     public static func points(_ sessions: [ProgressAnalyzer.Session], calendar: Calendar = .current) -> [ProgressPoint] {
@@ -111,6 +197,31 @@ public enum ProgressSeries {
                 e1rmKg: session.e1rmKg, isRecord: record
             )
         }
+    }
+
+    /// Health-style points for a range: each day's best e1RM; over weeks and months, the average of those daily
+    /// bests. A point sits in the middle of its span and counts as a record if a record was set inside it.
+    public static func chart(
+        _ points: [ProgressPoint], range: ChartRange, now: Date, calendar: Calendar = .current
+    ) -> ProgressChartSeries {
+        let window = range.window(endingAt: now, calendar: calendar)
+        let daily = SeriesTools.bucketMax(points.sorted { $0.day < $1.day }, by: .day, date: \.date, value: \.e1rmKg, calendar: calendar)
+        var spans: [(interval: DateInterval, items: [ProgressPoint])] = []
+        for point in daily where point.date < window.end {
+            let interval = calendar.dateInterval(of: range.bucket.component, for: point.date) ?? DateInterval(start: point.date, duration: 86_400)
+            if spans.last?.interval == interval { spans[spans.count - 1].items.append(point) } else { spans.append((interval, [point])) }
+        }
+        let merged = spans.map { span in
+            ProgressPoint(
+                day: span.items[0].day,
+                date: span.interval.start.addingTimeInterval(span.interval.duration / 2),
+                e1rmKg: span.items.map(\.e1rmKg).reduce(0, +) / Double(span.items.count),
+                isRecord: span.items.contains(where: \.isRecord)
+            )
+        }
+        let inside = merged.filter { $0.date >= window.start }
+        let lead = merged.last { $0.date < window.start }
+        return ProgressChartSeries(points: inside, lead: lead, window: window)
     }
 
     /// The Theil–Sen trend as a straight (in log space) line over the trend window.

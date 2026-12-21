@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The body under the muscle figure: weight, BMI, body fat and FFMI as four tiles, then the way into the measurements
 /// and into the progress-against-expected view. Every tile opens the measurements screen. BMI needs the profile
-/// height; FFMI also needs a body-fat reading, and says so instead of guessing.
+/// height; FFMI also needs a body-fat reading. The tiles are the same size: only BMI carries a caption, its WHO band.
 struct BodyOverviewSection: View {
     let model: ProfileModel
     let onIdealPath: () -> Void
@@ -16,10 +16,10 @@ struct BodyOverviewSection: View {
             WorkoutSectionTitle("body.title")
                 .padding(.horizontal, Spacing.xs)
             LazyVGrid(columns: columns, spacing: Spacing.sm) {
-                tile("body.stat.weight", value: weightText, unit: model.weightUnit.symbol, caption: dateCaption(latest), id: "weight")
-                tile("body.stat.bmi", value: number(bmi), unit: nil, caption: bmi == nil ? needsHeight : dateCaption(latest), id: "bmi")
-                tile("body.stat.fat", value: number(fatReading?.input.bodyFatPct), unit: "%", caption: dateCaption(fatReading), id: "fat")
-                tile("body.stat.ffmi", value: number(ffmi), unit: nil, caption: ffmiCaption, id: "ffmi")
+                tile("body.stat.weight", value: weightText, unit: model.weightUnit.symbol, caption: nil, id: "weight")
+                tile("body.stat.bmi", value: number(bmi), unit: nil, caption: bmiCaption, id: "bmi")
+                tile("body.stat.fat", value: number(fatReading?.input.bodyFatPct), unit: "%", caption: nil, id: "fat")
+                tile("body.stat.ffmi", value: number(ffmi), unit: nil, caption: nil, id: "ffmi")
             }
             NavigationLink(value: AnalysisRoute.measurements) {
                 BodyLinkRow(systemImage: "ruler", title: "body.measurements", subtitle: "body.measurements.subtitle")
@@ -69,15 +69,9 @@ struct BodyOverviewSection: View {
         value.map { $0.formatted(.number.precision(.fractionLength(1)).locale(locale)) }
     }
 
-    private func dateCaption(_ measurement: MeasurementSnapshot?) -> Text? {
-        measurement.map { Text($0.input.date, format: .dateTime.day().month(.abbreviated).locale(locale)) }
-    }
-
-    private var needsHeight: Text? { latest == nil ? nil : Text("body.stat.needsHeight") }
-
-    private var ffmiCaption: Text? {
-        guard ffmi == nil, latest != nil else { return nil }
-        return heightCm == nil ? Text("body.stat.needsHeight") : Text("body.stat.needsFat")
+    /// The WHO band under the BMI figure; the other tiles carry no caption, so all four stay the same size.
+    private var bmiCaption: Text? {
+        bmi.map { Text(LocalizedStringKey.dynamic("body.bmi.\(BodyComposition.BMICategory(bmi: $0).rawValue)")) }
     }
 
     // MARK: Tile
@@ -93,8 +87,9 @@ struct BodyOverviewSection: View {
                         if let unit { Text(verbatim: unit).font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
                     }
                     HStack(alignment: .firstTextBaseline) {
-                        (caption ?? Text(verbatim: "–")).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        // One line always, so every tile keeps the same height.
+                        (caption ?? Text(verbatim: " ")).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: Spacing.xs)
                         Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
                             .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)

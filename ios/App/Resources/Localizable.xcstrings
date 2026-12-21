@@ -3767,6 +3767,54 @@
         }
       }
     },
+    "settings.debug.pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (testing)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (test)"
+          }
+        }
+      }
+    },
+    "settings.debug.pro.footer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocks every Pro feature without a purchase. Debug builds only."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın almadan tüm Pro özelliklerini açar. Yalnızca debug build'de."
+          }
+        }
+      }
+    },
+    "settings.section.developer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geliştirici"
+          }
+        }
+      }
+    },
     "workout.stale.title" : {
       "localizations" : {
         "en" : {
@@ -12870,94 +12918,50 @@
         }
       }
     },
-    "measurements.health.failed" : {
-      "extractionState" : "stale",
+    "measurements.health.connect" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't save the Apple Health measurements."
+            "value" : "Connect Apple Health"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık ölçümleri kaydedilemedi."
+            "value" : "Apple Sağlık'a bağlan"
           }
         }
       }
     },
-    "measurements.health.imported %lld" : {
-      "extractionState" : "stale",
+    "measurements.health.connected" : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Imported %lld measurement from Apple Health."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Imported %lld measurements from Apple Health."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected to Apple Health"
           }
         },
         "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Apple Sağlık'tan %lld ölçüm alındı."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Apple Sağlık'tan %lld ölçüm alındı."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık'a bağlı"
           }
         }
       }
     },
-    "measurements.health.none" : {
-      "extractionState" : "stale",
+    "measurements.health.footer" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing new in Apple Health."
+            "value" : "Weigh-ins you add in Apple Health, from a smart scale or another app, appear here by themselves."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık'ta yeni ölçüm yok."
-          }
-        }
-      }
-    },
-    "measurements.health.sync" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync with Apple Health"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Sağlık ile eşitle"
+            "value" : "Apple Sağlık'a eklediğin tartılar (akıllı tartıdan ya da başka bir uygulamadan) buraya kendiliğinden gelir."
           }
         }
       }
@@ -17547,57 +17551,6 @@
         }
       }
     },
-    "progress.legend.forecast" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4, 8 and 12-week outlook"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4, 8 ve 12 haftalık tahmin"
-          }
-        }
-      }
-    },
-    "progress.legend.plateau" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plateau stretch"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plato dönemi"
-          }
-        }
-      }
-    },
-    "progress.legend.record" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personal best"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kişisel rekor"
-          }
-        }
-      }
-    },
     "progress.pace.detail %@ %@" : {
       "localizations" : {
         "en" : {
@@ -17714,6 +17667,54 @@
         }
       }
     },
+    "progress.average" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama"
+          }
+        }
+      }
+    },
+    "progress.forecast.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
+          }
+        }
+      }
+    },
+    "progress.forecast.row" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12-week forecast"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 haftalık tahmin"
+          }
+        }
+      }
+    },
     "progress.range" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17727,23 +17728,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaman aralığı"
-          }
-        }
-      }
-    },
-    "progress.range.all" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tümü"
           }
         }
       }
@@ -17799,6 +17783,22 @@
         }
       }
     },
+    "progress.range.week" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1W"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1H"
+          }
+        }
+      }
+    },
     "progress.range.year" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17812,23 +17812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1Y"
-          }
-        }
-      }
-    },
-    "progress.record" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New best"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni rekor"
           }
         }
       }
@@ -38365,34 +38348,66 @@
         }
       }
     },
-    "body.stat.needsHeight" : {
+    "body.bmi.underweight" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add your height in Profile"
+            "value" : "Underweight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boyunu Profil'e ekle"
+            "value" : "Zayıf"
           }
         }
       }
     },
-    "body.stat.needsFat" : {
+    "body.bmi.normal" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs a body-fat reading"
+            "value" : "Normal"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağ oranı gerekli"
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "body.bmi.overweight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overweight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazla kilolu"
+          }
+        }
+      }
+    },
+    "body.bmi.obese" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obese"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obez"
           }
         }
       }

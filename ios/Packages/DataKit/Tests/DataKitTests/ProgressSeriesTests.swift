@@ -29,14 +29,13 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
 }
 
 @Suite struct ChartRangeTests {
-    @Test func rangesReachBackTheirDaysAndAllIsUnbounded() {
-        #expect(ChartRange.month.startDay(today: 1000) == 970)
-        #expect(ChartRange.year.startDay(today: 1000) == 635)
-        #expect(ChartRange.all.startDay(today: 1000) == nil)
+    @Test func rangesReachBackTheirDays() {
+        #expect(ChartRange.week.startDay(today: 1000) == 994)
+        #expect(ChartRange.month.startDay(today: 1000) == 971)
+        #expect(ChartRange.year.startDay(today: 1000) == 636)
         #expect(ChartRange.quarter.contains(day: 910, today: 1000))
         #expect(!ChartRange.quarter.contains(day: 900, today: 1000))
         #expect(!ChartRange.month.contains(day: 1001, today: 1000))
-        #expect(ChartRange.all.contains(day: -50, today: 1000))
     }
 
     @Test func filterKeepsOrderAndDropsOutsiders() {
@@ -53,6 +52,63 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(zip(thinned, thinned.dropFirst()).allSatisfy { $0.0 < $1.0 })
         let short = Array(items.prefix(50))
         #expect(SeriesTools.thin(short, limit: 200, value: { $0.1 }).count == 50)
+    }
+
+    @Test func rangesPickHealthLikeBuckets() {
+        #expect(ChartRange.week.bucket == .day)
+        #expect(ChartRange.month.bucket == .day)
+        #expect(ChartRange.quarter.bucket == .week)
+        #expect(ChartRange.halfYear.bucket == .week)
+        #expect(ChartRange.year.bucket == .month)
+    }
+
+    @Test func windowsEndWithTodaysBucketAndCountWholeBuckets() {
+        // Monday 21 Dec 2026, weeks starting Monday.
+        let now = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 14))!
+        let day = { (m: Int, d: Int) in utc.date(from: DateComponents(year: 2026, month: m, day: d))! }
+        #expect(ChartRange.week.window(endingAt: now, calendar: utc) == DateInterval(start: day(12, 15), end: day(12, 22)))
+        #expect(ChartRange.month.window(endingAt: now, calendar: utc) == DateInterval(start: day(11, 22), end: day(12, 22)))
+        #expect(ChartRange.halfYear.window(endingAt: now, calendar: utc) == DateInterval(start: day(6, 29), end: day(12, 28)))
+        let year = ChartRange.year.window(endingAt: now, calendar: utc)
+        #expect(year == DateInterval(start: day(1, 1), end: utc.date(from: DateComponents(year: 2027, month: 1, day: 1))!))
+        #expect(ChartRange.week.ticks(in: ChartRange.week.window(endingAt: now, calendar: utc), calendar: utc).count == 7)
+        #expect(ChartRange.month.ticks(in: ChartRange.month.window(endingAt: now, calendar: utc), calendar: utc) == [
+            day(11, 23), day(11, 30), day(12, 7), day(12, 14), day(12, 21),
+        ])
+        #expect(ChartRange.halfYear.ticks(in: ChartRange.halfYear.window(endingAt: now, calendar: utc), calendar: utc).count == 6)
+        #expect(ChartRange.year.ticks(in: year, calendar: utc).count == 12)
+    }
+
+    @Test func chartAveragesDailyBestsPerSpanAndKeepsTheLeadIn() {
+        let now = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 14))!
+        let base = ScoreCalculator.dayNumber(now, calendar: utc)
+        // Two sessions on one day (best counts), a record inside the last week, and one session long before.
+        let raw: [(Int, Double, Bool)] = [(-400, 50, true), (-13, 100, true), (-13, 90, false), (-12, 80, false), (-5, 110, true), (-3, 100, false)]
+        let points = raw.map { ProgressPoint(day: base + $0.0, date: ScoreCalculator.date(ofDay: base + $0.0, calendar: utc), e1rmKg: $0.1, isRecord: $0.2) }
+        let weekly = ProgressSeries.chart(points, range: .quarter, now: now, calendar: utc)
+        #expect(weekly.points.map(\.e1rmKg) == [90, 105])
+        #expect(weekly.points.map(\.isRecord) == [true, true])
+        #expect(weekly.lead?.e1rmKg == 50)
+        let daily = ProgressSeries.chart(points, range: .week, now: now, calendar: utc)
+        #expect(daily.points.map(\.e1rmKg) == [110, 100])
+        #expect(daily.lead?.e1rmKg == 80)
+        #expect(daily.average == 105)
+    }
+
+    @Test func bucketMaxKeepsTheBestOfEachSpanAtItsOwnDate() {
+        // Days 0...58 (1 Jan to 28 Feb 2026; 1 Jan is a Thursday), rising, with a dip and a tie.
+        let start = utc.date(from: DateComponents(year: 2026, month: 1, day: 1))!
+        let items: [(Date, Double)] = (0..<59).map { (utc.date(byAdding: .day, value: $0, to: start)!, Double($0 == 20 ? 5 : min($0, 40))) }
+        let daily = SeriesTools.bucketMax(items, by: .day, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(daily.count == 59)
+        let monthly = SeriesTools.bucketMax(items, by: .month, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(monthly.count == 2)
+        #expect(monthly[0].1 == 30)
+        // February is flat at 40 from 10 Feb on (day 40): the first of the tie stays.
+        #expect(monthly[1].1 == 40 && monthly[1].0 == utc.date(byAdding: .day, value: 40, to: start)!)
+        let weekly = SeriesTools.bucketMax(items, by: .week, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(weekly.count == 9)
+        #expect(zip(weekly, weekly.dropFirst()).allSatisfy { $0.0 < $1.0 })
     }
 }
 

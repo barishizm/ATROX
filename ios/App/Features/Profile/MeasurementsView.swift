@@ -9,6 +9,7 @@ struct MeasurementsView: View {
     let model: ProfileModel
     @State private var showingAdd = false
     @Environment(\.locale) private var locale
+    @Environment(AppContainer.self) private var container
 
     var body: some View {
         List {
@@ -53,6 +54,8 @@ struct MeasurementsView: View {
         }
         .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
         .accessibilityIdentifier("measurements-screen")
+        // Weigh-ins Apple Health brought in while this screen is open.
+        .onChange(of: container.dataRevision) { Task { await model.reloadMeasurements() } }
     }
 
     /// Latest weight, how it moved over the whole history, and the chart.
@@ -138,36 +141,38 @@ struct MeasurementsView: View {
         .accessibilityIdentifier("measurements-tape")
     }
 
-    /// Apple Health (P023): importing is an explicit button; the permission sheet appears on its first press.
+    /// Apple Health (P023): connecting is one press (the permission sheet appears then); after that, weigh-ins entered
+    /// in Health arrive by themselves and the row only says so.
     private var healthSection: some View {
         Section {
-            Button {
-                Task { await model.syncWithHealth() }
-            } label: {
+            if model.isHealthConnected {
                 HStack(spacing: Spacing.md) {
                     ProfileIcon(systemImage: "heart.fill", tint: DSColor.error)
-                    Text("measurements.health.sync").foregroundStyle(DSColor.textPrimary)
+                    Text("measurements.health.connected").foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: Spacing.sm)
-                    if model.isSyncingHealth { ProgressView() }
+                    Image(systemName: "checkmark").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
                 }
+                .frame(minHeight: HitTarget.minimum - 8)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("measurements-health-connected")
+            } else {
+                Button {
+                    Task { await model.connectHealth() }
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        ProfileIcon(systemImage: "heart.fill", tint: DSColor.error)
+                        Text("measurements.health.connect").foregroundStyle(DSColor.textPrimary)
+                        Spacer(minLength: Spacing.sm)
+                        if model.isConnectingHealth { ProgressView() }
+                    }
+                }
+                .disabled(model.isConnectingHealth)
+                .accessibilityIdentifier("measurements-health-connect")
             }
-            .disabled(model.isSyncingHealth)
-            .accessibilityIdentifier("measurements-health-sync")
         } footer: {
-            if let message = healthMessage {
-                Text(message).accessibilityIdentifier("measurements-health-result")
-            }
+            Text("measurements.health.footer")
         }
         .workoutListRow()
-    }
-
-    private var healthMessage: LocalizedStringKey? {
-        switch model.healthSync {
-        case .imported(let count) where count > 0: "measurements.health.imported \(count)"
-        case .imported: "measurements.health.none"
-        case .failed: "measurements.health.failed"
-        case nil: nil
-        }
     }
 
     /// Date on the left, the weight and its step from the entry before on the right.

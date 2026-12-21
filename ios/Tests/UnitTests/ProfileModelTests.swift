@@ -20,6 +20,7 @@ struct ProfileModelTests {
 
     static func makeHarness(
         profile: Bool = true, health: any HealthService = UnavailableHealthService(),
+        healthConnection: HealthConnection = HealthConnection(defaults: UserDefaults(suiteName: "HealthConnection-\(UUID())")!),
         photos: ProgressPhotoStore = ProgressPhotoStore(root: FileManager.default.temporaryDirectory.appending(path: "ProgressPhotos-\(UUID())"))
     ) async throws -> Harness {
         let container = try DataStore.inMemory()
@@ -39,7 +40,7 @@ struct ProfileModelTests {
         let model = ProfileModel(
             userId: userId, email: "ada@example.com", profiles: profiles, measurements: measurements,
             settings: SwiftDataSettingsRepository(modelContainer: container), consents: consentService,
-            appearance: appearance, health: health, photos: photos, now: { now }, calendar: Calendar(identifier: .gregorian)
+            appearance: appearance, health: health, healthConnection: healthConnection, photos: photos, now: { now }, calendar: Calendar(identifier: .gregorian)
         )
         return Harness(model: model, appearance: appearance, consents: consentService, measurements: measurements, userId: userId)
     }

@@ -54,7 +54,7 @@ final class ProgressModel {
     let context: HistoryContext
     @ObservationIgnored private let center: ScoreCenter
     @ObservationIgnored private let stats: TrainingStats
-    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored let calendar: Calendar
     @ObservationIgnored private var names: [String: String] = [:]
     /// Set while `load()` fills the selections itself, so the property observers do not start their own reloads.
     @ObservationIgnored private var suppress = false
@@ -134,18 +134,10 @@ final class ProgressModel {
 
     // MARK: Derived series (pure helpers below are unit tested)
 
-    var rangeStartDate: Date? { range.startDay(today: today).map { ScoreCalculator.date(ofDay: $0, calendar: calendar) } }
-
-    /// e1RM sessions inside the range, thinned for smooth drawing.
-    var e1rmPoints: [ProgressPoint] {
-        guard let progress else { return [] }
-        let inRange = SeriesTools.filter(progress.points, day: \.day, range: range, today: today)
-        return SeriesTools.thin(inRange, limit: Self.maxChartPoints, value: \.e1rmKg, keep: \.isRecord)
-    }
-
-    var plateauZones: [PlateauZone] {
-        guard let progress, let start = range.startDay(today: today) else { return progress?.plateauZones ?? [] }
-        return progress.plateauZones.filter { $0.endDay >= start }.map { PlateauZone(startDay: max($0.startDay, start), endDay: $0.endDay) }
+    /// The e1RM line of the range, Health style: a point per day over a week or a month, the weekly average over
+    /// three and six months, the monthly average over a year; plus the point the line comes in from on the left.
+    var e1rmChart: ProgressChartSeries {
+        ProgressSeries.chart(progress?.points ?? [], range: range, now: Date(), calendar: calendar)
     }
 
     var scorePoints: [ScorePoint] {
@@ -177,14 +169,14 @@ final class ProgressModel {
 
     // MARK: Pure helpers
 
-    /// Weeks of volume shown for a range (the "all" view caps at two years).
+    /// Weeks of volume shown for a range (a week of volume alone says little, so the week view shows four).
     nonisolated static func volumeWeeks(_ range: ChartRange) -> Int {
         switch range {
+        case .week: 4
         case .month: 5
         case .quarter: 13
         case .halfYear: 26
         case .year: 52
-        case .all: 104
         }
     }
 

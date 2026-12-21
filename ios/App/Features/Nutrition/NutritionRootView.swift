@@ -34,6 +34,7 @@ struct NutritionRootView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }
+        .onChange(of: container.healthEnergyRevision) { Task { await model?.reloadBurned() } }
         .sheet(item: $sheet) { sheet in sheetContent(sheet) }
         .fullScreenCover(isPresented: $showsQuiz) {
             if let model, let profile = model.profile {

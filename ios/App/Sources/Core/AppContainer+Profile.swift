@@ -18,6 +18,7 @@ extension AppContainer {
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer)
         )
         model.onLogged = { [weak self] in self?.rewardsDidLog() }
+        model.onHealthConnected = { [weak self] in await self?.healthConnected() }
         return model
     }
 }

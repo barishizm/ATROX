@@ -10,6 +10,20 @@ public enum BodyComposition {
         return weightKg / (meters * meters)
     }
 
+    /// The WHO adult band a BMI falls in: under 18.5, 18.5–25, 25–30, 30 and over.
+    public enum BMICategory: String, Sendable, CaseIterable {
+        case underweight, normal, overweight, obese
+
+        public init(bmi: Double) {
+            switch bmi {
+            case ..<18.5: self = .underweight
+            case ..<25: self = .normal
+            case ..<30: self = .overweight
+            default: self = .obese
+            }
+        }
+    }
+
     /// Fat-free mass index, lean kg / m² (Kouri et al., 1995), without the height normalisation.
     public static func ffmi(weightKg: Double?, heightCm: Double?, bodyFatPct: Double?) -> Double? {
         guard let weightKg, let bodyFatPct, (2...70).contains(bodyFatPct),

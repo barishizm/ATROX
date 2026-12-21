@@ -75,5 +75,39 @@ struct DebugSessionTests {
         #expect(second.root.state == .ready)
         #expect(await second.currentUser()?.id == store.load()?.userId)
     }
+    @MainActor
+    @Test func theDebugAccountGetsTheDemoHistoryOnce() async throws {
+        let store = makeStore()
+        store.signIn()
+        store.markOnboardingComplete()
+        let userId = try #require(store.load()?.userId)
+        let data = try DataStore.inMemory()
+        let container = AppContainer(sessionService: PlaceholderSessionService(), modelContainer: data)
+        container.debugSessionStore = store
+        let defaults = try #require(UserDefaults(suiteName: "debug-demo-\(UUID().uuidString)"))
+
+        await container.seedDebugDemoDataIfNeeded(defaults: defaults)
+        await container.seedDebugDemoDataIfNeeded(defaults: defaults)
+
+        let workouts = try await SwiftDataWorkoutRepository(modelContainer: data).finishedDates(userId: userId)
+        let weighIns = try await SwiftDataMeasurementRepository(modelContainer: data).all(userId: userId)
+        #expect(workouts.count == TrainingFixtures.weeks * TrainingFixtures.sessionsPerWeek)
+        #expect(weighIns.count == TrainingFixtures.weeks)
+    }
+
+    @MainActor
+    @Test func theDemoHistoryWaitsForOnboarding() async throws {
+        let store = makeStore()
+        store.signIn()
+        let userId = try #require(store.load()?.userId)
+        let data = try DataStore.inMemory()
+        let container = AppContainer(sessionService: PlaceholderSessionService(), modelContainer: data)
+        container.debugSessionStore = store
+        let defaults = try #require(UserDefaults(suiteName: "debug-demo-\(UUID().uuidString)"))
+
+        await container.seedDebugDemoDataIfNeeded(defaults: defaults)
+
+        #expect(try await SwiftDataWorkoutRepository(modelContainer: data).finishedDates(userId: userId).isEmpty)
+    }
 }
 #endif

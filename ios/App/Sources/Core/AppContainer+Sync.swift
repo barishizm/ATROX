@@ -41,7 +41,15 @@ extension AppContainer {
         switch state {
         case .ready, .needsOnboarding:
             sessionIsOpen = true
-            if case .ready = state { Task { [weak self] in await self?.prepareScores() } }
+            if case .ready = state {
+                Task { [weak self] in
+                    #if DEBUG
+                    await self?.seedDebugDemoDataIfNeeded()
+                    #endif
+                    await self?.prepareScores()
+                }
+                Task { [weak self] in await self?.importFromHealth() }
+            }
             guard let sync else { return }
             pushConsents()
             if let user = await currentUser() { await sync.activate(userId: user.id) }

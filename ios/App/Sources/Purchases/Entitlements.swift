@@ -49,7 +49,17 @@ final class Entitlements {
     }
 
     var now: Date { clock() }
-    var isPro: Bool { current.isPro(at: now) }
+    #if DEBUG
+    /// The developer switch (Settings → Developer, `DebugProSwitch`): Pro without a purchase. Debug builds only.
+    var debugForcesPro = false
+    #endif
+
+    var isPro: Bool {
+        #if DEBUG
+        if debugForcesPro { return true }
+        #endif
+        return current.isPro(at: now)
+    }
     var isTrial: Bool { current.isTrial(at: now) }
     var expiresAt: Date? { current.expiresAt }
     var willRenew: Bool { current.willRenew }

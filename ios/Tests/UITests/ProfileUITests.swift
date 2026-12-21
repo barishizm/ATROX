@@ -113,15 +113,17 @@ final class ProfileUITests: XCTestCase {
     }
 
     @MainActor
-    func testHealthSyncImportsSampleReadingsOnlyWhenPressed() throws {
+    func testConnectingHealthImportsItsWeighInsAutomatically() throws {
         let app = launch(extra: ["-uitest-fake-health"])
         openFromSettings(app, "Body measurements")
-        let sync = app.buttons["Sync with Apple Health"]
-        XCTAssertTrue(sync.waitForExistence(timeout: 10), app.debugDescription)
-        sync.tap()
-        XCTAssertTrue(app.staticTexts["Imported 1 measurement from Apple Health."].waitForExistence(timeout: 10), app.debugDescription)
-        sync.tap()
-        XCTAssertTrue(app.staticTexts["Nothing new in Apple Health."].waitForExistence(timeout: 10), app.debugDescription)
+        let connect = app.buttons["Connect Apple Health"]
+        XCTAssertTrue(connect.waitForExistence(timeout: 10), app.debugDescription)
+        connect.tap()
+        // The fake Health holds a reading of 84.5 kg from today; it replaces the seeded weigh-in of the day.
+        let imported = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "84.5")).firstMatch
+        XCTAssertTrue(imported.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Connected to Apple Health"].exists)
+        XCTAssertFalse(connect.exists)
     }
 
     @MainActor
@@ -129,6 +131,6 @@ final class ProfileUITests: XCTestCase {
         let app = launch()
         openFromSettings(app, "Body measurements")
         XCTAssertTrue(app.otherElements["weight-chart"].waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.buttons["Sync with Apple Health"].exists)
+        XCTAssertFalse(app.buttons["Connect Apple Health"].exists)
     }
 }

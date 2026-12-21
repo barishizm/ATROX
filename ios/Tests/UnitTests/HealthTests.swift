@@ -24,80 +24,241 @@ struct HealthTests {
         MeasurementSnapshot(userId: UUID(), input: MeasurementInput(date: day(offset), weightKg: weight))
     }
 
+    private static func connection() -> HealthConnection {
+        HealthConnection(defaults: UserDefaults(suiteName: "HealthTests-\(UUID())")!)
+    }
+
+    private static func adds(_ actions: [HealthImport.Action]) -> [Double] {
+        actions.compactMap { if case .add(let input) = $0 { input.weightKg } else { nil } }
+    }
+
     // MARK: Import rules
 
     @Test func importsOnlyNewReadingsOldestFirstAsHealthKit() {
-        let fresh = HealthImport.newMeasurements(
-            from: [Self.sample(-1, 80), Self.sample(-3, 81)], existing: [], calendar: Self.calendar
+        let actions = HealthImport.plan(
+            samples: [Self.sample(-1, 80), Self.sample(-3, 81)], existing: [], seen: [], calendar: Self.calendar
         )
-        #expect(fresh.map(\.weightKg) == [81, 80])
-        #expect(fresh.allSatisfy { $0.source == .healthkit })
+        #expect(Self.adds(actions) == [81, 80])
+        #expect(actions.allSatisfy { if case .add(let input) = $0 { input.source == .healthkit } else { false } })
     }
 
     @Test func skipsAReadingThatMatchesAnExistingMeasurementOfThatDay() {
-        let fresh = HealthImport.newMeasurements(
-            from: [Self.sample(-1, 80.02), Self.sample(-2, 79)],
-            existing: [Self.snapshot(-1, 80)], calendar: Self.calendar
+        let actions = HealthImport.plan(
+            samples: [Self.sample(-1, 80.02), Self.sample(-2, 79)], existing: [Self.snapshot(-1, 80)], seen: [],
+            calendar: Self.calendar
         )
-        #expect(fresh.map(\.weightKg) == [79])
+        #expect(actions.count == 1)
+        #expect(Self.adds(actions) == [79])
     }
 
-    @Test func aDifferentWeightOnTheSameDayIsStillImported() {
-        let fresh = HealthImport.newMeasurements(
-            from: [Self.sample(-1, 82)], existing: [Self.snapshot(-1, 80)], calendar: Self.calendar
+    @Test func aLaterDifferentWeightOnTheSameDayUpdatesThatDaysWeighIn() {
+        let local = MeasurementSnapshot(
+            userId: UUID(), input: MeasurementInput(date: Self.day(-1, hour: 7), weightKg: 80, bodyFatPct: 18)
         )
-        #expect(fresh.map(\.weightKg) == [82])
+        let actions = HealthImport.plan(samples: [Self.sample(-1, 82, hour: 9)], existing: [local], seen: [], calendar: Self.calendar)
+        guard case .update(let id, let input) = actions.first else { Issue.record("expected an update"); return }
+        #expect(id == local.id)
+        #expect(input.weightKg == 82)
+        #expect(input.bodyFatPct == 18)  // what Health does not know stays
+        #expect(input.source == .healthkit)
+    }
+
+    @Test func anEarlierHealthReadingDoesNotOverrideALaterLocalWeighIn() {
+        let actions = HealthImport.plan(
+            samples: [Self.sample(-1, 82, hour: 6)], existing: [Self.snapshot(-1, 80)], seen: [], calendar: Self.calendar
+        )
+        #expect(actions.isEmpty)
     }
 
     @Test func keepsOnlyTheLatestReadingOfEachDay() {
-        let fresh = HealthImport.newMeasurements(
-            from: [Self.sample(-1, 80, hour: 7), Self.sample(-1, 79, hour: 21), Self.sample(-1, 81, hour: 12)],
-            existing: [], calendar: Self.calendar
+        let actions = HealthImport.plan(
+            samples: [Self.sample(-1, 80, hour: 7), Self.sample(-1, 79, hour: 21), Self.sample(-1, 81, hour: 12)],
+            existing: [], seen: [], calendar: Self.calendar
         )
-        #expect(fresh.map(\.weightKg) == [79])
+        #expect(Self.adds(actions) == [79])
     }
 
-    @Test func neverImportsWhatThisAppWroteOrImplausibleWeights() {
-        let fresh = HealthImport.newMeasurements(
-            from: [Self.sample(-1, 80, own: true), Self.sample(-2, 5), Self.sample(-3, 900)],
-            existing: [], calendar: Self.calendar
+    @Test func neverImportsWhatThisAppWroteImplausibleWeightsOrSeenReadings() {
+        let seen = Self.sample(-4, 78)
+        let actions = HealthImport.plan(
+            samples: [Self.sample(-1, 80, own: true), Self.sample(-2, 5), Self.sample(-3, 900), seen],
+            existing: [], seen: [seen.id], calendar: Self.calendar
         )
-        #expect(fresh.isEmpty)
+        #expect(actions.isEmpty)
     }
 
-    @Test func startsReadingAtTheNewestLocalDayOrAYearBack() {
-        let existing = [Self.snapshot(-10, 80), Self.snapshot(-4, 79)]
-        let start = HealthImport.startDate(existing: existing, now: Self.today, calendar: Self.calendar)
-        #expect(start == Self.day(-4, hour: 0))
-        let yearAgo = HealthImport.startDate(existing: [], now: Self.today, calendar: Self.calendar)
-        #expect(yearAgo == Self.calendar.date(byAdding: .year, value: -1, to: Self.today))
+    @Test func readsAYearBackTheFirstTimeAndNinetyDaysAfter() {
+        #expect(HealthImport.startDate(firstImport: true, now: Self.today, calendar: Self.calendar)
+            == Self.calendar.startOfDay(for: Self.calendar.date(byAdding: .year, value: -1, to: Self.today)!))
+        #expect(HealthImport.startDate(firstImport: false, now: Self.today, calendar: Self.calendar) == Self.day(-90, hour: 0))
+    }
+
+    // MARK: Automatic import
+
+    private struct ImportEnv {
+        let importer: HealthAutoImporter
+        let repository: SwiftDataMeasurementRepository
+        let connection: HealthConnection
+        let userId: UUID
+        let changes: ChangeLog
+    }
+
+    /// What the importer reported, in order.
+    private actor ChangeLog {
+        private(set) var kinds: [HealthDataKind] = []
+        func append(_ kind: HealthDataKind) { kinds.append(kind) }
+    }
+
+    private static func importEnv(health: FakeHealthService, connected: Bool = true) throws -> ImportEnv {
+        let repository = SwiftDataMeasurementRepository(modelContainer: try DataStore.inMemory())
+        let connection = Self.connection()
+        let userId = UUID()
+        if connected { connection.markConnected(userId: userId) }
+        let changes = ChangeLog()
+        let today = Self.today
+        let importer = HealthAutoImporter(
+            health: health, connection: connection, measurements: { repository }, currentUser: { userId },
+            now: { today }, calendar: Self.calendar, onChange: { await changes.append($0) }
+        )
+        return ImportEnv(importer: importer, repository: repository, connection: connection, userId: userId, changes: changes)
+    }
+
+    @Test func nothingIsImportedBeforeTheUserConnectsHealth() async throws {
+        let env = try Self.importEnv(health: FakeHealthService(samples: [Self.sample(-1, 80)]), connected: false)
+        await env.importer.importWeights()
+        #expect(try await env.repository.all(userId: env.userId).isEmpty)
+        #expect(await env.changes.kinds.isEmpty)
+    }
+
+    @Test func importsOnceConnectedAndIsIdempotent() async throws {
+        let env = try Self.importEnv(health: FakeHealthService(samples: [Self.sample(-1, 80), Self.sample(-2, 81)]))
+        await env.importer.importWeights()
+        let first = try await env.repository.all(userId: env.userId)
+        #expect(first.map(\.input.weightKg) == [80, 81])
+        #expect(first.allSatisfy { $0.input.source == .healthkit })
+        await env.importer.importWeights()
+        #expect(try await env.repository.all(userId: env.userId).count == 2)
+        #expect(await env.changes.kinds == [.weight])  // the second run found nothing and said nothing
+    }
+
+    @Test func aReadingEnteredInHealthArrivesWithoutAButtonPress() async throws {
+        let health = FakeHealthService()
+        let env = try Self.importEnv(health: health)
+        let listening = Task { await env.importer.listen() }
+        defer { listening.cancel() }
+        try await Self.waitUntilListening(health)
+        await health.receive(Self.sample(-1, 79.5))
+        var waited = 0
+        while try await env.repository.all(userId: env.userId).isEmpty, waited < 200 {
+            try await Task.sleep(for: .milliseconds(10))
+            waited += 1
+        }
+        #expect(try await env.repository.all(userId: env.userId).map(\.input.weightKg) == [79.5])
+    }
+
+    @Test func overlappingRunsSaveAReadingOnce() async throws {
+        let env = try Self.importEnv(health: FakeHealthService(samples: [Self.sample(-1, 80)]))
+        async let first: Void = env.importer.importWeights()
+        async let second: Void = env.importer.importWeights()
+        async let third: Void = env.importer.importWeights()
+        _ = await (first, second, third)
+        await env.importer.importWeights()
+        #expect(try await env.repository.all(userId: env.userId).count == 1)
+    }
+
+    @Test func aWeighInDeletedHereDoesNotComeBack() async throws {
+        let env = try Self.importEnv(health: FakeHealthService(samples: [Self.sample(-1, 80)]))
+        await env.importer.importWeights()
+        let imported = try #require(try await env.repository.all(userId: env.userId).first)
+        try await env.repository.delete(id: imported.id)
+        await env.importer.importWeights()
+        #expect(try await env.repository.all(userId: env.userId).isEmpty)
+    }
+
+    @Test func aBackdatedReadingIsStillImported() async throws {
+        let health = FakeHealthService(samples: [Self.sample(-1, 80)])
+        let env = try Self.importEnv(health: health)
+        await env.importer.importWeights()
+        await health.receive(Self.sample(-20, 83))  // typed into Health for three weeks ago
+        await env.importer.importWeights()
+        #expect(try await env.repository.all(userId: env.userId).map(\.input.weightKg) == [80, 83])
+    }
+
+    /// Changes are delivered only to a running `changes()` stream, as with Health's observer queries.
+    private static func waitUntilListening(_ health: FakeHealthService, count: Int = 1) async throws {
+        var waited = 0
+        while health.listenerCount != count, waited < 200 {
+            try await Task.sleep(for: .milliseconds(5))
+            waited += 1
+        }
+        #expect(health.listenerCount == count)
+    }
+
+    @Test func listeningAgainReplacesTheEarlierObserversAndStillImports() async throws {
+        let health = FakeHealthService()
+        let env = try Self.importEnv(health: health)
+        let first = Task { await env.importer.listen() }
+        try await Self.waitUntilListening(health)
+        first.cancel()  // what `AppContainer.healthConnected` does before listening again
+        try await Self.waitUntilListening(health, count: 0)
+        let second = Task { await env.importer.listen() }
+        defer { second.cancel() }
+        try await Self.waitUntilListening(health)
+        await health.receive(Self.sample(-1, 78))
+        var waited = 0
+        while try await env.repository.all(userId: env.userId).isEmpty, waited < 200 {
+            try await Task.sleep(for: .milliseconds(10))
+            waited += 1
+        }
+        #expect(try await env.repository.all(userId: env.userId).map(\.input.weightKg) == [78])
+    }
+
+    @Test func burnedEnergyChangesAreReportedOnlyWhenConnected() async throws {
+        let health = FakeHealthService()
+        let env = try Self.importEnv(health: health, connected: false)
+        let listening = Task { await env.importer.listen() }
+        defer { listening.cancel() }
+        try await Self.waitUntilListening(health)
+        let handled = AsyncStream.makeStream(of: Void.self)
+        var iterator = handled.stream.makeAsyncIterator()
+        health.emit(.activeEnergy) { handled.continuation.yield() }
+        _ = await iterator.next()  // Health heard back even though nothing was reported
+        #expect(await env.changes.kinds.isEmpty)
+        env.connection.markConnected(userId: env.userId)
+        health.emit(.activeEnergy) { handled.continuation.yield() }
+        _ = await iterator.next()
+        #expect(await env.changes.kinds == [.activeEnergy])
     }
 
     // MARK: Profile screen
 
-    @Test func syncImportsOnceAndIsIdempotent() async throws {
-        let health = FakeHealthService(samples: [Self.sample(-1, 80), Self.sample(-2, 81)])
-        let env = try await ProfileModelTests.makeHarness(health: health)
+    @Test func connectingAsksOnceThenImportsWithoutFurtherPresses() async throws {
+        let health = FakeHealthService(samples: [Self.sample(-1, 80)])
+        let connection = Self.connection()
+        let env = try await ProfileModelTests.makeHarness(health: health, healthConnection: connection)
         await env.model.load()
-        await env.model.syncWithHealth()
-        #expect(env.model.healthSync == .imported(2))
-        #expect(env.model.measurements.count == 2)
-        #expect(env.model.measurements.allSatisfy { $0.input.source == .healthkit })
-        await env.model.syncWithHealth()
-        #expect(env.model.healthSync == .imported(0))
-        #expect(env.model.measurements.count == 2)
-        #expect(await health.authorizationRequests == 2)  // the system shows its sheet only the first time
+        #expect(!env.model.isHealthConnected)
+        let calls = CallCounter()
+        env.model.onHealthConnected = { calls.count += 1 }
+        await env.model.connectHealth()
+        #expect(env.model.isHealthConnected)
+        #expect(connection.isConnected(userId: env.userId))
+        #expect(calls.count == 1)
+        #expect(await health.authorizationRequests == 1)
     }
 
-    @Test func newMeasurementIsWrittenToHealthWhenAllowed() async throws {
+    @Test func newMeasurementIsWrittenToHealthAndNotImportedBack() async throws {
         let health = FakeHealthService()
         let env = try await ProfileModelTests.makeHarness(health: health)
         await env.model.load()
         #expect(await env.model.addMeasurement(weightKg: 77.5, date: Self.today))
         #expect(await health.saved.map(\.weightKg) == [77.5])
         // What we wrote comes back from Health as ours and must not be imported again.
-        await env.model.syncWithHealth()
-        #expect(env.model.measurements.count == 1)
+        let actions = HealthImport.plan(
+            samples: await health.weightSamples(since: .distantPast), existing: env.model.measurements, seen: [],
+            calendar: Self.calendar
+        )
+        #expect(actions.isEmpty)
     }
 
     @Test func deniedOrMissingHealthFallsBackToManualEntry() async throws {
@@ -106,14 +267,11 @@ struct HealthTests {
         await env.model.load()
         #expect(await env.model.addMeasurement(weightKg: 70, date: Self.today))  // local save still works
         #expect(await denied.saved.isEmpty)
-        await env.model.syncWithHealth()
-        #expect(env.model.healthSync == .imported(0))
-        #expect(env.model.measurements.count == 1)
 
         let absent = try await ProfileModelTests.makeHarness()
         #expect(!absent.model.isHealthAvailable)
-        await absent.model.syncWithHealth()
-        #expect(absent.model.healthSync == nil)  // nothing happened, nothing to say
+        await absent.model.connectHealth()
+        #expect(!absent.model.isHealthConnected)  // nothing happened
     }
 
     // MARK: Onboarding
@@ -161,4 +319,9 @@ struct HealthTests {
         #expect(denied.model.healthFoundNothing)
         #expect(!(try OnboardingViewModelTests.harness()).model.isHealthAvailable)
     }
+}
+
+@MainActor
+private final class CallCounter {
+    var count = 0
 }
