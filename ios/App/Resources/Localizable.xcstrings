@@ -38365,34 +38365,66 @@
         }
       }
     },
-    "body.stat.needsHeight" : {
+    "body.bmi.underweight" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add your height in Profile"
+            "value" : "Underweight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boyunu Profil'e ekle"
+            "value" : "Zayıf"
           }
         }
       }
     },
-    "body.stat.needsFat" : {
+    "body.bmi.normal" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs a body-fat reading"
+            "value" : "Normal"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağ oranı gerekli"
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "body.bmi.overweight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overweight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazla kilolu"
+          }
+        }
+      }
+    },
+    "body.bmi.obese" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obese"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obez"
           }
         }
       }
