@@ -31,12 +31,54 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
         guard let start = startDay(today: today) else { return day <= today }
         return day >= start && day <= today
     }
+
+    /// How many points the line shows, like Apple Health: a point a day over a month, a week per point over three
+    /// and six months, a month per point over a year and the whole history.
+    public var bucket: ChartBucket {
+        switch self {
+        case .month: .day
+        case .quarter, .halfYear: .week
+        case .year, .all: .month
+        }
+    }
+}
+
+/// The span one chart point stands for.
+public enum ChartBucket: Sendable, Equatable {
+    case day, week, month
+
+    var component: Calendar.Component {
+        switch self {
+        case .day: .day
+        case .week: .weekOfYear
+        case .month: .month
+        }
+    }
 }
 
 public enum SeriesTools {
     /// Items inside the range, input order kept.
     public static func filter<T>(_ items: [T], day: (T) -> Int, range: ChartRange, today: Int) -> [T] {
         items.filter { range.contains(day: day($0), today: today) }
+    }
+
+    /// One point per day, week or month: the highest item of each span, at its own date (the first one on a tie, so
+    /// a record keeps its place). Input must be in date order; the output is too.
+    public static func bucketMax<T>(
+        _ items: [T], by bucket: ChartBucket, date: (T) -> Date, value: (T) -> Double, calendar: Calendar = .current
+    ) -> [T] {
+        var out: [T] = []
+        var currentStart: Date?
+        for item in items {
+            let start = calendar.dateInterval(of: bucket.component, for: date(item))?.start ?? date(item)
+            if start == currentStart, let last = out.last {
+                if value(item) > value(last) { out[out.count - 1] = item }
+            } else {
+                out.append(item)
+                currentStart = start
+            }
+        }
+        return out
     }
 
     /// Thins a long series to about `limit` points so a two-year history stays smooth to scroll: every bucket keeps

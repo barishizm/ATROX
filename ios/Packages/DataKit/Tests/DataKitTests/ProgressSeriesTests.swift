@@ -54,6 +54,30 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         let short = Array(items.prefix(50))
         #expect(SeriesTools.thin(short, limit: 200, value: { $0.1 }).count == 50)
     }
+
+    @Test func rangesPickHealthLikeBuckets() {
+        #expect(ChartRange.month.bucket == .day)
+        #expect(ChartRange.quarter.bucket == .week)
+        #expect(ChartRange.halfYear.bucket == .week)
+        #expect(ChartRange.year.bucket == .month)
+        #expect(ChartRange.all.bucket == .month)
+    }
+
+    @Test func bucketMaxKeepsTheBestOfEachSpanAtItsOwnDate() {
+        // Days 0...58 (1 Jan to 28 Feb 2026; 1 Jan is a Thursday), rising, with a dip and a tie.
+        let start = utc.date(from: DateComponents(year: 2026, month: 1, day: 1))!
+        let items: [(Date, Double)] = (0..<59).map { (utc.date(byAdding: .day, value: $0, to: start)!, Double($0 == 20 ? 5 : min($0, 40))) }
+        let daily = SeriesTools.bucketMax(items, by: .day, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(daily.count == 59)
+        let monthly = SeriesTools.bucketMax(items, by: .month, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(monthly.count == 2)
+        #expect(monthly[0].1 == 30)
+        // February is flat at 40 from 10 Feb on (day 40): the first of the tie stays.
+        #expect(monthly[1].1 == 40 && monthly[1].0 == utc.date(byAdding: .day, value: 40, to: start)!)
+        let weekly = SeriesTools.bucketMax(items, by: .week, date: { $0.0 }, value: { $0.1 }, calendar: utc)
+        #expect(weekly.count == 9)
+        #expect(zip(weekly, weekly.dropFirst()).allSatisfy { $0.0 < $1.0 })
+    }
 }
 
 @Suite struct ProgressSeriesTests {

@@ -3,9 +3,10 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// A DGCharts line chart in the Analysis style: a smooth line with a dot on every point (marked points in the
-/// highlight colour) over a soft fill, plus an optional dashed trend, a dashed outlook with its band, and shaded
-/// stretches. Dragging along the chart moves `selection` to the nearest point; lifting the finger clears it.
+/// A DGCharts line chart in the Analysis style: a smooth white line over a soft fill with a small ring on every point
+/// (marked points in the highlight colour), plus an optional dashed trend, a dashed outlook with its band, and shaded
+/// stretches. Touching the chart shows a dashed crosshair and the value on a bubble, and moves `selection` to the
+/// nearest point; lifting the finger after a drag clears it.
 struct DGLineChart: UIViewRepresentable {
     struct Point: Equatable {
         var date: Date
@@ -31,6 +32,8 @@ struct DGLineChart: UIViewRepresentable {
 
     let content: Content
     @Binding var selection: Date?
+    /// The bubble's text for a plotted value.
+    var valueText: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0...1))) }
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
@@ -40,16 +43,26 @@ struct DGLineChart: UIViewRepresentable {
         chart.renderer = renderer
         context.coordinator.renderer = renderer
         chart.delegate = context.coordinator
+        let marker = ValueMarker()
+        marker.chartView = chart
+        chart.marker = marker
         Self.style(chart)
         return chart
     }
 
     func updateUIView(_ chart: LineChartView, context: Context) {
         context.coordinator.selection = $selection
+        (chart.marker as? ValueMarker)?.text = valueText
         // Rebuilding the data drops the highlight, so only do it when the content itself changed (not on a scrub).
         guard context.coordinator.content != content else { return }
+        let hadContent = context.coordinator.content != nil
         context.coordinator.content = content
         Self.load(content, into: chart, renderer: context.coordinator.renderer)
+        // A new range or exercise starts without a pick, like the readout above it.
+        if hadContent, selection != nil {
+            let binding = $selection
+            Task { @MainActor in binding.wrappedValue = nil }
+        }
     }
 
     // MARK: Building
@@ -102,7 +115,7 @@ struct DGLineChart: UIViewRepresentable {
     }
 
     private static func load(_ content: Content, into chart: LineChartView, renderer: ShadedLineRenderer?) {
-        let accent = UIColor(DSColor.accent)
+        let ink = UIColor(DSColor.textPrimary)
         var sets: [LineChartDataSet] = []
 
         if !content.trend.isEmpty {
@@ -111,30 +124,29 @@ struct DGLineChart: UIViewRepresentable {
             sets.append(trend)
         }
         if !content.outlook.isEmpty {
-            let outlook = line(content.outlook.map { ChartDataEntry(x: x($0.date), y: $0.mid) }, color: accent.withAlphaComponent(0.75), width: 2)
+            let outlook = line(content.outlook.map { ChartDataEntry(x: x($0.date), y: $0.mid) }, color: ink.withAlphaComponent(0.75), width: 2)
             outlook.lineDashLengths = [2, 4]
             outlook.lineCapType = .round
             sets.append(outlook)
         }
 
-        let sessions = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value) }, color: accent, width: 2.5)
+        let sessions = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value) }, color: ink, width: 2.5)
         sessions.mode = .horizontalBezier
-        sessions.cubicIntensity = 0.2
         sessions.highlightEnabled = true
-        sessions.highlightColor = UIColor(DSColor.textTertiary)
+        sessions.highlightColor = ink.withAlphaComponent(0.7)
         sessions.highlightLineWidth = 1
-        sessions.drawHorizontalHighlightIndicatorEnabled = false
+        sessions.highlightLineDashLengths = [4, 4]
+        sessions.drawHorizontalHighlightIndicatorEnabled = true
+        sessions.drawVerticalHighlightIndicatorEnabled = true
         sessions.drawCirclesEnabled = true
         sessions.circleRadius = 4
-        sessions.circleHoleRadius = 1.8
+        sessions.circleHoleRadius = 2.4
         sessions.circleHoleColor = UIColor(DSColor.surface)
-        sessions.circleColors = content.points.map { $0.isMarked ? UIColor(DSColor.highlight) : accent }
+        sessions.circleColors = content.points.map { $0.isMarked ? UIColor(DSColor.highlight) : ink }
         sessions.drawFilledEnabled = true
         sessions.fillAlpha = 1
         if let gradient = CGGradient(
-            colorsSpace: nil,
-            colors: [accent.withAlphaComponent(0.02).cgColor, accent.withAlphaComponent(0.26).cgColor] as CFArray,
-            locations: [0, 1]
+            colorsSpace: nil, colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.16).cgColor] as CFArray, locations: [0, 1]
         ) {
             sessions.fill = LinearGradientFill(gradient: gradient, angle: 90)
         }
@@ -156,7 +168,7 @@ struct DGLineChart: UIViewRepresentable {
         chart.xAxis.valueFormatter = DayAxisFormatter(locale: content.locale)
 
         renderer?.bands = content.outlook.map { (x($0.date), $0.low, $0.high) }
-        renderer?.bandColor = accent.withAlphaComponent(0.16)
+        renderer?.bandColor = ink.withAlphaComponent(0.12)
         renderer?.shaded = content.shaded.map { (x($0.lowerBound), x($0.upperBound)) }
         renderer?.shadeColor = UIColor(DSColor.warning).withAlphaComponent(0.12)
 
@@ -206,6 +218,44 @@ private final class DayAxisFormatter: NSObject, AxisValueFormatter {
 
     func stringForValue(_ value: Double, axis: AxisBase?) -> String {
         DGLineChart.date(value).formatted(.dateTime.day().month(.abbreviated).locale(locale))
+    }
+}
+
+/// The touched point: a white dot with a ring, and its value on a white bubble up and to the left (flipped to stay
+/// inside the chart).
+final class ValueMarker: MarkerImage {
+    var text: (Double) -> String = { "\($0)" }
+    private var label = ""
+
+    override func refreshContent(entry: ChartDataEntry, highlight: Highlight) {
+        label = text(entry.y)
+    }
+
+    override func draw(context: CGContext, point: CGPoint) {
+        let ink = UIColor(DSColor.textPrimary)
+        let surface = UIColor(DSColor.surface)
+        let dot = CGRect(x: point.x - 5.5, y: point.y - 5.5, width: 11, height: 11)
+        context.setFillColor(surface.cgColor)
+        context.fillEllipse(in: dot.insetBy(dx: -2, dy: -2))
+        context.setFillColor(ink.cgColor)
+        context.fillEllipse(in: dot)
+
+        let font = UIFont.monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
+        let string = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: surface])
+        let size = string.size()
+        let bubble = CGSize(width: size.width + 16, height: size.height + 8)
+        let gap: CGFloat = 10
+        let bounds = context.boundingBoxOfClipPath
+        var origin = CGPoint(x: point.x - bubble.width - gap, y: point.y - bubble.height - gap)
+        if origin.x < bounds.minX { origin.x = point.x + gap }
+        if origin.y < bounds.minY { origin.y = point.y + gap }
+        let rect = CGRect(origin: origin, size: bubble)
+        context.addPath(UIBezierPath(roundedRect: rect, cornerRadius: 7).cgPath)
+        context.setFillColor(ink.cgColor)
+        context.fillPath()
+        UIGraphicsPushContext(context)
+        string.draw(at: CGPoint(x: rect.minX + 8, y: rect.minY + 4))
+        UIGraphicsPopContext()
     }
 }
 

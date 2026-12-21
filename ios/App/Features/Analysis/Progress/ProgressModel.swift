@@ -136,11 +136,12 @@ final class ProgressModel {
 
     var rangeStartDate: Date? { range.startDay(today: today).map { ScoreCalculator.date(ofDay: $0, calendar: calendar) } }
 
-    /// e1RM sessions inside the range, thinned for smooth drawing.
+    /// e1RM inside the range, one point per day, week or month as the range calls for (the best of each span; a span
+    /// holding a record shows that record).
     var e1rmPoints: [ProgressPoint] {
         guard let progress else { return [] }
         let inRange = SeriesTools.filter(progress.points, day: \.day, range: range, today: today)
-        return SeriesTools.thin(inRange, limit: Self.maxChartPoints, value: \.e1rmKg, keep: \.isRecord)
+        return SeriesTools.bucketMax(inRange, by: range.bucket, date: \.date, value: \.e1rmKg, calendar: calendar)
     }
 
     var plateauZones: [PlateauZone] {

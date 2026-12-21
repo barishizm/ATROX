@@ -127,7 +127,8 @@ private struct E1RMCard: View {
                 },
                 xDomain: xDomain, locale: model.locale
             ),
-            selection: $selection
+            selection: $selection,
+            valueText: { model.weightText(model.unit.kilograms(from: $0)) }
         )
         .scrubFeedback(selectedPoint?.date)
         .frame(height: 220)
@@ -140,7 +141,7 @@ private struct E1RMCard: View {
         HStack(spacing: Spacing.md) {
             LegendKey(title: "progress.legend.record", tint: DSColor.highlight, shape: .dot)
             if !isLocked, !model.plateauZones.isEmpty { LegendKey(title: "progress.legend.plateau", tint: DSColor.warning, shape: .block) }
-            if !isLocked, model.progress?.forecast.isEmpty == false { LegendKey(title: "progress.legend.forecast", tint: DSColor.accent, shape: .dash) }
+            if !isLocked, model.progress?.forecast.isEmpty == false { LegendKey(title: "progress.legend.forecast", tint: DSColor.textPrimary, shape: .dash) }
         }
     }
 }
