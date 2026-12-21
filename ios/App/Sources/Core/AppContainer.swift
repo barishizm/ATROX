@@ -257,7 +257,7 @@ final class AppContainer {
             }
         }
         #if DEBUG
-        return debugUser
+        return debugUser ?? debugSessionStore?.load()?.user
         #else
         return nil
         #endif
@@ -266,10 +266,14 @@ final class AppContainer {
     #if DEBUG
     /// Local-only user for the "pretend signed in" developer shortcut; there is no real session behind it.
     @ObservationIgnored private(set) var debugUser: AuthUser?
+    /// Saves the debug session so it survives a relaunch; set only by `live()` (tests and UI tests keep it in memory).
+    @ObservationIgnored var debugSessionStore: DebugSessionStore?
 
     func debugSignIn() {
-        debugUser = AuthUser(id: UUID(), email: "debug@atrox.local", isEmailConfirmed: true, onboardingComplete: false)
-        root.didSignIn(onboardingComplete: false)
+        let user = debugSessionStore?.signIn().user
+            ?? AuthUser(id: UUID(), email: "debug@atrox.local", isEmailConfirmed: true, onboardingComplete: false)
+        debugUser = user
+        root.didSignIn(onboardingComplete: user.onboardingComplete)
     }
     #endif
 
@@ -604,11 +608,11 @@ final class AppContainer {
             infoDictionary: info, urlScheme: info["AppURLScheme"] as? String
         ) else {
             Log.app.error("Supabase is not configured; running signed out. See docs/KURULUM.md.")
-            return AppContainer(
-                sessionService: PlaceholderSessionService(), modelContainer: store,
+            return withDebugSession(AppContainer(
+                sessionService: debugSession(over: PlaceholderSessionService()), modelContainer: store,
                 catalog: store.map { CatalogService(modelContainer: $0) },
                 purchases: makePurchases(config: nil, accessToken: { nil })
-            )
+            ))
         }
         let apple = AppleIDTokenProvider()
         let auth = SupabaseAuthService(configuration: config, apple: apple, google: GoogleIDTokenProvider())
@@ -625,8 +629,8 @@ final class AppContainer {
         let coach = makeCoach(
             config: config, accessToken: accessToken, refreshedToken: { await auth.refreshedAccessToken() }, consentPusher: consentPusher
         )
-        return AppContainer(
-            sessionService: AuthSessionService(auth: auth), authService: auth, accountService: account, modelContainer: store,
+        return withDebugSession(AppContainer(
+            sessionService: debugSession(over: AuthSessionService(auth: auth)), authService: auth, accountService: account, modelContainer: store,
             health: HealthKitService(),
             catalog: store.map { CatalogService(modelContainer: $0, remote: SupabaseCatalogRemote(configuration: config)) },
             exerciseImageBaseURL: config.url.appendingPathComponent("storage/v1/object/public/exercise-images"),
@@ -638,7 +642,23 @@ final class AppContainer {
             purchases: makePurchases(config: config, accessToken: accessToken),
             contributionTransport: SupabaseContributionTransport(configuration: config, accessToken: accessToken),
             consentPusher: consentPusher
-        )
+        ))
+    }
+
+    /// Debug builds keep the developer "Continue" session across launches (see `DebugSessionStore`).
+    private static func debugSession(over service: any SessionService) -> any SessionService {
+        #if DEBUG
+        DebugSessionService(base: service, store: DebugSessionStore())
+        #else
+        service
+        #endif
+    }
+
+    private static func withDebugSession(_ container: AppContainer) -> AppContainer {
+        #if DEBUG
+        container.debugSessionStore = DebugSessionStore()
+        #endif
+        return container
     }
 
     #if DEBUG
