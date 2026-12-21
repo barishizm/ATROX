@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// A DGCharts line chart laid out like Apple Health's measurement charts: a thin purple line with a hollow ring on
-/// every point (marked points in the highlight colour), a framed plot with solid value lines and dashed date lines,
+/// every point, a framed plot with solid value lines and dashed date lines,
 /// the values on the right and the dates under the dashed lines. The line comes in from the left edge when there is
 /// a point before the window. Touching the chart draws a line through the nearest point and moves `selection` to
 /// it; lifting the finger after a drag clears it.
@@ -12,7 +12,6 @@ struct DGLineChart: UIViewRepresentable {
     struct Point: Equatable {
         var date: Date
         var value: Double
-        var isMarked = false
     }
 
     /// How the date lines are labelled.
@@ -130,7 +129,7 @@ struct DGLineChart: UIViewRepresentable {
             sets.append(line([ChartDataEntry(x: x(lead.date), y: lead.value), ChartDataEntry(x: x(first.date), y: first.value)], color: ink))
         }
 
-        let points = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value, data: $0.isMarked) }, color: ink)
+        let points = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value) }, color: ink)
         points.highlightEnabled = true
         points.highlightColor = UIColor(DSColor.textSecondary)
         points.highlightLineWidth = 1
@@ -140,7 +139,7 @@ struct DGLineChart: UIViewRepresentable {
         points.circleRadius = 4.5
         points.circleHoleRadius = 3
         points.circleHoleColor = UIColor(DSColor.surface)
-        points.circleColors = content.points.map { $0.isMarked ? UIColor(DSColor.highlight) : ink }
+        points.setCircleColor(ink)
         sets.append(points)
 
         let values = content.points.map(\.value) + (content.lead.map { [$0.value] } ?? [])
@@ -259,20 +258,13 @@ final class TickXAxisRenderer: XAxisRenderer {
     }
 }
 
-/// The touched point, drawn filled in its own colour.
+/// The touched point, drawn filled.
 final class PointMarker: MarkerImage {
-    private var marked = false
-
-    override func refreshContent(entry: ChartDataEntry, highlight: Highlight) {
-        marked = entry.data as? Bool ?? false
-    }
-
     override func draw(context: CGContext, point: CGPoint) {
-        let fill = UIColor(marked ? DSColor.highlight : DSColor.chartLine)
         let dot = CGRect(x: point.x - 5.5, y: point.y - 5.5, width: 11, height: 11)
         context.setFillColor(UIColor(DSColor.surface).cgColor)
         context.fillEllipse(in: dot.insetBy(dx: -2, dy: -2))
-        context.setFillColor(fill.cgColor)
+        context.setFillColor(UIColor(DSColor.chartLine).cgColor)
         context.fillEllipse(in: dot)
     }
 }

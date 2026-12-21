@@ -71,9 +71,6 @@ private struct E1RMCard: View {
                 readout(series)
                 chart(series)
                 outlook
-                if series.points.contains(where: \.isRecord) {
-                    LegendKey(title: "progress.legend.record", tint: DSColor.highlight, shape: .dot)
-                }
             } else {
                 AnalysisEmptyText(key: "progress.e1rm.empty")
             }
@@ -101,7 +98,7 @@ private struct E1RMCard: View {
     }
 
     private func chart(_ series: ProgressChartSeries) -> some View {
-        let point = { (item: ProgressPoint) in DGLineChart.Point(date: item.date, value: model.displayWeight(item.e1rmKg), isMarked: item.isRecord) }
+        let point = { (item: ProgressPoint) in DGLineChart.Point(date: item.date, value: model.displayWeight(item.e1rmKg)) }
         return DGLineChart(
             content: DGLineChart.Content(
                 points: series.points.map(point),
@@ -216,24 +213,6 @@ private struct PaceFooter: View {
     }
 
     private var color: Color { model.pace == .faster ? DSColor.success : (model.pace == .slower ? DSColor.warning : DSColor.accent) }
-}
-
-private struct LegendKey: View {
-    enum Shape { case dot, block, dash }
-    let title: LocalizedStringKey
-    let tint: Color
-    let shape: Shape
-
-    var body: some View {
-        HStack(spacing: Spacing.xxs) {
-            switch shape {
-            case .dot: Circle().fill(tint).frame(width: 7, height: 7)
-            case .block: RoundedRectangle(cornerRadius: 2).fill(tint.opacity(0.4)).frame(width: 10, height: 8)
-            case .dash: Capsule().fill(tint).frame(width: 10, height: 2)
-            }
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-        }
-    }
 }
 
 // MARK: - Score over time

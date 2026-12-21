@@ -17551,57 +17551,6 @@
         }
       }
     },
-    "progress.legend.forecast" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4, 8 and 12-week outlook"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4, 8 ve 12 haftalık tahmin"
-          }
-        }
-      }
-    },
-    "progress.legend.plateau" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plateau stretch"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plato dönemi"
-          }
-        }
-      }
-    },
-    "progress.legend.record" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personal best"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kişisel rekor"
-          }
-        }
-      }
-    },
     "progress.pace.detail %@ %@" : {
       "localizations" : {
         "en" : {
