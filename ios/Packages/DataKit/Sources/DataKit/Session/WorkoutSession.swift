@@ -237,6 +237,7 @@ public final class WorkoutSession {
         var input = set.input
         input.isCompleted = true
         try await workouts.updateSet(id: setId, with: input)
+        try await carryForward(input, from: set, in: exercise)
         try await reload()
         send(.setCompleted(workoutExerciseId: exercise.id, setId: setId))
         if let updated = self.exercise(exercise.id), !updated.sets.isEmpty, updated.sets.allSatisfy(\.input.isCompleted) {
@@ -246,6 +247,23 @@ public final class WorkoutSession {
         let hits = try await records.records(for: stored, ref: exercise.ref, userId: userId, workoutId: workout.id)
         for hit in hits { send(.prAchieved(hit)) }
         return hits
+    }
+
+    /// An exercise done for the first time starts without a weight (and, outside a program, without reps). Its first
+    /// completed set fills what is still zero in the open working sets after it, so the same numbers are not typed
+    /// again. An exercise with history is left alone: its zeros are body weight, not gaps.
+    private func carryForward(_ done: SetInput, from set: SetSnapshot, in exercise: WorkoutExerciseSnapshot) async throws {
+        guard done.setType == .working, done.reps > 0, let index = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return }
+        let gaps = exercise.sets[(index + 1)...].filter {
+            $0.input.setType == .working && !$0.input.isCompleted && ($0.input.weightKg == 0 || $0.input.reps == 0)
+        }
+        guard !gaps.isEmpty, try await lastTime(exercise.ref).isEmpty else { return }
+        for gap in gaps {
+            var input = gap.input
+            if input.weightKg == 0 { input.weightKg = done.weightKg }
+            if input.reps == 0 { input.reps = done.reps }
+            if input != gap.input { try await workouts.updateSet(id: gap.id, with: input) }
+        }
     }
 
     /// Undo of `completeSet`.

@@ -30,7 +30,7 @@ struct MilestoneLadderKind: Identifiable, Hashable {
     var systemImage: String {
         switch kind {
         case .workouts: "dumbbell.fill"
-        case .streak: "flame.fill"
+        case .streak: "calendar"
         case .weighIns: "scalemass.fill"
         }
     }

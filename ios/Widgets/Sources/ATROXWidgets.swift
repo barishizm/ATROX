@@ -194,13 +194,13 @@ struct WeeklyGoalView: View {
                 AccessoryWidgetBackground()
                 if let snapshot = entry.snapshot {
                     Gauge(value: entry.weeklyProgress) {
-                        Image(systemName: "flame.fill")
+                        Image(systemName: "dumbbell.fill")
                     } currentValueLabel: {
                         Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)").font(.caption.bold().monospacedDigit())
                     }
                     .gaugeStyle(.accessoryCircularCapacity)
                 } else {
-                    Image(systemName: "flame")
+                    Image(systemName: "dumbbell")
                 }
             }
         case .accessoryRectangular:
@@ -231,7 +231,7 @@ struct WeeklyGoalView: View {
                     Label {
                         Text("widget.weekly.streak \(snapshot.streakWeeks)").monospacedDigit()
                     } icon: {
-                        Image(systemName: "flame.fill")
+                        Image(systemName: "calendar")
                     }
                     .font(.caption.weight(.semibold)).foregroundStyle(LiveStyle.accent)
                     .frame(maxWidth: .infinity, alignment: .center)

@@ -12,12 +12,12 @@ struct WorkoutSummaryView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
+                VStack(alignment: .leading, spacing: Spacing.xl) {
                     header
+                    stats
                     if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
                         WorkoutRewardCard(change: reward, rank: rank, hasRecords: !model.recordRows.isEmpty)
                     }
-                    stats
                     if !model.recordRows.isEmpty { recordsSection }
                     musclesSection
                     comparisonSection
@@ -28,7 +28,6 @@ struct WorkoutSummaryView: View {
                 .padding(Spacing.md)
             }
             .workoutScreen()
-            .navigationTitle("summary.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -58,53 +57,64 @@ struct WorkoutSummaryView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text("summary.headline")
-                .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                .dsHero().foregroundStyle(DSColor.textPrimary)
+                .lineLimit(2).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            TextField("summary.name.placeholder", text: $model.name)
-                .font(DSFont.headline)
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: HitTarget.minimum)
-                .dsChromeSurface(Capsule())
+            TextField(text: $model.name, prompt: Text("summary.name.placeholder").foregroundStyle(DSColor.textSecondary)) {
+                Text("summary.name.placeholder")
+            }
+                .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                .frame(minHeight: HitTarget.button)
+                .overlay(alignment: .bottom) { WorkoutHairline() }
                 .accessibilityIdentifier("summary-name")
         }
     }
 
+    /// Four figures on one hairline grid, large enough to be the picture of the workout.
     private var stats: some View {
-        Card {
-            Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
-                GridRow {
-                    WorkoutFigure(value: model.durationText, label: "summary.duration").frame(maxWidth: .infinity, alignment: .leading)
-                    WorkoutFigure(value: "\(model.volumeText) \(model.unit.symbol)", label: "summary.volume").frame(maxWidth: .infinity, alignment: .leading)
-                }
-                GridRow {
-                    WorkoutFigure(value: "\(model.summary.setCount)", label: "summary.sets").frame(maxWidth: .infinity, alignment: .leading)
-                    WorkoutFigure(value: "\(model.summary.exerciseCount)", label: "summary.exercises").frame(maxWidth: .infinity, alignment: .leading)
-                }
+        Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.lg) {
+            GridRow {
+                figure(model.durationText, "summary.duration")
+                figure("\(model.volumeText) \(model.unit.symbol)", "summary.volume")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            GridRow {
+                figure("\(model.summary.setCount)", "summary.sets")
+                figure("\(model.summary.exerciseCount)", "summary.exercises")
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: value).dsHero(size: 36).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var recordsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("summary.records")
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    ForEach(model.recordRows) { row in
-                        HStack {
-                            Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
-                                .symbolEffect(.bounce.up, options: .nonRepeating, value: model.recordRows.count)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(verbatim: row.exercise).font(DSFont.callout)
-                                Text(ActiveWorkoutView.recordName(row.kind))
-                                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                            }
-                            Spacer()
-                            Text(verbatim: row.valueText).font(DSFont.numericSmall)
-                            RecordShareButton(exercise: row.exercise, kind: row.kind, value: row.valueText)
+            VStack(spacing: 0) {
+                ForEach(model.recordRows) { row in
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+                            .symbolEffect(.bounce.up, options: .nonRepeating, value: model.recordRows.count)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: row.exercise).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                            Text(ActiveWorkoutView.recordName(row.kind))
+                                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                         }
-                        .accessibilityElement(children: .combine)
+                        Spacer(minLength: Spacing.sm)
+                        Text(verbatim: row.valueText).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                        RecordShareButton(exercise: row.exercise, kind: row.kind, value: row.valueText)
                     }
+                    .padding(.vertical, Spacing.sm)
+                    .overlay(alignment: .bottom) { WorkoutHairline() }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -114,13 +124,12 @@ struct WorkoutSummaryView: View {
     private var musclesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("summary.muscles")
-            Card {
-                if model.muscleIntensities.isEmpty {
-                    Text("summary.muscles.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                } else {
-                    MuscleMapView(intensities: model.muscleIntensities)
-                        .frame(height: 260)
-                }
+            if model.muscleIntensities.isEmpty {
+                Text("summary.muscles.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            } else {
+                MuscleMapView(intensities: model.muscleIntensities)
+                    .frame(height: 260)
+                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -128,19 +137,17 @@ struct WorkoutSummaryView: View {
     private var comparisonSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("summary.comparison")
-            Card {
-                if let change = model.volumeChange, let comparison = model.summary.comparison {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("summary.comparison.since \(comparison.previousDate.formatted(date: .abbreviated, time: .omitted))")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                        Label(change.text, systemImage: icon(change.direction))
-                            .font(DSFont.numericMedium).foregroundStyle(color(change.direction))
-                        Text("summary.comparison.sets \(comparison.setDelta)")
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                    }
-                } else {
-                    Text("summary.comparison.first").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            if let change = model.volumeChange, let comparison = model.summary.comparison {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Label(change.text, systemImage: icon(change.direction))
+                        .font(DSFont.numericLarge).foregroundStyle(color(change.direction))
+                    Text("summary.comparison.since \(comparison.previousDate.formatted(date: .abbreviated, time: .omitted))")
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("summary.comparison.sets \(comparison.setDelta)")
+                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
+            } else {
+                Text("summary.comparison.first").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             }
         }
         .accessibilityIdentifier("summary-comparison")
@@ -157,7 +164,7 @@ struct WorkoutSummaryView: View {
                         Image(systemName: (model.rating ?? 0) >= value ? "star.fill" : "star")
                             .font(.title2)
                             .foregroundStyle((model.rating ?? 0) >= value ? DSColor.accent : DSColor.textTertiary)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                     }
                     .accessibilityLabel("summary.feeling.value \(value)")
                     .accessibilityIdentifier("summary-feeling-\(value)")
@@ -169,9 +176,13 @@ struct WorkoutSummaryView: View {
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("summary.notes")
-            TextField("summary.notes.placeholder", text: $model.notes, axis: .vertical)
+            TextField(text: $model.notes, prompt: Text("summary.notes.placeholder").foregroundStyle(DSColor.textSecondary), axis: .vertical) {
+                Text("summary.notes.placeholder")
+            }
+                .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3...6)
-                .textFieldStyle(.roundedBorder)
+                .padding(Spacing.md)
+                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityIdentifier("summary-notes")
         }
     }

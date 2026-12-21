@@ -7,6 +7,7 @@ struct CalorieRing: View {
     @Environment(\.diaryTint) private var tint
     let consumed: Double
     let target: Int?
+    var size: CGFloat = 150
 
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
@@ -33,7 +34,7 @@ struct CalorieRing: View {
             .dsAnimation(.snappy, value: consumed)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: 150, height: 150)
+        .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("nutrition.ring.a11y"))
         .accessibilityValue(Text(verbatim: target.map { "\(Int(consumed.rounded())) / \($0) kcal" } ?? "\(Int(consumed.rounded())) kcal"))

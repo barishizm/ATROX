@@ -183,6 +183,13 @@ struct WorkoutFigure: View {
     }
 }
 
+/// The one-point rule between rows that sit straight on the black ground.
+struct WorkoutHairline: View {
+    var body: some View {
+        DSColor.separator.frame(height: 1).accessibilityHidden(true)
+    }
+}
+
 /// A section title in the Workout tab: plain headline, optional trailing control; no eyebrow labels.
 struct WorkoutSectionTitle<Trailing: View>: View {
     let title: LocalizedStringKey

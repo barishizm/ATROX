@@ -116,6 +116,16 @@ struct ActiveWorkoutView: View {
     private var list: some View {
         let next = nextSetId
         return List {
+            if model.cards.isEmpty {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("workout.empty.live.title").dsHero(size: 40).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("workout.empty.live.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, Spacing.lg)
+                .workoutLiveRow()
+            }
             ForEach(model.cards) { card in
                 Section {
                     if let text = card.suggestionText {
@@ -159,7 +169,8 @@ struct ActiveWorkoutView: View {
                     }
                         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .overlay(Capsule().strokeBorder(DSColor.separator, lineWidth: 1))
+                        .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
+                        .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -251,8 +262,10 @@ struct ActiveWorkoutView: View {
                         Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
                             .accessibilityIdentifier("workout-elapsed")
                     }
-                    Text(verbatim: "·")
-                    Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
+                    if model.totalSetCount > 0 {
+                        Text(verbatim: "·")
+                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
+                    }
                 }
                 .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
             }

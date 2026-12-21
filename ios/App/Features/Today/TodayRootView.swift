@@ -96,13 +96,15 @@ struct StrengthScoreCard: View {
     }
 
     private var noScore: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("today.score.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("today.score.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            PopulationField(score: nil)
+            Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Spacing.md)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today-score-empty")
     }

@@ -15,7 +15,6 @@ struct MuscleOverviewView: View {
     var onHowItWorks: () -> Void = {}
     @Environment(\.locale) private var locale
     @State private var selected: Muscle?
-    @ScaledMetric(relativeTo: .callout) private var keyColumn: CGFloat = 104
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
@@ -124,7 +123,7 @@ struct MuscleOverviewView: View {
 
     /// "Not scored" (the figure's own grey) and the six levels, each beside its colour.
     private var levelKey: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: keyColumn), spacing: Spacing.sm, alignment: .leading)], alignment: .leading, spacing: Spacing.sm) {
+        FlowLayout(spacing: Spacing.sm + Spacing.xxs) {
             // The figure's own untinted grey.
             keyItem(color: Color(white: 0.8), outlined: true) { Text("muscles.legend.unscored") }
             ForEach(ScoreLevel.allCases, id: \.self) { level in
@@ -135,13 +134,13 @@ struct MuscleOverviewView: View {
     }
 
     private func keyItem(color: Color, outlined: Bool, @ViewBuilder label: () -> Text) -> some View {
-        HStack(spacing: Spacing.sm) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
+        HStack(spacing: Spacing.xs) {
+            Circle()
                 .fill(color)
-                .overlay { if outlined { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(DSColor.separator) } }
-                .frame(width: 16, height: 16)
+                .overlay { if outlined { Circle().strokeBorder(DSColor.separator) } }
+                .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-            label().font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
+            label().font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1)
         }
     }
 

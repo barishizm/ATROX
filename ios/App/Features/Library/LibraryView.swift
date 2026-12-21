@@ -82,15 +82,38 @@ struct LibraryView: View {
             }
             ForEach(model.sections) { section in
                 Section {
-                    ForEach(section.items) { item in row(item, model: model) }
+                    ForEach(section.items) { item in
+                        row(item, model: model)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparatorTint(DSColor.separator)
+                    }
                 } header: {
-                    Text(title(of: section.kind))
+                    Text(title(of: section.kind)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
+                        .background(Color.black)
+                        .listRowInsets(EdgeInsets())
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let onAdd, !singleSelection, model.selectionCount > 0 { addBar(model, onAdd: onAdd) }
+        }
+        .dsAnimation(.snappy(duration: 0.25), value: model.selectionCount > 0)
+    }
+
+    /// Slides in with the first pick, so it never covers a row for nothing.
+    private func addBar(_ model: LibraryModel, onAdd: @escaping ([String]) -> Void) -> some View {
+        WorkoutActionButton("library.select.add \(model.selectionCount)") { onAdd(model.confirmSelection()) }
+            .accessibilityIdentifier("library-add-button")
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xl)
+            .padding(.bottom, Spacing.sm)
+            .background { WorkoutBottomFade().ignoresSafeArea(edges: .bottom) }
+            .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     @ViewBuilder
@@ -173,21 +196,9 @@ struct LibraryView: View {
                     .accessibilityIdentifier("library-add-custom")
             }
         }
-        if let onAdd {
+        if onAdd != nil {
             ToolbarItem(placement: .topBarLeading) {
                 Button("library.select.cancel") { dismiss() }
-            }
-            if !singleSelection {
-                ToolbarItem(placement: .bottomBar) {
-                    Button {
-                        onAdd(model.confirmSelection())
-                    } label: {
-                        Text("library.select.add \(model.selectionCount)").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
-                    .disabled(model.selectionCount == 0)
-                    .accessibilityIdentifier("library-add-button")
-                }
             }
         }
     }

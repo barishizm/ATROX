@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The strength score as what it is: one hundred people of your sex, age and body weight, one dot each, stacked into
 /// the bell curve from the weakest (left) to the strongest. The dots you are stronger than are lit in the colour of
-/// your level; you are the larger white dot after them.
+/// your level; you are the larger white dot after them. Without a score the crowd waits unlit.
 public struct PopulationField: View {
     /// Dots per column, left to right. Symmetric, sums to 100.
     public nonisolated static let columns = [1, 1, 1, 2, 2, 3, 4, 5, 6, 7, 7, 7, 8, 7, 7, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1]
@@ -17,30 +17,33 @@ public struct PopulationField: View {
         (0..<count).map { (column: column, row: $0) }
     }
 
-    private let score: Double
+    private let score: Double?
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
 
-    public init(score: Double) { self.score = ScoreRing.clamped(score) }
+    public init(score: Double?) { self.score = score.map(ScoreRing.clamped) }
 
     public var body: some View {
-        let user = Self.passed(score)
         ZStack {
             Dots(count: 100).fill(DSColor.surfaceOverlay)
-            Dots(count: shown).fill(DSColor.level(ScoreLevel(score: score)))
-            Dots(first: user, count: Double(user + 1), scale: 0.46).fill(DSColor.textPrimary)
+            if let score {
+                let user = Self.passed(score)
+                Dots(count: shown).fill(DSColor.level(ScoreLevel(score: score)))
+                Dots(first: user, count: Double(user + 1), scale: 0.46).fill(DSColor.textPrimary)
+            }
         }
         .aspectRatio(CGFloat(Self.columns.count) / CGFloat(Self.columns.max() ?? 1), contentMode: .fit)
         .onAppear { update() }
         .onChange(of: score) { update() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("ds.scoreRing.a11yLabel", bundle: .module))
-        .accessibilityValue(Text(verbatim: "\(Int(score.rounded())) / 100, \(ScoreLevel(score: score).localizedName(locale: locale))"))
+        .accessibilityValue(Text(verbatim: score.map { "\(Int($0.rounded())) / 100, \(ScoreLevel(score: $0).localizedName(locale: locale))" } ?? ""))
+        .accessibilityHidden(score == nil)
     }
 
     private func update() {
-        let target = Double(Self.passed(score))
+        let target = score.map { Double(Self.passed($0)) } ?? 0
         if reduceMotion { shown = target } else { withAnimation(.easeOut(duration: 0.9)) { shown = target } }
     }
 }

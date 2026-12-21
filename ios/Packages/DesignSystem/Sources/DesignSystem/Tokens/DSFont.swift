@@ -49,16 +49,4 @@ extension View {
             .tracking(0.8)
             .foregroundStyle(DSColor.textSecondary)
     }
-
-    /// Liquid Glass surface. Use ONLY for navigation / floating overlay chrome
-    /// (bars, floating buttons, sheets' chrome) — never for content cards.
-    public func dsGlass(cornerRadius: CGFloat? = nil) -> some View {
-        Group {
-            if let cornerRadius {
-                self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            } else {
-                self.glassEffect(.regular, in: Capsule())
-            }
-        }
-    }
 }

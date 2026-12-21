@@ -7,7 +7,7 @@ import SwiftUI
 /// workouts, this week) and what I am climbing towards (milestones). With social on, the sections others see follow;
 /// with it off, an invitation to join. Settings and finding people sit in the header capsule.
 ///
-/// Same world as the Workout and Analysis tabs: black ground, one blue glow, glass cards, numbers first.
+/// Same world as the Workout and Analysis tabs: black ground, flat surfaces, numbers first.
 struct ProfileRootView: View {
     let model: ProfileModel
     @Environment(\.locale) private var locale
@@ -200,12 +200,12 @@ struct ProfileRootView: View {
         let streak = facts?.streakWeeks ?? 0
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("profile.stats.title")
-            Grid(horizontalSpacing: Spacing.sm, verticalSpacing: Spacing.sm) {
+            Grid(horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
                 GridRow {
                     tileButton(open: { milestone = MilestoneLadderKind(kind: .streak, value: streak) }) {
                         ProfileStatTile(
-                            systemImage: "flame.fill", tint: streak > 0 ? DSColor.highlight : DSColor.textTertiary,
-                            value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak")
+                            value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak"),
+                            tint: streak > 0 ? DSColor.highlight : DSColor.textPrimary
                         )
                     }
                     .accessibilityIdentifier("profile-stat-streak")
@@ -215,7 +215,7 @@ struct ProfileRootView: View {
                 GridRow {
                     tileButton(open: { milestone = MilestoneLadderKind(kind: .workouts, value: facts?.finishedWorkouts ?? 0) }) {
                         ProfileStatTile(
-                            systemImage: "dumbbell.fill", value: (facts?.finishedWorkouts ?? 0).formatted(.number.locale(locale)),
+                            value: (facts?.finishedWorkouts ?? 0).formatted(.number.locale(locale)),
                             label: Text("profile.stat.workouts")
                         )
                     }
@@ -229,10 +229,10 @@ struct ProfileRootView: View {
 
     private var scoreTile: some View {
         let overall = stats?.overall
-        let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textTertiary
+        let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textPrimary
         let value = overall.map { "\(Int($0.score.rounded()))" } ?? "—"
         let label: Text = overall.map { Text(verbatim: ScoreLevel(score: $0.score).localizedName(locale: locale)) } ?? Text("profile.stat.score")
-        return ProfileStatTile(systemImage: "bolt.fill", tint: tint, value: value, label: label)
+        return ProfileStatTile(value: value, label: label, tint: tint)
     }
 
     /// A stat tile is a way in: the streak and workout counts open their ladders, the score opens Analysis and the
@@ -249,8 +249,8 @@ struct ProfileRootView: View {
         let done = facts?.workoutsThisWeek ?? 0
         let goal = max(facts?.goal ?? 1, 1)
         return ProfileStatTile(
-            systemImage: "calendar", tint: done >= goal ? DSColor.success : DSColor.accent,
-            value: "\(done)/\(goal)", label: Text("profile.stat.week"), fraction: Double(done) / Double(goal)
+            value: "\(done)/\(goal)", label: Text("profile.stat.week"), tint: done >= goal ? DSColor.success : DSColor.textPrimary,
+            fraction: Double(done) / Double(goal)
         )
     }
 

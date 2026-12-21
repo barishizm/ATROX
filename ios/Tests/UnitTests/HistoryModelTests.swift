@@ -30,6 +30,12 @@ import Testing
         return Env(context: context, repo: repo)
     }
 
+    @Test func nextTargetReadsAsWeightAndRepsOrRepsAlone() throws {
+        let context = try makeEnv().context
+        #expect(context.targetText(ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: .addRep)) == "62.5 kg × 8")
+        #expect(context.targetText(ProgressionSuggestion(weightKg: 0, reps: 12, rationale: .addRep)) == "× 12")
+    }
+
     /// `count` finished bench workouts, one per day ending yesterday; returns them oldest first.
     @discardableResult
     private func seed(_ env: Env, count: Int, kg: @Sendable (Int) -> Double = { 60 + Double($0) }) async throws -> [WorkoutSnapshot] {

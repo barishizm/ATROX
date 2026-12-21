@@ -88,6 +88,8 @@ struct NutritionOnboardingView: View {
                     onClose()
                 }
                 .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                // Beside the progress bar there is room for one size up, not for the accessibility sizes.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .frame(minHeight: HitTarget.minimum)
                 .accessibilityIdentifier("quiz-skip")
             }
