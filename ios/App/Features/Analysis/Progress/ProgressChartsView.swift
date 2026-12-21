@@ -91,8 +91,7 @@ private struct E1RMCard: View {
         let averaged = model.range.bucket != .day
         if let point = selectedPoint(series) {
             AnalysisReadout(
-                value: model.weightText(point.e1rmKg), caption: spanText(of: point.date),
-                note: point.isRecord ? "progress.record" : nil, eyebrow: averaged ? "progress.average" : nil
+                value: model.weightText(point.e1rmKg), caption: spanText(of: point.date), eyebrow: averaged ? "progress.average" : nil
             )
         } else if let average = series.average {
             AnalysisReadout(

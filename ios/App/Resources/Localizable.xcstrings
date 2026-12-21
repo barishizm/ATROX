@@ -17867,23 +17867,6 @@
         }
       }
     },
-    "progress.record" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New best"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni rekor"
-          }
-        }
-      }
-    },
     "progress.score.empty" : {
       "extractionState" : "stale",
       "localizations" : {
