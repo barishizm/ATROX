@@ -3,10 +3,11 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// A DGCharts line chart in the Analysis style: a smooth white line over a soft fill with a small ring on every point
-/// (marked points in the highlight colour), plus an optional dashed trend, a dashed outlook with its band, and shaded
-/// stretches. Touching the chart shows a dashed crosshair and the value on a bubble, and moves `selection` to the
-/// nearest point; lifting the finger after a drag clears it.
+/// A DGCharts line chart laid out like Apple Health's measurement charts: a thin purple line with a hollow ring on
+/// every point (marked points in the highlight colour), a framed plot with solid value lines and dashed date lines,
+/// the values on the right and the dates under the dashed lines. The line comes in from the left edge when there is
+/// a point before the window. Touching the chart draws a line through the nearest point and moves `selection` to
+/// it; lifting the finger after a drag clears it.
 struct DGLineChart: UIViewRepresentable {
     struct Point: Equatable {
         var date: Date
@@ -14,36 +15,41 @@ struct DGLineChart: UIViewRepresentable {
         var isMarked = false
     }
 
-    struct Band: Equatable {
-        var date: Date
-        var mid: Double
-        var low: Double
-        var high: Double
+    /// How the date lines are labelled.
+    enum TickStyle: Equatable {
+        /// "Tue" under each day.
+        case weekday
+        /// "23" under each week start.
+        case dayOfMonth
+        /// "Jul" under each month start.
+        case month
+        /// "J" under each month start.
+        case monthInitial
     }
 
     struct Content: Equatable {
         var points: [Point]
-        var trend: [Point] = []
-        var outlook: [Band] = []
-        var shaded: [ClosedRange<Date>] = []
-        var xDomain: ClosedRange<Date>?
+        /// The last point before the window: only the line towards it is drawn.
+        var lead: Point?
+        var window: ClosedRange<Date>
+        var ticks: [Date]
+        var tickStyle: TickStyle
         var locale: Locale = .current
     }
 
     let content: Content
     @Binding var selection: Date?
-    /// The bubble's text for a plotted value.
-    var valueText: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0...1))) }
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
     func makeUIView(context: Context) -> LineChartView {
         let chart = LineChartView()
-        let renderer = ShadedLineRenderer(dataProvider: chart, animator: chart.chartAnimator, viewPortHandler: chart.viewPortHandler)
-        chart.renderer = renderer
-        context.coordinator.renderer = renderer
+        chart.renderer = ClippedLineRenderer(dataProvider: chart, animator: chart.chartAnimator, viewPortHandler: chart.viewPortHandler)
+        chart.xAxisRenderer = TickXAxisRenderer(
+            viewPortHandler: chart.viewPortHandler, axis: chart.xAxis, transformer: chart.getTransformer(forAxis: .left)
+        )
         chart.delegate = context.coordinator
-        let marker = ValueMarker()
+        let marker = PointMarker()
         marker.chartView = chart
         chart.marker = marker
         Self.style(chart)
@@ -52,12 +58,11 @@ struct DGLineChart: UIViewRepresentable {
 
     func updateUIView(_ chart: LineChartView, context: Context) {
         context.coordinator.selection = $selection
-        (chart.marker as? ValueMarker)?.text = valueText
         // Rebuilding the data drops the highlight, so only do it when the content itself changed (not on a scrub).
         guard context.coordinator.content != content else { return }
         let hadContent = context.coordinator.content != nil
         context.coordinator.content = content
-        Self.load(content, into: chart, renderer: context.coordinator.renderer)
+        Self.load(content, into: chart)
         // A new range or exercise starts without a pick, like the readout above it.
         if hadContent, selection != nil {
             let binding = $selection
@@ -73,13 +78,17 @@ struct DGLineChart: UIViewRepresentable {
 
     private static func style(_ chart: LineChartView) {
         let caption = UIFont.preferredFont(forTextStyle: .caption1)
+        let rule = UIColor(DSColor.separator)
         chart.backgroundColor = .clear
         chart.noDataText = ""
         chart.legend.enabled = false
         chart.chartDescription.enabled = false
         chart.minOffset = 0
-        chart.extraTopOffset = 6
+        chart.extraTopOffset = 10
         chart.extraBottomOffset = 2
+        chart.drawBordersEnabled = true
+        chart.borderColor = rule
+        chart.borderLineWidth = 0.5
 
         chart.scaleXEnabled = false
         chart.scaleYEnabled = false
@@ -94,97 +103,88 @@ struct DGLineChart: UIViewRepresentable {
         chart.leftAxis.enabled = false
         let yAxis = chart.rightAxis
         yAxis.drawAxisLineEnabled = false
-        yAxis.gridColor = UIColor(DSColor.separator)
+        yAxis.gridColor = rule
         yAxis.gridLineWidth = 0.5
         yAxis.labelFont = caption
         yAxis.labelTextColor = UIColor(DSColor.textSecondary)
-        yAxis.setLabelCount(4, force: false)
-        yAxis.xOffset = 8
-        yAxis.valueFormatter = DefaultAxisValueFormatter(decimals: 0)
+        yAxis.xOffset = 6
 
         let xAxis = chart.xAxis
         xAxis.labelPosition = .bottom
-        xAxis.drawGridLinesEnabled = false
         xAxis.drawAxisLineEnabled = false
+        xAxis.drawGridLinesEnabled = true
+        xAxis.gridColor = rule
+        xAxis.gridLineWidth = 0.5
+        xAxis.gridLineDashLengths = [2, 2]
         xAxis.labelFont = caption
         xAxis.labelTextColor = UIColor(DSColor.textSecondary)
-        xAxis.setLabelCount(4, force: false)
-        xAxis.granularity = 1
-        xAxis.avoidFirstLastClippingEnabled = true
-        xAxis.yOffset = 8
+        xAxis.avoidFirstLastClippingEnabled = false
+        xAxis.yOffset = 6
     }
 
-    private static func load(_ content: Content, into chart: LineChartView, renderer: ShadedLineRenderer?) {
-        let ink = UIColor(DSColor.textPrimary)
+    private static func load(_ content: Content, into chart: LineChartView) {
+        let ink = UIColor(DSColor.chartLine)
         var sets: [LineChartDataSet] = []
 
-        if !content.trend.isEmpty {
-            let trend = line(content.trend.map { ChartDataEntry(x: x($0.date), y: $0.value) }, color: UIColor(DSColor.textTertiary), width: 1.5)
-            trend.lineDashLengths = [5, 4]
-            sets.append(trend)
-        }
-        if !content.outlook.isEmpty {
-            let outlook = line(content.outlook.map { ChartDataEntry(x: x($0.date), y: $0.mid) }, color: ink.withAlphaComponent(0.75), width: 2)
-            outlook.lineDashLengths = [2, 4]
-            outlook.lineCapType = .round
-            sets.append(outlook)
+        if let lead = content.lead, let first = content.points.first {
+            sets.append(line([ChartDataEntry(x: x(lead.date), y: lead.value), ChartDataEntry(x: x(first.date), y: first.value)], color: ink))
         }
 
-        let sessions = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value) }, color: ink, width: 2.5)
-        sessions.mode = .horizontalBezier
-        sessions.highlightEnabled = true
-        sessions.highlightColor = ink.withAlphaComponent(0.7)
-        sessions.highlightLineWidth = 1
-        sessions.highlightLineDashLengths = [4, 4]
-        sessions.drawHorizontalHighlightIndicatorEnabled = true
-        sessions.drawVerticalHighlightIndicatorEnabled = true
-        sessions.drawCirclesEnabled = true
-        sessions.circleRadius = 4
-        sessions.circleHoleRadius = 2.4
-        sessions.circleHoleColor = UIColor(DSColor.surface)
-        sessions.circleColors = content.points.map { $0.isMarked ? UIColor(DSColor.highlight) : ink }
-        sessions.drawFilledEnabled = true
-        sessions.fillAlpha = 1
-        if let gradient = CGGradient(
-            colorsSpace: nil, colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.16).cgColor] as CFArray, locations: [0, 1]
-        ) {
-            sessions.fill = LinearGradientFill(gradient: gradient, angle: 90)
-        }
-        sets.append(sessions)
+        let points = line(content.points.map { ChartDataEntry(x: x($0.date), y: $0.value, data: $0.isMarked) }, color: ink)
+        points.highlightEnabled = true
+        points.highlightColor = UIColor(DSColor.textSecondary)
+        points.highlightLineWidth = 1
+        points.drawHorizontalHighlightIndicatorEnabled = false
+        points.drawVerticalHighlightIndicatorEnabled = true
+        points.drawCirclesEnabled = true
+        points.circleRadius = 4.5
+        points.circleHoleRadius = 3
+        points.circleHoleColor = UIColor(DSColor.surface)
+        points.circleColors = content.points.map { $0.isMarked ? UIColor(DSColor.highlight) : ink }
+        sets.append(points)
 
-        let values = content.points.map(\.value) + content.trend.map(\.value) + content.outlook.flatMap { [$0.low, $0.high] }
+        let values = content.points.map(\.value) + (content.lead.map { [$0.value] } ?? [])
         if let low = values.min(), let high = values.max() {
-            let pad = max((high - low) * 0.12, 1)
-            chart.rightAxis.axisMinimum = low - pad
-            chart.rightAxis.axisMaximum = high + pad
+            let scale = Self.valueScale(low: low, high: high)
+            chart.rightAxis.axisMinimum = scale.min
+            chart.rightAxis.axisMaximum = scale.max
+            chart.rightAxis.setLabelCount(4, force: true)
+            chart.rightAxis.valueFormatter = DefaultAxisValueFormatter(decimals: scale.step < 1 ? 1 : 0)
         }
-        if let domain = content.xDomain {
-            chart.xAxis.axisMinimum = x(domain.lowerBound)
-            chart.xAxis.axisMaximum = x(domain.upperBound)
-        } else {
-            chart.xAxis.resetCustomAxisMin()
-            chart.xAxis.resetCustomAxisMax()
-        }
-        chart.xAxis.valueFormatter = DayAxisFormatter(locale: content.locale)
-
-        renderer?.bands = content.outlook.map { (x($0.date), $0.low, $0.high) }
-        renderer?.bandColor = ink.withAlphaComponent(0.12)
-        renderer?.shaded = content.shaded.map { (x($0.lowerBound), x($0.upperBound)) }
-        renderer?.shadeColor = UIColor(DSColor.warning).withAlphaComponent(0.12)
+        chart.xAxis.axisMinimum = x(content.window.lowerBound)
+        chart.xAxis.axisMaximum = x(content.window.upperBound)
+        (chart.xAxisRenderer as? TickXAxisRenderer)?.ticks = content.ticks.map(x)
+        chart.xAxis.valueFormatter = TickFormatter(style: content.tickStyle, locale: content.locale)
 
         chart.data = LineChartData(dataSets: sets)
     }
 
-    private static func line(_ entries: [ChartDataEntry], color: UIColor, width: CGFloat) -> LineChartDataSet {
+    private static func line(_ entries: [ChartDataEntry], color: UIColor) -> LineChartDataSet {
         let set = LineChartDataSet(entries: entries, label: "")
         set.axisDependency = .right
         set.setColor(color)
-        set.lineWidth = width
+        set.lineWidth = 2
         set.lineCapType = .round
+        set.mode = .linear
         set.drawCirclesEnabled = false
         set.drawValuesEnabled = false
         set.highlightEnabled = false
         return set
+    }
+
+    /// Four round value lines with the data in the middle, like Health's 75 / 80 / 85 / 90: the scale spans at
+    /// least a tenth of the value so a flat line stays flat instead of being blown up to fill the chart.
+    nonisolated static func valueScale(low: Double, high: Double) -> (min: Double, max: Double, step: Double) {
+        let span = max(high - low, abs(high) * 0.1, 1e-6)
+        let magnitude = pow(10, floor(log10(span / 3)))
+        let steps = [1, 2, 2.5, 5, 10, 20, 25, 50].map { $0 * magnitude }
+        for step in steps where step * 3 >= span {
+            let bottom = floor(((low + high) / 2 - step * 1.5) / step) * step
+            if bottom <= low, bottom + step * 3 >= high { return (bottom, bottom + step * 3, step) }
+        }
+        let step = steps.last ?? 1
+        let bottom = floor(low / step) * step
+        return (bottom, bottom + step * 3, step)
     }
 
     // MARK: Coordinator
@@ -192,7 +192,6 @@ struct DGLineChart: UIViewRepresentable {
     @MainActor final class Coordinator: NSObject, @preconcurrency ChartViewDelegate {
         var selection: Binding<Date?>
         var content: Content?
-        weak var renderer: ShadedLineRenderer?
 
         init(selection: Binding<Date?>) { self.selection = selection }
 
@@ -203,7 +202,7 @@ struct DGLineChart: UIViewRepresentable {
 
         func chartValueNothingSelected(_ chartView: ChartViewBase) { selection.wrappedValue = nil }
 
-        /// Like the rest of the app's charts, the readout returns to the latest value when the finger lifts.
+        /// Like the rest of the app's charts, the readout returns to the summary when the finger lifts.
         func chartViewDidEndPanning(_ chartView: ChartViewBase) {
             chartView.highlightValue(nil)
             selection.wrappedValue = nil
@@ -211,87 +210,79 @@ struct DGLineChart: UIViewRepresentable {
     }
 }
 
-/// Day-number x values as short dates ("4 Nov").
-private final class DayAxisFormatter: NSObject, AxisValueFormatter {
+/// Date-line labels: weekday, day of month, month or month initial.
+private final class TickFormatter: NSObject, AxisValueFormatter {
+    let style: DGLineChart.TickStyle
     let locale: Locale
-    init(locale: Locale) { self.locale = locale }
+    private let calendar: Calendar
+
+    init(style: DGLineChart.TickStyle, locale: Locale) {
+        self.style = style
+        self.locale = locale
+        var calendar = Calendar.current
+        calendar.locale = locale
+        self.calendar = calendar
+    }
 
     func stringForValue(_ value: Double, axis: AxisBase?) -> String {
-        DGLineChart.date(value).formatted(.dateTime.day().month(.abbreviated).locale(locale))
+        // Ticks sit on midnight; nudge into the day so a rounding error cannot land on the day before.
+        let date = DGLineChart.date(value + 0.01)
+        switch style {
+        case .weekday: return date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
+        case .dayOfMonth: return date.formatted(.dateTime.day().locale(locale))
+        case .month: return date.formatted(.dateTime.month(.abbreviated).locale(locale))
+        case .monthInitial: return calendar.veryShortStandaloneMonthSymbols[calendar.component(.month, from: date) - 1]
+        }
     }
 }
 
-/// The touched point: a white dot with a ring, and its value on a white bubble up and to the left (flipped to stay
-/// inside the chart).
-final class ValueMarker: MarkerImage {
-    var text: (Double) -> String = { "\($0)" }
-    private var label = ""
+/// Puts the dashed date lines exactly on the given ticks and writes each label just right of its line, as Health
+/// does.
+final class TickXAxisRenderer: XAxisRenderer {
+    var ticks: [Double] = []
+
+    override func computeAxisValues(min: Double, max: Double) {
+        axis.entries = ticks
+        axis.centeredEntries = ticks
+        computeSize()
+    }
+
+    override func drawLabel(
+        context: CGContext, formattedLabel: String, x: CGFloat, y: CGFloat, attributes: [NSAttributedString.Key: Any],
+        constrainedTo size: CGSize, anchor: CGPoint, angleRadians: CGFloat
+    ) {
+        let width = (formattedLabel as NSString).size(withAttributes: attributes).width
+        super.drawLabel(
+            context: context, formattedLabel: formattedLabel, x: x + width / 2 + 3, y: y, attributes: attributes,
+            constrainedTo: size, anchor: anchor, angleRadians: angleRadians
+        )
+    }
+}
+
+/// The touched point, drawn filled in its own colour.
+final class PointMarker: MarkerImage {
+    private var marked = false
 
     override func refreshContent(entry: ChartDataEntry, highlight: Highlight) {
-        label = text(entry.y)
+        marked = entry.data as? Bool ?? false
     }
 
     override func draw(context: CGContext, point: CGPoint) {
-        let ink = UIColor(DSColor.textPrimary)
-        let surface = UIColor(DSColor.surface)
+        let fill = UIColor(marked ? DSColor.highlight : DSColor.chartLine)
         let dot = CGRect(x: point.x - 5.5, y: point.y - 5.5, width: 11, height: 11)
-        context.setFillColor(surface.cgColor)
+        context.setFillColor(UIColor(DSColor.surface).cgColor)
         context.fillEllipse(in: dot.insetBy(dx: -2, dy: -2))
-        context.setFillColor(ink.cgColor)
+        context.setFillColor(fill.cgColor)
         context.fillEllipse(in: dot)
-
-        let font = UIFont.monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
-        let string = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: surface])
-        let size = string.size()
-        let bubble = CGSize(width: size.width + 16, height: size.height + 8)
-        let gap: CGFloat = 10
-        let bounds = context.boundingBoxOfClipPath
-        var origin = CGPoint(x: point.x - bubble.width - gap, y: point.y - bubble.height - gap)
-        if origin.x < bounds.minX { origin.x = point.x + gap }
-        if origin.y < bounds.minY { origin.y = point.y + gap }
-        let rect = CGRect(origin: origin, size: bubble)
-        context.addPath(UIBezierPath(roundedRect: rect, cornerRadius: 7).cgPath)
-        context.setFillColor(ink.cgColor)
-        context.fillPath()
-        UIGraphicsPushContext(context)
-        string.draw(at: CGPoint(x: rect.minX + 8, y: rect.minY + 4))
-        UIGraphicsPopContext()
     }
 }
 
-/// Paints the shaded stretches and the outlook band under the lines; DGCharts has no ranged fill of its own.
-final class ShadedLineRenderer: LineChartRenderer {
-    var bands: [(x: Double, low: Double, high: Double)] = []
-    var bandColor: UIColor = .clear
-    var shaded: [(start: Double, end: Double)] = []
-    var shadeColor: UIColor = .clear
-
+/// Keeps the line inside the plot, so the stretch coming in from a point before the window stops at the frame.
+final class ClippedLineRenderer: LineChartRenderer {
     override func drawData(context: CGContext) {
-        if let provider = dataProvider {
-            let transformer = provider.getTransformer(forAxis: .right)
-            context.saveGState()
-            context.clip(to: viewPortHandler.contentRect)
-            for zone in shaded {
-                let start = transformer.pixelForValues(x: zone.start, y: 0).x
-                let end = transformer.pixelForValues(x: zone.end, y: 0).x
-                let rect = CGRect(x: start, y: viewPortHandler.contentTop, width: max(end - start, 2), height: viewPortHandler.contentHeight)
-                context.setFillColor(shadeColor.cgColor)
-                context.fill(rect)
-            }
-            if bands.count >= 2 {
-                let path = CGMutablePath()
-                for (index, band) in bands.enumerated() {
-                    let point = transformer.pixelForValues(x: band.x, y: band.high)
-                    index == 0 ? path.move(to: point) : path.addLine(to: point)
-                }
-                for band in bands.reversed() { path.addLine(to: transformer.pixelForValues(x: band.x, y: band.low)) }
-                path.closeSubpath()
-                context.addPath(path)
-                context.setFillColor(bandColor.cgColor)
-                context.fillPath()
-            }
-            context.restoreGState()
-        }
+        context.saveGState()
+        context.clip(to: viewPortHandler.contentRect)
         super.drawData(context: context)
+        context.restoreGState()
     }
 }

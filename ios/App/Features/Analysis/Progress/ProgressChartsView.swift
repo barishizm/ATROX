@@ -48,21 +48,15 @@ struct ProgressChartsView: View {
 
 // MARK: - e1RM
 
-/// Estimated 1RM of one exercise: sessions, trend, plateau stretches and the Pro outlook; the pace verdict underneath.
+/// Estimated 1RM of one exercise, charted like Apple Health: the range's average on top (or the touched point), a
+/// point per day, week or month, the Pro 12-week outlook in a row under the chart; the pace verdict underneath.
 private struct E1RMCard: View {
     let model: ProgressModel
     @Environment(AppContainer.self) private var container
     @State private var selection: Date?
 
-    private struct Row: Identifiable {
-        let date: Date
-        let mid: Double
-        let low: Double
-        let high: Double
-        var id: Date { date }
-    }
-
     var body: some View {
+        let series = model.e1rmChart
         AnalysisCard("progress.e1rm.title", identifier: "progress-e1rm") {
             ChipMenu(label: Text(verbatim: model.exerciseName)) {
                 Picker("progress.exercise", selection: Binding(get: { model.exerciseId ?? "" }, set: { model.exerciseId = $0 })) {
@@ -73,16 +67,13 @@ private struct E1RMCard: View {
             .accessibilityValue(Text(verbatim: model.exerciseName))
             .accessibilityIdentifier("progress-exercise-picker")
         } content: {
-            if let point = selectedPoint ?? model.e1rmPoints.last {
-                AnalysisReadout(
-                    value: model.weightText(point.e1rmKg), caption: model.dateText(point.date),
-                    note: point.isRecord ? "progress.record" : nil
-                )
-            }
-            if model.e1rmPoints.count >= 2 {
-                chart
-                legend
-                if isLocked && hasProContent { LockedFeatureCard(feature: .forecast) }
+            if !series.points.isEmpty {
+                readout(series)
+                chart(series)
+                outlook
+                if series.points.contains(where: \.isRecord) {
+                    LegendKey(title: "progress.legend.record", tint: DSColor.highlight, shape: .dot)
+                }
             } else {
                 AnalysisEmptyText(key: "progress.e1rm.empty")
             }
@@ -91,57 +82,91 @@ private struct E1RMCard: View {
         }
     }
 
-    private var selectedPoint: ProgressPoint? {
-        selection.flatMap { ProgressModel.nearest(model.e1rmPoints, to: $0, at: \.date) }
+    private func selectedPoint(_ series: ProgressChartSeries) -> ProgressPoint? {
+        selection.flatMap { ProgressModel.nearest(series.points, to: $0, at: \.date) }
     }
 
-    /// Forecast and plateau analysis are Pro (P091); the e1RM line, trend and records stay free.
-    private var isLocked: Bool { FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) }
-
-    private var hasProContent: Bool { model.progress?.forecast.isEmpty == false || !model.plateauZones.isEmpty }
-
-    private var forecastRows: [Row] {
-        guard !isLocked, let last = model.e1rmPoints.last, let progress = model.progress, !progress.forecast.isEmpty else { return [] }
-        let anchor = Row(date: last.date, mid: last.e1rmKg, low: last.e1rmKg, high: last.e1rmKg)
-        return [anchor] + progress.forecast.map { Row(date: $0.date, mid: $0.e1rmKg, low: $0.low, high: $0.high) }
+    /// The range's average and its dates; while a point is touched, that point and its day, week or month.
+    @ViewBuilder private func readout(_ series: ProgressChartSeries) -> some View {
+        let averaged = model.range.bucket != .day
+        if let point = selectedPoint(series) {
+            AnalysisReadout(
+                value: model.weightText(point.e1rmKg), caption: spanText(of: point.date),
+                note: point.isRecord ? "progress.record" : nil, eyebrow: averaged ? "progress.average" : nil
+            )
+        } else if let average = series.average {
+            AnalysisReadout(
+                value: model.weightText(average), caption: intervalText(series.window.start, series.window.end), eyebrow: "progress.average"
+            )
+        }
     }
 
-    private var xDomain: ClosedRange<Date> {
-        let start = model.rangeStartDate ?? model.e1rmPoints.first?.date ?? Date()
-        let end = max(forecastRows.last?.date ?? .distantPast, model.e1rmPoints.last?.date ?? Date())
-        return start...max(end, start.addingTimeInterval(86_400))
-    }
-
-    /// Every training day is a dot (the day's best e1RM, record days in the highlight colour); the Pro outlook and
-    /// plateau stretches are drawn only when unlocked.
-    private var chart: some View {
-        DGLineChart(
+    private func chart(_ series: ProgressChartSeries) -> some View {
+        let point = { (item: ProgressPoint) in DGLineChart.Point(date: item.date, value: model.displayWeight(item.e1rmKg), isMarked: item.isRecord) }
+        return DGLineChart(
             content: DGLineChart.Content(
-                points: model.e1rmPoints.map { DGLineChart.Point(date: $0.date, value: model.displayWeight($0.e1rmKg), isMarked: $0.isRecord) },
-                trend: (model.progress?.trendLine ?? []).map { DGLineChart.Point(date: $0.date, value: model.displayWeight($0.e1rmKg)) },
-                outlook: forecastRows.map {
-                    DGLineChart.Band(date: $0.date, mid: model.displayWeight($0.mid), low: model.displayWeight($0.low), high: model.displayWeight($0.high))
-                },
-                shaded: (isLocked ? [] : model.plateauZones).map {
-                    ScoreCalculator.date(ofDay: $0.startDay)...ScoreCalculator.date(ofDay: max($0.endDay, $0.startDay))
-                },
-                xDomain: xDomain, locale: model.locale
+                points: series.points.map(point),
+                lead: series.lead.map(point),
+                window: series.window.start...series.window.end,
+                ticks: model.range.ticks(in: series.window, calendar: model.calendar),
+                tickStyle: tickStyle,
+                locale: model.locale
             ),
-            selection: $selection,
-            valueText: { model.weightText(model.unit.kilograms(from: $0)) }
+            selection: $selection
         )
-        .scrubFeedback(selectedPoint?.date)
-        .frame(height: 220)
+        .scrubFeedback(selectedPoint(series)?.date)
+        .frame(height: 240)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("progress.e1rm.title"))
-        .accessibilityValue(Text(verbatim: model.e1rmPoints.last.map { model.weightText($0.e1rmKg) } ?? ""))
+        .accessibilityValue(Text(verbatim: series.average.map { model.weightText($0) } ?? ""))
     }
 
-    private var legend: some View {
-        HStack(spacing: Spacing.md) {
-            LegendKey(title: "progress.legend.record", tint: DSColor.highlight, shape: .dot)
-            if !isLocked, !model.plateauZones.isEmpty { LegendKey(title: "progress.legend.plateau", tint: DSColor.warning, shape: .block) }
-            if !isLocked, model.progress?.forecast.isEmpty == false { LegendKey(title: "progress.legend.forecast", tint: DSColor.textPrimary, shape: .dash) }
+    private var tickStyle: DGLineChart.TickStyle {
+        switch model.range {
+        case .week: .weekday
+        case .month: .dayOfMonth
+        case .quarter, .halfYear: .month
+        case .year: .monthInitial
+        }
+    }
+
+    /// Forecast is Pro (P091): unlocked, the 12-week outlook sits in a row like Health's Trend row.
+    @ViewBuilder private var outlook: some View {
+        if isLocked {
+            if hasProContent { LockedFeatureCard(feature: .forecast) }
+        } else {
+            HStack {
+                Text("progress.forecast.row").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: Spacing.sm)
+                Text(verbatim: model.progress?.forecast.last.map { model.weightText($0.e1rmKg) } ?? String(localized: "progress.forecast.none"))
+                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+            .overlay(Capsule().stroke(DSColor.separator, lineWidth: 1))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("progress-forecast")
+        }
+    }
+
+    /// Forecast and plateau analysis are Pro (P091); the e1RM line and records stay free.
+    private var isLocked: Bool { FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) }
+
+    private var hasProContent: Bool { model.progress?.forecast.isEmpty == false || model.progress?.plateauZones.isEmpty == false }
+
+    /// "15–21 Dec 2026" for a half-open span.
+    private func intervalText(_ start: Date, _ end: Date) -> String {
+        (start..<end.addingTimeInterval(-1)).formatted(.interval.day().month(.abbreviated).year().locale(model.locale))
+    }
+
+    /// The day, week or month a point stands for.
+    private func spanText(of date: Date) -> String {
+        switch model.range.bucket {
+        case .day: return model.dateText(date)
+        case .week:
+            guard let week = model.calendar.dateInterval(of: .weekOfYear, for: date) else { return model.dateText(date) }
+            return intervalText(week.start, week.end)
+        case .month: return date.formatted(.dateTime.month(.wide).year().locale(model.locale))
         }
     }
 }

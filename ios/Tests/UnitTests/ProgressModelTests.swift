@@ -24,7 +24,7 @@ import Testing
 
     @Test func volumeWeeksGrowWithTheRange() {
         let weeks = ChartRange.allCases.map(ProgressModel.volumeWeeks)
-        #expect(weeks == weeks.sorted() && weeks.first == 5 && weeks.last == 104)
+        #expect(weeks == weeks.sorted() && weeks.first == 4 && weeks.last == 52)
     }
 
     @Test func nearestPicksTheClosestPointInTime() {

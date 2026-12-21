@@ -84,9 +84,14 @@ struct AnalysisReadout: View {
     let caption: String
     var note: LocalizedStringKey?
     var noteTint: Color = DSColor.highlight
+    /// A small caps label over the number ("AVERAGE"), as Health puts it.
+    var eyebrow: LocalizedStringKey?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
+            if let eyebrow {
+                Text(eyebrow).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary).textCase(.uppercase)
+            }
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(verbatim: value).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText())

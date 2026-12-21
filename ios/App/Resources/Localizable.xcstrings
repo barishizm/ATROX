@@ -17718,6 +17718,54 @@
         }
       }
     },
+    "progress.average" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama"
+          }
+        }
+      }
+    },
+    "progress.forecast.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
+          }
+        }
+      }
+    },
+    "progress.forecast.row" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12-week forecast"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 haftalık tahmin"
+          }
+        }
+      }
+    },
     "progress.range" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17731,23 +17779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaman aralığı"
-          }
-        }
-      }
-    },
-    "progress.range.all" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tümü"
           }
         }
       }
@@ -17799,6 +17830,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3A"
+          }
+        }
+      }
+    },
+    "progress.range.week" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1W"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1H"
           }
         }
       }
