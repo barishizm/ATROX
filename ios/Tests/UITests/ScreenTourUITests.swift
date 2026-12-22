@@ -403,7 +403,10 @@ final class ScreenTourUITests: XCTestCase {
         let done = springboard.buttons["Set done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 10), springboard.debugDescription)
         done.tap()
-        shot("done-on-lock-screen", after: 6)
+        // The system has to start the app for this; opening the app too early would kill that very process.
+        let refreshed = springboard.buttons["Skip"].firstMatch.waitForExistence(timeout: 30)
+        shot("done-on-lock-screen", after: 1)
+        XCTAssertTrue(refreshed, "the Lock Screen still shows the set that was finished")
         app.launch()
         app.buttons.matching(NSPredicate(format: "identifier == 'workout-mini-bar'")).firstMatch.tap()
         shot("app-again", after: 3)

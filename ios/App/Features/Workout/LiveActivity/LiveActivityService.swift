@@ -70,10 +70,13 @@ final class FakeLiveActivityService: LiveActivityService {
     private(set) var calls: [Call] = []
     private(set) var attributes: WorkoutActivityAttributes?
     private(set) var staleDate: Date?
+    /// How long the system takes to accept an update.
+    var delay: Duration = .zero
 
     init(enabled: Bool = true) { areActivitiesEnabled = enabled }
 
     func upsert(_ attributes: WorkoutActivityAttributes, state: WorkoutActivityAttributes.ContentState, staleDate: Date?) async {
+        if delay > .zero { try? await Task.sleep(for: delay) }
         self.attributes = attributes
         self.staleDate = staleDate
         calls.append(.upsert(state))

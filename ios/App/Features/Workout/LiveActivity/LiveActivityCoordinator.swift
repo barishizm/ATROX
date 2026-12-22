@@ -25,7 +25,7 @@ final class LiveActivityCoordinator {
 
     private var shownWorkoutId: UUID?
     private var shownState: State?
-    private var isSyncing = false
+    private var syncing: Task<Void, Never>?
     private var needsAnotherSync = false
     private var isTracking = false
 
@@ -79,18 +79,21 @@ final class LiveActivityCoordinator {
         }
     }
 
-    /// One sync at a time; changes that arrive meanwhile trigger one more pass.
+    /// One sync at a time; changes that arrive meanwhile trigger one more pass. Returns when what was true at the call
+    /// is on screen: the system may suspend a process it started for a Lock Screen button as soon as that button's work
+    /// is done.
     func requestSync() async {
-        if isSyncing {
-            needsAnotherSync = true
-            return
+        needsAnotherSync = true
+        if let syncing { return await syncing.value }
+        let task = Task {
+            while needsAnotherSync {
+                needsAnotherSync = false
+                await sync()
+            }
+            syncing = nil
         }
-        isSyncing = true
-        repeat {
-            needsAnotherSync = false
-            await sync()
-        } while needsAnotherSync
-        isSyncing = false
+        syncing = task
+        await task.value
     }
 
     // MARK: Sync

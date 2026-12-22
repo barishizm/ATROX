@@ -242,6 +242,18 @@ private struct Fixture {
         if case .upsert = service.calls.last {} else { Issue.record("expected the activity to start again") }
     }
 
+    /// The process that a Lock Screen button starts may be suspended as soon as the button's work returns.
+    @Test func aSyncAskedForDuringAnotherReturnsOnlyWhenTheChangeIsOnScreen() async throws {
+        let f = try await Fixture()
+        f.service.delay = .milliseconds(100)
+        let first = Task { await f.coordinator.requestSync() }
+        try await Task.sleep(for: .milliseconds(20))
+        try await f.session.completeSet(f.setIds(f.bench)[0])
+        await f.coordinator.requestSync()
+        #expect(f.upserts.last?.setNumber == 2)
+        await first.value
+    }
+
     @Test func followsChangesWithoutBeingAsked() async throws {
         let f = try await Fixture()
         await f.coordinator.start()
