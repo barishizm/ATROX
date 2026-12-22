@@ -1,10 +1,10 @@
 import Foundation
 
-/// The closed vocabulary of product analytics events (P100, docs/ANALITIK.md).
+/// The closed vocabulary of product analytics events (P100).
 ///
 /// Privacy by construction: an event is a name plus parameters whose values are *categories* from fixed enums.
 /// There is no case that takes a free string, a number such as weight or score, or message text, so no call site
-/// can leak personal data. Adding an event means adding a case here and a row to docs/ANALITIK.md.
+/// can leak personal data. Adding an event means adding a case here.
 public enum AnalyticsEvent: Sendable, Equatable {
     // Funnel: install → sign-up → onboarding → first workout → first score → day-7 return
     case signUpCompleted(method: SignInMethod)

@@ -3,6 +3,9 @@
 Decisions made during the autopilot run (started 2026-12-22 02:20). Product decisions the user already settled live in
 `00-KARARLAR.md`; those win. Anything that would contradict them goes to `BLOCKED.md` instead of being changed.
 
+The run is over. Its brief and reports (`AUTOPILOT.md`, `AUDIT.md`, `PROGRESS.md`, `REPORT.md`) were removed on 2026-12-23;
+read them with `git show 18dc082:docs/<file>`.
+
 | # | Decision | Reason |
 |---|---|---|
 | A1 | Work in the existing worktree on a new `autopilot` branch cut from `a200ee7` (the open redesign, PR #133). | AUTOPILOT.md asks for the branch; the redesign is the newest state of the app and is not merged yet. |

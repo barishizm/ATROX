@@ -52,11 +52,6 @@ extension View {
     public func dsTransition(_ transition: AnyTransition) -> some View {
         modifier(MotionTransitionModifier(transition: transition))
     }
-
-    /// Guarantees the HIG minimum touch target without changing the visual size.
-    public func dsMinimumHitTarget() -> some View {
-        frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum).contentShape(Rectangle())
-    }
 }
 
 private struct MotionTransitionModifier: ViewModifier {

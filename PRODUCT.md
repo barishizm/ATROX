@@ -36,7 +36,7 @@ Strength is shown as a percentile among comparable lifters (same sex, age, body 
 - Voice: direct, a little dry, never hype. Turkish first-person-informal ("sen").
 
 ## Evidence on Hand
-- Real app screenshots can be captured from the simulator build; an old pair exists in `docs/screenshots/`.
+- Real app screenshots can be captured from the simulator build.
 - Mascot artwork in `docs/mascot/emotions/`.
 - Absent and not to be fabricated: testimonials, customer logos, press, ratings, benchmark numbers, pricing.
 

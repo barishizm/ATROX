@@ -70,12 +70,6 @@ final class ExerciseHistoryModel {
         marks.filter { $0.metric == metric }.map(\.value).max().map(context.weightText)
     }
 
-    /// "100 kg × 5, 100 kg × 5" for one session's working sets (warm-ups last-resort only when nothing else).
-    func setsText(of session: ExerciseSession) -> String {
-        let working = session.sets.filter { $0.input.setType != .warmup }
-        return (working.isEmpty ? session.sets : working).map { context.setText($0.input) }.joined(separator: ", ")
-    }
-
     /// The sets a session lists: working sets, or everything when there is nothing else.
     func visibleSets(of session: ExerciseSession) -> [SetSnapshot] {
         let working = session.sets.filter { $0.input.setType != .warmup }

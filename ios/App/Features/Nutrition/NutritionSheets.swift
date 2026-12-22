@@ -2,45 +2,6 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Shared chrome of the small input sheets: a form with Cancel and Save.
-private struct InputSheet<Content: View>: View {
-    let title: LocalizedStringKey
-    let canSave: Bool
-    let onSave: () async -> Bool
-    @ViewBuilder let content: () -> Content
-    @Environment(\.dismiss) private var dismiss
-    @State private var failed = false
-    @State private var saving = false
-
-    var body: some View {
-        NavigationStack {
-            WorkoutForm {
-                content()
-                if failed { Text("nutrition.save.failed").foregroundStyle(DSColor.error) }
-            }
-            .scrollContentBackground(.hidden)
-            .background(DSColor.background.ignoresSafeArea())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("nutrition.editor.save") {
-                        // Set before the task starts: a second tap must not save twice.
-                        saving = true
-                        failed = false
-                        Task { if await onSave() { dismiss() } else { (saving, failed) = (false, true) } }
-                    }
-                    .disabled(!canSave || saving)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
-        }
-        .flatSheet([.medium, .large])
-    }
-}
-
 /// Picks a fasting plan and starts it.
 struct FastPlanSheet: View {
     let onStart: (Double, String) async -> Bool

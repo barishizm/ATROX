@@ -2,15 +2,6 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// A section title with an optional trailing action, like "Nutrition … More".
-struct DiarySectionTitle: View {
-    let title: LocalizedStringKey
-
-    var body: some View {
-        Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-    }
-}
-
 /// Today's water: a tank that fills toward the goal, and one centred row of cup sizes that log with a tap.
 struct WaterCard: View {
     let model: NutritionModel

@@ -78,10 +78,6 @@ final class MuscleAnalysisModel {
     }
 
     /// Score mode: scored muscles best first, then unscored ones. Load mode: the most neglected first.
-    var listRows: [Row] {
-        Self.sorted(rows, mode: mode)
-    }
-
     nonisolated static func sorted(_ rows: [Row], mode: Mode) -> [Row] {
         switch mode {
         case .score:
@@ -99,7 +95,6 @@ final class MuscleAnalysisModel {
     }
 
     var hasScores: Bool { rows.contains { $0.score != nil } }
-    var hasLoad: Bool { rows.contains { $0.sets > 0 } }
 
     func row(for muscle: Muscle) -> Row? { rows.first { $0.muscle == muscle } }
 

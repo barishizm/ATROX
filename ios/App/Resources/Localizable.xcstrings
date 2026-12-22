@@ -520,22 +520,6 @@
         }
       }
     },
-    "analysis.selection.next %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap again for %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar dokun: %@"
-          }
-        }
-      }
-    },
     "analysis.selection.sets %@" : {
       "localizations" : {
         "en" : {
@@ -921,54 +905,6 @@
         }
       }
     },
-    "nutrition.add.barcode" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan barcode or search a product"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod tara veya ürün ara"
-          }
-        }
-      }
-    },
-    "nutrition.add.camera" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take photo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotoğraf çek"
-          }
-        }
-      }
-    },
-    "nutrition.add.describe" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Describe a meal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yemeği yazarak anlat"
-          }
-        }
-      }
-    },
     "nutrition.add.library" : {
       "localizations" : {
         "en" : {
@@ -1113,38 +1049,6 @@
         }
       }
     },
-    "nutrition.barcode.mode" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Method"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yöntem"
-          }
-        }
-      }
-    },
-    "nutrition.barcode.noresults" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No products found."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ürün bulunamadı."
-          }
-        }
-      }
-    },
     "nutrition.barcode.notfound" : {
       "localizations" : {
         "en" : {
@@ -1177,22 +1081,6 @@
         }
       }
     },
-    "nutrition.barcode.scan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barcode"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod"
-          }
-        }
-      }
-    },
     "nutrition.barcode.scanner.a11y" : {
       "localizations" : {
         "en" : {
@@ -1205,86 +1093,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barkod tarayıcı kamerası"
-          }
-        }
-      }
-    },
-    "nutrition.barcode.search" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ara"
-          }
-        }
-      }
-    },
-    "nutrition.barcode.search.go" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ara"
-          }
-        }
-      }
-    },
-    "nutrition.barcode.search.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Product name"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ürün adı"
-          }
-        }
-      }
-    },
-    "nutrition.barcode.source" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Product data comes from Open Food Facts. Only the barcode or the words you search are sent."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ürün bilgileri Open Food Facts'ten gelir. Yalnızca barkod veya aradığın kelimeler gönderilir."
-          }
-        }
-      }
-    },
-    "nutrition.barcode.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find a product"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ürün bul"
           }
         }
       }
@@ -1429,22 +1237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toplam"
-          }
-        }
-      }
-    },
-    "nutrition.empty.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take a photo of your meal and ATROX estimates the calories and macros for you."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yemeğinin fotoğrafını çek, ATROX kalori ve makroları senin için tahmin etsin."
           }
         }
       }
@@ -1845,22 +1637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yiyeceği çıkar"
-          }
-        }
-      }
-    },
-    "nutrition.link" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutrition"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beslenme"
           }
         }
       }
@@ -3479,22 +3255,6 @@
         }
       }
     },
-    "nutrition.target.missing" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set a daily target to see how much you have left."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne kadar hakkın kaldığını görmek için günlük hedef belirle."
-          }
-        }
-      }
-    },
     "nutrition.target.noweight.message" : {
       "localizations" : {
         "en" : {
@@ -3651,22 +3411,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu hedefi kullan"
-          }
-        }
-      }
-    },
-    "nutrition.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutrition"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beslenme"
           }
         }
       }
@@ -4121,23 +3865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld değişiklik henüz sunucuya ulaşmadı ve kaybolacak. Diğer verilerin hesabında kalır."
-          }
-        }
-      }
-    },
-    "analysis.section" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Görünüm"
           }
         }
       }
@@ -5095,57 +4822,6 @@
         }
       }
     },
-    "auth.welcome.feature.coach" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An AI coach that reads your data"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verini okuyan AI Spor Koçu"
-          }
-        }
-      }
-    },
-    "auth.welcome.feature.progress" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track every set and personal record"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her seti ve kişisel rekoru takip et"
-          }
-        }
-      }
-    },
-    "auth.welcome.feature.score" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Strength Score for every lift"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her hareket için Güç Skoru"
-          }
-        }
-      }
-    },
     "auth.welcome.google" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5163,40 +4839,6 @@
         }
       }
     },
-    "auth.welcome.haveAccount" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Already have an account?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaten hesabın var mı?"
-          }
-        }
-      }
-    },
-    "auth.welcome.headline" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Know how strong you really are."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerçekte ne kadar güçlü olduğunu bil."
-          }
-        }
-      }
-    },
     "auth.welcome.signIn" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5210,23 +4852,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giriş yap"
-          }
-        }
-      }
-    },
-    "auth.welcome.subheadline" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log your lifts. Get a 0–100 Strength Score against lifters like you, and a plan that adapts."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenmanını kaydet. Senin gibi sporcularla kıyaslanan 0–100 Güç Skorunu al, sana uyum sağlayan bir program edin."
           }
         }
       }
@@ -7414,23 +7039,6 @@
         }
       }
     },
-    "common.placeholder.message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This screen isn't ready yet."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ekran henüz hazır değil."
-          }
-        }
-      }
-    },
     "consent.history.declined" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8933,107 +8541,6 @@
         }
       }
     },
-    "exercisehistory.chart" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated 1RM"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmini 1TM"
-          }
-        }
-      }
-    },
-    "exercisehistory.chart.few" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two sessions are needed for a chart."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafik için iki oturum gerekir."
-          }
-        }
-      }
-    },
-    "exercisehistory.chart.label" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Line chart of estimated one-rep max over time"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaman içinde tahmini bir tekrar maksimumunun çizgi grafiği"
-          }
-        }
-      }
-    },
-    "exercisehistory.chart.subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Best set of each session"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her oturumun en iyi seti"
-          }
-        }
-      }
-    },
-    "exercisehistory.empty.message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Complete sets of this exercise and your progress shows up here."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hareketin setlerini tamamla, ilerlemen burada görünür."
-          }
-        }
-      }
-    },
-    "exercisehistory.empty.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No data yet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz veri yok"
-          }
-        }
-      }
-    },
     "exercisehistory.open" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9047,23 +8554,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tüm geçmiş ve grafik"
-          }
-        }
-      }
-    },
-    "exercisehistory.sessions" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sessions"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oturumlar"
           }
         }
       }
@@ -9960,23 +9450,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” silindi"
-          }
-        }
-      }
-    },
-    "history.detail.date" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarih"
           }
         }
       }
@@ -14364,22 +13837,6 @@
         }
       }
     },
-    "measurements.add.invalid" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a realistic weight."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerçekçi bir kilo gir."
-          }
-        }
-      }
-    },
     "measurements.add.weight" : {
       "localizations" : {
         "en" : {
@@ -14657,38 +14114,6 @@
         }
       }
     },
-    "muscles.detail.trend %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ points in the last 4 weeks"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son 4 haftada %@ puan"
-          }
-        }
-      }
-    },
-    "muscles.detail.week7 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last 7 days: %@ sets"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son 7 gün: %@ set"
-          }
-        }
-      }
-    },
     "muscles.detail.weekAxis" : {
       "localizations" : {
         "en" : {
@@ -14771,57 +14196,6 @@
         }
       }
     },
-    "muscles.legend.load" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Darker means more sets in the last 7 days. Grey muscles got none."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koyu renk son 7 günde daha çok set demek. Gri kaslar hiç çalışmadı."
-          }
-        }
-      }
-    },
-    "muscles.legend.score" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Darker means a higher strength score. Tap a muscle for details."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koyu renk daha yüksek güç skoru demek. Ayrıntı için bir kasa dokun."
-          }
-        }
-      }
-    },
-    "muscles.neglected" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not trained"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışılmadı"
-          }
-        }
-      }
-    },
     "muscles.noScore" : {
       "localizations" : {
         "en" : {
@@ -14868,56 +14242,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkincil kas"
-          }
-        }
-      }
-    },
-    "muscles.sets %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ sets"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ set"
-          }
-        }
-      }
-    },
-    "muscles.subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where you are strong, and where you train."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nerede güçlüsün, nerede çalışıyorsun."
-          }
-        }
-      }
-    },
-    "muscles.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muscles"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaslar"
           }
         }
       }
@@ -15821,40 +15145,6 @@
         }
       }
     },
-    "onboarding.done.message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next we'll set up your consents and first lifts."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sırada onaylar ve ilk setlerin var."
-          }
-        }
-      }
-    },
-    "onboarding.done.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Training profile saved"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenman profilin kaydedildi"
-          }
-        }
-      }
-    },
     "onboarding.equipment.bodyweight" : {
       "localizations" : {
         "en" : {
@@ -16459,23 +15749,6 @@
         }
       }
     },
-    "onboarding.lift.benchPress" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bench press"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bench press"
-          }
-        }
-      }
-    },
     "onboarding.lift.benchPress.barbell" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16506,23 +15779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dumbbell bench press"
-          }
-        }
-      }
-    },
-    "onboarding.lift.deadlift" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deadlift"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deadlift"
           }
         }
       }
@@ -16561,23 +15817,6 @@
         }
       }
     },
-    "onboarding.lift.overheadPress" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overhead press"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overhead press"
-          }
-        }
-      }
-    },
     "onboarding.lift.overheadPress.barbell" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16608,23 +15847,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dumbbell omuz press"
-          }
-        }
-      }
-    },
-    "onboarding.lift.squat" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squat"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squat"
           }
         }
       }
@@ -17377,40 +16599,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangi birimleri kullanıyorsun?"
-          }
-        }
-      }
-    },
-    "onboarding.welcome.debugFinish" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Developer: finish onboarding"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geliştirici: onboarding'i bitir"
-          }
-        }
-      }
-    },
-    "onboarding.welcome.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoş geldin"
           }
         }
       }
@@ -18353,191 +17541,6 @@
         }
       }
     },
-    "profile.color.blue" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blue"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mavi"
-          }
-        }
-      }
-    },
-    "profile.color.green" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Green"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeşil"
-          }
-        }
-      }
-    },
-    "profile.color.indigo" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indigo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çivit"
-          }
-        }
-      }
-    },
-    "profile.color.orange" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orange"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turuncu"
-          }
-        }
-      }
-    },
-    "profile.color.red" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Red"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kırmızı"
-          }
-        }
-      }
-    },
-    "profile.color.violet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mor"
-          }
-        }
-      }
-    },
-    "profile.color.yellow" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yellow"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sarı"
-          }
-        }
-      }
-    },
-    "profile.customize.color" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BACKGROUND"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ARKA PLAN"
-          }
-        }
-      }
-    },
-    "profile.customize.done" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitti"
-          }
-        }
-      }
-    },
-    "profile.customize.mascot" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MASCOT"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MASKOT"
-          }
-        }
-      }
-    },
-    "profile.customize.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customize"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Özelleştir"
-          }
-        }
-      }
-    },
     "profile.edit.ageError" : {
       "localizations" : {
         "en" : {
@@ -18809,106 +17812,6 @@
         }
       }
     },
-    "profile.joined %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JOINED %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KATILIM %@"
-          }
-        }
-      }
-    },
-    "profile.mascot.cool" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cool"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Havalı"
-          }
-        }
-      }
-    },
-    "profile.mascot.excited" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Excited"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heyecanlı"
-          }
-        }
-      }
-    },
-    "profile.mascot.happy" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Happy"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mutlu"
-          }
-        }
-      }
-    },
-    "profile.mascot.welcome" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waving"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El sallıyor"
-          }
-        }
-      }
-    },
-    "profile.overview" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OVERVIEW"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GENEL BAKIŞ"
-          }
-        }
-      }
-    },
     "profile.row.about" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -18992,56 +17895,6 @@
         }
       }
     },
-    "profile.stat.age" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Age"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaş"
-          }
-        }
-      }
-    },
-    "profile.stat.height" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Height"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boy"
-          }
-        }
-      }
-    },
-    "profile.stat.weight" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilo"
-          }
-        }
-      }
-    },
     "profile.summary.noName" : {
       "localizations" : {
         "en" : {
@@ -19087,22 +17940,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ — vücut ağırlığına oranla"
-          }
-        }
-      }
-    },
-    "progress.body.relative.value %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now %@ × bodyweight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdi vücut ağırlığının %@ katı"
           }
         }
       }
@@ -20485,23 +19322,6 @@
         }
       }
     },
-    "quiz.sex.nonbinary" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non-binary or prefer not to say"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non-binary ya da belirtmek istemiyorum"
-          }
-        }
-      }
-    },
     "quiz.sex.question %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20842,23 +19662,6 @@
         }
       }
     },
-    "routine.day.addExercise" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add exercise"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hareket ekle"
-          }
-        }
-      }
-    },
     "routine.day.empty" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20980,23 +19783,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni gün"
-          }
-        }
-      }
-    },
-    "routine.day.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gün"
           }
         }
       }
@@ -21926,23 +20712,6 @@
         }
       }
     },
-    "scorescreen.group" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reference group"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Referans grubu"
-          }
-        }
-      }
-    },
     "scorescreen.group.competitor" : {
       "localizations" : {
         "en" : {
@@ -22807,39 +21576,6 @@
         }
       }
     },
-    "settings.notifications" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildirimler"
-          }
-        }
-      }
-    },
-    "settings.notifications.soon" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coming soon"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakında"
-          }
-        }
-      }
-    },
     "settings.plates.footer" : {
       "localizations" : {
         "en" : {
@@ -22902,22 +21638,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tercihler"
-          }
-        }
-      }
-    },
-    "settings.section.privacy" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gizlilik"
           }
         }
       }
@@ -24515,23 +23235,6 @@
         }
       }
     },
-    "social.request" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekle"
-          }
-        }
-      }
-    },
     "social.save" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -25386,23 +24089,6 @@
         }
       }
     },
-    "template.chip.minutes %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%lld dk"
-          }
-        }
-      }
-    },
     "template.error.load" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -25739,23 +24425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haftada %1$lld gün · yaklaşık %2$lld dk"
-          }
-        }
-      }
-    },
-    "today.error" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't load your dashboard."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Panon yüklenemedi."
           }
         }
       }
@@ -26616,23 +25285,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SET"
-          }
-        }
-      }
-    },
-    "workout.continue" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue workout"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenmana devam et"
           }
         }
       }
@@ -27539,23 +26191,6 @@
         }
       }
     },
-    "workout.program.active" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active program"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktif program"
-          }
-        }
-      }
-    },
     "workout.record.confirm.fix" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28150,23 +26785,6 @@
         }
       }
     },
-    "workout.start.day" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start this day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu günü başlat"
-          }
-        }
-      }
-    },
     "workout.start.empty" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28221,23 +26839,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "workout.superset" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superset"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süperset"
           }
         }
       }
@@ -28438,22 +27039,6 @@
         }
       }
     },
-    "auth.intro.tapToNext" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to next"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devam etmek için dokun"
-          }
-        }
-      }
-    },
     "auth.account.or" : {
       "localizations" : {
         "en" : {
@@ -28568,40 +27153,6 @@
         }
       }
     },
-    "nutrition.tab.picker" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Section"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bölüm"
-          }
-        }
-      }
-    },
-    "nutrition.summary.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log what you eat!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne yediğini kaydet!"
-          }
-        }
-      }
-    },
     "nutrition.summary.eaten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28615,40 +27166,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alınan"
-          }
-        }
-      }
-    },
-    "nutrition.track.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's get tracking!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takibe başlayalım!"
-          }
-        }
-      }
-    },
-    "nutrition.track.subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log food on 3 days to start your streak."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serini başlatmak için 3 gün yemek kaydet."
           }
         }
       }
@@ -28999,40 +27516,6 @@
         }
       }
     },
-    "nutrition.day.today.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün"
-          }
-        }
-      }
-    },
-    "nutrition.water.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water Tracker"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su Takibi"
-          }
-        }
-      }
-    },
     "nutrition.water.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29067,57 +27550,6 @@
         }
       }
     },
-    "nutrition.water.add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a glass"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir bardak ekle"
-          }
-        }
-      }
-    },
-    "nutrition.water.remove" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove a glass"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir bardağı çıkar"
-          }
-        }
-      }
-    },
-    "nutrition.weight.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measurements"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ölçümler"
-          }
-        }
-      }
-    },
     "nutrition.weight.goal.field" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29148,23 +27580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilo"
-          }
-        }
-      }
-    },
-    "nutrition.fasting.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fasting"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oruç"
           }
         }
       }
@@ -29318,23 +27733,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan seç"
-          }
-        }
-      }
-    },
-    "nutrition.activities.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activities"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiviteler"
           }
         }
       }
@@ -29509,40 +27907,6 @@
         }
       }
     },
-    "nutrition.quiz.goal.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's your goal?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefin ne?"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.goal.lose" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lose weight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilo vermek"
-          }
-        }
-      }
-    },
     "nutrition.quiz.goal.lose.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29560,23 +27924,6 @@
         }
       }
     },
-    "nutrition.quiz.goal.maintain" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stay healthy"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sağlıklı kalmak"
-          }
-        }
-      }
-    },
     "nutrition.quiz.goal.maintain.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29590,23 +27937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilonu koru, dengeli beslen"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.goal.gain" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Build muscle, gain weight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kas yapmak, kilo almak"
           }
         }
       }
@@ -31720,22 +30050,6 @@
         }
       }
     },
-    "exprogress.chart.few" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log at least two sessions to see a trend."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eğilimi görmek için en az iki antrenman kaydet."
-          }
-        }
-      }
-    },
     "exprogress.rir %@" : {
       "localizations" : {
         "en" : {
@@ -31860,38 +30174,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set kaydedilemedi."
-          }
-        }
-      }
-    },
-    "routine.day.analysis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analysis"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analiz"
-          }
-        }
-      }
-    },
-    "routine.day.setsTotal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total sets"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toplam set"
           }
         }
       }
@@ -32823,38 +31105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seni takip ediyor"
-          }
-        }
-      }
-    },
-    "social.lists" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "List"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste"
-          }
-        }
-      }
-    },
-    "social.requests" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requests"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstekler"
           }
         }
       }
