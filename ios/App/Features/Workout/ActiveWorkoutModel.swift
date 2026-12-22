@@ -430,6 +430,29 @@ final class ActiveWorkoutModel {
         }
     }
 
+    // MARK: Order and supersets
+
+    /// Moves an exercise one place up (−1) or down (+1).
+    func move(_ exerciseId: UUID, by offset: Int) async {
+        guard let index = session.workout?.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
+        await run { try await self.session.moveExercise(exerciseId, to: index + offset) }
+    }
+
+    func canMove(_ exerciseId: UUID, by offset: Int) -> Bool {
+        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }) else { return false }
+        return exercises.indices.contains(index + offset)
+    }
+
+    /// The exercise below, when it is not trained together with this one yet.
+    func supersetCandidate(for exerciseId: UUID) -> String? {
+        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }),
+              index + 1 < exercises.count, order?.partners(of: exerciseId).contains(exercises[index + 1].id) == false else { return nil }
+        return name(of: exercises[index + 1].ref)
+    }
+
+    func supersetWithNext(_ exerciseId: UUID) async { await run { try await self.session.supersetWithNext(exerciseId) } }
+    func leaveSuperset(_ exerciseId: UUID) async { await run { try await self.session.leaveSuperset(exerciseId) } }
+
     func setNotes(_ exerciseId: UUID, _ notes: String) async {
         await run { try await self.session.setExerciseNotes(exerciseId, notes: notes) }
     }

@@ -122,6 +122,8 @@ public protocol WorkoutRepository: Sendable {
     @discardableResult
     func addExercise(workoutId: UUID, ref: ExerciseRef, supersetGroup: Int?) async throws -> WorkoutExerciseSnapshot
     func moveExercise(id: UUID, to position: Int) async throws
+    /// Puts an exercise of a workout in a superset group, or takes it out (`nil`).
+    func updateSuperset(exerciseId: UUID, group: Int?) async throws
     func removeExercise(id: UUID) async throws
     /// The undo of `removeExercise`: the exercise returns to its place with the sets that were deleted together with it.
     /// Does nothing when it is not deleted.

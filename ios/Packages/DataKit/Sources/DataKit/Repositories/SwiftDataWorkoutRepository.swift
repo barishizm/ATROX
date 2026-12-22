@@ -146,6 +146,15 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         try modelContext.save()
     }
 
+    public func updateSuperset(exerciseId: UUID, group: Int?) throws {
+        if let group, group < 1 { throw DataError.invalidValue("supersetGroup") }
+        let model = try live(WorkoutExercise.self, id: exerciseId)
+        guard model.supersetGroup != group else { return }
+        model.supersetGroup = group
+        model.markPending(at: clock())
+        try modelContext.save()
+    }
+
     public func removeExercise(id: UUID) throws {
         let model = try live(WorkoutExercise.self, id: id)
         let now = clock()

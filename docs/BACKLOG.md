@@ -28,6 +28,10 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 21 | Say when a weight counts one side or one hand | 4 | 1 | done |
 | 22 | Coach proposals name the exercises | 4 | 1 | done |
 | 23 | Rest time per exercise | 4 | 2 | done |
+| 24 | Offer the program that fits after the first questions | 5 | 1 | done |
+| 25 | The next day without a weekly plan, on the tab, widgets and shortcuts | 4 | 2 | done |
+| 26 | Rest alert when the app is not on screen | 5 | 1 | done |
+| 27 | Move exercises and make supersets during the workout | 4 | 2 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -59,6 +63,6 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. iPhone 18 Pro Max round, then widgets on the Home Screen.
-2. Fresh audit of the whole app (VoiceOver order in the live workout, motion, onboarding), then new items.
-3. Third independent review after five more items.
+1. Third independent review (items 19 to 27).
+2. VoiceOver order in the live workout, motion with a simulator recording.
+3. Timed sets (planks) cannot be logged: needs a server column, so write the plan to BLOCKED first.

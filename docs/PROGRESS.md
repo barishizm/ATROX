@@ -15,6 +15,7 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 | 04:00 | 04:10 | Level list, rating rule, subscription row, listing and privacy drafts. Stopped by the usage limit; see "Pick up here" in BACKLOG.md | app 532 tests pass, UI tests open |
 | 08:16 | 08:45 | (Nothing ran between 04:10 and 08:16.) UI tests to green, Lock Screen set completion, second independent review: 13 bugs, all fixed; listing corrected | app 539, DataKit 600, UI suites that failed pass |
 | 08:45 | 10:05 | Light appearance, iPhone SE in Turkish, accessibility text size XL, toolbar glass, percent and duration formats, coach proposals, rest per exercise | app 541, DataKit 601 |
+| 10:05 | 10:45 | Onboarding seen end to end, suggested program, next day in the rotation, widgets, rest alert in the background, order and supersets live. First full green UI run | app 542, DataKit 607, UI 28 |
 
 ## Test gate
 

@@ -106,3 +106,49 @@ struct WorkoutOrderTests {
         #expect(!plan.rests(after: "a1"))
     }
 }
+
+/// Supersets and order changed while the workout runs.
+@MainActor
+@Suite struct LiveSupersetTests {
+    private func make() async throws -> (WorkoutSession, [UUID]) {
+        let session = WorkoutSession(userId: testUser, workouts: SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory()))
+        try await session.startEmpty()
+        var ids: [UUID] = []
+        for name in ["bench", "row", "fly", "curl"] { ids.append(try await session.addExercise(.catalog(name))) }
+        return (session, ids)
+    }
+
+    private func partners(_ session: WorkoutSession, _ id: UUID) throws -> [UUID] { try #require(session.order).partners(of: id) }
+
+    @Test func twoExercisesStartASupersetAndAThirdJoins() async throws {
+        let (session, ids) = try await make()
+        try await session.supersetWithNext(ids[0])
+        #expect(try partners(session, ids[0]) == [ids[0], ids[1]])
+        #expect(try partners(session, ids[2]) == [ids[2]])
+        try await session.supersetWithNext(ids[1])
+        #expect(try partners(session, ids[0]) == [ids[0], ids[1], ids[2]])
+        try await session.supersetWithNext(ids[3])
+        #expect(session.exercise(ids[3])?.supersetGroup == nil, "nothing below the last one")
+    }
+
+    @Test func leavingDissolvesWhatIsLeftAlone() async throws {
+        let (session, ids) = try await make()
+        try await session.supersetWithNext(ids[0])
+        try await session.leaveSuperset(ids[0])
+        #expect(try #require(session.workout).exercises.allSatisfy { $0.supersetGroup == nil })
+
+        for index in 0..<3 { try await session.supersetWithNext(ids[index]) }
+        try await session.leaveSuperset(ids[1])
+        #expect(try partners(session, ids[0]) == [ids[0]] && session.exercise(ids[0])?.supersetGroup == nil)
+        #expect(try partners(session, ids[2]) == [ids[2], ids[3]])
+    }
+
+    @Test func movingKeepsTheSetsAndTheirOrder() async throws {
+        let (session, ids) = try await make()
+        let sets = try #require(session.exercise(ids[2])).sets.map(\.id)
+        try await session.moveExercise(ids[2], to: 0)
+        #expect(session.workout?.exercises.map(\.id) == [ids[2], ids[0], ids[1], ids[3]])
+        #expect(session.exercise(ids[2])?.sets.map(\.id) == sets)
+        #expect(session.order?.current == sets.first, "it is next now")
+    }
+}

@@ -214,6 +214,23 @@ struct ActiveWorkoutView: View {
                         Text(verbatim: RoutineDayView.clock(model.restSeconds(forExercise: card.id)))
                     }
                     .pickerStyle(.menu)
+                    if let next = model.supersetCandidate(for: card.id) {
+                        Button { Task { await model.supersetWithNext(card.id) } } label: {
+                            Label("workout.superset.with \(next)", systemImage: "arrow.triangle.swap")
+                        }
+                    }
+                    if model.partnerNames(of: card.id) != nil {
+                        Button { Task { await model.leaveSuperset(card.id) } } label: {
+                            Label("routine.superset.leave", systemImage: "arrow.triangle.branch")
+                        }
+                    }
+                    ControlGroup {
+                        Button { Task { await model.move(card.id, by: -1) } } label: { Label("workout.exercise.up", systemImage: "arrow.up") }
+                            .disabled(!model.canMove(card.id, by: -1))
+                        Button { Task { await model.move(card.id, by: 1) } } label: { Label("workout.exercise.down", systemImage: "arrow.down") }
+                            .disabled(!model.canMove(card.id, by: 1))
+                    }
+                    Divider()
                     Button { history = card } label: { Label("workout.exercise.history", systemImage: "clock.arrow.circlepath") }
                     Button { replacing = card } label: { Label("workout.exercise.replace", systemImage: "arrow.triangle.2.circlepath") }
                     Button {

@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 10:05. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 10:45. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
@@ -39,6 +39,11 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 20 | Hareket başına dinlenme | Canlı antrenmanda hareketin menüsünden süre seçiliyor; program ya da hesap hatırlıyor. | Testler + ekran görüntüsü |
 | 21 | Koç kartları | Program değişikliği önerileri hareketin adı yerine `barbell-bench-press-…` gibi kimlik gösteriyordu; yeni program kartı artık her günün hareketlerini yazıyor. | Test + ekran görüntüsü |
 | 22 | Türkçe ve küçük ekran | Sürelerdeki "h / min", "1RM" ve "+10 %" yazımları dile göre; iPhone SE'de kesilen bildirim açıklaması düzeldi; haftalık özet boş hafta yerine son antrenmanlı haftayla açılıyor. | iPhone SE'de Türkçe tur |
+| 23 | İlk antrenman | İlk açılış sorularından sonra Antrenman sekmesi, verilen cevaplara uyan programı doğrudan öneriyor (önce boş bir "Oluştur" düğmesi vardı). | İlk açılışın tamamı simülatörde gezildi |
+| 24 | Sıradaki gün | Haftalık plan yoksa "Bir gün seç" listesi yerine sırası gelen gün, hedefleriyle birlikte geliyor; diğer günler altında. Widget ve kısayollar da dinlenme gününde bir sonraki planlı günü gösteriyor. | Testler + ekran görüntüsü |
+| 25 | Widget'lar | Skor widget'ı uygulamadaki 100 noktayı ve seviyeyi, antrenman widget'ı hareketleri gösteriyor. | Simülatörün ana ekranında bakıldı |
+| 26 | Sessiz kalan dinlenme bildirimi | Antrenman küçültülmüşken veya set kilit ekranından bitirilince "dinlenme bitti" bildirimi hiç gelmiyordu. Artık geliyor ve sıradaki seti söylüyor. | Testler. **Gerçek cihazda dene** |
+| 27 | Canlı antrenmanda sıra ve süperset | Hareketin menüsünden yukarı/aşağı taşınıyor, alttakiyle süperset yapılıyor ya da süpersetten çıkarılıyor. | Testler + ekran görüntüsü |
 
 UI testlerinde kalan beş hata kapandı: üçü benim eklediğim bir hataydı (koç onay düğmeleri bulunamıyordu), biri eskimiş bir
 testti, biri de koçun "Uygulandı" çubuğundaki küçük düğmelerdi. Erişilebilirlik denetimi siyah üstüne beyaz yazıyı da "kontrast
@@ -51,7 +56,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 | Alan | Durum | Not |
 |---|---|---|
-| Arayüz | Büyük ölçüde | Koyu, açık, iPhone SE ve büyük yazı turları yapıldı; en büyük telefon turu sürüyor. Geri düğmesinde sistemin camı kalıyor |
+| Arayüz | Büyük ölçüde | Koyu, açık, iPhone SE, büyük yazı ve iPhone 18 Pro Max turları yapıldı. Geri düğmesinde sistemin camı kalıyor |
 | Hareket ve titreşim | Kısmen | Mevcut; Hareketi Azalt destekli. Cihazda bakılacaklar aşağıda |
 | Sunucu | Var | Supabase; bu çalışmada uzak sunucuya hiçbir şey yazılmadı |
 | Abonelik | Var | StoreKit 2 ve yerel yapılandırma çalışıyor; ödeme ekranı Apple'ın istediklerini gösteriyor |
@@ -63,7 +68,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 541, DataKit 601, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinde kalanlar düzeltilip tek tek geçti; tam UI koşusu bir sonraki turda tekrarlanacak.
+Derleme başarılı. Testler: uygulama 542, DataKit 607, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 10:37'de geçti (28 test; ekran turları normal koşuda atlanır).
 
 ## Gerçek cihazda bakman gerekenler
 

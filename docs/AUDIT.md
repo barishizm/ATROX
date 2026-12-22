@@ -33,6 +33,8 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B18 | P1 | The same file read in another time zone is imported twice. An assisted dip becomes a full dip. | `WorkoutImporter.duplicates`, `ExerciseMatcher` | fixed |
 | B19 | P2 | After a merge two rows claim to be the record; after a failed record rebuild an import looks failed and cannot be taken back; the export file is an old one on the second tap. | second review | fixed |
 | B20 | P2 | The coach's "Applied" bar has 19 pt buttons, and its container hid their identifiers. | UI test | fixed |
+| B22 | P1 | No alert at the end of a rest when the workout is minimised or the set was finished from the Lock Screen: only the open workout screen scheduled it. | `scenePhaseChanged` was called from `ActiveWorkoutView` | fixed |
+| B23 | P2 | The "next workout" of the widget is always the first program on rest days, because templates make one program per day. | `TodayModel.resolvePlan` | fixed |
 
 ## User experience
 

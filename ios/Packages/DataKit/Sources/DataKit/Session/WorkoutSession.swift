@@ -47,7 +47,7 @@ public final class WorkoutSession {
     public var progression = ProgressionContext()
 
     @ObservationIgnored private var setAside: [UUID: ProgressionLookup.Result] = [:]
-    @ObservationIgnored private let workouts: any WorkoutRepository
+    @ObservationIgnored let workouts: any WorkoutRepository
     @ObservationIgnored private let routines: (any RoutineRepository)?
     @ObservationIgnored private let records: (any PersonalRecordDetecting)?
     @ObservationIgnored private let clock: @Sendable () -> Date
@@ -541,7 +541,7 @@ public final class WorkoutSession {
         try await ProgressionLookup(userId: userId, workouts: workouts, progression: progression)(ref, target: target)
     }
 
-    private func reload() async throws {
+    func reload() async throws {
         guard let id = workout?.id else { return }
         workout = try await workouts.workout(id: id)
     }
@@ -564,7 +564,7 @@ public final class WorkoutSession {
         throw WorkoutSessionError.unknownSet
     }
 
-    private func activeOr(_ error: WorkoutSessionError) -> WorkoutSessionError {
+    func activeOr(_ error: WorkoutSessionError) -> WorkoutSessionError {
         phase == .active ? error : .notActive
     }
 
