@@ -47,6 +47,9 @@ struct CoachChatView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea.background { WorkoutBottomFade() } }
         // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
         .overlay(alignment: .bottomLeading) { attachLayer }
+        .background(alignment: .top) {
+            if session.messages.isEmpty, model.threadPage == nil { CoachBackdrop().transition(.opacity) }
+        }
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")
@@ -198,8 +201,8 @@ struct CoachChatView: View {
                     suggestionRow(suggestion)
                 }
             }
-            Spacer()
         }
+        .padding(.bottom, Spacing.lg)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.md)
     }
@@ -212,7 +215,7 @@ struct CoachChatView: View {
         } label: {
             HStack(spacing: Spacing.md) {
                 Image(systemName: suggestion.systemImage)
-                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -228,7 +231,7 @@ struct CoachChatView: View {
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            // No fill: only the composer's thin rim of light.
+            .background(DSColor.background.opacity(0.55), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .lightRim(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }

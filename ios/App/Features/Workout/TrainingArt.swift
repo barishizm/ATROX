@@ -3,8 +3,10 @@ import DesignSystem
 import SwiftUI
 
 /// The photograph a training day wears: chosen by the muscles it works, so "Legs" shows a squat whatever it is called.
-enum TrainingArt: String, CaseIterable {
+enum TrainingArt: String {
     case push, pull, legs, deadlift, arms, shoulders, full, rest
+    /// Two dumbbells in chalk dust, for pages that are not about one day.
+    case chalk
 
     var image: Image { Image("Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
@@ -18,17 +20,14 @@ enum TrainingArt: String, CaseIterable {
         (.full, ["abdominals"]),
     ]
 
-    /// Best first: how many sets of the day go to each group; the first exercise weighs double, it names the day.
-    static func ranking(_ day: RoutineDaySnapshot, items: [String: ExerciseListItem]) -> [TrainingArt] {
+    /// Best first, by how much work each group gets.
+    static func ranking(load: [(muscles: [String], amount: Double)]) -> [TrainingArt] {
         var weight: [TrainingArt: Double] = [:]
-        for (index, exercise) in day.exercises.enumerated() {
-            let muscles = Set((items[HistoryContext.id(of: exercise.ref)]?.primaryMuscles ?? []).map { $0.replacingOccurrences(of: "_", with: " ") })
-            for group in groups where !group.muscles.isDisjoint(with: muscles) {
-                weight[group.art, default: 0] += Double(max(exercise.input.targetSets, 1)) * (index == 0 ? 2 : 1)
-            }
+        for entry in load {
+            let muscles = Set(entry.muscles.map { $0.replacingOccurrences(of: "_", with: " ") })
+            for group in groups where !group.muscles.isDisjoint(with: muscles) { weight[group.art, default: 0] += entry.amount }
         }
-        let ranked = groups.map(\.art).filter { weight[$0] != nil }
-            .sorted { (weight[$0] ?? 0) > (weight[$1] ?? 0) }
+        let ranked = groups.map(\.art).filter { weight[$0] != nil }.sorted { (weight[$0] ?? 0) > (weight[$1] ?? 0) }
         let lower = (weight[.legs] ?? 0) + (weight[.deadlift] ?? 0)
         let upper = weight.values.reduce(0, +) - lower
         // Squats and presses on one day: a whole body day.
@@ -36,17 +35,27 @@ enum TrainingArt: String, CaseIterable {
         return ranked.isEmpty ? [.full] : ranked
     }
 
-    /// One picture per day; two days of a program only share one when nothing else fits.
-    static func assign(_ days: [RoutineDaySnapshot], items: [String: ExerciseListItem]) -> [UUID: TrainingArt] {
+    /// One picture per day of a program; two days only share one when nothing else fits. Always asked for a whole program, so a
+    /// day wears the same picture on every screen.
+    static func assign(_ days: [RoutineDaySnapshot], item: (ExerciseRef) -> ExerciseListItem?) -> [UUID: TrainingArt] {
         var used: Set<TrainingArt> = []
         var result: [UUID: TrainingArt] = [:]
         for day in days {
-            let ranked = ranking(day, items: items)
+            // The first exercise weighs double: it names the day.
+            let ranked = ranking(load: day.exercises.enumerated().map { index, exercise in
+                (item(exercise.ref)?.primaryMuscles ?? [], Double(max(exercise.input.targetSets, 1)) * (index == 0 ? 2 : 1))
+            })
             let art = ranked.first { !used.contains($0) } ?? ranked[0]
             used.insert(art)
             result[day.id] = art
         }
         return result
+    }
+
+    static func assign(_ routines: [RoutineSnapshot], items: [String: ExerciseListItem]) -> [UUID: TrainingArt] {
+        routines.reduce(into: [:]) { result, routine in
+            result.merge(assign(routine.days) { items[HistoryContext.id(of: $0)] }) { first, _ in first }
+        }
     }
 }
 
@@ -59,7 +68,6 @@ struct PhotoHero<Content: View>: View {
     /// Free picture between the header and the words.
     var opening: CGFloat = 184
     @ViewBuilder let content: () -> Content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) { content() }
@@ -67,41 +75,78 @@ struct PhotoHero<Content: View>: View {
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { GeometryReader { picture($0.size) }.accessibilityHidden(true) }
+            .background {
+                GeometryReader { proxy in
+                    HeroPicture(art: art, height: proxy.size.height + topInset)
+                        .visualEffect { view, proxy in
+                            let frame = proxy.frame(in: .global), pull = max(0, frame.minY)
+                            return view.scaleEffect(1 + pull / max(frame.height, 1), anchor: .bottom)
+                        }
+                        .offset(y: -topInset)
+                }
+                .accessibilityHidden(true)
+            }
             .environment(\.colorScheme, .dark)
     }
+}
 
-    private func picture(_ size: CGSize) -> some View {
-        let imageHeight = size.width * 1.25, height = size.height + topInset
-        let inset = topInset, moves = !reduceMotion
-        return ZStack(alignment: .top) {
-            Color.black
-            art.image.resizable().scaledToFill()
-                .frame(width: size.width, height: imageHeight)
-                .clipped()
-                .id(art)
-                .transition(.opacity)
-                // The picture trails the page a little, so the words slide over it.
-                .visualEffect { view, proxy in
-                    view.offset(y: moves ? max(0, -proxy.frame(in: .global).minY) * 0.25 : 0)
-                }
-            LinearGradient(
-                stops: [
-                    .init(color: .black.opacity(0.5), location: 0), .init(color: .black.opacity(0), location: 0.28),
-                    .init(color: .black.opacity(0), location: 0.5), .init(color: .black.opacity(0.88), location: 0.86),
-                    .init(color: .black, location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: imageHeight + 1)
+/// The picture of a hero with its fades, `height` tall from the top edge of the screen.
+struct HeroPicture: View {
+    let art: TrainingArt
+    let height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let moves = !reduceMotion
+        GeometryReader { proxy in
+            let imageHeight = proxy.size.width * 1.25
+            ZStack(alignment: .top) {
+                Color.black
+                art.image.resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: imageHeight)
+                    .clipped()
+                    .id(art)
+                    .transition(.opacity)
+                    // The picture trails the page a little, so the words slide over it.
+                    .visualEffect { view, proxy in
+                        view.offset(y: moves ? max(0, -proxy.frame(in: .global).minY) * 0.25 : 0)
+                    }
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.5), location: 0), .init(color: .black.opacity(0), location: 0.28),
+                        .init(color: .black.opacity(0), location: 0.5), .init(color: .black.opacity(0.88), location: 0.86),
+                        .init(color: .black, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: imageHeight + 1)
+            }
+            .frame(width: proxy.size.width, height: height, alignment: .top)
+            .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
         }
-        .frame(width: size.width, height: height, alignment: .top)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
-        .visualEffect { view, proxy in
-            let pull = max(0, proxy.frame(in: .global).minY)
-            return view.scaleEffect(1 + pull / max(height, 1), anchor: .bottom)
-        }
-        .offset(y: -inset)
+        .frame(height: height)
+    }
+}
+
+/// How far a `List` has scrolled, read only by the picture behind it, so the rows are not laid out again on every frame.
+@MainActor @Observable
+final class ScrollShift {
+    var y: CGFloat = 0
+}
+
+/// The photograph behind a `List`, whose rows cannot reach the edges of the screen: it follows the page.
+struct ListHeroPicture: View {
+    let art: TrainingArt
+    let height: CGFloat
+    let shift: ScrollShift
+
+    var body: some View {
+        let pull = max(0, -shift.y)
+        HeroPicture(art: art, height: height)
+            .scaleEffect(1 + pull / max(height, 1), anchor: .top)
+            .offset(y: -max(0, shift.y))
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 

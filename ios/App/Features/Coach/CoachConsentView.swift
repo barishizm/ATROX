@@ -19,7 +19,7 @@ struct CoachConsentView: View {
                     VStack(spacing: Spacing.md) {
                         // Scales with Dynamic Type like the text below it, so the page keeps its proportions.
                         Text(verbatim: "ATROX")
-                            .font(.system(.largeTitle, weight: .black).width(.condensed)).tracking(4)
+                            .dsHero(size: 56, weight: .black).tracking(4)
                             .foregroundStyle(DSColor.textPrimary)
                             .accessibilityLabel(Text("coach.consent.short.title"))
                             .accessibilityAddTraits(.isHeader)
@@ -44,10 +44,11 @@ struct CoachConsentView: View {
                     .accessibilityIdentifier("coach-consent-details")
                 }
                 .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .background(alignment: .top) { CoachBackdrop(lift: 84) }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .screenIdentifier("coach-consent")
     }
@@ -68,9 +69,13 @@ struct CoachConsentView: View {
                 Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
             }
             Button { Task { await model.accept() } } label: {
-                ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving).font(DSFont.headline).frame(minHeight: HitTarget.minimum)
+                ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving)
+                    .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                    .dsAccentSurface(Capsule(style: .continuous))
+                    .contentShape(Capsule())
             }
-            .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
+            .buttonStyle(PressScaleStyle())
             .accessibilityIdentifier("coach-consent-accept")
             Button { Task { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())

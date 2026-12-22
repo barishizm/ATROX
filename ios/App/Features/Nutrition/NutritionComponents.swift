@@ -9,6 +9,8 @@ struct CalorieRing: View {
     let target: Int?
     var size: CGFloat = 150
 
+    private var numberFont: Font { .system(size: size * 0.26, weight: .black).width(.condensed).monospacedDigit() }
+
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
 
@@ -22,11 +24,11 @@ struct CalorieRing: View {
             VStack(spacing: Spacing.xxs) {
                 if target != nil {
                     let left = Int((allowance - consumed).rounded())
-                    Text(verbatim: "\(abs(left))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "\(abs(left))").font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: Double(left)))
                     Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 } else {
-                    Text(verbatim: "\(Int(consumed.rounded()))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "\(Int(consumed.rounded()))").font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: consumed))
                     Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
@@ -66,7 +68,9 @@ struct MacroBar: View {
             }
             .frame(height: 6)
         }
+        .padding(Spacing.sm + 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -85,6 +89,9 @@ extension MealType {
         case .snack: "nutrition.meal.snack"
         }
     }
+
+    /// A photograph for the meal's tile (generated with Higgsfield; see docs/DECISIONS.md).
+    var photoName: String { imageName + "Photo" }
 
     /// A small AI-generated illustration (Higgsfield; see tools/README.md): coffee, pasta, salad, apple.
     var imageName: String {

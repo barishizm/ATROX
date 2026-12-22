@@ -33,13 +33,17 @@ struct MuscleOverviewView: View {
 
     /// The overall strength score as the page's one large number; the row opens its curve under Progress.
     private func overallRow(_ overall: Double) -> some View {
-        let value = Int(overall.rounded())
+        let value = Int(overall.rounded()), level = ScoreLevel(score: overall)
         return Button(action: onOverall) {
             HStack(alignment: .center, spacing: Spacing.md) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: "\(value)").font(DSFont.display).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText())
-                    Text("analysis.overall.title").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    Text("analysis.overall.title").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm + 4) {
+                        Text(verbatim: "\(value)").dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText())
+                        Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
+                    }
+                    .padding(.vertical, -Spacing.sm)
                 }
                 Spacer(minLength: Spacing.sm)
                 Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
@@ -65,11 +69,23 @@ struct MuscleOverviewView: View {
                 withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
+            .background { stageLight }
             if let selected, let row = model.row(for: selected) {
                 Card { selection(row) }.transition(.opacity)
             }
         }
         .screenIdentifier("muscle-map")
+    }
+
+    /// Cool light from the left and warm light from the right, the same two lamps as in the photographs.
+    private var stageLight: some View {
+        HStack(spacing: 0) {
+            Ellipse().fill(DSColor.accentFill.opacity(0.32))
+            Ellipse().fill(DSColor.highlightFill.opacity(0.18))
+        }
+        .blur(radius: 70)
+        .padding(.vertical, Spacing.xl)
+        .accessibilityHidden(true)
     }
 
     /// The picked muscle: name and group, its figure and change, and the one way into its page.

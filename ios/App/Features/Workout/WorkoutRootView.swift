@@ -196,7 +196,7 @@ struct WorkoutRootView: View {
             dayByWeekday: model.plan.dayByWeekday, trainedDays: today?.trainedDays ?? []
         )
         let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
-        let art = TrainingArt.assign(model.routines.flatMap(\.days), items: items)
+        let art = TrainingArt.assign(model.routines, items: items)
         let routines = weekOrdered(model.routines, plan: model.plan)
         if let selected {
             let hero = heroDay(for: selected, week: week, routines: model.routines)
@@ -292,7 +292,7 @@ struct WorkoutRootView: View {
     // MARK: - Programs
 
     private func programsTab(_ model: RoutineListModel) -> some View {
-        let art = TrainingArt.assign(model.routines.flatMap(\.days), items: items)
+        let art = TrainingArt.assign(model.routines, items: items)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sm)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
         return VStack(spacing: Spacing.sm + 4) {
             ForEach(weekOrdered(model.routines, plan: model.plan)) { routine in

@@ -22,6 +22,9 @@ struct RoutineDayView: View {
     /// What to load next on each exercise, by routine row.
     @State private var targets: [UUID: String] = [:]
     @State private var isStarting = false
+    @State private var shift = ScrollShift()
+    /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
+    @State private var heroHeight: CGFloat = 520
 
     var body: some View {
         Group {
@@ -72,7 +75,7 @@ struct RoutineDayView: View {
     private func list(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
         List(selection: $selection) {
             Section {
-                header(day, model: model)
+                header(day)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -98,11 +101,14 @@ struct RoutineDayView: View {
             }
             .workoutListRow()
             .listSectionSeparator(.hidden)
+            if !day.exercises.isEmpty { muscleSection(day, model: model) }
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(Spacing.xs)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.y = y }
+        .background(alignment: .top) { ListHeroPicture(art: art(of: day, model: model), height: heroHeight, shift: shift) }
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
         .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {
@@ -137,37 +143,53 @@ struct RoutineDayView: View {
 
     // MARK: Header, analysis, start
 
-    /// The day's name, its figures, and beside them the muscles it works, shaded by how many sets reach them.
-    private func header(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
-        let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
-        return VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(verbatim: Self.title(of: day, routine: model.routine))
-                .dsHero().foregroundStyle(DSColor.textPrimary)
-                .lineLimit(2).minimumScaleFactor(0.6)
+    /// The day's name and its figures on the photograph.
+    private func header(_ day: RoutineDaySnapshot) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text(verbatim: Self.title(of: day, routine: model?.routine))
+                .dsHero(size: 64, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(2).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .center, spacing: Spacing.md) {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
-                    WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
-                    WorkoutFigure(value: "\(Self.estimatedMinutes(day))", label: "workout.figure.minutes")
-                }
-                .accessibilityElement(children: .combine)
-                MuscleMapView(intensities: MuscleIntensities.heatmap(muscles), style: .default)
-                    .frame(height: 176)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("routine-day-analysis")
-            }
+            DayFigures(day: day).accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, Spacing.sm)
+        .padding(.top, 176)
+        .padding(.bottom, Spacing.lg)
+        .environment(\.colorScheme, .dark)
+        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { [shift] bottom in
+            heroHeight = bottom + shift.y
+        }
+    }
+
+    private func art(of day: RoutineDaySnapshot, model: RoutineEditorModel) -> TrainingArt {
+        TrainingArt.assign(model.routine?.days ?? [day]) { model.item(for: $0) }[day.id] ?? .full
+    }
+
+    /// The muscles the day works, shaded by how many sets reach them.
+    private func muscleSection(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
+        let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
+        return Section {
+            MuscleMapView(intensities: MuscleIntensities.heatmap(muscles), style: .default)
+                .frame(height: 240)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Spacing.sm)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("routine-day-analysis")
+                .selectionDisabled()
+        } header: {
+            Text("summary.muscles").font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
+                .padding(.top, Spacing.md)
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
+        }
+        .listRowInsets(EdgeInsets(top: Spacing.md, leading: Spacing.md, bottom: Spacing.md, trailing: Spacing.md))
+        .workoutListRow()
     }
 
     private func listHeader(_ day: RoutineDaySnapshot) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
         return layout {
             Text("routine.day.exercises.title")
-                .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             if !typeSize.isAccessibilitySize { Spacer() }
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
@@ -178,6 +200,7 @@ struct RoutineDayView: View {
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
+        .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
     }
 
     /// A one-day program is shown (and renamed) by the program's name, the one its card carries.
@@ -269,7 +292,7 @@ struct RoutineDayView: View {
         let joinsPrevious = group != nil && group == previous
         let joinsNext = group != nil && group == next
         return HStack(spacing: Spacing.md) {
-            ExerciseThumbnail(fileName: model.item(for: exercise.ref)?.thumbnailName)
+            ExerciseThumbnail(fileName: model.item(for: exercise.ref)?.thumbnailName, size: 60)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: model.name(of: exercise.ref))
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)

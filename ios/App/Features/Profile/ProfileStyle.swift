@@ -129,25 +129,45 @@ struct ProfileStatTile: View {
     let label: Text
     /// The number's colour; white unless the figure has earned one (a running streak, the strength level).
     var tint: Color = DSColor.textPrimary
-    /// This week against the goal: the hairline fills with it.
+    var icon = "dumbbell.fill"
+    var iconTint: Color = DSColor.accent
+    /// This week against the goal: a small ring fills with it.
     var fraction: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: icon).font(DSFont.footnote.weight(.bold)).foregroundStyle(iconTint)
+                .frame(width: 32, height: 32).background(iconTint.opacity(0.16), in: Circle())
+                .accessibilityHidden(true)
+                .padding(.bottom, Spacing.sm)
             Text(verbatim: value)
                 .dsHero(size: 40).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
             label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            Group {
-                if let fraction { MeterBar(fraction: fraction, tint: DSColor.accent, height: 2) } else { WorkoutHairline() }
-            }
-            .frame(height: 2)
-            .padding(.top, Spacing.sm)
         }
+        .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            if let fraction { WeekDial(fraction: fraction).frame(width: 32, height: 32).padding(Spacing.md) }
+        }
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct WeekDial: View {
+    let fraction: Double
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(DSColor.surfaceOverlay, lineWidth: 5)
+            Circle().trim(from: 0, to: min(max(fraction, 0), 1))
+                .stroke(fraction >= 1 ? DSColor.success : DSColor.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .accessibilityHidden(true)
     }
 }
 

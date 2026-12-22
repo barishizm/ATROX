@@ -19,6 +19,10 @@ struct ProfileRootView: View {
     @State private var isReady = false
     @State private var showsForm = false
     @State private var milestone: MilestoneLadderKind?
+    /// Bottom edge of the header: the photograph starts that far above the page.
+    @State private var headerBottom: CGFloat = 0
+    @State private var isScrolled = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group { if isReady { page } else { LoadingState() } }
@@ -37,25 +41,31 @@ struct ProfileRootView: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
+                PhotoHero(art: .rest, topInset: headerBottom, opening: Spacing.lg) { hero }
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                 if let sync = container.sync, sync.isAvailable,
                    SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
                     SyncStatusCard(sync: sync)
                 }
-                hero
                 actions
                 ProgressCard()
                 statistics
                 milestones
                 if let social, isSocialOn { socialBlock(social) }
                 more
+                }
+                .padding(.horizontal, Spacing.md)
+                .profileColumn()
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.sm)
             .padding(.bottom, Spacing.xl)
-            .profileColumn()
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
+            withMotion(DSMotion.state) { isScrolled = moved }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header.onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { headerBottom = $0 }
+        }
         .refreshable { await reload() }
     }
 
@@ -114,7 +124,9 @@ struct ProfileRootView: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.xs)
-        .background { WorkoutHeaderFade() }
+        .background { WorkoutHeaderFade().opacity(isScrolled ? 1 : 0) }
+        // White on the photograph in the light appearance too.
+        .environment(\.colorScheme, isScrolled ? colorScheme : .dark)
     }
 
     // MARK: Identity
@@ -131,8 +143,8 @@ struct ProfileRootView: View {
 
     private var hero: some View {
         VStack(spacing: Spacing.md) {
-            LevelAvatar(progress: level, size: 96) {
-                if let person { AvatarView(avatar: person.avatar, size: 96) } else { InitialAvatar(name: model.displayName) }
+            LevelAvatar(progress: level, size: 116) {
+                if let person { AvatarView(avatar: person.avatar, size: 116) } else { InitialAvatar(name: model.displayName) }
             }
             VStack(spacing: Spacing.xxs) {
                 Group {
@@ -140,7 +152,8 @@ struct ProfileRootView: View {
                         Text(verbatim: name)
                     } else { Text("profile.summary.noName") }
                 }
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center).lineLimit(2)
                 .accessibilityAddTraits(.isHeader)
                 subtitle
@@ -227,12 +240,12 @@ struct ProfileRootView: View {
         let streak = facts?.streakWeeks ?? 0
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("profile.stats.title")
-            Grid(horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
+            Grid(horizontalSpacing: Spacing.sm + 4, verticalSpacing: Spacing.sm + 4) {
                 GridRow {
                     tileButton(open: { milestone = MilestoneLadderKind(kind: .streak, value: streak) }) {
                         ProfileStatTile(
                             value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak"),
-                            tint: streak > 0 ? DSColor.highlight : DSColor.textPrimary
+                            icon: "calendar", iconTint: DSColor.highlight
                         )
                     }
                     .accessibilityIdentifier("profile-stat-streak")
@@ -259,7 +272,7 @@ struct ProfileRootView: View {
         let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textPrimary
         let value = overall.map { "\(Int($0.score.rounded()))" } ?? "—"
         let label: Text = overall.map { Text(verbatim: ScoreLevel(score: $0.score).localizedName(locale: locale)) } ?? Text("profile.stat.score")
-        return ProfileStatTile(value: value, label: label, tint: tint)
+        return ProfileStatTile(value: value, label: label, tint: tint, icon: "bolt.fill", iconTint: overall == nil ? DSColor.accent : tint)
     }
 
     /// A stat tile is a way in: the streak and workout counts open their ladders, the score opens Analysis and the
@@ -277,7 +290,7 @@ struct ProfileRootView: View {
         let goal = max(facts?.goal ?? 1, 1)
         return ProfileStatTile(
             value: "\(done)/\(goal)", label: Text("profile.stat.week"), tint: done >= goal ? DSColor.success : DSColor.textPrimary,
-            fraction: Double(done) / Double(goal)
+            icon: "target", iconTint: DSColor.success, fraction: Double(done) / Double(goal)
         )
     }
 

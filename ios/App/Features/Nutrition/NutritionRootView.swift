@@ -158,14 +158,9 @@ struct NutritionRootView: View {
     }
 
     private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
-        VStack(spacing: Spacing.sm) {
-            Card(padding: 0) {
-                VStack(spacing: 0) {
-                    NutritionSummaryCard(model: model, onTarget: { setTarget(model) }, embedded: true, compact: compact)
-                    Divider().overlay(DSColor.separator)
-                    NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
-                }
-            }
+        VStack(spacing: Spacing.sm + 4) {
+            NutritionSummaryCard(model: model, onTarget: { setTarget(model) }, compact: compact)
+            NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
             if let left = model.analysesLeft { quotaChip(left) }
         }
     }
