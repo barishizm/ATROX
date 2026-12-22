@@ -11,6 +11,7 @@ Uygulamanın görünümü baştan yapıldı.
 - **Kalori:** ortada halka, altında dört öğün fotoğraflı kart olarak duruyor.
 - **Analiz, koç, profil:** büyük skor, ışıklı kas haritası, fotoğraflı kapaklar, simgeli istatistik kartları.
 - **Şablonlar, program düzenleme, geçmiş, haftalık özet, Pro sayfası:** aynı fotoğraf ve kart dili.
+- **Giriş, tanışma sayfaları, program düzenleme ve Oluştur:** tam sayfa fotoğraflar; ikinci bir fotoğraf setiyle aynı resim art arda görünmüyor.
 - **Alt menü:** yüzen bir kapsül; seçili sekmenin adı yazıyor.
 
 Fotoğraflar Higgsfield ile, mevcut kredinle üretildi. Yeni kredi alınmadı.
@@ -18,9 +19,10 @@ Fotoğraflar Higgsfield ile, mevcut kredinle üretildi. Yeni kredi alınmadı.
 ## Bilmen gereken
 
 - **Hesabında deneme antrenmanları var.** Ekran görüntüsü alan bir test, 22 Aralık'ta senin simülatöründeki (iPhone 14) hesaba "Upper A" adlı, yaklaşık 41 saniyelik antrenmanlar kaydetti: 17.54 ve 18.42'dekiler testten, 13.37'deki büyük olasılıkla öyle. Sunucuya gönderilmediler. Silmedim; Geçmiş'ten silebilirsin. Testler artık ayrı bir simülatörde çalışıyor.
-- Hiçbir şey gönderilmedi (push yok); değişiklikler `autopilot` dalında.
+- Çalışma 23 Aralık 00:02'de senin isteğinle durdu; 100 saatlik süre dolmadı.
+- Sunucuda değişiklik yok: `supabase/` altında yalnızca bir test düzeltildi. Prod'daki 39 göç depoyla aynı.
 
 ## Açık kalanlar
 
-- Açık temada, fotoğrafın üstünde saat ve pil simgesi siyah kalıyor ve zor okunuyor.
-- `refundRevokesAccess` testi (App Store iadesi) düşüyor. Satın alma kodu değişmedi; önceki çalışmada simülatör yeniden başlatılınca geçmişti.
+- Hareketler yeni sayfalarda videoda incelenmedi; büyük yazı ve küçük telefon turu yeni tanışma düzeninde yapılmadı.
+- `firstCatalogImportStaysUnderBudget` GitHub'ın yavaş makinesinde 3 saniyelik sınırı aşabiliyor; bu Mac'te geçiyor.

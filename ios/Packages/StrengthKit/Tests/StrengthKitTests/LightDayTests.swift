@@ -10,9 +10,11 @@ struct LightDayTests {
 
     /// Ten weeks; `sizes` are the days of a week relative to the heavy one, `step` is added every two weeks.
     private func weeks(_ sizes: [Double], step: Double) -> [ProgressAnalyzer.Session] {
-        (0..<10).flatMap { week in
-            sizes.enumerated().map { index, size in
-                ProgressAnalyzer.Session(day: Double(week * 7 + index * 2), e1rmKg: (100 + Double(week / 2) * step) * size)
+        (0..<10).flatMap { (week: Int) -> [ProgressAnalyzer.Session] in
+            let heavy: Double = 100 + Double(week / 2) * step
+            return sizes.enumerated().map { (index: Int, size: Double) -> ProgressAnalyzer.Session in
+                let day = Double(week * 7 + index * 2)
+                return ProgressAnalyzer.Session(day: day, e1rmKg: heavy * size)
             }
         }
     }

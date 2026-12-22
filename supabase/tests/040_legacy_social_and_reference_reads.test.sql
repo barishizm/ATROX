@@ -3,6 +3,9 @@ begin;
 select plan(14);
 
 select tests.create_two_users();
+-- list_social joins the other person's profile, so the blocked user needs one.
+select tests.authenticate_as(tests.user_b());
+do $$ begin perform public.update_my_social_profile('bob', 'Bob', '', '🔥', 'sky', true, false, true, 'off', 'off', 'off', 'off'); end $$;
 
 -- ===== legacy friend RPCs: no client can call them =====
 select tests.authenticate_as(tests.user_a());

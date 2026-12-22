@@ -40,3 +40,4 @@ echo $(( ($(date +%s) - 1797955552) / 3600 )) hours
   `~/Downloads/ATROX-autopilot-2/before/`. `ios/build/` is ignored by git and may be wiped.
 - Reference skills (user's suggestion, 22 Dec): twostraws/SwiftUI-Agent-Skill, AvdLee/SwiftUI-Agent-Skill (MIT); what matters
   from them is distilled into docs/DESIGN.md.
+- **Stopped by the user on 23 Dec 00:02** (goal cleared). Pushed, pull request to `main`, build 20 for TestFlight. Next, if resumed: motion on video.
