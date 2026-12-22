@@ -22,3 +22,12 @@ Decisions made during the autopilot run (started 2026-12-22 02:20). Product deci
 | A15 | The page that introduces photo logging stays, although it is a step before the paywall. | `00-KARARLAR.md`, table in section 2: "Kilitli (Pro tanıtım ekranı)". It now shows a real dish and what the feature does. |
 | A16 | A set without repetitions cannot be completed, in the workout or in the history; an exercise added to a past workout without any earlier numbers gets open sets. | 0 kg × 0 counted as a finished set. One tap still logs a set that has numbers. |
 | A17 | The run ended on 22 December at the owner's request, before the 24 hours of `AUTOPILOT.md`. | "24 saatlik iş bitebilir artık." |
+
+## Second run: UI and motion (started 2026-12-22 18:05)
+
+| # | Decision | Reason |
+|---|---|---|
+| B1 | The clock of this run starts at 18:05 on 22 December, not at the start of the first run. | It is a new mission with a new AUTOPILOT.md. |
+| B2 | Continue on the existing `autopilot` branch (head of the open PR #134); commits stay local. | AUTOPILOT.md names the branch and forbids pushing. |
+| B3 | Tests run locally, one simulator at a time (A2 and A3 still hold). | "Build, run tests" and "never push". |
+| B4 | A7 (what the user settled) still holds: tab order, icon-only tab bar, Set Ekle flow, Calories colours, purple chart, anatomy figure, `TextTabs`, handwritten greeting, mascot. | Those are the user's decisions, not open design questions. |
