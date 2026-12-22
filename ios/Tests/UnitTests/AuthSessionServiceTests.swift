@@ -99,7 +99,9 @@ struct AuthSessionServiceTests {
         #expect(await fake.onboardingCompleteCount == 0)
 
         #expect(try await service.restoreSession() == .signedIn(onboardingComplete: true))
-        #expect(await fake.onboardingCompleteCount == 1)  // retried on the next launch
+        // Retried on the next launch, behind the screen.
+        for _ in 0..<200 where await fake.onboardingCompleteCount == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(await fake.onboardingCompleteCount == 1)
     }
 
     @Test func otherUsersAreNotAffected() async throws {
