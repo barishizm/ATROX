@@ -1,12 +1,12 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 03:50.
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 04:00.
 
 ## Kısa özet
 
 Uygulama zaten olgundu; bu çalışma onu baştan kurmuyor, zayıf yerlerini bulup düzeltiyor. İlk saatte üç veri kaybı/erişim
-sorunu, set kaydının akışı, hareket araması ve yanlış bir "takıldın" uyarısı düzeltildi. Sırada Strong/Hevy geçmişini
-içe aktarma var.
+sorunu, set kaydının akışı, hareket araması ve yanlış bir "takıldın" uyarısı düzeltildi. Hesapsız kullanım ve Strong/Hevy'den
+geçmiş aktarma eklendi. Sırada açık görünüm, büyük yazı ve farklı telefon boyutları turu var.
 
 **Bilmen gereken bir olay:** İlk test koşum, simülatördeki geliştirici hesabının 50 antrenmanını sildi. Sebep uygulamadaki
 gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günlüğünden geri yükledim ve kontrol ettim: 50 antrenman,
@@ -26,6 +26,8 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 8 | Hesapsız kullanım | Kayıt ekranında "Hesapsız devam et" var. Sonradan hesap açınca her şey hesaba taşınıyor. Apple'ın 5.1.1(v) kuralı bunu istiyor. | Yarım kalan giriş dahil 6 senaryo testi + ekran görüntüsü |
 | 9 | İkinci anket kalktı | Kayıttan sonra tam ekran beslenme anketi açılmıyor; "Günlük hedef belirle"ye basınca geliyor. | Test + ekran görüntüsü |
 | 10 | Düz arama ve sayfalar | Arama alanı listenin üstünde yüzmüyor; küçültülmüş antrenman çubuğu dinlenme süresini ve sıradaki hareketi gösteriyor; 31,25 kg artık 31,2 görünmüyor. | Ekran görüntüsü |
+| 11 | Strong ve Hevy'den aktarma | Dosyayı seç (ya da paylaş menüsünden ATROX'a gönder), emin olunmayan hareketlere bak, ekle. Rekorlar, Güç Skoru ve skorun geçmişi hepsinden hesaplanıyor. İkinci kez eklemiyor, tek dokunuşla geri alınıyor. | 26 test + ekran görüntüsü. Gerçek bir Strong/Hevy dosyasıyla denenmedi; biçimler yayımlanmış örneklerden |
+| 12 | Antrenmanları dışa aktarma | Ayarlar'da CSV; diğer uygulamalar ve ATROX'un kendisi okuyabiliyor. | Gidiş-dönüş testi |
 
 Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim eklediğim). Dokuzu testleriyle düzeltildi; biri
 (eski ortak favori listesinin hangi hesaba ait olduğu bilinemiyor) yalnızca eski TestFlight kullanıcılarını etkiliyor.
@@ -46,7 +48,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 527, DataKit 574, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
+Derleme başarılı. Testler: uygulama 530, DataKit 590, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
 
 ## Gerçek cihazda bakman gerekenler
 
@@ -55,5 +57,7 @@ Derleme başarılı. Testler: uygulama 527, DataKit 574, StrengthKit 96, DesignS
 - Kilit ekranındaki etkinlik: süpersette eşin adını göstermeli.
 
 ## Senden beklenenler
+
+Elinde gerçek bir Strong veya Hevy dışa aktarma dosyası varsa Ayarlar › Antrenmanları içe aktar ile dene.
 
 `docs/BLOCKED.md`: staging sunucusu katalog isteğine 404 dönüyor; koç onay ekranında DeepSeek adının ilk ekranda geçip geçmeyeceği.

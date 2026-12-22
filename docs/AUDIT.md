@@ -32,7 +32,7 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 |---|---|---|---|
 | U1 | P1 | No use without an account. Contradicts App Review 5.1.1(v) and puts a sign-up wall in front of a feature that works offline. | fixed |
 | U2 | P1 | After sign-up, the first screen of the app is a second full-screen questionnaire ("Part 2 of sign-up", food). Eleven questions, two consents and the sign-up come before it. | fixed |
-| U3 | P1 | A lifter coming from another app starts at zero: no import. The export is JSON only. | open |
+| U3 | P1 | A lifter coming from another app starts at zero: no import. The export is JSON only. | fixed |
 | U4 | P2 | The bar of a minimised workout shows neither the rest countdown nor what comes next. | fixed |
 | U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | fixed |
 | U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |

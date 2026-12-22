@@ -33,6 +33,10 @@ extension AppContainer {
                 NutritionPreferences.markQuizFinished(userId: user.id)
                 Task { await container.seedUITestHistory(in: store, userId: user.id) }
             }
+            // `-uitest-import-file PATH`: as if another app had handed over its export.
+            if let path = UserDefaults.standard.string(forKey: "uitest-import-file") {
+                container.importRequest = ImportRequest(file: URL(fileURLWithPath: path))
+            }
             return container
         }
         #endif

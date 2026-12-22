@@ -124,6 +124,13 @@ targets:
         TelemetryDeckAppID: $(TELEMETRYDECK_APP_ID)
         LegalTermsURL: $(LEGAL_TERMS_URL)
         LegalPrivacyURL: $(LEGAL_PRIVACY_URL)
+        # Strong and Hevy hand their export to the share sheet; "Copy to ATROX" opens it in the import.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: CSV
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.comma-separated-values-text]
+        LSSupportsOpeningDocumentsInPlace: false
         # HealthKit (P023). English defaults; TR/EN translations live in App/Resources/InfoPlist.xcstrings.
         NSHealthShareUsageDescription: ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile and import weigh-ins, and the active calories you burned each day to show next to your food. Burned calories stay on your device. They are saved to your ATROX account only to calculate your strength scores, and are never used for advertising or sold.
         NSHealthUpdateUsageDescription: ATROX saves your weigh-ins, workouts and the water you log to Apple Health.

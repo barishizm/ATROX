@@ -13,6 +13,8 @@ struct SettingsView: View {
     @Environment(\.locale) private var locale
     @State private var confirmsSignOut = false
     @State private var showsAccountSheet = false
+    @State private var workoutFile: URL?
+    @State private var makesFile = false
     @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
     @State private var unsyncedCount = 0
@@ -225,7 +227,43 @@ struct SettingsView: View {
         if container.isGuest { guestActions } else { memberActions }
     }
 
+    private var importRow: some View {
+        Button { container.importRequest = ImportRequest() } label: {
+            ProfileRowLabel("import.row", systemImage: "square.and.arrow.down.on.square", subtitle: Text(verbatim: "Strong, Hevy"), showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("settings-import")
+    }
+
+    /// The whole training log as a CSV file, made on the device.
+    @ViewBuilder private var workoutExportRow: some View {
+        if let url = workoutFile {
+            ShareLink(item: url) { ProfileRowLabel("export.workouts.share", systemImage: "square.and.arrow.up", showsChevron: false) }
+                .buttonStyle(RowPressStyle())
+                .accessibilityIdentifier("settings-export-workouts-share")
+        } else {
+            Button {
+                Task {
+                    makesFile = true
+                    workoutFile = await container.makeWorkoutFile()
+                    makesFile = false
+                }
+            } label: {
+                ProfileRowLabel("export.workouts", systemImage: "tablecells", subtitle: Text(verbatim: "CSV"), showsChevron: false) {
+                    if makesFile { ProgressView() }
+                }
+            }
+            .buttonStyle(RowPressStyle())
+            .disabled(makesFile)
+            .accessibilityIdentifier("settings-export-workouts")
+        }
+    }
+
     @ViewBuilder private var guestActions: some View {
+        importRow
+        ProfileDivider()
+        workoutExportRow
+        ProfileDivider()
         Button { showsAccountSheet = true } label: {
             ProfileRowLabel("guest.create", systemImage: "person.badge.plus", showsChevron: false)
         }
@@ -246,6 +284,10 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var memberActions: some View {
+        importRow
+        ProfileDivider()
+        workoutExportRow
+        ProfileDivider()
         exportRow
         ProfileDivider()
         Button {
@@ -289,7 +331,7 @@ struct SettingsView: View {
         } else {
             Button { Task { await account.export() } } label: {
                 ProfileRowLabel(
-                    "account.export", systemImage: "square.and.arrow.down", subtitle: account.exportFailed ? Text("account.export.failed") : nil,
+                    "account.export", systemImage: "square.and.arrow.up", subtitle: account.exportFailed ? Text("account.export.failed") : nil,
                     showsChevron: false
                 )
             }

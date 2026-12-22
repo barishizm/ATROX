@@ -128,10 +128,27 @@ public actor ScoreService {
 
     /// First install: weekly snapshots for the existing history. No-op when snapshots already exist.
     public func backfillIfNeeded(userId: UUID) async {
-        let context = ModelContext(modelContainer)
         var probe = ScoreSnapshot.syncDescriptor(.user(userId))
         probe.fetchLimit = 1
-        guard (try? context.fetch(probe))?.isEmpty ?? true, let model = await scoringModel() else { return }
+        guard (try? ModelContext(modelContainer).fetch(probe))?.isEmpty ?? true else { return }
+        await backfill(userId: userId)
+    }
+
+    /// The past itself changed (an import, or one taken back): the score over time is worked out anew, so it shows the
+    /// months that were just added instead of a jump on the day of the import.
+    public func rebuildHistory(userId: UUID) async {
+        let context = ModelContext(modelContainer)
+        let now = clock()
+        for snapshot in (try? context.fetch(ScoreSnapshot.syncDescriptor(.user(userId)))) ?? [] where snapshot.deletedAt == nil {
+            snapshot.markDeleted(at: now)
+        }
+        try? context.save()
+        await backfill(userId: userId)
+    }
+
+    private func backfill(userId: UUID) async {
+        let context = ModelContext(modelContainer)
+        guard let model = await scoringModel() else { return }
         let population = preferredPopulation(userId: userId)
         guard let sets = try? loadSets(userId: userId, exerciseIds: nil), !sets.isEmpty else { return }
         let firstDay = sets.values.flatMap { $0 }.map(\.set.day).min() ?? 0

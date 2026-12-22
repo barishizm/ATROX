@@ -251,6 +251,58 @@ final class ScreenTourUITests: XCTestCase {
         if row.waitForExistence(timeout: 5) { row.tap(); pages("paywall", in: app, 1) } else { print("TOUR missing pro row") }
     }
 
+    /// A Hevy export handed over by the share sheet, two years of it, into an account without workouts.
+    @MainActor
+    func testImport() throws {
+        let head = "title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,"
+        var lines = [head + "weight_kg,reps,distance_km,duration_seconds,rpe"]
+        let days: [(String, [(String, Double)])] = [
+            ("Push", [("Bench Press (Barbell)", 60), ("Lateral Raise (Dumbbell)", 8), ("Triceps Rope Pushdown", 20)]),
+            ("Pull", [("Deadlift (Barbell)", 90), ("Lat Pulldown (Cable)", 45), ("Preacher Curl (Dumbbell)", 12)]),
+            ("Legs", [("Squat (Barbell)", 70), ("Leg Press (Machine)", 120), ("Belt Squat March", 40), ("MURPH", 0)]),
+        ]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMM yyyy, HH:mm"
+        for index in 0..<240 {
+            let start = Date(timeIntervalSinceNow: Double(index - 241) * 3 * 86_400)
+            let (title, exercises) = days[index % 3]
+            for (name, base) in exercises {
+                for set in 0..<3 {
+                    let kg = base == 0 ? 0 : base + Double(index / 24) * 2.5
+                    let times = "\"\(formatter.string(from: start))\",\"\(formatter.string(from: start.addingTimeInterval(3900)))\""
+                    lines.append("\(title),\(times),,\(name),,,\(set),normal,\(kg),\(8 - set),,,8")
+                }
+            }
+        }
+        let file = folder.appendingPathComponent("workouts.csv")
+        try lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
+        let app = launch(["-uitest-onboarded", "-uitest-import-file", file.path], onboarded: false)
+        _ = element("import-add", in: app).waitForExistence(timeout: 30)
+        shot("review")
+        tap("import-row-MURPH", in: app)
+        shot("menu")
+        app.buttons.matching(NSPredicate(format: "label IN {'Leave out', 'Alma'}")).firstMatch.tap()
+        tap("import-matched", in: app)
+        shot("matched")
+        tap("import-add", in: app)
+        _ = element("import-analysis", in: app).waitForExistence(timeout: 60)
+        shot("done")
+        tap("import-analysis", in: app)
+        shot("analysis", after: 4)
+        element("analysis-section-picker", in: app).buttons.element(boundBy: 1).tap()
+        shot("progress", after: 2)
+        app.swipeUp(velocity: .slow)
+        shot("progress-2")
+        tap("tab-workout", in: app)
+        shot("today", after: 1.5)
+        app.terminate()
+        let again = launch(["-uitest-onboarded"], onboarded: false)
+        tap("tab-workout", in: again, scrolls: 0, wait: 20)
+        tap("workout-import", in: again)
+        shot("start")
+    }
+
     /// Screens that need a special start.
     @MainActor
     func testRareStates() {

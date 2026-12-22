@@ -13,12 +13,12 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 6 | Undo in the live workout (B6) | 4 | 2 | done |
 | 7 | Correct plateau insight (B10) | 4 | 2 | done |
 | 8 | Start without an account (U1) | 5 | 4 | done |
-| 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | next |
+| 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | done |
 | 10 | No second questionnaire at first launch (U2) | 4 | 1 | done |
 | 11 | Subscription row in Settings (B11) | 2 | 1 | |
 | 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | |
 | 12 | Minimised workout shows the rest (U4) | 3 | 1 | done |
-| 13 | Export as CSV other apps read (U3) | 3 | 2 | |
+| 13 | Export as CSV other apps read (U3) | 3 | 2 | done |
 | 14 | One surface for pushed pages and sheets (U6) | 3 | 2 | partly: search, sheets; back buttons are the system's |
 | 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | |
 | 16 | Numbers in the user's format (U5) | 2 | 1 | done |

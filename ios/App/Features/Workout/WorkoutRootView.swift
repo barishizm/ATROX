@@ -222,6 +222,8 @@ struct WorkoutRootView: View {
             }
             WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                 .accessibilityIdentifier("workout-create")
+            WorkoutQuietButton(title: "import.empty.button") { container.importRequest = ImportRequest() }
+                .accessibilityIdentifier("workout-import")
         }
         .padding(.top, Spacing.md)
     }

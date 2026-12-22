@@ -1,0 +1,72 @@
+import DataKit
+import Foundation
+import SwiftData
+import Testing
+
+@testable import ATROX
+
+@MainActor
+@Suite struct ImportModelTests {
+    private let userId = UUID()
+    private let items = [
+        ExerciseListItem(id: "barbell-bench-press-medium-grip", nameEn: "Barbell Bench Press", nameTr: "Barbell Bench Press", equipment: "barbell"),
+        ExerciseListItem(id: "dumbbell-shoulder-press", nameEn: "Dumbbell Shoulder Press", nameTr: "Dumbbell Omuz Press", equipment: "dumbbell"),
+    ]
+
+    private func file(_ rows: [String]) throws -> URL {
+        let header = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).csv")
+        try ([header] + rows).joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
+    private func make() throws -> (ImportModel, SwiftDataWorkoutRepository, UserDefaults) {
+        let store = try DataStore.inMemory()
+        let defaults = try #require(UserDefaults(suiteName: "import-\(UUID().uuidString)"))
+        let importer = WorkoutImporter(modelContainer: store, records: SwiftDataPersonalRecordService(modelContainer: store))
+        let model = ImportModel(
+            userId: userId, importer: importer, items: items, unit: .pounds, languageCode: "en", defaults: defaults, onChanged: {}
+        )
+        return (model, SwiftDataWorkoutRepository(modelContainer: store), defaults)
+    }
+
+    private let rows = [
+        "2025-01-15 10:30:00,Upper,1h,Bench Press (Barbell),1,100,5,0,0,,,", "2025-01-15 10:30:00,Upper,1h,MURPH,1,0,20,0,0,,,",
+    ]
+
+    @Test func whatIsNotClearHasToBeSettledFirst() async throws {
+        let (model, workouts, _) = try make()
+        await model.read(try file(rows))
+        #expect(model.phase == .review && model.needsUnit)
+        #expect(model.matched.map(\.name) == ["Bench Press (Barbell)"] && model.toCheck.map(\.name) == ["MURPH"])
+        #expect(model.unsettled == 1 && !model.canAdd)
+        model.choose(.leaveOut, for: "MURPH")
+        #expect(model.canAdd)
+        await model.add()
+        guard case .done(let receipt) = model.phase else { Issue.record("not done: \(model.phase)"); return }
+        #expect(receipt.workoutIds.count == 1)
+        let stored = try #require(try await workouts.finishedWorkouts(userId: userId, before: nil, limit: 5).first)
+        #expect(stored.exercises.count == 1)
+        #expect(abs(stored.exercises[0].sets[0].input.weightKg - 45.359) < 0.001, "pounds, as answered")
+    }
+
+    @Test func theLastImportCanBeTakenBackLater() async throws {
+        let (model, workouts, defaults) = try make()
+        await model.read(try file([rows[0]]))
+        await model.add()
+        #expect(defaults.data(forKey: "import.last.\(userId.uuidString)") != nil)
+        await model.undoLast()
+        #expect(model.phase == .pick && model.lastReceipt == nil)
+        #expect(try await workouts.finishedDates(userId: userId).isEmpty)
+    }
+
+    @Test func anotherFileSaysSo() async throws {
+        let (model, _, _) = try make()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).csv")
+        try "name,email\na,b".write(to: url, atomically: true, encoding: .utf8)
+        await model.read(url)
+        #expect(model.phase == .failed(.unknownFormat))
+        model.startOver()
+        #expect(model.phase == .pick)
+    }
+}

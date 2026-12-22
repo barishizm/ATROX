@@ -41,6 +41,8 @@ final class AppContainer {
     /// The guest's rows could not be handed over; nothing changed.
     var guestLinkFailed = false
     var isAccountSheetOpen = false
+    /// Opens the import of another app's log, with the file when the app was opened with one.
+    var importRequest: ImportRequest?
     let authFlow: AuthFlowModel
     let passwordRecovery: PasswordRecoveryModel
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
@@ -635,6 +637,11 @@ final class AppContainer {
             onDeleted: { [weak self] in await self?.signOut() }
         )
     }
+}
+
+struct ImportRequest: Identifiable, Equatable {
+    let id = UUID()
+    var file: URL?
 }
 
 /// Lets the sign-in flow, built before the container is complete, report to it.
