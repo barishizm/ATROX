@@ -60,6 +60,7 @@ struct RoutineEditorView: View {
 
     private func editor(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
         List {
+            Group {
             Section {
                 TextField("routine.new.namePrompt", text: $name)
                     .focused($nameFocused)
@@ -83,6 +84,8 @@ struct RoutineEditorView: View {
             daysSection(routine, model: model)
             weekSection(routine, model: model)
             volumeSection(model)
+            }
+            .workoutListRow()
         }
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
@@ -119,11 +122,14 @@ struct RoutineEditorView: View {
     // MARK: Sections
 
     private func daysSection(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
-        Section("routine.section.days") {
+        let art = TrainingArt.assign(routine.days) { model.item(for: $0) }
+        return Section("routine.section.days") {
             ForEach(routine.days) { day in
                 NavigationLink {
                     RoutineDayView(routineId: routine.id, dayId: day.id)
                 } label: {
+                    HStack(spacing: Spacing.sm + 4) {
+                    TrainingThumb(art: art[day.id] ?? .full)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(verbatim: day.name).font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         if day.exercises.isEmpty {
@@ -134,6 +140,8 @@ struct RoutineEditorView: View {
                                 .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                         }
                     }
+                    }
+                    .padding(.vertical, Spacing.xs)
                 }
                 .accessibilityIdentifier("routine-day-\(day.name)")
                 .swipeActions(edge: .trailing) {

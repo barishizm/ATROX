@@ -9,6 +9,7 @@ struct HistoryView: View {
     @Environment(AppContainer.self) private var container
     @State private var model: HistoryModel?
     @State private var unavailable = false
+    @State private var items: [String: ExerciseListItem] = [:]
 
     var body: some View {
         Group {
@@ -35,6 +36,7 @@ struct HistoryView: View {
         unavailable = false
         let created = HistoryModel(context: context, events: container.historyEvents)
         model = created
+        items = await container.exerciseItems()
         await created.load()
     }
 
@@ -50,7 +52,7 @@ struct HistoryView: View {
                         .listRowBackground(Color.clear)
                 }
             } else {
-                Section("history.list") {
+                Section {
                     ForEach(model.workouts) { workout in
                         NavigationLink(value: WorkoutRoute.workoutDetail(id: workout.id)) { row(workout, model: model) }
                             .task { await model.loadMoreIfNeeded(current: workout) }
@@ -61,7 +63,11 @@ struct HistoryView: View {
                             }
                     }
                     if model.hasMore { ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear) }
+                } header: {
+                    Text("history.list").font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
+                        .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.sm, trailing: Spacing.xs))
                 }
+                .workoutListRow()
             }
         }
         .listStyle(.insetGrouped)
@@ -125,6 +131,16 @@ struct HistoryView: View {
     }
 
     private func row(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
+        HStack(spacing: Spacing.sm + 4) {
+            TrainingThumb(art: TrainingArt.of(workout, items: items))
+            rowText(workout, model: model)
+        }
+        .padding(.vertical, Spacing.xs)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("history-row")
+    }
+
+    private func rowText(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack {
                 Text(verbatim: model.title(of: workout, fallback: defaultTitle)).font(DSFont.headline)
@@ -133,12 +149,10 @@ struct HistoryView: View {
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
-                .foregroundStyle(DSColor.textSecondary).lineLimit(2)
+                .foregroundStyle(DSColor.textSecondary).lineLimit(1)
             Text(verbatim: "\(model.context.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
                 .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("history-row")
     }
 
     @ViewBuilder

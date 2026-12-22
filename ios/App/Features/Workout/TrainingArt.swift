@@ -52,6 +52,13 @@ enum TrainingArt: String {
         return result
     }
 
+    /// The picture of a workout that is already done.
+    static func of(_ workout: WorkoutSnapshot, items: [String: ExerciseListItem]) -> TrainingArt {
+        ranking(load: workout.exercises.enumerated().map { index, exercise in
+            (items[HistoryContext.id(of: exercise.ref)]?.primaryMuscles ?? [], Double(max(exercise.sets.count, 1)) * (index == 0 ? 2 : 1))
+        })[0]
+    }
+
     static func assign(_ routines: [RoutineSnapshot], items: [String: ExerciseListItem]) -> [UUID: TrainingArt] {
         routines.reduce(into: [:]) { result, routine in
             result.merge(assign(routine.days) { items[HistoryContext.id(of: $0)] }) { first, _ in first }
@@ -150,11 +157,29 @@ struct ListHeroPicture: View {
     }
 }
 
+/// A small square of the photograph, for rows that stand for a training day.
+struct TrainingThumb: View {
+    let art: TrainingArt
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 60
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+        Color.black
+            .overlay { art.image.resizable().scaledToFill() }
+            .frame(width: min(side, 84), height: min(side, 84))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.12), lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+}
+
 /// A program day as a picture card.
 struct PhotoCard: View {
     let art: TrainingArt
     let title: String
     let subtitle: String
+    /// A sentence between the title and the subtitle.
+    var detail: String?
     var badge: LocalizedStringKey?
     var titleFont = DSFont.title
 
@@ -167,6 +192,9 @@ struct PhotoCard: View {
             }
             Spacer(minLength: 0)
             Text(verbatim: title).font(titleFont).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
+            if let detail {
+                Text(verbatim: detail).font(DSFont.callout).foregroundStyle(.white.opacity(0.85)).lineLimit(2).multilineTextAlignment(.leading)
+            }
             Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
         }
         .padding(Spacing.md)

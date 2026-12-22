@@ -12,6 +12,8 @@ struct PaywallView: View {
     @Environment(\.locale) private var locale
     @State private var model: PaywallModel?
     @State private var showsAccountSheet = false
+    /// Status and navigation bar: the photograph starts behind them.
+    @State private var topInset: CGFloat = 0
 
     var body: some View {
         Group {
@@ -23,6 +25,7 @@ struct PaywallView: View {
         }
         .background(DSColor.background)
         .navigationTitle("paywall.main.title")
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil {
@@ -48,7 +51,8 @@ struct PaywallView: View {
     private func content(_ model: PaywallModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                header
+                PhotoHero(art: .deadlift, topInset: topInset, opening: 190) { header }
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                 benefits
                 if model.isPro {
                     proState(model)
@@ -58,18 +62,22 @@ struct PaywallView: View {
                     terms(model)
                 }
                 footer(model)
+                }
+                .padding(.horizontal, Spacing.md)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
-            .padding(Spacing.md)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Spacing.md)
         }
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
     }
 
     // MARK: Sections
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(feature.map(Self.headline) ?? "paywall.headline").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text(feature.map(Self.headline) ?? "paywall.headline").dsHero(size: 46, weight: .black).foregroundStyle(DSColor.textPrimary)
             Text("paywall.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
@@ -166,8 +174,8 @@ struct PaywallView: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
-            .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(isSelected ? DSColor.accent : .clear, lineWidth: 2))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(isSelected ? DSColor.accent : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

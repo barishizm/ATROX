@@ -23,6 +23,10 @@ struct WorkoutDetailView: View {
     @State private var repeatBlocked = false
     /// The exercise whose removal is being asked about: it takes its sets and records along.
     @State private var removing: WorkoutExerciseSnapshot?
+    @State private var items: [String: ExerciseListItem] = [:]
+    @State private var shift = ScrollShift()
+    /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
+    @State private var heroHeight: CGFloat = 480
     @Environment(\.locale) private var locale
 
     struct SetEdit: Identifiable {
@@ -45,6 +49,7 @@ struct WorkoutDetailView: View {
         }
         .workoutScreen()
         .navigationTitle("history.detail.title")
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
         .screenIdentifier("workout-detail-root")
@@ -59,6 +64,7 @@ struct WorkoutDetailView: View {
         unavailable = false
         let created = WorkoutDetailModel(id: workoutId, context: context, events: container.historyEvents)
         model = created
+        items = await container.exerciseItems()
         await created.load()
         nameText = created.workout?.name ?? ""
         notesText = created.workout?.notes ?? ""
@@ -77,14 +83,24 @@ struct WorkoutDetailView: View {
 
     private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         List {
+            heroSection(workout, model: model)
+            Group {
             headerSection(workout, model: model)
             ForEach(workout.exercises) { exercise in exerciseSection(exercise, model: model) }
             if model.isEditing {
                 Section { Button("history.addExercise", systemImage: "plus") { adding = true }.accessibilityIdentifier("history-add-exercise") }
             }
             actionsSection(workout, model: model)
+            }
+            .workoutListRow()
         }
         .listStyle(.insetGrouped)
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.y = y }
+        .background(alignment: .top) {
+            if !model.isEditing {
+                ListHeroPicture(art: TrainingArt.of(workout, items: items), height: heroHeight, shift: shift).transition(.opacity)
+            }
+        }
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .toolbar {
@@ -154,29 +170,47 @@ struct WorkoutDetailView: View {
 
     // MARK: Sections
 
+    /// Name, date and figures on the photograph; while editing, the fields below take over.
+    @ViewBuilder
+    private func heroSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+        if !model.isEditing {
+            Section {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text(verbatim: workout.name ?? LocalizedText.text("workout.title.default", locale: locale))
+                        .dsHero(size: 60, weight: .black).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(2).minimumScaleFactor(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    HStack(alignment: .top, spacing: Spacing.xl) {
+                        WorkoutFigure(value: model.durationText, label: "summary.duration")
+                        WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                    }
+                    .padding(.top, Spacing.sm)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 168)
+                .padding(.bottom, Spacing.lg)
+                .environment(\.colorScheme, .dark)
+                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { [shift] bottom in
+                    heroHeight = bottom + shift.y
+                }
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
     private func headerSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
             if model.isEditing {
                 TextField("summary.name.placeholder", text: $nameText).accessibilityIdentifier("history-name")
                 TextField("summary.notes.placeholder", text: $notesText, axis: .vertical).lineLimit(2...6)
                     .accessibilityIdentifier("history-notes")
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(verbatim: workout.name ?? LocalizedText.text("workout.title.default", locale: locale)).font(DSFont.display)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    if let notes = workout.notes {
-                        Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).padding(.top, Spacing.xs)
-                    }
-                }
-                .padding(.vertical, Spacing.xs)
+            } else if let notes = workout.notes {
+                Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             }
-            HStack(alignment: .top, spacing: Spacing.xl) {
-                WorkoutFigure(value: model.durationText, label: "summary.duration")
-                WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
-            }
-            .padding(.vertical, Spacing.xs)
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             layout {
                 Text("summary.feeling")

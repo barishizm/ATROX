@@ -128,30 +128,58 @@ struct WeeklySummaryView: View {
     }
 }
 
+/// One figure of the week over a full-height photograph.
 private struct StoryCardView: View {
     let card: WeeklyCard
 
-    var body: some View {
-        Card {
-            VStack(spacing: Spacing.md) {
-                if !card.value.isEmpty {
-                    Text(verbatim: card.value).font(.system(size: 64, weight: .heavy).width(.condensed).monospacedDigit())
-                        .foregroundStyle(DSColor.textPrimary)
-                        .minimumScaleFactor(0.4).lineLimit(1)
-                }
-                Label { Text(verbatim: card.title) } icon: { Image(systemName: card.icon).foregroundStyle(DSColor.accent) }
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                if card.isLoading {
-                    Text(verbatim: "Placeholder comment text that stands in while the coach writes.")
-                        .font(DSFont.body).multilineTextAlignment(.center).redacted(reason: .placeholder)
-                }
-                ForEach(card.lines, id: \.self) { line in
-                    Text(verbatim: line).font(DSFont.body).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(Spacing.md)
+    private var art: TrainingArt {
+        switch card.kind {
+        case .workouts: .full
+        case .volume: .deadlift
+        case .records: .push
+        case .scores: .shoulders
+        case .muscles: .pull
+        case .insight: .legs
+        case .coach: .chalk
+        case .restart: .rest
         }
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Spacer(minLength: 0)
+            Label { Text(verbatim: card.title) } icon: { Image(systemName: card.icon).foregroundStyle(DSColor.highlight) }
+                .font(DSFont.headline).foregroundStyle(.white)
+            if !card.value.isEmpty {
+                Text(verbatim: card.value).dsHero(size: 120, weight: .black).foregroundStyle(.white)
+                    .minimumScaleFactor(0.35).lineLimit(1)
+            }
+            if card.isLoading {
+                Text(verbatim: "Placeholder comment text that stands in while the coach writes.")
+                    .font(DSFont.body).redacted(reason: .placeholder)
+            }
+            ForEach(card.lines, id: \.self) { line in
+                Text(verbatim: line).font(DSFont.body).foregroundStyle(.white.opacity(0.85))
+            }
+        }
+        .padding(Spacing.lg)
+        .padding(.bottom, Spacing.md)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background {
+            Color.black
+                .overlay { art.image.resizable().scaledToFill() }
+                .overlay {
+                    LinearGradient(
+                        colors: [.black.opacity(0.05), .black.opacity(0.35), .black.opacity(0.95)],
+                        startPoint: UnitPoint(x: 0.5, y: 0.2), endPoint: UnitPoint(x: 0.5, y: 0.95)
+                    )
+                }
+                .accessibilityHidden(true)
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("weekly-card-\(card.kind.rawValue)")
     }
