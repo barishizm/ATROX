@@ -35,7 +35,7 @@ struct GuestLinkDialogs: ViewModifier {
                 Button("guest.link.discard", role: .destructive) { Task { await container.answerGuestLink(.discard) } }
                 Button("guest.link.notNow", role: .cancel) { Task { await container.answerGuestLink(.notNow) } }
             } message: { question in
-                Text("guest.link.message \(question.workouts)")
+                question.workouts > 0 ? Text("guest.link.message \(question.workouts)") : Text("guest.link.message.other")
             }
             .alert("workout.error.title", isPresented: Binding(
                 get: { isActive && container.guestLinkFailed }, set: { if !$0 { container.guestLinkFailed = false } }
@@ -43,6 +43,20 @@ struct GuestLinkDialogs: ViewModifier {
                 Button("workout.ok", role: .cancel) {}
             } message: {
                 Text("guest.link.failed")
+            }
+            .alert("guest.link.done", isPresented: Binding(
+                get: { isActive && container.guestLinkDone }, set: { if !$0 { container.guestLinkDone = false } }
+            )) {
+                Button("workout.ok", role: .cancel) {}
+            } message: {
+                Text("guest.link.done.message")
+            }
+            .alert("workout.error.title", isPresented: Binding(
+                get: { isActive && container.guestEraseFailed }, set: { if !$0 { container.guestEraseFailed = false } }
+            )) {
+                Button("workout.ok", role: .cancel) {}
+            } message: {
+                Text("guest.erase.failed")
             }
     }
 }

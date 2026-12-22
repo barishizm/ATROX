@@ -103,7 +103,8 @@ struct WorkoutCSVTests {
         ), userId: testUser)
         let utc = TimeZone(identifier: "UTC")!
         let text = WorkoutCSV.text([workout], names: [.catalog("bench"): "Bench Press"], timeZone: utc)
-        let back = try ImportParser.parse(Data(text.utf8), timeZone: utc).withWeights(in: .kilograms)
+        let back = try ImportParser.parse(Data(text.utf8), timeZone: utc)
+        #expect(!back.needsUnit, "its own file says kilograms, whatever unit the reader uses")
         let first = try #require(back.workouts.first)
         #expect(first.name == "Üst, ağır" && first.start == start && first.end == start.addingTimeInterval(4500))
         #expect(first.notes == "said \"easy\"" && first.exercises[0].name == "Bench Press")
@@ -142,6 +143,25 @@ struct ExerciseMatcherTests {
     @Test func whatWasWorkedOutIsOnlyLikely() throws {
         let matcher = try matcher()
         guard case .likely = matcher.match("Shrug (Smith Machine)") else { Issue.record("should be a guess"); return }
+    }
+
+    /// 40 kg of help on a dip is not a dip at body weight.
+    @Test func helpNeverBecomesThePlainExercise() throws {
+        let matcher = try matcher()
+        #expect(matcher.match("Chest Dip (Assisted)") == .none(muscle: "triceps"))
+        #expect(matcher.match("Triceps Dip (Assisted)") == .none(muscle: "triceps"))
+    }
+
+    /// Close, but another movement or another tool: shown for a look.
+    @Test(arguments: ["Kettlebell Swing", "Back Extension (Machine)", "Lateral Raise (Cable)"])
+    func aCloseExerciseIsNotCertain(name: String) throws {
+        if case .certain(let id) = try matcher().match(name) { Issue.record("\(name) → \(id)") }
+    }
+
+    @Test func aPlainNameMeansThePlainMovement() throws {
+        let matcher = try matcher()
+        #expect(matcher.match("Clean (Barbell)") == .certain("clean"))
+        #expect(matcher.match("Walking Lunge") == .certain("bodyweight-walking-lunge"))
     }
 
     @Test func unknownNamesPointToAMuscleOrNothing() throws {
@@ -196,10 +216,60 @@ struct WorkoutImporterTests {
         #expect(try await records.current(userId: testUser, ref: .catalog("bench")).first { $0.metric == .weight }?.value == 83)
         #expect(try await own.all(userId: testUser).map(\.input.name) == ["Belt Thing"])
 
-        #expect(try await importer.alreadyHere(file, userId: testUser) == 4)
+        #expect(try await importer.alreadyHere(file, userId: testUser).count == 4)
         let again = try await importer.run(file, choices: choices, userId: testUser)
         #expect(again.workoutIds.isEmpty && again.alreadyHere == 4 && again.customExerciseIds.isEmpty)
         #expect(try await own.all(userId: testUser).count == 1)
+    }
+
+    /// The files have no time zone: read again two hours further west, every start is two hours later.
+    @Test(arguments: [2.0, -9.5, 13.75])
+    func theSameFileReadInAnotherTimeZoneIsNotNew(hours: Double) async throws {
+        let (workouts, _, importer, _) = try make()
+        let file = history(6)
+        _ = try await importer.run(file, choices: choices, userId: testUser)
+        var moved = file
+        for index in moved.workouts.indices {
+            // Summer time makes some of them an hour off the rest.
+            let shift = (hours + (index < 2 ? 1 : 0)) * 3600
+            moved.workouts[index].start += shift
+            moved.workouts[index].end += shift
+        }
+        #expect(try await importer.alreadyHere(moved, userId: testUser).count == 6)
+        #expect(try await importer.run(moved, choices: choices, userId: testUser).workoutIds.isEmpty)
+        #expect(try await workouts.finishedDates(userId: testUser).count == 6)
+    }
+
+    @Test func otherWorkoutsNearbyAreNew() async throws {
+        let (_, _, importer, _) = try make()
+        _ = try await importer.run(history(3), choices: choices, userId: testUser)
+        var other = history(3)
+        for index in other.workouts.indices {
+            other.workouts[index].start += 7200
+            other.workouts[index].end += 7200 + Double(index + 1) * 60
+        }
+        #expect(try await importer.alreadyHere(other, userId: testUser).isEmpty, "same names, other lengths")
+    }
+
+    /// A leg press logged with both sides together; this app counts one side.
+    @Test func weightsOfBothSidesAreHalved() async throws {
+        let (workouts, _, importer, _) = try make()
+        _ = try await importer.run(
+            history(1, exercise: "Leg Press (Machine)", weight: 200), choices: ["Leg Press (Machine)": .catalog("leg-press")],
+            halved: ["Leg Press (Machine)"], userId: testUser
+        )
+        let row = try #require(try await workouts.finishedWorkouts(userId: testUser, before: nil, limit: 1).first?.exercises.first)
+        #expect(row.sets.map(\.input.weightKg) == [100, 100])
+    }
+
+    /// The workouts are stored when the records are worked out: a failure there is not a failed import.
+    @Test func aRecordFailureDoesNotLoseTheReceipt() async throws {
+        struct Broken: PersonalRecordDetecting {
+            func records(for set: SetSnapshot, ref: ExerciseRef, userId: UUID, workoutId: UUID) async throws -> [PersonalRecordHit] { [] }
+            func exerciseChanged(ref: ExerciseRef, userId: UUID) async throws { throw DataError.invalidValue("test") }
+        }
+        let importer = WorkoutImporter(modelContainer: try DataStore.inMemory(), records: Broken())
+        #expect(try await importer.run(history(2), choices: choices, userId: testUser).workoutIds.count == 2)
     }
 
     @Test func undoTakesTheImportBackAndNothingElse() async throws {

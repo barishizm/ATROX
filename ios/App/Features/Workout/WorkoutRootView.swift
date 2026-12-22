@@ -118,15 +118,21 @@ struct WorkoutRootView: View {
         // Weeks in words, no flame: the flame counts days (Calories, rewards) and the two must not look alike.
         let streak = today?.facts?.streakWeeks ?? 0
         Button { router.push(.weeklySummary) } label: {
-            Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
-                .foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textSecondary)
+            Group {
+                if streak > 0 {
+                    Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.highlight)
+                } else {
+                    // "0 weeks" says nothing; the button still opens the week.
+                    Image(systemName: "calendar")
+                }
+            }
                 .padding(.horizontal, Spacing.sm)
                 .frame(minHeight: HitTarget.minimum)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("workout.streak.a11y \(streak)"))
-        .accessibilityHint(Text("weekly.title"))
+        .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
+        .accessibilityHint(streak > 0 ? Text("weekly.title") : Text(verbatim: ""))
         .accessibilityIdentifier("workout-streak")
         Button { router.push(.history) } label: {
             Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
@@ -222,8 +228,10 @@ struct WorkoutRootView: View {
             }
             WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                 .accessibilityIdentifier("workout-create")
-            WorkoutQuietButton(title: "import.empty.button") { container.importRequest = ImportRequest() }
-                .accessibilityIdentifier("workout-import")
+            if (today?.facts?.finishedWorkouts ?? 0) == 0 {
+                WorkoutQuietButton(title: "import.empty.button") { container.importRequest = ImportRequest() }
+                    .accessibilityIdentifier("workout-import")
+            }
         }
         .padding(.top, Spacing.md)
     }

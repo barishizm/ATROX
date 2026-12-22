@@ -73,7 +73,7 @@ struct CoachMessageRow: View {
             }
         }
         .fixedSize()
-        .accessibilityIdentifier("coach-message-photos")
+        .screenIdentifier("coach-message-photos")
     }
 
     private func fileChip(_ file: CoachMessage.Attachment) -> some View {
@@ -102,7 +102,7 @@ struct CoachMessageRow: View {
                     if message.status == .partial { partialNote }
                     if message.status == .complete { actions }
                 }
-                .accessibilityIdentifier("coach-answer")
+                .screenIdentifier("coach-answer")
             }
             ForEach(message.proposals) { proposal in
                 ProposalCardView(proposal: proposal, model: model)

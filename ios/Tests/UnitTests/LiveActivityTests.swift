@@ -88,6 +88,27 @@ private struct Fixture {
         #expect(state.completedSets == 4 && state.totalSets == 4)
     }
 
+    @Test func carriesTheSetToDoAndWhatToLift() async throws {
+        let f = try await Fixture()
+        let sets = f.setIds(f.bench)
+        func state() throws -> WorkoutActivityAttributes.ContentState {
+            WorkoutActivityMapper.state(
+                workout: try #require(f.session.workout), order: f.session.order, rest: nil, now: f.t0,
+                target: { "\(Int($0.weightKg)) kg × \($0.reps)" }, name: { _ in "Bench Press" }
+            )
+        }
+        #expect(try state().setId == nil, "no reps yet: nothing to log from the Lock Screen")
+
+        try await f.session.editSet(sets[1]) { $0.weightKg = 80; $0.reps = 8 }
+        try await f.session.editSet(sets[0]) { $0.weightKg = 75; $0.reps = 10 }
+        #expect(try state().setId == sets[0] && (try state().target) == "75 kg × 10")
+        try await f.session.completeSet(sets[0])
+        #expect(try state().setId == sets[1] && (try state().target) == "80 kg × 8")
+
+        let final = WorkoutActivityMapper.finalState(of: try state(), endedAt: f.t0)
+        #expect(final.setId == nil && final.target == nil)
+    }
+
     @Test func restWindowIsOnlyIncludedWhileItIsRunning() async throws {
         let f = try await Fixture()
         let workout = try #require(f.session.workout)
@@ -231,15 +252,36 @@ private struct Fixture {
 }
 
 @MainActor
-@Suite struct RestCommandCenterTests {
+@Suite struct LockScreenCompletionTests {
+    @Test func completesTheShownSetOnceAndStartsTheRest() async throws {
+        let f = try await Fixture()
+        let set = f.setIds(f.bench)[0]
+        try await f.session.editSet(set) { $0.weightKg = 62.5; $0.reps = 8 }
+        let model = ActiveWorkoutModel(session: f.session, unit: .kilograms, rest: f.rest, decimalSeparator: ",") { [] }
+        #expect(model.targetText(try #require(f.session.set(set)).input) == "62,5 kg × 8")
+        #expect(model.targetText(SetInput(weightKg: 0, reps: 12)) == "× 12")
+
+        await model.completeFromLockScreen(set)
+        #expect(f.session.set(set)?.input.isCompleted == true)
+        #expect(f.rest.run != nil)
+
+        await model.completeFromLockScreen(set)
+        #expect(f.session.set(set)?.input.isCompleted == true, "a second tap does not take the set back")
+        await model.completeFromLockScreen(UUID())
+        #expect(f.session.workout?.exercises.flatMap(\.sets).filter(\.input.isCompleted).count == 1)
+    }
+}
+
+@MainActor
+@Suite struct WorkoutCommandCenterTests {
     @Test func commandsReachTheHandler() async {
-        var received: [RestCommand] = []
-        RestCommandCenter.shared.handler = { received.append($0) }
-        await RestCommandCenter.shared.send(.skip)
-        await RestCommandCenter.shared.send(.adjust(seconds: 15))
+        var received: [WorkoutCommand] = []
+        WorkoutCommandCenter.shared.handler = { received.append($0) }
+        await WorkoutCommandCenter.shared.send(.skip)
+        await WorkoutCommandCenter.shared.send(.adjust(seconds: 15))
         #expect(received == [.skip, .adjust(seconds: 15)])
-        RestCommandCenter.shared.handler = nil
-        await RestCommandCenter.shared.send(.skip)
+        WorkoutCommandCenter.shared.handler = nil
+        await WorkoutCommandCenter.shared.send(.skip)
         #expect(received.count == 2, "no handler: ignored")
     }
 }

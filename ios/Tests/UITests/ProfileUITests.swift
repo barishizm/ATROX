@@ -75,7 +75,11 @@ final class ProfileUITests: XCTestCase {
         field.press(forDuration: 1.0)
         app.menuItems["Select All"].firstMatch.tap()
         field.typeText("60")
-        app.buttons["Save"].tap()
+        // Save waits below until the keyboard is gone.
+        app.buttons["measurement-done"].tap()
+        let save = app.buttons["measurement-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), app.debugDescription)
+        save.tap()
         XCTAssertTrue(app.staticTexts["60 kg"].waitForExistence(timeout: 10), app.debugDescription)
     }
 

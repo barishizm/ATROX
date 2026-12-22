@@ -23,6 +23,9 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | next |
 | 16 | Numbers in the user's format (U5) | 2 | 1 | done |
 | 17 | Rating prompt after a good workout | 3 | 1 | built and tested, not seen |
+| 19 | Lock Screen: next set with its weight, "Set done" without unlocking | 5 | 2 | done |
+| 20 | Second review: guest hand-over, import scale and time zones, score history, export | 5 | 3 | done |
+| 21 | Say when a weight counts one side or one hand | 4 | 1 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -52,12 +55,8 @@ records, scores and score history are rebuilt.
 
 **12.** While resting, the bar shows the countdown and the next set.
 
-## Pick up here (stopped 2026-12-22 04:10, usage limit)
+## Pick up here
 
-1. Run `tools/autopilot/test.sh ui`. The last run was stopped after 14 tests with five failures: three in `CoachUITests` (the consent
-   buttons were hidden behind the container's identifier; `screenIdentifier` should fix it, not rerun yet) and two in
-   `AccessibilityAuditUITests` ("Contrast failed" on a tab, "Hit area is too small" in the live workout). The audit now prints
-   the element (`AUDIT ...` lines in `ui.log`). There is no UI baseline from before this run, so whether they are old is unknown.
-2. Picture the level list, the subscription row and the import on iPhone 14: `tools/autopilot/tour.sh OUT testLibrary testProfile`.
-3. Item 15: light appearance, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish.
-4. Second independent review (items 8 to 18), then a fresh audit.
+1. Item 15: light appearance, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish; look at everything marked "not seen".
+2. Item 14: remaining system glass on back buttons and sheet buttons.
+3. Fresh audit of the whole app, then research and new items.

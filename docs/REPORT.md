@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 04:10. **Kullanım sınırı nedeniyle 1 saat 50 dakikada durdu; 24 saatlik hedef tamamlanmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 08:45. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
@@ -31,8 +31,13 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 13 | Seviyeler kilo olarak | Hareket skoru sayfasındaki okunmayan grafik yerine her seviyenin kaç kilo istediği ve senin yerin. | Test. Simülatörde henüz görülmedi |
 | 14 | Değerlendirme isteği ve abonelik satırı | İyi geçen bir antrenmandan sonra (en az 8 antrenman) App Store puanı istenir; Ayarlar'da abonelik satırı var. | Kural testli; ikisi de simülatörde görülmedi |
 
-**Açık sorun:** UI testlerinin son koşusu 14 testten sonra durduruldu ve 5'i başarısızdı (3 koç onayı, 2 erişilebilirlik). Koç
-için bir düzeltme yazıldı ama yeniden koşulmadı. Bu çalışmadan önceki UI sonucu alınmadığı için eski mi yeni mi bilinmiyor.
+| 15 | Kilit ekranından set bitirme | Kilit ekranında sıradaki setin kilosu ve tekrarı yazıyor; "Set tamam" telefonu açmadan seti kaydedip dinlenmeyi başlatıyor. | Simülatörde basılarak denendi + testler |
+| 16 | Ağırlığın neyi saydığı | Leg press, hack squat ve calf press skorda **tek taraf** olarak sayılıyor ama uygulama bunu yazmıyordu; iki tarafın toplamını giren kişinin skoru yaklaşık iki kat yüksek çıkıyordu. Artık sütunda "KG/TARAF" (dumbbell'da "KG/EL") yazıyor, içe aktarma da soruyor. | Testler. Simülatörde henüz görülmedi |
+| 17 | İkinci incelemenin bulduğu 13 hata | Hesapsız kaydedilen gelişim fotoğrafları artık hesaba geliyor; kullanımdaki bir hesaba sormadan hiçbir şey karışmıyor; başka saat diliminde aynı dosya ikinci kez eklenmiyor; içe aktarma eski skorları bugünkü kiloyla yeniden yazmıyor. | Her biri için test |
+
+UI testlerinde kalan beş hata kapandı: üçü benim eklediğim bir hataydı (koç onay düğmeleri bulunamıyordu), biri eskimiş bir
+testti, biri de koçun "Uygulandı" çubuğundaki küçük düğmelerdi. Erişilebilirlik denetimi siyah üstüne beyaz yazıyı da "kontrast
+hatası" sayabildiği için artık her uyarıyı ekrandaki piksellerden ölçüyor; sınır yine 4,5:1.
 
 Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim eklediğim). Dokuzu testleriyle düzeltildi; biri
 (eski ortak favori listesinin hangi hesaba ait olduğu bilinemiyor) yalnızca eski TestFlight kullanıcılarını etkiliyor.
@@ -53,15 +58,18 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 532, DataKit 590, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testleri: yukarıdaki açık soruna bak.
+Derleme başarılı. Testler: uygulama 539, DataKit 600, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinde kalanlar düzeltilip tek tek geçti; tam UI koşusu bir sonraki turda tekrarlanacak.
 
 ## Gerçek cihazda bakman gerekenler
 
 - Tuş takımında ✓ basınca titreşim ve dinlenme çubuğunun gelişi.
 - Süpersette sıradaki sete kayma ve "geri al" çubuğu.
-- Kilit ekranındaki etkinlik: süpersette eşin adını göstermeli.
+- Kilit ekranında "Set tamam": telefon kilitliyken seti kaydetmeli, süpersette eşin adını göstermeli.
 
 ## Senden beklenenler
+
+**Leg press, hack squat ve calf press kayıtlarına bak:** iki tarafın toplamını girdiysen skorun olduğundan yüksek. Eski kayıtlara
+dokunmadım, çünkü hangisini girdiğini bilemem.
 
 Elinde gerçek bir Strong veya Hevy dışa aktarma dosyası varsa Ayarlar › Antrenmanları içe aktar ile dene.
 

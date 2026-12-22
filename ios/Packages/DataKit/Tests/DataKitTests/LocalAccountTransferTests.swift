@@ -62,13 +62,41 @@ struct LocalAccountTransferTests {
         #expect(try count(container, guest).values.allSatisfy { $0 == 0 })
     }
 
+    /// The account's 100 kg and the guest's 60 kg cannot both be the record: worked out again from all workouts.
+    @Test func recordsAreLeftToBeWorkedOutAgain() async throws {
+        let container = try DataStore.inMemory()
+        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
+        let records = SwiftDataPersonalRecordService(modelContainer: container)
+        for (user, kg, ago) in [(testUser, 100.0, 90_000.0), (guest, 60.0, 3600.0)] {
+            try await workouts.start(WorkoutDraft(startedAt: Date(timeIntervalSinceNow: -ago), endedAt: Date(), exercises: [
+                WorkoutExerciseDraft(ref: .catalog("bench"), sets: [SetInput(weightKg: kg, reps: 5, isCompleted: true)]),
+            ]), userId: user)
+            try await records.exerciseChanged(ref: .catalog("bench"), userId: user)
+        }
+        let refs = try await LocalAccountTransfer(modelContainer: container).move(from: guest, to: testUser, accountIsNew: false)
+        #expect(refs == [.catalog("bench")])
+        for ref in refs { try await records.exerciseChanged(ref: ref, userId: testUser) }
+        #expect(try await records.current(userId: testUser, ref: .catalog("bench")).filter { $0.metric == .weight }.map(\.value) == [100])
+    }
+
+    /// The weigh-in from the first questions alone is nothing to ask about; a meal or a program is.
+    @Test func tellsWhetherThereIsAnythingToMove() async throws {
+        let container = try DataStore.inMemory()
+        let transfer = LocalAccountTransfer(modelContainer: container)
+        let measurements = SwiftDataMeasurementRepository(modelContainer: container)
+        _ = try await measurements.add(MeasurementInput(date: Date(), weightKg: 70), userId: guest)
+        #expect(try await transfer.contents(userId: guest).isEmpty)
+        _ = try await measurements.add(MeasurementInput(date: Date(), weightKg: 71), userId: guest)
+        #expect(try await transfer.contents(userId: guest) == .init(workouts: 0, hasOther: true))
+    }
+
     @Test func erasingLeavesOtherRowsAlone() async throws {
         let container = try await seeded()
         let context = ModelContext(container)
         context.insert(measurement(80, on: Date(), now: Date()))
         try context.save()
         let transfer = LocalAccountTransfer(modelContainer: container)
-        #expect(try await transfer.workoutCount(userId: guest) == 48)
+        #expect(try await transfer.contents(userId: guest) == .init(workouts: 48, hasOther: true))
         try await transfer.erase(userId: guest)
         #expect(try count(container, guest).values.allSatisfy { $0 == 0 })
         #expect(try count(container, testUser)[.bodyMeasurements] == 1)

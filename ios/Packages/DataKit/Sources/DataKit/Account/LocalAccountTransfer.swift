@@ -16,14 +16,25 @@ public struct LocalAccountTransfer: Sendable {
 
     /// - Parameter accountIsNew: the account was just created. An account that has been used before keeps its own
     ///   profile, settings and food target; only one row of each can exist and those were set up first.
-    public func move(from guest: UUID, to user: UUID, accountIsNew: Bool) async throws {
-        guard guest != user else { return }
-        try await Worker(modelContainer: modelContainer).move(from: guest, to: user, accountIsNew: accountIsNew, now: clock())
+    /// - Returns: exercises whose records have to be worked out again once the account's own workouts are here too. Two
+    ///   sets of records cannot simply be put together: only one of them holds.
+    @discardableResult
+    public func move(from guest: UUID, to user: UUID, accountIsNew: Bool) async throws -> Set<ExerciseRef> {
+        guard guest != user else { return [] }
+        return try await Worker(modelContainer: modelContainer).move(from: guest, to: user, accountIsNew: accountIsNew, now: clock())
     }
 
-    /// Finished workouts logged under `userId`, to tell the person what is about to move.
-    public func workoutCount(userId: UUID) async throws -> Int {
-        try await Worker(modelContainer: modelContainer).workoutCount(userId: userId)
+    /// What someone logged here.
+    public struct Contents: Sendable, Equatable {
+        public var workouts: Int
+        /// Programs, food, exercises or weigh-ins; the one weigh-in of the first questions does not count.
+        public var hasOther: Bool
+        public var isEmpty: Bool { workouts == 0 && !hasOther }
+    }
+
+    /// What is logged under `userId`, to tell the person what is about to move.
+    public func contents(userId: UUID) async throws -> Contents {
+        try await Worker(modelContainer: modelContainer).contents(userId: userId)
     }
 
     /// Deletes every row of `userId` from the device.
@@ -38,9 +49,13 @@ public struct LocalAccountTransfer: Sendable {
         /// Worked out from the workouts, with ids made from the user's id: dropped here and calculated again.
         private static let derived: Set<SyncTable> = [.scoreSnapshots, .insights]
 
-        func move(from guest: UUID, to user: UUID, accountIsNew: Bool, now: Date) throws {
+        func move(from guest: UUID, to user: UUID, accountIsNew: Bool, now: Date) throws -> Set<ExerciseRef> {
+            let records = accountIsNew ? [] : try modelContext.fetch(PersonalRecord.syncDescriptor(.user(guest)))
+            let stale = Set(records.filter { $0.deletedAt == nil }.compactMap { ExerciseRef(exerciseId: $0.exerciseId, customExerciseId: $0.customExerciseId) })
             for table in SyncTable.allCases {
-                if Self.derived.contains(table) || (Self.single.contains(table) && !accountIsNew) {
+                if table == .personalRecords, !accountIsNew {
+                    try delete(table.modelType, userId: guest)
+                } else if Self.derived.contains(table) || (Self.single.contains(table) && !accountIsNew) {
                     try delete(table.modelType, userId: guest)
                 } else if table == .nutritionTargets {
                     try moveTarget(from: guest, to: user, now: now)
@@ -53,6 +68,7 @@ public struct LocalAccountTransfer: Sendable {
                 consent.syncState = .pending
             }
             try modelContext.save()
+            return stale
         }
 
         func erase(userId: UUID) throws {
@@ -63,10 +79,18 @@ public struct LocalAccountTransfer: Sendable {
             try modelContext.save()
         }
 
-        func workoutCount(userId: UUID) throws -> Int {
-            try modelContext.fetchCount(FetchDescriptor<Workout>(predicate: #Predicate {
+        func contents(userId: UUID) throws -> Contents {
+            let workouts = try modelContext.fetchCount(FetchDescriptor<Workout>(predicate: #Predicate {
                 $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil
             }))
+            let others: [SyncTable] = [.workouts, .routines, .customExercises, .foodEntries, .diaryLogs]
+            let hasOther = try others.contains { try live($0.modelType, userId: userId) > 0 }
+                || live(BodyMeasurement.self, userId: userId) > 1
+            return Contents(workouts: workouts, hasOther: hasOther)
+        }
+
+        private func live<M: SyncableModel>(_ type: M.Type, userId: UUID) throws -> Int {
+            try modelContext.fetch(M.syncDescriptor(.user(userId))).count { $0.deletedAt == nil }
         }
 
         private func rekey<M: SyncableModel>(_ type: M.Type, from guest: UUID, to user: UUID, now: Date) throws {

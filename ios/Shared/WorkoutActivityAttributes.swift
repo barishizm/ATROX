@@ -12,6 +12,10 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         /// 1-based number of the set in progress and how many sets the exercise has ("Bench Press · 2/4").
         var setNumber: Int
         var setCount: Int
+        /// The set to do now, for the "done" button; nil when nothing is open or it has no reps to log yet.
+        var setId: UUID?
+        /// What to lift in that set, in the user's unit ("80 kg × 8").
+        var target: String?
         /// Whole workout, for the summary.
         var completedSets: Int
         var totalSets: Int

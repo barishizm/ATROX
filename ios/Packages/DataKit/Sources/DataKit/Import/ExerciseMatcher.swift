@@ -32,6 +32,8 @@ public struct ExerciseMatcher: Sendable {
     public func match(_ name: String) -> Match {
         let (base, equipment) = Self.split(name)
         let key = Self.key(base)
+        // Help is not load: an assisted dip is not a dip with less weight, so it never becomes the plain exercise.
+        if equipment == "assisted", Self.table["\(key)|assisted"] == nil { return .none(muscle: Self.muscle(for: key)) }
         if let equipment, let id = Self.table["\(key)|\(equipment)"], known.contains(id) { return .certain(id) }
         if equipment == nil, let id = Self.table[key], known.contains(id) { return .certain(id) }
         if let id = byName[Self.key(name)] ?? byName[Self.key([equipment ?? "", base].joined(separator: " "))] { return .certain(id) }
@@ -111,7 +113,8 @@ public struct ExerciseMatcher: Sendable {
         let hints: [(String, String)] = [
             ("leg curl", "hamstrings"), ("hamstring", "hamstrings"), ("leg press", "quadriceps"), ("calf", "calves"), ("hip thrust", "glutes"),
             ("glute", "glutes"), ("kickback", "glutes"), ("squat", "quadriceps"), ("lunge", "quadriceps"), ("leg", "quadriceps"), ("deadlift", "lower_back"),
-            ("tricep", "triceps"), ("skull", "triceps"), ("pushdown", "triceps"), ("wrist", "forearms"), ("grip", "forearms"), ("curl", "biceps"),
+            ("tricep", "triceps"), ("skull", "triceps"), ("pushdown", "triceps"), ("dip", "triceps"), ("swing", "glutes"),
+            ("wrist", "forearms"), ("grip", "forearms"), ("curl", "biceps"),
             ("bicep", "biceps"), ("shrug", "traps"), ("lateral raise", "shoulders"), ("shoulder", "shoulders"), ("overhead", "shoulders"),
             ("delt", "shoulders"), ("raise", "shoulders"), ("pulldown", "lats"), ("pull up", "lats"), ("chin up", "lats"), ("lat", "lats"),
             ("row", "middle_back"), ("back", "middle_back"), ("fly", "chest"), ("chest", "chest"), ("bench", "chest"), ("push up", "chest"),
@@ -180,7 +183,8 @@ public struct ExerciseMatcher: Sendable {
     standing leg curl, standing leg curl|machine = standing-leg-curl
     lunge|dumbbell, walking lunge|dumbbell, lunge = dumbbell-lunges
     lunge|barbell = barbell-lunge
-    walking lunge|barbell, walking lunge = barbell-walking-lunge
+    walking lunge|barbell = barbell-walking-lunge
+    walking lunge, walking lunge|bodyweight = bodyweight-walking-lunge
     reverse lunge|dumbbell, reverse lunge = dumbbell-rear-lunge
     step up|barbell = barbell-step-ups
     hip thrust|barbell, hip thrust = barbell-hip-thrust
@@ -198,8 +202,7 @@ public struct ExerciseMatcher: Sendable {
     trap bar deadlift, deadlift|trap = trap-bar-deadlift
     rack pull|barbell, rack pull = rack-pulls
     good morning|barbell, good morning = good-morning
-    back extension, back extension|machine, back extension|weighted, hyperextension, back extension|bodyweight = hyperextensions-back-extensions
-    kettlebell swing, swing|kettlebell = one-arm-kettlebell-swings
+    back extension, back extension|weighted, hyperextension, back extension|bodyweight = hyperextensions-back-extensions
     bent over row|barbell, barbell row, bent over row, pendlay row|barbell, pendlay row = bent-over-barbell-row
     bent over row|dumbbell = bent-over-two-dumbbell-row
     dumbbell row, row|dumbbell, one arm dumbbell row, single arm dumbbell row, bent over one arm row|dumbbell = one-arm-dumbbell-row
@@ -225,7 +228,6 @@ public struct ExerciseMatcher: Sendable {
     push press|barbell, push press = push-press
     lateral raise|dumbbell, lateral raise, side lateral raise = side-lateral-raise
     seated lateral raise|dumbbell = seated-side-lateral-raise
-    lateral raise|cable, single arm lateral raise|cable = cable-seated-lateral-raise
     front raise|dumbbell, front raise = front-two-dumbbell-raise
     rear delt reverse fly|dumbbell, reverse fly|dumbbell, rear delt fly|dumbbell, reverse fly = reverse-flyes
     rear delt reverse fly|machine, reverse fly|machine, rear delt fly|machine, reverse pec deck = reverse-machine-flyes
@@ -266,7 +268,8 @@ public struct ExerciseMatcher: Sendable {
     russian twist, russian twist|weighted, russian twist|bodyweight = russian-twist
     sit up, sit up|bodyweight, sit up|weighted = sit-up
     ab wheel, ab wheel rollout = ab-roller
-    clean, power clean|barbell, power clean = power-clean
+    clean|barbell, clean = clean
+    power clean|barbell, power clean = power-clean
     hang clean|barbell, hang clean = hang-clean
     clean and jerk|barbell, clean and jerk = clean-and-jerk
     snatch|barbell, snatch = snatch

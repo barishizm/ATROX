@@ -11,6 +11,7 @@ import Testing
     private let items = [
         ExerciseListItem(id: "barbell-bench-press-medium-grip", nameEn: "Barbell Bench Press", nameTr: "Barbell Bench Press", equipment: "barbell"),
         ExerciseListItem(id: "dumbbell-shoulder-press", nameEn: "Dumbbell Shoulder Press", nameTr: "Dumbbell Omuz Press", equipment: "dumbbell"),
+        ExerciseListItem(id: "leg-press", nameEn: "Leg Press", nameTr: "Leg Press", equipment: "machine", loadConvention: "per_side"),
     ]
 
     private func file(_ rows: [String]) throws -> URL {
@@ -48,6 +49,33 @@ import Testing
         let stored = try #require(try await workouts.finishedWorkouts(userId: userId, before: nil, limit: 5).first)
         #expect(stored.exercises.count == 1)
         #expect(abs(stored.exercises[0].sets[0].input.weightKg - 45.359) < 0.001, "pounds, as answered")
+    }
+
+    /// Here a leg press counts one side; the file has both, which is how most people write it down.
+    @Test(arguments: [(true, 50.0), (false, 100.0)])
+    func aLegPressIsShownForALookAndHalved(both: Bool, kilograms: Double) async throws {
+        let (model, workouts, _) = try make()
+        model.unit = .kilograms
+        await model.read(try file(["2025-01-15 10:30:00,Legs,1h,Leg Press (Machine),1,100,8,0,0,,,"]))
+        let row = try #require(model.toCheck.first)
+        #expect(model.countsOneSide(row) && row.isBothSides && model.canAdd)
+        model.setBothSides(both, for: row.name)
+        await model.add()
+        let stored = try #require(try await workouts.finishedWorkouts(userId: userId, before: nil, limit: 1).first)
+        #expect(stored.exercises[0].sets[0].input.weightKg == kilograms)
+    }
+
+    /// The count is what will be added, and an import without anything new leaves the last one's way back alone.
+    @Test func aWorkoutWithNothingLeftIsNotCounted() async throws {
+        let (model, _, _) = try make()
+        await model.read(try file([rows[0]]))
+        await model.add()
+        let first = try #require(model.lastReceipt)
+        model.startOver()
+        await model.read(try file([rows[0], "2025-02-15 10:30:00,Upper,1h,MURPH,1,0,20,0,0,,,"]))
+        model.choose(.leaveOut, for: "MURPH")
+        #expect(model.alreadyHere == 1 && model.newWorkouts == 0 && !model.canAdd)
+        #expect(model.lastReceipt == first)
     }
 
     @Test func theLastImportCanBeTakenBackLater() async throws {

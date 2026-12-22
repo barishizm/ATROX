@@ -69,7 +69,7 @@ struct MuscleOverviewView: View {
                 Card { selection(row) }.transition(.opacity)
             }
         }
-        .accessibilityIdentifier("muscle-map")
+        .screenIdentifier("muscle-map")
     }
 
     /// The picked muscle: name and group, its figure and change, and the one way into its page.
@@ -118,7 +118,7 @@ struct MuscleOverviewView: View {
         }
         .padding(.horizontal, Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("muscle-legend")
+        .screenIdentifier("muscle-legend")
     }
 
     /// "Not scored" (the figure's own grey) and the six levels, each beside its colour.

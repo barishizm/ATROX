@@ -602,9 +602,11 @@ struct CoachChatView: View {
                 Label("coach.banner.applied", systemImage: "checkmark.circle.fill").foregroundStyle(DSColor.success)
                 Spacer()
                 if let routineId {
-                    Button("coach.banner.open") {
+                    Button {
                         model.banner = nil
                         container.requestedRoutine = routineId
+                    } label: {
+                        Text("coach.banner.open").frame(minHeight: HitTarget.minimum).contentShape(.rect)
                     }
                     .accessibilityIdentifier("coach-open-program")
                 }
@@ -615,13 +617,15 @@ struct CoachChatView: View {
                 Label("coach.banner.memoryRemoved", systemImage: "trash").foregroundStyle(DSColor.textSecondary)
                 Spacer()
             }
-            Button { model.banner = nil } label: { Image(systemName: "xmark") }
+            Button { model.banner = nil } label: {
+                Image(systemName: "xmark").frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(.rect)
+            }
                 .foregroundStyle(DSColor.textTertiary).accessibilityLabel(Text("coach.banner.dismiss"))
         }
         .font(DSFont.callout)
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
+        .padding(.leading, Spacing.md).padding(.trailing, Spacing.xs)
         .coachPanel(Capsule())
-        .accessibilityIdentifier("coach-banner")
+        .screenIdentifier("coach-banner")
     }
 
     @ViewBuilder

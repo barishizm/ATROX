@@ -25,6 +25,13 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B11 | P3 | Corrected after a second look: the way to Pro is a row at the end of the Profile page, not in Settings, where people look for a subscription. The paywall itself shows name, length, price, trial, renewal, restore, Terms and Privacy. | `ProfileRootView.more`, `PaywallView` | open |
 | B12 | P2 | The Calories options button is 22 × 8 pt to the touch. | Accessibility tree | fixed |
 | B13 | P3 | A page's accessibility identifier replaced the identifiers of its header and footer controls. | Accessibility tree | fixed |
+| B14 | P0 | A guest's progress photos stay behind when the training moves to an account; "Delete them" leaves them on disk. | second review; `ProgressPhotoStore` folders are per user | fixed |
+| B15 | P1 | A guest with only a weigh-in, food or programs is merged into an account in use without a question; the weigh-in becomes the account's body weight and moves the score. | `resolveGuestLink` asked only when there were workouts | fixed |
+| B16 | P1 | Leg press, hack squat and calf press count **one side** in the score, and only the exercise page says so. Logged or imported as a total they score about twice too high. | `load_convention: per_side`, seven catalogue exercises | fixed: the column says "KG/SIDE", the import asks; sets logged before are unchanged |
+| B17 | P1 | An import rebuilds the score history with today's body weight for every past day and drops the other reference groups and everything older than two years. | `ScoreService.rebuildHistory` | fixed |
+| B18 | P1 | The same file read in another time zone is imported twice. An assisted dip becomes a full dip. | `WorkoutImporter.duplicates`, `ExerciseMatcher` | fixed |
+| B19 | P2 | After a merge two rows claim to be the record; after a failed record rebuild an import looks failed and cannot be taken back; the export file is an old one on the second tap. | second review | fixed |
+| B20 | P2 | The coach's "Applied" bar has 19 pt buttons, and its container hid their identifiers. | UI test | fixed |
 
 ## User experience
 
@@ -37,7 +44,7 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | fixed |
 | U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |
 | U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. To check screen by screen. | open |
-| U9 | P2 | The exercise score page's distribution chart is unreadable: level labels overlap ("DEVINTADV"), "Median" sits on the axis value, the marker's label is cut to a blue bar. It repeats what the dot field above it says. | open |
+| U9 | P2 | The exercise score page's distribution chart is unreadable: level labels overlap ("DEVINTADV"), "Median" sits on the axis value, the marker's label is cut to a blue bar. It repeats what the dot field above it says. | fixed (list in kilograms) |
 | U8 | P2 | The coach's first consent screen says "a third-party AI service"; the name (DeepSeek) is behind "Read the details". App Review 5.1.2 asks who gets the data before it is sent. The short screen was the user's decision (2026-12-15, see BLOCKED X2). | blocked |
 
 ## Debt
@@ -48,5 +55,5 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 
 ## Not checked yet
 
-Widgets, Live Activity, exercise score page, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish, light
+Widgets on the Home Screen, exercise score page, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish, light
 appearance, VoiceOver order.

@@ -392,6 +392,22 @@
         }
       }
     },
+    "liveactivity.complete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set tamam"
+          }
+        }
+      }
+    },
     "liveactivity.extend" : {
       "localizations" : {
         "en" : {
@@ -420,6 +436,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antrenman tamamlandı"
+          }
+        }
+      }
+    },
+    "liveactivity.intent.complete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete set"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seti tamamla"
           }
         }
       }

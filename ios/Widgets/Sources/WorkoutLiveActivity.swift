@@ -24,6 +24,8 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     if rest != nil {
                         RestRow()
+                    } else if let setId = context.state.setId {
+                        CompleteButton(setId: setId)
                     } else if context.state.isFinished {
                         Text(verbatim: summary(context.state)).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -83,9 +85,12 @@ private struct ExerciseLabel: View {
             Text("liveactivity.finished").font(.headline).foregroundStyle(LiveStyle.accent)
         } else {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: state.exerciseName).font(.headline).lineLimit(1)
-                Text(verbatim: "\(state.setNumber)/\(state.setCount)")
-                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                Text(verbatim: state.exerciseName).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                HStack(spacing: 6) {
+                    Text(verbatim: "\(state.setNumber)/\(state.setCount)").foregroundStyle(.secondary)
+                    if let target = state.target { Text(verbatim: target).fontWeight(.semibold) }
+                }
+                .font(.subheadline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
     }
@@ -138,6 +143,19 @@ private struct CompactClock: View {
     }
 }
 
+/// Logs the set as shown without unlocking the phone.
+private struct CompleteButton: View {
+    let setId: UUID
+
+    var body: some View {
+        Button(intent: CompleteSetIntent(setId: setId)) {
+            Label("liveactivity.complete", systemImage: "checkmark").frame(maxWidth: .infinity)
+        }
+        .tint(LiveStyle.accentFill)
+        .buttonStyle(.borderedProminent)
+    }
+}
+
 private struct RestRow: View {
     var body: some View {
         HStack(spacing: 12) {
@@ -163,6 +181,8 @@ private struct LockScreenView: View {
                     Text(verbatim: attributes.workoutName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     ExerciseLabel(state: state)
                 }
+                // A running clock asks for all the width it can get; the name needs it more.
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 if let rest {
                     VStack(alignment: .trailing, spacing: 0) {
@@ -180,7 +200,11 @@ private struct LockScreenView: View {
                     }
                 }
             }
-            if rest != nil { RestRow() }
+            if rest != nil {
+                RestRow()
+            } else if let setId = state.setId {
+                CompleteButton(setId: setId)
+            }
         }
         .foregroundStyle(.white)
     }

@@ -199,7 +199,18 @@ final class ActiveWorkoutModel {
         "\(weightText(kg: input.weightKg)) × \(input.reps)"
     }
 
+    /// What to lift in a set, with its unit; without a weight only the reps ("× 12").
+    func targetText(_ input: SetInput) -> String {
+        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) \(unit.symbol) × \(input.reps)" : "× \(input.reps)"
+    }
+
     // MARK: Completing
+
+    /// The Lock Screen's button: completes the set, never takes one back.
+    func completeFromLockScreen(_ setId: UUID) async {
+        guard isActive, session.set(setId)?.input.isCompleted == false else { return }
+        await toggleComplete(setId)
+    }
 
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
     func toggleComplete(_ setId: UUID) async {

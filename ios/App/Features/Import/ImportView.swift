@@ -27,6 +27,7 @@ struct ImportView: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("common.cancel") { dismiss() }.accessibilityIdentifier("import-cancel")
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }
@@ -223,6 +224,12 @@ struct ImportView: View {
                     Button(muscle.localizedName(locale: locale)) { model.choose(.own(muscle: muscle.rawValue), for: row.name) }
                 }
             } label: { Label("import.own", systemImage: "plus") }
+            if model.countsOneSide(row) {
+                Picker("import.sides", selection: Binding(get: { row.isBothSides }, set: { model.setBothSides($0, for: row.name) })) {
+                    Text("import.sides.both").tag(true)
+                    Text("import.sides.one").tag(false)
+                }
+            }
             Button { model.choose(.leaveOut, for: row.name) } label: { Label("import.leaveOut", systemImage: "minus.circle") }
         } label: {
             HStack(spacing: Spacing.sm) {
@@ -230,6 +237,10 @@ struct ImportView: View {
                     Text(verbatim: row.name).font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .multilineTextAlignment(.leading)
                     result(row, model: model).font(DSFont.callout).multilineTextAlignment(.leading)
+                    if model.countsOneSide(row) {
+                        Text(row.isBothSides ? "import.sides.both.result" : "import.sides.one.result")
+                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.leading)
+                    }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
@@ -272,7 +283,7 @@ struct ImportView: View {
             .accessibilityIdentifier("import-analysis")
             WorkoutQuietButton(title: "import.done.close") { dismiss() }
                 .accessibilityIdentifier("import-close")
-            undoButton(model)
+            if !receipt.workoutIds.isEmpty { undoButton(model) }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

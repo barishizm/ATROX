@@ -24,6 +24,9 @@
 - `AccessibilityAuditUITests` (XCUITest): `performAccessibilityAudit` on all five tabs and the active workout
   (contrast, element detection, hit region, description, trait), plus start → complete set at the largest
   accessibility size.
+  The audit also sees the tabs kept behind the one on screen, and in the simulator it reports white on black as a contrast
+  failure now and then, so a contrast issue is measured on the pixels of the element (≥ 4.5:1) before it counts. The muscles
+  on the anatomy figure are smaller than 44 pt by nature; every muscle has a full-size row under the figure.
 - `AccessibilityTests` (DesignSystem) and `ChartAccessibilityTests` (app) cover the descriptor logic.
 - Audits exclude `.dynamicType` and `.textClipped`: system bars and Swift Charts annotations report false positives;
   large-text clipping is checked by the largest-size flow test instead.

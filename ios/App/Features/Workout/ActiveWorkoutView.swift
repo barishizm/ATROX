@@ -144,7 +144,7 @@ struct ActiveWorkoutView: View {
                             .workoutLiveRow()
                             .accessibilityIdentifier("workout-suggestion")
                     }
-                    if !typeSize.isAccessibilitySize { columnHeads.workoutLiveRow() }
+                    if !typeSize.isAccessibilitySize { columnHeads(card).workoutLiveRow() }
                     ForEach(card.rows) { row in
                         setRow(row, card: card, isNext: row.id == next)
                             .workoutLiveRow()
@@ -252,11 +252,22 @@ struct ActiveWorkoutView: View {
         static let gap: CGFloat = 4
     }
 
-    private var columnHeads: some View {
+    /// The unit, and what is weighed where that is not the whole load: the score counts one dumbbell, and one side of a
+    /// plate-loaded leg press.
+    private func weightHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
+        let unit = model.unit.symbol.uppercased()
+        return switch model.item(of: card.ref)?.loadConvention {
+        case "per_side": Text("workout.col.weight.side \(unit)")
+        case "per_hand": Text("workout.col.weight.hand \(unit)")
+        default: Text(verbatim: unit)
+        }
+    }
+
+    private func columnHeads(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         HStack(spacing: Column.gap) {
             Text("workout.col.set").frame(width: Column.badge)
             Text("workout.col.previous").frame(maxWidth: .infinity)
-            Text(verbatim: model.unit.symbol.uppercased()).frame(width: Column.weight)
+            weightHead(card).frame(width: Column.weight)
             Text("workout.col.reps").frame(width: Column.reps)
             if showsRir { Text("RIR").frame(width: Column.rir) }
             Color.clear.frame(width: HitTarget.minimum, height: 1)
@@ -285,8 +296,8 @@ struct ActiveWorkoutView: View {
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
-                    .accessibilityLabel(Text("workout.col.previous"))
-                    .accessibilityValue(row.previousText ?? "—")
+                    // Read with the weight, which it is there to compare with.
+                    .accessibilityHidden(true)
             }
             labeled(model.unit.symbol) { field(editingWeight ? liveText(model.editing) : row.weightText, active: editingWeight, row: row, width: Column.weight)
                 .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
@@ -297,6 +308,7 @@ struct ActiveWorkoutView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
                 .accessibilityValue(row.weightText)
+                .accessibilityHint(row.previousText.map { Text("workout.field.previous \($0)") } ?? Text(verbatim: ""))
                 .accessibilityIdentifier("set-weight-\(card.rows.firstIndex(of: row) ?? 0)") }
             labeled(nil) { field(editingReps ? liveText(model.editing) : row.repsText, active: editingReps, row: row, width: Column.reps)
                 .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
@@ -557,7 +569,7 @@ extension ActiveWorkoutView {
                             .accessibilityIdentifier("workout-elapsed")
                     }
                     if model.totalSetCount > 0 {
-                        Text(verbatim: "·")
+                        Text(verbatim: "·").accessibilityHidden(true)
                         Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
                     }
                 }

@@ -3,7 +3,7 @@ import Foundation
 /// The training log as a spreadsheet, one row per completed set, in the column layout of Strong's export: the one other
 /// loggers read, and one this app reads back. Weights are kilograms.
 public enum WorkoutCSV {
-    static let header = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE"
+    static let header = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight (kg),Reps,Distance,Seconds,Notes,Workout Notes,RPE"
 
     /// - Parameter names: display name of every exercise in the workouts.
     public static func text(_ workouts: [WorkoutSnapshot], names: [ExerciseRef: String], timeZone: TimeZone = .current) -> String {

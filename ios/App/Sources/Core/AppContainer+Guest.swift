@@ -3,7 +3,7 @@ import Foundation
 
 /// Using the app without an account, and turning that into an account later.
 extension AppContainer {
-    /// An account that was in use before signed in while a guest has workouts here: the person decides what happens.
+    /// An account that was in use before signed in while a guest has logged things here: the person decides what happens.
     struct GuestLinkQuestion: Equatable {
         let account: AuthUser
         let workouts: Int
@@ -27,11 +27,14 @@ extension AppContainer {
     func resolveGuestLink() async {
         guard let guest, guestQuestion == nil, let authService else { return }
         guard case .signedIn(let account) = await authService.restoreSession() else { return }
-        let workouts = await transfer?.workoutCountOrZero(userId: guest.userId) ?? 0
-        if account.onboardingComplete, workouts > 0 {
-            guestQuestion = GuestLinkQuestion(account: account, workouts: workouts)
+        // A new account takes everything over. In one that is in use nothing is mixed in unasked; the answers to the first
+        // questions alone (a profile, one weigh-in) are not worth a question, the account has its own.
+        guard account.onboardingComplete else { return await linkGuest(to: account, keepingRows: true) }
+        guard let transfer, let contents = try? await transfer.contents(userId: guest.userId) else { return await linkFailed() }
+        if contents.isEmpty, ProgressPhotoStore.shared.index(userId: guest.userId).isEmpty {
+            await linkGuest(to: account, keepingRows: false)
         } else {
-            await linkGuest(to: account, keepingRows: true)
+            guestQuestion = GuestLinkQuestion(account: account, workouts: contents.workouts)
         }
     }
 
@@ -52,15 +55,21 @@ extension AppContainer {
         guard let guest = guestStore.load() ?? guest, let transfer else { return }
         do {
             if keepingRows {
-                try await transfer.move(from: guest.userId, to: account.id, accountIsNew: !account.onboardingComplete)
+                let stale = try await transfer.move(from: guest.userId, to: account.id, accountIsNew: !account.onboardingComplete)
+                guestStore.remember(stale, of: account.id)
             } else {
                 try await transfer.erase(userId: guest.userId)
             }
         } catch {
             Log.app.error("The guest's rows could not be moved: \(error)")
-            guestLinkFailed = true
-            await authService?.signOut()
-            return
+            return await linkFailed()
+        }
+        if keepingRows {
+            do { try ProgressPhotoStore.shared.move(from: guest.userId, to: account.id) } catch {
+                Log.app.error("The guest's photos could not be moved: \(error)")
+            }
+        } else {
+            ProgressPhotoStore.shared.deleteAll(userId: guest.userId)
         }
         if keepingRows { guestStore.moveSettings(from: guest.userId, to: account.id) } else { guestStore.removeSettings(of: guest.userId) }
         guestStore.save(nil)
@@ -68,19 +77,44 @@ extension AppContainer {
         let isReady = account.onboardingComplete || guest.onboardingComplete
         if isReady, !account.onboardingComplete { await sessionService.markOnboardingComplete() }
         root.sessionWasReplaced(onboardingComplete: isReady)
+        guestLinkDone = keepingRows && guest.onboardingComplete
+    }
+
+    private func linkFailed() async {
+        guestLinkFailed = true
+        await authService?.signOut()
+    }
+
+    /// After workouts were added to an account in use: once its own workouts are on this iPhone too, records and the
+    /// score history are worked out from all of them. Stays noted until that has happened.
+    func recalculateAfterMerge(userId: UUID) async {
+        let refs = guestStore.stale(of: userId)
+        guard !refs.isEmpty, let sync, let modelContainer else { return }
+        await sync.waitUntilIdle()
+        guard sync.userId == userId, sync.lastSyncedAt != nil, sync.phase == .idle else { return }
+        let records = SwiftDataPersonalRecordService(modelContainer: modelContainer)
+        do { for ref in refs { try await records.exerciseChanged(ref: ref, userId: userId) } } catch {
+            return Log.app.error("Records after a merge: \(error)")
+        }
+        guestStore.remember([], of: userId)
+        await scoreService?.rebuildHistory(userId: userId)
+        await refreshScores()
+        historyEvents.changed()
     }
 
     /// "Delete everything on this iPhone" for a guest: there is no server copy, so this is final.
     func eraseGuest() async {
-        guard let guest else { return }
-        try? await transfer?.erase(userId: guest.userId)
+        guard let guest, let transfer else { return }
+        do { try await transfer.erase(userId: guest.userId) } catch {
+            // Still a guest, rows still there and still theirs: it can be tried again.
+            Log.app.error("The guest's rows could not be deleted: \(error)")
+            guestEraseFailed = true
+            return
+        }
+        ProgressPhotoStore.shared.deleteAll(userId: guest.userId)
         guestStore.removeSettings(of: guest.userId)
         await signOut()
     }
 
     private var transfer: LocalAccountTransfer? { modelContainer.map { LocalAccountTransfer(modelContainer: $0) } }
-}
-
-private extension LocalAccountTransfer {
-    func workoutCountOrZero(userId: UUID) async -> Int { (try? await workoutCount(userId: userId)) ?? 0 }
 }

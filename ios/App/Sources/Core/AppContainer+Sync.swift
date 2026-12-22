@@ -54,7 +54,10 @@ extension AppContainer {
             }
             guard let sync, !isGuest else { return }
             pushConsents()
-            if let user = await currentUser() { await sync.activate(userId: user.id) }
+            if let user = await currentUser() {
+                await sync.activate(userId: user.id)
+                Task { [weak self] in await self?.recalculateAfterMerge(userId: user.id) }
+            }
         case .signedOut:
             await sessionEndedExternally()
         case .loading:

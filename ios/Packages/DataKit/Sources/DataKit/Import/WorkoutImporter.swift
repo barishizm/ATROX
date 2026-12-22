@@ -41,22 +41,36 @@ public struct WorkoutImporter: Sendable {
 
     /// Everything goes in with one save, so an interrupted import leaves nothing behind. A workout that starts within a
     /// minute of one already here is taken for the same one.
-    public func run(_ history: ImportedHistory, choices: [String: ImportChoice], userId: UUID) async throws -> ImportReceipt {
+    ///
+    /// - Parameter halved: names whose weights in the file are both sides together, while the exercise counts one side.
+    public func run(
+        _ history: ImportedHistory, choices: [String: ImportChoice], halved: Set<String> = [], userId: UUID
+    ) async throws -> ImportReceipt {
         precondition(!history.needsUnit, "ask for the unit first")
-        let outcome = try await Writer(modelContainer: modelContainer).write(history, choices: choices, userId: userId, now: clock())
-        for ref in outcome.refs { try await records.exerciseChanged(ref: ref, userId: userId) }
+        let writer = Writer(modelContainer: modelContainer)
+        let outcome = try await writer.write(history, choices: choices, halved: halved, userId: userId, now: clock())
+        await rebuildRecords(outcome.refs, userId: userId)
         return outcome.receipt
     }
 
-    /// How many workouts of the file are here already.
-    public func alreadyHere(_ history: ImportedHistory, userId: UUID) async throws -> Int {
-        try await Writer(modelContainer: modelContainer).duplicates(history, userId: userId).count
+    /// The workouts are in the store by now. A record that cannot be worked out is made again with the next set of that
+    /// exercise; it must not make a finished import look like a failed one.
+    private func rebuildRecords(_ refs: Set<ExerciseRef>, userId: UUID) async {
+        for ref in refs {
+            do { try await records.exerciseChanged(ref: ref, userId: userId) } catch {
+                Log.data.error("Records after an import: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    /// Positions of the file's workouts that are here already.
+    public func alreadyHere(_ history: ImportedHistory, userId: UUID) async throws -> Set<Int> {
+        try await Writer(modelContainer: modelContainer).duplicates(history, userId: userId)
     }
 
     /// Takes an import back. Workouts edited since go too; exercises made for it stay when something else uses them.
     public func undo(_ receipt: ImportReceipt, userId: UUID) async throws {
-        let refs = try await Writer(modelContainer: modelContainer).remove(receipt, userId: userId, now: clock())
-        for ref in refs { try await records.exerciseChanged(ref: ref, userId: userId) }
+        await rebuildRecords(try await Writer(modelContainer: modelContainer).remove(receipt, userId: userId, now: clock()), userId: userId)
     }
 }
 
@@ -68,9 +82,9 @@ private actor Writer {
     }
 
     func duplicates(_ history: ImportedHistory, userId: UUID) throws -> Set<Int> {
-        let starts = try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil }))
-            .map(\.startedAt).sorted()
-        return Set(history.workouts.indices.filter { index in
+        let here = try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil }))
+        let starts = here.map(\.startedAt).sorted()
+        let same = Set(history.workouts.indices.filter { index in
             let start = history.workouts[index].start
             // First existing start that is not more than a minute earlier.
             var low = 0, high = starts.count
@@ -80,9 +94,32 @@ private actor Writer {
             }
             return low < starts.count && starts[low] <= start.addingTimeInterval(60)
         })
+        return same.isEmpty ? shifted(history, here: here) : same
     }
 
-    func write(_ history: ImportedHistory, choices: [String: ImportChoice], userId: UUID, now: Date) throws -> Outcome {
+    /// The files carry no time zone, so one read again in another country has every start moved by the same hours. It is
+    /// the same training when the workouts with the same name and length are all (give or take an hour of summer time)
+    /// that far apart.
+    private func shifted(_ history: ImportedHistory, here: [Workout]) -> Set<Int> {
+        struct Shape: Hashable { let name: String?; let seconds: Int }
+        let known = Dictionary(grouping: here) { Shape(name: $0.name, seconds: Int(($0.endedAt ?? $0.startedAt).timeIntervalSince($0.startedAt))) }
+            .mapValues { $0.map(\.startedAt) }
+        var byShift: [Int: Set<Int>] = [:]
+        for (index, workout) in history.workouts.enumerated() {
+            let shape = Shape(name: workout.name, seconds: Int(workout.end.timeIntervalSince(workout.start)))
+            for start in known[shape] ?? [] {
+                let quarters = workout.start.timeIntervalSince(start) / 900
+                guard abs(quarters) <= 26 * 4, abs(quarters - quarters.rounded()) < 0.07 else { continue }
+                byShift[Int(quarters.rounded()), default: []].insert(index)
+            }
+        }
+        let candidates = byShift.keys.map { shift in (shift, [shift - 4, shift, shift + 4].reduce(into: Set<Int>()) { $0.formUnion(byShift[$1] ?? []) }) }
+        guard let best = candidates.max(by: { ($0.1.count, byShift[$0.0]?.count ?? 0, -abs($0.0)) < ($1.1.count, byShift[$1.0]?.count ?? 0, -abs($1.0)) })?.1,
+              best.count == history.workouts.count || best.count >= 3 && best.count * 2 >= min(here.count, history.workouts.count) else { return [] }
+        return best
+    }
+
+    func write(_ history: ImportedHistory, choices: [String: ImportChoice], halved: Set<String>, userId: UUID, now: Date) throws -> Outcome {
         let known = try duplicates(history, userId: userId)
         var refs: [String: ExerciseRef] = [:]
         var made: [UUID] = []
@@ -111,7 +148,7 @@ private actor Writer {
             modelContext.insert(row)
             ids.append(row.id)
             for (position, entry) in kept.enumerated() {
-                try insert(entry.0, ref: entry.1, position: position, workoutId: row.id, userId: userId, now: now)
+                try insert(entry.0, ref: entry.1, isHalved: halved.contains(entry.0.name), position: position, workoutId: row.id, userId: userId, now: now)
                 used.insert(entry.1)
             }
         }
@@ -127,9 +164,10 @@ private actor Writer {
     }
 
     private func insert(
-        _ exercise: ImportedHistory.Exercise, ref: ExerciseRef, position: Int, workoutId: UUID, userId: UUID, now: Date
+        _ exercise: ImportedHistory.Exercise, ref: ExerciseRef, isHalved: Bool, position: Int, workoutId: UUID, userId: UUID, now: Date
     ) throws {
         var sets = exercise.sets, notes = exercise.notes
+        if isHalved { for index in sets.indices { sets[index].weightKg /= 2 } }
         // On an assisted exercise the number is help. Stored as load it would count as weight lifted, so it goes in the note.
         if ExerciseMatcher.isAssisted(exercise.name) {
             let help = sets.map(\.weightKg).filter { $0 > 0 }.map { "−\($0.formatted(.number.precision(.fractionLength(0...1)))) kg" }

@@ -115,6 +115,16 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         ).map(\.startedAt)
     }
 
+    /// Workouts finished in this app: not brought from another one, and not the sets told in the first questions.
+    public func finishedHereCount(userId: UUID) throws -> Int {
+        let imported = WorkoutSource.imported.rawValue, told = WorkoutSource.onboarding.rawValue
+        return try modelContext.fetchCount(FetchDescriptor<Workout>(
+            predicate: #Predicate {
+                $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.sourceRaw != imported && $0.sourceRaw != told
+            }
+        ))
+    }
+
     // MARK: Exercises and sets
 
     @discardableResult

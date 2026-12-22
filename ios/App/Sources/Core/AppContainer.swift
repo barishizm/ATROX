@@ -40,6 +40,9 @@ final class AppContainer {
     var guestQuestion: GuestLinkQuestion?
     /// The guest's rows could not be handed over; nothing changed.
     var guestLinkFailed = false
+    /// What was logged without an account is in the account now.
+    var guestLinkDone = false
+    var guestEraseFailed = false
     var isAccountSheetOpen = false
     /// Opens the import of another app's log, with the file when the app was opened with one.
     var importRequest: ImportRequest?
@@ -129,6 +132,8 @@ final class AppContainer {
 
     /// Workout Live Activity (P038); created together with the active-workout model.
     @ObservationIgnored private(set) var liveActivity: LiveActivityCoordinator?
+    /// The workout the Lock Screen buttons act on.
+    @ObservationIgnored var liveWorkout: ActiveWorkoutModel?
 
     init(
         featureFlags: FeatureFlags = FeatureFlags(),
@@ -194,7 +199,7 @@ final class AppContainer {
             guard let self, isGuest else { return root.didSignIn(onboardingComplete: user.onboardingComplete) }
             Task { await self.resolveGuestLink() }
         }
-        installRestIntentHandler()
+        installWorkoutIntentHandler()
         installIntentHandlers()
         observeLocalSaves()
     }
@@ -232,6 +237,7 @@ final class AppContainer {
         await restTimer.skip()
         await liveActivity?.endAll()
         liveActivity = nil
+        liveWorkout = nil
         await resetScores()
         clearWidgets()
         await coach?.repository.clear()
@@ -246,16 +252,6 @@ final class AppContainer {
         if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
         // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.
         if wipesUnsyncedData { ProgressPhotoStore.shared.deleteAll() }
-    }
-
-    /// Lets the Live Activity buttons ("skip", "+15 s") drive the rest timer (P038).
-    private func installRestIntentHandler() {
-        RestCommandCenter.shared.handler = { [restTimer] command in
-            switch command {
-            case .skip: await restTimer.skip()
-            case .adjust(let seconds): await restTimer.adjust(by: TimeInterval(seconds))
-            }
-        }
     }
 
     /// Installs the bundled catalog on first launch (or after an app update), then pulls newer exercises from the
@@ -532,9 +528,11 @@ final class AppContainer {
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
             fallbackName: String(localized: "liveactivity.workout.fallback"),
             exerciseName: { [weak model] ref in model?.name(of: ref) ?? "" },
+            target: { [weak model] input in model?.targetText(input) },
             isEnabled: { WorkoutPreferences.showsLiveActivity() }
         )
         liveActivity = coordinator
+        liveWorkout = model
         Task { await coordinator.start() }
         return model
     }
@@ -618,7 +616,7 @@ final class AppContainer {
 
     func finishedWorkoutCount() async -> Int? {
         guard let modelContainer, let user = await currentUser() else { return nil }
-        return try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).finishedDates(userId: user.id).count
+        return try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).finishedHereCount(userId: user.id)
     }
 
     /// Keeps Apple Health and the local workouts in step (P041); nil without a local store.

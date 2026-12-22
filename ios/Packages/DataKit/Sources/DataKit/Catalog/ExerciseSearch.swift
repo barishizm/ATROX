@@ -14,6 +14,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     public let thumbnailName: String?
     /// A user-created exercise (its `id` is the UUID string).
     public let isCustom: Bool
+    /// What its weight stands for: "per_side" on plate-loaded machines, "per_hand" with dumbbells …; nil when unknown.
+    public let loadConvention: String?
     /// Folded names + aliases of both languages.
     let searchText: String
     let foldedNames: [String]
@@ -26,7 +28,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     public init(
         id: String, nameEn: String, nameTr: String, aliases: [String] = [],
         primaryMuscles: [String] = [], secondaryMuscles: [String] = [], equipment: String? = nil,
-        isScorable: Bool = false, thumbnailName: String? = nil, isCustom: Bool = false, isCore: Bool = false
+        isScorable: Bool = false, thumbnailName: String? = nil, isCustom: Bool = false, isCore: Bool = false,
+        loadConvention: String? = nil
     ) {
         self.id = id
         self.nameEn = nameEn
@@ -37,6 +40,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.isScorable = isScorable
         self.thumbnailName = thumbnailName
         self.isCustom = isCustom
+        self.loadConvention = loadConvention
         let names = [SearchFolding.fold(nameEn), SearchFolding.fold(nameTr)]
         foldedNames = names
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")
@@ -53,7 +57,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
             primaryMuscles: exercise.primaryMuscles, secondaryMuscles: exercise.secondaryMuscles,
             equipment: exercise.equipment,
             isScorable: exercise.scoringTypeRaw != "none",
-            thumbnailName: exercise.imagePaths.first.map(ImageNaming.thumb(forFull:)), isCore: exercise.isCore
+            thumbnailName: exercise.imagePaths.first.map(ImageNaming.thumb(forFull:)), isCore: exercise.isCore,
+            loadConvention: exercise.loadConvention
         )
     }
 
@@ -61,7 +66,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.init(
             id: custom.id.uuidString, nameEn: custom.name, nameTr: custom.name, aliases: custom.aliases,
             primaryMuscles: custom.primaryMuscles, secondaryMuscles: custom.secondaryMuscles,
-            equipment: custom.equipment, isScorable: custom.scoringTypeRaw != "none", isCustom: true
+            equipment: custom.equipment, isScorable: custom.scoringTypeRaw != "none", isCustom: true, loadConvention: custom.loadConvention
         )
     }
 

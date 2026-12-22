@@ -15,18 +15,22 @@ enum WorkoutActivityMapper {
     /// Live content of a running workout: the exercise of the set to do now (the last one when everything is done), and
     /// how far along that exercise is.
     static func state(
-        workout: WorkoutSnapshot, order: WorkoutOrder? = nil, rest: RestTimerController.Run?, now: Date, name: (ExerciseRef) -> String
+        workout: WorkoutSnapshot, order: WorkoutOrder? = nil, rest: RestTimerController.Run?, now: Date,
+        target: (SetInput) -> String? = { _ in nil }, name: (ExerciseRef) -> String
     ) -> State {
         let exercises = workout.exercises
-        let upNext = (order ?? WorkoutOrder(workout)).currentExercise
-        let current = exercises.first { $0.id == upNext } ?? exercises.last
+        let order = order ?? WorkoutOrder(workout)
+        let current = exercises.first { $0.id == order.currentExercise } ?? exercises.last
         let sets = current?.sets ?? []
+        // A set without reps (an exercise done for the first time) has to be filled in first.
+        let open = sets.first { $0.id == order.current && !$0.input.isCompleted && $0.input.reps > 0 }
         let done = sets.filter(\.input.isCompleted).count
         let all = exercises.flatMap(\.sets)
         let activeRest = rest.flatMap { $0.endsAt > now ? $0 : nil }
         return State(
             exerciseName: current.map { name($0.ref) } ?? "",
             setNumber: sets.isEmpty ? 0 : min(done + 1, sets.count), setCount: sets.count,
+            setId: open?.id, target: open.flatMap { target($0.input) },
             completedSets: all.filter(\.input.isCompleted).count, totalSets: all.count,
             restStart: activeRest?.startedAt, restEnd: activeRest?.endsAt, endedAt: nil
         )
@@ -37,6 +41,8 @@ enum WorkoutActivityMapper {
         var final = state
         final.restStart = nil
         final.restEnd = nil
+        final.setId = nil
+        final.target = nil
         final.endedAt = endedAt
         return final
     }

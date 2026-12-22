@@ -135,21 +135,32 @@ public actor ScoreService {
     }
 
     /// The past itself changed (an import, or one taken back): the score over time is worked out anew, so it shows the
-    /// months that were just added instead of a jump on the day of the import.
+    /// months that were just added instead of a jump on the day of the import. Every day that had a score keeps one, in
+    /// each reference group it was shown for; days further back than the rebuild reaches stay as they are.
     public func rebuildHistory(userId: UUID) async {
         let context = ModelContext(modelContainer)
+        guard await scoringModel() != nil, profileFacts(context: context, userId: userId) != nil,
+              bodyweightStatus(context: context, userId: userId, now: clock()) != nil else { return }
         let now = clock()
+        let firstDay = ScoreCalculator.dayNumber(now, calendar: calendar) - Self.backfillWeeks * 7
+        var days: [String: Set<Int>] = [:]
         for snapshot in (try? context.fetch(ScoreSnapshot.syncDescriptor(.user(userId)))) ?? [] where snapshot.deletedAt == nil {
+            let day = ScoreCalculator.dayNumber(snapshot.date, calendar: calendar)
+            guard day >= firstDay else { continue }
+            days[snapshot.referenceGroupRaw, default: []].insert(day)
             snapshot.markDeleted(at: now)
         }
         try? context.save()
-        await backfill(userId: userId)
+        let preferred = preferredPopulation(userId: userId)
+        for population in Set(days.keys.compactMap(ReferencePopulation.init(rawValue:))).union([preferred]) {
+            await backfill(userId: userId, population: population, keeping: days[population.rawValue] ?? [])
+        }
     }
 
-    private func backfill(userId: UUID) async {
+    private func backfill(userId: UUID, population: ReferencePopulation? = nil, keeping kept: Set<Int> = []) async {
         let context = ModelContext(modelContainer)
         guard let model = await scoringModel() else { return }
-        let population = preferredPopulation(userId: userId)
+        let population = population ?? preferredPopulation(userId: userId)
         guard let sets = try? loadSets(userId: userId, exerciseIds: nil), !sets.isEmpty else { return }
         let firstDay = sets.values.flatMap { $0 }.map(\.set.day).min() ?? 0
         let today = ScoreCalculator.dayNumber(clock(), calendar: calendar)
@@ -160,13 +171,12 @@ public actor ScoreService {
             days.append(day)
             day -= Self.snapshotIntervalDays
         }
-        guard let profile = profileFacts(context: context, userId: userId), let weight = bodyweightStatus(context: context, userId: userId, now: clock()) else {
-            return
-        }
-        for asOf in days.reversed() {
+        let weights = weighIns(context: context, userId: userId)
+        guard let profile = profileFacts(context: context, userId: userId), !weights.isEmpty else { return }
+        for asOf in kept.filter({ $0 >= startDay && $0 <= today }).union(days).sorted() {
             let date = date(ofDay: asOf)
             let user = ScoringUser(sex: profile.sex, age: Double(max(1, ScoreCalculator.age(birthDate: profile.birthDate, on: date,
-                calendar: calendar))), bodyweightKg: weight.weightKg)
+                calendar: calendar))), bodyweightKg: Self.weight(on: asOf, in: weights))
             let visible = sets.mapValues { $0.filter { $0.set.day <= asOf } }.filter { !$0.value.isEmpty }
             let overview = ScoreCalculator.compute(sets: visible, scoring: model, user: user, population: population, asOfDay: asOf)
             store(overview, userId: userId, date: date, context: context, force: true)
@@ -367,6 +377,19 @@ public actor ScoreService {
         case .unspecified: nil
         }
         return ProfileFacts(sex: sex, birthDate: profile.birthDate)
+    }
+
+    /// Every weigh-in, oldest first.
+    private func weighIns(context: ModelContext, userId: UUID) -> [(day: Int, kg: Double)] {
+        let rows = (try? context.fetch(FetchDescriptor<BodyMeasurement>(
+            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil }, sortBy: [SortDescriptor(\.date)]
+        ))) ?? []
+        return rows.map { (ScoreCalculator.dayNumber($0.date, calendar: calendar), $0.weightKg) }
+    }
+
+    /// Body weight as it was known on a day; before the first weigh-in, that one.
+    private static func weight(on day: Int, in weighIns: [(day: Int, kg: Double)]) -> Double {
+        (weighIns.last { $0.day <= day } ?? weighIns[0]).kg
     }
 
     private func bodyweightStatus(context: ModelContext, userId: UUID, now: Date) -> BodyweightStatus? {

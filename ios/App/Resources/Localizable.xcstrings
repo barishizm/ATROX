@@ -8999,22 +8999,6 @@
         }
       }
     },
-    "export.workouts.share" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share the workout file"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenman dosyasını paylaş"
-          }
-        }
-      }
-    },
     "gate.coach.detail" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9241,13 +9225,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With an account it's backed up and comes with you to a new phone. Everything you logged moves over."
+            "value" : "With an account it's backed up and comes with you to a new phone. What you logged so far moves over."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hesap açarsan yedeklenir ve yeni telefonuna da gelir. Kaydettiğin her şey hesaba taşınır."
+            "value" : "Hesap açarsan yedeklenir ve yeni telefonuna da gelir. Şimdiye kadar kaydettiklerin hesaba taşınır."
           }
         }
       }
@@ -9348,6 +9332,22 @@
         }
       }
     },
+    "guest.erase.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could not be deleted. Nothing changed; try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinemedi. Hiçbir şey değişmedi; tekrar dene."
+          }
+        }
+      }
+    },
     "guest.erase.message" : {
       "localizations" : {
         "en" : {
@@ -9428,6 +9428,38 @@
         }
       }
     },
+    "guest.link.done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is in your account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şey hesabında"
+          }
+        }
+      }
+    },
+    "guest.link.done.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you logged on this iPhone is backed up from now on and comes with you to a new phone. Progress photos stay on this iPhone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da kaydettiklerin artık yedekleniyor ve yeni telefonuna da geliyor. Gelişim fotoğrafların yalnızca bu iPhone'da kalır."
+          }
+        }
+      }
+    },
     "guest.link.failed" : {
       "localizations" : {
         "en" : {
@@ -9452,13 +9484,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You have %lld workout on this iPhone that is not in the account. Add it?"
+                  "value" : "%lld workout and anything else you logged on this iPhone without an account is not in this one. Add it all? Deleted, it can't be brought back."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You have %lld workouts on this iPhone that are not in the account. Add them?"
+                  "value" : "%lld workouts and anything else you logged on this iPhone without an account are not in this one. Add it all? Deleted, it can't be brought back."
                 }
               }
             }
@@ -9470,16 +9502,32 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bu iPhone'da hesapta olmayan %lld antrenman var. Eklensin mi?"
+                  "value" : "Bu iPhone'da hesapsız kaydettiğin %lld antrenman ve diğer kayıtların bu hesapta yok. Hepsi eklensin mi? Silersen geri getirilemez."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bu iPhone'da hesapta olmayan %lld antrenman var. Eklensin mi?"
+                  "value" : "Bu iPhone'da hesapsız kaydettiğin %lld antrenman ve diğer kayıtların bu hesapta yok. Hepsi eklensin mi? Silersen geri getirilemez."
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "guest.link.message.other" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You logged food, programs or measurements on this iPhone without an account. Add them to this one? Deleted, they can't be brought back."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da hesapsızken yemek, program veya ölçüm kaydettin. Bu hesaba eklensin mi? Silersen geri getirilemez."
           }
         }
       }
@@ -9505,13 +9553,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This account already has training"
+            "value" : "This account is already in use"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu hesapta zaten antrenman var"
+            "value" : "Bu hesap zaten kullanılıyor"
           }
         }
       }
@@ -11631,7 +11679,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alma"
+            "value" : "Dışarıda bırak"
           }
         }
       }
@@ -11647,7 +11695,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alınmayacak"
+            "value" : "Dışarıda kalacak"
           }
         }
       }
@@ -11745,13 +11793,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file is read on this iPhone and is not sent anywhere."
+            "value" : "The file itself is read on this iPhone and is not uploaded."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dosya bu iPhone'da okunur, hiçbir yere gönderilmez."
+            "value" : "Dosyanın kendisi bu iPhone'da okunur, yüklenmez."
           }
         }
       }
@@ -11788,6 +11836,86 @@
         }
       }
     },
+    "import.sides" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weights in the file"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyadaki ağırlıklar"
+          }
+        }
+      }
+    },
+    "import.sides.both" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both sides together"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki taraf toplam"
+          }
+        }
+      }
+    },
+    "import.sides.both.result" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX counts one side here, so its weights are halved"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX burada tek tarafı sayar, ağırlıklar yarıya bölünür"
+          }
+        }
+      }
+    },
+    "import.sides.one" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One side"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek taraf"
+          }
+        }
+      }
+    },
+    "import.sides.one.result" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weights kept as one side"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlıklar tek taraf olarak kalır"
+          }
+        }
+      }
+    },
     "import.skipped %lld" : {
       "localizations" : {
         "en" : {
@@ -11796,13 +11924,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld row without repetitions is left out."
+                  "value" : "%lld row is left out: no repetitions, or a number no set can have."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld rows without repetitions are left out."
+                  "value" : "%lld rows are left out: no repetitions, or a number no set can have."
                 }
               }
             }
@@ -11814,13 +11942,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tekrarı olmayan %lld satır alınmayacak."
+                  "value" : "%lld satır dışarıda: tekrar yok ya da bir sette olamayacak bir sayı var."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tekrarı olmayan %lld satır alınmayacak."
+                  "value" : "%lld satır dışarıda: tekrar yok ya da bir sette olamayacak bir sayı var."
                 }
               }
             }
@@ -13886,6 +14014,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "liveactivity.intent.complete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete set"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seti tamamla"
           }
         }
       }
@@ -40256,6 +40400,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verilerin açılamadı"
+          }
+        }
+      }
+    },
+    "workout.col.weight.hand %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/HAND"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/EL"
+          }
+        }
+      }
+    },
+    "workout.col.weight.side %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/SIDE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/TARAF"
+          }
+        }
+      }
+    },
+    "workout.field.previous %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last time %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçen sefer %@"
           }
         }
       }

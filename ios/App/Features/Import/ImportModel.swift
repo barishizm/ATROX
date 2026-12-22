@@ -19,15 +19,20 @@ final class ImportModel {
     /// An exercise name of the file and what it becomes.
     struct NameRow: Identifiable, Equatable {
         let name: String
-        let isCertain: Bool
+        fileprivate(set) var isCertain: Bool
         /// nil: nothing fits and the muscle is not clear either, so the person has to say.
         var choice: ImportChoice?
+        /// The weights in the file are both sides together, as most people write a leg press down. Only asked for
+        /// exercises that count one side here.
+        var isBothSides = true
         var id: String { name }
     }
 
     private(set) var phase: Phase = .pick
     private(set) var rows: [NameRow] = []
-    private(set) var alreadyHere = 0
+    /// Positions of the file's workouts that are here already.
+    private var known: Set<Int> = []
+    var alreadyHere: Int { known.count }
     /// The last import on this device, offered back on the first page.
     private(set) var lastReceipt: ImportReceipt?
     /// Weights of a file that does not name its unit.
@@ -89,7 +94,9 @@ final class ImportModel {
                 case .none(let muscle): NameRow(name: name, isCertain: false, choice: muscle.map { .own(muscle: $0) })
                 }
             }
-            alreadyHere = (try? await importer.alreadyHere(history, userId: userId)) ?? 0
+            // Halving a weight is nothing to do unseen.
+            for index in rows.indices where countsOneSide(rows[index]) { rows[index].isCertain = false }
+            known = (try? await importer.alreadyHere(history, userId: userId)) ?? []
             phase = .review
         }
     }
@@ -105,13 +112,31 @@ final class ImportModel {
     var toCheck: [NameRow] { rows.filter { !$0.isCertain } }
     var matched: [NameRow] { rows.filter(\.isCertain) }
     var unsettled: Int { rows.count { $0.choice == nil } }
-    var newWorkouts: Int { (history?.workouts.count ?? 0) - alreadyHere }
+    /// Workouts that would be added: not here yet, and with at least one exercise that is not left out.
+    var newWorkouts: Int {
+        guard let history else { return 0 }
+        let left = Set(rows.filter { $0.choice == .leaveOut }.map(\.name))
+        return history.workouts.enumerated().count { index, workout in
+            !known.contains(index) && workout.exercises.contains { !left.contains($0.name) }
+        }
+    }
     var needsUnit: Bool { history?.needsUnit == true }
-    var canAdd: Bool { phase == .review && unsettled == 0 && newWorkouts > 0 && rows.contains { $0.choice != .leaveOut } }
+    var canAdd: Bool { phase == .review && unsettled == 0 && newWorkouts > 0 }
 
     func choose(_ choice: ImportChoice, for name: String) {
         guard let index = rows.firstIndex(where: { $0.name == name }) else { return }
         rows[index].choice = choice
+    }
+
+    /// Whether the exercise this becomes counts the weight of one side (plate-loaded leg press, hack squat).
+    func countsOneSide(_ row: NameRow) -> Bool {
+        guard case .catalog(let id) = row.choice else { return false }
+        return items.first { $0.id == id }?.loadConvention == "per_side"
+    }
+
+    func setBothSides(_ isBoth: Bool, for name: String) {
+        guard let index = rows.firstIndex(where: { $0.name == name }) else { return }
+        rows[index].isBothSides = isBoth
     }
 
     /// An exercise picked in the library: one of the catalogue, or an own one, which is then used by its name.
@@ -126,9 +151,11 @@ final class ImportModel {
         phase = .adding
         let ready = history.withWeights(in: unit == .pounds ? .pounds : .kilograms)
         let choices = Dictionary(uniqueKeysWithValues: rows.compactMap { row in row.choice.map { (row.name, $0) } })
+        let halved = Set(rows.filter { countsOneSide($0) && $0.isBothSides }.map(\.name))
         do {
-            let receipt = try await importer.run(ready, choices: choices, userId: userId)
-            remember(receipt)
+            let receipt = try await importer.run(ready, choices: choices, halved: halved, userId: userId)
+            // An import that added nothing must not take the place of the one that can still be taken back.
+            if !receipt.workoutIds.isEmpty { remember(receipt) }
             await onChanged()
             Haptics.play(.success)
             phase = .done(receipt)
@@ -191,7 +218,9 @@ extension AppContainer {
         let day = Date().formatted(.iso8601.year().month().day())
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ATROX-workouts-\(day).csv")
         do {
-            try WorkoutCSV.text(workouts, names: names).write(to: url, atomically: true, encoding: .utf8)
+            try await Task.detached(priority: .userInitiated) {
+                try WorkoutCSV.text(workouts, names: names).write(to: url, atomically: true, encoding: .utf8)
+            }.value
             return url
         } catch {
             Log.app.error("The workout file could not be written: \(error)")

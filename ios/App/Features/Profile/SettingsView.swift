@@ -13,7 +13,7 @@ struct SettingsView: View {
     @Environment(\.locale) private var locale
     @State private var confirmsSignOut = false
     @State private var showsAccountSheet = false
-    @State private var workoutFile: URL?
+    @State private var workoutFile: WorkoutFile?
     @State private var makesFile = false
     @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
@@ -40,7 +40,7 @@ struct SettingsView: View {
                         "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings, tint: DSColor.highlight,
                         identifier: "settings-workout"
                     )
-                    if container.coach != nil {
+                    if container.coach != nil, !container.isGuest {
                         ProfileDivider()
                         ProfileNavRow(
                             "settings.coach.section", systemImage: "sparkles", route: .coachSettings, identifier: "settings-coach"
@@ -236,26 +236,24 @@ struct SettingsView: View {
     }
 
     /// The whole training log as a CSV file, made on the device.
-    @ViewBuilder private var workoutExportRow: some View {
-        if let url = workoutFile {
-            ShareLink(item: url) { ProfileRowLabel("export.workouts.share", systemImage: "square.and.arrow.up", showsChevron: false) }
-                .buttonStyle(RowPressStyle())
-                .accessibilityIdentifier("settings-export-workouts-share")
-        } else {
-            Button {
-                Task {
-                    makesFile = true
-                    workoutFile = await container.makeWorkoutFile()
-                    makesFile = false
-                }
-            } label: {
-                ProfileRowLabel("export.workouts", systemImage: "tablecells", subtitle: Text(verbatim: "CSV"), showsChevron: false) {
-                    if makesFile { ProgressView() }
-                }
+    private var workoutExportRow: some View {
+        Button {
+            Task {
+                makesFile = true
+                // Made anew each time: a file from before the last workout would be missing it.
+                workoutFile = await container.makeWorkoutFile().map(WorkoutFile.init)
+                makesFile = false
             }
-            .buttonStyle(RowPressStyle())
-            .disabled(makesFile)
-            .accessibilityIdentifier("settings-export-workouts")
+        } label: {
+            ProfileRowLabel("export.workouts", systemImage: "tablecells", subtitle: Text(verbatim: "CSV"), showsChevron: false) {
+                if makesFile { ProgressView() }
+            }
+        }
+        .buttonStyle(RowPressStyle())
+        .disabled(makesFile)
+        .accessibilityIdentifier("settings-export-workouts")
+        .sheet(item: $workoutFile) { file in
+            ActivitySheet(items: [file.url]).presentationDetents([.medium, .large])
         }
     }
 

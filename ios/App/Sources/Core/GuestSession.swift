@@ -37,6 +37,25 @@ struct GuestStore: @unchecked Sendable {
         }
     }
 
+    /// Exercises whose records wait for the account's own workouts (`AppContainer.recalculateAfterMerge`).
+    func remember(_ refs: Set<ExerciseRef>, of user: UUID) {
+        let key = "records.stale.\(user.uuidString)"
+        guard !refs.isEmpty else { return defaults.removeObject(forKey: key) }
+        defaults.set(refs.map { ref in
+            switch ref {
+            case .catalog(let id): "c:\(id)"
+            case .custom(let id): "o:\(id.uuidString)"
+            }
+        }, forKey: key)
+    }
+
+    func stale(of user: UUID) -> Set<ExerciseRef> {
+        Set((defaults.stringArray(forKey: "records.stale.\(user.uuidString)") ?? []).compactMap { text in
+            let id = String(text.dropFirst(2))
+            return text.hasPrefix("c:") ? .catalog(id) : UUID(uuidString: id).map(ExerciseRef.custom)
+        })
+    }
+
     func removeSettings(of guest: UUID) {
         for key in defaults.dictionaryRepresentation().keys where key.contains(guest.uuidString) { defaults.removeObject(forKey: key) }
     }
