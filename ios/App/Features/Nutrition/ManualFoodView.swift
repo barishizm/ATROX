@@ -20,7 +20,7 @@ struct ManualFoodView: View {
     @State private var failed = false
 
     init(
-        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil,
+        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
         onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
     ) {
         self.editing = editing
@@ -29,7 +29,7 @@ struct ManualFoodView: View {
         let input = editing?.input
         _name = State(initialValue: input?.name ?? "")
         _meal = State(initialValue: input?.meal ?? initialMeal ?? MealType.suggested(for: Date()))
-        _eatenAt = State(initialValue: input?.eatenAt ?? Date())
+        _eatenAt = State(initialValue: input?.eatenAt ?? initialTime)
         _calories = State(initialValue: input?.calories ?? 0)
         _protein = State(initialValue: input?.proteinG ?? 0)
         _carbs = State(initialValue: input?.carbsG ?? 0)

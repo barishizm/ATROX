@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 13:55. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 14:35. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
@@ -58,6 +58,8 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 34 | Sekmeler tek seferde açılıyor | Antrenman sekmesi önce "Bir gün seç", Analiz önce gri figür, Profil önce sıfırlar gösterip bir an sonra doğrusuna geçiyordu. Artık doğru içerik tek parça geliyor. | Ekran kaydı kare kare incelendi |
 | 35 | "Verilerin geri yükleniyor" sayfası | Zayıf bağlantıda her yeniden denemede **uygulamanın tamamını kapatıyordu**; o sırada set kaydedilemiyordu. Artık yalnızca indirilecek veri varken çıkıyor ve "Bu sırada uygulamayı kullan" ile geçiliyor. | Test + ekran kaydı. Gerçek zayıf bağlantıda denenmedi |
 | 36 | Kazara kapanan formlar | Elle yiyecek, yemek analizi ve özel hareket sayfaları aşağı kaydırınca yazdıklarını siliyordu; koçta silinemeyen sohbet silinmiş gibi görünüyordu. | Koç için test; formlar için yalnızca derlendi |
+| 37 | "Bitir" ile özet arası | "Bitir"e basınca bir an "İlk hareketini ekle" boş ekranı görünüyordu. Artık bitirdiğin setler özet gelene kadar ekranda; özet tek parça geliyor. | Test + ekran kaydı |
+| 38 | Dördüncü incelemenin 15 bulgusu | En önemlileri: "İ" ile başlayan ürün araması boş dönüyordu; barfikste "en iyi set" son antrenmanın ilk setini gösteriyordu; **başka bir gün açıkken elle girilen veya aranan yiyecek bugüne yazılıyordu**; Analiz bazen puansız gri kalıyordu. Hepsi düzeltildi. | Dördü için test; kalanlar okunarak ve mevcut testlerle |
 
 Önerdiğin [Appllama skill](https://github.com/Appllama/appllama-skills)'inin tasarım ölçütleriyle uygulama denetlendi (28 ile 31
 ve 34 ile 36 arası oradan çıktı). Kod örnekleri React Native için; ölçütler SwiftUI'ye uygulandı. Araştırma yarısı Appllama Pro üyeliği
@@ -87,7 +89,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 549, DataKit 619, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 13:09'da geçti (34 test; ekran turları normal koşuda atlanır).
+Derleme başarılı. Testler: uygulama 551, DataKit 621, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 14:03'te geçti (34 test; sonrasında eklenen bir test ayrıca geçti; ekran turları normal koşuda atlanır).
 
 ## Gerçek cihazda bakman gerekenler
 

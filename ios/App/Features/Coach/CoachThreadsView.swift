@@ -63,7 +63,13 @@ struct CoachThreadsView: View {
         .alert("coach.threads.rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("coach.threads.name", text: $newTitle)
             Button("coach.threads.save") {
-                if let thread = renaming { Task { failed = !(await model.rename(thread, to: newTitle)) } }
+                if let thread = renaming {
+                    Task {
+                        let done = await model.rename(thread, to: newTitle)
+                        // Without a network the answer is there before this alert has gone, and a second one would be dropped.
+                        if !done { try? await Task.sleep(for: .milliseconds(500)); failed = true }
+                    }
+                }
                 renaming = nil
             }
             Button("coach.threads.cancel", role: .cancel) { renaming = nil }

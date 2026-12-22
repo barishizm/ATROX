@@ -94,8 +94,9 @@ public enum OpenFoodFacts {
     /// The words of a search: the index reads Lucene syntax, in which a stray ":" or "(" is an error.
     static func words(_ query: String) -> String {
         let syntax = CharacterSet(charactersIn: "+-&|!(){}[]^\"~*?:\\/<>=").union(.controlCharacters)
-        return query.components(separatedBy: syntax).joined(separator: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
-            .lowercased(with: Locale(identifier: "en_US_POSIX"))
+        // The case stays: lowercasing "İçim" outside Turkish leaves a dot of its own behind, and the index finds nothing.
+        return query.components(separatedBy: syntax).joined(separator: " ").split(whereSeparator: \.isWhitespace)
+            .map { ["AND", "OR", "NOT"].contains($0) ? $0.lowercased() : String($0) }.joined(separator: " ")
     }
 
     public static func parseProduct(_ data: Data, barcode: String) -> PackagedFood? {

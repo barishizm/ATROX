@@ -27,20 +27,13 @@ struct AnalysisRootView: View {
     @State private var insightsModel: InsightsModel?
     @State private var bodyModel: ProfileModel?
     @State private var actions = InsightActions()
+    @State private var isReady = false
     @State private var failed = false
     @State private var showsHowItWorks = false
     private static let topAnchor = "analysis-top"
 
     var body: some View {
-        Group {
-            if let model {
-                content(model)
-            } else if failed {
-                ErrorState(message: "muscles.error") { Task { await prepare() } }
-            } else {
-                LoadingState()
-            }
-        }
+        content
         .analysisScreen()
         .toolbar(.hidden, for: .navigationBar)
         .task(id: container.unitRevision) { await prepare(rebuild: container.unitRevision > 0) }
@@ -64,18 +57,13 @@ struct AnalysisRootView: View {
     /// The outgoing section leaves at once and the new one fades in from the top, so the two never draw over each other.
     private static let sectionSwap = AnyTransition.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.22)), removal: .identity)
 
-    private func content(_ model: MuscleAnalysisModel) -> some View {
+    private var content: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
                     switch section {
-                    case .muscles:
-                        MuscleOverviewView(
-                            model: model, bodyModel: bodyModel,
-                            onOverall: { showProgress() }, onIdealPath: { showProgress() }, onHowItWorks: { showsHowItWorks = true }
-                        )
-                        .transition(Self.sectionSwap)
+                    case .muscles: musclesContent.transition(Self.sectionSwap)
                     case .progress: progressContent.transition(Self.sectionSwap)
                     case .insights: insightsContent.transition(Self.sectionSwap)
                     }
@@ -88,7 +76,7 @@ struct AnalysisRootView: View {
         }
         .scrollIndicators(.hidden)
         .refreshable {
-            await model.load()
+            await model?.load()
             await progressModel?.load()
             await insightsModel?.load()
             await bodyModel?.load()
@@ -110,6 +98,19 @@ struct AnalysisRootView: View {
     private func showProgress() {
         progressModel?.scoreScope = .overall
         withMotion(.snappy) { section = .progress }
+    }
+
+    @ViewBuilder private var musclesContent: some View {
+        if let model, isReady {
+            MuscleOverviewView(
+                model: model, bodyModel: bodyModel,
+                onOverall: { showProgress() }, onIdealPath: { showProgress() }, onHowItWorks: { showsHowItWorks = true }
+            )
+        } else if failed {
+            ErrorState(message: "muscles.error") { Task { await prepare() } }.frame(minHeight: 320)
+        } else {
+            LoadingState().frame(minHeight: 320)
+        }
     }
 
     @ViewBuilder private var progressContent: some View {
@@ -147,6 +148,7 @@ struct AnalysisRootView: View {
     private func prepare(rebuild: Bool = false) async {
         if rebuild {
             model = nil
+            isReady = false
             progressModel = nil
             insightsModel = nil
             bodyModel = nil
@@ -156,12 +158,15 @@ struct AnalysisRootView: View {
             failed = true
             return
         }
+        failed = false
+        // Set before it has loaded, so a change that arrives meanwhile reloads it too.
+        model = created
         // Both blocks load at the same time and appear together: an unscored grey figure that turns into the person's own a
         // moment later says something untrue first.
         async let body: Void = prepareBody()
         await created.load()
         await body
-        model = created
+        isReady = true
         if rebuild { await prepareSection() }
     }
 

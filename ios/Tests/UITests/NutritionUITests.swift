@@ -71,4 +71,41 @@ final class NutritionUITests: XCTestCase {
         app.buttons["food-promo-close"].tap()
         XCTAssertTrue(app.buttons["add-food-banana"].waitForExistence(timeout: 5))
     }
+
+    /// A food typed in while yesterday is open belongs to yesterday, and yesterday stays open.
+    @MainActor
+    func testAFoodEnteredForAnotherDayStaysOnThatDay() throws {
+        let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: Date()))
+        try XCTSkipIf(Calendar.current.component(.day, from: Date()) == 1, "yesterday is on another page of the calendar")
+        let app = launch()
+        let calendar = app.buttons["nutrition-calendar"]
+        XCTAssertTrue(calendar.waitForExistence(timeout: 30))
+        calendar.tap()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "EEEE, MMMM d"
+        let title = formatter.string(from: yesterday)
+        let day = app.datePickers.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: 5), app.datePickers.debugDescription)
+        day.tap()
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+
+        openBreakfast(app)
+        app.buttons["add-food-more"].tap()
+        app.buttons["Enter manually"].tap()
+        let name = app.textFields["manual-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Porridge")
+        // The search field of the page below is the first one.
+        let calories = app.textFields.element(boundBy: 2)
+        calories.tap()
+        calories.typeText("321")
+        app.buttons["manual-save"].tap()
+        app.buttons["add-food-done"].tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "the diary did not jump to today")
+        expectation(for: NSPredicate(format: "label CONTAINS '321'"), evaluatedWith: app.buttons["nutrition-meal-breakfast"])
+        waitForExpectations(timeout: 5)
+    }
 }

@@ -63,6 +63,8 @@ public final class SyncCoordinator {
     @ObservationIgnored private var networkTask: Task<Void, Never>?
     /// Passes started, for tests.
     @ObservationIgnored public private(set) var passCount = 0
+    /// Tries of the first restore since this account became the active one.
+    public private(set) var restoreAttempts = 0
 
     public init(
         modelContainer: ModelContainer, metadata: SyncMetadataStore, schedule: SyncSchedule = SyncSchedule(),
@@ -96,6 +98,7 @@ public final class SyncCoordinator {
         }
         if await metadata.snapshot.ownerUserId != userId { await metadata.reset(owner: userId) }
         self.userId = userId
+        restoreAttempts = 0
         engine = makeEngine(userId)
         lastSyncedAt = await metadata.snapshot.lastSyncedAt
         observeNetwork()
@@ -211,6 +214,7 @@ public final class SyncCoordinator {
         passCount += 1
         do {
             if await !metadata.snapshot.restoreCompleted {
+                restoreAttempts += 1
                 phase = .restoring(SyncProgress(done: 0, total: 0))
                 let stream = AsyncStream<SyncProgress>.makeStream()
                 let watcher = Task { for await value in stream.stream { self.phase = .restoring(value) } }

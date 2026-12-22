@@ -79,7 +79,7 @@ final class AppContainer {
     let modelUpdater: ModelUpdater?
     /// Score orchestration (P064); nil without a local store.
     let scoreService: ScoreService?
-    @ObservationIgnored var scoreCenterState: (userId: UUID, center: ScoreCenter)?
+    @ObservationIgnored var scoreCenterState: (userId: UUID, center: ScoreCenter, start: Task<Void, Never>)?
     @ObservationIgnored var scoreRefreshTask: Task<Void, Never>?
     @ObservationIgnored var insightServiceState: InsightService?
     /// A tab another screen asks the shell to show (insight actions); the shell clears it once it has switched.

@@ -12,6 +12,7 @@ struct AddFoodView: View {
 
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var query = ""
     @State private var packaged: [PackagedFood] = []
@@ -26,11 +27,14 @@ struct AddFoodView: View {
     @State private var isSearching = false
     @State private var searchFailed = false
     @FocusState private var searchFocused: Bool
+    @State private var addedWhileSearching = false
     @State private var showsText = false
     @State private var showsLibrary = false
     @State private var description = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var pending: AIAction?
+    /// The pending action once nothing stands in its way any more.
+    @State private var resumed: AIAction?
     /// Set while a full-screen cover leaves; the next surface starts only once it has fully gone.
     @State private var capturedImage: UIImage?
     @State private var scannedFood: PackagedFood?
@@ -69,10 +73,13 @@ struct AddFoodView: View {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         // The keyboard takes half the screen; what is left belongs to the results.
                         if !searchFocused { modeTiles.dsTransition(.opacity) }
-                        HStack(spacing: Spacing.sm) {
+                        searchLayout {
                             searchField
                             if searchFocused {
-                                Button("common.cancel") { query = ""; searchFocused = false }
+                                // With something logged the way out is "Done"; "Cancel" would sound like taking it back.
+                                Button(addedWhileSearching ? "nutrition.addfood.done" : "common.cancel") {
+                                    if addedWhileSearching { onClose() } else { query = ""; searchFocused = false }
+                                }
                                     .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("add-food-search-cancel")
                                     .dsTransition(.opacity)
                             }
@@ -88,6 +95,7 @@ struct AddFoodView: View {
                 }
             }
             .dsAnimation(.easeOut(duration: 0.2), value: searchFocused)
+            .onChange(of: searchFocused) { addedWhileSearching = false }
             .background(DSColor.background.ignoresSafeArea())
             .task { logged = await model.loggedFoods(for: meal) }
             .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
@@ -97,7 +105,7 @@ struct AddFoodView: View {
             }
         }
         .task(id: query) { await searchPackaged() }
-        .sheet(item: $sheet) { sheetContent($0) }
+        .sheet(item: $sheet, onDismiss: sheetDismissed) { sheetContent($0) }
         .fullScreenCover(item: $cover, onDismiss: coverDismissed) { coverContent($0) }
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
@@ -169,6 +177,12 @@ struct AddFoodView: View {
         .contentShape(Rectangle())
     }
 
+    /// Beside the field at normal sizes; at the largest ones the field would have room for five letters.
+    private var searchLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
+    }
+
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
@@ -214,7 +228,7 @@ struct AddFoodView: View {
             }
             if isSearching {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, Spacing.md)
-            } else if shownLogged.isEmpty, foods.isEmpty, packaged.isEmpty {
+            } else if searchFailed || (shownLogged.isEmpty && foods.isEmpty && packaged.isEmpty && searchTerms.count >= 2) {
                 nothingFound
             }
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error).padding(.top, Spacing.sm) }
@@ -227,8 +241,10 @@ struct AddFoodView: View {
     }
 
     /// A few before searching, every match while searching.
+    private var searchTerms: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     private var shownLogged: [FoodEntryInput] {
-        let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let terms = searchTerms
         guard !terms.isEmpty else { return Array(logged.prefix(6)) }
         return logged.filter { $0.name.range(of: terms, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
@@ -329,6 +345,7 @@ struct AddFoodView: View {
                 return
             }
             Haptics.play(.success)
+            addedWhileSearching = searchFocused
             try? await Task.sleep(for: .seconds(2.5))
             added.remove(id)
         }
@@ -376,13 +393,17 @@ struct AddFoodView: View {
 
     /// Goes on with what the paywall interrupted.
     private func subscribed() {
-        guard case .promo = sheet, let action = pending else { return }
+        guard case .promo = sheet else { return }
+        resumed = pending
         sheet = nil
+    }
+
+    /// The next surface can only appear once the sheet in front of it has gone.
+    private func sheetDismissed() {
         pending = nil
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            request(action)
-        }
+        guard let action = resumed else { return }
+        resumed = nil
+        request(action)
     }
 
     private func run(_ action: AIAction) {
@@ -394,14 +415,9 @@ struct AddFoodView: View {
     }
 
     private func consentChanged(_ state: FoodConsentModel.State) {
-        guard state == .granted, let action = pending else { return }
-        pending = nil
+        guard state == .granted, case .consent = sheet else { return }
+        resumed = pending
         sheet = nil
-        // The consent sheet has to be gone before the next surface appears.
-        Task {
-            try? await Task.sleep(for: .milliseconds(400))
-            run(action)
-        }
     }
 
     private func loadPhoto(_ item: PhotosPickerItem?) {
@@ -443,12 +459,14 @@ struct AddFoodView: View {
     private func openEditor(for food: PackagedFood, source: FoodAnalyzeModel.Source) {
         let analysis = FoodAnalyzeModel(food: food, source: source)
         analysis.meal = meal
+        analysis.eatenAt = model.moment()
         sheet = .analyze(AnalyzeLaunch(model: analysis))
     }
 
     private func makeLaunch(source: FoodAnalyzeModel.Source) -> AnalyzeLaunch {
         let analysis = FoodAnalyzeModel(source: source, service: container.coach?.food, locale: languageCode)
         analysis.meal = meal
+        analysis.eatenAt = model.moment()
         return AnalyzeLaunch(model: analysis)
     }
 
@@ -464,7 +482,7 @@ struct AddFoodView: View {
         case .consent:
             FoodConsentView(model: consent) { if !consent.isGranted { pending = nil; self.sheet = nil } }
         case .manual:
-            ManualFoodView(editing: nil, meal: meal, onSave: { await model.save($0) }, onClose: { self.sheet = nil })
+            ManualFoodView(editing: nil, meal: meal, eatenAt: model.moment(), onSave: { await model.save($0) }, onClose: { self.sheet = nil })
         case .analyze(let launch):
             FoodAnalyzeView(
                 model: launch.model,

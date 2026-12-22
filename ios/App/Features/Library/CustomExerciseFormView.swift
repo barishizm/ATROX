@@ -100,8 +100,7 @@ struct CustomExerciseFormView: View {
                 }
             }
         }
-        // Once it has a name there is work to lose; Cancel still leaves.
-        .interactiveDismissDisabled(model.isSaving || !model.trimmedName.isEmpty)
+        .interactiveDismissDisabled(model.isSaving || model.isChanged)
         .screenIdentifier("custom-form")
     }
 

@@ -85,13 +85,15 @@ extension SchemaV8 {
         }
 
         public var snapshot: FoodEntrySnapshot {
-            FoodEntrySnapshot(
-                id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, syncState: syncState,
-                input: FoodEntryInput(
-                    eatenAt: eatenAt, meal: MealType(rawValue: mealRaw) ?? .snack, name: name, calories: calories, proteinG: proteinG,
-                    carbsG: carbsG, fatG: fatG, grams: grams, source: FoodSource(rawValue: sourceRaw) ?? .manual, items: itemDetails,
-                    thumbnail: thumbnail
-                )
+            var input = inputWithoutPhoto
+            input.thumbnail = thumbnail
+            return FoodEntrySnapshot(id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, syncState: syncState, input: input)
+        }
+
+        var inputWithoutPhoto: FoodEntryInput {
+            FoodEntryInput(
+                eatenAt: eatenAt, meal: MealType(rawValue: mealRaw) ?? .snack, name: name, calories: calories, proteinG: proteinG,
+                carbsG: carbsG, fatG: fatG, grams: grams, source: FoodSource(rawValue: sourceRaw) ?? .manual, items: itemDetails
             )
         }
     }

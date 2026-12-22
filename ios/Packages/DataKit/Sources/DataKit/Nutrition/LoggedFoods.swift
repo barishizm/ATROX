@@ -7,7 +7,7 @@ public enum LoggedFoods {
 
     /// One entry per food, the most recent version of it. Foods eaten in `meal` come first, then the most often logged
     /// ones, then the latest.
-    public static func again(from entries: [FoodEntrySnapshot], for meal: MealType) -> [FoodEntryInput] {
+    public static func again(from entries: [FoodEntryInput], for meal: MealType) -> [FoodEntryInput] {
         struct Food {
             var latest: FoodEntryInput
             var inMeal = 0
@@ -15,13 +15,13 @@ public enum LoggedFoods {
         }
         var foods: [String: Food] = [:]
         for entry in entries {
-            let key = entry.input.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
                 .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             guard !key.isEmpty else { continue }
-            var food = foods[key] ?? Food(latest: entry.input)
-            if entry.input.eatenAt > food.latest.eatenAt { food.latest = entry.input }
+            var food = foods[key] ?? Food(latest: entry)
+            if entry.eatenAt > food.latest.eatenAt { food.latest = entry }
             food.total += 1
-            if entry.input.meal == meal { food.inMeal += 1 }
+            if entry.meal == meal { food.inMeal += 1 }
             foods[key] = food
         }
         return foods.values.sorted {

@@ -108,6 +108,14 @@ private func ids(_ query: String, _ items: [ExerciseListItem] = sample) -> [Stri
         #expect(ExerciseSearch.rank(query: query, in: try realItems()).first?.id == expected)
     }
 
+    @Test(arguments: [
+        ("benchpress", "barbell-bench-press-medium-grip"), ("latpulldown", "wide-grip-lat-pulldown"), ("hipthrust", "barbell-hip-thrust")
+    ])
+    func wordsTypedTogetherAreFoundInsideALongerName(query: String, expected: String) throws {
+        let found = ExerciseSearch.rank(query: query, in: try realItems()).prefix(3).map(\.id)
+        #expect(found.contains(expected), "\(query): \(found)")
+    }
+
     @Test func exercisesTheUserTrainsLeadTheirGroup() throws {
         let items = try realItems()
         #expect(ExerciseSearch.rank(query: "bench", in: items, used: ["bench-dips"]).first?.id == "bench-dips")

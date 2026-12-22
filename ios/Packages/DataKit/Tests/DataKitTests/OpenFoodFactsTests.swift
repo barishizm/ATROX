@@ -74,6 +74,7 @@ import Testing
         #expect(url.host() == "search.openfoodfacts.org")
         #expect(items.first { $0.name == "q" }?.value == "7up %50 zero light")
         #expect(items.first { $0.name == "langs" }?.value == "tr,en")
+        #expect(OpenFoodFacts.words("İçim süt AND kahve") == "İçim süt and kahve")
         box.request = nil
         #expect(try await client.search("((", languageCode: "en").isEmpty)
         #expect(box.request == nil, "nothing to search for")

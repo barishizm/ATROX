@@ -42,6 +42,9 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B28 | P1 | The page "Restoring your data" covers the app during every retry of a first restore that could not finish, until the request times out; on a good connection it flashes for one frame. | Recording, frames at 26.488 and 81.097 | fixed |
 | B29 | P1 | Progress of an exercise without weight is a flat zero; its workouts read "0 kg". | `HistoryMath.ExercisePoint` had no repetitions | fixed |
 | B30 | P2 | "Delete all" conversations closes the list as if it had worked when the server was not reached. | `CoachModel.deleteAll` | fixed |
+| B31 | P1 | Fourth review: a packaged search for "İçim" finds nothing (lowercased to i + U+0307); "Best set" without weight is the first set of the latest session; a food typed or searched while another day is open goes to today; Analysis opened during the first calculation shows an unscored figure and keeps it. | reviewer, code paths | fixed, each with a test |
+| B32 | P2 | Fourth review: the restore page skipped for a second account; "0 × 9" in the live workout; an extra tap to leave after logging from search; the photo flow after subscribing relied on a fixed delay; swipe locks where nothing can be lost; thumbnails read for 60 days of foods. | reviewer | fixed |
+| B33 | P2 | "Finish" shows an empty workout before the summary; the XP card slides in later. | Recording at 156.82 | fixed |
 
 ## User experience
 

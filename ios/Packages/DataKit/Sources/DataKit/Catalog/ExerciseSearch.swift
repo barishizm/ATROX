@@ -182,6 +182,7 @@ public enum ExerciseSearch {
         if tokens.count > 1, item.nameWords.contains(where: { allTokensPrefix(tokens, in: $0) }) { return .nameWord }
         if item.muscleWords.contains(query) { return .muscleName }
         if item.foldedNames.contains(where: { $0.contains(query) }) { return .nameContains }
+        if whole.count >= 5, item.joinedNames.contains(where: { $0.contains(whole) }) { return .nameContains }
         if item.words.contains(where: { $0.hasPrefix(query) }) || allTokensPrefix(tokens, in: item.words) { return .aliasWord }
         if item.searchText.contains(query) { return .aliasContains }
         if query.count >= 3, item.muscleWords.contains(where: { $0.hasPrefix(query) }) { return .muscle }

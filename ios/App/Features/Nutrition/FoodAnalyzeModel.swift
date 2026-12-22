@@ -12,6 +12,14 @@ final class FoodAnalyzeModel {
         case text
         case barcode
         case search
+
+        /// Made by the photo or text analysis, which has a daily limit.
+        var isEstimate: Bool {
+            switch self {
+            case .photo, .text: true
+            case .barcode, .search: false
+            }
+        }
     }
 
     enum Phase: Equatable {

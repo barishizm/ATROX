@@ -547,7 +547,7 @@ extension ActiveWorkoutView {
                             HStack {
                                 Text(verbatim: "\(index + 1)").foregroundStyle(DSColor.textSecondary)
                                 Spacer()
-                                Text(verbatim: "\(model.previousText(input)) \(model.unit.symbol)").monospacedDigit()
+                                Text(verbatim: model.targetText(input)).monospacedDigit()
                             }
                         }
                     }

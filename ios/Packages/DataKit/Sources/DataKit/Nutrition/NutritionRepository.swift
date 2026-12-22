@@ -11,6 +11,8 @@ public protocol NutritionRepository: Sendable {
     func entries(userId: UUID, from start: Date, to end: Date) async throws -> [FoodEntrySnapshot]
     /// Only the `eatenAt` of the entries in `[start, end)`, oldest first: no thumbnails or items are read (streak history).
     func eatenDates(userId: UUID, from start: Date, to end: Date) async throws -> [Date]
+    /// What was logged since `start`, for logging it again in `meal`: see `LoggedFoods.again`. Photos are not read.
+    func loggedFoods(userId: UUID, since start: Date, for meal: MealType) async throws -> [FoodEntryInput]
     func target(userId: UUID) async throws -> NutritionTargetInput?
     @discardableResult
     func setTarget(_ input: NutritionTargetInput, userId: UUID) async throws -> NutritionTargetInput
@@ -66,6 +68,13 @@ public actor SwiftDataNutritionRepository: NutritionRepository {
         )
         descriptor.propertiesToFetch = [\.eatenAt]
         return try modelContext.fetch(descriptor).map(\.eatenAt)
+    }
+
+    public func loggedFoods(userId: UUID, since start: Date, for meal: MealType) throws -> [FoodEntryInput] {
+        let descriptor = FetchDescriptor<FoodEntry>(
+            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.eatenAt >= start }
+        )
+        return LoggedFoods.again(from: try modelContext.fetch(descriptor).map(\.inputWithoutPhoto), for: meal)
     }
 
     public func target(userId: UUID) throws -> NutritionTargetInput? {

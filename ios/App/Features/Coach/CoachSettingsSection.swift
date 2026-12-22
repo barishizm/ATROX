@@ -172,7 +172,11 @@ struct CoachMemoryView: View {
         guard let note = editing else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        guard (try? await container.coach?.repository.editMemory(id: note.id, note: text)) != nil else { return changeFailed = true }
+        guard (try? await container.coach?.repository.editMemory(id: note.id, note: text)) != nil else {
+            // The alert with the text field has to be gone first, or this one is dropped.
+            try? await Task.sleep(for: .milliseconds(500))
+            return changeFailed = true
+        }
         await load()
     }
 }

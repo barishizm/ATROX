@@ -7,7 +7,7 @@ struct FoodProPromoView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var showsPaywall = false
-    @State private var dish = RecipesModel().all.first { $0.id == "tavuk_sis_bulgur" }
+    @State private var dish: Recipe?
 
     var body: some View {
         NavigationStack {
@@ -32,6 +32,7 @@ struct FoodProPromoView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
         }
+        .task { if dish == nil { dish = RecipesModel().all.first { $0.id == "tavuk_sis_bulgur" } } }
         .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .foodAnalysisUnlimited) }
         .screenIdentifier("food-promo")
     }

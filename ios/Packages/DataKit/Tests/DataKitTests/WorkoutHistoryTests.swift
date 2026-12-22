@@ -352,15 +352,16 @@ private struct Env {
     }
 
     @Test func anExerciseWithoutWeightIsMeasuredInRepetitions() {
-        let sessions = [[12, 9, 8], [10, 8, 7]].enumerated().map { index, reps in
+        let sessions = [[9, 10, 8], [12, 8, 7]].enumerated().map { index, reps in
             ExerciseSession(
                 workoutId: UUID(), date: date(2026, 1, 20 - index * 7),
                 sets: reps.map { SetSnapshot(id: UUID(), workoutExerciseId: UUID(), position: 0, input: done(0, $0)) }
             )
         }
         let progress = HistoryMath.progress(of: sessions)
-        #expect(progress.isBodyweightOnly && progress.mostReps == 12)
-        #expect(progress.points.map(\.bestReps) == [10, 12] && progress.points.map(\.totalReps) == [25, 29])
+        #expect(progress.isBodyweightOnly)
+        #expect(progress.heaviest?.input.reps == 12, "the best set, not the first of the latest session")
+        #expect(progress.points.map(\.bestReps) == [12, 10] && progress.points.map(\.totalReps) == [27, 27])
     }
 }
 

@@ -79,7 +79,7 @@ struct RestoreOverlay: View {
     @State private var wasLeft = false
 
     var body: some View {
-        let progress = Self.progress(phase: sync.phase, passCount: sync.passCount)
+        let progress = Self.progress(phase: sync.phase, attempts: sync.restoreAttempts)
         ZStack {
             if isShown, let progress {
                 RestoreProgressView(progress: progress) { wasLeft = true; isShown = false }.transition(.opacity)
@@ -94,9 +94,9 @@ struct RestoreOverlay: View {
         }
     }
 
-    /// What to show: the first pass after opening the app, or a later one that did find data to download.
-    static func progress(phase: SyncCoordinator.Phase, passCount: Int) -> SyncProgress? {
-        guard case .restoring(let progress) = phase, progress.total > 0 || passCount <= 1 else { return nil }
+    /// What to show: the first try after opening the app or signing in, or a later one that did find data to download.
+    static func progress(phase: SyncCoordinator.Phase, attempts: Int) -> SyncProgress? {
+        guard case .restoring(let progress) = phase, progress.total > 0 || attempts <= 1 else { return nil }
         return progress
     }
 }

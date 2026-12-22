@@ -41,6 +41,8 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 34 | Tabs open in one piece (U17) | 4 | 1 | done |
 | 35 | The restore page does not lock the app (B28) | 5 | 1 | done |
 | 36 | Failed deletions are said, typed forms stay (B30, U18) | 3 | 1 | done |
+| 37 | From "Finish" to the summary without an empty workout (B33) | 4 | 1 | done |
+| 38 | Fourth review (B31, B32) | 5 | 2 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -72,7 +74,6 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. Fourth independent review (items 28 to 36).
-2. Recording of the first run, onboarding included, and of the live workout, on iPhone SE and in light appearance (`record.sh`).
-3. VoiceOver order by hand; every tab without a network.
-4. Pushed pages show a black page while they load; measure a Release build before changing anything.
+1. Full UI suite, then a recording in light appearance and on iPhone SE (`record.sh`).
+2. VoiceOver order by hand; every tab without a network.
+3. Pushed pages show a black page while they load; measure a Release build before changing anything.

@@ -208,7 +208,7 @@ final class ActiveWorkoutModel {
     private func increment(_ kg: Double) -> String { "\(weightText(kg: kg)) \(unit.symbol)" }
 
     func previousText(_ input: SetInput) -> String {
-        "\(weightText(kg: input.weightKg)) × \(input.reps)"
+        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) × \(input.reps)" : "× \(input.reps)"
     }
 
     /// What to lift in a set, with its unit; without a weight only the reps ("× 12").

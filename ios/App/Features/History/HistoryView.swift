@@ -104,7 +104,11 @@ struct HistoryView: View {
         return layout {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
-            totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
+            if summary.totalVolumeKg > 0 || summary.totalRepetitions == 0 {
+                totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
+            } else {
+                totalCell("summary.reps", value: "\(summary.totalRepetitions)")
+            }
         }
         .accessibilityIdentifier("history-month-totals")
     }

@@ -34,7 +34,7 @@ struct FoodAnalyzeView: View {
             .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .foodAnalysisUnlimited) }
         }
         // An estimate costs one of the day's analyses: a stray swipe must not throw it away. Cancel still does.
-        .interactiveDismissDisabled(saving || model.phase == .analyzing || model.phase == .result)
+        .interactiveDismissDisabled(saving || (model.phase == .analyzing || model.phase == .result) && model.source.isEstimate)
         .screenIdentifier("food-analyze")
     }
 
