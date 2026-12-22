@@ -301,7 +301,10 @@ struct WorkoutRootView: View {
     private func programMeta(_ routine: RoutineSnapshot, plan: RoutinePlanStore) -> String {
         let count = routine.days.count == 1
             ? String(localized: "routine.day.exerciseCount \(routine.exerciseCount)", locale: locale)
-            : String(localized: "routine.summary \(routine.days.count) \(routine.exerciseCount)", locale: locale)
+            : [
+                String(localized: "template.chip.days \(routine.days.count)", locale: locale),
+                String(localized: "routine.day.exerciseCount \(routine.exerciseCount)", locale: locale),
+            ].joined(separator: " · ")
         var calendar = Calendar.current
         calendar.locale = locale
         let weekdays = Set(routine.days.flatMap { plan.weekdays(of: $0.id) })

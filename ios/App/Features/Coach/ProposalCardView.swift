@@ -10,8 +10,10 @@ struct ProposalCardView: View {
     @Environment(\.locale) private var locale
     @State private var isWorking = false
     @State private var showsPreview = false
+    @State private var names: [String: String] = [:]
+    @Environment(AppContainer.self) private var container
 
-    private var summary: ProposalSummary { ProposalSummary.make(for: proposal, locale: locale) }
+    private var summary: ProposalSummary { ProposalSummary.make(for: proposal, names: names, locale: locale) }
 
     var body: some View {
         Card {
@@ -27,6 +29,7 @@ struct ProposalCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(proposal.kind == .memorySaved ? "coach-memory-card" : "proposal-card")
+        .task(id: locale) { names = await container.makeHistoryContext()?.loadNames() ?? [:] }
         .sheet(isPresented: $showsPreview) { RoutinePreviewView(summary: summary) }
     }
 

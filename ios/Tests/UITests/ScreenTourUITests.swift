@@ -247,8 +247,8 @@ final class ScreenTourUITests: XCTestCase {
         let app = launch()
         tap("tab-profile", in: app, scrolls: 0, wait: 20)
         tap("profile-settings", in: app)
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pro'")).firstMatch
-        if row.waitForExistence(timeout: 5) { row.tap(); pages("paywall", in: app, 1) } else { print("TOUR missing pro row") }
+        tap("settings-subscription", in: app, scrolls: 4)
+        pages("paywall", in: app, 1)
     }
 
     /// A Hevy export handed over by the share sheet, two years of it, into an account without workouts.
@@ -282,7 +282,7 @@ final class ScreenTourUITests: XCTestCase {
         shot("review")
         tap("import-row-MURPH", in: app)
         shot("menu")
-        app.buttons.matching(NSPredicate(format: "label IN {'Leave out', 'Alma'}")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label IN {'Leave out', 'Dışarıda bırak'}")).firstMatch.tap()
         tap("import-matched", in: app)
         shot("matched")
         tap("import-add", in: app)

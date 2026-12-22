@@ -75,7 +75,7 @@ final class WorkoutDetailModel {
     func name(of ref: ExerciseRef) -> String { names[HistoryContext.id(of: ref)] ?? "—" }
 
     var volumeText: String { workout.map { context.weightText(WorkoutSummary.volume(of: $0)) } ?? "" }
-    var durationText: String { HistoryContext.durationText(workout?.duration ?? 0) }
+    var durationText: String { context.durationText(workout?.duration ?? 0) }
 
     /// Editable text of a weight in the display unit, e.g. "82.5".
     func editableWeight(_ kg: Double) -> String {

@@ -164,7 +164,7 @@ struct RoutineDayView: View {
 
     private func listHeader(_ day: RoutineDaySnapshot) -> some View {
         HStack {
-            Text("summary.exercises")
+            Text("routine.day.exercises.title")
                 .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             Spacer()
             Button { picking = true } label: {
@@ -352,14 +352,9 @@ struct RoutineDayView: View {
     /// set pre-filled, the rest timer and the Lock Screen activity.
     @ViewBuilder
     private func liveBar(_ day: RoutineDaySnapshot) -> some View {
-        if !editMode.isEditing, !day.exercises.isEmpty {
-            Group {
-                if presenter.hasActiveWorkout {
-                    WorkoutActionButton("workout.mini.open", systemImage: "arrow.up.forward") { presenter.resume() }
-                } else {
-                    WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
-                }
-            }
+        // While a workout runs, the bar above the tabs opens it.
+        if !editMode.isEditing, !day.exercises.isEmpty, !presenter.hasActiveWorkout {
+            WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
             .accessibilityIdentifier("routine-day-live")
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xl)

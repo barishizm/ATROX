@@ -51,7 +51,10 @@ enum WeeklySummaryPresenter {
         cards.append(WeeklyCard(kind: .workouts, icon: "figure.strengthtraining.traditional", title: text("weekly.card.workouts"),
             value: "\(summary.workouts)/\(summary.goal)", lines: [goalLine]))
         var volumeLines = [text("weekly.volume.sets %lld", summary.totalSets)]
-        volumeLines.append(summary.volumeChange.map { text("weekly.volume.change %@", PercentFormat.text($0, maxFraction: 0, locale: locale)) } ?? text("weekly.volume.nocompare"))
+        volumeLines.append(
+            summary.volumeChange.map { text("weekly.volume.change %@", PercentFormat.text($0, maxFraction: 0, locale: locale)) }
+                ?? text("weekly.volume.nocompare")
+        )
         cards.append(WeeklyCard(kind: .volume, icon: "chart.bar.fill", title: text("weekly.card.volume"), value: "\(summary.totalSets)", lines: volumeLines))
         if !summary.records.isEmpty {
             let lines = summary.records.prefix(4).map { "\(names[$0.exerciseId] ?? $0.exerciseId) · \(text("weekly.record.\($0.kind.rawValue)"))" }

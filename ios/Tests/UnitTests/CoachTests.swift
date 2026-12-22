@@ -171,9 +171,23 @@ import Testing
 
     @Test func routineSummaryNamesDaysExercisesAndLimitationWarnings() {
         let summary = ProposalSummary.make(for: routineProposal(), locale: locale)
-        #expect(summary.title == "Starter" && summary.subtitle == "1 days · 1 exercises")
+        #expect(summary.title == "Starter" && summary.subtitle == "1 day · 1 exercise")
         #expect(summary.days.first?.lines == ["Goblet Squat · 3×8–12"])
         #expect(summary.warnings == ["Goblet Squat: be careful with your knee"])
+    }
+
+    /// The server sends ids (and English names); the card says what the exercise is called here.
+    @Test func cardsNameTheExercisesInTheLanguageOfTheApp() {
+        let names = ["goblet-squat": "Goblet Squat (TR)", "row": "Kürek", "press": "Pres", "curl": "Curl", "plank": "Plank"]
+        let edit = CoachProposal(id: "e", kind: .routineEdit, data: .object(["operations": .array([
+            .object(["op": .string("remove"), "exercise_id": .string("row")]),
+            .object(["op": .string("replace"), "exercise_id": .string("press"),
+                "with": .object(["exercise_id": .string("goblet-squat"), "sets": .number(3), "reps_min": .number(5), "reps_max": .number(5)])]),
+        ])]))
+        #expect(ProposalSummary.make(for: edit, names: names, locale: locale).lines == ["Remove: Kürek", "Replace: Pres → Goblet Squat (TR) · 3×5"])
+        let day = CoachJSON.object(["name": .string("A"), "exercises": .array(["row", "press", "curl", "plank"].map { .object(["exercise_id": .string($0)]) })])
+        let routine = CoachProposal(id: "r", kind: .routine, data: .object(["name": .string("X"), "days": .array([day])]))
+        #expect(ProposalSummary.make(for: routine, names: names, locale: locale).lines == ["A: Kürek, Pres, Curl +1"])
     }
 
     @Test func swapAndGoalCardsReadTheirData() {

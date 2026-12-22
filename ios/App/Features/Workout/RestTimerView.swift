@@ -81,6 +81,7 @@ struct RestTimerView: View {
 /// Explanation shown once, before the system asks for notification permission.
 struct RestNotificationPrimerView: View {
     let timer: RestTimerController
+    @State private var height: CGFloat = 420
 
     var body: some View {
         VStack(spacing: Spacing.lg) {
@@ -89,6 +90,7 @@ struct RestNotificationPrimerView: View {
             Text("workout.rest.primer.title").font(DSFont.title).multilineTextAlignment(.center)
             Text("workout.rest.primer.body").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Button { Task { await timer.acceptPrimer() } } label: {
                 Text("workout.rest.primer.allow").font(DSFont.headline).foregroundStyle(DSColor.onAccent)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
@@ -100,6 +102,8 @@ struct RestNotificationPrimerView: View {
                 .accessibilityIdentifier("rest-primer-later")
         }
         .padding(Spacing.lg)
-        .flatSheet([.medium])
+        // As tall as its text: half of a small screen cut it off.
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+        .flatSheet([.height(height)])
     }
 }

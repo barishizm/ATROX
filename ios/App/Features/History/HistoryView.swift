@@ -100,7 +100,7 @@ struct HistoryView: View {
         let summary = model.monthSummary
         return HStack(alignment: .top, spacing: Spacing.md) {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
-            totalCell("history.month.time", value: HistoryContext.durationText(summary.totalDuration))
+            totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
             totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
         }
         .accessibilityIdentifier("history-month-totals")
@@ -126,7 +126,7 @@ struct HistoryView: View {
             }
             Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary).lineLimit(2)
-            Text(verbatim: "\(HistoryContext.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
+            Text(verbatim: "\(model.context.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
                 .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)

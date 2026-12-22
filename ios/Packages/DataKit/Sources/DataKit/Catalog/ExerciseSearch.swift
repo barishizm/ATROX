@@ -20,6 +20,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     let searchText: String
     let foldedNames: [String]
     let words: [String]
+    /// Words of each folded name, split once instead of on every keystroke.
+    let nameWords: [[String]]
     /// Folded names of the main muscle, for queries such as "omuz".
     let muscleWords: [String]
     /// Position among the exercises people do most; lower comes first in search results.
@@ -43,6 +45,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.loadConvention = loadConvention
         let names = [SearchFolding.fold(nameEn), SearchFolding.fold(nameTr)]
         foldedNames = names
+        nameWords = names.map(ExerciseSearch.words(of:))
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")
         words = ExerciseSearch.words(of: searchText)
         muscleWords = primaryMuscles.first.map { MuscleTerms.terms(for: $0).map(SearchFolding.fold) } ?? []
@@ -171,9 +174,8 @@ public enum ExerciseSearch {
     static func tier(of item: ExerciseListItem, query: String, tokens: [String]) -> Tier? {
         if item.foldedNames.contains(query) { return .exactName }
         if item.foldedNames.contains(where: { $0.hasPrefix(query) }) { return .namePrefix }
-        let nameWords = item.foldedNames.map(words(of:))
-        if nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }
-        if tokens.count > 1, nameWords.contains(where: { allTokensPrefix(tokens, in: $0) }) { return .nameWord }
+        if item.nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }
+        if tokens.count > 1, item.nameWords.contains(where: { allTokensPrefix(tokens, in: $0) }) { return .nameWord }
         if item.muscleWords.contains(query) { return .muscleName }
         if item.foldedNames.contains(where: { $0.contains(query) }) { return .nameContains }
         if item.words.contains(where: { $0.hasPrefix(query) }) || allTokensPrefix(tokens, in: item.words) { return .aliasWord }

@@ -47,7 +47,7 @@ import Testing
         #expect((1...99).contains(percentile))
         #expect(model.sentenceSuffix.isEmpty)
         #expect(model.name == "Bench Press")
-        #expect(model.basisText?.contains("e1RM") == true)
+        #expect(model.basisText?.contains("1RM") == true)
         #expect(model.levelName?.isEmpty == false)
         #expect(model.ladder.count > 2)
     }

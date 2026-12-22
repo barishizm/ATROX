@@ -29,10 +29,12 @@ struct HistoryContext: Sendable {
         suggestion.weightKg > 0 ? "\(loadText(suggestion.weightKg)) × \(suggestion.reps)" : "× \(suggestion.reps)"
     }
 
-    /// "1 h 05 min" / "42 min".
-    static func durationText(_ seconds: TimeInterval) -> String {
+    /// "1 h 05 min" / "42 min", in the language of the app.
+    func durationText(_ seconds: TimeInterval) -> String {
         let minutes = max(0, Int((seconds / 60).rounded()))
-        return minutes >= 60 ? String(format: "%d h %02d min", minutes / 60, minutes % 60) : "\(minutes) min"
+        return minutes >= 60
+            ? LocalizedText.string("history.duration.hours %lld %@", locale: locale, minutes / 60, String(format: "%02d", minutes % 60))
+            : LocalizedText.string("history.duration.minutes %lld", locale: locale, minutes)
     }
 
     static func id(of ref: ExerciseRef) -> String {

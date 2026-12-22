@@ -171,11 +171,12 @@ final class ExerciseScoreModel {
         )
     }
 
-    /// "80 kg × 6 · e1RM 94 kg · 12 Nov" of the set that decides the score.
+    /// "80 kg × 6 · est. 1RM 94 kg · 12 Nov" of the set that decides the score.
     var basisText: String? {
         guard let basis = insight?.evaluation?.basis else { return nil }
         let date = ScoreCalculator.date(ofDay: basis.day).formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-        return "\(weightText(basis.weightKg)) × \(basis.reps) · e1RM \(weightText(basis.e1rmKg)) · \(date)"
+        let estimate = LocalizedText.string("scorescreen.basis.e1rm %@", locale: locale, weightText(basis.e1rmKg))
+        return "\(weightText(basis.weightKg)) × \(basis.reps) · \(estimate) · \(date)"
     }
 
     var confidence: ScoreConfidence? { insight?.evaluation?.score.confidence }
