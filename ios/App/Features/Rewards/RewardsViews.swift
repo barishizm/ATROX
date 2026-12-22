@@ -66,7 +66,7 @@ struct RankChip: View {
                     .trim(from: 0, to: max(snapshot.rank.fraction, 0.02))
                     .stroke(DSColor.accent, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .dsAnimation(.spring(response: 0.7, dampingFraction: 0.8), value: snapshot.rank.fraction)
+                    .dsAnimation(DSMotion.draw, value: snapshot.rank.fraction)
                 Text(verbatim: "\(snapshot.rank.rank)")
                     .font(.system(size: size * 0.36, weight: .heavy).width(.condensed).monospacedDigit())
                     .foregroundStyle(DSColor.textPrimary)
@@ -125,7 +125,7 @@ struct ProgressCard: View {
                 DailyGoalsRow(goals: snapshot.goals).frame(maxWidth: .infinity)
             }
             .padding(Spacing.md)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -207,14 +207,14 @@ private struct GoalRing: View {
                     .trim(from: 0, to: kind.fraction(goals))
                     .stroke(kind.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .dsAnimation(.spring(response: 0.6, dampingFraction: 0.75), value: kind.fraction(goals))
+                    .dsAnimation(DSMotion.draw, value: kind.fraction(goals))
                 Image(systemName: done ? "checkmark" : kind.systemImage)
                     .font(.system(size: done ? 17 : 15, weight: .bold))
                     .foregroundStyle(done ? DSColor.background : kind.tint)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 34, height: 34)
                     .background(done ? kind.tint : .clear, in: Circle())
-                    .dsAnimation(.spring(response: 0.35, dampingFraction: 0.55), value: done)
+                    .dsAnimation(DSMotion.celebrate, value: done)
             }
             .frame(width: 50, height: 50)
             .symbolEffect(.bounce, value: done)
@@ -256,7 +256,7 @@ struct RewardsSheet: View {
                         DailyGoalsRow(goals: snapshot.goals)
                             .padding(.vertical, Spacing.md)
                             .frame(maxWidth: .infinity)
-                            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                         Text("rewards.goals.perfect \(XPRules.perfectDay)").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     }
                     earnList(snapshot)
@@ -266,12 +266,13 @@ struct RewardsSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("rewards.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("rewards.done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("rewards.done") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .task { await container.rewards.refreshQuietly() }
-        .accessibilityIdentifier("rewards-sheet")
+        .screenIdentifier("rewards-sheet")
     }
 
     private func rankCard(_ snapshot: ProgressionSnapshot) -> some View {
@@ -295,7 +296,7 @@ struct RewardsSheet: View {
             }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -313,7 +314,7 @@ struct RewardsSheet: View {
             WeekDots(week: snapshot.week.map(\.active), spread: true)
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -332,7 +333,7 @@ struct RewardsSheet: View {
                     total: snapshot.ledger.bySource[.streak], last: true
                 )
             }
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             Text("rewards.earn.footnote").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         }
     }

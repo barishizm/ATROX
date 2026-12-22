@@ -7,6 +7,8 @@ struct ManualFoodView: View {
     let editing: FoodEntrySnapshot?
     let onSave: (FoodEntryInput) async -> Bool
     let onClose: () -> Void
+    /// Set when an entry can be deleted from here; false when that failed.
+    let onDelete: (() async -> Bool)?
 
     @State private var name: String
     @State private var meal: MealType
@@ -17,19 +19,20 @@ struct ManualFoodView: View {
     @State private var fat: Double
     @State private var grams: Double
     @State private var saving = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
 
     init(
-        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil,
-        onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
+        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
+        onDelete: (() async -> Bool)? = nil, onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
     ) {
         self.editing = editing
+        self.onDelete = onDelete
         self.onSave = onSave
         self.onClose = onClose
         let input = editing?.input
         _name = State(initialValue: input?.name ?? "")
         _meal = State(initialValue: input?.meal ?? initialMeal ?? MealType.suggested(for: Date()))
-        _eatenAt = State(initialValue: input?.eatenAt ?? Date())
+        _eatenAt = State(initialValue: input?.eatenAt ?? initialTime)
         _calories = State(initialValue: input?.calories ?? 0)
         _protein = State(initialValue: input?.proteinG ?? 0)
         _carbs = State(initialValue: input?.carbsG ?? 0)
@@ -37,11 +40,18 @@ struct ManualFoodView: View {
         _grams = State(initialValue: input?.grams ?? 0)
     }
 
+    /// Something was typed that a stray swipe would throw away.
+    private var isDirty: Bool {
+        guard let input = editing?.input else { return !name.isEmpty || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
+        return name != input.name || calories != input.calories || protein != input.proteinG || carbs != input.carbsG || fat != input.fatG
+            || grams != (input.grams ?? 0) || meal != input.meal || eatenAt != input.eatenAt
+    }
+
     private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && calories > 0 }
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section {
                     TextField("nutrition.manual.name", text: $name).accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {
@@ -56,7 +66,13 @@ struct ManualFoodView: View {
                     NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 2000)
                     NumberField(title: "nutrition.manual.grams", value: $grams, unit: "g", maximum: 20_000)
                 } footer: {
-                    if failed { Text("nutrition.save.failed").foregroundStyle(DSColor.error) }
+                    if let failure { Text(failure).foregroundStyle(DSColor.error) }
+                }
+                if let onDelete {
+                    Section {
+                        Button("nutrition.entry.delete", role: .destructive) { delete(onDelete) }
+                            .disabled(saving).accessibilityIdentifier("manual-delete")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -65,17 +81,30 @@ struct ManualFoodView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("nutrition.editor.save") { save() }.disabled(!canSave || saving).accessibilityIdentifier("manual-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .accessibilityIdentifier("manual-food")
+        .interactiveDismissDisabled(isDirty)
+        .screenIdentifier("manual-food")
+    }
+
+    private func delete(_ onDelete: @escaping () async -> Bool) {
+        saving = true
+        failure = nil
+        Task {
+            let deleted = await onDelete()
+            saving = false
+            if deleted { onClose() } else { failure = "nutrition.delete.failed" }
+        }
     }
 
     private func save() {
         saving = true
-        failed = false
+        failure = nil
         let input = FoodEntryInput(
             eatenAt: eatenAt, meal: meal, name: name.trimmingCharacters(in: .whitespaces), calories: calories, proteinG: protein, carbsG: carbs,
             fatG: fat, grams: grams > 0 ? grams : nil, source: editing?.input.source ?? .manual, items: editing?.input.items ?? []
@@ -83,7 +112,7 @@ struct ManualFoodView: View {
         Task {
             let saved = await onSave(input)
             saving = false
-            if saved { onClose() } else { failed = true }
+            if saved { onClose() } else { failure = "nutrition.save.failed" }
         }
     }
 }

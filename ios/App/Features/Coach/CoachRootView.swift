@@ -10,7 +10,9 @@ struct CoachRootView: View {
 
     var body: some View {
         Group {
-            if let consent, !consent.isGranted {
+            if container.isGuest {
+                AccountNeededView(systemImage: "bubble.left.and.text.bubble.right", title: "guest.coach.title", message: "guest.coach.message")
+            } else if let consent, !consent.isGranted {
                 // Nothing is built or requested before the user agrees (P081).
                 if consent.state == .declined {
                     EmptyState(
@@ -36,6 +38,7 @@ struct CoachRootView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
         .task {
+            guard !container.isGuest else { return }
             guard let agreed = await container.coachConsent() else {
                 unavailable = true
                 return

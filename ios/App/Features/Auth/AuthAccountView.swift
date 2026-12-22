@@ -9,6 +9,8 @@ struct AuthAccountView: View {
     @State private var email = ""
     @State private var password = ""
     @FocusState private var focus: AuthField?
+    /// Status and navigation bar: the photograph starts behind them.
+    @State private var topInset: CGFloat = 0
     var legal: LegalLinks = .current
 
     init(model: AuthFlowModel, mode: AuthMode = .signUp) {
@@ -25,35 +27,39 @@ struct AuthAccountView: View {
 
     var body: some View {
         ScrollView {
+            PhotoHero(art: .rack, topInset: topInset, opening: 88) { header }
             VStack(alignment: .leading, spacing: 20) {
-                header
                 form
                 if let error = model.error { AuthErrorBanner(error: error) }
                 submitButton
                 divider
                 providers
                 switchMode
+                if isSignUp { ContinueWithoutAccount(isBusy: model.isBusy) }
                 LegalLinksView(links: legal)
             }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.bottom, Spacing.md)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.md)
             .frame(maxWidth: 520, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .background(DSColor.background)
         .navigationBarTitleDisplayMode(.inline)
         .disabled(model.busy == .email)
         .onAppear { model.clearError() }
-        .accessibilityIdentifier(isSignUp ? "auth-account-signup" : "auth-account-signin")
+        .screenIdentifier(isSignUp ? "auth-account-signup" : "auth-account-signin")
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(isSignUp ? "auth.signup.title" : "auth.signin.title")
-                .font(DSFont.title)
+                .dsHero(size: 48, weight: .black)
                 .foregroundStyle(DSColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(isSignUp ? "auth.signup.subtitle" : "auth.signin.subtitle")
                 .font(DSFont.callout)
@@ -128,7 +134,7 @@ struct AuthAccountView: View {
                 focus = nil
                 model.clearError()
                 password = ""
-                withAnimation(.easeInOut(duration: 0.2)) { mode = isSignUp ? .signIn : .signUp }
+                withMotion(DSMotion.state) { mode = isSignUp ? .signIn : .signUp }
             }
             .fontWeight(.semibold)
             .disabled(model.isBusy)

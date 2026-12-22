@@ -4,9 +4,13 @@ import SwiftUI
 
 /// History tab section (P042): a month calendar with totals above the chronological list of finished workouts.
 struct HistoryView: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
     @State private var model: HistoryModel?
     @State private var unavailable = false
+    @State private var items: [String: ExerciseListItem] = [:]
+    @State private var dayPictures: [UUID: TrainingArt] = [:]
 
     var body: some View {
         Group {
@@ -21,7 +25,7 @@ struct HistoryView: View {
         .workoutScreen()
         .navigationTitle("history.title")
         .task { await prepare() }
-        .accessibilityIdentifier("history-root")
+        .screenIdentifier("history-root")
     }
 
     private func prepare() async {
@@ -33,6 +37,8 @@ struct HistoryView: View {
         unavailable = false
         let created = HistoryModel(context: context, events: container.historyEvents)
         model = created
+        items = await container.exerciseItems()
+        dayPictures = await container.dayPictures(items: items)
         await created.load()
     }
 
@@ -48,7 +54,7 @@ struct HistoryView: View {
                         .listRowBackground(Color.clear)
                 }
             } else {
-                Section("history.list") {
+                Section {
                     ForEach(model.workouts) { workout in
                         NavigationLink(value: WorkoutRoute.workoutDetail(id: workout.id)) { row(workout, model: model) }
                             .task { await model.loadMoreIfNeeded(current: workout) }
@@ -59,7 +65,11 @@ struct HistoryView: View {
                             }
                     }
                     if model.hasMore { ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear) }
+                } header: {
+                    Text("history.list").font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
+                        .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.sm, trailing: Spacing.xs))
                 }
+                .workoutListRow()
             }
         }
         .listStyle(.insetGrouped)
@@ -70,7 +80,7 @@ struct HistoryView: View {
         .accessibilityIdentifier("history-list")
     }
 
-    private var defaultTitle: String { String(localized: "workout.title.default") }
+    private var defaultTitle: String { LocalizedText.text("workout.title.default", locale: locale) }
 
     private func calendarCard(_ model: HistoryModel) -> some View {
         Card {
@@ -98,10 +108,16 @@ struct HistoryView: View {
 
     private func monthTotals(_ model: HistoryModel) -> some View {
         let summary = model.monthSummary
-        return HStack(alignment: .top, spacing: Spacing.md) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))
+        return layout {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
-            totalCell("history.month.time", value: HistoryContext.durationText(summary.totalDuration))
-            totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
+            totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
+            if summary.totalVolumeKg > 0 || summary.totalRepetitions == 0 {
+                totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
+            } else {
+                totalCell("summary.reps", value: "\(summary.totalRepetitions)")
+            }
         }
         .accessibilityIdentifier("history-month-totals")
     }
@@ -117,6 +133,16 @@ struct HistoryView: View {
     }
 
     private func row(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
+        HStack(spacing: Spacing.sm + 4) {
+            TrainingThumb(art: TrainingArt.of(workout, items: items, days: dayPictures))
+            rowText(workout, model: model)
+        }
+        .padding(.vertical, Spacing.xs)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("history-row")
+    }
+
+    private func rowText(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack {
                 Text(verbatim: model.title(of: workout, fallback: defaultTitle)).font(DSFont.headline)
@@ -125,12 +151,10 @@ struct HistoryView: View {
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
-                .foregroundStyle(DSColor.textSecondary).lineLimit(2)
-            Text(verbatim: "\(HistoryContext.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
+                .foregroundStyle(DSColor.textSecondary).lineLimit(1)
+            Text(verbatim: "\(model.context.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
                 .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("history-row")
     }
 
     @ViewBuilder

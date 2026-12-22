@@ -11,12 +11,14 @@ public enum HistoryMath {
         public let trainedDays: Set<Int>
         public let totalDuration: TimeInterval
         public let totalVolumeKg: Double
+        public let totalRepetitions: Int
 
-        public init(workoutCount: Int, trainedDays: Set<Int>, totalDuration: TimeInterval, totalVolumeKg: Double) {
+        public init(workoutCount: Int, trainedDays: Set<Int>, totalDuration: TimeInterval, totalVolumeKg: Double, totalRepetitions: Int = 0) {
             self.workoutCount = workoutCount
             self.trainedDays = trainedDays
             self.totalDuration = totalDuration
             self.totalVolumeKg = totalVolumeKg
+            self.totalRepetitions = totalRepetitions
         }
     }
 
@@ -36,7 +38,8 @@ public enum HistoryMath {
             workoutCount: inMonth.count,
             trainedDays: Set(inMonth.map { calendar.component(.day, from: $0.startedAt) }),
             totalDuration: inMonth.reduce(0) { $0 + ($1.duration ?? 0) },
-            totalVolumeKg: inMonth.reduce(0) { $0 + WorkoutSummary.volume(of: $1) }
+            totalVolumeKg: inMonth.reduce(0) { $0 + WorkoutSummary.volume(of: $1) },
+            totalRepetitions: inMonth.reduce(0) { $0 + WorkoutSummary.repetitions(of: $1) }
         )
     }
 
@@ -58,6 +61,9 @@ public enum HistoryMath {
         public let e1rmKg: Double?
         public let bestWeightKg: Double
         public let volumeKg: Double
+        /// Most repetitions in one set, and in the whole session.
+        public let bestReps: Int
+        public let totalReps: Int
     }
 
     public struct ExerciseProgress: Sendable, Equatable {
@@ -67,6 +73,8 @@ public enum HistoryMath {
         public let bestE1rmKg: Double?
         public let lastDate: Date?
         public var sessionCount: Int { points.count }
+        /// Never done with a weight: repetitions are the only thing that can grow.
+        public var isBodyweightOnly: Bool { !points.isEmpty && points.allSatisfy { $0.bestWeightKg == 0 } }
     }
 
     /// Progress from an exercise's sessions (as `WorkoutRepository.history` returns them, newest first). Warm-ups and
@@ -80,12 +88,17 @@ public enum HistoryMath {
             let e1rm = counted.compactMap {
                 E1RMModel.standard.estimate(weightKg: $0.input.weightKg, reps: $0.input.reps, rir: $0.input.rir)?.valueKg
             }.max()
-            for set in counted where set.input.weightKg > (heaviest?.input.weightKg ?? -1) { heaviest = set }
+            // The same weight for more repetitions is the better set; without a weight repetitions are all there is.
+            for set in counted {
+                guard let best = heaviest?.input else { heaviest = set; continue }
+                if (set.input.weightKg, set.input.reps) > (best.weightKg, best.reps) { heaviest = set }
+            }
             points.append(
                 ExercisePoint(
                     date: session.date, workoutId: session.workoutId, e1rmKg: e1rm,
                     bestWeightKg: counted.map(\.input.weightKg).max() ?? 0,
-                    volumeKg: counted.reduce(0) { $0 + $1.input.weightKg * Double($1.input.reps) }
+                    volumeKg: counted.reduce(0) { $0 + $1.input.weightKg * Double($1.input.reps) },
+                    bestReps: counted.map(\.input.reps).max() ?? 0, totalReps: counted.reduce(0) { $0 + $1.input.reps }
                 )
             )
         }

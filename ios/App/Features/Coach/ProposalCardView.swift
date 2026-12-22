@@ -10,8 +10,10 @@ struct ProposalCardView: View {
     @Environment(\.locale) private var locale
     @State private var isWorking = false
     @State private var showsPreview = false
+    @State private var names: [String: String] = [:]
+    @Environment(AppContainer.self) private var container
 
-    private var summary: ProposalSummary { ProposalSummary.make(for: proposal, locale: locale) }
+    private var summary: ProposalSummary { ProposalSummary.make(for: proposal, names: names, locale: locale) }
 
     var body: some View {
         Card {
@@ -27,6 +29,7 @@ struct ProposalCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(proposal.kind == .memorySaved ? "coach-memory-card" : "proposal-card")
+        .task(id: locale) { names = await container.makeHistoryContext()?.loadNames() ?? [:] }
         .sheet(isPresented: $showsPreview) { RoutinePreviewView(summary: summary) }
     }
 
@@ -83,19 +86,16 @@ struct ProposalCardView: View {
 
     @ViewBuilder
     private var buttons: some View {
-        Button { run { await model.apply(proposal) } } label: { Text("coach.proposal.apply").frame(maxWidth: .infinity,
-            minHeight: HitTarget.minimum - Spacing.sm) }
-            .buttonStyle(.borderedProminent).tint(DSColor.accentFill).disabled(isWorking)
+        PrimaryButton("coach.proposal.apply") { run { await model.apply(proposal) } }
+            .disabled(isWorking)
             .accessibilityIdentifier("proposal-apply")
         if proposal.kind != .goalUpdate {
-            Button { run { await model.apply(proposal, thenEdit: true) } } label: { Text("coach.proposal.edit").frame(maxWidth: .infinity,
-                minHeight: HitTarget.minimum - Spacing.sm) }
-                .buttonStyle(.bordered).disabled(isWorking)
+            SecondaryButton("coach.proposal.edit") { run { await model.apply(proposal, thenEdit: true) } }
+                .disabled(isWorking)
                 .accessibilityIdentifier("proposal-edit")
         }
-        Button(role: .destructive) { model.reject(proposal) } label: { Text("coach.proposal.reject").frame(maxWidth: .infinity,
-            minHeight: HitTarget.minimum - Spacing.sm) }
-            .buttonStyle(.bordered).disabled(isWorking)
+        SecondaryButton("coach.proposal.reject") { model.reject(proposal) }
+            .disabled(isWorking)
             .accessibilityIdentifier("proposal-reject")
     }
 
@@ -146,6 +146,7 @@ struct RoutinePreviewView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("coach.preview.close") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .accessibilityIdentifier("routine-preview")

@@ -10,10 +10,11 @@ private struct InputSheet<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var failed = false
+    @State private var saving = false
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 content()
                 if failed { Text("nutrition.save.failed").foregroundStyle(DSColor.error) }
             }
@@ -23,12 +24,20 @@ private struct InputSheet<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("nutrition.editor.save") { Task { if await onSave() { dismiss() } else { failed = true } } }.disabled(!canSave)
+                    Button("nutrition.editor.save") {
+                        // Set before the task starts: a second tap must not save twice.
+                        saving = true
+                        failed = false
+                        Task { if await onSave() { dismiss() } else { (saving, failed) = (false, true) } }
+                    }
+                    .disabled(!canSave || saving)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
     }
 }
 
@@ -59,9 +68,10 @@ struct FastPlanSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.fasting.choose")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }
 
@@ -86,7 +96,8 @@ struct NutritionSourcesSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.sources.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
     }
 }

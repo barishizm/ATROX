@@ -12,6 +12,8 @@ final class FoodConsentModel {
     let userId: UUID
     private(set) var state: State = .loading
     private(set) var failed = false
+    /// The answer is on its way to the server, which must have it before the first request does.
+    private(set) var isSaving = false
     @ObservationIgnored private let service: ConsentService
     @ObservationIgnored private let upload: (@Sendable (_ userId: UUID, _ version: String) async -> Bool)?
 
@@ -32,6 +34,9 @@ final class FoodConsentModel {
     func decline() async { await record(false) }
 
     private func record(_ granted: Bool) async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         do {
             try await service.setFoodAISharing(granted, userId: userId)
             if granted, let upload { _ = await upload(userId, ConsentVersions.current.foodAISharing) }

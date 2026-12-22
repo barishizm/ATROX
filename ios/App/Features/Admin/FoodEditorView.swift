@@ -112,6 +112,7 @@ struct FoodEditorView: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("common.cancel") { if isDirty { confirmDiscard = true } else { dismiss() } }
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .confirmationAction) {
             Button {
                 Task { await save() }
@@ -121,6 +122,7 @@ struct FoodEditorView: View {
             .disabled(model.isSaving)
             .accessibilityIdentifier("admin-food-save")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Barcode
@@ -159,9 +161,9 @@ struct FoodEditorView: View {
             status
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .animation(.snappy, value: looking)
-        .animation(.snappy, value: notFound)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsAnimation(DSMotion.move, value: looking)
+        .dsAnimation(DSMotion.move, value: notFound)
     }
 
     @ViewBuilder private var status: some View {
@@ -242,7 +244,7 @@ struct FoodEditorView: View {
     // MARK: Actions
 
     private func apply(_ found: PackagedFood) {
-        withAnimation(.snappy) {
+        withMotion(DSMotion.move) {
             let commonId = values.commonId
             values = Values(found)
             values.commonId = commonId

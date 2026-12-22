@@ -14,7 +14,6 @@ struct BodyOverviewSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("body.title")
-                .padding(.horizontal, Spacing.xs)
             LazyVGrid(columns: columns, spacing: Spacing.sm) {
                 tile("body.stat.weight", value: weightText, unit: model.weightUnit.symbol, caption: nil, id: "weight")
                 tile("body.stat.bmi", value: number(bmi), unit: nil, caption: bmiCaption, id: "bmi")
@@ -42,7 +41,7 @@ struct BodyOverviewSection: View {
             ProgressPhotosStrip(model: model)
                 .padding(.top, Spacing.md)
         }
-        .accessibilityIdentifier("body-overview")
+        .screenIdentifier("body-overview")
     }
 
     private var columns: [GridItem] {
@@ -88,7 +87,8 @@ struct BodyOverviewSection: View {
                     }
                     HStack(alignment: .firstTextBaseline) {
                         // One line always, so every tile keeps the same height.
-                        (caption ?? Text(verbatim: " ")).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        Group { if let caption { caption } else { Text(verbatim: "0").hidden() } }
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: Spacing.xs)
                         Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
@@ -177,7 +177,7 @@ struct ProgressPhotosStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("measurements.photos").padding(.horizontal, Spacing.xs)
+            WorkoutSectionTitle("measurements.photos")
             if sets.isEmpty {
                 NavigationLink(value: AnalysisRoute.addMeasurement) { empty }
                     .buttonStyle(.plain)
@@ -187,7 +187,6 @@ struct ProgressPhotosStrip: View {
                     HStack(alignment: .top, spacing: Spacing.md) {
                         ForEach(sets) { set in photoSet(set) }
                     }
-                    .padding(.horizontal, Spacing.xs)
                 }
                 .scrollIndicators(.hidden)
                 .accessibilityIdentifier("body-photos")

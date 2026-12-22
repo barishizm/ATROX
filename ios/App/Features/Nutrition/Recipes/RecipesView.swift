@@ -57,7 +57,7 @@ struct RecipesView: View {
                 FoodEditorView(remote: remote, store: container.contentStore, lookup: container.packagedFoods) {}
             }
         }
-        .accessibilityIdentifier("nutrition-recipes")
+        .screenIdentifier("nutrition-recipes")
     }
 
     /// Shown to admin accounts only; the server checks the role again on every save.
@@ -166,8 +166,11 @@ struct RecipesView: View {
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)
             .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: Capsule())
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(title))
+        .accessibilityValue(value.map { Text($0) } ?? Text(verbatim: ""))
     }
 
     // MARK: Grid
@@ -192,6 +195,6 @@ private struct RecipePressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .dsAnimation(DSMotion.state, value: configuration.isPressed)
     }
 }

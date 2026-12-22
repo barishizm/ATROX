@@ -25,18 +25,21 @@ struct FoodConsentView: View {
                 Text("food.consent.withdraw").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 if model.failed { Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
                 VStack(spacing: Spacing.sm) {
-                    Button { Task { await model.accept(); onFinish() } } label: { Text("food.consent.accept").frame(maxWidth: .infinity) }
+                    Button { Task { await model.accept(); onFinish() } } label: {
+                        ConsentButtonLabel(title: "food.consent.accept", isSaving: model.isSaving)
+                    }
                         .buttonStyle(.borderedProminent).tint(DSColor.accentFill).controlSize(.large)
                         .accessibilityIdentifier("food-consent-accept")
                     Button { Task { await model.decline(); onFinish() } } label: { Text("food.consent.decline").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .accessibilityIdentifier("food-consent-decline")
                 }
+                .disabled(model.isSaving)
             }
             .padding(Spacing.md)
         }
         .background(DSColor.background)
-        .accessibilityIdentifier("food-consent")
+        .screenIdentifier("food-consent")
     }
 
     private func block(_ title: LocalizedStringKey, lines: [LocalizedStringKey]) -> some View {
@@ -48,5 +51,15 @@ struct FoodConsentView: View {
                 }
             }
         }
+    }
+}
+
+/// "I agree" with a spinner over it while the answer travels to the server.
+struct ConsentButtonLabel: View {
+    let title: LocalizedStringKey
+    let isSaving: Bool
+
+    var body: some View {
+        Text(title).opacity(isSaving ? 0 : 1).frame(maxWidth: .infinity).overlay { if isSaving { ProgressView() } }
     }
 }

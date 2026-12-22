@@ -26,7 +26,7 @@ struct SocialProfileForm: View {
     }
 
     var body: some View {
-        Form {
+        WorkoutForm {
             Section {
                 VStack(spacing: Spacing.md) {
                     AvatarView(avatar: avatar, size: 112, localImage: pendingPhoto?.preview)
@@ -92,10 +92,12 @@ struct SocialProfileForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data) { dismiss() } } }
                     .disabled(!canSave).accessibilityIdentifier("social-save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             guard !loaded else { return }
@@ -151,6 +153,12 @@ struct SocialProfileForm: View {
         case .available: Label("social.username.available", systemImage: "checkmark.circle.fill")
             .font(DSFont.caption).foregroundStyle(DSColor.success)
         case .taken: Label("social.error.taken", systemImage: "xmark.circle.fill").font(DSFont.caption).foregroundStyle(DSColor.error)
+        case .unchecked:
+            HStack {
+                Text("social.username.unchecked").font(DSFont.caption).foregroundStyle(DSColor.error)
+                Spacer(minLength: Spacing.sm)
+                Button("common.retry") { Task { await model.checkUsername(username) } }.font(DSFont.caption.weight(.semibold))
+            }
         case .invalid(let issue): Text(LocalizedStringKey(Self.key(issue))).font(DSFont.caption).foregroundStyle(DSColor.error)
         }
     }

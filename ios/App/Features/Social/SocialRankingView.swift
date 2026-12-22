@@ -34,7 +34,7 @@ struct SocialRankingView: View {
                 switch model.phase {
                 case .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 160)
                 case .failed:
-                    Text("social.error.generic").font(DSFont.callout).foregroundStyle(DSColor.error).frame(maxWidth: .infinity)
+                    ErrorState(message: "social.error.generic") { Task { await model.load() } }.frame(maxWidth: .infinity)
                 case .ready: board
                 }
             }

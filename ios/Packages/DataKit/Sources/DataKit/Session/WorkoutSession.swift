@@ -35,13 +35,19 @@ public final class WorkoutSession {
     /// Rest seconds the routine plans per workout exercise id (only for workouts started from a routine day).
     public private(set) var programRest: [UUID: Int] = [:]
 
+    /// The set ticked last since the app started; decides which one is next (`WorkoutOrder`).
+    public private(set) var lastCompletedSet: UUID?
+    /// Sets in the order they are done.
+    public var order: WorkoutOrder? { workout.map { WorkoutOrder($0, lastCompleted: lastCompletedSet) } }
+
     /// The progression engine's next-session target per workout exercise id (P043), with the reason it was chosen.
     /// Missing when the exercise has no history yet.
     public private(set) var suggestions: [UUID: ProgressionSuggestion] = [:]
     /// Plate step and exercise classification the engine needs; the app sets it from the user's unit and the catalog.
     public var progression = ProgressionContext()
 
-    @ObservationIgnored private let workouts: any WorkoutRepository
+    @ObservationIgnored private var setAside: [UUID: ProgressionLookup.Result] = [:]
+    @ObservationIgnored let workouts: any WorkoutRepository
     @ObservationIgnored private let routines: (any RoutineRepository)?
     @ObservationIgnored private let records: (any PersonalRecordDetecting)?
     @ObservationIgnored private let clock: @Sendable () -> Date
@@ -79,6 +85,7 @@ public final class WorkoutSession {
 
     /// Time since the start, from the clock (`date` defaults to now). Zero when no workout is active.
     public func elapsed(at date: Date? = nil) -> TimeInterval {
+        if case .finished(let finished) = phase { return max(0, finished.duration ?? 0) }
         guard let workout, phase == .active else { return 0 }
         return max(0, (date ?? clock()).timeIntervalSince(workout.startedAt))
     }
@@ -209,20 +216,38 @@ public final class WorkoutSession {
         }
     }
 
-    /// The program rows that belong to `refs`, matched in order by reference (the user may have added or removed
-    /// exercises since the day was planned). Nil entries have no program row.
+    /// Changes the rest the program plans for an exercise of this workout, from now on. Returns false when the exercise
+    /// does not come from the program; nothing is changed then.
+    public func setProgramRest(_ workoutExerciseId: UUID, seconds: Int) async throws -> Bool {
+        guard let workout, let index = workout.exercises.firstIndex(where: { $0.id == workoutExerciseId }) else { throw activeOr(.unknownExercise) }
+        let rows = try await programRows(for: workout.exercises.map(\.ref), routineId: workout.routineId, dayId: workout.routineDayId)
+        guard let routines, let row = rows[index] else { return false }
+        var input = row.input
+        input.restSeconds = seconds
+        try await routines.updateExercise(id: row.id, with: input)
+        programRest[workoutExerciseId] = seconds
+        return true
+    }
+
     private func programTargets(
         for refs: [ExerciseRef], routineId: UUID?, dayId: UUID?
     ) async throws -> [RoutineExerciseInput?] {
-        var result = [RoutineExerciseInput?](repeating: nil, count: refs.count)
+        try await programRows(for: refs, routineId: routineId, dayId: dayId).map { $0?.input }
+    }
+
+    /// The program rows that belong to `refs`: the first unused one of the same exercise, whatever order the workout is
+    /// in by now. Nil entries have no program row.
+    private func programRows(
+        for refs: [ExerciseRef], routineId: UUID?, dayId: UUID?
+    ) async throws -> [RoutineExerciseSnapshot?] {
+        var result = [RoutineExerciseSnapshot?](repeating: nil, count: refs.count)
         guard let routineId, let dayId,
               let day = try await routines?.routine(id: routineId)?.days.first(where: { $0.id == dayId })
         else { return result }
-        var rows = day.exercises[...]
+        var rows = day.exercises
         for (position, ref) in refs.enumerated() {
             guard let index = rows.firstIndex(where: { $0.ref == ref }) else { continue }
-            result[position] = rows[index].input
-            rows = rows[(index + 1)...]
+            result[position] = rows.remove(at: index)
         }
         return result
     }
@@ -237,6 +262,7 @@ public final class WorkoutSession {
         var input = set.input
         input.isCompleted = true
         try await workouts.updateSet(id: setId, with: input)
+        lastCompletedSet = setId
         try await carryForward(input, from: set, in: exercise)
         try await reload()
         send(.setCompleted(workoutExerciseId: exercise.id, setId: setId))
@@ -317,22 +343,14 @@ public final class WorkoutSession {
     /// Puts warm-up sets (not completed) in front of the exercise's existing sets. Existing sets keep their values and
     /// completion; they only move down, so the stored order stays warm-ups first.
     public func insertWarmups(_ warmups: [SetInput], into workoutExerciseId: UUID) async throws {
-        guard let exercise = exercise(workoutExerciseId) else { throw activeOr(.unknownExercise) }
+        guard exercise(workoutExerciseId) != nil else { throw activeOr(.unknownExercise) }
         guard !warmups.isEmpty else { return }
-        let desired = warmups.map { input -> SetInput in
+        try await workouts.insertSetsFirst(workoutExerciseId: workoutExerciseId, inputs: warmups.map { input in
             var input = input
             input.setType = .warmup
             input.isCompleted = false
             return input
-        } + exercise.sets.map(\.input)
-        for _ in warmups.indices {
-            _ = try await workouts.addSet(workoutExerciseId: workoutExerciseId, input: SetInput())
-        }
-        try await reload()
-        guard let sets = self.exercise(workoutExerciseId)?.sets, sets.count == desired.count else { return }
-        for (entry, input) in zip(sets, desired) where entry.input != input {
-            try await workouts.updateSet(id: entry.id, with: input)
-        }
+        })
         try await reload()
     }
 
@@ -342,6 +360,14 @@ public final class WorkoutSession {
         try await workouts.removeSet(id: setId)
         try await reload()
         if set.input.countsForScore { try await recordsChanged(exercise.ref) }
+    }
+
+    /// Undo of `removeSet`.
+    public func restoreSet(_ setId: UUID) async throws {
+        guard phase == .active else { throw WorkoutSessionError.notActive }
+        try await workouts.restoreSet(id: setId)
+        try await reload()
+        if let (exercise, set) = try? locate(setId), set.input.countsForScore { try await recordsChanged(exercise.ref) }
     }
 
     // MARK: Exercises
@@ -356,8 +382,7 @@ public final class WorkoutSession {
     public func removeExercise(_ workoutExerciseId: UUID) async throws {
         guard let removed = exercise(workoutExerciseId) else { throw activeOr(.unknownExercise) }
         try await workouts.removeExercise(id: workoutExerciseId)
-        previous[workoutExerciseId] = nil
-        suggestions[workoutExerciseId] = nil
+        setAsideGuides(of: workoutExerciseId)
         try await reload()
         if removed.sets.contains(where: \.input.countsForScore) { try await recordsChanged(removed.ref) }
     }
@@ -370,17 +395,38 @@ public final class WorkoutSession {
         try await workouts.updateExerciseNotes(id: newId, notes: old.notes)
         try await workouts.removeExercise(id: workoutExerciseId)
         try await workouts.moveExercise(id: newId, to: old.position)
-        previous[workoutExerciseId] = nil
-        suggestions[workoutExerciseId] = nil
+        setAsideGuides(of: workoutExerciseId)
         try await reload()
         if old.sets.contains(where: \.input.countsForScore) { try await recordsChanged(old.ref) }
         return newId
+    }
+
+    /// Undo of `removeExercise`, or with `replacement` of `replaceExercise`: the exercise is back in its place with its
+    /// sets, and the one that took over is gone.
+    public func restoreExercise(_ workoutExerciseId: UUID, replacement: UUID? = nil) async throws {
+        guard phase == .active else { throw WorkoutSessionError.notActive }
+        if let replacement, exercise(replacement) != nil { try await removeExercise(replacement) }
+        try await workouts.restoreExercise(id: workoutExerciseId)
+        try await reload()
+        guard let restored = exercise(workoutExerciseId) else { throw activeOr(.unknownExercise) }
+        let guides = setAside.removeValue(forKey: workoutExerciseId)
+        previous[workoutExerciseId] = guides?.last
+        suggestions[workoutExerciseId] = guides?.suggestion
+        if restored.sets.contains(where: \.input.countsForScore) { try await recordsChanged(restored.ref) }
+    }
+
+    /// Keeps "last time" and the target of an exercise that is leaving, in case it is brought back.
+    private func setAsideGuides(of id: UUID) {
+        setAside[id] = ProgressionLookup.Result(last: previous[id] ?? [], suggestion: suggestions[id])
+        previous[id] = nil
+        suggestions[id] = nil
     }
 
     public func moveExercise(_ workoutExerciseId: UUID, to position: Int) async throws {
         guard exercise(workoutExerciseId) != nil else { throw activeOr(.unknownExercise) }
         try await workouts.moveExercise(id: workoutExerciseId, to: position)
         try await reload()
+        try await tidySupersets()
     }
 
     public func setExerciseNotes(_ workoutExerciseId: UUID, notes: String?) async throws {
@@ -457,6 +503,8 @@ public final class WorkoutSession {
 
     private func end(_ phase: Phase) {
         self.phase = phase
+        setAside = [:]
+        lastCompletedSet = nil
         workout = nil
         previous = [:]
         suggestions = [:]
@@ -486,7 +534,7 @@ public final class WorkoutSession {
         try await ProgressionLookup(userId: userId, workouts: workouts, progression: progression)(ref, target: target)
     }
 
-    private func reload() async throws {
+    func reload() async throws {
         guard let id = workout?.id else { return }
         workout = try await workouts.workout(id: id)
     }
@@ -509,7 +557,7 @@ public final class WorkoutSession {
         throw WorkoutSessionError.unknownSet
     }
 
-    private func activeOr(_ error: WorkoutSessionError) -> WorkoutSessionError {
+    func activeOr(_ error: WorkoutSessionError) -> WorkoutSessionError {
         phase == .active ? error : .notActive
     }
 

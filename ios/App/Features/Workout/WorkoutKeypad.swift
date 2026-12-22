@@ -72,6 +72,6 @@ struct WorkoutKeypad: Equatable {
 
     /// The text for the screen: `text` with the locale's decimal mark and a trailing mark kept while typing.
     func displayText(decimalSeparator: String) -> String {
-        text.isEmpty ? "0" : text.replacingOccurrences(of: ".", with: decimalSeparator)
+        text.isEmpty ? "–" : text.replacingOccurrences(of: ".", with: decimalSeparator)
     }
 }

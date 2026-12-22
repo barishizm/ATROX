@@ -97,7 +97,8 @@ extension AppContainer {
         let profiles = SwiftDataProfileRepository(modelContainer: modelContainer)
         return CoachModel(session: session, repository: coach.repository, applier: applier, locale: locale, reconsent: reconsent,
             loadQuota: { await coach.loadQuota?(userId) },
-            loadFirstName: { (try? await profiles.profile(userId: userId))?.input.firstName }
+            loadFirstName: { (try? await profiles.profile(userId: userId))?.input.firstName },
+            programsChanged: { [weak self] in self?.programRevision += 1 }
         )
     }
 

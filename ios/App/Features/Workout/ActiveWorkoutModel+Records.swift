@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 
 /// Personal-record display state of the active workout (P040).
@@ -27,6 +28,7 @@ extension ActiveWorkoutModel {
             )
         )
         celebrate(.e1rm, setId: hit.setId, input: input)
+        Haptics.play(.success)
     }
 
     /// "No, fix it": opens the weight of the suspicious set in the keypad.

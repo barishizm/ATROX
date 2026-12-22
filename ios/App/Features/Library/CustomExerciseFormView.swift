@@ -14,7 +14,7 @@ struct CustomExerciseFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section("custom.form.name") {
                     TextField("custom.form.name.placeholder", text: $model.name)
                         .accessibilityIdentifier("custom-name")
@@ -83,6 +83,7 @@ struct CustomExerciseFormView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("library.select.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("custom.form.save") {
                         Task { if let saved = await model.save() { onSaved(saved) } }
@@ -90,6 +91,7 @@ struct CustomExerciseFormView: View {
                     .disabled(!model.isValid || model.isSaving)
                     .accessibilityIdentifier("custom-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $pickingSimilar) {
                 NavigationStack {
@@ -98,8 +100,8 @@ struct CustomExerciseFormView: View {
                 }
             }
         }
-        .interactiveDismissDisabled(model.isSaving)
-        .accessibilityIdentifier("custom-form")
+        .interactiveDismissDisabled(model.isSaving || model.isChanged)
+        .screenIdentifier("custom-form")
     }
 
     private var muscleOptions: [(id: String, label: Text)] {

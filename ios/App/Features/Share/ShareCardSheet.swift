@@ -31,7 +31,8 @@ struct ShareCardSheet: View {
             .navigationTitle("share.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("share.close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task(id: options) { image = ShareCardRenderer.image(content: content, options: options, locale: locale) }
         }
@@ -47,7 +48,7 @@ struct ShareCardSheet: View {
             .frame(width: size.width, height: size.height)
             .scaleEffect(scale, anchor: .topLeading)
             .frame(width: width, height: size.height * scale)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.md))
             .accessibilityLabel(Text("share.preview.a11y"))
     }
 

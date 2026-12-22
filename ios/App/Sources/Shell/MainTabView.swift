@@ -1,4 +1,5 @@
 import DesignSystem
+import StoreKit
 import SwiftUI
 
 /// The five-tab shell. Each tab owns a `NavigationStack` driven by its typed route enum.
@@ -11,6 +12,7 @@ struct MainTabView: View {
     @State private var workoutPresenter = ActiveWorkoutPresenter()
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.requestReview) private var requestReview
     /// The bar steps aside while the keyboard is up, so a focused field sits straight on the keyboard.
     @State private var keyboardVisible = false
     /// Tabs opened at least once; only these are built, and they stay alive afterwards.
@@ -34,6 +36,7 @@ struct MainTabView: View {
                     if visited.contains(tab) {
                         let isSelected = tab == selection
                         tabContent(tab)
+                            .environment(\.isTabSelected, isSelected)
                             .opacity(isSelected ? 1 : 0)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
@@ -96,13 +99,11 @@ struct MainTabView: View {
         // Sync, Health and edits elsewhere move the numbers quietly; only the user's own logs celebrate.
         .onChange(of: container.dataRevision) { container.rewards.scheduleQuietRefresh() }
         .background(CelebrationWindowInstaller(container: container))
-        .alert("workout.stale.title", isPresented: $workoutPresenter.asksAboutStaleWorkout) {
-            Button("workout.stale.finish") { Task { await workoutPresenter.finishStale(container: container) } }
-            Button("workout.stale.discard", role: .destructive) { Task { await workoutPresenter.discardStale() } }
-            Button("workout.stale.keep", role: .cancel) {}
-        } message: {
-            Text("workout.stale.message")
-        }
+        .sheet(item: Binding(get: { container.importRequest }, set: { container.importRequest = $0 })) { ImportView(file: $0.file) }
+        .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
+        .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: false))
+        .onChange(of: container.cameToFront) { workoutPresenter.checkStale() }
+        .onChange(of: locale.identifier) { Task { await workoutPresenter.displayChanged(container: container) } }
         .alert("workout.unavailable.title", isPresented: $workoutPresenter.routineUnavailable) {
             Button("workout.ok", role: .cancel) {}
         } message: {
@@ -114,7 +115,7 @@ struct MainTabView: View {
             Text("workout.error.generic")
         }
         // However the workout screen goes away, moments held for its summary are let go.
-        .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: { container.rewards.release() }) {
+        .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: workoutClosed) {
             if let summary = workoutPresenter.summary {
                 WorkoutSummaryView(model: summary) {
                     workoutPresenter.summaryDone()
@@ -122,10 +123,12 @@ struct MainTabView: View {
                 }
             } else if let model = workoutPresenter.model {
                 ActiveWorkoutView(model: model, presenter: workoutPresenter)
+                    .barsOnPhoto(false)
+                    .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: true))
                     .environment(container)
             }
         }
-        .accessibilityIdentifier("main-tabs")
+        .screenIdentifier("main-tabs")
     }
 
     @ViewBuilder
@@ -137,21 +140,7 @@ struct MainTabView: View {
         case .workout:
             NavigationStack(path: $workout.path) {
                 WorkoutRootView(router: workout)
-                    .navigationDestination(for: WorkoutRoute.self) { route in
-                        switch route {
-                        case .exerciseLibrary: LibraryView()
-                        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
-                        case .routines: RoutineListView()
-                        case .create: WorkoutCreateView()
-                        case .templates: TemplateListView()
-                        case .routine(let id): RoutineEditorView(routineId: id)
-                        case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
-                        case .history: HistoryView()
-                        case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
-                        case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
-                        case .weeklySummary: WeeklySummaryView()
-                        }
-                    }
+                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0) }
             }
             .environment(\.finishCreation) { [workout] in workout.popToRoot() }
             .id(locale.identifier)
@@ -179,6 +168,24 @@ struct MainTabView: View {
         }
     }
 
+    @ViewBuilder
+    private func workoutDestination(_ route: WorkoutRoute) -> some View {
+        switch route {
+        case .exerciseLibrary: LibraryView()
+        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
+        case .routines: RoutineListView()
+        case .create: WorkoutCreateView()
+        case .templates: TemplateListView()
+        case .template(let id): TemplateView(id: id)
+        case .routine(let id): RoutineEditorView(routineId: id)
+        case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
+        case .history: HistoryView()
+        case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
+        case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
+        case .weeklySummary: WeeklySummaryView()
+        }
+    }
+
     /// The mini workout bar (while a workout runs in the background) over the tab row, on a background that fades
     /// out upwards instead of ending in a line.
     @ViewBuilder
@@ -188,7 +195,7 @@ struct MainTabView: View {
                 if showsMiniBar, let model = workoutPresenter.model {
                     MiniWorkoutBar(model: model) { workoutPresenter.resume() }
                         .frame(height: AtroxTabBar.itemHeight)
-                        .background(DSColor.surface, in: Capsule(style: .continuous))
+                        .dsSurface(Capsule(style: .continuous))
                         .padding(.horizontal, Spacing.md)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -207,7 +214,7 @@ struct MainTabView: View {
                     }
                     .allowsHitTesting(false)
             }
-            .animation(.snappy, value: showsMiniBar)
+            .dsAnimation(DSMotion.move, value: showsMiniBar)
             .transition(.opacity)
         }
     }
@@ -243,6 +250,16 @@ struct MainTabView: View {
         }
     }
 
+    /// However the workout screen went away: held moments play, and a good workout may end with the rating question.
+    private func workoutClosed() {
+        container.rewards.release()
+        guard workoutPresenter.asksForReview else { return }
+        workoutPresenter.asksForReview = false
+        guard !ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("-uitest") }) else { return }
+        ReviewPrompt().noteAsked()
+        requestReview()
+    }
+
     /// Opens a deep link in the right tab (P088).
     private func open(_ link: DeepLink) {
         switch link {
@@ -258,6 +275,26 @@ struct MainTabView: View {
             selection = .profile
             profile.popToRoot()
             profile.push(.invite(username: username))
+        }
+    }
+}
+
+/// "You left a workout open": asked on the workout screen when that is what is on top, else over the tabs.
+private struct StaleWorkoutAlert: ViewModifier {
+    @Bindable var presenter: ActiveWorkoutPresenter
+    let onWorkoutScreen: Bool
+    @Environment(AppContainer.self) private var container
+
+    func body(content: Content) -> some View {
+        content.alert("workout.stale.title", isPresented: Binding(
+            get: { presenter.asksAboutStaleWorkout && presenter.isPresented == onWorkoutScreen },
+            set: { presenter.asksAboutStaleWorkout = $0 }
+        )) {
+            Button("workout.stale.finish") { Task { await presenter.finishStale(container: container) } }
+            Button("workout.stale.discard", role: .destructive) { Task { await presenter.discardStale() } }
+            Button("workout.stale.keep", role: .cancel) {}
+        } message: {
+            Text("workout.stale.message")
         }
     }
 }

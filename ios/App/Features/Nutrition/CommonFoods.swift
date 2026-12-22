@@ -37,11 +37,11 @@ struct CommonFood: Identifiable, Equatable, Sendable {
         return FoodEntryInput(eatenAt: eatenAt, meal: meal, name: name, source: .manual, items: [item])
     }
 
-    /// Foods whose name contains `query`, ignoring case and diacritics; everything for an empty query.
+    /// Foods whose name contains `query`, ignoring case, accents and the Turkish dotless i ("tereyagi" finds Tereyağı); everything for an empty query.
     static func filter(_ foods: [CommonFood], query: String, name: (CommonFood) -> String) -> [CommonFood] {
-        let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let terms = SearchFolding.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !terms.isEmpty else { return foods }
-        return foods.filter { name($0).range(of: terms, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        return foods.filter { SearchFolding.fold(name($0)).contains(terms) }
     }
 
     /// The 25 most commonly logged foods and drinks, most common first.

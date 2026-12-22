@@ -8,6 +8,8 @@ import UIKit
 struct ExerciseImageCarousel: View {
     let frames: [String]
     var interval: Duration = .milliseconds(1400)
+    /// Fills the width up to this height and sinks into black, as the head of a page; nil draws it as a card.
+    var heroHeight: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var index = 0
@@ -16,10 +18,13 @@ struct ExerciseImageCarousel: View {
 
     var body: some View {
         ZStack {
-            DSColor.surfaceRaised
+            heroHeight == nil ? DSColor.surfaceRaised : .black
             ForEach(Array(frames.enumerated()), id: \.offset) { offset, name in
                 if let image = images[name] {
-                    Image(uiImage: image).resizable().scaledToFit()
+                    Image(uiImage: image).resizable().aspectRatio(contentMode: heroHeight == nil ? .fit : .fill)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                        .clipped()
+                        .nightGraded()
                         .opacity(offset == index ? 1 : 0)
                 }
             }
@@ -29,10 +34,9 @@ struct ExerciseImageCarousel: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .aspectRatio(4.0 / 3.0, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .overlay(alignment: .bottom) { indicator }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: index)
+        .modifier(CarouselFrame(heroHeight: heroHeight))
+        .overlay(alignment: heroHeight == nil ? .bottom : .bottomTrailing) { indicator }
+        .animation(reduceMotion ? nil : DSMotion.draw, value: index)
         .contentShape(Rectangle())
         .onTapGesture { paused.toggle() }
         .gesture(
@@ -50,6 +54,10 @@ struct ExerciseImageCarousel: View {
         .accessibilityHint(paused ? "exercise.image.hint.resume" : "exercise.image.hint.pause")
         .accessibilityAddTraits(.isImage)
         .accessibilityAction { paused.toggle() }
+        .accessibilityAdjustableAction { direction in
+            paused = true
+            step(by: direction == .increment ? 1 : -1)
+        }
         .accessibilityIdentifier("exercise-image")
     }
 
@@ -60,7 +68,9 @@ struct ExerciseImageCarousel: View {
                 Circle().fill(offset == index ? DSColor.accent : DSColor.textTertiary).frame(width: 6, height: 6)
             }
         }
-        .padding(Spacing.sm)
+        .padding(heroHeight == nil ? Spacing.sm : Spacing.md)
+        // Above the name, which reaches into the picture.
+        .padding(.bottom, heroHeight == nil ? 0 : Spacing.xl)
         .opacity(frames.count > 1 ? 1 : 0)
     }
 
@@ -89,6 +99,28 @@ struct ExerciseImageCarousel: View {
         }
         for name in frames {
             if let full = await ThumbnailLoader.shared.image(named: name) { images[name] = full }
+        }
+    }
+}
+
+private struct CarouselFrame: ViewModifier {
+    let heroHeight: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let heroHeight {
+            content.frame(height: heroHeight).clipped().overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.6), location: 0), .init(color: .black.opacity(0.05), location: 0.34),
+                        .init(color: .black.opacity(0.1), location: 0.55), .init(color: .black, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+            }
+        } else {
+            content.aspectRatio(4.0 / 3.0, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
     }
 }

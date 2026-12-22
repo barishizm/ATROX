@@ -13,8 +13,8 @@ struct AboutView: View {
                     Image("MascotCool")
                         .resizable().scaledToFill()
                         .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
                         .accessibilityHidden(true)
                     Text(verbatim: "ATROX").font(.system(.title, weight: .heavy).width(.condensed)).foregroundStyle(DSColor.textPrimary)
                         .tracking(2)
@@ -50,7 +50,7 @@ struct AboutView: View {
         .navigationTitle("about.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { modelVersion = await container.scoringModelInfo()?.version }
-        .accessibilityIdentifier("about-screen")
+        .screenIdentifier("about-screen")
     }
 
     private func infoRow(_ title: LocalizedStringKey, systemImage: String, value: Text) -> some View {
@@ -113,6 +113,6 @@ struct LicensesView: View {
         .profileForm()
         .navigationTitle("about.licenses")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("licenses-screen")
+        .screenIdentifier("licenses-screen")
     }
 }

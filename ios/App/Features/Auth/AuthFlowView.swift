@@ -4,6 +4,9 @@ import SwiftUI
 /// Signed-out flow: mascot welcome → methods (sign up | sign in) → e-mail form → verification / password reset.
 struct AuthFlowView: View {
     @Bindable var model: AuthFlowModel
+    /// Set when a guest opens the flow from inside the app: it starts at the sign-up methods, without the introduction
+    /// and the questions they have answered already, and can be left.
+    var onCancel: (() -> Void)?
 
     var body: some View {
         NavigationStack(path: $model.path) {
@@ -26,7 +29,9 @@ struct AuthFlowView: View {
     /// UI tests start on the sign-up methods (no mascot intro) unless they ask for the intro.
     @ViewBuilder private var root: some View {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-uitest-fake-auth"), !args.contains("-uitest-auth-intro") {
+        if let onCancel {
+            AuthMethodsView(model: model, mode: .signUp, isRoot: true, onCancel: onCancel)
+        } else if args.contains("-uitest-fake-auth"), !args.contains("-uitest-auth-intro") {
             AuthMethodsView(model: model, mode: .signUp, isRoot: true)
         } else {
             WelcomeView(model: model)

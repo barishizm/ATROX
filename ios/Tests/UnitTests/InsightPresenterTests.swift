@@ -18,7 +18,7 @@ import Testing
 
     private var samples: [Insight] {
         [
-            insight(.plateau, payload: InsightPayload(subjects: ["bench"], values: ["sessions": 9])),
+            insight(.plateau, payload: InsightPayload(subjects: ["bench"], values: ["sessions": 9, "weeks": 6])),
             insight(.progressFast, payload: InsightPayload(subjects: ["bench"], values: ["observed_pct": 4.2, "expected_pct": 2.1])),
             insight(.progressSlow, payload: InsightPayload(subjects: ["bench"], values: ["observed_pct": 0.3, "expected_pct": 2.1])),
             insight(.neglectedMuscle, subject: "lats", payload: InsightPayload(subjects: ["lats"], muscles: ["lats"], values: ["weekly_average": 8.5])),
@@ -55,13 +55,13 @@ import Testing
     @Test func textNamesTheSubjectAndKeepsNumbers() {
         let plateau = InsightPresenter.item(for: samples[0], names: names, locale: en)
         #expect(plateau.title.contains("Bench Press"))
-        #expect(plateau.body.contains("9"))
+        #expect(plateau.body.contains("6") && !plateau.body.contains("9"), "the weeks looked at, not every session ever done")
         let pace = InsightPresenter.item(for: samples[1], names: names, locale: en)
-        #expect(pace.body.contains("+4.2 %") && pace.body.contains("+2.1 %"))
+        #expect(pace.body.contains("+4.2%") && pace.body.contains("+2.1%"))
         let neglected = InsightPresenter.item(for: samples[3], names: names, locale: tr)
         #expect(neglected.title.contains("Kol") == false && neglected.body.contains("8,5"))
         let side = InsightPresenter.item(for: samples[15], names: names, locale: en)
-        #expect(side.title.contains("left") && side.title.contains("Barbell Row") && side.body.contains("12 %"))
+        #expect(side.title.contains("left") && side.title.contains("Barbell Row") && side.body.contains("12%"))
     }
 
     @Test func pushPullTitleFollowsTheWeakSideAndRatioNamesBothGroups() {

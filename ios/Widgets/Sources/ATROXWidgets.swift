@@ -42,6 +42,34 @@ private struct Ring: View {
     }
 }
 
+/// One hundred people of the user's sex, age and body weight, one dot each; the ones they are stronger than are lit and
+/// they are the white dot. The same picture as `PopulationField` in the app.
+private struct Crowd: View {
+    static let columns = [1, 1, 1, 2, 2, 3, 4, 5, 6, 7, 7, 7, 8, 7, 7, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1]
+    let score: Int
+    let color: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let pitch = min(size.width / CGFloat(Self.columns.count), size.height / 8)
+            let left = (size.width - pitch * CGFloat(Self.columns.count)) / 2
+            let user = min(max(score, 0), 99)
+            var person = 0
+            for (column, count) in Self.columns.enumerated() {
+                for row in 0..<count {
+                    let radius = pitch * (person == user ? 0.46 : 0.34)
+                    let center = CGPoint(x: left + (CGFloat(column) + 0.5) * pitch, y: size.height - (CGFloat(row) + 0.5) * pitch)
+                    let dot = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+                    context.fill(dot, with: .color(person == user ? .white : person < user ? color : .white.opacity(0.18)))
+                    person += 1
+                }
+            }
+        }
+        .aspectRatio(CGFloat(Self.columns.count) / 8, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: Strength Score
 
 struct ScoreWidget: Widget {
@@ -76,29 +104,21 @@ struct ScoreWidgetView: View {
                     .gaugeStyle(.accessoryCircularCapacity)
                 }
             } else {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
                     Caption(key: "widget.score.name")
-                    ZStack {
-                        Ring(progress: Double(score.value) / 100)
-                        VStack(spacing: 0) {
-                            Text(verbatim: "\(score.value)").font(.system(size: 34, weight: .bold).width(.condensed).monospacedDigit())
-                                .minimumScaleFactor(0.6).lineLimit(1)
-                            if score.isProvisional {
-                                Text("widget.score.provisional").font(.system(size: 9)).foregroundStyle(.secondary)
-                            }
+                    Text(verbatim: "\(score.value)").font(.system(size: 46, weight: .bold).width(.condensed).monospacedDigit())
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    HStack(spacing: 6) {
+                        if let name = score.levelName { Text(verbatim: name).foregroundStyle(LiveStyle.level(score.level)) }
+                        if score.isProvisional {
+                            Text("widget.score.provisional").foregroundStyle(.secondary)
+                        } else if let change = score.change, change != 0 {
+                            Text(verbatim: change > 0 ? "+\(change)" : "−\(abs(change))").monospacedDigit().foregroundStyle(.secondary)
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    if let change = score.change, change != 0 {
-                        Label {
-                            Text(verbatim: change > 0 ? "+\(change)" : "\(change)").monospacedDigit()
-                        } icon: {
-                            Image(systemName: change > 0 ? "arrow.up.right" : "arrow.down.right")
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(change > 0 ? LiveStyle.accent : Color.orange)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                    }
+                    .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 6)
+                    Crowd(score: score.value, color: LiveStyle.level(score.level))
                 }
                 .foregroundStyle(.white)
             }
@@ -140,11 +160,17 @@ struct TodayWorkoutView: View {
             } else {
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Caption(key: entry.snapshot?.trainedToday == true ? "widget.today.done" : "widget.today.next")
+                        Caption(key: entry.snapshot?.trainedToday(at: entry.date) == true ? "widget.today.done" : "widget.today.next")
                         if let day = entry.snapshot?.next {
-                            Text(verbatim: day.dayName).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
-                            Text(verbatim: day.routineName).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-                            Text("widget.today.exercises \(day.exerciseCount)").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: day.dayName).font(.title2.bold().width(.condensed)).lineLimit(1).minimumScaleFactor(0.7)
+                            if let exercises = day.exercises, !exercises.isEmpty {
+                                Text(verbatim: exercises.joined(separator: "\n")).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                                if day.exerciseCount > 3 {
+                                    Text("widget.today.exercises \(day.exerciseCount)").font(.caption2).foregroundStyle(.secondary)
+                                }
+                            } else {
+                                Text("widget.today.exercises \(day.exerciseCount)").font(.caption).foregroundStyle(.secondary)
+                            }
                         } else {
                             Text("widget.today.noplan").font(.subheadline).foregroundStyle(.secondary)
                         }

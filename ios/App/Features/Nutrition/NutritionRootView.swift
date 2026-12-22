@@ -29,10 +29,10 @@ struct NutritionRootView: View {
                 LoadingState()
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(DSColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
-        .task(id: container.dataRevision) { await model?.load() }
+        .task(id: DiaryReload(data: container.dataRevision, unit: container.unitRevision)) { await model?.load() }
         .onChange(of: container.healthEnergyRevision) { Task { await model?.reloadBurned() } }
         .sheet(item: $sheet) { sheet in sheetContent(sheet) }
         .fullScreenCover(isPresented: $showsQuiz) {
@@ -51,7 +51,7 @@ struct NutritionRootView: View {
                 MealDetailView(model: model, meal: meal, onAdd: { sheet = .addFood(meal) }, onEdit: { sheet = .manual($0) })
             }
         }
-        .accessibilityIdentifier("nutrition-root")
+        .screenIdentifier("nutrition-root")
     }
 
     // MARK: Content
@@ -142,7 +142,7 @@ struct NutritionRootView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .frame(maxHeight: .infinity)
-            DiaryNextStrip(block: item) { withAnimation(.snappy) { pageIndex = item.isLast ? index - 1 : index + 1 } }
+            DiaryNextStrip(block: item) { withMotion(DSMotion.move) { pageIndex = item.isLast ? index - 1 : index + 1 } }
         }
         .environment(\.diaryTint, item.tint)
     }
@@ -158,14 +158,9 @@ struct NutritionRootView: View {
     }
 
     private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
-        VStack(spacing: Spacing.sm) {
-            Card(padding: 0) {
-                VStack(spacing: 0) {
-                    NutritionSummaryCard(model: model, onTarget: { sheet = .target }, embedded: true, compact: compact)
-                    Divider().overlay(DSColor.separator)
-                    NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
-                }
-            }
+        VStack(spacing: Spacing.sm + 4) {
+            NutritionSummaryCard(model: model, onTarget: { setTarget(model) }, compact: compact)
+            NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
             if let left = model.analysesLeft { quotaChip(left) }
         }
     }
@@ -190,13 +185,16 @@ struct NutritionRootView: View {
 
     private var optionsMenu: some View {
         Menu {
-            Button { sheet = .target } label: { Label("nutrition.target.set", systemImage: "target") }
+            Button { if let model { setTarget(model) } } label: { Label("nutrition.target.set", systemImage: "target") }
             Button { sheet = .sources } label: { Label("nutrition.sources.link", systemImage: "books.vertical") }
             if model?.profile != nil { Button { showsQuiz = true } label: { Label("nutrition.quiz.restart", systemImage: "list.bullet.clipboard") } }
             if consent?.isGranted == true {
                 Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
             }
-        } label: { Image(systemName: "ellipsis").font(.title3.weight(.semibold)) }
+        } label: {
+            Image(systemName: "ellipsis").font(.title3.weight(.semibold))
+                .frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
+        }
         .accessibilityLabel(Text("nutrition.options"))
     }
 
@@ -211,7 +209,7 @@ struct NutritionRootView: View {
             }
         case .manual(let entry):
             ManualFoodView(
-                editing: entry, meal: nil,
+                editing: entry, meal: nil, onDelete: entry.map { entry in { await model?.delete(id: entry.id) ?? false } },
                 onSave: { input in
                     if let entry { return await model?.update(id: entry.id, with: input) ?? false }
                     return await model?.save(input) ?? false
@@ -236,8 +234,16 @@ struct NutritionRootView: View {
         consent = agreed
         model = made
         await made.load()
-        // First visit: a target is worked out from a short quiz instead of an empty ring.
-        if made.target == nil, made.profile != nil, !NutritionPreferences.quizFinished(userId: made.userId) { showsQuiz = true }
+    }
+
+    /// The first target is worked out from a few questions, asked when the person reaches for it: they have just
+    /// answered a dozen to get in, and most opened the app to train. Later changes go to the numbers directly.
+    private func setTarget(_ model: NutritionModel) {
+        if model.target == nil, model.profile != nil, !NutritionPreferences.quizFinished(userId: model.userId) {
+            showsQuiz = true
+        } else {
+            sheet = .target
+        }
     }
 }
 
@@ -261,4 +267,9 @@ enum NutritionSheet: Identifiable {
         case .sources: "sources"
         }
     }
+}
+
+private struct DiaryReload: Hashable {
+    let data: AppContainer.DataRevision
+    let unit: Int
 }

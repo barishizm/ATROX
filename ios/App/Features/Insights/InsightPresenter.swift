@@ -27,6 +27,11 @@ enum LocalizedText {
         return args.isEmpty ? format : String(format: format, locale: locale, arguments: args)
     }
 
+    /// The same for a key written with its arguments in it (`"plates.bar \(name)"`), plural forms included.
+    static func text(_ value: String.LocalizationValue, locale: Locale) -> String {
+        String(localized: LocalizedStringResource(value, locale: locale))
+    }
+
     static func bundle(for locale: Locale) -> Bundle {
         guard let code = locale.language.languageCode?.identifier, let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
@@ -55,7 +60,7 @@ enum InsightPresenter {
         case .plateau:
             return (
                 LocalizedText.string("insight.plateau.title %@", locale: locale, subject),
-                LocalizedText.string("insight.plateau.body %lld", locale: locale, Int(payload.values["sessions"] ?? 0))
+                LocalizedText.string("insight.plateau.weeks %lld", locale: locale, Int(payload.values["weeks"] ?? 6))
             )
         case .progressFast, .progressSlow:
             let observed = percent(payload.values["observed_pct"], locale: locale), expected = percent(payload.values["expected_pct"], locale: locale)
@@ -155,11 +160,10 @@ enum InsightPresenter {
         (value ?? 0).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
-    /// "+2,3 %" for a signed percentage, "86 %" for a share.
+    /// "+2.3%" for a signed percentage, "86%" for a share.
     private static func percent(_ value: Double?, locale: Locale, signed: Bool = true) -> String {
         guard let value else { return "–" }
-        let text = abs(value).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
-        return (signed ? (value < 0 ? "−" : "+") : "") + text + " %"
+        return PercentFormat.text(value, signed: signed, locale: locale)
     }
 
     private static func icon(_ kind: InsightKind) -> String {

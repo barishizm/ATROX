@@ -132,10 +132,10 @@ struct MeterBar: View {
             }
         }
         .frame(height: height)
-        .dsAnimation(.snappy, value: fraction)
+        .dsAnimation(DSMotion.move, value: fraction)
         .onAppear {
             guard !shown else { return }
-            if reduceMotion { shown = true } else { withAnimation(.smooth(duration: 0.6).delay(0.1)) { shown = true } }
+            if reduceMotion { shown = true } else { withMotion(DSMotion.draw.delay(0.1)) { shown = true } }
         }
         .accessibilityHidden(true)
     }
@@ -205,7 +205,7 @@ struct TextTabs<Item: Hashable & Identifiable>: View {
                 Button {
                     guard !isOn else { return }
                     Haptics.play(.selection)
-                    withAnimation(.snappy) { selection = item }
+                    withMotion(DSMotion.move) { selection = item }
                 } label: {
                     VStack(spacing: Spacing.xxs) {
                         Text(title(item)).font(DSFont.footnote.weight(.semibold))

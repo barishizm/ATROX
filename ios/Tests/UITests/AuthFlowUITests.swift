@@ -50,6 +50,26 @@ final class AuthFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["auth-forgot"].exists)
     }
 
+    /// The way a new person really goes: introduction, "Get started", and on without an account.
+    @MainActor
+    func testANewPersonCanGoOnWithoutAnAccount() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-uitest-fake-auth", "-uitest-auth-intro", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let skip = app.buttons["welcome-skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 15), app.debugDescription)
+        skip.tap()
+        let start = app.buttons["welcome-continue"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let guest = app.buttons["welcome-guest"]
+        XCTAssertTrue(guest.waitForExistence(timeout: 5), app.debugDescription)
+        for _ in 0..<3 where !guest.isHittable { app.swipeUp() }
+        guest.tap()
+        XCTAssertTrue(app.textFields["onboarding-first-name"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     @MainActor
     func testIntroSkipJumpsToGetStarted() throws {
         let app = XCUIApplication()

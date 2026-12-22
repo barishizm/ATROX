@@ -3,9 +3,9 @@ import DesignSystem
 import SwiftUI
 
 /// The Muscles section of the Analysis tab: strength only. The overall score leads (it opens its curve under Progress),
-/// then the figure fills the width with every scored muscle in its level colour. The figure is the only selector:
-/// tapping a muscle focuses it and shows its figures underneath, with one link to its page. A level key follows, the
-/// body block, every muscle as data grouped by body part, and last a quiet link to how the scores work.
+/// then the figure fills the width with every scored muscle in its level colour. Tapping a muscle on it shows its
+/// figures underneath, with one link to its page. A level key follows, the body block, every muscle grouped by body
+/// part (each row opens the muscle's page), and last a quiet link to how the scores work.
 struct MuscleOverviewView: View {
     let model: MuscleAnalysisModel
     /// Weigh-ins and profile for the body block; nil while it loads.
@@ -33,19 +33,22 @@ struct MuscleOverviewView: View {
 
     /// The overall strength score as the page's one large number; the row opens its curve under Progress.
     private func overallRow(_ overall: Double) -> some View {
-        let value = Int(overall.rounded())
+        let value = Int(overall.rounded()), level = ScoreLevel(score: overall)
         return Button(action: onOverall) {
             HStack(alignment: .center, spacing: Spacing.md) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: "\(value)").font(DSFont.display).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText())
-                    Text("analysis.overall.title").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    Text("analysis.overall.title").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm + 4) {
+                        Text(verbatim: "\(value)").dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText())
+                        Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
+                    }
+                    .padding(.vertical, -Spacing.sm)
                 }
                 Spacer(minLength: Spacing.sm)
                 Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, Spacing.xs)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }
@@ -62,14 +65,15 @@ struct MuscleOverviewView: View {
         VStack(spacing: Spacing.md) {
             AnatomyFigureView(levels: model.levels, selected: selected) { muscle in
                 Haptics.play(.light)
-                withAnimation(.snappy) { selected = selected == muscle ? nil : muscle }
+                withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
+            .background { StageLight() }
             if let selected, let row = model.row(for: selected) {
                 Card { selection(row) }.transition(.opacity)
             }
         }
-        .accessibilityIdentifier("muscle-map")
+        .screenIdentifier("muscle-map")
     }
 
     /// The picked muscle: name and group, its figure and change, and the one way into its page.
@@ -116,9 +120,8 @@ struct MuscleOverviewView: View {
             Text(model.hasScores ? "analysis.map.hint" : "muscles.empty.score").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("muscle-legend")
+        .screenIdentifier("muscle-legend")
     }
 
     /// "Not scored" (the figure's own grey) and the six levels, each beside its colour.
@@ -180,7 +183,6 @@ struct MuscleOverviewView: View {
             Image(systemName: icon).font(DSFont.callout.weight(.semibold)).foregroundStyle(tint).accessibilityHidden(true)
             text.font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, Spacing.xs)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("muscle-focus")
     }
@@ -191,7 +193,6 @@ struct MuscleOverviewView: View {
         let groups = model.groups
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("analysis.groups.title")
-                .padding(.horizontal, Spacing.xs)
             Card {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
@@ -200,7 +201,7 @@ struct MuscleOverviewView: View {
                     }
                 }
             }
-            .accessibilityIdentifier("muscle-groups")
+            .screenIdentifier("muscle-groups")
         }
     }
 
@@ -227,7 +228,8 @@ private struct MuscleGroupBlock: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        // The rows bring their own height: a finger's worth each.
+        VStack(alignment: .leading, spacing: 0) {
             if group.members.count > 1 {
                 HStack(alignment: .firstTextBaseline) {
                     Text(LocalizedStringKey.dynamic("progress.bucket.\(group.bucket.rawValue)"))
@@ -238,9 +240,16 @@ private struct MuscleGroupBlock: View {
                         .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
                 }
             }
-            ForEach(group.members) { row in line(row) }
+            ForEach(group.members) { row in
+                NavigationLink(value: AnalysisRoute.muscle(row.muscle.rawValue)) { line(row) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityValue(Text(row.isWeak ? "muscles.weak" : ""))
+                    .accessibilityHint(Text("analysis.muscle.open"))
+                    .accessibilityIdentifier("muscle-row-\(row.muscle.rawValue)")
+            }
         }
-        .accessibilityIdentifier("muscle-group-\(group.bucket.rawValue)")
+        .screenIdentifier("muscle-group-\(group.bucket.rawValue)")
     }
 
     private func line(_ row: MuscleAnalysisModel.Row) -> some View {
@@ -257,9 +266,10 @@ private struct MuscleGroupBlock: View {
                 .font(DSFont.numericSmall).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)
                 .contentTransition(.numericText())
                 .frame(minWidth: 32, alignment: .trailing)
+            Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(row.isWeak ? "muscles.weak" : ""))
-        .accessibilityIdentifier("muscle-row-\(row.muscle.rawValue)")
+        .frame(minHeight: HitTarget.minimum)
+        .contentShape(Rectangle())
     }
 }

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import StrengthKit
 import SwiftData
@@ -46,10 +47,9 @@ import Testing
         #expect((1...99).contains(percentile))
         #expect(model.sentenceSuffix.isEmpty)
         #expect(model.name == "Bench Press")
-        #expect(model.basisText?.contains("e1RM") == true)
+        #expect(model.basisText?.contains("1RM") == true)
         #expect(model.levelName?.isEmpty == false)
-        #expect(!model.densityPoints.isEmpty)
-        #expect(model.userX != nil && model.medianX != nil)
+        #expect(model.ladder.count > 2)
     }
 
     @Test func turkishGetsTheNumberSuffix() async throws {
@@ -86,16 +86,22 @@ import Testing
         }
     }
 
-    @Test func densityStaysAnAreaInThePoundsUnit() async throws {
-        let kg = try await makeModel()
-        let lb = try await makeModel(unit: .pounds)
-        await kg.load()
-        await lb.load()
-        func area(_ points: [ExerciseScoreModel.DensityPoint]) -> Double {
-            zip(points, points.dropFirst()).reduce(0) { $0 + ($1.0.y + $1.1.y) / 2 * ($1.1.x - $1.0.x) }
-        }
-        #expect(abs(area(kg.densityPoints) - area(lb.densityPoints)) < 1e-6)
-        #expect(try #require(lb.userX) > #require(kg.userX))
+    /// The list runs from the heaviest level down, and "you" stands between the levels reached and those still ahead.
+    @Test(arguments: [ATROX.WeightUnit.kilograms, .pounds])
+    func theLevelListPutsTheUserWhereTheyBelong(unit: ATROX.WeightUnit) async throws {
+        let model = try await makeModel(unit: unit)
+        await model.load()
+        let own = try #require(model.ladder.firstIndex { if case .you = $0 { true } else { false } })
+        let current = ScoreLevel(score: try #require(model.score))
+        let levels = model.ladder.compactMap { rung -> ScoreLevel? in if case .level(let level, _) = rung { level } else { nil } }
+        let order = levels.compactMap { ScoreLevel.allCases.firstIndex(of: $0) }
+        #expect(order == order.sorted(by: >))
+        if own + 1 < model.ladder.count, case .level(let reached, _) = model.ladder[own + 1] { #expect(reached == current) }
+        #expect(model.ladder.allSatisfy { rung in
+            switch rung {
+            case .level(_, let text), .you(let text): text.hasSuffix(unit.symbol)
+            }
+        })
     }
 
     @Test func withoutHistoryTheScreenExplainsWhy() async throws {

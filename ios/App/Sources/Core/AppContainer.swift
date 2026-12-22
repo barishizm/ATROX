@@ -33,10 +33,25 @@ final class AppContainer {
     @ObservationIgnored private var cachedUser: AuthUser?
     /// The Analysis tab's loaded profile model, shared with the measurement pages it pushes so they open at once.
     @ObservationIgnored var analysisProfileModel: ProfileModel?
+    /// The person using the app without an account; nil once they have one.
+    var guest: Guest?
+    @ObservationIgnored let guestStore: GuestStore
+    /// Asked when a guest signs in to an account that already has training of its own.
+    var guestQuestion: GuestLinkQuestion?
+    /// The guest's rows could not be handed over; nothing changed.
+    var guestLinkFailed = false
+    /// What was logged without an account is in the account now.
+    var guestLinkDone = false
+    var guestEraseFailed = false
+    var isAccountSheetOpen = false
+    /// Opens the import of another app's log, with the file when the app was opened with one.
+    var importRequest: ImportRequest?
     let authFlow: AuthFlowModel
     let passwordRecovery: PasswordRecoveryModel
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
     let modelContainer: ModelContainer?
+    /// The device's store could not be opened; the app shows only that until opening it works. Set by `live()`.
+    @ObservationIgnored var storeFailed = false
     /// Apple Health (P023); `UnavailableHealthService` where Health does not exist.
     let health: any HealthService
     /// Copies new Health weigh-ins in automatically once the user connected Health (`AppContainer+Health`).
@@ -64,7 +79,7 @@ final class AppContainer {
     let modelUpdater: ModelUpdater?
     /// Score orchestration (P064); nil without a local store.
     let scoreService: ScoreService?
-    @ObservationIgnored var scoreCenterState: (userId: UUID, center: ScoreCenter)?
+    @ObservationIgnored var scoreCenterState: (userId: UUID, center: ScoreCenter, start: Task<Void, Never>)?
     @ObservationIgnored var scoreRefreshTask: Task<Void, Never>?
     @ObservationIgnored var insightServiceState: InsightService?
     /// A tab another screen asks the shell to show (insight actions); the shell clears it once it has switched.
@@ -78,7 +93,8 @@ final class AppContainer {
     /// AI Koç (P079/P080): the chat client and the conversation cache; nil without Supabase.
     let coach: CoachDependencies?
     /// Friends and blocks (P085/P086); nil without Supabase, in which case the social screens say they are unavailable.
-    let social: (any SocialService)?
+    var social: (any SocialService)? { isGuest ? nil : socialService }
+    private let socialService: (any SocialService)?
     /// StoreKit 2 subscription flow and the single entitlement source (P089); `purchases.entitlements.isPro` is the gate.
     let purchases: PurchaseService
     /// Anonymous monthly contribution (P093); nil without Supabase or a local store.
@@ -101,21 +117,39 @@ final class AppContainer {
     var unitRevision = 0
     /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
     /// and completed sync passes (a restore on a new device, a workout pulled from another device), and data Apple
-    /// Health brought in (weigh-ins, burned energy).
+    /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
+    /// it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
-        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision)
+        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision, day: today, programs: programRevision)
     }
 
-    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int }
+    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int; let day: Date; let programs: Int }
+
+    /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
+    var programRevision = 0
+
+    private(set) var today = Calendar.current.startOfDay(for: Date())
+
+    /// Goes up each time the app comes to the front.
+    var cameToFront = 0
+
+    /// Called when the app comes to the front and at midnight.
+    func noteDay(now: Date = Date(), calendar: Calendar = .current) {
+        let day = calendar.startOfDay(for: now)
+        if day != today { today = day }
+    }
     /// One rest timer for the app; it outlives the workout screen (minimizing keeps it running).
     let restTimer: RestTimerController = {
-        let timer = RestTimerController(notifications: UserNotificationService())
+        let timer = RestTimerController(notifications: UserNotificationService(), defaults: .device)
         timer.onFinished = { RestCue.play() }
         return timer
     }()
 
     /// Workout Live Activity (P038); created together with the active-workout model.
     @ObservationIgnored private(set) var liveActivity: LiveActivityCoordinator?
+    /// The workout the Lock Screen buttons act on.
+    @ObservationIgnored var liveWorkout: ActiveWorkoutModel?
+    @ObservationIgnored private var sessionTask: (userId: UUID, task: Task<WorkoutSession, Never>)?
 
     init(
         featureFlags: FeatureFlags = FeatureFlags(),
@@ -136,12 +170,16 @@ final class AppContainer {
         social: (any SocialService)? = nil,
         purchases: PurchaseService? = nil,
         contributionTransport: (any ContributionTransport)? = nil,
-        consentPusher: ConsentPusher? = nil
+        consentPusher: ConsentPusher? = nil,
+        guestStore: GuestStore = .temporary
     ) {
+        self.guestStore = guestStore
+        self.guest = guestStore.load()
+        let sessionService = GuestSessionService(base: sessionService, store: guestStore)
         self.consentPusher = consentPusher
         self.purchases = purchases ?? PurchaseService(store: FakeStoreClient())
         self.coach = coach
-        self.social = social
+        self.socialService = social
         self.sync = sync
         self.modelUpdater = modelUpdater
         self.scoreService = Self.makeScoreService(
@@ -164,14 +202,20 @@ final class AppContainer {
         self.appearance = appearance
         self.accountService = accountService
         let root = AppRootModel(service: sessionService)
+        let signedIn = SignInRelay()
         self.root = root
         self.authFlow = AuthFlowModel(
             service: authService ?? NotConfiguredAuthService(),
             localeCode: { [language] in language.effectiveLocale().language.languageCode?.identifier },
-            onSignedIn: { user in root.didSignIn(onboardingComplete: user.onboardingComplete) }
+            onSignedIn: { user in signedIn.handler?(user) }
         )
         self.passwordRecovery = PasswordRecoveryModel(service: authService)
-        installRestIntentHandler()
+        root.hasLocalSession = { [weak self] in self?.isGuest ?? false }
+        signedIn.handler = { [weak self] user in
+            guard let self, isGuest else { return root.didSignIn(onboardingComplete: user.onboardingComplete) }
+            Task { await self.resolveGuestLink() }
+        }
+        installWorkoutIntentHandler()
         installIntentHandlers()
         observeLocalSaves()
     }
@@ -209,6 +253,7 @@ final class AppContainer {
         await restTimer.skip()
         await liveActivity?.endAll()
         liveActivity = nil
+        liveWorkout = nil
         await resetScores()
         clearWidgets()
         await coach?.repository.clear()
@@ -219,19 +264,10 @@ final class AppContainer {
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
         purchases.stop()
-        await sync?.signOut(keepingUnsynced: !wipesUnsyncedData)
+        // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
+        if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
         // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.
         if wipesUnsyncedData { ProgressPhotoStore.shared.deleteAll() }
-    }
-
-    /// Lets the Live Activity buttons ("skip", "+15 s") drive the rest timer (P038).
-    private func installRestIntentHandler() {
-        RestCommandCenter.shared.handler = { [restTimer] command in
-            switch command {
-            case .skip: await restTimer.skip()
-            case .adjust(let seconds): await restTimer.adjust(by: TimeInterval(seconds))
-            }
-        }
     }
 
     /// Installs the bundled catalog on first launch (or after an app update), then pulls newer exercises from the
@@ -266,6 +302,7 @@ final class AppContainer {
     func currentUser() async -> AuthUser? {
         // Dozens of call sites ask; restoring the session each time hit the Keychain (and sometimes the network).
         // The user is remembered until the session ends.
+        if let guest { return guest.user }
         if let cachedUser { return cachedUser }
         if let authService {
             switch await authService.restoreSession() {
@@ -314,23 +351,6 @@ final class AppContainer {
         await prepareScores()
     }
 
-    private static func makeModelUpdater(config: SupabaseConfiguration, info: [String: Any]) -> ModelUpdater? {
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let defaults = UserDefaults.standard
-        let deviceKey = "ModelRolloutDeviceID"
-        let deviceId = defaults.string(forKey: deviceKey) ?? {
-            let id = UUID().uuidString
-            defaults.set(id, forKey: deviceKey)
-            return id
-        }()
-        return ModelUpdater(
-            source: SupabaseModelVersionSource(configuration: config),
-            directory: support.appendingPathComponent("ModelBundles", isDirectory: true),
-            appVersion: info["CFBundleShortVersionString"] as? String ?? "1.0.0",
-            deviceId: deviceId
-        )
-    }
-
     /// Builds the onboarding model for the signed-in user; nil when there is no user or no local store.
     func makeOnboardingModel() async -> OnboardingViewModel? {
         guard let modelContainer, let user = await currentUser() else { return nil }
@@ -357,7 +377,10 @@ final class AppContainer {
             access = profile.input.equipmentAccess
         }
         await ThumbnailLoader.shared.configure(storageBaseURL: exerciseImageBaseURL)
-        return LibraryModel(modelContainer: modelContainer, equipmentAccess: access, userId: user?.id, catalogOnly: catalogOnly)
+        return LibraryModel(
+            modelContainer: modelContainer, equipmentAccess: access, userId: user?.id, catalogOnly: catalogOnly,
+            lists: ExerciseLists(userId: user?.id, defaults: .device)
+        )
     }
 
     /// Detail screen of one exercise (catalog slug or custom exercise UUID); nil when there is no local store.
@@ -431,12 +454,21 @@ final class AppContainer {
     func activeWorkoutSession() async -> WorkoutSession? {
         guard let modelContainer, let user = await currentUser() else { return nil }
         if let workoutSession, workoutSession.userId == user.id { return workoutSession }
+        // Two callers at once (the Lock Screen's button while the app opens) must end up with the same one.
+        if let sessionTask, sessionTask.userId == user.id { return await sessionTask.task.value }
+        let task = Task { await makeWorkoutSession(userId: user.id, modelContainer: modelContainer) }
+        sessionTask = (user.id, task)
+        defer { sessionTask = nil }
+        return await task.value
+    }
+
+    private func makeWorkoutSession(userId: UUID, modelContainer: ModelContainer) async -> WorkoutSession {
         let session = WorkoutSession(
-            userId: user.id, workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
+            userId: userId, workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
             routines: SwiftDataRoutineRepository(modelContainer: modelContainer),
             records: SwiftDataPersonalRecordService(modelContainer: modelContainer)
         )
-        session.progression = await progressionContext(userId: user.id, modelContainer: modelContainer)
+        session.progression = await progressionContext(userId: userId, modelContainer: modelContainer)
         _ = try? await session.restore()
         workoutSession = session
         workoutEventsTask?.cancel()
@@ -459,8 +491,7 @@ final class AppContainer {
 
     /// What the progression engine (P043) needs: the user's smallest loadable step and each catalog exercise's jump class.
     func progressionContext(userId: UUID, modelContainer: ModelContainer) async -> ProgressionContext {
-        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: userId)
-        let unit: WeightUnit = profile?.input.unitSystem == .imperial ? .pounds : .kilograms
+        let unit = await weightUnit(userId: userId, modelContainer: modelContainer)
         let classes = Dictionary(
             catalogCache.entries(in: modelContainer).map {
                 ($0.item.id, LoadClass.classify(movementPattern: $0.pattern, mechanic: $0.mechanic))
@@ -496,15 +527,13 @@ final class AppContainer {
     /// Screen model of the active workout (P036) around the shared `WorkoutSession`; nil without user or store.
     func makeActiveWorkoutModel() async -> ActiveWorkoutModel? {
         guard let modelContainer, let user = await currentUser(), let session = await activeWorkoutSession() else { return nil }
-        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: user.id)
-        let unit: WeightUnit = profile?.input.unitSystem == .imperial ? .pounds : .kilograms
+        let unit = await weightUnit(userId: user.id, modelContainer: modelContainer)
         let catalogCache = self.catalogCache
         let locale = language.effectiveLocale()
         let userId = user.id
         session.progression = await progressionContext(userId: userId, modelContainer: modelContainer)
         let model = ActiveWorkoutModel(
-            session: session, unit: unit, showsRir: WorkoutPreferences.showsRir(),
-            autoStartsRest: WorkoutPreferences.autoStartsRest(),
+            session: session, unit: unit, autoStartsRest: WorkoutPreferences.autoStartsRest(),
             rest: restTimer,
             languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en",
             decimalSeparator: locale.decimalSeparator ?? "."
@@ -517,15 +546,35 @@ final class AppContainer {
             }
             return entries
         }
+        model.restTimes = RestTimes(userId: userId)
         let coordinator = LiveActivityCoordinator(
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
-            fallbackName: String(localized: "liveactivity.workout.fallback"),
+            fallbackName: LocalizedText.text("liveactivity.workout.fallback", locale: locale),
             exerciseName: { [weak model] ref in model?.name(of: ref) ?? "" },
+            target: { [weak model] set in model?.lockScreenTarget(set) },
             isEnabled: { WorkoutPreferences.showsLiveActivity() }
         )
         liveActivity = coordinator
+        liveWorkout = model
         Task { await coordinator.start() }
         return model
+    }
+
+    /// Unit, language and rounding for a workout screen that was built before they were changed.
+    func applyDisplay(to model: ActiveWorkoutModel) async {
+        guard let modelContainer, let user = await currentUser() else { return }
+        let locale = language.effectiveLocale()
+        await model.show(
+            unit: await weightUnit(userId: user.id, modelContainer: modelContainer),
+            languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en", decimalSeparator: locale.decimalSeparator ?? "."
+        )
+        model.session.progression = await progressionContext(userId: user.id, modelContainer: modelContainer)
+        await liveActivity?.preferenceChanged()
+    }
+
+    private func weightUnit(userId: UUID, modelContainer: ModelContainer) async -> WeightUnit {
+        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: userId)
+        return profile?.input.unitSystem == .imperial ? .pounds : .kilograms
     }
 
     /// The summary screen of a just-finished workout (P041): numbers from DataKit plus the previous comparable
@@ -605,6 +654,11 @@ final class AppContainer {
         }
     }
 
+    func finishedWorkoutCount() async -> Int? {
+        guard let modelContainer, let user = await currentUser() else { return nil }
+        return try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).finishedHereCount(userId: user.id)
+    }
+
     /// Keeps Apple Health and the local workouts in step (P041); nil without a local store.
     func workoutHealthRecorder() -> WorkoutHealthRecorder? {
         modelContainer.map { WorkoutHealthRecorder(workouts: SwiftDataWorkoutRepository(modelContainer: $0), health: health) }
@@ -626,134 +680,15 @@ final class AppContainer {
             onDeleted: { [weak self] in await self?.signOut() }
         )
     }
+}
 
-    /// Production wiring.
-    static func live(bundle: Bundle = .main) -> AppContainer {
-        #if DEBUG
-        // UI tests run against an in-memory auth service instead of a real backend.
-        if ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth") {
-            // `-uitest-onboarded` starts signed in with a finished profile so tests can open the main tabs directly.
-            let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
-            let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
-            let fake = FakeAuthService(initial: onboarded ? .signedIn(user) : .signedOut)
-            let store = try? DataStore.inMemory()
-            if onboarded, let store { seedUITestData(in: store, userId: user.id) }
-            return AppContainer(
-                sessionService: AuthSessionService(auth: fake), authService: fake,
-                accountService: FakeAccountService(), modelContainer: store, health: uiTestHealth(),
-                catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
-                purchases: PurchaseService(store: FakeStoreClient())
-            )
-        }
-        #endif
-        let info = bundle.infoDictionary ?? [:]
-        let store = makeStore(appGroupID: info["AppGroupID"] as? String)
-        guard let config = SupabaseConfiguration(
-            infoDictionary: info, urlScheme: info["AppURLScheme"] as? String
-        ) else {
-            Log.app.error("Supabase is not configured; running signed out. See docs/KURULUM.md.")
-            return withDebugSession(AppContainer(
-                sessionService: debugSession(over: PlaceholderSessionService()), modelContainer: store,
-                catalog: store.map { CatalogService(modelContainer: $0) },
-                purchases: makePurchases(config: nil, accessToken: { nil })
-            ))
-        }
-        let apple = AppleIDTokenProvider()
-        let auth = SupabaseAuthService(configuration: config, apple: apple, google: GoogleIDTokenProvider())
-        let accessToken: SupabaseRemoteStore.AccessToken = { await auth.accessToken() }
-        // Apple users confirm once more with Apple so the server can revoke their Sign in with Apple tokens.
-        let appleCode: @Sendable () async -> String? = {
-            guard await auth.hasAppleIdentity() else { return nil }
-            return try? await apple.credential().authorizationCode
-        }
-        let account = SupabaseAccountService(configuration: config, accessToken: accessToken, appleAuthorizationCode: appleCode)
-        let remote = SupabaseRemoteStore(configuration: config, accessToken: accessToken)
-        let consentRemote = SupabaseConsentRemote(configuration: config, accessToken: accessToken)
-        let consentPusher = store.map { ConsentPusher(repository: SwiftDataConsentRepository(modelContainer: $0), remote: consentRemote) }
-        let coach = makeCoach(
-            config: config, accessToken: accessToken, refreshedToken: { await auth.refreshedAccessToken() }, consentPusher: consentPusher
-        )
-        return withDebugSession(AppContainer(
-            sessionService: debugSession(over: AuthSessionService(auth: auth)), authService: auth, accountService: account, modelContainer: store,
-            health: HealthKitService(),
-            catalog: store.map { CatalogService(modelContainer: $0, remote: SupabaseCatalogRemote(configuration: config)) },
-            exerciseImageBaseURL: config.url.appendingPathComponent("storage/v1/object/public/exercise-images"),
-            contentRemote: SupabaseContentRemote(configuration: config, accessToken: accessToken),
-            recipePhotoBaseURL: config.url.appendingPathComponent("storage/v1/object/public/recipe-photos"),
-            sync: store.map { makeSync(store: $0, appGroupID: info["AppGroupID"] as? String, remote: remote) },
-            modelUpdater: makeModelUpdater(config: config, info: info), coach: coach,
-            social: SupabaseSocialService(configuration: config, accessToken: accessToken),
-            purchases: makePurchases(config: config, accessToken: accessToken),
-            contributionTransport: SupabaseContributionTransport(configuration: config, accessToken: accessToken),
-            consentPusher: consentPusher
-        ))
-    }
+struct ImportRequest: Identifiable, Equatable {
+    let id = UUID()
+    var file: URL?
+}
 
-    /// Debug builds keep the developer "Continue" session across launches (see `DebugSessionStore`).
-    private static func debugSession(over service: any SessionService) -> any SessionService {
-        #if DEBUG
-        DebugSessionService(base: service, store: DebugSessionStore())
-        #else
-        service
-        #endif
-    }
-
-    private static func withDebugSession(_ container: AppContainer) -> AppContainer {
-        #if DEBUG
-        container.debugSessionStore = DebugSessionStore()
-        let proSwitch = DebugProSwitch()
-        container.debugProSwitch = proSwitch
-        container.purchases.entitlements.debugForcesPro = proSwitch.isOn
-        #endif
-        return container
-    }
-
-    #if DEBUG
-    /// `-uitest-fake-health`: a Health with sample data; otherwise Health is absent and its buttons stay hidden.
-    private static func uiTestHealth() -> any HealthService {
-        guard ProcessInfo.processInfo.arguments.contains("-uitest-fake-health") else { return UnavailableHealthService() }
-        let birth = Calendar.current.date(byAdding: .year, value: -31, to: Date()) ?? Date()
-        // Today, so it is not older than the seeded weigh-in (imports start at the newest local day).
-        let weighIn = Date()
-        return FakeHealthService(
-            profile: HealthBodyProfile(heightCm: 182, weightKg: 84.5, birthDate: birth, sex: .male),
-            samples: [HealthWeightSample(date: weighIn, weightKg: 84.5, isFromThisApp: false)], activeEnergy: 412
-        )
-    }
-
-    /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async).
-    private static func seedUITestData(in container: ModelContainer, userId: UUID) {
-        let context = ModelContext(container)
-        let now = Date()
-        let birth = Calendar.current.date(byAdding: .year, value: -28, to: now) ?? now
-        context.insert(UserProfile(userId: userId, input: ProfileInput(
-            firstName: "Ada", lastName: "Lovelace", birthDate: birth, sex: .female, heightCm: 170,
-            experience: .twoToFiveYears, goal: .strength, weeklyFrequency: 4, equipmentAccess: .fullGym
-        )))
-        for (days, kg) in [(14.0, 62.0), (0.0, 61.0)] {
-            let date = now.addingTimeInterval(-days * 86_400)
-            context.insert(BodyMeasurement(userId: userId, input: MeasurementInput(date: date, weightKg: kg)))
-        }
-        try? context.save()
-    }
-    #endif
-
-    /// App group store; if the group is missing (unsigned build) fall back to the app's own sandbox.
-    private static func makeStore(appGroupID: String?) -> ModelContainer? {
-        do {
-            if let appGroupID { return try DataStore.production(appGroupID: appGroupID) }
-            Log.app.error("AppGroupID missing from Info.plist; using the app sandbox for local data.")
-            return try DataStore.onDisk(directory: fallbackStoreDirectory)
-        } catch {
-            Log.app.error("App group store unavailable (\(error)); using the app sandbox for local data.")
-            return try? DataStore.onDisk(directory: fallbackStoreDirectory)
-        }
-    }
-
-    /// Where the store lives without an app group: Application Support, not the root of the sandbox.
-    private static var fallbackStoreDirectory: URL {
-        let base = URL.applicationSupportDirectory
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-        return base
-    }
+/// Lets the sign-in flow, built before the container is complete, report to it.
+@MainActor
+private final class SignInRelay {
+    var handler: (@MainActor (AuthUser) -> Void)?
 }

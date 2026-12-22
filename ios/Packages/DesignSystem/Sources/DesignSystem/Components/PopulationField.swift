@@ -44,7 +44,7 @@ public struct PopulationField: View {
 
     private func update() {
         let target = score.map { Double(Self.passed($0)) } ?? 0
-        if reduceMotion { shown = target } else { withAnimation(.easeOut(duration: 0.9)) { shown = target } }
+        if reduceMotion { shown = target } else { withAnimation(DSMotion.draw) { shown = target } }
     }
 }
 

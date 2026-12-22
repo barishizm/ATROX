@@ -54,6 +54,20 @@ import Testing
         return result
     }
 
+    @Test func anExerciseWithoutWeightShowsRepetitionsEverywhere() async throws {
+        let env = try makeEnv()
+        let workouts = try await seed(env, count: 3, kg: { _ in 0 })
+        let model = ExerciseHistoryModel(ref: bench, context: env.context)
+        await model.load()
+        #expect(model.metrics == ProgressMetric.bodyweight && model.metric == .bestReps)
+        #expect(model.visiblePoints.map(\.value) == [5, 5, 5])
+        #expect(model.heaviestText == "× 5")
+        #expect(env.context.volumeText(of: try #require(workouts.last)) == "5 reps")
+        let detail = WorkoutDetailModel(id: try #require(workouts.last).id, context: env.context, events: env.events)
+        await detail.load()
+        #expect(detail.workDone.value == "5" && detail.workDone.isRepetitions)
+    }
+
     @Test func listPagesNewestFirstWithoutGaps() async throws {
         let env = try makeEnv()
         let seeded = try await seed(env, count: 70)
@@ -116,6 +130,21 @@ import Testing
         let first = try #require(seeded.first?.exercises.first?.sets.first?.id)
         #expect(model.recordKinds[first] == nil)  // belongs to another workout, not shown here
         #expect(env.events.version == 1)
+    }
+
+    /// An exercise nobody has done before is added with empty sets: open until their numbers are entered.
+    @Test func setsWithoutRepetitionsStayOpenUntilTheyAreEntered() async throws {
+        let env = try makeEnv()
+        let last = try #require(try await seed(env, count: 1).last)
+        let model = WorkoutDetailModel(id: last.id, context: env.context, events: env.events)
+        await model.load()
+        await model.addExercise(.catalog("fly"))
+        let sets = try #require(model.workout?.exercises.last?.sets)
+        #expect(!sets.isEmpty && sets.allSatisfy { !$0.input.isCompleted })
+        let id = try #require(sets.first?.id)
+        #expect(await model.saveSet(id, weightText: "20", repsText: "0", type: .working) == false)
+        #expect(await model.saveSet(id, weightText: "20", repsText: "12", type: .working))
+        #expect(model.workout?.exercises.last?.sets.first?.input.isCompleted == true)
     }
 
     @Test func detailRejectsInvalidSetValuesWithoutWriting() async throws {

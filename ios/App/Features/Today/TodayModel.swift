@@ -15,12 +15,29 @@ final class TodayModel {
         let routineName: String
         let dayName: String
         let exerciseCount: Int
+        let exercises: [ExerciseRef]
+
+        init(_ day: RoutineDaySnapshot, of routine: RoutineSnapshot) {
+            routineId = routine.id
+            dayId = day.id
+            routineName = routine.name
+            dayName = day.name
+            exerciseCount = day.exercises.count
+            exercises = day.exercises.map(\.ref)
+        }
+    }
+
+    struct Suggestion: Equatable {
+        let templateId: String
+        let name: String
+        let daysPerWeek: Int
+        let minutes: Int
     }
 
     enum Plan: Equatable {
         case planned(PlannedDay)
         /// No active program: the template that fits the profile best.
-        case suggestion(templateName: String)
+        case suggestion(Suggestion)
         case none
     }
 
@@ -68,7 +85,8 @@ final class TodayModel {
         self.calendar = calendar
     }
 
-    func load() async {
+    /// `whenShown` runs once everything on screen is known, before the work nobody waits for.
+    func load(whenShown: () -> Void = {}) async {
         let names = await context.loadNames()
         self.names = names
         trainedDays = Set(await stats.workoutCalendar(userId: context.userId).keys)
@@ -91,6 +109,7 @@ final class TodayModel {
         facts = loaded
         plan = await resolvePlan()
         isLoading = false
+        whenShown()
         // After the card is shown: nothing on screen waits for it.
         if let insights { _ = await insights.refresh(userId: context.userId) }
         await publishOverall(weekly: loaded.workoutsThisWeek)
@@ -117,33 +136,31 @@ final class TodayModel {
     private func resolvePlan() async -> Plan {
         let routines = (try? await context.routines.all(userId: context.userId)) ?? []
         programDays = []
-        // Templates are split into one program per day, so today's planned weekday may belong to any program,
-        // not just the active one.
+        // Templates are split into one program per day, so the next day may belong to any program, not just the active one.
+        func planned(_ dayId: UUID?) -> Plan? {
+            guard let dayId, let routine = routines.first(where: { $0.days.contains { $0.id == dayId } }),
+                  let day = routine.days.first(where: { $0.id == dayId }), !day.exercises.isEmpty else { return nil }
+            programDays = routine.days.map { PlannedDay($0, of: routine) }
+            return .planned(PlannedDay(day, of: routine))
+        }
+        let known = Set(routines.flatMap(\.days).map(\.id))
+        let week = planStore.dayByWeekday.filter { known.contains($0.value) }
         let weekday = calendar.component(.weekday, from: Date())
-        if let plannedId = planStore.dayByWeekday[weekday],
-           let routine = routines.first(where: { $0.days.contains { $0.id == plannedId } }),
-           let day = routine.days.first(where: { $0.id == plannedId }) {
-            programDays = routine.days.map {
-                PlannedDay(routineId: routine.id, dayId: $0.id, routineName: routine.name, dayName: $0.name, exerciseCount: $0.exercises.count)
-            }
-            return .planned(PlannedDay(
-                routineId: routine.id, dayId: day.id, routineName: routine.name, dayName: day.name, exerciseCount: day.exercises.count
-            ))
-        }
-        if let id = planStore.activeRoutineId, let routine = routines.first(where: { $0.id == id }) {
-            programDays = routine.days.map {
-                PlannedDay(routineId: routine.id, dayId: $0.id, routineName: routine.name, dayName: $0.name, exerciseCount: $0.exercises.count)
-            }
+        if let plan = planned(NextWorkout.planned(week, weekday: weekday, trainedToday: facts?.trainedToday == true)) { return plan }
+        let active = routines.first { $0.id == planStore.activeRoutineId }
+        func next(in routine: RoutineSnapshot) async -> Plan? {
             let last = await stats.lastRoutineDayId(userId: context.userId, routineId: routine.id)
-            if let day = NextWorkout.pick(routine: routine, weekdayPlan: planStore.dayByWeekday, weekday: weekday, lastDayId: last) {
-                return .planned(PlannedDay(
-                    routineId: routine.id, dayId: day.id, routineName: routine.name, dayName: day.name, exerciseCount: day.exercises.count
-                ))
-            }
+            return planned(NextWorkout.pick(routine: routine, weekdayPlan: [:], weekday: weekday, lastDayId: last)?.id)
         }
+        let last = await stats.lastDayId(userId: context.userId)
+        if let plan = planned(NextWorkout.following(last, in: routines)) { return plan }
+        if let active, let plan = await next(in: active) { return plan }
         if let profile, let library = try? TemplateLibrary.bundled(),
            let best = TemplateRecommender.recommend(library.templates, for: TemplateProfile(profile), count: 1).first {
-            return .suggestion(templateName: best.template.name.resolve(languageCode: context.languageCode))
+            return .suggestion(Suggestion(
+                templateId: best.template.id, name: best.template.name.resolve(languageCode: context.languageCode),
+                daysPerWeek: best.template.daysPerWeek, minutes: best.template.estimatedMinutes
+            ))
         }
         return .none
     }

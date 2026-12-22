@@ -108,7 +108,7 @@ struct ShareCardView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 28)
-                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 28))
+                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: Radius.xl))
             }
         }
     }

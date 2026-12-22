@@ -70,15 +70,30 @@ import Testing
         ExerciseListItem(id: "fly", nameEn: "Cable Fly", nameTr: "Kablo Fly", primaryMuscles: ["chest"]),
     ]
 
-    private func makeModel(unit: ATROX.WeightUnit = .kilograms) async throws -> ActiveWorkoutModel {
+    private func makeModel(unit: ATROX.WeightUnit = .kilograms, reps: Int = 0) async throws -> ActiveWorkoutModel {
         let repo = SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory())
         let session = WorkoutSession(userId: user, workouts: repo)
         try await session.startEmpty()
-        _ = try await session.addExercise(bench)
+        let exercise = try await session.addExercise(bench)
+        for set in session.exercise(exercise)?.sets ?? [] where reps > 0 {
+            try await session.editSet(set.id) { $0.reps = reps }
+        }
         let entries = items.map { ActiveWorkoutModel.CatalogEntry(item: $0, pattern: "push") }
         let model = ActiveWorkoutModel(session: session, unit: unit, itemsProvider: { entries })
         await model.load()
         return model
+    }
+
+    /// Between "Finish" and the summary the screen keeps showing what was done, not an empty workout.
+    @Test func aFinishedWorkoutStaysOnScreenUntilTheSummaryTakesOver() async throws {
+        let model = try await makeModel()
+        let set = try #require(model.cards.first?.rows.first?.id)
+        try await model.session.editSet(set) { $0.weightKg = 60; $0.reps = 5 }
+        try await model.session.completeSet(set)
+        _ = try await model.session.finish()
+        #expect(!model.isActive)
+        #expect(model.cards.first?.rows.first?.isCompleted == true)
+        #expect(model.completedSetCount == 1)
     }
 
     @Test func suggestionTextLeadsWithTheTargetInTheDisplayUnit() async throws {
@@ -108,7 +123,7 @@ import Testing
         #expect(model.cards[0].rows.map(\.badge) == ["W", "1", "2"])
     }
 
-    @Test func typingWeightThenRepsThenCompletingPersists() async throws {
+    @Test func typingWeightThenRepsFinishesTheSet() async throws {
         let model = try await makeModel()
         let first = try #require(model.cards.first?.rows.first)
         await model.beginEditing(first.id, field: .weight)
@@ -118,9 +133,9 @@ import Testing
         await model.advance()
         #expect(model.editing?.keypad.field == .reps)
         model.press(digit: 6)
+        #expect(model.keypadCompletesSet)
         await model.advance()
-        #expect(model.editing?.setId != first.id, "moves on to the next set")
-        await model.toggleComplete(first.id)
+        #expect(model.editing == nil, "the keypad makes room for the rest timer")
         let stored = try #require(model.session.set(first.id)).input
         #expect(stored.weightKg == 82.5 && stored.reps == 6 && stored.isCompleted)
     }
@@ -139,13 +154,97 @@ import Testing
     }
 
     @Test func completingAcceptsPrefilledValuesWithOneTapAndTogglesBack() async throws {
-        let model = try await makeModel()
+        let model = try await makeModel(reps: 8)
         let first = try #require(model.cards.first?.rows.first)
         await model.toggleComplete(first.id)
         #expect(model.cards[0].rows[0].isCompleted)
         #expect(model.completedSetCount == 1)
         await model.toggleComplete(first.id)
         #expect(model.completedSetCount == 0)
+    }
+
+    /// Zero repetitions are not a set: the check mark asks for the numbers instead of logging 0 kg × 0.
+    @Test func checkingAnEmptySetOpensTheKeypad() async throws {
+        let model = try await makeModel()
+        let first = try #require(model.cards.first?.rows.first)
+        await model.toggleComplete(first.id)
+        #expect(model.completedSetCount == 0)
+        #expect(model.editing?.setId == first.id)
+    }
+
+    /// The "done" haptic is promised before the set is saved, so the promise has to match what the tap does.
+    @Test func theCheckKnowsWhetherItWillCompleteTheSet() async throws {
+        let empty = try await makeModel()
+        let blank = try #require(empty.cards.first?.rows.first).id
+        #expect(!empty.willComplete(blank), "it opens the keypad")
+
+        let model = try await makeModel(reps: 8)
+        let first = try #require(model.cards.first?.rows.first).id
+        #expect(model.willComplete(first))
+        await model.beginEditing(first, field: .weight)
+        #expect(model.willComplete(first), "a typed weight goes with the planned repetitions")
+        await model.beginEditing(first, field: .reps)
+        model.pressBackspace()
+        #expect(!model.willComplete(first), "the repetitions were just cleared")
+        await model.toggleComplete(first)
+        #expect(model.completedSetCount == 0)
+        model.press(digit: 6)
+        #expect(model.willComplete(first))
+        await model.toggleComplete(first)
+        #expect(model.completedSetCount == 1)
+        #expect(!model.willComplete(first), "a tap takes it back")
+    }
+
+    /// The boxes hold the target; the hint only says why. VoiceOver still hears the whole sentence.
+    @Test func theHintIsShortAndLeavesTheTargetOut() async throws {
+        let model = try await makeModel()
+        let rationales: [ProgressionRationale] = [
+            .addWeight(incrementKg: 2.5), .addWeightFast(incrementKg: 5), .addRep, .addRepsFast, .holdHard, .recovery, .deload, .addRepBodyweight,
+        ]
+        for rationale in rationales {
+            let suggestion = ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: rationale)
+            let hint = model.hintText(for: suggestion)
+            #expect(!hint.hasPrefix("progression."), "\(rationale) has a text")
+            #expect(!hint.contains("62.5") && hint.count <= 40, "\(hint)")
+        }
+        #expect(model.hintText(for: ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: .addWeight(incrementKg: 2.5))).contains("2.5 kg"))
+    }
+
+    /// The rest bar names the next set, numbers first; an exercise without numbers is only named.
+    @Test func theRestBarSaysWhatComesNext() async throws {
+        let blank = try await makeModel()
+        #expect(blank.upNextText == "Next: Bench Press")
+        let model = try await makeModel(reps: 8)
+        let ids = try #require(model.cards.first?.rows).map(\.id)
+        try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
+        await model.toggleComplete(ids[0])
+        #expect(model.upNextText == "Next: 60 kg × 8 · Bench Press")
+        #expect(!model.allSetsAreDone)
+        for id in ids.dropFirst() { await model.toggleComplete(id) }
+        #expect(model.allSetsAreDone)
+        #expect(model.upNextText == nil)
+    }
+
+    @Test func partnersOfASupersetAreDrawnAsOneBlock() async throws {
+        let model = try await makeModel()
+        await model.addExercise(.catalog("fly"))
+        let ids = model.cards.map(\.id)
+        #expect(!model.joinsNext(ids[0]))
+        await model.supersetWithNext(ids[0])
+        #expect(model.joinsNext(ids[0]))
+        #expect(!model.joinsNext(ids[1]), "nothing below it")
+    }
+
+    /// Changing the unit in Settings during a workout reaches the workout screen; the stored weight stays.
+    @Test func aNewUnitShowsInTheRunningWorkout() async throws {
+        let model = try await makeModel(reps: 5)
+        let first = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(first) { $0.weightKg = 100 }
+        #expect(model.cards[0].rows[0].weightText == "100")
+        await model.show(unit: .pounds, languageCode: "tr", decimalSeparator: ",")
+        #expect(model.cards[0].rows[0].weightText.hasPrefix("220"))
+        #expect(model.cards[0].name == "Bench Press")
+        #expect(model.session.set(first)?.input.weightKg == 100)
     }
 
     @Test func sameAsPreviousCopiesTheSetAbove() async throws {
@@ -163,6 +262,44 @@ import Testing
     @Test func similarExercisesSkipWhatIsAlreadyInTheWorkout() async throws {
         let model = try await makeModel()
         #expect(model.similarExercises(to: bench).map(\.id) == ["fly"])
+    }
+
+    @Test func anEmptyOrImpossibleNumberNeverCompletesASet() async throws {
+        let model = try await makeModel()
+        let first = try #require(model.cards.first?.rows.first)
+        await model.beginEditing(first.id, field: .reps)
+        model.pressBackspace()
+        #expect(!model.keypadIsValid)
+        await model.advance()
+        await model.toggleComplete(first.id)
+        #expect(model.session.set(first.id)?.input.isCompleted == false)
+        for digit in [1, 0, 8] { model.press(digit: digit) }
+        #expect(!model.keypadIsValid, "108 reps")
+        await model.advance()
+        #expect(model.session.set(first.id)?.input.isCompleted == false)
+    }
+
+    @Test func undoGoesOnceTheReplacementHasASet() async throws {
+        let model = try await makeModel()
+        await model.replaceExercise(try #require(model.cards.first).id, with: .catalog("fly"))
+        #expect(model.undo != nil)
+        let set = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(set) { $0.reps = 8 }
+        await model.toggleComplete(set)
+        #expect(model.undo == nil)
+    }
+
+    @Test func aRemovedExerciseCanBeTakenBack() async throws {
+        let model = try await makeModel(reps: 8)
+        let card = try #require(model.cards.first)
+        await model.toggleComplete(try #require(card.rows.first).id)
+        await model.removeExercise(card.id)
+        #expect(model.cards.isEmpty)
+        #expect(model.undo?.exerciseName == "Bench Press")
+        await model.undoRemoval()
+        #expect(model.undo == nil)
+        #expect(model.cards.first?.rows.count == card.rows.count)
+        #expect(model.cards.first?.rows.first?.isCompleted == true)
     }
 
     @Test func removingASetClosesItsKeypad() async throws {
@@ -193,14 +330,59 @@ import Testing
         let service = FakeNotificationService(status: .authorized)
         let rest = RestTimerController(clock: { Date(timeIntervalSince1970: 1_800_000_000) }, notifications: service)
         let entry = ActiveWorkoutModel.CatalogEntry(
-            item: ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"]),
+            item: ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"], loadConvention: "total"),
             pattern: "push", mechanic: mechanic
         )
         let model = ActiveWorkoutModel(
             session: session, unit: .kilograms, autoStartsRest: autoStart, rest: rest, itemsProvider: { [entry] }
         )
         await model.load()
+        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.reps = 8 } }
         return (model, service)
+    }
+
+    /// Nobody has done it yet, so nobody knows the weight: it cannot be logged unseen.
+    @Test func anExerciseWithoutAWeightIsNotOfferedOnTheLockScreen() async throws {
+        let (model, _) = try await makeModel(mechanic: "compound")
+        let set = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(set) { $0.reps = 8 }
+        #expect(model.lockScreenTarget(try #require(model.session.set(set))) == nil)
+        try await model.session.editSet(set) { $0.weightKg = 60 }
+        #expect(model.lockScreenTarget(try #require(model.session.set(set))) == "60 kg × 8")
+    }
+
+    /// The next set is changed during the rest; the notification says what is on the screen.
+    @Test func theNotificationFollowsAChangeDuringTheRest() async throws {
+        let (model, service) = try await makeModel(mechanic: "compound")
+        let sets = try #require(model.cards.first?.rows).map(\.id)
+        await model.toggleComplete(sets[0])
+        try await model.session.editSet(sets[1]) { $0.weightKg = 85; $0.reps = 5 }
+        await model.rest.scenePhaseChanged(active: false)
+        #expect(await service.scheduled[RestTimerController.notificationId]?.body == "Bench Press, 85 kg × 5")
+    }
+
+    @Test func theNotificationSaysWhatComesNext() async throws {
+        let (model, service) = try await makeModel(mechanic: "compound")
+        let sets = try #require(model.cards.first?.rows).map(\.id)
+        try await model.session.editSet(sets[1]) { $0.weightKg = 82.5; $0.reps = 8 }
+        await model.rest.scenePhaseChanged(active: false)
+        await model.toggleComplete(sets[0])
+        #expect(await service.scheduled[RestTimerController.notificationId]?.body == "Bench Press, 82.5 kg × 8")
+    }
+
+    /// Picked once in the exercise's menu, used from then on, also in the next workout.
+    @Test func thePickedRestTimeIsRemembered() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "rest-\(UUID().uuidString)"))
+        let user = UUID()
+        let made = try await makeModel(mechanic: "compound")
+        let model = made.0
+        model.restTimes = RestTimes(userId: user, defaults: defaults)
+        let exercise = try #require(model.session.workout?.exercises.first)
+        #expect(model.restSeconds(forExercise: exercise.id) == 120)
+        await model.setRest(exercise.id, seconds: 180)
+        #expect(model.restSeconds(forExercise: exercise.id) == 180)
+        #expect(RestTimes(userId: user, defaults: defaults)[exercise.ref] == 180)
+        #expect(RestTimes(userId: UUID(), defaults: defaults)[exercise.ref] == nil, "another account has its own")
     }
 
     @Test func completingASetStartsTheRestForItsMovementType() async throws {
@@ -225,6 +407,45 @@ import Testing
         let (off, _) = try await makeModel(mechanic: "compound", autoStart: false)
         await off.toggleComplete(try #require(off.cards.first?.rows.first).id)
         #expect(!off.rest.isRunning)
+    }
+
+    @Test func correctingADoneSetOnTheKeypadKeepsItDone() async throws {
+        let (model, _) = try await makeModel(mechanic: "compound")
+        let id = try #require(model.cards.first?.rows.first).id
+        await model.toggleComplete(id)
+        await model.rest.skip()
+        await model.beginEditing(id, field: .reps)
+        model.press(digit: 9)
+        #expect(!model.keypadCompletesSet)
+        await model.advance()
+        let stored = try #require(model.session.set(id)).input
+        #expect(stored.reps == 9 && stored.isCompleted)
+        #expect(!model.rest.isRunning && model.editing == nil)
+    }
+
+    @Test func aSupersetRestsAfterTheRoundAsLongAsItsLongestMemberAsks() async throws {
+        let store = try DataStore.inMemory()
+        let routines = SwiftDataRoutineRepository(modelContainer: store)
+        let routine = try await routines.create(name: "P", notes: nil, userId: user)
+        let day = try await routines.addDay(routineId: routine.id, name: "A")
+        for (id, rest) in [("bench", 60), ("row", 150)] {
+            let target = RoutineExerciseInput(targetSets: 2, targetRepsMin: 8, targetRepsMax: 8, supersetGroup: 1, restSeconds: rest)
+            try await routines.addExercise(dayId: day.id, ref: .catalog(id), input: target)
+        }
+        let session = WorkoutSession(userId: user, workouts: SwiftDataWorkoutRepository(modelContainer: store), routines: routines)
+        try await session.start(routineId: routine.id, dayId: day.id)
+        let timer = RestTimerController(clock: { Date(timeIntervalSince1970: 1_800_000_000) }, notifications: FakeNotificationService())
+        let model = ActiveWorkoutModel(session: session, unit: .kilograms, rest: timer, itemsProvider: { [] })
+        let bench = model.cards[0].rows, row = model.cards[1].rows
+        #expect(model.currentSetId == bench[0].id)
+        await model.toggleComplete(bench[0].id)
+        #expect(!model.rest.isRunning)
+        #expect(model.currentSetId == row[0].id)
+        await model.toggleComplete(row[0].id)
+        #expect(model.rest.remaining() == 150)
+        #expect(model.currentSetId == bench[1].id)
+        await model.toggleComplete(bench[1].id)
+        #expect(!model.rest.isRunning, "the rest of the last round does not ring into the partner's set")
     }
 
     @Test func undoingASetDoesNotStartARest() async throws {

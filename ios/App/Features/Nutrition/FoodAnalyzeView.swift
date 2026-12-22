@@ -8,7 +8,10 @@ struct FoodAnalyzeView: View {
     @Bindable var model: FoodAnalyzeModel
     let onSave: (FoodEntryInput) async -> Bool
     let onClose: () -> Void
+    /// Stores the consent again when the server does not have it although the app does.
+    var onAgreeAgain: (() async -> Void)?
 
+    @Environment(AppContainer.self) private var container
     @State private var saving = false
     @State private var saveFailed = false
     @State private var showsPaywall = false
@@ -28,12 +31,17 @@ struct FoodAnalyzeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task { await model.startIfNeeded() }
-            .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }
+            // Pro lifts the limit that stopped this analysis: go on with it instead of leaving "Daily limit reached".
+            .sheet(isPresented: $showsPaywall, onDismiss: { if container.purchases.isPro { retry() } }) {
+                PaywallSheet(feature: .foodAnalysisUnlimited)
+            }
         }
-        .interactiveDismissDisabled(saving)
-        .accessibilityIdentifier("food-analyze")
+        // An estimate costs one of the day's analyses: a stray swipe must not throw it away. Cancel still does.
+        .interactiveDismissDisabled(saving || (model.phase == .analyzing || model.phase == .result) && model.source.isEstimate)
+        .screenIdentifier("food-analyze")
     }
 
     private var title: LocalizedStringKey {
@@ -110,7 +118,12 @@ struct FoodAnalyzeView: View {
             case .notFood:
                 EmptyState(systemImage: "questionmark.circle", title: "nutrition.error.notfood.title", message: "nutrition.error.notfood.message")
             case .consentRequired:
-                EmptyState(systemImage: "hand.raised", title: "nutrition.error.consent.title", message: "nutrition.error.consent.message")
+                EmptyState(
+                    systemImage: "hand.raised",
+                    title: "nutrition.error.consent.title",
+                    message: "nutrition.error.consent.message",
+                    actionTitle: "nutrition.error.consent.again"
+                ) { Task { await onAgreeAgain?(); await model.analyze() } }
             case .offline:
                 EmptyState(
                     systemImage: "wifi.slash",
@@ -176,7 +189,9 @@ struct FoodAnalyzeView: View {
                 HStack {
                     Text(item.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     Spacer()
-                    Button(role: .destructive) { model.remove(item.id) } label: { Image(systemName: "trash") }
+                    Button(role: .destructive) { model.remove(item.id) } label: {
+                        Image(systemName: "trash").frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
+                    }
                         .accessibilityLabel(Text("nutrition.item.remove"))
                 }
                 NumberField(

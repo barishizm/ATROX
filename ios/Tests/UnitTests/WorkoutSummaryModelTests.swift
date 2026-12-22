@@ -86,10 +86,10 @@ private final class Clock: @unchecked Sendable {
     private let user = UUID()
     private let bench = ExerciseRef.catalog("bench")
 
-    private func finishedWorkout(repo: SwiftDataWorkoutRepository, start: Date, kg: Double) async throws -> WorkoutSnapshot {
+    private func finishedWorkout(repo: SwiftDataWorkoutRepository, start: Date, kg: Double, reps: Int = 10) async throws -> WorkoutSnapshot {
         let started = try await repo.start(
             WorkoutDraft(startedAt: start, exercises: [
-                WorkoutExerciseDraft(ref: bench, sets: [SetInput(weightKg: kg, reps: 10, isCompleted: true)]),
+                WorkoutExerciseDraft(ref: bench, sets: [SetInput(weightKg: kg, reps: reps, isCompleted: true)]),
             ]),
             userId: user
         )
@@ -117,7 +117,7 @@ private final class Clock: @unchecked Sendable {
 
     @Test func showsVolumeDurationAndRecords() async throws {
         let (model, _) = try await makeModel()
-        #expect(model.volumeText == "1000")
+        #expect(model.volumeText == "1.000")
         #expect(model.durationText == "30:00")
         #expect(model.recordRows.map(\.exercise) == ["Bench Press"])
         #expect(model.recordRows.first?.valueText == "100 kg")
@@ -125,8 +125,23 @@ private final class Clock: @unchecked Sendable {
 
     @Test func volumeFollowsTheDisplayUnit() async throws {
         let (model, _) = try await makeModel(unit: .pounds)
-        #expect(model.volumeText == "2204,6")
+        #expect(model.volumeText == "2.204,6")
         #expect(model.recordRows.first?.valueText.hasSuffix("lb") == true)
+    }
+
+    @Test func aWorkoutWithoutWeightIsComparedInRepetitions() async throws {
+        let repo = SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory())
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        let before = try await finishedWorkout(repo: repo, start: day, kg: 0, reps: 9)
+        let workout = try await finishedWorkout(repo: repo, start: day.addingTimeInterval(86_400), kg: 0, reps: 12)
+        for (language, text) in [("en", "+3 reps"), ("tr", "+3 tekrar")] {
+            let model = WorkoutSummaryModel(
+                workout: workout, summary: WorkoutSummary(workout: workout, previous: before), unit: .kilograms, names: [:], repository: repo,
+                decimalSeparator: ",", language: language
+            )
+            #expect(model.summary.repetitions == 12)
+            #expect(model.volumeChange == .init(text: text, direction: .up))
+        }
     }
 
     @Test func volumeChangeIsShownAgainstThePreviousWorkout() async throws {
@@ -135,7 +150,7 @@ private final class Clock: @unchecked Sendable {
         let (second, _) = try await makeModel(previousKg: 80)
         let change = try #require(second.volumeChange)
         #expect(change.direction == .up)
-        #expect(change.text == "+200 kg (+25 %)")
+        #expect(change.text == "+200 kg (+25%)")
     }
 
     @Test func muscleIntensitiesAreNormalisedToOne() async throws {

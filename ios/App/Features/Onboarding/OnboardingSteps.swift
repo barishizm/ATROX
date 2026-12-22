@@ -7,11 +7,15 @@ import SwiftUI
 struct NameStepView: View {
     @Bindable var model: OnboardingViewModel
     @FocusState private var focus: Field?
+    @Environment(\.dynamicTypeSize) private var typeSize
     private enum Field { case first, last }
 
     var body: some View {
-        OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle", centered: false) {
-            VStack(spacing: Spacing.md) {
+        OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle") {
+            // Side by side, so the keyboard of a small phone never covers the second one.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: Spacing.md)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: Spacing.sm + 4))
+            layout {
                 field("onboarding.name.first", text: $model.firstName, field: .first, type: .givenName, id: "onboarding-first-name")
                     .submitLabel(.next)
                     .onSubmit { focus = .last }
@@ -149,6 +153,7 @@ struct UnitsStepView: View {
 // MARK: 5 · Height and weight
 
 struct BodyStepView: View {
+    @Environment(\.locale) private var locale
     @Bindable var model: OnboardingViewModel
 
     private var isMetric: Bool { model.draft.unitSystem == .metric }
@@ -193,21 +198,21 @@ struct BodyStepView: View {
         var lines: [String] = []
         if let height = found.heightCm {
             let unit: LengthUnit = isMetric ? .centimeters : .feetInches
-            lines.append(String(localized: "onboarding.body.height") + ": "
-                + LengthFormat.string(centimeters: height, unit: unit, locale: .current))
+            lines.append(LocalizedText.text("onboarding.body.height", locale: locale) + ": "
+                + LengthFormat.string(centimeters: height, unit: unit, locale: locale))
         }
         if let weight = found.weightKg {
             let unit: WeightUnit = isMetric ? .kilograms : .pounds
-            lines.append(String(localized: "onboarding.body.weight") + ": "
-                + WeightFormat.string(kilograms: weight, unit: unit, locale: .current))
+            lines.append(LocalizedText.text("onboarding.body.weight", locale: locale) + ": "
+                + WeightFormat.string(kilograms: weight, unit: unit, locale: locale))
         }
         if let birthDate = found.birthDate {
-            lines.append(String(localized: "onboarding.body.health.birth") + ": "
-                + birthDate.formatted(.dateTime.day().month().year()))
+            lines.append(LocalizedText.text("onboarding.body.health.birth", locale: locale) + ": "
+                + birthDate.formatted(.dateTime.day().month().year().locale(locale)))
         }
         if let sex = found.sex {
-            lines.append(String(localized: "onboarding.body.health.sex") + ": "
-                + String(localized: sex == .male ? "onboarding.sex.male" : "onboarding.sex.female"))
+            lines.append(LocalizedText.text("onboarding.body.health.sex", locale: locale) + ": "
+                + LocalizedText.text(sex == .male ? "onboarding.sex.male" : "onboarding.sex.female", locale: locale))
         }
         return lines.joined(separator: "\n")
     }
@@ -250,7 +255,7 @@ struct BodyStepView: View {
                 set: { model.setWeight(kg: Double($0) / 2) }
             )) {
                 ForEach(60...600, id: \.self) { half in
-                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                 }
             }
             .accessibilityIdentifier("onboarding-weight")
@@ -352,18 +357,12 @@ struct FrequencyStepView: View {
         OnboardingPage(title: "onboarding.frequency.title", subtitle: "onboarding.frequency.subtitle") {
             VStack(spacing: Spacing.lg) {
                 Text("onboarding.frequency.days \(model.draft.weeklyFrequency)")
-                    .font(DSFont.display)
-                    .foregroundStyle(FrequencyPalette.textColor(for: model.draft.weeklyFrequency))
-                    .animation(.snappy, value: model.draft.weeklyFrequency)
-                    .frame(maxWidth: .infinity)
+                    .dsHero(size: 88, weight: .black)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText(value: Double(model.draft.weeklyFrequency)))
+                    .dsAnimation(DSMotion.move, value: model.draft.weeklyFrequency)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("onboarding-frequency-value")
-                Stepper(
-                    "onboarding.frequency.title",
-                    value: Binding(get: { model.draft.weeklyFrequency }, set: { model.setWeeklyFrequency($0) }),
-                    in: OnboardingRules.weeklyFrequencyRange
-                )
-                .labelsHidden()
-                .accessibilityIdentifier("onboarding-frequency-stepper")
                 HStack(spacing: Spacing.xs) {
                     ForEach(OnboardingRules.weeklyFrequencyRange, id: \.self) { day in
                         Button {
@@ -372,10 +371,10 @@ struct FrequencyStepView: View {
                         } label: {
                             Text("\(day)")
                                 .font(DSFont.headline)
-                                .foregroundStyle(model.draft.weeklyFrequency == day ? FrequencyPalette.labelColor(for: day) : DSColor.textPrimary)
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                                .foregroundStyle(model.draft.weeklyFrequency == day ? .white : DSColor.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                                 .dsGlassFill(
-                                    model.draft.weeklyFrequency == day ? FrequencyPalette.color(for: day) : nil,
+                                    model.draft.weeklyFrequency == day ? DSColor.accentFill : nil,
                                     cornerRadius: Radius.sm, interactive: true
                                 )
                         }
@@ -386,37 +385,6 @@ struct FrequencyStepView: View {
                     }
                 }
             }
-        }
-    }
-}
-
-/// Colour of the chosen weekly training load: ice blue → green → light yellow → dark orange → lava red.
-private enum FrequencyPalette {
-    static func color(for days: Int) -> Color {
-        switch days {
-        case ...2: Color(red: 0.62, green: 0.86, blue: 1.0)
-        case 3...4: Color(red: 0.07, green: 0.42, blue: 0.22)
-        case 5: Color(red: 1.0, green: 0.92, blue: 0.55)
-        case 6: Color(red: 0.80, green: 0.36, blue: 0.04)
-        default: Color(red: 0.90, green: 0.12, blue: 0.08)
-        }
-    }
-
-    /// The big "N days" number sits straight on the photo, so it uses a brighter shade of the same hue to stay readable.
-    static func textColor(for days: Int) -> Color {
-        switch days {
-        case 3...4: Color(red: 0.25, green: 0.80, blue: 0.46)
-        case 6: Color(red: 0.97, green: 0.52, blue: 0.12)
-        case 7: Color(red: 1.0, green: 0.30, blue: 0.22)
-        default: color(for: days)
-        }
-    }
-
-    /// Dark text on the two light colours, white on the others.
-    static func labelColor(for days: Int) -> Color {
-        switch days {
-        case ...2, 5: Color.black.opacity(0.85)
-        default: .white
         }
     }
 }
@@ -463,7 +431,7 @@ struct LimitationsStepView: View {
     ]
 
     var body: some View {
-        OnboardingPage(title: "onboarding.limits.title", subtitle: "onboarding.limits.subtitle", centered: false) {
+        OnboardingPage(title: "onboarding.limits.title", subtitle: "onboarding.limits.subtitle") {
             VStack(spacing: Spacing.sm) {
                 ForEach(BodyLimitation.allCases, id: \.self) { area in
                     SelectableCard(

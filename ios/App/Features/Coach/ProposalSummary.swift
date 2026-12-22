@@ -20,32 +20,33 @@ struct ProposalSummary: Equatable {
     /// Names of exercises that load an area the user marked as limited.
     let warnings: [String]
 
-    static func make(for proposal: CoachProposal, locale: Locale) -> ProposalSummary {
+    /// - Parameter names: exercise id → name in the app's language. The server knows ids and English names only.
+    static func make(for proposal: CoachProposal, names: [String: String] = [:], locale: Locale) -> ProposalSummary {
         func text(_ key: String, _ args: CVarArg...) -> String { LocalizedText.string(key, locale: locale, arguments: args) }
         let data = proposal.data
         let warnings = proposal.warnings.map { warning in
-            text("coach.proposal.warning %@ %@", name(of: warning.exerciseId, in: data), areaName(warning.area, locale: locale))
+            text("coach.proposal.warning %@ %@", names[warning.exerciseId] ?? name(of: warning.exerciseId, in: data), areaName(warning.area, locale: locale))
         }
         switch proposal.kind {
         case .routine:
             let days = (data["days"]?.array ?? []).map { day in
-                Day(name: day["name"]?.string ?? "", lines: (day["exercises"]?.array ?? []).map(exerciseLine))
+                Day(name: day["name"]?.string ?? "", lines: (day["exercises"]?.array ?? []).map { exerciseLine($0, names: names) })
             }
             let exerciseCount = days.reduce(0) { $0 + $1.lines.count }
             return ProposalSummary(
                 title: data["name"]?.string ?? text("coach.proposal.routine.title"),
-                subtitle: text("coach.proposal.routine.subtitle %lld %lld", days.count, exerciseCount),
-                lines: days.map { "\($0.name): \($0.lines.count)" }, days: days, warnings: warnings
+                subtitle: "\(text("template.chip.days %lld", days.count)) · \(text("routine.day.exerciseCount %lld", exerciseCount))",
+                lines: (data["days"]?.array ?? []).map { dayLine($0, names: names) }, days: days, warnings: warnings
             )
         case .routineEdit:
-            let lines = (data["operations"]?.array ?? []).map { operationLine($0, locale: locale) }
+            let lines = (data["operations"]?.array ?? []).map { operationLine($0, names: names, locale: locale) }
             return ProposalSummary(
                 title: text("coach.proposal.edit.title"), subtitle: data["reason"]?.string ?? text("coach.proposal.edit.subtitle %lld", lines.count),
                 lines: lines, days: [], warnings: warnings
             )
         case .exerciseSwap:
-            let from = data["from"]?["name"]?.string ?? ""
-            let to = data["to"]?["name"]?.string ?? ""
+            func side(_ key: String) -> String { data[key]?["id"]?.string.flatMap { names[$0] } ?? data[key]?["name"]?.string ?? "" }
+            let from = side("from"), to = side("to")
             return ProposalSummary(
                 title: text("coach.proposal.swap.title"), subtitle: data["reason"]?.string,
                 lines: ["\(from) → \(to)"], days: [], warnings: warnings
@@ -66,9 +67,19 @@ struct ProposalSummary: Equatable {
     }
 
     /// "Goblet Squat · 3×8–12"
-    static func exerciseLine(_ item: CoachJSON) -> String {
-        let name = item["name"]?.string ?? item["exercise_id"]?.string ?? "?"
-        return "\(name) · \(prescription(item))"
+    static func exerciseLine(_ item: CoachJSON, names: [String: String] = [:]) -> String {
+        "\(exerciseName(item, names: names)) · \(prescription(item))"
+    }
+
+    private static func exerciseName(_ item: CoachJSON, names: [String: String]) -> String {
+        item["exercise_id"]?.string.flatMap { names[$0] } ?? item["name"]?.string ?? item["exercise_id"]?.string ?? "?"
+    }
+
+    /// "Upper: Bench Press, Barbell Row, Overhead Press +2": what the day trains, so it can be judged from the card.
+    private static func dayLine(_ day: CoachJSON, names: [String: String]) -> String {
+        let exercises = (day["exercises"]?.array ?? []).map { exerciseName($0, names: names) }
+        let shown = exercises.prefix(3).joined(separator: ", ")
+        return "\(day["name"]?.string ?? ""): \(shown)" + (exercises.count > 3 ? " +\(exercises.count - 3)" : "")
     }
 
     static func prescription(_ item: CoachJSON) -> String {
@@ -78,17 +89,17 @@ struct ProposalSummary: Equatable {
         switch (low, high) {
         case let (low?, high?) where low != high: return "\(sets)×\(low)–\(high)"
         case let (low?, _): return "\(sets)×\(low)"
-        default: return "\(sets) sets"
+        default: return "\(sets)×–"
         }
     }
 
-    private static func operationLine(_ operation: CoachJSON, locale: Locale) -> String {
+    private static func operationLine(_ operation: CoachJSON, names: [String: String], locale: Locale) -> String {
         func text(_ key: String, _ args: CVarArg...) -> String { LocalizedText.string(key, locale: locale, arguments: args) }
-        let exercise = operation["exercise_id"]?.string ?? "?"
+        let exercise = exerciseName(operation, names: names)
         switch operation["op"]?.string {
-        case "add": return text("coach.proposal.op.add %@", operation["exercise"].map(exerciseLine) ?? "?")
+        case "add": return text("coach.proposal.op.add %@", operation["exercise"].map { exerciseLine($0, names: names) } ?? "?")
         case "remove": return text("coach.proposal.op.remove %@", exercise)
-        case "replace": return text("coach.proposal.op.replace %@ %@", exercise, operation["with"].map(exerciseLine) ?? "?")
+        case "replace": return text("coach.proposal.op.replace %@ %@", exercise, operation["with"].map { exerciseLine($0, names: names) } ?? "?")
         case "update": return text("coach.proposal.op.update %@ %@", exercise, prescription(operation))
         default: return "?"
         }

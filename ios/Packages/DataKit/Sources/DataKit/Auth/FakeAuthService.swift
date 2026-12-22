@@ -26,6 +26,7 @@ public actor FakeAuthService: AuthService {
     }
 
     public func setNextError(_ error: AuthError?) { nextError = error }
+    public func setAppleUser(_ user: AuthUser) { appleUser = user }
     public func setRequiresConfirmation(_ value: Bool) { requiresConfirmation = value }
 
     /// Marks the account's e-mail as confirmed (simulates the user opening the link).

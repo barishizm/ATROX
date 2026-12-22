@@ -254,7 +254,7 @@ public enum ProgressSeries {
         var zones: [PlateauZone] = []
         for index in firstIndex..<sorted.count {
             let prefix = Array(sorted[0...index])
-            guard analyzer.plateau(prefix).status == .plateau else { continue }
+            guard analyzer.plateauAcrossDays(prefix).status == .plateau else { continue }
             let end = Int(sorted[index].day)
             let start = max(Int(sorted[0].day), end - windowDays)
             if let last = zones.last, start <= last.endDay {

@@ -26,7 +26,7 @@ struct RoutineListView: View {
         .navigationTitle("routine.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("routine-list-root")
+        .screenIdentifier("routine-list-root")
     }
 
     private func prepare() async {
@@ -55,11 +55,13 @@ struct RoutineListView: View {
                     .accessibilityLabel("routine.list.templates")
                     .accessibilityIdentifier("routine-templates")
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button { startNaming() } label: { Image(systemName: "plus") }
                     .accessibilityLabel("routine.list.new")
                     .accessibilityIdentifier("routine-add")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
         .alert("routine.new.title", isPresented: $naming) {
@@ -119,7 +121,7 @@ struct RoutineListView: View {
         HStack {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: routine.name).font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                Text("routine.summary \(routine.days.count) \(routine.exerciseCount)")
+                Text("\(Text("template.chip.days \(routine.days.count)")) · \(Text("routine.day.exerciseCount \(routine.exerciseCount)"))")
                     .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
             Spacer(minLength: Spacing.sm)

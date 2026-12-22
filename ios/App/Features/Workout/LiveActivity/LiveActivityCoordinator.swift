@@ -18,19 +18,20 @@ final class LiveActivityCoordinator {
     private let rest: RestTimerController
     private let service: any LiveActivityService
     private let exerciseName: (ExerciseRef) -> String
+    private let target: (SetSnapshot) -> String?
     private let fallbackName: String
     private let isEnabled: () -> Bool
     private let clock: () -> Date
 
     private var shownWorkoutId: UUID?
     private var shownState: State?
-    private var isSyncing = false
+    private var syncing: Task<Void, Never>?
     private var needsAnotherSync = false
     private var isTracking = false
 
     init(
         session: WorkoutSession, rest: RestTimerController, service: any LiveActivityService,
-        fallbackName: String, exerciseName: @escaping (ExerciseRef) -> String,
+        fallbackName: String, exerciseName: @escaping (ExerciseRef) -> String, target: @escaping (SetSnapshot) -> String? = { _ in nil },
         isEnabled: @escaping () -> Bool = { true }, clock: @escaping () -> Date = { Date() }
     ) {
         self.session = session
@@ -38,6 +39,7 @@ final class LiveActivityCoordinator {
         self.service = service
         self.fallbackName = fallbackName
         self.exerciseName = exerciseName
+        self.target = target
         self.isEnabled = isEnabled
         self.clock = clock
     }
@@ -77,18 +79,21 @@ final class LiveActivityCoordinator {
         }
     }
 
-    /// One sync at a time; changes that arrive meanwhile trigger one more pass.
+    /// One sync at a time; changes that arrive meanwhile trigger one more pass. Returns when what was true at the call
+    /// is on screen: the system may suspend a process it started for a Lock Screen button as soon as that button's work
+    /// is done.
     func requestSync() async {
-        if isSyncing {
-            needsAnotherSync = true
-            return
+        needsAnotherSync = true
+        if let syncing { return await syncing.value }
+        let task = Task {
+            while needsAnotherSync {
+                needsAnotherSync = false
+                await sync()
+            }
+            syncing = nil
         }
-        isSyncing = true
-        repeat {
-            needsAnotherSync = false
-            await sync()
-        } while needsAnotherSync
-        isSyncing = false
+        syncing = task
+        await task.value
     }
 
     // MARK: Sync
@@ -103,7 +108,9 @@ final class LiveActivityCoordinator {
                 await endShown(summary: nil)
                 return
             }
-            let state = WorkoutActivityMapper.state(workout: workout, rest: rest.run, now: now, name: exerciseName)
+            let state = WorkoutActivityMapper.state(
+                workout: workout, order: session.order, rest: rest.run, now: now, target: target, name: exerciseName
+            )
             guard workout.id != shownWorkoutId || state != shownState else { return }
             if let shownWorkoutId, shownWorkoutId != workout.id { await endShown(summary: nil) }
             await service.upsert(

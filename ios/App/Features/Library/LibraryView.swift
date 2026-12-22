@@ -33,7 +33,7 @@ struct LibraryView: View {
         .navigationTitle("library.exercises.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("library-root")
+        .screenIdentifier("library-root")
     }
 
     @ViewBuilder
@@ -46,9 +46,13 @@ struct LibraryView: View {
             case .loaded: list(model)
             }
         }
-        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "library.search.prompt")
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            FlatSearchField(prompt: "library.search.prompt", text: $model.query, identifier: "library-search")
+                .padding(.horizontal, Spacing.md)
+                .padding(.bottom, Spacing.sm)
+                .safeAreaInset(edge: .bottom, spacing: 0) { muscleChips(model) }
+                .background(DSColor.background)
+        }
         .toolbar { toolbar(model) }
         .sheet(isPresented: $showFilters) { LibraryFilterSheet(model: model) }
         .sheet(item: $creating) { form in
@@ -62,6 +66,43 @@ struct LibraryView: View {
             model.languageCode = locale.language.languageCode?.identifier == "tr" ? "tr" : "en"
         }
         .onChange(of: locale) { _, new in model.languageCode = new.language.languageCode?.identifier == "tr" ? "tr" : "en" }
+    }
+
+    /// The muscles people look for first come first.
+    static let chipOrder: [Muscle] = {
+        let first: [Muscle] = [.chest, .lats, .shoulders, .quadriceps, .biceps, .triceps, .glutes, .hamstrings, .abdominals]
+        return first + Muscle.allCases.filter { !first.contains($0) }
+    }()
+
+    /// The muscle filter within reach: one tap instead of a sheet. It is the same filter the sheet shows.
+    private func muscleChips(_ model: LibraryModel) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Spacing.sm) {
+                ForEach(Self.chipOrder, id: \.self) { muscle in
+                    let isOn = model.filter.muscles.contains(muscle.rawValue)
+                    Button {
+                        Haptics.play(.selection)
+                        withMotion(DSMotion.state) {
+                            if isOn { model.filter.muscles.remove(muscle.rawValue) } else { model.filter.muscles.insert(muscle.rawValue) }
+                        }
+                    } label: {
+                        Text(verbatim: muscle.localizedName(locale: locale))
+                            .font(DSFont.callout.weight(.semibold))
+                            .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
+                            .padding(.horizontal, Spacing.md)
+                            .frame(minHeight: HitTarget.minimum)
+                            .background(isOn ? DSColor.textPrimary : DSColor.field, in: Capsule())
+                            .overlay(Capsule().strokeBorder(DSColor.separator, lineWidth: isOn ? 0 : 1))
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier("library-muscle-\(muscle.rawValue)")
+                }
+            }
+            .padding(.horizontal, Spacing.md)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.bottom, Spacing.sm)
     }
 
     private func list(_ model: LibraryModel) -> some View {
@@ -88,10 +129,10 @@ struct LibraryView: View {
                             .listRowSeparatorTint(DSColor.separator)
                     }
                 } header: {
-                    Text(title(of: section.kind)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Text(title(of: section.kind)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .background(Color.black)
+                        .background(DSColor.background)
                         .listRowInsets(EdgeInsets())
                 }
             }
@@ -102,7 +143,7 @@ struct LibraryView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let onAdd, !singleSelection, model.selectionCount > 0 { addBar(model, onAdd: onAdd) }
         }
-        .dsAnimation(.snappy(duration: 0.25), value: model.selectionCount > 0)
+        .dsAnimation(DSMotion.state, value: model.selectionCount > 0)
     }
 
     /// Slides in with the first pick, so it never covers a row for nothing.
@@ -124,7 +165,6 @@ struct LibraryView: View {
             rowContent(item, model: model)
                 .contentShape(Rectangle())
                 .onTapGesture { tap(item, model: model) }
-                .accessibilityAddTraits(.isButton)
         }
     }
 
@@ -148,20 +188,25 @@ struct LibraryView: View {
                     .font(.title3)
                     .accessibilityHidden(true)
             }
-            ExerciseThumbnail(fileName: item.thumbnailName)
+            ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name(languageCode: model.languageCode))
                     .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                 HStack(spacing: Spacing.xs) {
+                    let equipment = Text(equipmentKey(item.equipment)).foregroundStyle(DSColor.textTertiary)
                     if let muscle = item.primaryMuscle.flatMap(Muscle.init(rawValue:)) {
-                        Text(verbatim: muscle.localizedName(locale: locale))
-                        Text(verbatim: "·").foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+                        Text("\(Text(verbatim: muscle.localizedName(locale: locale))) · \(equipment)")
+                    } else {
+                        equipment
                     }
-                    Text(equipmentKey(item.equipment)).foregroundStyle(DSColor.textTertiary)
                     if item.isCustom { TagChip("library.badge.custom", style: .accent) }
                 }
                 .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
+            // Picking: name and muscle are one button that says whether it is picked; the star stays its own.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(onAdd == nil ? [] : .isButton)
+            .accessibilityAddTraits(selected ? .isSelected : [])
             Spacer(minLength: Spacing.sm)
             Button {
                 model.toggleFavorite(item.id)
@@ -174,7 +219,6 @@ struct LibraryView: View {
             .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("library-row-\(item.id)")
     }
 
@@ -189,17 +233,20 @@ struct LibraryView: View {
             .accessibilityValue(model.filter.isActive ? Text(verbatim: "\(model.filter.activeCount)") : Text(verbatim: ""))
             .accessibilityIdentifier("library-filter-button")
         }
+        .sharedBackgroundVisibility(.hidden)
         if model.canCreateCustom {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { startCreating(model) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("library.custom.add")
                     .accessibilityIdentifier("library-add-custom")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         if onAdd != nil {
             ToolbarItem(placement: .topBarLeading) {
                 Button("library.select.cancel") { dismiss() }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -212,6 +259,7 @@ struct LibraryView: View {
         switch kind {
         case .recent: "library.section.recent"
         case .favorites: "library.section.favorites"
+        case .popular: "library.section.popular"
         case .all: "library.section.all"
         case .results: "library.section.results"
         }
@@ -245,9 +293,10 @@ struct LibraryFilterSheet: View {
             Form {
                 Section("library.filter.muscles") {
                     FlowChips(
-                        options: Muscle.allCases.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },
+                        options: LibraryView.chipOrder.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },
                         selection: $model.filter.muscles
                     )
+                    .flatFilterRow()
                 }
                 Section("library.filter.equipment") {
                     FlowChips(
@@ -256,8 +305,9 @@ struct LibraryFilterSheet: View {
                         },
                         selection: $model.filter.equipment
                     )
+                    .flatFilterRow()
                     if model.hasEquipmentSuggestion {
-                        Button("library.filter.useMyEquipment") { model.useSuggestedEquipment() }
+                        Button("library.filter.useMyEquipment") { model.useSuggestedEquipment() }.flatFilterRow()
                     }
                 }
                 Section {
@@ -267,18 +317,30 @@ struct LibraryFilterSheet: View {
                             Text("library.filter.scorableOnly.detail").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                         }
                     }
+                    .flatFilterRow()
                 }
             }
+            .scrollContentBackground(.hidden)
+            .dsGlassSurfaces(false)
             .navigationTitle("library.filter.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("library.filter.clear") { model.clearFilters() }.disabled(!model.filter.isActive)
                 }
-                ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done") }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
+    }
+}
+
+private extension View {
+    /// Straight on the sheet: the chips are surfaces of their own.
+    func flatFilterRow() -> some View {
+        listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(.horizontal, Spacing.xs)
     }
 }
 
@@ -295,10 +357,12 @@ struct FlowChips: View {
                     if on { selection.remove(option.id) } else { selection.insert(option.id) }
                 } label: {
                     option.label
-                        .font(DSFont.callout)
-                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .foregroundStyle(on ? DSColor.onAccent : DSColor.textPrimary)
-                        .background(on ? DSColor.accentFill : DSColor.surfaceRaised, in: Capsule())
+                        .font(DSFont.callout.weight(.semibold))
+                        .padding(.horizontal, Spacing.md)
+                        .frame(minHeight: HitTarget.minimum)
+                        .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)
+                        .background(on ? DSColor.textPrimary : DSColor.surfaceOverlay, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

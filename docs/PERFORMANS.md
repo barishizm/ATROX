@@ -16,6 +16,7 @@ gerilemeyi yakalasın).
 | Geçmiş ilk sayfa (30 antrenman, 520 kayıtlı) | 23 ms | 500 ms |
 | Skor: tam hesap, 520 antrenman | 253 ms | 5 sn |
 | Skor: değişiklik yok yenilemesi | 213 ms | 1 sn |
+| Set tamamlama, 450 antrenman (14.400 set), dosyada | 3 ms (ilk set 82 ms, ekranı açma 160 ms) | 500 ms |
 
 Açılış (`PerformanceUITests.testColdLaunchStaysUnderBudget`, `XCTApplicationLaunchMetric`) CI'da koşar.
 Taban değerleri `.xcodeproj` içinde saklanır ve `.xcodeproj` commit edilmediği için bütçeler testlerde sabittir.

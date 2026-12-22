@@ -16,7 +16,7 @@ struct DeleteAccountView: View {
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(DSColor.error)
                     .frame(width: 64, height: 64)
-                    .background(DSColor.error.opacity(0.16), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(DSColor.error.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                     .accessibilityHidden(true)
                 if account.deletionStep == .confirm { confirmStep } else { explainStep }
             }
@@ -29,9 +29,9 @@ struct DeleteAccountView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { if account.deletionStep == nil { account.beginDeletion() } }
         .onDisappear { account.cancelDeletion() }
-        .animation(.snappy, value: account.deletionStep)
+        .dsAnimation(DSMotion.move, value: account.deletionStep)
         .manageSubscriptionsSheet(isPresented: $showsSubscriptions)
-        .accessibilityIdentifier("delete-account-screen")
+        .screenIdentifier("delete-account-screen")
     }
 
     private var explainStep: some View {

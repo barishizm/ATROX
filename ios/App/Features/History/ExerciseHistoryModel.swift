@@ -35,6 +35,7 @@ final class ExerciseHistoryModel {
         do {
             sessions = try await context.workouts.history(userId: context.userId, ref: ref, limit: Self.sessionLimit)
             progress = HistoryMath.progress(of: sessions)
+            if !metrics.contains(metric), let first = metrics.first { metric = first }
             marks = try await context.records.current(userId: context.userId, ref: ref)
             failed = false
         } catch {
@@ -88,7 +89,7 @@ final class ExerciseHistoryModel {
             let text = rir >= 4.5
                 ? "4+"
                 : rir.formatted(FloatingPointFormatStyle<Double>.number.locale(locale).precision(.fractionLength(0...1)))
-            line += " @ " + String(localized: "exprogress.rir \(text)", locale: locale)
+            line += " @ " + LocalizedText.text("exprogress.rir \(text)", locale: locale)
         }
         return line
     }

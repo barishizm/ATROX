@@ -8,6 +8,7 @@ struct NutritionStreakSheet: View {
     let now: Date
     let calendar: Calendar
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     private var runs: [StreakRun] { StreakHistory.runs(trackedDays: trackedDays, now: now, calendar: calendar) }
     private var current: Int { runs.last(where: \.isCurrent)?.length ?? 0 }
@@ -45,10 +46,11 @@ struct NutritionStreakSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.streak.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
         .presentationDetents([.large])
-        .accessibilityIdentifier("nutrition-streak-sheet")
+        .screenIdentifier("nutrition-streak-sheet")
     }
 
     private var summary: some View {
@@ -67,7 +69,7 @@ struct NutritionStreakSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -105,7 +107,7 @@ struct NutritionStreakSheet: View {
                     }
                 }
                 .padding(Spacing.md)
-                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
         }
@@ -113,7 +115,7 @@ struct NutritionStreakSheet: View {
     }
 
     private func range(_ run: StreakRun) -> String {
-        let style = Date.FormatStyle(calendar: calendar).day().month(.abbreviated)
+        let style = Date.FormatStyle(locale: locale, calendar: calendar).day().month(.abbreviated)
         guard run.start != run.end else { return run.start.formatted(style) }
         return "\(run.start.formatted(style)) – \(run.end.formatted(style))"
     }
@@ -125,6 +127,7 @@ private struct StreakMonth: View {
     let trackedDays: Set<Date>
     let now: Date
     let calendar: Calendar
+    @Environment(\.locale) private var locale
 
     private var cells: [Date?] {
         guard let interval = calendar.dateInterval(of: .month, for: month),
@@ -136,14 +139,17 @@ private struct StreakMonth: View {
     }
 
     private var weekdays: [String] {
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        // The first weekday stays the one of the phone's region; only the letters follow the app's language.
+        var named = calendar
+        named.locale = locale
+        let symbols = named.veryShortStandaloneWeekdaySymbols
         let first = calendar.firstWeekday - 1
         return Array(symbols[first...] + symbols[..<first])
     }
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
-            Text(month.formatted(Date.FormatStyle(calendar: calendar).month(.wide).year()))
+            Text(month.formatted(Date.FormatStyle(locale: locale, calendar: calendar).month(.wide).year()))
                 .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
@@ -164,7 +170,7 @@ private struct StreakMonth: View {
             }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -173,6 +179,7 @@ private struct StreakDayCell: View {
     let state: StreakDayState
     let isToday: Bool
     let calendar: Calendar
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ZStack {
@@ -197,7 +204,7 @@ private struct StreakDayCell: View {
         }
         .frame(height: 40)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date, format: Date.FormatStyle(calendar: calendar).day().month(.wide)))
+        .accessibilityLabel(Text(date, format: Date.FormatStyle(locale: locale, calendar: calendar).day().month(.wide)))
         .accessibilityValue(Text(accessibility))
     }
 

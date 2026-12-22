@@ -36,6 +36,7 @@ final class CustomExerciseFormModel {
         self.repository = repository
         guard let snapshot else {
             mode = .create
+            original = fields
             return
         }
         mode = .edit(snapshot.id)
@@ -51,6 +52,17 @@ final class CustomExerciseFormModel {
         secondaryMuscles = Set(input.secondaryMuscles)
         baseScoring = input.scoring
         aliases = input.aliases
+        original = fields
+    }
+
+    /// Something was typed or picked that a stray swipe would throw away.
+    var isChanged: Bool { fields != original }
+    @ObservationIgnored private var original: [String] = []
+    private var fields: [String] {
+        [
+            name, equipment ?? "", mechanic ?? "", level, loadConvention, "\(isUnilateral)", stepsText,
+            primaryMuscles.sorted().joined(separator: ","), secondaryMuscles.sorted().joined(separator: ","), similar?.id ?? ""
+        ]
     }
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }

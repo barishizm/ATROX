@@ -97,6 +97,11 @@ struct FoodAnalyzeModelTests {
     }
 }
 
+private final class TestClock: @unchecked Sendable {
+    var now: Date
+    init(_ now: Date) { self.now = now }
+}
+
 @MainActor
 struct NutritionModelTests {
     private let user = UUID()
@@ -154,6 +159,25 @@ struct NutritionModelTests {
         #expect(model.isToday)
     }
 
+    /// The app stays in memory overnight: breakfast must not land in yesterday's diary.
+    @Test func theDiaryMovesOnAfterMidnightUnlessADayWasPicked() async throws {
+        let clock = TestClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let repository = SwiftDataNutritionRepository(modelContainer: try DataStore.inMemory())
+        let model = NutritionModel(userId: user, repository: repository, calendar: calendar, now: { clock.now }) { nil }
+        await model.load()
+        #expect(await model.save(entry("Dinner", kcal: 700, at: clock.now)))
+
+        clock.now += 86_400
+        await model.load()
+        #expect(model.isToday && model.summary.calories == 0, "a new day starts empty")
+        #expect(calendar.isDate(model.moment(), inSameDayAs: clock.now))
+
+        await model.shiftDay(by: -1)
+        clock.now += 86_400
+        await model.load()
+        #expect(!model.isToday && model.summary.calories == 700, "a day somebody opened stays open")
+    }
+
     @Test func foodSavedForAnotherDayJumpsToThatDay() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let model = try make(now: now)
@@ -192,6 +216,18 @@ struct NutritionModelTests {
         #expect(profile.autoTarget == nil)
         #expect(profile.activity == .moderate)
     }
+
+    @Test func theTargetFollowsTheAnsweredActivity() throws {
+        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
+        let sitting = try #require(profile.autoTarget(activity: .sedentary)), guessed = try #require(profile.autoTarget)
+        #expect(sitting.calories < guessed.calories && profile.autoTarget(activity: .moderate) == guessed)
+    }
+
+    @Test func numbersAreWrittenForTheAppsLanguage() {
+        #expect(NumberField.format(12.5, locale: Locale(identifier: "tr_TR")) == "12,5")
+        #expect(NumberField.format(1234, locale: Locale(identifier: "en_US")) == "1234")
+        #expect(NumberField.format(0, locale: Locale(identifier: "en_US")).isEmpty)
+    }
 }
 
 struct FoodConsentStateTests {
@@ -205,23 +241,22 @@ struct FoodConsentStateTests {
 
 @MainActor
 struct NutritionQuizStepsTests {
-    @Test func startsWithTheIntroAndSkipsAnswersFromSignUp() {
+    @Test func startsWithTheFirstUnansweredQuestion() {
         let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
         let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.intro, .goalWeight, .pace, .activity, .cooking, .time, .diet, .plan])
+        #expect(flow.steps == [.goalWeight, .pace, .activity, .cooking, .time, .diet, .plan])
     }
 
     @Test func asksWeightOnlyWhenSignUpHasNone() {
         let profile = NutritionProfile(sex: .female, ageYears: 25, heightCm: 165, weightKg: nil, goal: .generalHealth, weeklyFrequency: 3)
         let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.intro, .weight, .activity, .cooking, .time, .diet, .plan])
+        #expect(flow.steps == [.weight, .activity, .cooking, .time, .diet, .plan])
     }
 
     @Test func goalWeightDefaultsToAWheelStep() {
         let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 83, goal: .fatLoss, weeklyFrequency: 4)
         let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        flow.next()
-        #expect(flow.step == .goalWeight)
+        #expect(flow.step == .goalWeight && flow.goalWeight == 74.5)
         #expect(flow.goalWeight * 2 == (flow.goalWeight * 2).rounded())
     }
 }

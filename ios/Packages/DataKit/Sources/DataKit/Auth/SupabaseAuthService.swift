@@ -31,21 +31,26 @@ public final class SupabaseAuthService: AuthService {
 
     // MARK: Session
 
+    /// The stored session, straight away. A token lives for an hour, so at most visits to the gym it has expired;
+    /// waiting for the refresh here held the whole app on a spinner for as long as a weak connection took to time out.
     public func restoreSession() async -> AuthState {
-        do {
-            // Returns the stored session, refreshing it first when expired.
-            let session = try await client.auth.session
-            return .signedIn(Self.user(from: session.user))
-        } catch {
-            if Self.isDefiniteRejection(error) {
-                // The server refused the session itself (revoked, rotated away, user gone): don't leave a dead one behind.
-                if AuthError.map(error) != .sessionExpired { try? await client.auth.signOut(scope: .local) }
-                return .signedOut
+        guard let stored = client.auth.currentSession else { return .signedOut }
+        if stored.isExpired { refresh(stored) }
+        return .signedIn(Self.user(from: stored.user))
+    }
+
+    /// Renews an expired token behind the open app. When the server refuses the session itself (revoked, rotated away,
+    /// user gone) the stored one is dropped, which reaches the app as `.signedOut` through `stateUpdates()`. Anything
+    /// else (offline, a 5xx, a rate limit) says nothing about the session; the next request tries again.
+    private func refresh(_ stored: Session) {
+        Task { [client] in
+            do {
+                _ = try await client.auth.session
+            } catch {
+                // Someone may have signed out and another account in while the answer was on its way.
+                guard Self.isDefiniteRejection(error), client.auth.currentSession?.refreshToken == stored.refreshToken else { return }
+                try? await client.auth.signOut(scope: .local)
             }
-            // Offline, a 5xx, a rate limit or anything unrecognised says nothing about the session: keep the user in
-            // with the stored one; the SDK retries the refresh later.
-            if let stored = client.auth.currentSession { return .signedIn(Self.user(from: stored.user)) }
-            return .signedOut
         }
     }
 

@@ -39,7 +39,7 @@ struct FollowListView: View {
         }
         .task(id: kind) { await model?.load(kind) }
         .task(id: model == nil) { await model?.load(kind) }
-        .accessibilityIdentifier("follow-list")
+        .screenIdentifier("follow-list")
     }
 
     private static func title(_ kind: FollowListKind) -> LocalizedStringKey {

@@ -9,7 +9,6 @@ struct AddSetSheet: View {
     /// Called after a set was saved, so lists elsewhere reload.
     var onSaved: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.locale) private var locale
     @State private var weightText = ""
     @State private var repsText = ""
     @State private var rir = 2.5
@@ -29,7 +28,7 @@ struct AddSetSheet: View {
     private var weightKg: Double? {
         let trimmed = weightText.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty { return 0 }
-        return WeightFormat.kilograms(from: trimmed, unit: model.context.unit, locale: locale)
+        return WeightFormat.kilograms(from: trimmed, unit: model.context.unit)
     }
 
     private var reps: Int? { Int(repsText.trimmingCharacters(in: .whitespaces)).flatMap { (1...100).contains($0) ? $0 : nil } }
@@ -61,11 +60,11 @@ struct AddSetSheet: View {
             saveButton.background(DSColor.surface)
         }
         .background(DSColor.surface)
-        .presentationDetents([.fraction(0.82)])
+        .flatSheet([.fraction(0.82)])
         .presentationDragIndicator(.visible)
         .onAppear { focus = .weight }
         .alert("addset.error", isPresented: $failed) { Button("routine.action.ok", role: .cancel) {} }
-        .accessibilityIdentifier("add-set-sheet")
+        .screenIdentifier("add-set-sheet")
     }
 
     private var header: some View {
@@ -75,7 +74,7 @@ struct AddSetSheet: View {
             Spacer()
             Button {
                 focus = nil
-                withAnimation { pickingDate.toggle() }
+                withMotion { pickingDate.toggle() }
             } label: {
                 Image(systemName: "calendar").frame(width: HitTarget.minimum, height: HitTarget.minimum)
             }
@@ -250,7 +249,7 @@ private struct RirSlider: View {
                     .frame(width: thumb, height: thumb)
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                     .position(x: x(index), y: 52)
-                    .animation(.snappy(duration: 0.18), value: index)
+                    .dsAnimation(DSMotion.state, value: index)
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in

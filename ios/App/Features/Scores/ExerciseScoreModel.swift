@@ -34,16 +34,19 @@ final class ExerciseScoreModel {
         case failed
     }
 
-    struct DensityPoint: Identifiable, Equatable {
-        let x: Double
-        let y: Double
-        var id: Double { x }
-    }
+    /// One line of the level list.
+    enum Rung: Identifiable, Equatable {
+        /// The estimated 1RM a level starts at.
+        case level(ScoreLevel, String)
+        /// The user's own estimate.
+        case you(String)
 
-    struct Marker: Identifiable, Equatable {
-        let id: String
-        let x: Double
-        let level: ScoreLevel
+        var id: String {
+            switch self {
+            case .level(let level, _): level.localizationKey
+            case .you: "you"
+            }
+        }
     }
 
     struct Target: Equatable {
@@ -147,29 +150,16 @@ final class ExerciseScoreModel {
 
     func weightText(_ kg: Double) -> String { WeightFormat.string(kilograms: kg, unit: unit, locale: locale) }
 
-    /// Chart x unit symbol.
-    var axisUnit: String { unit.symbol }
-
-    /// Density curve in the display unit (density per displayed unit, so the area stays 1).
-    var densityPoints: [DensityPoint] {
-        guard let distribution = insight?.distribution else { return [] }
-        let kgPerUnit = unit.kilograms(from: 1)
-        return distribution.points.map { DensityPoint(x: unit.value(fromKilograms: $0.e1rmKg), y: $0.density * kgPerUnit) }
-    }
-
-    var userX: Double? { insight?.evaluation?.strength.e1rmKg.map(unit.value(fromKilograms:)) }
-    var medianX: Double? { insight?.distribution.map { unit.value(fromKilograms: $0.median) } }
-
-    var levelMarkers: [Marker] {
-        (insight?.distribution?.levels ?? []).compactMap { marker in
-            guard let level = ScoreLevel.allCases.first(where: { $0.localizationKey.hasSuffix(".\(marker.key)") }) else { return nil }
-            return Marker(id: marker.key, x: unit.value(fromKilograms: marker.e1rmKg), level: level)
+    /// Every level's starting weight, heaviest first, and the user's estimate in its place among them. Empty when the
+    /// exercise is not scored by weight.
+    var ladder: [Rung] {
+        guard let insight, let own = insight.evaluation?.strength.e1rmKg else { return [] }
+        let levels = (insight.distribution?.levels ?? []).compactMap { marker in
+            ScoreLevel.allCases.first { $0.localizationKey.hasSuffix(".\(marker.key)") }.map { ($0, marker.e1rmKg) }
         }
-    }
-
-    /// Uncertainty band on the x axis.
-    var bandX: ClosedRange<Double>? {
-        insight?.bandE1RMKg.map { unit.value(fromKilograms: $0.lowerBound)...unit.value(fromKilograms: $0.upperBound) }
+        guard !levels.isEmpty else { return [] }
+        let above = levels.filter { $0.1 > own }.reversed(), below = levels.filter { $0.1 <= own }.reversed()
+        return above.map { .level($0.0, weightText($0.1)) } + [.you(weightText(own))] + below.map { .level($0.0, weightText($0.1)) }
     }
 
     var target: Target? {
@@ -181,11 +171,12 @@ final class ExerciseScoreModel {
         )
     }
 
-    /// "80 kg × 6 · e1RM 94 kg · 12 Nov" of the set that decides the score.
+    /// "80 kg × 6 · est. 1RM 94 kg · 12 Nov" of the set that decides the score.
     var basisText: String? {
         guard let basis = insight?.evaluation?.basis else { return nil }
         let date = ScoreCalculator.date(ofDay: basis.day).formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-        return "\(weightText(basis.weightKg)) × \(basis.reps) · e1RM \(weightText(basis.e1rmKg)) · \(date)"
+        let estimate = LocalizedText.string("scorescreen.basis.e1rm %@", locale: locale, weightText(basis.e1rmKg))
+        return "\(weightText(basis.weightKg)) × \(basis.reps) · \(estimate) · \(date)"
     }
 
     var confidence: ScoreConfidence? { insight?.evaluation?.score.confidence }

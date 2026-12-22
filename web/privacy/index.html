@@ -13,7 +13,7 @@
 
   <section id="en" lang="en">
     <h1>Privacy Policy</h1>
-    <p>Effective: 16 November 2026 · Controller: Mahmut Barış Akıntı, Kazliskiu Street, Vilnius, Lithuania · Contact: hello@atrox.online</p>
+    <p>Effective: [date of release] · Draft of 22 December 2026 · Controller: Mahmut Barış Akıntı, Kazliskiu Street, Vilnius, Lithuania · Contact: hello@atrox.online</p>
 
     <h2>1. What ATROX is</h2>
     <p>ATROX is a training tracker that estimates a Strength Score for each lift by comparing you with similar lifters, and offers an optional AI Coach. The app is for people aged <strong>16 and over</strong>; if you enter a birth date under 16 we save nothing.</p>
@@ -23,16 +23,22 @@
       <tr><th>Data</th><th>Why</th><th>Basis</th></tr>
       <tr><td>Email, sign-in provider (Apple, Google or email), account ID; optional first/last name</td><td>Account and sync</td><td>Contract</td></tr>
       <tr><td>Birth date, sex, height, goal, experience, weekly frequency, equipment, limitations, language and units</td><td>Compute your Strength Score and personalise programs</td><td>Contract; explicit consent where it counts as health data</td></tr>
-      <tr><td>Body weight entries, programs, workouts, sets, records, notes, custom exercises, score history</td><td>Core features, sync across your devices</td><td>Contract; explicit consent where it counts as health data</td></tr>
+      <tr><td>Food log (names, portions, calories, macros), daily target, water and fasting entries</td><td>Food tracking, sync across your devices</td><td>Contract; explicit consent where it counts as health data</td></tr>
+        <tr><td>Body weight entries, programs, workouts, sets, records, notes, custom exercises, score history</td><td>Core features, sync across your devices</td><td>Contract; explicit consent where it counts as health data</td></tr>
       <tr><td>Subscription status, product, expiry, original transaction ID</td><td>Unlock Pro</td><td>Contract</td></tr>
       <tr><td>Consent records (type, version, granted or withdrawn, time)</td><td>Prove and manage your choices</td><td>Legal obligation / legitimate interest</td></tr>
       <tr><td>Coach usage records (provider, model, token counts, cost, status — no message text) and daily quota</td><td>Cost control, abuse prevention, reliability</td><td>Legitimate interest</td></tr>
       <tr><td>Social profile (username, display name, avatar, bio, optional shared score and weekly workout count), follows, follow requests, blocks and reports; and, only if you choose to share them, your workout history, programs, records and body weight</td><td>The optional social features and moderation</td><td>Your choice (off by default); legitimate interest for reports</td></tr>
     </table>
-    <p>Apple Health is read only on your device (height, weight, birth date, sex) and written to (weight, workouts) only if you allow it. Health data is never used for advertising or sold. We do not use location, camera, microphone, contacts or the advertising identifier, and we do not track you across other apps or sites.</p>
+    <p>You can use ATROX without an account. Then everything you log stays on your iPhone and nothing in this table is sent to us; the coach, food analysis, friends and Pro need an account. If you create one later, your data moves to it. A workout file you import from another app is read on your iPhone and not uploaded; the workouts in it become part of your log.</p>
+    <p>Apple Health is read only on your device (height, weight, birth date, sex, active energy) and written to (weight, workouts, water) only if you allow it. Active energy stays on the device. Health data is never used for advertising or sold.</p>
+    <p>The camera is used when you photograph a meal, scan a barcode, take a progress photo or attach a photo for the coach. Progress photos never leave your iPhone. The microphone is used only while you dictate; Apple turns the speech into text and may use its servers for it. We store no audio. We do not use location, contacts or the advertising identifier, and we do not track you across other apps or sites.</p>
 
     <h2>3. AI Coach (optional, needs your consent)</h2>
     <p>If you agree, the coach sends to our server, and from there to <strong>DeepSeek</strong> (the company that runs the AI model, which may process data outside your country): a profile summary (age, sex, body weight, goal, experience, frequency, equipment), your scores, workout history and records, the messages you write, and the short notes the coach keeps about you. <strong>Not sent:</strong> name, email, account identifiers, raw Apple Health data. The data is used only to answer you and suggest programs, never for advertising. DeepSeek handles it under its own privacy policy (<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" rel="noopener">DeepSeek Privacy Policy</a>), which also sets its retention and model-training terms. Without consent nothing is sent and the rest of the app works. You can withdraw in Settings &gt; AI Coach and delete your conversations (they are deleted permanently on the server too). The coach can be wrong and never changes your program without your approval.</p>
+
+    <h3>Food analysis (optional, a consent of its own)</h3>
+    <p>If you agree, the meal photo or description you choose to analyse goes to our server and from there to DeepSeek, which estimates the food and its calories. We do not store the photo. The estimate is saved only when you add it to your log. Barcodes and product searches go directly from your iPhone to Open Food Facts, a public food database, without account data.</p>
 
     <h2>4. Anonymous model contribution (optional)</h2>
     <p>If you opt in, once a month the app sends one anonymous summary under a random key created on your device and not linked to your account (renewed every 12 months): sex, 5-year age range, body weight rounded to whole kg, 5 cm height range, experience and frequency ranges, the month, and per exercise your best estimated 1RM, best-set reps and session count. Your name, email and user ID are never sent. The data is used to improve the Strength Score model. Turning it off deletes everything shared under your key. Only groups with at least 20 contributors are used for training exports.</p>
@@ -43,7 +49,8 @@
     <h2>6. Who receives data</h2>
     <ul>
       <li><strong>Supabase</strong> — hosting, database, authentication, server functions (region: EU, Frankfurt).</li>
-      <li><strong>DeepSeek</strong> — AI Coach only, with your consent (section 3).</li>
+      <li><strong>DeepSeek</strong> — AI Coach and food analysis, each only with your consent (section 3).</li>
+      <li><strong>Open Food Facts</strong> — barcode numbers and product search words, without account data.</li>
       <li><strong>TelemetryDeck</strong> — anonymous analytics (section 5).</li>
       <li><strong>Apple</strong> and <strong>Google</strong> — sign-in; Apple — purchases (we never see your payment details), notifications about your subscription.</li>
       <li><strong>Other users</strong> — only what you choose to show, per category (activity, programs, records, body weight): nobody, your followers, or everyone. By default nothing is shown and your account is private, so people need your approval to follow you. Workout and program notes are never shown.</li>
@@ -71,7 +78,7 @@
 
   <section id="tr" lang="tr">
     <h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-    <p>Yürürlük: 16 Kasım 2026 · Veri sorumlusu: Mahmut Barış Akıntı, Kazliskiu Street, Vilnius, Lithuania · İletişim: hello@atrox.online</p>
+    <p>Yürürlük: [yayın tarihi] · 22 Aralık 2026 taslağı · Veri sorumlusu: Mahmut Barış Akıntı, Kazliskiu Street, Vilnius, Lithuania · İletişim: hello@atrox.online</p>
 
     <h2>1. ATROX nedir</h2>
     <p>ATROX, antrenmanını kaydeden ve her hareket için seni benzer sporcularla karşılaştırıp tahmini bir Güç Skoru üreten, isteğe bağlı bir AI Koç sunan bir uygulamadır. Uygulama <strong>16 yaş ve üzeri</strong> içindir; 16'dan küçük bir doğum tarihi girersen hiçbir şey kaydedilmez.</p>
@@ -81,17 +88,23 @@
       <tr><th>Veri</th><th>Amaç</th><th>Hukuki sebep (KVKK m.5/m.6)</th></tr>
       <tr><td>E-posta, giriş sağlayıcısı (Apple, Google veya e-posta), hesap kimliği; isteğe bağlı ad/soyad</td><td>Hesap ve senkronizasyon</td><td>Sözleşmenin ifası</td></tr>
       <tr><td>Doğum tarihi, cinsiyet, boy, hedef, deneyim, haftalık sıklık, ekipman, sınırlamalar, dil ve birimler</td><td>Güç Skorunu hesaplamak ve programı kişiselleştirmek</td><td>Sözleşmenin ifası; sağlık verisi sayıldığı ölçüde açık rıza</td></tr>
-      <tr><td>Vücut ağırlığı ölçümleri, programlar, antrenmanlar, setler, rekorlar, notlar, özel hareketler, skor geçmişi</td><td>Temel özellikler, cihazlar arası senkronizasyon</td><td>Sözleşmenin ifası; sağlık verisi sayıldığı ölçüde açık rıza</td></tr>
+      <tr><td>Yemek günlüğü (ad, porsiyon, kalori, makro), günlük hedef, su ve oruç kayıtları</td><td>Yemek takibi, cihazlar arası senkronizasyon</td><td>Sözleşmenin ifası; sağlık verisi sayıldığı ölçüde açık rıza</td></tr>
+        <tr><td>Vücut ağırlığı ölçümleri, programlar, antrenmanlar, setler, rekorlar, notlar, özel hareketler, skor geçmişi</td><td>Temel özellikler, cihazlar arası senkronizasyon</td><td>Sözleşmenin ifası; sağlık verisi sayıldığı ölçüde açık rıza</td></tr>
       <tr><td>Abonelik durumu, ürün, bitiş tarihi, orijinal işlem kimliği</td><td>Pro erişimi</td><td>Sözleşmenin ifası</td></tr>
       <tr><td>Onay kayıtları (tür, sürüm, verildi/geri alındı, zaman)</td><td>Tercihlerini ispatlamak ve yönetmek</td><td>Hukuki yükümlülük / meşru menfaat</td></tr>
       <tr><td>Koç kullanım kayıtları (sağlayıcı, model, token sayısı, maliyet, durum — mesaj metni yok) ve günlük kota</td><td>Maliyet kontrolü, kötüye kullanımı önleme, güvenilirlik</td><td>Meşru menfaat</td></tr>
       <tr><td>Sosyal profil (kullanıcı adı, görünen ad, avatar, biyografi, isteğe bağlı paylaşılan skor ve haftalık antrenman sayısı), takipler, takip istekleri, engeller ve şikâyetler; ayrıca yalnızca paylaşmayı seçersen antrenman geçmişin, programların, rekorların ve vücut ağırlığın</td><td>İsteğe bağlı sosyal özellikler ve moderasyon</td><td>Senin tercihin (varsayılan kapalı); şikâyetler için meşru menfaat</td></tr>
     </table>
-    <p>Apple Sağlık yalnızca cihazında okunur (boy, kilo, doğum tarihi, cinsiyet) ve izin verirsen kilo ile antrenman yazılır. Sağlık verisi reklam için kullanılmaz ve satılmaz. Konum, kamera, mikrofon, kişiler ve reklam tanıtıcısını kullanmıyoruz; seni başka uygulama ve sitelerde izlemiyoruz.</p>
+    <p>ATROX'u hesap açmadan kullanabilirsin. O zaman kaydettiğin her şey iPhone'unda kalır ve bu tablodaki hiçbir veri bize gönderilmez; koç, yemek analizi, arkadaşlar ve Pro için hesap gerekir. Sonradan hesap açarsan verilerin hesaba taşınır. Başka bir uygulamadan aktardığın antrenman dosyası iPhone'unda okunur, yüklenmez; içindeki antrenmanlar kaydının parçası olur.</p>
+    <p>Apple Sağlık yalnızca cihazında okunur (boy, kilo, doğum tarihi, cinsiyet, aktif enerji) ve izin verirsen kilo, antrenman ve su yazılır. Aktif enerji cihazda kalır. Sağlık verisi reklam için kullanılmaz ve satılmaz.</p>
+    <p>Kamera; yemek fotoğrafı çektiğinde, barkod okuttuğunda, ilerleme fotoğrafı çektiğinde veya koça fotoğraf eklediğinde kullanılır. İlerleme fotoğrafları iPhone'undan hiç çıkmaz. Mikrofon yalnızca dikte ederken kullanılır; konuşmayı metne Apple çevirir ve bunun için kendi sunucularını kullanabilir. Ses kaydı saklamayız. Konum, kişiler ve reklam tanıtıcısını kullanmıyoruz; seni başka uygulama ve sitelerde izlemiyoruz.</p>
     <p><strong>Özel nitelikli veri:</strong> vücut ağırlığı, antrenman performansı ve sınırlama etiketleri sağlık verisi sayılabilir; bu veriler açık rızana veya hukuken izin verilen diğer sebeplere dayanarak işlenir ve bu işleme için ayrıca açık rızan alınır.</p>
 
     <h2>3. AI Koç (isteğe bağlı, açık rızan gerekir)</h2>
     <p>Onay verirsen koç; profil özetini (yaş, cinsiyet, vücut ağırlığı, hedef, deneyim, sıklık, ekipman), skorlarını, antrenman geçmişini ve rekorlarını, koça yazdığın mesajları ve koçun senin hakkında tuttuğu kısa notları sunucumuz üzerinden, yapay zekâ modelini işleten <strong>DeepSeek</strong>'e <strong>yurt dışına</strong> aktarır. <strong>Gönderilmeyenler:</strong> ad, e-posta, hesap kimlikleri, ham Apple Sağlık verisi. Veri yalnızca sana yanıt vermek ve program önermek için kullanılır; reklam için asla. DeepSeek veriyi kendi gizlilik politikasına göre işler (<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" rel="noopener">DeepSeek Gizlilik Politikası</a>); saklama ve model eğitimi koşulları da orada belirtilir. Onay yoksa hiçbir şey gönderilmez ve uygulamanın geri kalanı çalışır. Ayarlar &gt; AI Koç'tan geri alabilir ve konuşmalarını silebilirsin (sunucudan da kalıcı silinir). Koç hatalı yanıt verebilir; programını senin onayın olmadan değiştirmez.</p>
+
+    <h3>Yemek analizi (isteğe bağlı, ayrı onayla)</h3>
+    <p>Onay verirsen, analiz etmeyi seçtiğin yemek fotoğrafı veya açıklaması sunucumuza, oradan da yemeği ve kalorisini tahmin eden DeepSeek'e gider. Fotoğrafı saklamayız. Tahmin, ancak günlüğüne eklediğinde kaydedilir. Barkodlar ve ürün aramaları, hesap verisi olmadan, iPhone'undan doğrudan herkese açık yemek veritabanı Open Food Facts'e gider.</p>
 
     <h2>4. Anonim model katkısı (isteğe bağlı)</h2>
     <p>Onay verirsen ayda bir, cihazında üretilen ve hesabınla eşlenmeyen rastgele bir anahtarla (12 ayda bir yenilenir) tek bir anonim özet gönderilir: cinsiyet, 5 yıllık yaş aralığı, tam kg'a yuvarlı vücut ağırlığı, 5 cm'lik boy aralığı, deneyim ve sıklık aralığı, ay ve hareket başına en iyi tahmini 1TM, en iyi set tekrarı ve antrenman sayısı. Adın, e-postan ve kullanıcı kimliğin hiçbir zaman gönderilmez. Amaç Güç Skoru modelini geliştirmektir. Kapattığında anahtarınla paylaşılan her şey silinir. Eğitim için yalnızca en az 20 katılımcılı gruplar kullanılır.</p>
@@ -102,7 +115,8 @@
     <h2>6. Verilerin aktarıldığı taraflar</h2>
     <ul>
       <li><strong>Supabase</strong> — barındırma, veritabanı, kimlik doğrulama, sunucu işlevleri (bölge: AB, Frankfurt).</li>
-      <li><strong>DeepSeek</strong> — yalnızca AI Koç, onayınla (bölüm 3).</li>
+      <li><strong>DeepSeek</strong> — AI Koç ve yemek analizi, her biri yalnızca onayınla (bölüm 3).</li>
+      <li><strong>Open Food Facts</strong> — barkod numarası ve ürün arama kelimeleri, hesap verisi olmadan.</li>
       <li><strong>TelemetryDeck</strong> — anonim analitik (bölüm 5).</li>
       <li><strong>Apple</strong> ve <strong>Google</strong> — giriş; Apple — satın alma (ödeme bilgilerini görmeyiz) ve abonelik bildirimleri.</li>
       <li><strong>Diğer kullanıcılar</strong> — yalnızca kategori başına (antrenmanlar, programlar, rekorlar, vücut ağırlığı) göstermeyi seçtiklerin: kimse, takipçilerin veya herkes. Varsayılan olarak hiçbir şey gösterilmez ve hesabın gizlidir; seni takip etmek için onayın gerekir. Antrenman ve program notların hiçbir zaman gösterilmez.</li>

@@ -65,7 +65,7 @@ struct NutritionTabPicker: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(NutritionTab.allCases) { tab in
-                Button { withAnimation(.snappy) { selection = tab } } label: {
+                Button { withMotion(DSMotion.move) { selection = tab } } label: {
                     Text(tab.titleKey).font(DSFont.headline)
                         .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
@@ -114,9 +114,11 @@ struct NutritionCalendarSheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("nutrition.calendar.done") { onSelect(selection); dismiss() }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+                    .sharedBackgroundVisibility(.hidden)
                 }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

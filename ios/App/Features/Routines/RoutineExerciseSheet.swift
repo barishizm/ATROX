@@ -36,7 +36,7 @@ struct RoutineExerciseSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section {
                     Stepper(value: $sets, in: 1...20) { Text("routine.field.sets \(sets)") }
                         .accessibilityIdentifier("routine-sets-stepper")
@@ -66,6 +66,7 @@ struct RoutineExerciseSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("routine.action.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("routine.action.done") {
                         onSave(result)
@@ -73,9 +74,10 @@ struct RoutineExerciseSheet: View {
                     }
                     .accessibilityIdentifier("routine-exercise-done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
     }
 
     private var result: RoutineExerciseInput {

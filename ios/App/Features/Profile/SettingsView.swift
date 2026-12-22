@@ -12,6 +12,10 @@ struct SettingsView: View {
     @Environment(ActiveWorkoutPresenter.self) private var workoutPresenter
     @Environment(\.locale) private var locale
     @State private var confirmsSignOut = false
+    @State private var showsAccountSheet = false
+    @State private var workoutFile: WorkoutFile?
+    @State private var makesFile = false
+    @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
     @State private var unsyncedCount = 0
 
@@ -36,7 +40,7 @@ struct SettingsView: View {
                         "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings, tint: DSColor.highlight,
                         identifier: "settings-workout"
                     )
-                    if container.coach != nil {
+                    if container.coach != nil, !container.isGuest {
                         ProfileDivider()
                         ProfileNavRow(
                             "settings.coach.section", systemImage: "sparkles", route: .coachSettings, identifier: "settings-coach"
@@ -69,7 +73,7 @@ struct SettingsView: View {
         .workoutScreen()
         .navigationTitle("settings.title")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-screen")
+        .screenIdentifier("settings-screen")
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) -> some View {
@@ -89,8 +93,10 @@ struct SettingsView: View {
             HStack(spacing: Spacing.md) {
                 ProfileIcon(systemImage: "person.crop.circle.fill")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                    if let email = model.email {
+                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    if container.isGuest {
+                        Text("guest.settings.none").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    } else if let email = model.email {
                         Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
                     } else {
                         Text(verbatim: "—").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
@@ -101,7 +107,7 @@ struct SettingsView: View {
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
             .frame(minHeight: HitTarget.button)
             .accessibilityElement(children: .combine)
-            if let sync = container.sync, sync.isAvailable {
+            if !container.isGuest, let sync = container.sync, sync.isAvailable {
                 ProfileDivider()
                 syncRow(sync)
             }
@@ -139,7 +145,7 @@ struct SettingsView: View {
                     Task {
                         await model.setUnitSystem(value)
                         container.unitRevision += 1
-                        await workoutPresenter.rebuild(container: container)
+                        await workoutPresenter.displayChanged(container: container)
                     }
                 }
             )) {
@@ -218,6 +224,76 @@ struct SettingsView: View {
     // MARK: Account actions
 
     @ViewBuilder private var accountActions: some View {
+        if container.isGuest { guestActions } else { memberActions }
+    }
+
+    private var importRow: some View {
+        Button { container.importRequest = ImportRequest() } label: {
+            ProfileRowLabel("import.row", systemImage: "square.and.arrow.down.on.square", subtitle: Text(verbatim: "Strong, Hevy"), showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("settings-import")
+    }
+
+    /// The whole training log as a CSV file, made on the device.
+    private var workoutExportRow: some View {
+        Button {
+            Task {
+                makesFile = true
+                // Made anew each time: a file from before the last workout would be missing it.
+                workoutFile = await container.makeWorkoutFile().map(WorkoutFile.init)
+                makesFile = false
+            }
+        } label: {
+            ProfileRowLabel("export.workouts", systemImage: "tablecells", subtitle: Text(verbatim: "CSV"), showsChevron: false) {
+                if makesFile { ProgressView() }
+            }
+        }
+        .buttonStyle(RowPressStyle())
+        .disabled(makesFile)
+        .accessibilityIdentifier("settings-export-workouts")
+        .sheet(item: $workoutFile) { file in
+            ActivitySheet(items: [file.url]).presentationDetents([.medium, .large])
+        }
+    }
+
+    @ViewBuilder private var guestActions: some View {
+        importRow
+        ProfileDivider()
+        workoutExportRow
+        ProfileDivider()
+        Button { showsAccountSheet = true } label: {
+            ProfileRowLabel("guest.create", systemImage: "person.badge.plus", showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
+        .accessibilityIdentifier("settings-create-account")
+        ProfileDivider()
+        Button { confirmsErase = true } label: {
+            ProfileRowLabel("guest.erase", systemImage: "trash", tint: DSColor.error, showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .confirmationDialog("guest.erase.confirm", isPresented: $confirmsErase, titleVisibility: .visible) {
+            Button("guest.erase", role: .destructive) { Task { await container.eraseGuest() } }
+        } message: {
+            Text("guest.erase.message")
+        }
+        .accessibilityIdentifier("settings-erase-guest")
+    }
+
+    @ViewBuilder private var memberActions: some View {
+        NavigationLink(value: ProfileRoute.paywall) {
+            ProfileRowLabel("settings.subscription", systemImage: "bolt.fill", tint: DSColor.highlight) {
+                Text(container.purchases.isPro ? "settings.subscription.pro" : "settings.subscription.free").foregroundStyle(DSColor.textSecondary)
+            }
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("settings-subscription")
+        ProfileDivider()
+        importRow
+        ProfileDivider()
+        workoutExportRow
+        ProfileDivider()
         exportRow
         ProfileDivider()
         Button {
@@ -261,7 +337,7 @@ struct SettingsView: View {
         } else {
             Button { Task { await account.export() } } label: {
                 ProfileRowLabel(
-                    "account.export", systemImage: "square.and.arrow.down", subtitle: account.exportFailed ? Text("account.export.failed") : nil,
+                    "account.export", systemImage: "square.and.arrow.up", subtitle: account.exportFailed ? Text("account.export.failed") : nil,
                     showsChevron: false
                 )
             }
@@ -297,7 +373,7 @@ struct WorkoutSettingsView: View {
         .profileForm()
         .navigationTitle("settings.section.workout")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-workout-screen")
+        .screenIdentifier("settings-workout-screen")
     }
 }
 
@@ -308,7 +384,7 @@ struct CoachSettingsView: View {
             .profileForm()
             .navigationTitle("settings.coach.section")
             .navigationBarTitleDisplayMode(.inline)
-            .accessibilityIdentifier("settings-coach-screen")
+            .screenIdentifier("settings-coach-screen")
     }
 }
 
@@ -348,7 +424,7 @@ struct PrivacySettingsView: View {
         .profileForm()
         .navigationTitle("settings.row.data")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-privacy-screen")
+        .screenIdentifier("settings-privacy-screen")
     }
 }
 
@@ -383,7 +459,7 @@ struct ConsentHistoryView: View {
         .profileForm()
         .navigationTitle("settings.consentHistory")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("consent-history")
+        .screenIdentifier("consent-history")
     }
 
     private static func title(for kind: ConsentKind) -> Text {
@@ -399,6 +475,7 @@ struct ConsentHistoryView: View {
 
 /// Default bar and the plates the user owns (used by the plate calculator and warm-up sets).
 struct PlateSettingsSection: View {
+    @Environment(\.locale) private var locale
     let unit: PlateUnit
     @AppStorage(PlatePreferences.barTypeKey) private var barTypeRaw = BarType.olympic20.rawValue
     @AppStorage(PlatePreferences.customBarKgKey) private var customBarKg = 20.0
@@ -414,13 +491,13 @@ struct PlateSettingsSection: View {
         Section {
             Picker("settings.workout.bar", selection: $barTypeRaw) {
                 ForEach(BarType.allCases, id: \.rawValue) { type in
-                    Text(verbatim: Self.name(type, unit: unit)).tag(type.rawValue)
+                    Text(verbatim: Self.name(type, unit: unit, locale: locale)).tag(type.rawValue)
                 }
             }
             .accessibilityIdentifier("settings-bar")
             if barTypeRaw == BarType.custom.rawValue {
                 Stepper(value: $customBarKg, in: 0...50, step: 0.5) {
-                    Text(verbatim: "\(PlateCalculatorView.format(unit == .kilograms ? customBarKg : customBarKg * 2.2046226218)) \(symbol)")
+                    Text(verbatim: "\(PlateCalculatorView.format(unit == .kilograms ? customBarKg : customBarKg * 2.2046226218, locale: locale)) \(symbol)")
                 }
             }
             PlateChips(plates: PlateDefaults.denominations(for: unit), symbol: symbol, owned: owned)
@@ -432,15 +509,15 @@ struct PlateSettingsSection: View {
         .workoutListRow()
     }
 
-    private static func name(_ type: BarType, unit: PlateUnit) -> String {
+    private static func name(_ type: BarType, unit: PlateUnit, locale: Locale) -> String {
         let name = switch type {
-        case .olympic20: String(localized: "plates.bar.olympic20")
-        case .olympic15: String(localized: "plates.bar.olympic15")
-        case .ez: String(localized: "plates.bar.ez")
-        case .custom: String(localized: "plates.bar.custom")
+        case .olympic20: LocalizedText.text("plates.bar.olympic20", locale: locale)
+        case .olympic15: LocalizedText.text("plates.bar.olympic15", locale: locale)
+        case .ez: LocalizedText.text("plates.bar.ez", locale: locale)
+        case .custom: LocalizedText.text("plates.bar.custom", locale: locale)
         }
         guard let weight = type.weight(in: unit) else { return name }
-        return "\(name) · \(PlateCalculatorView.format(weight)) \(unit == .kilograms ? "kg" : "lb")"
+        return "\(name) · \(PlateCalculatorView.format(weight, locale: locale)) \(unit == .kilograms ? "kg" : "lb")"
     }
 }
 
@@ -449,6 +526,7 @@ private struct PlateChips: View {
     let plates: [Double]
     let symbol: String
     @Binding var owned: String
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let selected = Set(PlatePreferences.decode(owned))
@@ -463,12 +541,12 @@ private struct PlateChips: View {
                         if isOn { next.remove(plate) } else { next.insert(plate) }
                         owned = PlatePreferences.encode(next.sorted(by: >))
                     } label: {
-                        Text(verbatim: "\(PlateCalculatorView.format(plate)) \(symbol)")
+                        Text(verbatim: "\(PlateCalculatorView.format(plate, locale: locale)) \(symbol)")
                             .font(DSFont.numericSmall)
-                            .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textSecondary)
+                            .foregroundStyle(isOn ? DSColor.background : DSColor.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background {
-                                Capsule().fill(isOn ? DSColor.accentFill : Color.clear)
+                                Capsule().fill(isOn ? DSColor.textPrimary : Color.clear)
                                 Capsule().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
                             }
                             .contentShape(Capsule())
@@ -480,7 +558,7 @@ private struct PlateChips: View {
             }
         }
         .padding(.vertical, Spacing.xs)
-        .animation(.snappy, value: owned)
+        .dsAnimation(DSMotion.move, value: owned)
     }
 }
 
@@ -545,6 +623,7 @@ struct SettingsInfoHeader<Info: View>: View {
             } label: {
                 Image(systemName: "info.circle")
                     .imageScale(.small)
+                    .contentShape(Rectangle().inset(by: -14))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("settings.info.label")

@@ -1,3 +1,4 @@
+import DataKit
 import DesignSystem
 import SwiftUI
 
@@ -5,21 +6,61 @@ import SwiftUI
 // The brand blue is for actions; apricot (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
-    /// The app's ground: plain black, DesignSystem cards and buttons drawn flat. The ground is always black, so the
-    /// content is drawn in the dark scheme even when the app runs Light; otherwise the adaptive text colours turn dark
-    /// on black.
+    /// The app's ground: plain black (a light grey in the light appearance), DesignSystem cards and buttons drawn flat.
     func workoutScreen() -> some View {
         self
             .dsGlassSurfaces(false)
             .scrollContentBackground(.hidden)
-            .background(Color.black.ignoresSafeArea())
-            .environment(\.colorScheme, .dark)
+            .background(DSColor.background.ignoresSafeArea())
     }
 
-    /// A list row on the black ground: the same surface as `Card`.
+    /// A list row on the black ground: the same lit surface as `Card`.
     func workoutListRow() -> some View {
-        listRowBackground(DSColor.surface)
+        listRowBackground(LitRowGround())
             .listRowSeparatorTint(DSColor.separator)
+    }
+}
+
+/// A form on the app's ground, its rows on the same surface as `Card`.
+struct WorkoutForm<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Form { Group { content() }.workoutListRow() }.workoutScreen()
+    }
+}
+
+extension View {
+    /// Ground of a bar docked at the bottom edge. It is longer than the bar by itself: a background that asks for the safe
+    /// area is a few frames late under the home indicator while the bar is moving.
+    func dockGround(_ color: Color) -> some View {
+        background(alignment: .top) { color.padding(.bottom, -Spacing.xxl) }
+    }
+
+    /// The same for a panel that rises over the page: round shoulders, lit from above.
+    func dockPanel() -> some View {
+        background(alignment: .top) {
+            let shape = UnevenRoundedRectangle(topLeadingRadius: Radius.xl, topTrailingRadius: Radius.xl, style: .continuous)
+            shape.fill(LinearGradient(colors: [DSColor.surfaceRaised, DSColor.surface], startPoint: .top, endPoint: .bottom))
+                .overlay(shape.strokeBorder(
+                    LinearGradient(colors: [DSColor.textPrimary.opacity(0.18), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.3)), lineWidth: 1
+                ))
+                .shadow(color: .black.opacity(0.35), radius: 18, y: -6)
+                .padding(.bottom, -Spacing.xxl)
+        }
+    }
+}
+
+/// The two lamps of the room behind a figure: cool from the left, warm from the right.
+struct StageLight: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            Ellipse().fill(DSColor.accentFill.opacity(0.32))
+            Ellipse().fill(DSColor.highlightFill.opacity(0.18))
+        }
+        .blur(radius: 70)
+        .padding(.vertical, Spacing.xl)
+        .accessibilityHidden(true)
     }
 }
 
@@ -60,8 +101,10 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
         HStack(spacing: 0) {
             ForEach(items) { item in
                 let selected = selection == item
-                Button { withAnimation(.snappy) { selection = item } } label: {
-                    Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.8)
+                Button { withMotion(DSMotion.move) { selection = item } } label: {
+                    Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .padding(.horizontal, Spacing.xs)
                         .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
@@ -117,7 +160,7 @@ struct WorkoutActionButton: View {
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(DSColor.accentFill, in: Capsule())
+            .dsAccentSurface(Capsule(style: .continuous))
             .contentShape(Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -135,17 +178,27 @@ struct WorkoutQuietButton: View {
             Haptics.play(.light)
             action()
         } label: {
-            HStack(spacing: Spacing.sm) {
-                if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
-                Text(title).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            .padding(.horizontal, Spacing.lg)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .dsChromeSurface(Capsule(), interactive: true)
-            .contentShape(Capsule())
+            WorkoutQuietLabel(title: title, systemImage: systemImage)
         }
         .buttonStyle(PressScaleStyle())
+    }
+}
+
+/// The face of `WorkoutQuietButton`, for navigation links.
+struct WorkoutQuietLabel: View {
+    let title: LocalizedStringKey
+    var systemImage: String?
+
+    var body: some View {
+        HStack(spacing: Spacing.sm) {
+            if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
+            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+        .padding(.horizontal, Spacing.lg)
+        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+        .dsChromeSurface(Capsule(), interactive: true)
+        .contentShape(Capsule())
     }
 }
 
@@ -154,7 +207,7 @@ struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .dsAnimation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
     }
 }
 
@@ -163,7 +216,7 @@ struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(DSColor.textPrimary.opacity(configuration.isPressed ? 0.08 : 0))
-            .dsAnimation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
     }
 }
 
@@ -202,7 +255,7 @@ struct WorkoutSectionTitle<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
+            Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
             trailing()
         }
@@ -213,7 +266,10 @@ struct WorkoutSectionTitle<Trailing: View>: View {
 struct WorkoutHeaderFade: View {
     var body: some View {
         LinearGradient(
-            stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+            stops: [
+                .init(color: DSColor.background, location: 0), .init(color: DSColor.background, location: 0.9),
+                .init(color: DSColor.background.opacity(0), location: 1),
+            ],
             startPoint: .top, endPoint: .bottom
         )
         .padding(.bottom, -Spacing.sm)
@@ -221,10 +277,50 @@ struct WorkoutHeaderFade: View {
     }
 }
 
+extension View {
+    /// The one action pinned to the bottom of a page: clear of the fade above the tab bar, the page sinking behind it.
+    func pinnedAction() -> some View {
+        padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xl)
+            .padding(.bottom, Spacing.lg)
+            .frame(maxWidth: .infinity)
+            .background { WorkoutBottomFade() }
+    }
+}
+
+/// Rows of a list cannot share one gradient, so each shows its part of a single light that falls down the whole screen:
+/// neighbours always meet in the same shade.
+struct LitRowGround: View {
+    var body: some View {
+        GeometryReader { proxy in
+            LinearGradient(colors: [DSColor.surfaceTop, DSColor.surface], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.reach)
+                .offset(y: -proxy.frame(in: .global).minY)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    /// Longer than any iPhone is tall.
+    private static let reach: CGFloat = 1000
+}
+
 /// The black fade under a pinned bottom action, so the list scrolls out beneath it.
 struct WorkoutBottomFade: View {
     var body: some View {
-        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
+        LinearGradient(colors: [DSColor.background.opacity(0), DSColor.background], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
             .ignoresSafeArea(edges: .bottom)
+    }
+}
+
+extension SetType {
+    /// The letter that stands for a set that is not a working set, in the reader's language.
+    func letter(_ locale: Locale) -> String {
+        switch self {
+        case .working: ""
+        case .warmup: LocalizedText.text("set.letter.warmup", locale: locale)
+        case .drop: LocalizedText.text("set.letter.drop", locale: locale)
+        case .failure: LocalizedText.text("set.letter.failure", locale: locale)
+        }
     }
 }

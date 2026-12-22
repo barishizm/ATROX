@@ -12,6 +12,8 @@ struct NutritionTargetSetupView: View {
     private enum Step { case choose, auto, manualCalories, manualMacros }
 
     @State private var step: Step = .choose
+    /// What was answered before, in the questions or here; how often somebody trains is only the first guess.
+    @State private var activity: ActivityLevel
     @State private var calories: Double
     @State private var protein: Double
     @State private var carbs: Double
@@ -27,7 +29,9 @@ struct NutritionTargetSetupView: View {
         self.current = current
         self.onSave = onSave
         self.onClose = onClose
-        let seed = current?.values ?? profile?.autoTarget
+        let activity = current?.activity ?? profile?.activity ?? .moderate
+        _activity = State(initialValue: activity)
+        let seed = current?.values ?? profile?.autoTarget(activity: activity)
         _calories = State(initialValue: Double(seed?.calories ?? 0))
         _protein = State(initialValue: Double(seed?.proteinG ?? 0))
         _carbs = State(initialValue: Double(seed?.carbsG ?? 0))
@@ -53,14 +57,17 @@ struct NutritionTargetSetupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
                 if step != .choose {
                     ToolbarItem(placement: .navigation) {
                         Button { back() } label: { Image(systemName: "chevron.backward") }
                             .accessibilityLabel(Text("common.back"))
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }
+        .interactiveDismissDisabled(isDirty)
         .accessibilityIdentifier("target-setup")
     }
 
@@ -104,7 +111,7 @@ struct NutritionTargetSetupView: View {
 
     @ViewBuilder
     private var auto: some View {
-        if let values = profile?.autoTarget, let profile {
+        if let values = profile?.autoTarget(activity: activity), let profile {
             Text("nutrition.target.auto.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -114,13 +121,22 @@ struct NutritionTargetSetupView: View {
                         stat("nutrition.macro.carbs", values.carbsG)
                         stat("nutrition.macro.fat", values.fatG)
                     }
+                    Divider().overlay(DSColor.separator)
+                    HStack {
+                        Text("nutrition.target.activity").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Spacer()
+                        Picker("nutrition.target.activity", selection: $activity) {
+                            ForEach(activityChoices, id: \.self) { Text($0.titleKey).tag($0) }
+                        }
+                        .pickerStyle(.menu).labelsHidden().tint(DSColor.accent).accessibilityIdentifier("target-activity")
+                    }
                 }
             }
             Label(goalKey(profile.goal), systemImage: "target").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             if profile.ageYears < 18 { Text("nutrition.target.minor").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
             if failed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
             PrimaryButton("nutrition.target.use", systemImage: "checkmark", isLoading: saving) {
-                save(NutritionTargetInput(mode: .auto, values: values, activity: profile.activity))
+                save(NutritionTargetInput(mode: .auto, values: values, activity: activity))
             }
             .accessibilityIdentifier("target-use-auto")
         } else {
@@ -192,7 +208,7 @@ struct NutritionTargetSetupView: View {
             PrimaryButton("nutrition.target.use", systemImage: "checkmark", isLoading: saving) {
                 save(NutritionTargetInput(
                     mode: .manual, values: NutritionTargetValues(calories: Int(calories), proteinG: Int(protein), carbsG: Int(carbs), fatG: Int(fat)),
-                    activity: profile?.activity ?? current?.activity ?? .moderate
+                    activity: activity
                 ))
             }
             .accessibilityIdentifier("target-use-manual")
@@ -201,8 +217,21 @@ struct NutritionTargetSetupView: View {
 
     // MARK: Helpers
 
+    /// The four of the questions; the fifth only for somebody who already has it.
+    private var activityChoices: [ActivityLevel] {
+        let asked: [ActivityLevel] = [.sedentary, .light, .moderate, .active]
+        return [activity, current?.activity, profile?.activity].contains(.veryActive) ? asked + [.veryActive] : asked
+    }
+
+    /// Numbers were typed that a stray swipe would throw away.
+    private var isDirty: Bool {
+        guard step == .manualCalories || step == .manualMacros else { return false }
+        guard let seed = current?.values else { return calories > 0 }
+        return Int(calories) != seed.calories || Int(protein) != seed.proteinG || Int(carbs) != seed.carbsG || Int(fat) != seed.fatG
+    }
+
     private func prefillManualIfEmpty() {
-        guard calories == 0, let values = profile?.autoTarget else { return }
+        guard calories == 0, let values = profile?.autoTarget(activity: activity) else { return }
         calories = Double(values.calories)
         protein = Double(values.proteinG)
         carbs = Double(values.carbsG)
@@ -224,6 +253,18 @@ struct NutritionTargetSetupView: View {
             let saved = await onSave(input)
             saving = false
             if saved { onClose() } else { failed = true }
+        }
+    }
+}
+
+private extension ActivityLevel {
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .sedentary: "nutrition.quiz.activity.sedentary"
+        case .light: "nutrition.quiz.activity.light"
+        case .moderate: "nutrition.quiz.activity.moderate"
+        case .active: "nutrition.quiz.activity.active"
+        case .veryActive: "nutrition.target.activity.athlete"
         }
     }
 }

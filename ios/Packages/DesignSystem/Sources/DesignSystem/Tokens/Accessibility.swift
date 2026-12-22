@@ -1,7 +1,36 @@
 import Accessibility
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
 // MARK: - Motion
+
+/// Like `withAnimation`, but the change applies instantly when Reduce Motion is on. The only way app code animates a
+/// state change; SwiftLint rejects the raw call.
+@MainActor
+public func withMotion<Result>(_ animation: Animation? = DSMotion.move, _ body: () throws -> Result) rethrows -> Result {
+    try withAnimation(reducesMotion ? nil : animation, body)
+}
+
+@MainActor private var reducesMotion: Bool {
+    #if canImport(UIKit)
+    UIAccessibility.isReduceMotionEnabled
+    #else
+    NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    #endif
+}
+
+extension Binding {
+    /// Like `Binding.animation(_:)`, but the change applies instantly when Reduce Motion is on.
+    @MainActor
+    public func motion(_ animation: Animation = DSMotion.move) -> Binding<Value> {
+        Binding(get: { wrappedValue }, set: { value in withMotion(animation) { wrappedValue = value } })
+    }
+}
 
 private struct MotionAdaptiveModifier<V: Equatable>: ViewModifier {
     let animation: Animation?
@@ -15,7 +44,7 @@ private struct MotionAdaptiveModifier<V: Equatable>: ViewModifier {
 
 extension View {
     /// Like `.animation(_:value:)`, but state changes apply instantly when Reduce Motion is on.
-    public func dsAnimation<V: Equatable>(_ animation: Animation? = .snappy, value: V) -> some View {
+    public func dsAnimation<V: Equatable>(_ animation: Animation? = DSMotion.move, value: V) -> some View {
         modifier(MotionAdaptiveModifier(animation: animation, value: value))
     }
 

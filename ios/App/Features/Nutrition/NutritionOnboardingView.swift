@@ -24,18 +24,18 @@ struct NutritionOnboardingView: View {
             if showsContinue { footer }
         }
         .background { OnboardingBackdrop(index: backdropIndex) }
-        .dsGlassSurfaces()
+        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .interactiveDismissDisabled()
-        .accessibilityIdentifier("nutrition-quiz")
+        .screenIdentifier("nutrition-quiz")
     }
 
-    private var showsContinue: Bool { [.intro, .weight, .goalWeight, .plan].contains(flow.step) }
+    private var showsContinue: Bool { [.weight, .goalWeight, .plan].contains(flow.step) }
 
     /// The same illustrated backgrounds as the sign-up questions.
     private var backdropIndex: Int {
         switch flow.step {
-        case .intro, .plan: 0
+        case .plan: 0
         case .weight, .goalWeight: 4
         case .pace, .diet: 3
         case .activity: 5
@@ -58,7 +58,7 @@ struct NutritionOnboardingView: View {
     }
 
     private func advance(_ change: () -> Void) {
-        withAnimation(.easeInOut(duration: 0.2)) { change() }
+        withMotion(DSMotion.state) { change() }
     }
 
     private func finish() {
@@ -75,11 +75,11 @@ struct NutritionOnboardingView: View {
                 .accessibilityValue(Text(flow.progress, format: .percent.precision(.fractionLength(0))))
             HStack {
                 Button { advance { flow.back() } } label: {
-                    Image(systemName: "chevron.left").font(DSFont.headline).foregroundStyle(.white).frame(width: 24, height: 24)
+                    Image(systemName: "chevron.left").font(DSFont.headline).foregroundStyle(.white)
+                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .background(.black.opacity(0.35), in: Circle())
                 }
-                .buttonStyle(.glass)
-                .tint(dsGlassDim)
-                .buttonBorderShape(.circle)
+                .buttonStyle(PressScaleStyle())
                 .opacity(flow.index > 0 ? 1 : 0).disabled(flow.index == 0)
                 .accessibilityLabel(Text("common.back"))
                 Spacer()
@@ -102,8 +102,6 @@ struct NutritionOnboardingView: View {
 
     @ViewBuilder private var page: some View {
         switch flow.step {
-        case .intro:
-            OnboardingPage(title: "nutrition.quiz.intro.title") { intro }
         case .weight:
             OnboardingPage(title: "nutrition.quiz.weight.title", subtitle: "nutrition.quiz.weight.detail") {
                 WeightWheel(value: $flow.weight, unit: flow.unit, title: "nutrition.weight.field")
@@ -113,7 +111,7 @@ struct NutritionOnboardingView: View {
                 WeightWheel(value: $flow.goalWeight, unit: flow.unit, title: "nutrition.weight.goal.field")
             }
         case .plan:
-            OnboardingPage(title: "nutrition.quiz.plan.title", subtitle: "nutrition.quiz.plan.detail", centered: false) { plan }
+            OnboardingPage(title: "nutrition.quiz.plan.title", subtitle: "nutrition.quiz.plan.detail") { plan }
         default:
             OnboardingPage(title: questionTitle) { choices }
         }
@@ -127,19 +125,6 @@ struct NutritionOnboardingView: View {
         case .time: "nutrition.quiz.time.title"
         default: "nutrition.quiz.diet.title"
         }
-    }
-
-    /// Explains why the questions start again: part 2 of sign-up, about food tracking.
-    private var intro: some View {
-        Card {
-            VStack(spacing: Spacing.sm) {
-                Image(systemName: "fork.knife.circle.fill").font(.system(size: 44)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                Text("nutrition.quiz.intro.badge").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.accent)
-                Text("nutrition.quiz.intro.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .accessibilityIdentifier("quiz-intro")
     }
 
     private var choices: some View {
@@ -229,6 +214,7 @@ private struct WeightWheel: View {
     @Binding var value: Double
     let unit: WeightUnit
     let title: LocalizedStringKey
+    @Environment(\.locale) private var locale
 
     private var metric: Bool { unit == .kilograms }
 
@@ -249,7 +235,7 @@ private struct WeightWheel: View {
                 set: { value = Double($0) / 2 }
             )) {
                 ForEach(60...600, id: \.self) { half in
-                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                 }
             }
             .accessibilityIdentifier("quiz-weight-wheel")

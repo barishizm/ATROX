@@ -23,6 +23,7 @@ import Testing
         #expect(WeightFormat.string(kilograms: 82.5, unit: .kilograms, locale: en) == "82.5 kg")
         #expect(WeightFormat.string(kilograms: 82.5, unit: .kilograms, locale: tr) == "82,5 kg")
         #expect(WeightFormat.string(kilograms: 80, unit: .kilograms, locale: en) == "80 kg")
+        #expect(WeightFormat.load(kilograms: 31.25, unit: .kilograms, locale: tr) == "31,25 kg", "a load is never rounded off")
     }
 
     @Test func formatsPoundsAndTrimsToOneDecimal() {
@@ -31,11 +32,15 @@ import Testing
     }
 
     @Test func parsesUserInputToKilograms() throws {
-        #expect(try #require(WeightFormat.kilograms(from: "82,5", unit: .kilograms, locale: tr)) == 82.5)
-        let kg = try #require(WeightFormat.kilograms(from: "225", unit: .pounds, locale: en))
+        #expect(try #require(WeightFormat.kilograms(from: "82,5", unit: .kilograms)) == 82.5)
+        let kg = try #require(WeightFormat.kilograms(from: "225", unit: .pounds))
         #expect(abs(kg - 102.0582) < 0.001)
-        #expect(WeightFormat.kilograms(from: "abc", unit: .kilograms, locale: en) == nil)
-        #expect(WeightFormat.kilograms(from: "-5", unit: .kilograms, locale: en) == nil)
+        #expect(WeightFormat.kilograms(from: "abc", unit: .kilograms) == nil)
+        #expect(WeightFormat.kilograms(from: "-5", unit: .kilograms) == nil)
+        // A Turkish keyboard with the app in English, and the other way round: never 825.
+        #expect(WeightFormat.kilograms(from: "82.5", unit: .kilograms) == 82.5)
+        #expect(WeightFormat.kilograms(from: "1.234,5", unit: .kilograms) == nil)
+        #expect(WeightFormat.kilograms(from: "", unit: .kilograms) == nil)
     }
 }
 

@@ -24,7 +24,7 @@ struct TemplateListView: View {
         .navigationTitle("template.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("template-list-root")
+        .screenIdentifier("template-list-root")
     }
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }
@@ -35,43 +35,89 @@ struct TemplateListView: View {
     }
 
     private func list(_ model: TemplateListModel) -> some View {
-        List {
-            if !model.recommended.isEmpty {
-                Section("template.list.recommended") {
-                    ForEach(model.recommended, id: \.id) { row($0, model: model, highlighted: true) }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Spacing.sm + 4) {
+                if !model.recommended.isEmpty {
+                    title("template.list.recommended")
+                    ForEach(model.recommended, id: \.id) { card($0, highlighted: true) }
                 }
+                title(model.recommended.isEmpty ? "template.list.all" : "template.list.others").padding(.top, Spacing.md)
+                ForEach(model.others, id: \.id) { card($0, highlighted: false) }
             }
-            Section(model.recommended.isEmpty ? "template.list.all" : "template.list.others") {
-                ForEach(model.others, id: \.id) { row($0, model: model, highlighted: false) }
-            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.bottom, Spacing.xl)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
-        .listStyle(.insetGrouped)
-        .contentMargins(.top, 0, for: .scrollContent)
-        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
         .navigationDestination(item: $opened) { id in
-            if let template = model.template(id: id) { TemplateDetailView(model: model, template: template) }
+            if let template = model.template(id: id) {
+                TemplateDetailView(model: model, template: template)
+            }
         }
     }
 
-    private func row(_ template: ProgramTemplate, model: TemplateListModel, highlighted: Bool) -> some View {
+    private func title(_ key: LocalizedStringKey) -> some View {
+        Text(key).font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
+    }
+
+    private func card(_ template: ProgramTemplate, highlighted: Bool) -> some View {
         Button { opened = template.id } label: {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack {
-                    Text(verbatim: template.name.resolve(languageCode: languageCode))
-                        .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                    Spacer(minLength: Spacing.sm)
-                    if highlighted {
-                        Text("template.badge.fit").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent)
-                    }
-                }
-                Text(verbatim: template.audience.resolve(languageCode: languageCode))
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                Text("template.summary \(template.daysPerWeek) \(template.estimatedMinutes)")
-                    .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
-            }
-            .padding(.vertical, Spacing.xs)
+            PhotoCard(
+                art: template.art,
+                title: template.name.resolve(languageCode: languageCode),
+                subtitle: LocalizedText.text("template.summary \(template.daysPerWeek) \(template.estimatedMinutes)", locale: locale),
+                detail: template.audience.resolve(languageCode: languageCode),
+                badge: highlighted ? "template.badge.fit" : nil,
+                titleFont: highlighted ? .system(size: 34, weight: .black).width(.condensed) : DSFont.title
+            )
+            .frame(minHeight: highlighted ? 236 : 168)
         }
+        .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier("template-row-\(template.id)")
+    }
+}
+
+extension ProgramTemplate {
+    /// Each template keeps one photograph, in the list and on its own page.
+    var art: TrainingArt {
+        switch id {
+        case let id where id.contains("5x5") || id.contains("strength"): .deadlift
+        case let id where id.contains("upper"): .push
+        case let id where id.contains("ppl") || id.contains("push"): daysPerWeek > 4 ? .shoulders : .pull
+        case let id where id.contains("home") || id.contains("dumbbell"): .arms
+        case let id where id.contains("glute") || id.contains("leg"): .legs
+        case let id where id.contains("full-body"): .full
+        default: .chalk
+        }
+    }
+}
+
+/// A template opened on its own, from the program suggested on the Workout tab.
+struct TemplateView: View {
+    let id: String
+    @Environment(AppContainer.self) private var container
+    @State private var model: TemplateListModel?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let model, let template = model.template(id: id) {
+                TemplateDetailView(model: model, template: template)
+            } else if failed {
+                ErrorState(message: "template.error.load") { Task { await prepare() } }
+            } else {
+                LoadingState()
+            }
+        }
+        .workoutScreen()
+        .task { await prepare() }
+    }
+
+    private func prepare() async {
+        guard model == nil else { return }
+        model = await container.makeTemplateListModel()
+        failed = model?.template(id: id) == nil
     }
 }
 
@@ -82,6 +128,8 @@ struct TemplateDetailView: View {
     @Environment(\.locale) private var locale
     @State private var useAlternatives = false
     @State private var settingUp = false
+    /// Status and navigation bar: the photograph starts behind them.
+    @State private var topInset: CGFloat = 0
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }
 
@@ -89,16 +137,22 @@ struct TemplateDetailView: View {
         let personalized = model.personalized(template)
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                header
-                notes(personalized)
-                ForEach(Array(personalized.days.enumerated()), id: \.offset) { _, day in dayCard(day) }
+                PhotoHero(art: template.art, topInset: topInset, opening: 200) { header }
+                Group {
+                    notes(personalized)
+                    ForEach(Array(personalized.days.enumerated()), id: \.offset) { _, day in dayCard(day) }
+                }
+                .padding(.horizontal, Spacing.md)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
-            .padding(Spacing.lg)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Spacing.lg)
         }
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .workoutScreen()
         .navigationTitle(template.name.resolve(languageCode: languageCode))
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { footer }
         .alert("template.error.use", isPresented: Bindable(model).errorOccurred) {
@@ -107,11 +161,15 @@ struct TemplateDetailView: View {
         .sheet(isPresented: $settingUp) {
             ProgramSetupSheet(source: .template(model, template, useAlternatives: useAlternatives))
         }
-        .accessibilityIdentifier("template-detail-root")
+        .screenIdentifier("template-detail-root")
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(verbatim: template.name.resolve(languageCode: languageCode))
+                .dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(3).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
             Text(verbatim: template.summary.resolve(languageCode: languageCode))
                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             Text(verbatim: template.audience.resolve(languageCode: languageCode))
@@ -156,7 +214,7 @@ struct TemplateDetailView: View {
     private func dayCard(_ day: PersonalizedDay) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: day.name.resolve(languageCode: languageCode))
-                .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Card(padding: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(day.exercises.enumerated()), id: \.offset) { index, exercise in
@@ -176,7 +234,7 @@ struct TemplateDetailView: View {
                 Text(verbatim: model.exerciseName(shownId, languageCode: languageCode))
                     .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
-                Text("template.exercise.target \(target.sets) \(target.repsMin) \(target.repsMax)")
+                Text(verbatim: "\(target.sets) × " + (target.repsMin == target.repsMax ? "\(target.repsMin)" : "\(target.repsMin)–\(target.repsMax)"))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             if exercise.isFlagged, !useAlternatives {
@@ -200,9 +258,7 @@ struct TemplateDetailView: View {
     private var footer: some View {
         WorkoutActionButton("template.action.use") { settingUp = true }
             .accessibilityIdentifier("template-use")
-            .padding(.horizontal, Spacing.md).padding(.top, Spacing.lg).padding(.bottom, Spacing.sm)
             .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
-            .background { WorkoutBottomFade() }
+            .pinnedAction()
     }
 }

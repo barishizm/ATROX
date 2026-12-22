@@ -15,42 +15,58 @@ struct ProfileRootView: View {
     @State private var social: SocialModel?
     /// Streak, workout count and the overall score, read the same way the widgets read them (nothing is published).
     @State private var stats: TodayModel?
+    /// The numbers are known, or took so long that the rest of the page should not wait for them.
+    @State private var isReady = false
     @State private var showsForm = false
     @State private var milestone: MilestoneLadderKind?
+    /// Bottom edge of the header: the photograph starts that far above the page.
+    @State private var headerBottom: CGFloat = 0
+    @State private var isScrolled = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        Group { if isReady { page } else { LoadingState() } }
+            .workoutScreen()
+            .toolbar(.hidden, for: .navigationBar)
+            .task { await prepare() }
+            .task(id: container.dataRevision) { await loadStats() }
+            .onAppear { if let social { Task { await social.load() } } }
+            .sheet(isPresented: $showsForm) {
+                if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
+            }
+            .sheet(item: $milestone) { MilestoneSheet(item: $0) }
+            .screenIdentifier("profile-root")
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
+                PhotoHero(art: .locker, topInset: headerBottom, opening: Spacing.lg, hasPinnedHeader: true) { hero }
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                 if let sync = container.sync, sync.isAvailable,
                    SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
                     SyncStatusCard(sync: sync)
                 }
-                hero
                 actions
                 ProgressCard()
                 statistics
                 milestones
                 if let social, isSocialOn { socialBlock(social) }
                 more
+                }
+                .padding(.horizontal, Spacing.md)
+                .profileColumn()
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.sm)
             .padding(.bottom, Spacing.xl)
-            .profileColumn()
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) { header }
-        .workoutScreen()
-        .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await reload() }
-        .task { await prepare() }
-        .task(id: container.dataRevision) { await loadStats() }
-        .onAppear { if let social { Task { await social.load() } } }
-        .sheet(isPresented: $showsForm) {
-            if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
+        .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
+            withMotion(DSMotion.state) { isScrolled = moved }
         }
-        .sheet(item: $milestone) { MilestoneSheet(item: $0) }
-        .accessibilityIdentifier("profile-root")
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header.onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { headerBottom = $0 }
+        }
+        .refreshable { await reload() }
     }
 
     private var isSocialOn: Bool {
@@ -66,8 +82,15 @@ struct ProfileRootView: View {
     }
 
     private func loadStats() async {
-        if stats == nil { stats = await container.makeTodayModel(forWidgets: true) }
-        await stats?.load()
+        if let stats { return await stats.load() }
+        let limit = Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            isReady = true
+        }
+        defer { limit.cancel(); isReady = true }
+        let made = await container.makeTodayModel(forWidgets: true)
+        await made?.load()
+        stats = made
     }
 
     private func reload() async {
@@ -82,14 +105,18 @@ struct ProfileRootView: View {
         WorkoutHeader(title: Text("shell.tabbar.profile"), shortTitle: Text("shell.tabbar.profile")) {
             if container.social != nil {
                 NavigationLink(value: ProfileRoute.findPeople) {
-                    Image(systemName: "person.badge.plus").frame(minWidth: 28, minHeight: HitTarget.minimum)
+                    Image(systemName: "person.badge.plus")
+                        .frame(minWidth: 28, minHeight: HitTarget.minimum)
+                        .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("social.find"))
                 .accessibilityIdentifier("profile-find")
             }
             NavigationLink(value: ProfileRoute.settings) {
-                Image(systemName: "gearshape").frame(minWidth: 28, minHeight: HitTarget.minimum)
+                Image(systemName: "gearshape")
+                    .frame(minWidth: 28, minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("profile.row.settings"))
@@ -97,7 +124,9 @@ struct ProfileRootView: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.xs)
-        .background { WorkoutHeaderFade() }
+        .background { WorkoutHeaderFade().opacity(isScrolled ? 1 : 0) }
+        // White on the photograph in the light appearance too.
+        .environment(\.colorScheme, isScrolled ? colorScheme : .dark)
     }
 
     // MARK: Identity
@@ -114,8 +143,8 @@ struct ProfileRootView: View {
 
     private var hero: some View {
         VStack(spacing: Spacing.md) {
-            LevelAvatar(progress: level, size: 96) {
-                if let person { AvatarView(avatar: person.avatar, size: 96) } else { InitialAvatar(name: model.displayName) }
+            LevelAvatar(progress: level, size: 116) {
+                if let person { AvatarView(avatar: person.avatar, size: 116) } else { InitialAvatar(name: model.displayName) }
             }
             VStack(spacing: Spacing.xxs) {
                 Group {
@@ -123,7 +152,8 @@ struct ProfileRootView: View {
                         Text(verbatim: name)
                     } else { Text("profile.summary.noName") }
                 }
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center).lineLimit(2)
                 .accessibilityAddTraits(.isHeader)
                 subtitle
@@ -168,11 +198,13 @@ struct ProfileRootView: View {
     }
 
     @ViewBuilder private var actions: some View {
-        if let social, isSocialOn, let profile = social.profile {
+        if container.isGuest {
+            GuestAccountCard()
+        } else if let social, isSocialOn, let profile = social.profile {
             HStack(spacing: Spacing.sm) {
                 WorkoutQuietButton(title: "social.edit", systemImage: "pencil") { showsForm = true }
                     .accessibilityIdentifier("profile-edit-social")
-                ShareLink(item: FindPeopleView.invitation(for: profile.username)) {
+                ShareLink(item: FindPeopleView.invitation(for: profile.username, locale: locale)) {
                     Label("social.invite", systemImage: "square.and.arrow.up")
                         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -188,7 +220,15 @@ struct ProfileRootView: View {
             switch social.phase {
             case .off: SocialJoinCard(model: social)
             case .loading: ProgressView().frame(maxWidth: .infinity)
-            default: EmptyView()
+            case .failed:
+                HStack(spacing: Spacing.sm) {
+                    Text("social.profile.failed").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Spacer(minLength: 0)
+                    Button("common.retry") { Task { await social.load() } }
+                        .font(DSFont.callout.weight(.semibold)).tint(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                }
+                .accessibilityElement(children: .contain).accessibilityIdentifier("profile-social-failed")
+            case .on: EmptyView()
             }
         }
     }
@@ -200,12 +240,12 @@ struct ProfileRootView: View {
         let streak = facts?.streakWeeks ?? 0
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("profile.stats.title")
-            Grid(horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
+            Grid(horizontalSpacing: Spacing.sm + 4, verticalSpacing: Spacing.sm + 4) {
                 GridRow {
                     tileButton(open: { milestone = MilestoneLadderKind(kind: .streak, value: streak) }) {
                         ProfileStatTile(
                             value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak"),
-                            tint: streak > 0 ? DSColor.highlight : DSColor.textPrimary
+                            icon: "calendar", iconTint: DSColor.highlight
                         )
                     }
                     .accessibilityIdentifier("profile-stat-streak")
@@ -232,7 +272,7 @@ struct ProfileRootView: View {
         let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textPrimary
         let value = overall.map { "\(Int($0.score.rounded()))" } ?? "—"
         let label: Text = overall.map { Text(verbatim: ScoreLevel(score: $0.score).localizedName(locale: locale)) } ?? Text("profile.stat.score")
-        return ProfileStatTile(value: value, label: label, tint: tint)
+        return ProfileStatTile(value: value, label: label, tint: tint, icon: "bolt.fill", iconTint: overall == nil ? DSColor.accent : tint)
     }
 
     /// A stat tile is a way in: the streak and workout counts open their ladders, the score opens Analysis and the
@@ -250,7 +290,7 @@ struct ProfileRootView: View {
         let goal = max(facts?.goal ?? 1, 1)
         return ProfileStatTile(
             value: "\(done)/\(goal)", label: Text("profile.stat.week"), tint: done >= goal ? DSColor.success : DSColor.textPrimary,
-            fraction: Double(done) / Double(goal)
+            icon: "target", iconTint: DSColor.success, fraction: Double(done) / Double(goal)
         )
     }
 

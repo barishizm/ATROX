@@ -6,6 +6,7 @@ import SwiftUI
 /// a quiet explanation under it, the answer controls, and "Next". The last page is the "designing your plan"
 /// animation; its "Next" goes on to creating the account.
 struct PlanQuizView: View {
+    @Environment(\.locale) private var locale
     let authModel: AuthFlowModel
     @State private var model = PlanQuizModel()
     @State private var planReady = false
@@ -34,11 +35,11 @@ struct PlanQuizView: View {
             .scrollBounceBehavior(.basedOnSize)
             if !model.isBlocked { footer }
         }
-        .animation(.easeInOut(duration: 0.25), value: model.step)
+        .dsAnimation(DSMotion.state, value: model.step)
         .background(DSColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: model.step) { nameFocused = false }
-        .accessibilityIdentifier("plan-quiz")
+        .screenIdentifier("plan-quiz")
     }
 
     // MARK: Header and footer
@@ -218,7 +219,7 @@ struct PlanQuizView: View {
                     set: { model.setWeight(kg: Double($0) / 2) }
                 )) {
                     ForEach(60...600, id: \.self) { half in
-                        Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                        Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                     }
                 }
             } else {
@@ -607,7 +608,7 @@ private struct BuildingPlanView: View {
             try? await Task.sleep(for: .seconds(Self.duration / Double(frames)))
             // Ease out so the last percent points do not crawl.
             let t = Double(frame) / Double(frames)
-            withAnimation(.linear(duration: Self.duration / Double(frames))) { progress = 1 - pow(1 - t, 1.6) }
+            withMotion(.linear(duration: Self.duration / Double(frames))) { progress = 1 - pow(1 - t, 1.6) } // swiftlint:disable:this handwritten_curve
         }
         progress = 1
         Haptics.play(.success)

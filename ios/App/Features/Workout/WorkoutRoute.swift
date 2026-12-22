@@ -6,6 +6,7 @@ enum WorkoutRoute: Hashable, Sendable {
     case routines
     case create
     case templates
+    case template(id: String)
     case routine(id: UUID)
     case routineDay(routineId: UUID, dayId: UUID)
     case history

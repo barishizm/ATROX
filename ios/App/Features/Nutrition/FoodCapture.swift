@@ -9,7 +9,6 @@ import VisionKit
 struct CameraPicker: View {
     let onImage: (UIImage?) -> Void
     @State private var model = CameraModel()
-    @Environment(\.openURL) private var openURL
 
     static var isAvailable: Bool { AVCaptureDevice.default(for: .video) != nil }
 
@@ -22,7 +21,7 @@ struct CameraPicker: View {
             case .running:
                 CameraPreview(session: model.box.session).ignoresSafeArea()
             case .denied, .failed:
-                unavailable
+                CameraUnavailable(isDenied: model.state == .denied)
             }
             VStack {
                 HStack {
@@ -57,26 +56,33 @@ struct CameraPicker: View {
         .padding(.bottom, Spacing.xl)
     }
 
-    private var unavailable: some View {
-        VStack(spacing: Spacing.md) {
-            Image(systemName: "camera.fill").font(.largeTitle).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
-            Text(model.state == .denied ? "nutrition.camera.denied.title" : "nutrition.camera.failed.title")
-                .font(DSFont.headline).foregroundStyle(.white)
-            Text(model.state == .denied ? "nutrition.camera.denied.message" : "nutrition.camera.failed.message")
-                .font(DSFont.footnote).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
-            if model.state == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
-                Button("nutrition.camera.settings") { openURL(url) }.buttonStyle(.borderedProminent)
-            }
-        }
-        .padding(Spacing.lg)
-    }
-
     private func roundButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage).font(.title3.weight(.semibold)).foregroundStyle(.white)
                 .frame(width: 44, height: 44).background(.black.opacity(0.45), in: Circle())
         }
         .accessibilityLabel(Text(label))
+    }
+}
+
+/// Why there is no picture, and the way to Settings when that is what it takes.
+struct CameraUnavailable: View {
+    let isDenied: Bool
+    var deniedMessage: LocalizedStringKey = "nutrition.camera.denied.message"
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: Spacing.md) {
+            Image(systemName: "camera.fill").font(.largeTitle).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
+            Text(isDenied ? "nutrition.camera.denied.title" : "nutrition.camera.failed.title")
+                .font(DSFont.headline).foregroundStyle(.white)
+            Text(isDenied ? deniedMessage : "nutrition.camera.failed.message")
+                .font(DSFont.footnote).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+            if isDenied, let url = URL(string: UIApplication.openSettingsURLString) {
+                Button("nutrition.camera.settings") { openURL(url) }.buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(Spacing.lg)
     }
 }
 
@@ -89,12 +95,16 @@ final class CameraModel {
     var flashOn = false
     let box = CameraBox()
 
-    func start() async {
-        var granted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-        if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
-            granted = await AVCaptureDevice.requestAccess(for: .video)
+    /// Asks the first time.
+    static func hasAccess() async -> Bool {
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined else {
+            return AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         }
-        guard granted else { state = .denied; return }
+        return await AVCaptureDevice.requestAccess(for: .video)
+    }
+
+    func start() async {
+        guard await Self.hasAccess() else { state = .denied; return }
         state = await box.start() ? .running : .failed
     }
 
@@ -182,7 +192,8 @@ private struct CameraPreview: UIViewRepresentable {
     func updateUIView(_ view: PreviewView, context: Context) {}
 }
 
-/// Live barcode scanning with VisionKit; `isSupported` is false in the Simulator and on devices without it.
+/// Live barcode scanning with VisionKit. Reports every code that comes into view: the screen decides whether it is still
+/// waiting for one, so a product that was not found does not end the scan. `isSupported` is false in the Simulator and on devices without it.
 struct BarcodeScannerView: UIViewControllerRepresentable {
     let onCode: (String) -> Void
 
@@ -207,14 +218,11 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let onCode: (String) -> Void
-        private var delivered = false
         init(onCode: @escaping (String) -> Void) { self.onCode = onCode }
 
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            guard !delivered else { return }
             for case .barcode(let barcode) in addedItems {
                 if let code = barcode.payloadStringValue {
-                    delivered = true
                     onCode(code)
                     return
                 }

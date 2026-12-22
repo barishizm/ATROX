@@ -57,7 +57,7 @@ struct RecipeDetailView: View {
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top > Self.heroHeight - 120
         } action: { _, visible in
-            withAnimation(.easeInOut(duration: 0.2)) { titleVisible = visible }
+            withMotion(DSMotion.state) { titleVisible = visible }
         }
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle(Text(verbatim: titleVisible ? text.name : ""))
@@ -69,6 +69,7 @@ struct RecipeDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button("admin.recipe.edit", systemImage: "pencil") { editing = true }.accessibilityIdentifier("admin-edit-recipe")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sheet(isPresented: $editing) {
@@ -113,20 +114,18 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: Spacing.xs) {
-                Text(verbatim: recipe.cuisineFlag)
-                Text(cuisineTitleKey(recipe.cuisine))
-                Text(verbatim: "·")
-                Text(recipe.course.titleKey)
-            }
-            .font(DSFont.overline)
-            .textCase(.uppercase)
-            .foregroundStyle(DSColor.textSecondary)
             Text(verbatim: text.name)
-                .font(DSFont.display)
+                .dsHero(size: 44, weight: .black)
                 .foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Spacing.xs) {
+                Text(cuisineTitleKey(recipe.cuisine))
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text(recipe.course.titleKey)
+            }
+            .font(DSFont.callout.weight(.semibold))
+            .foregroundStyle(DSColor.textPrimary)
             Text(verbatim: text.summary)
                 .font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary)
@@ -270,7 +269,7 @@ struct RecipeDetailView: View {
             servingsButton("plus", label: "nutrition.recipes.servings.more", enabled: servings < 12) { servings += 1 }
         }
         .padding(Spacing.xxs)
-        .dsGlassFill(cornerRadius: 22)
+        .dsGlassFill(cornerRadius: Radius.lg)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipe-servings")
     }
@@ -278,7 +277,7 @@ struct RecipeDetailView: View {
     private func servingsButton(_ systemImage: String, label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.play(.selection)
-            withAnimation(.snappy) { action() }
+            withMotion(DSMotion.move) { action() }
         } label: {
             Image(systemName: systemImage)
                 .font(.callout.weight(.bold))
@@ -325,7 +324,7 @@ struct RecipeDetailView: View {
         let done = doneSteps.contains(index)
         return Button {
             Haptics.play(.selection)
-            withAnimation(.snappy(duration: 0.25)) {
+            withMotion(DSMotion.state) {
                 if done { doneSteps.remove(index) } else { doneSteps.insert(index) }
             }
         } label: {
@@ -397,14 +396,13 @@ struct RecipeDetailView: View {
             }
             .accessibilityIdentifier("recipe-add-to-diary")
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
+        .pinnedAction()
     }
 
     private func add(to meal: MealType) async {
         saving = true
         failed = false
-        let input = recipe.entryInput(servings: 1, language: locale.recipeLanguage, meal: meal, eatenAt: nutrition.now())
+        let input = recipe.entryInput(servings: 1, language: locale.recipeLanguage, meal: meal, eatenAt: nutrition.moment())
         let ok = await nutrition.save(input)
         saving = false
         if ok {

@@ -19,10 +19,7 @@ public struct Card<Content: View>: View {
         if glass {
             padded.glassEffect(Glass.regular.tint(dsGlassDim), in: shape)
         } else {
-            padded
-                .background(DSColor.surface, in: shape)
-                .overlay(shape.strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1))
-                .dsShadow(.card)
+            padded.dsSurface(shape)
         }
     }
 }

@@ -7,7 +7,7 @@ struct DSButtonStyle: ButtonStyle {
     @Environment(\.dsGlassSurfaces) private var glass
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+        let shape = Capsule(style: .continuous)
         if glass {
             configuration.label
                 .font(DSFont.headline)
@@ -25,21 +25,27 @@ struct DSButtonStyle: ButtonStyle {
         }
     }
 
-    private func plain(_ configuration: Configuration, shape: RoundedRectangle) -> some View {
+    private func plain(_ configuration: Configuration, shape: Capsule) -> some View {
         configuration.label
             .font(DSFont.headline)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
             .padding(.horizontal, Spacing.lg)
             .foregroundStyle(kind == .primary ? DSColor.onAccent : DSColor.textPrimary)
-            .background(kind == .primary ? DSColor.accentFill : DSColor.surfaceRaised, in: shape)
-            .overlay {
-                if kind == .secondary { shape.strokeBorder(DSColor.separator, lineWidth: 1) }
-            }
+            .modifier(ButtonGround(isPrimary: kind == .primary, shape: shape))
             .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .brightness(configuration.isPressed ? -0.05 : 0)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
             .contentShape(shape)
+    }
+}
+
+private struct ButtonGround: ViewModifier {
+    let isPrimary: Bool
+    let shape: Capsule
+
+    func body(content: Content) -> some View {
+        if isPrimary { content.dsAccentSurface(shape) } else { content.dsSurface(shape) }
     }
 }
 

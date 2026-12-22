@@ -16,6 +16,9 @@ struct ExerciseDetailView: View {
     @State private var unavailable = false
     @State private var history: ExerciseHistoryModel?
     @State private var scoreText: String?
+    /// Status and navigation bar: the picture starts behind them.
+    @State private var topInset: CGFloat = 0
+    @State private var isUnderBars = true
 
     var body: some View {
         Group {
@@ -29,9 +32,10 @@ struct ExerciseDetailView: View {
         }
         .workoutScreen()
         .navigationTitle("exercise.detail.title")
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("exercise-detail-root")
+        .screenIdentifier("exercise-detail-root")
     }
 
     @ViewBuilder
@@ -48,20 +52,27 @@ struct ExerciseDetailView: View {
 
     private func loaded(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
                 if detail.frames.isEmpty {
-                    EmptyView()
+                    PhotoHero(art: TrainingArt.ranking(load: [(detail.primaryMuscles, 1)])[0], topInset: topInset) { header(detail, model: model) }
                 } else {
-                    ExerciseImageCarousel(frames: detail.frames)
+                    pictureHero(detail, model: model)
                 }
-                header(detail, model: model)
-                musclesSection(detail)
-                instructionsSection(detail, model: model)
-                yourDataSection
-                if let note = detail.scoreNote { scoreNote(note) }
+                VStack(alignment: .leading, spacing: Spacing.xl) {
+                    // Someone who trains it opens the page for their numbers; someone who does not, for how it is done.
+                    let isTrained = history?.isEmpty == false
+                    if isTrained { yourDataSection }
+                    musclesSection(detail)
+                    instructionsSection(detail, model: model)
+                    if !isTrained { yourDataSection }
+                    if let note = detail.scoreNote { scoreNote(note) }
+                }
+                .padding(.horizontal, Spacing.md)
             }
-            .padding(Spacing.md)
+            .padding(.bottom, Spacing.lg)
         }
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -69,17 +80,19 @@ struct ExerciseDetailView: View {
                     container.askCoach(LocalizedText.string("coach.ask.exercise %@", locale: locale, name))
                 } label: {
                     Image(systemName: "bubble.left.and.text.bubble.right")
+                        .foregroundStyle(isUnderBars ? .white : DSColor.accent)
                 }
                 .accessibilityLabel("coach.ask.accessibility")
                 .accessibilityIdentifier("exercise-ask-coach")
             }
+            .sharedBackgroundVisibility(.hidden)
             if model.canManage {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("exercise.detail.edit", systemImage: "pencil") { Task { await startEditing(model) } }
                         Button("exercise.detail.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis.circle").foregroundStyle(isUnderBars ? .white : DSColor.accent)
                     }
                     .confirmationDialog("exercise.detail.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
                         Button("exercise.detail.delete", role: .destructive) {
@@ -93,6 +106,7 @@ struct ExerciseDetailView: View {
                     .accessibilityLabel("exercise.detail.menu")
                     .accessibilityIdentifier("exercise-detail-menu")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("exercise.detail.delete.failed", isPresented: $deleteFailed) {
@@ -106,10 +120,32 @@ struct ExerciseDetailView: View {
         }
     }
 
+    /// The start and end picture of the exercise from edge to edge, its name on the dark lower part.
+    private func pictureHero(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {
+        header(detail, model: model)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, 216)
+            .padding(.bottom, Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .top) {
+                ZStack(alignment: .top) {
+                    Color.black
+                    ExerciseImageCarousel(frames: detail.frames, heroHeight: topInset + 256)
+                }
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
+                .padding(.top, -topInset)
+            }
+            .environment(\.colorScheme, .dark)
+            .onGeometryChange(for: Bool.self, of: { [topInset] in $0.frame(in: .global).maxY > topInset }, action: { isUnderBars = $0 })
+            .barsOnPhoto(isUnderBars)
+    }
+
     private func header(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: detail.name(languageCode: model.languageCode))
-                .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(3).minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             FlowTags {
                 if detail.isCustom { TagChip("exercise.detail.custom", systemImage: "person.fill", style: .accent) }
@@ -128,13 +164,13 @@ struct ExerciseDetailView: View {
         let primary = detail.primaryMuscles.compactMap(Muscle.init(rawValue:))
         let secondary = detail.secondaryMuscles.compactMap(Muscle.init(rawValue:))
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("exercise.detail.muscles").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            WorkoutSectionTitle("exercise.detail.muscles")
             Card {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     MuscleMapView(primary: primary, secondary: secondary)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 260)
+                        .frame(height: 280)
+                        .background { StageLight() }
                     legend("exercise.detail.muscles.primary", muscles: primary, tint: DSColor.accent)
                     if !secondary.isEmpty {
                         legend("exercise.detail.muscles.secondary", muscles: secondary, tint: DSColor.accent.opacity(0.45))
@@ -159,22 +195,25 @@ struct ExerciseDetailView: View {
     private func instructionsSection(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {
         let steps = detail.instructions(languageCode: model.languageCode)
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("exercise.detail.instructions").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            WorkoutSectionTitle("exercise.detail.instructions")
             if steps.isEmpty {
                 Text("exercise.detail.instructions.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             } else {
-                ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                        Text(verbatim: "\(offset + 1)")
-                            .font(DSFont.numericSmall).foregroundStyle(DSColor.onAccent)
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .frame(width: 26, height: 26).background(DSColor.accentFill, in: Circle())
-                            .accessibilityHidden(true)
-                        Text(verbatim: step).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
+                            HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+                                Text(verbatim: "\(offset + 1)")
+                                    .font(DSFont.numericLarge).foregroundStyle(DSColor.accent)
+                                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                    .frame(minWidth: 24, alignment: .leading)
+                                    .accessibilityHidden(true)
+                                Text(verbatim: step).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -183,44 +222,45 @@ struct ExerciseDetailView: View {
     /// The user's own numbers for this exercise from the workout history (P042); the score arrives with phase 6.
     private var yourDataSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("exercise.detail.yourData").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: Spacing.md) {
-                        stat("exercise.detail.bestSet", history?.heaviestText)
-                        stat("exercise.detail.e1rm", history?.bestE1rmText)
-                        stat(
-                            "exercise.detail.lastPerformed",
-                            history?.progress.lastDate.map { $0.formatted(.dateTime.day().month(.abbreviated)) }
-                        )
-                        stat("exercise.detail.score", scoreText)
-                    }
-                    NavigationLink {
-                        ExerciseScoreView(exerciseID: exerciseID)
-                    } label: {
-                        Label("scorescreen.open", systemImage: "gauge.with.dots.needle.67percent")
-                    }
-                    .accessibilityIdentifier("open-exercise-score")
-                    if history?.isEmpty == false {
-                        NavigationLink(value: WorkoutRoute.exerciseHistory(id: exerciseID)) {
-                            Label("exercisehistory.open", systemImage: "chart.xyaxis.line")
-                        }
-                        .accessibilityIdentifier("open-exercise-history")
-                    } else {
-                        Text("exercise.detail.yourData.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    }
+            WorkoutSectionTitle("exercise.detail.yourData")
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
+                stat("exercise.detail.score", scoreText)
+                stat("exercise.detail.bestSet", history?.heaviestText)
+                if history?.progress.isBodyweightOnly == true {
+                    stat("exprogress.tab.totalReps", history.map { "\($0.progress.points.reduce(0) { $0 + $1.totalReps })" })
+                } else {
+                    stat("exercise.detail.e1rm", history?.bestE1rmText)
                 }
+                stat("exercise.detail.lastPerformed", history?.progress.lastDate.map { $0.formatted(.dateTime.day().month(.abbreviated)) })
             }
-            .accessibilityIdentifier("exercise-your-data")
+            NavigationLink {
+                ExerciseScoreView(exerciseID: exerciseID)
+            } label: {
+                WorkoutQuietLabel(title: "scorescreen.open", systemImage: "gauge.with.dots.needle.67percent")
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("open-exercise-score")
+            if history?.isEmpty == false {
+                NavigationLink(value: WorkoutRoute.exerciseHistory(id: exerciseID)) {
+                    WorkoutQuietLabel(title: "exercisehistory.open", systemImage: "chart.xyaxis.line")
+                }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("open-exercise-history")
+            } else {
+                Text("exercise.detail.yourData.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            }
         }
+        .screenIdentifier("exercise-your-data")
     }
 
     private func stat(_ title: LocalizedStringKey, _ value: String?) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(title).dsOverline()
-            Text(verbatim: value ?? "—").font(DSFont.numericMedium)
-                .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(verbatim: value ?? "—").font(DSFont.numericLarge)
+                    .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -255,13 +295,14 @@ struct ExerciseDetailView: View {
         }
         unavailable = false
         created.languageCode = locale.language.languageCode?.identifier == "tr" ? "tr" : "en"
-        model = created
+        // The history decides the order of the page, so it is read before anything is drawn.
         await created.load()
         if let context = await container.makeHistoryContext() {
             let data = ExerciseHistoryModel(ref: ActiveWorkoutView.ref(exerciseID), context: context)
             await data.load()
             history = data
         }
+        model = created
         await loadScore()
     }
 

@@ -1,0 +1,151 @@
+import XCTest
+
+/// Logging food, start to finish, on the tab the app opens on.
+final class NutritionUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor
+    private func launch() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uitest-fake-auth", "-uitest-onboarded", "-uitest-fake-coach", "-uitest-fake-social", "-uitest-fake-health",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func openBreakfast(_ app: XCUIApplication) {
+        let add = app.buttons["nutrition-add-breakfast"]
+        XCTAssertTrue(add.waitForExistence(timeout: 30))
+        for _ in 0..<4 where !add.isHittable { app.swipeUp(velocity: .slow) }
+        add.tap()
+        XCTAssertTrue(app.buttons["add-food-search"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testAFoodLoggedOnceIsOfferedFirstTheNextTime() {
+        let app = launch()
+        openBreakfast(app)
+        XCTAssertFalse(app.buttons["add-food-logged-Banana"].exists)
+        app.buttons["add-food-banana"].tap()
+        app.buttons["add-food-done"].tap()
+
+        openBreakfast(app)
+        let again = app.buttons["add-food-logged-Banana"]
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "one tap logs what was eaten before")
+        XCTAssertFalse(app.buttons["add-food-banana"].exists, "not twice in the list")
+        again.tap()
+        let ring = app.descendants(matching: .any)["add-food-ring"]
+        let doubled = NSPredicate(format: "label CONTAINS '210'")
+        expectation(for: doubled, evaluatedWith: ring)
+        waitForExpectations(timeout: 5)
+    }
+
+    @MainActor
+    func testTheSearchTileOpensTheKeyboardAndAnEmptyResultOffersManualEntry() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-search"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        app.textFields["add-food-query"].typeText("qzxqzx")
+        XCTAssertTrue(app.staticTexts["add-food-none"].waitForExistence(timeout: 30))
+        app.buttons["add-food-search-cancel"].tap()
+        XCTAssertTrue(app.buttons["add-food-done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["add-food-banana"].exists)
+    }
+
+    @MainActor
+    func testThePhotoOfferAndThePaywallCloseBackToTheMeal() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-camera"].tap()
+        let offer = app.buttons["food-promo-unlock"]
+        XCTAssertTrue(offer.waitForExistence(timeout: 5))
+        offer.tap()
+        let close = app.buttons["paywall-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(offer.waitForExistence(timeout: 5))
+        app.buttons["food-promo-close"].tap()
+        XCTAssertTrue(app.buttons["add-food-banana"].waitForExistence(timeout: 5))
+    }
+
+    /// A food typed in while yesterday is open belongs to yesterday, and yesterday stays open.
+    @MainActor
+    func testAFoodEnteredForAnotherDayStaysOnThatDay() throws {
+        let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: Date()))
+        try XCTSkipIf(Calendar.current.component(.day, from: Date()) == 1, "yesterday is on another page of the calendar")
+        let app = launch()
+        let calendar = app.buttons["nutrition-calendar"]
+        XCTAssertTrue(calendar.waitForExistence(timeout: 30))
+        calendar.tap()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "EEEE, MMMM d"
+        let title = formatter.string(from: yesterday)
+        let day = app.datePickers.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: 5), app.datePickers.debugDescription)
+        day.tap()
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+
+        openBreakfast(app)
+        app.buttons["add-food-more"].tap()
+        app.buttons["Enter manually"].tap()
+        let name = app.textFields["manual-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Porridge")
+        // The search field of the page below is the first one.
+        let calories = app.textFields.element(boundBy: 2)
+        calories.tap()
+        calories.typeText("321")
+        app.buttons["manual-save"].tap()
+        app.buttons["add-food-done"].tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "the diary did not jump to today")
+        expectation(for: NSPredicate(format: "label CONTAINS '321'"), evaluatedWith: app.buttons["nutrition-meal-breakfast"])
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Tapping a logged food opens it, and it can be deleted there, not only from a long press.
+    @MainActor
+    func testALoggedFoodIsDeletedFromItsForm() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-banana"].tap()
+        app.buttons["add-food-done"].tap()
+        let breakfast = app.buttons["nutrition-meal-breakfast"]
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        breakfast.tap()
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Banana'")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
+        let delete = app.buttons["manual-delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !delete.isHittable { app.swipeUp(velocity: .slow) }
+        delete.tap()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
+    }
+
+    /// A stray tap does not end a running fast.
+    @MainActor
+    func testEndingAFastBeforeItsGoalAsksFirst() {
+        let app = launch()
+        let start = app.buttons["nutrition-fasting-start"]
+        XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 30))
+        for _ in 0..<8 where !start.isHittable { app.swipeUp(velocity: .slow) }
+        start.tap()
+        app.buttons["fast-plan-16:8"].tap()
+        let end = app.buttons["nutrition-fasting-end"]
+        XCTAssertTrue(end.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !end.isHittable { app.swipeUp(velocity: .slow) }
+        end.tap()
+        XCTAssertTrue(app.staticTexts["End the fast before its goal?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(end.exists, "still fasting")
+        app.buttons.matching(NSPredicate(format: "label == 'End fast' AND identifier != 'nutrition-fasting-end'")).firstMatch.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+    }
+}

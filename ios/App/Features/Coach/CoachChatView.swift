@@ -10,6 +10,7 @@ import SwiftUI
 /// The composer is one rounded field over the tab bar: attach on the leading edge, dictation and a filled send / stop
 /// button on the trailing edge, each in its own circle. Usage figures live in Settings > AI Coach, not here.
 struct CoachChatView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -32,6 +33,7 @@ struct CoachChatView: View {
     @State private var reader = SpeechReader()
     /// The draft as it was when dictation started; what is spoken is added after it.
     @State private var dictationBase = ""
+    @State private var dictated = ""
     @FocusState private var inputFocused: Bool
 
     private var session: CoachSession { model.session }
@@ -41,9 +43,14 @@ struct CoachChatView: View {
             if !model.isOnline { offlineBanner }
             messages
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea }
+        // The field has no fill of its own, so the messages fade out before they reach it.
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea.background { WorkoutBottomFade() } }
         // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
         .overlay(alignment: .bottomLeading) { attachLayer }
+        .background(alignment: .top) {
+            if session.messages.isEmpty, model.threadPage == nil { CoachBackdrop().transition(.opacity) }
+        }
+        .barsOnPhoto(session.messages.isEmpty && model.threadPage == nil)
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")
@@ -53,7 +60,7 @@ struct CoachChatView: View {
         .sheet(isPresented: $showsThreads) {
             NavigationStack { CoachThreadsView(model: model) { showsThreads = false } }
         }
-        .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .coachUnlimited) } }
+        .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .coachUnlimited) }
         .photosPicker(
             isPresented: $showsPhotos, selection: $photoItems, maxSelectionCount: max(1, model.photoSlotsLeft),
             selectionBehavior: .ordered, matching: .images
@@ -78,12 +85,16 @@ struct CoachChatView: View {
         .onChange(of: photoItems) { _, items in attachPhotos(items) }
         .onChange(of: dictation.transcript) { _, spoken in
             guard dictation.isListening, !spoken.isEmpty else { return }
-            model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
+            dictated = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
+            model.draft = dictated
         }
+        // Something was corrected by hand: the next spoken words would be written over it.
+        .onChange(of: model.draft) { _, new in if dictation.isListening, new != dictated { dictation.stop() } }
         .onDisappear {
             dictation.stop()
             reader.stop()
         }
+        .modifier(CoachAnnouncements(state: session.state, banner: model.banner))
         .task { await model.watchConnectivity() }
         .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
@@ -97,12 +108,12 @@ struct CoachChatView: View {
     // MARK: Toolbar
 
     /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). Both take the send button's blue.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). White over the photograph of an empty chat, blue after that.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(DSColor.accentFill)
+                .tint(session.messages.isEmpty ? .white : DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -112,8 +123,8 @@ struct CoachChatView: View {
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
-                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
-                .tint(DSColor.accentFill)
+                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
+                .tint(session.messages.isEmpty ? .white : DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -123,7 +134,15 @@ struct CoachChatView: View {
 
     @ViewBuilder
     private var messages: some View {
-        if session.messages.isEmpty {
+        if let page = model.threadPage {
+            Group {
+                switch page {
+                case .loading: LoadingState()
+                case .failed: ErrorState(message: "coach.thread.failed") { model.reopen() }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if session.messages.isEmpty {
             emptyConversation
         } else {
             ScrollViewReader { proxy in
@@ -142,7 +161,9 @@ struct CoachChatView: View {
                 .scrollDismissesKeyboard(.interactively)
                 .defaultScrollAnchor(.bottom)
                 .onChange(of: session.messages.last?.text) { proxy.scrollTo("coach-bottom", anchor: .bottom) }
-                .onChange(of: session.messages.count) { withAnimation { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
+                .onChange(of: session.messages.count) { withMotion { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
+                // A plan card arrives after the text; its buttons are what the answer leads to.
+                .onChange(of: session.messages.last?.proposals.count) { withMotion { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
             }
         }
     }
@@ -154,6 +175,20 @@ struct CoachChatView: View {
 
     /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
+        // Scrolls only when large text leaves no room for all of it.
+        ViewThatFits(in: .vertical) {
+            starterList
+            ScrollView { starterList.padding(.vertical, Spacing.lg) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { inputFocused = false }
+        .onAppear {
+            starters = CoachSuggestion.randomThree()
+            greetingKey = CoachGreeting.key(for: Date())
+        }
+    }
+
+    private var starterList: some View {
         VStack(spacing: Spacing.lg) {
             Spacer()
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
@@ -167,16 +202,10 @@ struct CoachChatView: View {
                     suggestionRow(suggestion)
                 }
             }
-            Spacer()
         }
+        .padding(.bottom, Spacing.lg)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.md)
-        .contentShape(Rectangle())
-        .onTapGesture { inputFocused = false }
-        .onAppear {
-            starters = CoachSuggestion.randomThree()
-            greetingKey = CoachGreeting.key(for: Date())
-        }
     }
 
     private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
@@ -187,22 +216,23 @@ struct CoachChatView: View {
         } label: {
             HStack(spacing: Spacing.md) {
                 Image(systemName: suggestion.systemImage)
-                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                        .lineLimit(1)
                     Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                        .lineLimit(1)
                 }
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            // No fill: only the composer's thin rim of light.
+            .background(DSColor.background.opacity(0.55), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .lightRim(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
@@ -255,7 +285,7 @@ struct CoachChatView: View {
     }
 
     private func setAttachPanel(_ open: Bool) {
-        withAnimation(attachAnimation) { showsAttachOptions = open }
+        withMotion(attachAnimation) { showsAttachOptions = open }
     }
 
     /// Picks after the panel has started closing, so the picker does not appear on top of a moving panel.
@@ -305,11 +335,11 @@ struct CoachChatView: View {
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
         .frame(width: 280, alignment: .leading)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("coach-attach-panel")
+        .screenIdentifier("coach-attach-panel")
     }
 
     private static let panelRadius: CGFloat = 40
@@ -363,12 +393,13 @@ struct CoachChatView: View {
             .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
             .background(DSColor.accentFill.opacity(0.15), in: Capsule())
-            .contentShape(Capsule())
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("coach.attach.think.off"))
         .accessibilityIdentifier("coach-think-chip")
-        .padding(.horizontal, Spacing.md).padding(.top, Spacing.sm)
+        .padding(.horizontal, Spacing.md).padding(.top, Spacing.xs)
     }
 
     private var field: some View {
@@ -438,7 +469,7 @@ struct CoachChatView: View {
             } label: { filledGlyph("arrow.up", resting: !canSend) }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
-                .animation(.snappy, value: canSend)
+                .dsAnimation(DSMotion.move, value: canSend)
                 .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
         }
     }
@@ -490,7 +521,7 @@ struct CoachChatView: View {
                 }
             }
             .frame(width: 64, height: 64)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
             .accessibilityLabel(Text("coach.attach.photo.sent"))
         case .document(let name, _):
             HStack(spacing: Spacing.sm) {
@@ -499,12 +530,12 @@ struct CoachChatView: View {
             }
             .padding(.horizontal, Spacing.md)
             .frame(maxWidth: 200, minHeight: 64)
-            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         }
     }
 
     private func removeButton(_ index: Int) -> some View {
-        Button { withAnimation(.snappy) { model.removeAttachment(at: index) } } label: {
+        Button { withMotion(DSMotion.move) { model.removeAttachment(at: index) } } label: {
             Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
                 .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
@@ -549,6 +580,7 @@ struct CoachChatView: View {
         if !dictation.isListening {
             reader.stop()
             dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            dictated = model.draft
         }
         Task {
             await dictation.toggle(locale: locale)
@@ -567,7 +599,7 @@ struct CoachChatView: View {
                 prepared.append(attachment)
             }
             if prepared.isEmpty { attachmentFailed = true }
-            withAnimation(.snappy) { model.attach(prepared) }
+            withMotion(DSMotion.move) { model.attach(prepared) }
         }
     }
 
@@ -579,14 +611,14 @@ struct CoachChatView: View {
                 attachmentFailed = true
                 return
             }
-            withAnimation(.snappy) { model.attach([attachment]) }
+            withMotion(DSMotion.move) { model.attach([attachment]) }
         }
     }
 
     private func attachFile(_ url: URL) async {
         do {
             let attachment = try await CoachAttachmentReader.document(at: url)
-            withAnimation(.snappy) { model.attach([attachment]) }
+            withMotion(DSMotion.move) { model.attach([attachment]) }
         } catch {
             attachmentFailed = true
         }
@@ -602,9 +634,11 @@ struct CoachChatView: View {
                 Label("coach.banner.applied", systemImage: "checkmark.circle.fill").foregroundStyle(DSColor.success)
                 Spacer()
                 if let routineId {
-                    Button("coach.banner.open") {
+                    Button {
                         model.banner = nil
                         container.requestedRoutine = routineId
+                    } label: {
+                        Text("coach.banner.open").frame(minHeight: HitTarget.minimum).contentShape(.rect)
                     }
                     .accessibilityIdentifier("coach-open-program")
                 }
@@ -615,13 +649,15 @@ struct CoachChatView: View {
                 Label("coach.banner.memoryRemoved", systemImage: "trash").foregroundStyle(DSColor.textSecondary)
                 Spacer()
             }
-            Button { model.banner = nil } label: { Image(systemName: "xmark") }
+            Button { model.banner = nil } label: {
+                Image(systemName: "xmark").frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(.rect)
+            }
                 .foregroundStyle(DSColor.textTertiary).accessibilityLabel(Text("coach.banner.dismiss"))
         }
         .font(DSFont.callout)
-        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
+        .padding(.leading, Spacing.md).padding(.trailing, Spacing.xs)
         .coachPanel(Capsule())
-        .accessibilityIdentifier("coach-banner")
+        .screenIdentifier("coach-banner")
     }
 
     @ViewBuilder
@@ -632,7 +668,7 @@ struct CoachChatView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(alignment: .top, spacing: Spacing.sm) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(DSColor.error).accessibilityHidden(true)
-                    Text(Self.message(for: error)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
                         Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
@@ -653,51 +689,10 @@ struct CoachChatView: View {
         }
     }
 
-    static func message(for error: CoachError) -> LocalizedStringKey {
-        switch error {
-        case .consentRequired: "coach.error.consent"
-        case .rateLimited: "coach.error.rateLimited"
-        case .duplicateMessage: "coach.error.duplicate"
-        case .unavailable: "coach.error.unavailable"
-        case .unauthorized: "coach.error.unauthorized"
-        case .offline: "coach.error.offline"
-        case .timeout: "coach.error.timeout"
-        case .quotaExceeded, .cancelled, .invalidResponse, .server: "coach.error.generic"
-        }
-    }
-
     /// Hit area of every composer control (the accessibility minimum); the drawn circle sits `circleInset` inside it,
     /// so it reads as 34pt. With `inset` around the row the one-line field is 48pt tall.
     static let controlSize: CGFloat = 44
     static let circleInset: CGFloat = 5
     static let inset: CGFloat = 2
     static let cornerRadius: CGFloat = 24
-}
-
-extension View {
-    /// A thin rim of light along `shape`, brightest across the middle and fading towards both ends (the composer's edge).
-    func lightRim<S: InsettableShape>(_ shape: S) -> some View {
-        overlay {
-            shape.strokeBorder(
-                LinearGradient(
-                    stops: [
-                        .init(color: DSColor.textPrimary.opacity(0.1), location: 0),
-                        .init(color: DSColor.textPrimary.opacity(0.45), location: 0.5),
-                        .init(color: DSColor.textPrimary.opacity(0.1), location: 1),
-                    ],
-                    startPoint: .leading, endPoint: .trailing
-                ),
-                lineWidth: 1
-            )
-        }
-    }
-
-    /// Flat, minimal panel for the coach's inline notices: a solid raised surface with a hairline edge.
-    func coachPanel<S: InsettableShape>(_ shape: S) -> some View {
-        background(shape.fill(DSColor.surfaceRaised)).overlay(shape.strokeBorder(DSColor.separator, lineWidth: 0.5))
-    }
-
-    func coachPanel() -> some View {
-        coachPanel(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-    }
 }

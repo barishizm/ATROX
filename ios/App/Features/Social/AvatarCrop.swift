@@ -99,6 +99,7 @@ struct AvatarCropView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("social.avatar.use") {
                         if let data = state.jpeg(from: image), let preview = UIImage(data: data) {
@@ -108,8 +109,13 @@ struct AvatarCropView: View {
                     }
                     .accessibilityIdentifier("avatar-use")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
+    }
+
+    private func move(_ width: CGFloat, _ height: CGFloat) {
+        state.setOffset(CGSize(width: state.offset.width + width, height: state.offset.height + height))
     }
 
     private func cropArea(side: CGFloat) -> some View {
@@ -154,5 +160,9 @@ struct AvatarCropView: View {
         .accessibilityAdjustableAction { direction in
             state.setZoom(state.zoom + (direction == .increment ? 0.5 : -0.5))
         }
+        .accessibilityAction(named: "social.avatar.move.up") { move(0, -24) }
+        .accessibilityAction(named: "social.avatar.move.down") { move(0, 24) }
+        .accessibilityAction(named: "social.avatar.move.left") { move(-24, 0) }
+        .accessibilityAction(named: "social.avatar.move.right") { move(24, 0) }
     }
 }

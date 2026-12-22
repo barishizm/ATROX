@@ -1,0 +1,122 @@
+# ATROX app: design system
+
+How the iOS app looks, moves and feels. It writes down the direction settled in `00-KARARLAR.md` (16 to 16d) and
+`superpowers/specs/2026-12-22-app-redesign-design.md` and adds what was missing: motion, haptics and state changes.
+Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.md` in the root is the website's.)
+
+## Direction
+
+**Night gym.** (Since 22 December 2026, decision B11; it replaces "an athlete's logbook" and 16b/16d.) A dark room, one cool lamp
+from the left, one warm lamp from the right. A photograph opens every page that is about a training day; under it the
+numbers stand large, in condensed black type, on graphite surfaces that catch light on their upper edge. One blue button
+glows: the next thing to do.
+
+- **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
+  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day.
+- **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
+  one for the single main action. No glass, no card in a card.
+- **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
+- **Tab bar**: a floating capsule; the selected tab opens into a white pill with its name.
+
+The scene: a phone on a bench or in one sweaty hand, under gym light, looked at for two seconds between sets. So: large
+numbers, one obvious next action, targets a thumb hits without aiming, nothing to wait for.
+
+Test for every element: does it help someone log, compare or decide? If not, it goes.
+
+## Tokens (`DesignSystem/Tokens`)
+
+| Token | Values | Use |
+|---|---|---|
+| `Spacing` | 2, 4, 8, 16, 24, 32, 48 | inside a group ≤ 8, between groups 16 to 24, between sections 32 |
+| `Radius` | 10, 16, 24, 32, continuous | field 10, control 16, card 24, hero and sheet 32; capsules for buttons |
+| `HitTarget` | 44 minimum, 54 button | nothing tappable is smaller than 44 × 44 |
+| `DSFont` | text styles only, numbers condensed and monospaced | `dsHero` once per screen: the number or name the screen is about |
+| `DSColor` | `Palette`, AA tested | see below |
+| `DSMotion` | five curves | see Motion |
+| `Haptics` | by meaning | see Haptics |
+
+**Colour carries meaning, once.** Blue: something to press or the thing to do now. Apricot: what the user did or earned
+(streak, record). Green: done. Level colours: only for a level. White: numbers. Grey: everything that explains a number.
+Calories has its own set (16a), the 1RM chart is purple (16c); both stay on their screens.
+
+**Surfaces.** Black first, then the photograph, then cards. A card holds one thing: an exercise, a figure, a list. Never a card in
+a card.
+
+**Text.** Titles and numbers condensed, sentences not. No label over a title. Nothing under 11 pt. Turkish is the longest
+language here: design with it.
+
+## Motion
+
+Apple's rule comes first: brief, precise, tied to what the finger did, and sparing where something happens often
+([HIG Motion](https://developer.apple.com/design/human-interface-guidelines/motion)). In a workout the same gesture is made
+30 times, so it gets the smallest answer that is still unmistakable.
+
+Every animation answers one of these questions. If it answers none, it is removed:
+
+1. **Did it register?** Press, check mark, key.
+2. **Where did it come from, where did it go?** Keypad and rest bar rise from the edge they live on and leave the same way.
+3. **What changed?** Numbers roll to the new value, the finished row settles, a bar grows from its old length.
+4. **What is next?** The bright ring moves on to the next set.
+5. **Was that special?** Record, streak, rank. Rare by definition; the only place for a flourish.
+
+| Curve | Value | For |
+|---|---|---|
+| `DSMotion.press` | snappy 0.15 s | the finger is on it |
+| `DSMotion.state` | snappy 0.2 s | something changed where it is: check, selection, colour, number |
+| `DSMotion.move` | snappy 0.35 s | something moved, came or went: bars, rows, scrolling to the next set |
+| `DSMotion.draw` | ease out 0.7 s | data drawn once when it appears: score, ring, chart |
+| `DSMotion.celebrate` | spring 0.5 / 0.65 | records, streaks, ranks; the only one that overshoots |
+| `DSMotion.loop(_:)` | ease in and out, forever | something is still running: thinking, listening, the mascot |
+
+Rules:
+
+- Written with `withMotion` / `dsAnimation` / `dsTransition` only; they fall back to a cut or a fade under Reduce Motion.
+- The model never waits for an animation. The tap logs the set; the picture follows. Every animation can be interrupted.
+- Leaving is never slower than arriving.
+- Layout must not jump. A bar that appears pushes content in the same animation it arrives with.
+- No entrance choreography on tabs or lists; a screen opens complete.
+- No loops, except while something is really running (listening, thinking).
+- Animate as deep in the tree as possible, with a `value:`; transforms and opacity before layout.
+- Judge on a recording (`tools/autopilot/record.sh`, `strip.sh`), not in the head.
+
+## Haptics
+
+One meaning per pattern ([HIG Playing haptics](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)).
+
+| Meaning | Pattern | Where |
+|---|---|---|
+| A value ticks | selection | keypad digits, steps, pickers, tabs |
+| Pressed, something opens or starts | light impact | buttons |
+| Picked up, long press answered | medium impact | plate calculator |
+| Done and saved | success | set finished, food logged, workout saved |
+| Something special | success once, with the picture | record, streak, rank; replaces the "done" tap, never on top of it |
+| Not possible | error / warning | refused input; before something is destroyed |
+
+Never two patterns for one tap. Nothing buzzes without the user or a finished rest behind it.
+
+## Charts
+
+Common forms, one series, one sentence that says what it means above the picture. Same picture in small and large. Selecting a
+point answers with a value in the header and a selection tick. Each has an audio graph (`dsChartDescriptor`).
+
+## States
+
+Empty: say what will be here and offer the one action that fills it. Loading: keep the last content; otherwise the shape of the
+page, no spinner in the middle, nothing that arrives in pieces. Error: what failed, what is safe, "Try again".
+
+## Accessibility
+
+Dynamic Type up to accessibility sizes changes layout, not only size. 4.5:1 for text. Colour never alone: level colours come
+with their name, "done" with a check mark. VoiceOver reads one sentence per row and has an action for every swipe. Buttons are
+`Button`s, not tap gestures.
+
+## Quality gate for a change
+
+1. Next to "before" on iPhone 14: clearly better, or it is reverted.
+2. Turkish and English; dark and light; iPhone SE and Pro Max; accessibility XL.
+3. Motion looked at frame by frame, also with Reduce Motion.
+4. Logging a set takes no more taps than the table in `BACKLOG.md`.
+5. A reviewer who has not seen the work reads it against this file.
+
+Sources: Apple HIG (Motion, Playing haptics, Charting data); twostraws/SwiftUI-Agent-Skill and AvdLee/SwiftUI-Agent-Skill (MIT);
+the impeccable skill's native and motion references.

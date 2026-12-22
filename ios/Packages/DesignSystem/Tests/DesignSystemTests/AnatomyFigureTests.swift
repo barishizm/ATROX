@@ -1,5 +1,5 @@
-@testable import DesignSystem
 import CoreGraphics
+@testable import DesignSystem
 import Foundation
 import Testing
 

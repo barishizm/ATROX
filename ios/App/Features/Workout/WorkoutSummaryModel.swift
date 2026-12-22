@@ -60,6 +60,11 @@ final class WorkoutSummaryModel {
     var volumeText: String { Self.number(unit.value(fromKilograms: summary.totalVolumeKg), separator: decimalSeparator) }
     var durationText: String { ActiveWorkoutFormat.clock(summary.duration) }
 
+    /// The photograph of the program day, set before the page is shown.
+    var dayArt: TrainingArt?
+    /// The photograph of what was trained.
+    var art: TrainingArt { dayArt ?? TrainingArt.ranking(load: summary.muscleLoad.map { ([$0.key], $0.value) })[0] }
+
     /// Muscle name → 0…1 intensity for `MuscleMapView`; catalog names the map does not know are ignored.
     var muscleIntensities: [Muscle: Double] {
         var load: [Muscle: Double] = [:]
@@ -98,14 +103,20 @@ final class WorkoutSummaryModel {
         let direction: ChangeDirection
     }
 
-    /// "+1,200 kg (+12 %)" against the previous comparable workout; nil for a first workout.
+    /// "+1,200 kg (+12%)" against the previous comparable workout ("+6 reps" when neither had a weight); nil for a first
+    /// workout.
     var volumeChange: Change? {
         guard let comparison = summary.comparison else { return nil }
+        if summary.totalVolumeKg == 0, comparison.volumeDeltaKg == 0 {
+            let delta = comparison.repetitionsDelta
+            let count = LocalizedText.string("history.reps %lld", locale: Locale(identifier: language), abs(delta))
+            return Change(text: (delta > 0 ? "+" : delta < 0 ? "−" : "") + count, direction: delta > 0 ? .up : delta < 0 ? .down : .flat)
+        }
         let delta = unit.value(fromKilograms: comparison.volumeDeltaKg)
         let sign = delta > 0 ? "+" : delta < 0 ? "−" : ""
         var text = "\(sign)\(Self.number(abs(delta), separator: decimalSeparator)) \(unit.symbol)"
         if let percent = comparison.volumePercent {
-            text += " (\(sign)\(Self.number(abs(percent), separator: decimalSeparator, maxFraction: 0)) %)"
+            text += " (\(PercentFormat.text(percent, maxFraction: 0, locale: Locale(identifier: language))))"
         }
         return Change(text: text, direction: delta > 0 ? .up : delta < 0 ? .down : .flat)
     }
@@ -147,10 +158,12 @@ final class WorkoutSummaryModel {
     static func number(_ value: Double, separator: String, maxFraction: Int = 1) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.usesGroupingSeparator = false
+        formatter.decimalSeparator = separator
+        formatter.groupingSeparator = separator == "," ? "." : ","
+        formatter.usesGroupingSeparator = true
+        formatter.groupingSize = 3
         formatter.maximumFractionDigits = maxFraction
         formatter.minimumFractionDigits = 0
-        return (formatter.string(from: NSNumber(value: value)) ?? "0").replacingOccurrences(of: ".", with: separator)
+        return formatter.string(from: NSNumber(value: value)) ?? "0"
     }
 }

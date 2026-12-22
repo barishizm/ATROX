@@ -10,7 +10,7 @@ import SwiftData
 final class LibraryModel {
     enum LoadState: Equatable { case loading, loaded, failed }
 
-    enum SectionKind: String { case recent, favorites, all, results }
+    enum SectionKind: String { case recent, favorites, popular, all, results }
 
     struct Section: Identifiable, Equatable {
         let kind: SectionKind
@@ -19,6 +19,9 @@ final class LibraryModel {
     }
 
     static let recentShown = 8
+    static let popularShown = 10
+    /// Fewer than this under the filters, and "Popular" would only repeat the list below it.
+    static let popularMinimum = 4
 
     private(set) var loadState: LoadState = .loading
     private(set) var sections: [Section] = []
@@ -45,16 +48,18 @@ final class LibraryModel {
     let catalogOnly: Bool
     private var items: [ExerciseListItem] = []
     private var byID: [String: ExerciseListItem] = [:]
+    /// Exercises of the user's finished workouts, the latest first.
+    private var trained: [String] = []
 
     init(
         modelContainer: ModelContainer, equipmentAccess: EquipmentAccess = .fullGym, userId: UUID? = nil,
-        catalogOnly: Bool = false, lists: ExerciseLists = ExerciseLists()
+        catalogOnly: Bool = false, lists: ExerciseLists? = nil
     ) {
         self.modelContainer = modelContainer
         self.equipmentAccess = equipmentAccess
         self.userId = userId
         self.catalogOnly = catalogOnly
-        self.lists = lists
+        self.lists = lists ?? ExerciseLists(userId: userId)
     }
 
     var canCreateCustom: Bool { userId != nil && !catalogOnly }
@@ -73,6 +78,7 @@ final class LibraryModel {
             // Reading ~800 rows and folding their names stays off the main thread (P098).
             let fetched = try await Self.fetchItemsOffMain(container: modelContainer, userId: userId, catalogOnly: catalogOnly)
             apply(fetched)
+            await loadTrained()
             if catalogOnly {
                 filter.scorableOnly = true
             } else if hasEquipmentSuggestion {
@@ -84,6 +90,12 @@ final class LibraryModel {
         } catch {
             loadState = .failed
         }
+    }
+
+    private func loadTrained() async {
+        guard let userId else { return }
+        let refs = (try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).recentExercises(userId: userId, limit: 60)) ?? []
+        trained = refs.map(ActiveWorkoutModel.id(of:))
     }
 
     private func apply(_ fetched: [ExerciseListItem]) {
@@ -174,17 +186,23 @@ final class LibraryModel {
         guard loadState == .loaded else { return }
         let filtered = items.filter(filter.matches)
         if !query.trimmingCharacters(in: .whitespaces).isEmpty {
-            sections = [Section(kind: .results, items: ExerciseSearch.rank(query: query, in: filtered))]
+            sections = [Section(kind: .results, items: ExerciseSearch.rank(query: query, in: filtered, used: Set(trained)))]
             return
         }
         let allowed = Set(filtered.map(\.id))
-        let recent = lists.recentIDs.prefix(Self.recentShown).filter(allowed.contains).compactMap { byID[$0] }
+        let picked = lists.recentIDs.filter { !trained.contains($0) }
+        let recentPicks = picked.filter(allowed.contains).prefix(2)
+        let recent = (trained.filter(allowed.contains).prefix(Self.recentShown - recentPicks.count) + recentPicks).compactMap { byID[$0] }
         let favorites = lists.favoriteIDs.filter(allowed.contains).compactMap { byID[$0] }
             .sorted { sortKey($0) < sortKey($1) }
+        let shown = Set((recent + favorites).map(\.id))
+        let popular = ExerciseStaples.ids.filter { allowed.contains($0) && !shown.contains($0) }
+            .prefix(Self.popularShown).compactMap { byID[$0] }
         let all = filtered.sorted { sortKey($0) < sortKey($1) }
         sections = [
             Section(kind: .recent, items: recent),
             Section(kind: .favorites, items: favorites),
+            Section(kind: .popular, items: popular.count < Self.popularMinimum ? [] : popular),
             Section(kind: .all, items: all),
         ].filter { !$0.items.isEmpty }
     }

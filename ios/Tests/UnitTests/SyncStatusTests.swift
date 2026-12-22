@@ -38,6 +38,12 @@ struct SyncStatusTests {
         #expect(SyncStatusPresenter.canSyncNow(phase: .failed("x")))
         #expect(!SyncStatusPresenter.canSyncNow(phase: .syncing))
         #expect(!SyncStatusPresenter.canSyncNow(phase: .restoring(SyncProgress(done: 0, total: 0))))
+        // The page over the app: the first try, and later ones only when there is something to download.
+        let waiting = SyncCoordinator.Phase.restoring(SyncProgress(done: 0, total: 0))
+        #expect(RestoreOverlay.progress(phase: waiting, attempts: 1) != nil)
+        #expect(RestoreOverlay.progress(phase: waiting, attempts: 2) == nil, "a retry on a weak connection leaves the app alone")
+        #expect(RestoreOverlay.progress(phase: .restoring(SyncProgress(done: 3, total: 9)), attempts: 4)?.done == 3)
+        #expect(RestoreOverlay.progress(phase: .syncing, attempts: 1) == nil)
     }
 
     /// Sign-out from the container wipes the device copy before the session ends.

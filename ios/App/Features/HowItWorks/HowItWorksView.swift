@@ -39,7 +39,7 @@ struct HowItWorksView: View {
             if model == nil { model = HowItWorksModel(container: container) }
             await model?.load()
         }
-        .accessibilityIdentifier("how-it-works-screen")
+        .screenIdentifier("how-it-works-screen")
     }
 
     private var intro: some View {
@@ -221,6 +221,7 @@ struct HowItWorksSheet: View {
             HowItWorksView()
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("how.done") { dismiss() } }
+                    .sharedBackgroundVisibility(.hidden)
                 }
         }
     }
@@ -237,6 +238,7 @@ private struct HowItWorksButton: ViewModifier {
                         .accessibilityLabel(Text("how.open"))
                         .accessibilityIdentifier("how-it-works-button")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $isShown) { HowItWorksSheet() }
     }

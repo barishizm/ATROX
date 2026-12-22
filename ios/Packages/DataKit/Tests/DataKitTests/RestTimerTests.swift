@@ -85,6 +85,42 @@ import Testing
         #expect(timer.isRunning && timer.remaining() == 40)
     }
 
+    /// Killed during a rest: the countdown is there again, one that is over is not.
+    @Test func aCountdownSurvivesARestartOfTheApp() async {
+        let (timer, clock, service, defaults) = make()
+        await timer.start(seconds: 90, title: "Rest over", body: "Next set")
+        func relaunched() -> RestTimerController {
+            RestTimerController(clock: clock.closure, notifications: service, defaults: defaults, sleep: { _ in try await Task.sleep(for: .seconds(3600)) })
+        }
+        clock.advance(by: 30)
+        let again = relaunched()
+        again.restore()
+        #expect(again.remaining() == 60)
+        await again.scenePhaseChanged(active: false)
+        #expect(await service.scheduled[RestTimerController.notificationId]?.body == "Next set")
+        await again.skip()
+        let third = relaunched()
+        third.restore()
+        #expect(!third.isRunning)
+        await third.start(seconds: 10, title: "t", body: "b")
+        clock.advance(by: 20)
+        let late = relaunched()
+        late.restore()
+        #expect(!late.isRunning)
+    }
+
+    /// "Set done" on the Lock Screen: the app is asleep again long before the rest is over.
+    @Test func aRestStartedInTheBackgroundStillAnnouncesItself() async {
+        let (timer, _, service, _) = make()
+        await timer.scenePhaseChanged(active: false)
+        await timer.start(seconds: 90, title: "Rest over", body: "Next set")
+        #expect(await service.scheduled[RestTimerController.notificationId]?.fireDate == t0.addingTimeInterval(90))
+        await timer.adjust(by: 15)
+        #expect(await service.scheduled[RestTimerController.notificationId]?.fireDate == t0.addingTimeInterval(105))
+        await timer.skip()
+        #expect(await service.scheduled.isEmpty)
+    }
+
     @Test func timerThatEndedInTheBackgroundIsClearedOnReturn() async {
         let (timer, clock, service, _) = make()
         await timer.start(seconds: 30, title: "t", body: "b")
@@ -178,5 +214,16 @@ import Testing
         let again = WorkoutSession(userId: testUser, workouts: workouts, routines: routines, clock: clock.closure)
         #expect(try await again.restore())
         #expect(again.programRest[ids[0]] == 180)
+
+        // Changed during the workout: the program keeps it for next time; an exercise added on the spot is not the program's.
+        #expect(try await session.setProgramRest(ids[0], seconds: 210))
+        #expect(session.programRest[ids[0]] == 210)
+        #expect(try await routines.routine(id: routine.id)?.days[0].exercises.map(\.input.restSeconds) == [210, nil])
+        // Moved below the other one, it is still the program's.
+        try await session.moveExercise(ids[0], to: 1)
+        #expect(try await session.setProgramRest(ids[0], seconds: 195))
+        #expect(try await routines.routine(id: routine.id)?.days[0].exercises.map(\.input.restSeconds) == [195, nil])
+        let extra = try await session.addExercise(.catalog("face_pull"))
+        #expect(try await session.setProgramRest(extra, seconds: 60) == false)
     }
 }

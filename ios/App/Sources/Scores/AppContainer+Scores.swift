@@ -31,10 +31,15 @@ extension AppContainer {
     /// The score state of the signed-in user; the first call per user backfills history and computes everything.
     func scoreCenter() async -> ScoreCenter? {
         guard let service = scoreService, let user = await currentUser() else { return nil }
-        if let existing = scoreCenterState, existing.userId == user.id { return existing.center }
+        if let existing = scoreCenterState, existing.userId == user.id {
+            // Whoever asks during the first calculation waits for it: a page built on nothing would say "not scored".
+            await existing.start.value
+            return existing.center
+        }
         let center = ScoreCenter(service: service, updater: modelUpdater)
-        scoreCenterState = (user.id, center)
-        await center.start(userId: user.id)
+        let start = Task { await center.start(userId: user.id) }
+        scoreCenterState = (user.id, center, start)
+        await start.value
         return center
     }
 

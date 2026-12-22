@@ -113,13 +113,14 @@ struct ProgramSetupSheet: View {
                         Button("routine.action.cancel") { dismiss() }.accessibilityIdentifier("setup-cancel")
                     }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(phase != .questions)
         .alert("routine.error.save", isPresented: $failed) {
             Button("routine.action.ok", role: .cancel) {}
         }
-        .accessibilityIdentifier("program-setup-root")
+        .screenIdentifier("program-setup-root")
     }
 
     // MARK: - Questions

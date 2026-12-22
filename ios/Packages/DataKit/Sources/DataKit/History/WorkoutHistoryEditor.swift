@@ -34,13 +34,13 @@ public struct WorkoutHistoryEditor: Sendable {
         try await recordsChanged(exercise.ref)
     }
 
-    /// Adds a completed set copied from the exercise's last one.
+    /// Adds a completed set copied from the exercise's last one; without repetitions to copy it stays open to fill in.
     @discardableResult
     public func addSet(workoutId: UUID, exerciseId: UUID) async throws -> SetSnapshot {
         let workout = try await existing(workoutId)
         guard let exercise = workout.exercises.first(where: { $0.id == exerciseId }) else { throw DataError.notFound }
         var input = WorkoutPrefill.nextSet(after: exercise.sets.map(\.input))
-        input.isCompleted = true
+        input.isCompleted = input.reps > 0
         let added = try await workouts.addSet(workoutExerciseId: exerciseId, input: input)
         try await recordsChanged(exercise.ref)
         return added
@@ -79,14 +79,15 @@ public struct WorkoutHistoryEditor: Sendable {
 
     // MARK: Exercises
 
-    /// Adds an exercise with last time's sets, marked as done.
+    /// Adds an exercise with last time's sets, marked as done. One that was never done gets empty sets that do not count
+    /// until they are filled in.
     @discardableResult
     public func addExercise(workoutId: UUID, ref: ExerciseRef) async throws -> WorkoutExerciseSnapshot {
         _ = try await existing(workoutId)
         let last = try await workouts.lastSets(userId: userId, ref: ref).map(\.input)
         let row = try await workouts.addExercise(workoutId: workoutId, ref: ref, supersetGroup: nil)
         for var input in WorkoutPrefill.sets(target: nil, last: last) {
-            input.isCompleted = true
+            input.isCompleted = input.reps > 0
             try await workouts.addSet(workoutExerciseId: row.id, input: input)
         }
         try await recordsChanged(ref)

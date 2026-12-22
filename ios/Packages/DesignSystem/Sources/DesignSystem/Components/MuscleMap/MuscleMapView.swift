@@ -129,8 +129,8 @@ public struct MuscleMapView: View {
                 .opacity(Self.emphasis(of: region.muscles, selected: selected))
                 .overlay { if isPicked { shape.stroke(DSColor.textPrimary, lineWidth: 1.5) } }
                 .contentShape(shape)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: level)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selected)
+                .animation(reduceMotion ? nil : DSMotion.state, value: level)
+                .animation(reduceMotion ? nil : DSMotion.state, value: selected)
                 .onTapGesture { select(region) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: region.muscles, locale: locale)))

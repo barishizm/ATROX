@@ -2,86 +2,95 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The four meals with what each has taken of its share of the day; "+" adds food to that meal.
-struct NutritionMealsCard: View {
+/// The four meals as photographs, two by two, each with what it has taken of its share of the day; "+" adds food to that meal.
+struct NutritionMealsGrid: View {
     let model: NutritionModel
     let onOpen: (MealType) -> Void
     let onAdd: (MealType) -> Void
-    /// Drawn inside a card owned by the caller (shared with the summary) instead of in a card of its own.
-    var embedded = false
+    /// Shorter tiles for a short page.
+    var compact = false
     @Environment(\.diaryTint) private var tint
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if embedded {
-            rows.accessibilityIdentifier("nutrition-meals")
-        } else {
-            Card(padding: 0) { rows }.accessibilityIdentifier("nutrition-meals")
-        }
-    }
-
-    private var rows: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(MealType.allCases.enumerated()), id: \.element) { index, meal in
-                if index > 0 { Divider().overlay(DSColor.separator) }
-                row(meal)
-            }
-        }
-    }
-
-    private func row(_ meal: MealType) -> some View {
-        let eaten = Int(model.calories(for: meal).rounded())
-        return HStack(spacing: Spacing.sm) {
-            Button { onOpen(meal) } label: {
-                HStack(spacing: Spacing.sm) {
-                    MealBadge(image: meal.imageName, share: model.mealBudgets?[meal].map { Double(eaten) / Double(max($0, 1)) }, tint: tint)
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        HStack(spacing: Spacing.xxs) {
-                            Text(meal.titleKey).font(DSFont.headline)
-                            Image(systemName: "arrow.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        }
-                        .foregroundStyle(DSColor.textPrimary)
-                        Text(verbatim: model.mealBudgets?[meal].map { "\(eaten) / \($0) kcal" } ?? "\(eaten) kcal")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        Group {
+            if compact, !typeSize.isAccessibilitySize {
+                // One row to swipe through: two rows do not fit on a short page.
+                ScrollView(.horizontal) {
+                    HStack(spacing: Spacing.sm + 2) {
+                        ForEach(MealType.allCases, id: \.self) { tile($0).containerRelativeFrame(.horizontal) { width, _ in width * 0.44 } }
                     }
-                    Spacer(minLength: 0)
+                    .scrollTargetLayout()
                 }
-                .contentShape(Rectangle())
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+            } else {
+                let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.sm + 2), count: typeSize.isAccessibilitySize ? 1 : 2)
+                LazyVGrid(columns: columns, spacing: Spacing.sm + 2) {
+                    ForEach(MealType.allCases, id: \.self) { tile($0) }
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("nutrition-meal-\(meal.rawValue)")
-            Button { onAdd(meal) } label: {
-                Image(systemName: "plus").font(.title3.weight(.bold)).foregroundStyle(DSColor.textPrimary)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 40, height: 40).background(DSColor.surfaceOverlay, in: Circle())
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .accessibilityLabel(Text("nutrition.add.more"))
-            .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
         }
-        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
+        .environment(\.colorScheme, .dark)
+        .screenIdentifier("nutrition-meals")
     }
-}
 
-/// The meal's illustration on a quiet disc, ringed by how much of the meal's share of the day is eaten.
-private struct MealBadge: View {
-    /// Asset name of the meal's illustration.
-    let image: String
-    /// Eaten over the meal's budget; nil before a target is set, when the ring is left out.
-    let share: Double?
-    let tint: Color
-
-    var body: some View {
-        ZStack {
-            Circle().fill(DSColor.surfaceRaised)
-            if let share, share > 0 {
-                Circle().trim(from: 0, to: min(share, 1))
-                    .stroke(share > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .dsAnimation(.easeOut(duration: 0.6), value: share)
+    private func tile(_ meal: MealType) -> some View {
+        let eaten = Int(model.calories(for: meal).rounded())
+        let budget = model.mealBudgets?[meal]
+        let share = budget.map { Double(eaten) / Double(max($0, 1)) }
+        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+        return Button { onOpen(meal) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer(minLength: 0)
+                Text(meal.titleKey).font(DSFont.headline.weight(.bold)).foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(verbatim: budget.map { "\(eaten) / \($0) kcal" } ?? "\(eaten) kcal")
+                    .font(DSFont.footnote.weight(.medium)).monospacedDigit().foregroundStyle(.white.opacity(0.8))
+                    .contentTransition(.numericText(value: Double(eaten)))
             }
-            Image(image).resizable().scaledToFit().frame(width: 30, height: 30)
+            .padding(.horizontal, Spacing.sm + 4).padding(.vertical, Spacing.sm + 2)
+            .frame(maxWidth: .infinity, minHeight: compact ? 92 : 102, alignment: .leading)
+            .background {
+                Color.black
+                    .overlay { Image(meal.photoName).resizable().scaledToFill().offset(y: -Spacing.sm).scaleEffect(1.12) }
+                    .overlay {
+                        LinearGradient(colors: [.black.opacity(0), .black.opacity(0.92)], startPoint: UnitPoint(x: 0.5, y: 0.2), endPoint: .bottom)
+                    }
+            }
+            .overlay(alignment: .bottomLeading) { if let share, share > 0 { meter(share) } }
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(
+                LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1
+            ))
+            .contentShape(shape)
         }
-        .frame(width: 44, height: 44)
+        .buttonStyle(PressScaleStyle())
+        .accessibilityIdentifier("nutrition-meal-\(meal.rawValue)")
+        .overlay(alignment: .topTrailing) { addButton(meal) }
+    }
+
+    private func addButton(_ meal: MealType) -> some View {
+        Button { onAdd(meal) } label: {
+            Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(.black)
+                .frame(width: 34, height: 34).background(.white, in: Circle())
+                .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel(Text("\(Text("nutrition.add.more")), \(Text(meal.titleKey))"))
+        .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
+    }
+
+    /// How much of the meal's share is eaten, along the tile's lower edge.
+    private func meter(_ share: Double) -> some View {
+        GeometryReader { proxy in
+            Rectangle().fill(share > 1 ? DSColor.warning : tint)
+                .frame(width: proxy.size.width * min(share, 1), height: 4)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .dsAnimation(DSMotion.draw, value: share)
+        }
         .accessibilityHidden(true)
     }
 }
@@ -157,6 +166,7 @@ struct MealDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel(Text("nutrition.add.more"))
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .accessibilityIdentifier("nutrition-meal-detail")
     }

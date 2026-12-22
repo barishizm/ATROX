@@ -33,6 +33,7 @@ import Testing
 
     @Test func chartYScaleEndsOnARoundGridlineAboveTheTopValue() {
         #expect(ExerciseHistoryView.yScale(max: 0).top == 100 && ExerciseHistoryView.yScale(max: 0).step == 25)
+        #expect(ExerciseHistoryView.yScale(max: 9, whole: true).step == 5 && ExerciseHistoryView.yScale(max: 3, whole: true).step == 1)
         #expect(ExerciseHistoryView.yScale(max: 50).top == 60 && ExerciseHistoryView.yScale(max: 50).step == 20)
         #expect(ExerciseHistoryView.yScale(max: 100).top == 150 && ExerciseHistoryView.yScale(max: 100).step == 50)
         for value in [7.5, 42, 50, 137.5, 600, 12_345] {

@@ -80,6 +80,7 @@ struct AddMeasurementView: View {
                         .accessibilityIdentifier("measurement-done")
                 }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             if weightText.isEmpty, let kg = model.latestWeightKg {
@@ -109,7 +110,7 @@ struct AddMeasurementView: View {
         } message: {
             Text("measurements.photos.info.message")
         }
-        .accessibilityIdentifier("add-measurement-screen")
+        .screenIdentifier("add-measurement-screen")
     }
 
     // MARK: Rows
@@ -188,13 +189,13 @@ struct AddMeasurementView: View {
     private func number(_ text: String) -> Double?? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return .some(nil) }
-        guard let value = try? Double(trimmed, format: .number.locale(locale)), value.isFinite else { return nil }
+        guard let value = WeightFormat.number(from: trimmed) else { return nil }
         return .some(value)
     }
 
     /// The form as stored values, or nil when any field holds something unreadable or out of range.
     private func readInput() -> (kg: Double, fat: Double?, tape: BodyCircumferences)? {
-        guard let kg = WeightFormat.kilograms(from: weightText, unit: model.weightUnit, locale: locale),
+        guard let kg = WeightFormat.kilograms(from: weightText, unit: model.weightUnit),
               OnboardingRules.isValidWeight(kg: kg),
               case .some(let fat) = number(fatText), fat.map({ (2...70).contains($0) }) ?? true else { return nil }
         var circumferences = BodyCircumferences()

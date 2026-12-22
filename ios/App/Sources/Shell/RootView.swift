@@ -15,15 +15,11 @@ struct RootView: View {
             case .signedOut: AuthFlowView(model: container.authFlow)
             case .needsOnboarding: OnboardingFlowView()
             case .ready:
-                MainTabView().overlay {
-                    if let sync = container.sync, case .restoring(let progress) = sync.phase {
-                        RestoreProgressView(progress: progress).transition(.opacity)
-                    }
-                }
+                MainTabView().overlay { if let sync = container.sync { RestoreOverlay(sync: sync) } }
             }
         }
         .id(root.epoch)
-        .animation(.default, value: root.state)
+        .dsAnimation(DSMotion.move, value: root.state)
         .task { await root.start() }
         // Sync follows the session (P045): sign-in starts it (with the first restore).
         .task(id: SessionKey(state: root.state, epoch: root.epoch)) {
@@ -47,9 +43,14 @@ struct RootView: View {
             // Google returns through its reversed-client-ID scheme; everything else is a Supabase auth link
             // (email confirmation, password reset) on the app's deep-link scheme.
             if GIDSignIn.sharedInstance.handle(url) { return }
+            // "Copy to ATROX" from the share sheet of another app; opens once the main shell is up.
+            if url.isFileURL { return container.importRequest = ImportRequest(file: url) }
             // Navigation links (friend invites, tabs) wait in the router until the main shell is up.
             if container.deepLinks.receive(url: url) { return }
-            Task { _ = await container.authService?.handle(url: url) }
+            Task {
+                _ = await container.authService?.handle(url: url)
+                await container.resolveGuestLink()
+            }
         }
     }
 }

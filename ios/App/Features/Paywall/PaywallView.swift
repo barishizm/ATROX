@@ -5,11 +5,15 @@ import SwiftUI
 /// The subscription paywall (P091): value proposition, plan choice, clear renewal terms, Restore, Terms and Privacy.
 /// `feature` is the locked thing that brought the user here; it only changes the headline.
 struct PaywallView: View {
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 32
     var feature: ProFeature?
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var model: PaywallModel?
+    @State private var showsAccountSheet = false
+    /// Status and navigation bar: the photograph starts behind them.
+    @State private var topInset: CGFloat = 0
 
     var body: some View {
         Group {
@@ -21,6 +25,7 @@ struct PaywallView: View {
         }
         .background(DSColor.background)
         .navigationTitle("paywall.main.title")
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil {
@@ -29,7 +34,7 @@ struct PaywallView: View {
             }
             await model?.load()
         }
-        .accessibilityIdentifier("paywall")
+        .screenIdentifier("paywall")
     }
 
     private static func analyticsSource(_ feature: ProFeature?) -> AnalyticsEvent.PaywallSource {
@@ -46,29 +51,33 @@ struct PaywallView: View {
     private func content(_ model: PaywallModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                header
+                PhotoHero(art: feature == .foodAnalysisUnlimited ? .meal : .deadlift, topInset: topInset, opening: 190) { header }
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                 benefits
                 if model.isPro {
                     proState(model)
                 } else {
                     plans(model)
-                    buyButton(model)
+                    if container.isGuest { accountFirst } else { buyButton(model) }
                     terms(model)
                 }
                 footer(model)
+                }
+                .padding(.horizontal, Spacing.md)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
-            .padding(Spacing.md)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Spacing.md)
         }
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
     }
 
     // MARK: Sections
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Image(systemName: "bolt.fill").font(.largeTitle).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-            Text(feature.map(Self.headline) ?? "paywall.headline").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text(feature.map(Self.headline) ?? "paywall.headline").dsHero(size: 46, weight: .black).foregroundStyle(DSColor.textPrimary)
             Text("paywall.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
@@ -87,14 +96,28 @@ struct PaywallView: View {
         }
     }
 
+    private struct Benefit: Identifiable {
+        let icon: String
+        let text: LocalizedStringKey
+        let features: Set<ProFeature>
+        var id: String { icon }
+    }
+
+    private static let allBenefits = [
+        Benefit(icon: "bubble.left.and.text.bubble.right", text: "paywall.benefit.coach", features: [.coachUnlimited, .proactiveCoach]),
+        Benefit(icon: "chart.line.uptrend.xyaxis", text: "paywall.benefit.forecast", features: [.forecast]),
+        Benefit(icon: "person.3", text: "paywall.benefit.groups", features: [.allReferenceGroups, .fullInsightHistory]),
+        Benefit(icon: "square.and.arrow.up", text: "paywall.benefit.share", features: [.advancedShareCards]),
+        Benefit(icon: "camera.viewfinder", text: "paywall.benefit.food", features: [.foodAnalysisUnlimited])
+    ]
+
+    /// What the person tapped comes first.
     private var benefits: some View {
-        Card {
+        let asked = Self.allBenefits.filter { benefit in feature.map(benefit.features.contains) ?? false }
+        let rest = Self.allBenefits.filter { benefit in !asked.contains { $0.id == benefit.id } }
+        return Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                benefit("bubble.left.and.text.bubble.right", "paywall.benefit.coach")
-                benefit("chart.line.uptrend.xyaxis", "paywall.benefit.forecast")
-                benefit("person.3", "paywall.benefit.groups")
-                benefit("square.and.arrow.up", "paywall.benefit.share")
-                benefit("camera.viewfinder", "paywall.benefit.food")
+                ForEach(asked + rest) { benefit($0.icon, $0.text) }
             }
         }
         .accessibilityIdentifier("paywall-benefits")
@@ -102,7 +125,7 @@ struct PaywallView: View {
 
     private func benefit(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: icon).foregroundStyle(DSColor.accent).frame(width: 24).accessibilityHidden(true)
+            Image(systemName: icon).foregroundStyle(DSColor.accent).frame(width: iconWidth).accessibilityHidden(true)
             Text(text).font(DSFont.body).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -115,6 +138,7 @@ struct PaywallView: View {
             } else {
                 Text("paywall.plans.unavailable").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     .accessibilityIdentifier("paywall-plans-unavailable")
+                SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await model.load() } }
             }
         } else {
             VStack(spacing: Spacing.sm) {
@@ -150,12 +174,22 @@ struct PaywallView: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected ? DSColor.accent : .clear, lineWidth: 2))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(isSelected ? DSColor.accent : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(product.period == .year ? "paywall-plan-yearly" : "paywall-plan-monthly")
+    }
+
+    /// A subscription has to belong to somebody: the coach and the photo analysis run on the server for an account.
+    private var accountFirst: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("guest.paywall").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            PrimaryButton("guest.create") { showsAccountSheet = true }
+                .accessibilityIdentifier("paywall-create-account")
+        }
+        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
     }
 
     private func buyButton(_ model: PaywallModel) -> some View {
@@ -203,7 +237,7 @@ struct PaywallView: View {
     }
 
     private func periodName(_ product: PurchaseProduct) -> String {
-        product.period == .year ? String(localized: "paywall.period.year") : String(localized: "paywall.period.month")
+        product.period == .year ? LocalizedText.text("paywall.period.year", locale: locale) : LocalizedText.text("paywall.period.month", locale: locale)
     }
 
     private func proState(_ model: PaywallModel) -> some View {

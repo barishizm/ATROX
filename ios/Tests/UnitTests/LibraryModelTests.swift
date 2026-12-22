@@ -96,4 +96,32 @@ import Testing
         #expect(model.sections.last?.items.first?.nameTr == "Bench Press")
         #expect(model.sections.last?.items.map(\.id) == ["bench", "curl", "plank", "pushup"])
     }
+
+    /// "Recently used" is what was trained, latest first; exercises only picked for a program follow.
+    @Test func recentsComeFromTheWorkoutHistory() async throws {
+        let container = try DataStore.inMemory()
+        let userId = UUID()
+        let ids = ["bench", "curl", "plank"]
+        let package = CatalogPackage(version: 1, checksum: "t", exercises: ids.map {
+            record($0, en: $0, tr: $0, equipment: nil, muscle: "chest")
+        })
+        try await CatalogService(modelContainer: container, bundled: { package }).bootstrap()
+        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
+        for (offset, id) in [(-2, "bench"), (-1, "curl")] {
+            let start = Date(timeIntervalSinceNow: Double(offset) * 86_400)
+            let done = SetInput(weightKg: 20, reps: 8, isCompleted: true)
+            try await workouts.start(
+                WorkoutDraft(name: nil, startedAt: start, endedAt: start.addingTimeInterval(600), source: .manual, exercises: [
+                    WorkoutExerciseDraft(ref: .catalog(id), sets: [done]),
+                ]), userId: userId
+            )
+        }
+        let defaults = try #require(UserDefaults(suiteName: "lib-\(UUID().uuidString)"))
+        let lists = ExerciseLists(userId: userId, defaults: defaults)
+        lists.noteUsed(["bench", "plank"])
+        let model = LibraryModel(modelContainer: container, userId: userId, lists: lists)
+        await model.load()
+        #expect(model.sections.first?.kind == .recent)
+        #expect(model.sections.first?.items.map(\.id) == ["curl", "bench", "plank"])
+    }
 }

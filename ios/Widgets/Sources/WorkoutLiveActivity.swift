@@ -23,7 +23,9 @@ struct WorkoutLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if rest != nil {
-                        RestRow()
+                        RestRow(setId: context.state.setId)
+                    } else if let setId = context.state.setId {
+                        CompleteButton(setId: setId)
                     } else if context.state.isFinished {
                         Text(verbatim: summary(context.state)).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -48,6 +50,16 @@ enum LiveStyle {
     static let accent = Color(red: 0x8C / 255, green: 0xAD / 255, blue: 0xFA / 255)
     static let accentFill = Color(red: 0x3A / 255, green: 0x6B / 255, blue: 0xE0 / 255)
     static let background = Color(red: 0x16 / 255, green: 0x18 / 255, blue: 0x1D / 255)
+    /// `Palette.dark.levels`, Beginner to Elite.
+    private static let levels: [(Double, Double, Double)] = [
+        (0x9A, 0xA3, 0xB2), (0x5B, 0xB8, 0xF0), (0x4F, 0xCD, 0xB4), (0xE9, 0xB9, 0x49), (0xF0, 0x90, 0x4A), (0xB7, 0x9A, 0xF5),
+    ]
+
+    static func level(_ index: Int?) -> Color {
+        guard let index, levels.indices.contains(index) else { return accent }
+        let (red, green, blue) = levels[index]
+        return Color(red: red / 255, green: green / 255, blue: blue / 255)
+    }
 }
 
 // MARK: Content
@@ -83,9 +95,12 @@ private struct ExerciseLabel: View {
             Text("liveactivity.finished").font(.headline).foregroundStyle(LiveStyle.accent)
         } else {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: state.exerciseName).font(.headline).lineLimit(1)
-                Text(verbatim: "\(state.setNumber)/\(state.setCount)")
-                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                Text(verbatim: state.exerciseName).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                HStack(spacing: 6) {
+                    Text(verbatim: "\(state.setNumber)/\(state.setCount)").foregroundStyle(.secondary)
+                    if let target = state.target { Text(verbatim: target).fontWeight(.semibold) }
+                }
+                .font(.subheadline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
     }
@@ -138,13 +153,34 @@ private struct CompactClock: View {
     }
 }
 
+/// Logs the set as shown without unlocking the phone.
+private struct CompleteButton: View {
+    let setId: UUID
+
+    var body: some View {
+        Button(intent: CompleteSetIntent(setId: setId)) {
+            Label("liveactivity.complete", systemImage: "checkmark").frame(maxWidth: .infinity)
+        }
+        .tint(LiveStyle.accentFill)
+        .buttonStyle(.borderedProminent)
+    }
+}
+
 private struct RestRow: View {
+    /// The set to do next, for someone who starts before the rest is over.
+    let setId: UUID?
+
     var body: some View {
         HStack(spacing: 12) {
             Button(intent: SkipRestIntent()) { Text("liveactivity.skip").frame(maxWidth: .infinity) }
                 .tint(LiveStyle.accent)
             Button(intent: ExtendRestIntent()) { Text("liveactivity.extend").frame(maxWidth: .infinity) }
                 .tint(LiveStyle.accent)
+            if let setId {
+                Button(intent: CompleteSetIntent(setId: setId)) { Image(systemName: "checkmark").frame(maxWidth: .infinity) }
+                    .tint(LiveStyle.accent)
+                    .accessibilityLabel("liveactivity.complete")
+            }
         }
         .buttonStyle(.bordered)
     }
@@ -163,6 +199,8 @@ private struct LockScreenView: View {
                     Text(verbatim: attributes.workoutName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     ExerciseLabel(state: state)
                 }
+                // A running clock asks for all the width it can get; the name needs it more.
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 if let rest {
                     VStack(alignment: .trailing, spacing: 0) {
@@ -180,7 +218,11 @@ private struct LockScreenView: View {
                     }
                 }
             }
-            if rest != nil { RestRow() }
+            if rest != nil {
+                RestRow(setId: state.setId)
+            } else if let setId = state.setId {
+                CompleteButton(setId: setId)
+            }
         }
         .foregroundStyle(.white)
     }

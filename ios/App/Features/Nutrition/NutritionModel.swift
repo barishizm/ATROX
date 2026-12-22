@@ -13,11 +13,13 @@ struct NutritionProfile: Sendable, Equatable {
     var weightUnit: WeightUnit = .kilograms
 
     /// The automatic target; nil until there is a weight.
-    var autoTarget: NutritionTargetValues? {
+    var autoTarget: NutritionTargetValues? { autoTarget(activity: activity) }
+
+    func autoTarget(activity: ActivityLevel) -> NutritionTargetValues? {
         guard let weightKg else { return nil }
         return NutritionTargetCalculator.target(for: .init(
             sex: sex, ageYears: ageYears, heightCm: heightCm, weightKg: weightKg, goal: goal,
-            activity: ActivityLevel.from(weeklyFrequency: weeklyFrequency)
+            activity: activity
         ))
     }
 
@@ -29,7 +31,9 @@ struct NutritionProfile: Sendable, Equatable {
 @Observable
 final class NutritionModel {
     let userId: UUID
-    private(set) var day: Date
+    private(set) var day: Date { didSet { followsToday = isToday } }
+    /// The diary was left open on what was today at the time, not on a day somebody picked: after midnight it moves on.
+    @ObservationIgnored private var followsToday = true
     private(set) var summary: NutritionDay = .empty
     private(set) var target: NutritionTargetInput?
     var profile: NutritionProfile?
@@ -105,6 +109,7 @@ final class NutritionModel {
 
     func load() async {
         failed = false
+        if followsToday, !isToday { day = now() }
         profile = await loadProfile()
         await reloadDiary()
         await reloadBurned()
@@ -148,6 +153,11 @@ final class NutritionModel {
         }
     }
 
+    /// What was logged before, best guess for `meal` first.
+    func loggedFoods(for meal: MealType) async -> [FoodEntryInput] {
+        (try? await repository.loggedFoods(userId: userId, since: now().addingTimeInterval(-LoggedFoods.window), for: meal)) ?? []
+    }
+
     func update(id: UUID, with input: FoodEntryInput) async -> Bool {
         do {
             _ = try await repository.update(id: id, with: input)
@@ -159,10 +169,16 @@ final class NutritionModel {
         }
     }
 
-    func delete(id: UUID) async {
-        try? await repository.delete(id: id)
-        try? await reloadDay()
-        try? await reloadTrackedDays()
+    @discardableResult
+    func delete(id: UUID) async -> Bool {
+        do {
+            try await repository.delete(id: id)
+            try await reloadDay()
+            try await reloadTrackedDays()
+            return true
+        } catch {
+            return false
+        }
     }
 
     @discardableResult

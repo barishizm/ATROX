@@ -54,6 +54,21 @@ struct ProgressPhotoStore: Sendable {
         }
     }
 
+    /// The photos follow the weigh-ins to another owner (a guest who gets an account).
+    func move(from old: UUID, to new: UUID) throws {
+        let files = FileManager.default
+        let source = folder(old), target = folder(new)
+        guard files.fileExists(atPath: source.path(percentEncoded: false)) else { return }
+        try files.createDirectory(at: target, withIntermediateDirectories: true)
+        for file in try files.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
+            let place = target.appending(path: file.lastPathComponent)
+            if !files.fileExists(atPath: place.path(percentEncoded: false)) { try files.moveItem(at: file, to: place) }
+        }
+        try? files.removeItem(at: source)
+    }
+
+    func deleteAll(userId: UUID) { try? FileManager.default.removeItem(at: folder(userId)) }
+
     /// Every user's photos on this device (sign-out).
     func deleteAll() {
         try? FileManager.default.removeItem(at: root)

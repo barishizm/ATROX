@@ -98,7 +98,7 @@ struct MilestoneBadge: View {
                         .foregroundStyle(DSColor.onHighlight)
                         .frame(minWidth: 18, minHeight: 18)
                         .background(DSColor.highlightFill, in: Circle())
-                        .overlay(Circle().strokeBorder(Color.black, lineWidth: 2))
+                        .overlay(Circle().strokeBorder(DSColor.background, lineWidth: 2))
                         .offset(x: 5, y: 5)
                 }
             }
@@ -118,7 +118,7 @@ struct LevelRow: View {
                 .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(tint)
                 .frame(width: 44, height: 44)
-                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 if let progress {
@@ -185,11 +185,12 @@ struct MilestoneSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.done") { dismiss() }.accessibilityIdentifier("milestone-done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.black)
-        .accessibilityIdentifier("milestone-sheet")
+        .presentationBackground(DSColor.background)
+        .screenIdentifier("milestone-sheet")
     }
 
     private func rungRow(_ rung: Int, milestone: Milestone) -> some View {

@@ -172,6 +172,26 @@ private enum Failure: Error { case notReady(ScoreOutcome) }
         #expect(!overall.isEmpty)
     }
 
+    /// Adding old training and taking it back leaves the months before as they were: the body weight of the day counts,
+    /// not today's, and no reference group loses its history.
+    @Test func rebuildingTheHistoryIsRepeatable() async throws {
+        let env = try await ScoreEnv()
+        let old = env.clock.now.addingTimeInterval(-40 * 86_400)
+        let context = ModelContext(env.container)
+        for row in try context.fetch(FetchDescriptor<BodyMeasurement>()) { row.date = env.clock.now.addingTimeInterval(-100 * 86_400) }
+        try context.save()
+        await env.service.backfillIfNeeded(userId: testUser)
+        let before = await env.service.history(userId: testUser, scope: .exercise, key: bench, population: .gym)
+
+        _ = try await SwiftDataMeasurementRepository(modelContainer: env.container, clock: env.clock.closure)
+            .add(MeasurementInput(date: env.clock.now, weightKg: 110), userId: testUser)
+        await env.service.rebuildHistory(userId: testUser)
+        let after = await env.service.history(userId: testUser, scope: .exercise, key: bench, population: .gym)
+        #expect(after.map(\.date) == before.map(\.date))
+        for (a, b) in zip(after, before) where b.date < old { #expect(abs(a.score - b.score) < 1e-9) }
+        #expect(try #require(after.last).score != #require(before.last).score, "today is scored at today's weight")
+    }
+
     @Test func referenceGroupChangesTheScoreWithoutStoring() async throws {
         let env = try await ScoreEnv()
         let gym = try #require(await env.service.evaluation(userId: testUser, exerciseId: bench, population: .gym))

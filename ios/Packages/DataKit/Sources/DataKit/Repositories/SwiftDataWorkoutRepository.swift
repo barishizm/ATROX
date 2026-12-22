@@ -115,6 +115,16 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         ).map(\.startedAt)
     }
 
+    /// Workouts finished in this app: not brought from another one, and not the sets told in the first questions.
+    public func finishedHereCount(userId: UUID) throws -> Int {
+        let imported = WorkoutSource.imported.rawValue, told = WorkoutSource.onboarding.rawValue
+        return try modelContext.fetchCount(FetchDescriptor<Workout>(
+            predicate: #Predicate {
+                $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.sourceRaw != imported && $0.sourceRaw != told
+            }
+        ))
+    }
+
     // MARK: Exercises and sets
 
     @discardableResult
@@ -136,12 +146,37 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         try modelContext.save()
     }
 
+    public func updateSuperset(exerciseId: UUID, group: Int?) throws {
+        if let group, group < 1 { throw DataError.invalidValue("supersetGroup") }
+        let model = try live(WorkoutExercise.self, id: exerciseId)
+        guard model.supersetGroup != group else { return }
+        model.supersetGroup = group
+        model.markPending(at: clock())
+        try modelContext.save()
+    }
+
     public func removeExercise(id: UUID) throws {
         let model = try live(WorkoutExercise.self, id: id)
         let now = clock()
         for set in try sets(of: [id]) { set.markDeleted(at: now) }
         model.markDeleted(at: now)
         Ordering.compact(try exercises(of: model.workoutId).filter { $0.id != id }, at: now)
+        try modelContext.save()
+    }
+
+    public func restoreExercise(id: UUID) throws {
+        var descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        guard let model = try modelContext.fetch(descriptor).first, let deletedAt = model.deletedAt else { return }
+        let now = clock()
+        // Sets removed one by one before the exercise stay removed.
+        let sets = try modelContext.fetch(
+            FetchDescriptor<SetEntry>(predicate: #Predicate { $0.workoutExerciseId == id && $0.deletedAt == deletedAt })
+        )
+        for set in sets { set.deletedAt = nil; set.markPending(at: now) }
+        Ordering.reinsert(model, among: try exercises(of: model.workoutId), at: now)
+        model.deletedAt = nil
+        model.markPending(at: now)
         try modelContext.save()
     }
 
@@ -165,6 +200,20 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return Self.snapshot(of: model)
     }
 
+    public func insertSetsFirst(workoutExerciseId: UUID, inputs: [SetInput]) throws {
+        let exercise = try live(WorkoutExercise.self, id: workoutExerciseId)
+        let now = clock()
+        let valid = try inputs.map { try $0.validated() }
+        for entry in try sets(of: [workoutExerciseId]) {
+            entry.position += valid.count
+            entry.markPending(at: now)
+        }
+        for (position, input) in valid.enumerated() {
+            modelContext.insert(SetEntry(userId: exercise.userId, workoutExerciseId: workoutExerciseId, position: position, input: input, now: now))
+        }
+        try modelContext.save()
+    }
+
     public func updateSet(id: UUID, with input: SetInput) throws {
         let model = try live(SetEntry.self, id: id)
         model.apply(try input.validated())
@@ -177,6 +226,17 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         let now = clock()
         model.markDeleted(at: now)
         Ordering.compact(try sets(of: [model.workoutExerciseId]).filter { $0.id != id }, at: now)
+        try modelContext.save()
+    }
+
+    public func restoreSet(id: UUID) throws {
+        var descriptor = FetchDescriptor<SetEntry>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        guard let model = try modelContext.fetch(descriptor).first, model.deletedAt != nil else { return }
+        let now = clock()
+        Ordering.reinsert(model, among: try sets(of: [model.workoutExerciseId]), at: now)
+        model.deletedAt = nil
+        model.markPending(at: now)
         try modelContext.save()
     }
 

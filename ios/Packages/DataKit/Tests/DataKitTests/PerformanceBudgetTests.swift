@@ -99,6 +99,37 @@ import Testing
         print("PERF score no-change: \(unchanged)"); #expect(unchanged < .seconds(1), "no-change refresh took \(unchanged)")
     }
 
+    /// The tap a lifter makes twenty times a workout, after three years of training, on a real store file.
+    @Test func completingASetAfterALongHistoryStaysUnderBudget() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let container = try DataStore.onDisk(directory: folder)
+        let repo = SwiftDataWorkoutRepository(modelContainer: container)
+        let ids = (0..<8).map { "exercise-\($0)" }
+        func draft(_ start: Date, done: Bool) -> WorkoutDraft {
+            WorkoutDraft(name: "Full", startedAt: start, endedAt: done ? start.addingTimeInterval(3600) : nil, exercises: ids.map { id in
+                WorkoutExerciseDraft(ref: .catalog(id), sets: (0..<4).map { _ in SetInput(weightKg: 80, reps: 8, isCompleted: done) })
+            })
+        }
+        for week in 1...450 { try await repo.start(draft(Date(timeIntervalSinceNow: -Double(week) * 2.4 * 86_400), done: true), userId: testUser) }
+        _ = try await repo.start(draft(Date(), done: false), userId: testUser)
+
+        let session = await WorkoutSession(userId: testUser, workouts: repo, records: SwiftDataPersonalRecordService(modelContainer: container))
+        let clock = ContinuousClock()
+        let opening = try await clock.measure { _ = try await session.restore() }
+        let sets = try #require(await session.workout).exercises.flatMap(\.sets).map(\.id)
+        // The first set of an exercise builds its records from the whole history, once.
+        let first = try await clock.measure { _ = try await session.completeSet(sets[0]) }
+        var next = 1
+        let later = try await median(runs: 3) {
+            _ = try await session.completeSet(sets[next])
+            next += 1
+        }
+        print("PERF live workout: open \(opening), first set \(first), set \(later)")
+        #expect(opening < .seconds(5) && first < .seconds(2) && later < .milliseconds(500), "open \(opening), first \(first), set \(later)")
+    }
+
     @Test func trainingReadsOverLongHistoryStayUnderBudget() async throws {
         let container = try DataStore.inMemory()
         let clock = TestClock()

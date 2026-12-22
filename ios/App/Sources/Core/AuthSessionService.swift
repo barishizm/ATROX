@@ -48,7 +48,8 @@ struct AuthSessionService: SessionService {
         guard let user = Self.user(in: state), !user.onboardingComplete, completion.isComplete(userId: user.id) else {
             return Self.status(for: state)
         }
-        try? await auth.markOnboardingComplete()
+        // Not awaited: the launch screen would stay up until the server answered.
+        Task { [auth] in try? await auth.markOnboardingComplete() }
         return .signedIn(onboardingComplete: true)
     }
 

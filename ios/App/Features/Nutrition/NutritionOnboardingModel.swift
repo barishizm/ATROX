@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 enum QuizStep: Hashable {
-    case intro, weight, goalWeight, pace, activity, cooking, time, diet, plan
+    case weight, goalWeight, pace, activity, cooking, time, diet, plan
 }
 
 /// Kitchen answers of the first-run quiz, kept on the device for the recipes page.
@@ -15,7 +15,7 @@ struct NutritionPreferences: Codable, Equatable {
     private static func key(_ userId: UUID) -> String { "nutrition.preferences.\(userId.uuidString)" }
     private static func doneKey(_ userId: UUID) -> String { "nutrition.quiz.done.\(userId.uuidString)" }
 
-    /// Whether the quiz was answered or skipped; it opens by itself only once.
+    /// Whether the quiz was answered or skipped; after that "Set daily target" opens the numbers.
     static func quizFinished(userId: UUID) -> Bool { UserDefaults.standard.bool(forKey: doneKey(userId)) }
     static func markQuizFinished(userId: UUID) { UserDefaults.standard.set(true, forKey: doneKey(userId)) }
 
@@ -28,7 +28,7 @@ struct NutritionPreferences: Codable, Equatable {
     }
 }
 
-/// The first-run quiz (part 2 of sign-up): an intro card, then up to seven short questions, then a daily plan the user can still edit.
+/// The food questions behind "Set daily target": up to seven short ones, then a daily plan the user can still edit.
 @MainActor
 @Observable
 final class NutritionOnboardingModel {
@@ -62,13 +62,14 @@ final class NutritionOnboardingModel {
             time = preferences.time
             diet = preferences.diet
         }
+        prefillStep()
     }
 
     var wantsChange: Bool { goal == .fatLoss || goal == .muscleGain }
 
     var steps: [QuizStep] {
         // The goal and the current weight were answered in the sign-up questions; only a missing weight is asked again.
-        var list: [QuizStep] = [.intro]
+        var list: [QuizStep] = []
         if profile.weightKg == nil { list.append(.weight) }
         if wantsChange { list += [.goalWeight, .pace] }
         return list + [.activity, .cooking, .time, .diet, .plan]
@@ -99,6 +100,11 @@ final class NutritionOnboardingModel {
     func next() {
         guard index < steps.count - 1 else { return }
         index += 1
+        prefillStep()
+    }
+
+    /// Starting values of a question that depends on earlier answers.
+    private func prefillStep() {
         if step == .goalWeight, goalWeight == 0 {
             // Matches the wheel's steps: half a kilo, or a whole pound.
             let target = weight * (goal == .fatLoss ? 0.9 : 1.05)

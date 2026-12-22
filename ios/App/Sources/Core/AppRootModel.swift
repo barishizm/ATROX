@@ -19,6 +19,10 @@ final class AppRootModel {
     /// rebuilds on it, so a swap that happens within one render pass still tears the old session down.
     private(set) var epoch = 0
 
+    /// True while someone uses the app without an account: what the server says about its session does not concern them,
+    /// not even an event that was already on its way when they started.
+    @ObservationIgnored var hasLocalSession: @MainActor () -> Bool = { false }
+
     private let service: any SessionService
     private var updatesTask: Task<Void, Never>?
     /// The pending write of the completion flag; tests await it.
@@ -57,6 +61,13 @@ final class AppRootModel {
         completionTask = Task { [service] in await service.markOnboardingComplete() }
     }
 
+    /// The open session belongs to someone else from now on (a guest got an account): everything built for the old one is
+    /// torn down and rebuilt.
+    func sessionWasReplaced(onboardingComplete: Bool) {
+        epoch += 1
+        state = onboardingComplete ? .ready : .needsOnboarding
+    }
+
     func signOut() async {
         guard state == .needsOnboarding || state == .ready else {
             return Log.app.info("Ignored signOut in state \(state)", privacy: .public)
@@ -78,6 +89,7 @@ final class AppRootModel {
     }
 
     private func applyExternal(_ status: SessionStatus) {
+        guard !hasLocalSession() else { return }
         switch (status, state) {
         case (.signedOut, .needsOnboarding), (.signedOut, .ready):
             epoch += 1

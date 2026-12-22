@@ -12,20 +12,26 @@ enum WorkoutActivityMapper {
         )
     }
 
-    /// Live content of a running workout. The current exercise is the first one with an open set (the last one when
-    /// everything is done); the current set is the first open one in it.
+    /// Live content of a running workout: the exercise of the set to do now (the last one when everything is done), and
+    /// how far along that exercise is.
     static func state(
-        workout: WorkoutSnapshot, rest: RestTimerController.Run?, now: Date, name: (ExerciseRef) -> String
+        workout: WorkoutSnapshot, order: WorkoutOrder? = nil, rest: RestTimerController.Run?, now: Date,
+        target: (SetSnapshot) -> String? = { _ in nil }, name: (ExerciseRef) -> String
     ) -> State {
         let exercises = workout.exercises
-        let current = exercises.first { $0.sets.contains { !$0.input.isCompleted } } ?? exercises.last
+        let order = order ?? WorkoutOrder(workout)
+        let current = exercises.first { $0.id == order.currentExercise } ?? exercises.last
         let sets = current?.sets ?? []
+        // Only a set whose numbers are known can be logged from there.
+        let open = sets.first { $0.id == order.current && !$0.input.isCompleted }
+        let lift = open.flatMap(target)
         let done = sets.filter(\.input.isCompleted).count
         let all = exercises.flatMap(\.sets)
         let activeRest = rest.flatMap { $0.endsAt > now ? $0 : nil }
         return State(
             exerciseName: current.map { name($0.ref) } ?? "",
             setNumber: sets.isEmpty ? 0 : min(done + 1, sets.count), setCount: sets.count,
+            setId: lift == nil ? nil : open?.id, target: lift,
             completedSets: all.filter(\.input.isCompleted).count, totalSets: all.count,
             restStart: activeRest?.startedAt, restEnd: activeRest?.endsAt, endedAt: nil
         )
@@ -36,6 +42,8 @@ enum WorkoutActivityMapper {
         var final = state
         final.restStart = nil
         final.restEnd = nil
+        final.setId = nil
+        final.target = nil
         final.endedAt = endedAt
         return final
     }

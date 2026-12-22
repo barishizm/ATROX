@@ -147,7 +147,7 @@ private struct LockedRow: View {
             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
             .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .accessibilityIdentifier("section-locked")
+            .screenIdentifier("section-locked")
     }
 }
 
@@ -198,7 +198,7 @@ private struct ActivityList: View {
                 if index > 0 { Rectangle().fill(DSColor.separator).frame(height: 0.5).padding(.leading, Spacing.md) }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(workout.name.isEmpty ? String(localized: "social.activity.untitled", locale: locale) : workout.name)
+                        Text(workout.name.isEmpty ? LocalizedText.text("social.activity.untitled", locale: locale) : workout.name)
                             .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                         Spacer(minLength: Spacing.sm)
                         Text(workout.startedAt, format: .dateTime.day().month(.abbreviated).locale(locale))

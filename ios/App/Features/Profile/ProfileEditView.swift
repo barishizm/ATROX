@@ -29,13 +29,18 @@ struct ProfileEditView: View {
 
     private func form(_ edit: ProfileEditModel) -> some View {
         @Bindable var edit = edit
-        return Form {
+        return WorkoutForm {
             Section("profile.edit.section.identity") {
-                TextField("onboarding.name.first", text: $edit.firstName)
-                    .textContentType(.givenName)
-                    .accessibilityIdentifier("profile-edit-first-name")
-                TextField("onboarding.name.last", text: $edit.lastName)
-                    .textContentType(.familyName)
+                LabeledContent("onboarding.name.first") {
+                    TextField("onboarding.name.first", text: $edit.firstName).multilineTextAlignment(.trailing)
+                        .textContentType(.givenName)
+                        .accessibilityIdentifier("profile-edit-first-name")
+                }
+                LabeledContent("onboarding.name.last") {
+                    TextField("", text: $edit.lastName).multilineTextAlignment(.trailing)
+                        .textContentType(.familyName)
+                        .accessibilityLabel("onboarding.name.last")
+                }
                 DatePicker("profile.edit.birthDate", selection: $edit.birthDate, in: edit.birthDateRange, displayedComponents: .date)
                 if edit.birthDateCheck == .tooYoung {
                     Text("profile.edit.ageError").font(DSFont.footnote).foregroundStyle(DSColor.error)
@@ -63,7 +68,7 @@ struct ProfileEditView: View {
                     Text("onboarding.goal.health").tag(Goal.generalHealth)
                 }
                 Stepper(value: $edit.weeklyFrequency, in: OnboardingRules.weeklyFrequencyRange) {
-                    Text("onboarding.frequency.days \(edit.weeklyFrequency)")
+                    LabeledContent("profile.edit.frequency") { Text("onboarding.frequency.days \(edit.weeklyFrequency)") }
                 }
                 Picker("profile.edit.equipment", selection: $edit.equipment) {
                     Text("onboarding.equipment.gym").tag(EquipmentAccess.fullGym)
@@ -101,6 +106,7 @@ struct ProfileEditView: View {
                 .disabled(!edit.canSave || !edit.hasChanges || isSaving)
                 .accessibilityIdentifier("profile-edit-save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

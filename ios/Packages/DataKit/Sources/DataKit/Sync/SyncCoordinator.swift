@@ -63,6 +63,8 @@ public final class SyncCoordinator {
     @ObservationIgnored private var networkTask: Task<Void, Never>?
     /// Passes started, for tests.
     @ObservationIgnored public private(set) var passCount = 0
+    /// Tries of the first restore since this account became the active one.
+    public private(set) var restoreAttempts = 0
 
     public init(
         modelContainer: ModelContainer, metadata: SyncMetadataStore, schedule: SyncSchedule = SyncSchedule(),
@@ -82,17 +84,21 @@ public final class SyncCoordinator {
 
     // MARK: Session
 
-    /// The user signed in (or the app started signed in). A store holding another account's rows is wiped first, so
-    /// two accounts never mix; then the first restore (or a normal pass) runs.
+    /// The user signed in (or the app started signed in). Rows of another account are removed first, so two accounts
+    /// never mix; the user's own rows always stay, because some of them may not have reached the server yet. Then the
+    /// first restore (or a normal pass) runs.
     public func activate(userId: UUID) async {
         guard self.userId != userId else { return }
         cancelTimers()
         let local = SyncLocalStore(modelContainer: container)
-        if (try? await local.hasRows(notOwnedBy: userId)) == true {
-            try? await local.wipeAll()
+        do {
+            try await local.wipeRows(notOwnedBy: userId)
+        } catch {
+            Log.sync.error("Another account's rows could not be removed: \(String(describing: error), privacy: .public)")
         }
         if await metadata.snapshot.ownerUserId != userId { await metadata.reset(owner: userId) }
         self.userId = userId
+        restoreAttempts = 0
         engine = makeEngine(userId)
         lastSyncedAt = await metadata.snapshot.lastSyncedAt
         observeNetwork()
@@ -115,7 +121,8 @@ public final class SyncCoordinator {
         networkTask?.cancel()
         networkTask = nil
         await running?.value
-        var keep = false
+        // Without an engine nothing was ever sent, so nothing here has a copy elsewhere.
+        var keep = keepingUnsynced && engine == nil
         if keepingUnsynced, engine != nil { keep = await unsyncedCount() > 0 }
         engine = nil
         userId = nil
@@ -207,6 +214,7 @@ public final class SyncCoordinator {
         passCount += 1
         do {
             if await !metadata.snapshot.restoreCompleted {
+                restoreAttempts += 1
                 phase = .restoring(SyncProgress(done: 0, total: 0))
                 let stream = AsyncStream<SyncProgress>.makeStream()
                 let watcher = Task { for await value in stream.stream { self.phase = .restoring(value) } }

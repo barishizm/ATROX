@@ -23,7 +23,7 @@ struct PersonProfileView: View {
         .workoutScreen()
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("person-profile")
+        .screenIdentifier("person-profile")
     }
 
     private func prepare() async {
@@ -96,6 +96,7 @@ struct PersonProfileView: View {
                     .accessibilityLabel("social.more")
                     .accessibilityIdentifier("person-menu")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .confirmationDialog("social.block.confirm", isPresented: $confirmsBlock, titleVisibility: .visible) {
             Button("social.block", role: .destructive) { Task { if await model.block() { dismiss() } } }
@@ -217,7 +218,7 @@ struct ReportView: View {
     @State private var sent = false
 
     var body: some View {
-        Form {
+        WorkoutForm {
             Picker("social.report.reason", selection: $reason) {
                 ForEach(ReportReason.allCases, id: \.self) { Text(LocalizedStringKey.dynamic("social.report.reason.\($0.rawValue)")).tag($0) }
             }
@@ -231,7 +232,8 @@ struct ReportView: View {
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("social.close") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("social.report.send") {
                     Task {
@@ -244,6 +246,7 @@ struct ReportView: View {
                 }
                 .disabled(sent || model.isBusy)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 }

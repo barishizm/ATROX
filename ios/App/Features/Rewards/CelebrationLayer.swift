@@ -34,7 +34,7 @@ struct CelebrationLayer: View {
                 Color.clear
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: rewards.current)
+        .dsAnimation(DSMotion.move, value: rewards.current)
         .preferredColorScheme(container.appearance.preference.colorScheme)
         .tint(DSColor.accent)
     }
@@ -45,6 +45,7 @@ struct CelebrationLayer: View {
 /// "+10 XP · Meal logged": the everyday acknowledgement. The mascot pops up beside the number, a few sparks fly off
 /// it, and any daily goal this completed rides along underneath.
 private struct XPToast: View {
+    @Environment(\.locale) private var locale
     let gained: Int
     let source: XPSource?
     let goals: [ProgressionChange.Goal]
@@ -121,7 +122,7 @@ private struct XPToast: View {
     }
 
     private var announcement: String {
-        String(localized: "rewards.a11y.gained \(gained)")
+        LocalizedText.text("rewards.a11y.gained \(gained)", locale: locale)
     }
 }
 
@@ -300,7 +301,7 @@ struct WeekDots: View {
         .task {
             guard animateLast else { return }
             try? await Task.sleep(for: .milliseconds(700))
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { lastFilled = week.last ?? true }
+            withMotion(DSMotion.celebrate) { lastFilled = week.last ?? true }
         }
     }
 }
@@ -310,6 +311,7 @@ struct WeekDots: View {
 /// The authored moment: the screen dims, the ring around the rank draws itself, the number rolls over, the plush
 /// coach lifts the trophy and felt confetti falls. Tap anywhere (or wait) to carry on.
 private struct RankUpMoment: View {
+    @Environment(\.locale) private var locale
     let rank: Int
     let next: XPRank
     let done: @MainActor @Sendable () -> Void
@@ -371,15 +373,15 @@ private struct RankUpMoment: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .task {
-            UIAccessibility.post(notification: .announcement, argument: String(localized: "rewards.a11y.rank \(rank)"))
+            UIAccessibility.post(notification: .announcement, argument: LocalizedText.text("rewards.a11y.rank \(rank)", locale: locale))
             Haptics.play(.heavy)
             if reduceMotion {
                 shown = true
                 ring = 1
                 return
             }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) { shown = true }
-            withAnimation(.easeOut(duration: 0.8).delay(0.15)) { ring = 1 }
+            withMotion(DSMotion.celebrate) { shown = true }
+            withMotion(DSMotion.draw.delay(0.15)) { ring = 1 }
             try? await Task.sleep(for: .milliseconds(800))
             burst += 1
             Haptics.play(.success)
@@ -415,12 +417,13 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
             let window = PassthroughWindow(windowScene: scene)
             window.windowLevel = .normal + 1
             window.backgroundColor = .clear
-            let host = UIHostingController(rootView: CelebrationLayerHost(container: container))
+            let host = StatusBarHost(rootView: CelebrationLayerHost(container: container))
             host.view.backgroundColor = .clear
             window.rootViewController = host
             window.isHidden = true
             overlay = window
             observe()
+            observeStatusBar()
         }
 
         /// Follows the moment on screen from here: a hidden window never renders its SwiftUI content, so the layer
@@ -430,6 +433,17 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
                 Task { @MainActor in self?.observe() }
             }
             show(current)
+        }
+
+        /// The clock on a photograph in the light appearance: the window stands by, empty, only to draw it in white.
+        private func observeStatusBar() {
+            let isOnPhoto = withObservationTracking { StatusBarGuide.shared.isOnPhoto } onChange: { [weak self] in
+                Task { @MainActor in self?.observeStatusBar() }
+            }
+            guard let overlay = overlay as? PassthroughWindow else { return }
+            overlay.isDrawingStatusBar = isOnPhoto
+            overlay.isHidden = !isOnPhoto && !overlay.isShowingMoment
+            (overlay.rootViewController as? StatusBarHost<CelebrationLayerHost>)?.isLight = isOnPhoto
         }
 
         private func show(_ current: Celebration?) {
@@ -443,16 +457,29 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
             // Hidden between moments (after the exit animation), so it never stands over the app for nothing.
             Task { @MainActor [weak overlay] in
                 try? await Task.sleep(for: .milliseconds(450))
-                if let overlay, !overlay.isShowingMoment { overlay.isHidden = true }
+                if let overlay, !overlay.isShowingMoment, !overlay.isDrawingStatusBar { overlay.isHidden = true }
             }
         }
     }
+}
+
+private final class StatusBarHost<Content: View>: UIHostingController<Content> {
+    var isLight = false {
+        didSet {
+            guard isLight != oldValue else { return }
+            UIView.animate(withDuration: 0.2) { self.setNeedsStatusBarAppearanceUpdate() }
+        }
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { isLight ? .lightContent : .default }
+    override var childForStatusBarStyle: UIViewController? { nil }
 }
 
 /// A window that lets touches through to the app unless a full-screen moment is showing.
 final class PassthroughWindow: UIWindow {
     var blocksTouches = false
     var isShowingMoment = false
+    var isDrawingStatusBar = false
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         blocksTouches ? super.hitTest(point, with: event) : nil

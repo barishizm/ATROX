@@ -9,6 +9,8 @@ struct CalorieRing: View {
     let target: Int?
     var size: CGFloat = 150
 
+    private var numberFont: Font { .system(size: size * 0.26, weight: .black).width(.condensed).monospacedDigit() }
+
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
 
@@ -22,16 +24,16 @@ struct CalorieRing: View {
             VStack(spacing: Spacing.xxs) {
                 if target != nil {
                     let left = Int((allowance - consumed).rounded())
-                    Text(verbatim: "\(abs(left))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "\(abs(left))").font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: Double(left)))
                     Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 } else {
-                    Text(verbatim: "\(Int(consumed.rounded()))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "\(Int(consumed.rounded()))").font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: consumed))
                     Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            .dsAnimation(.snappy, value: consumed)
+            .dsAnimation(DSMotion.move, value: consumed)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: size, height: size)
@@ -62,11 +64,13 @@ struct MacroBar: View {
                     Capsule().fill(DSColor.separator)
                     Capsule().fill(tint).frame(width: fraction > 0 ? max(width, 6) : 0)
                 }
-                .dsAnimation(.easeOut(duration: 0.6), value: fraction)
+                .dsAnimation(DSMotion.draw, value: fraction)
             }
             .frame(height: 6)
         }
+        .padding(Spacing.sm + 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -85,6 +89,9 @@ extension MealType {
         case .snack: "nutrition.meal.snack"
         }
     }
+
+    /// A photograph for the meal's tile (generated with Higgsfield; see docs/DECISIONS.md).
+    var photoName: String { imageName + "Photo" }
 
     /// A small AI-generated illustration (Higgsfield; see tools/README.md): coffee, pasta, salad, apple.
     var imageName: String {
@@ -117,35 +124,41 @@ extension FoodSource {
     }
 }
 
-/// A numeric text field for grams / calories: keeps what the user types, parsed by the caller.
+/// A numeric text field for grams / calories. Only typing changes the value: showing a number, rounded for reading, does not.
 struct NumberField: View {
     let title: LocalizedStringKey
     @Binding var value: Double
     var unit: String
     var maximum: Double = 20_000
 
+    @Environment(\.locale) private var locale
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack {
-            Text(title).foregroundStyle(DSColor.textPrimary)
+            Text(title).foregroundStyle(DSColor.textPrimary).accessibilityHidden(true)
             Spacer()
             TextField("0", text: $text)
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($focused)
                 .frame(maxWidth: 90)
-                .onChange(of: text) { _, new in
-                    let parsed = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
-                    value = min(max(parsed, 0), maximum)
-                }
+                .accessibilityLabel(Text(title))
+                .onChange(of: text) { if focused { value = typed } }
             Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
         }
-        .onAppear { text = Self.format(value) }
-        .onChange(of: value) { _, new in if !focused { text = Self.format(new) } }
+        .onAppear { text = Self.format(value, locale: locale) }
+        // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once.
+        .onChange(of: value) { _, new in if !focused || new != typed { text = Self.format(new, locale: locale) } }
+        // Leaving the field shows what is kept: 99999 where 5000 is the most becomes 5000.
+        .onChange(of: focused) { _, now in if !now { text = Self.format(value, locale: locale) } }
         .frame(minHeight: HitTarget.minimum)
     }
 
-    static func format(_ value: Double) -> String { value == 0 ? "" : (value.rounded() == value ? "\(Int(value))" : String(format: "%.1f", value)) }
+    private var typed: Double { min(max(Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0, 0), maximum) }
+
+    static func format(_ value: Double, locale: Locale) -> String {
+        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
+    }
 }
 
 /// "P 20 · C 30 · F 10" with the short macro names of the app language (TR: P / K / Y).
@@ -153,6 +166,7 @@ struct MacroLine: View {
     let protein: Double
     let carbs: Double
     let fat: Double
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
@@ -163,7 +177,12 @@ struct MacroLine: View {
             pair("nutrition.macro.short.fat", fat)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(Int(protein.rounded())) g, \(Int(carbs.rounded())) g, \(Int(fat.rounded())) g"))
+        .accessibilityLabel(Text(verbatim: spoken))
+    }
+
+    private var spoken: String {
+        [("nutrition.macro.protein", protein), ("nutrition.macro.carbs", carbs), ("nutrition.macro.fat", fat)]
+            .map { "\(LocalizedText.string($0.0, locale: locale)) \(Int($0.1.rounded())) g" }.joined(separator: ", ")
     }
 
     private func pair(_ key: LocalizedStringKey, _ grams: Double) -> some View {

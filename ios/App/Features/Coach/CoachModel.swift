@@ -58,6 +58,8 @@ final class CoachModel {
     /// turned off again. Pro only; the server ignores the flag on the free tier.
     var thinkHarder = false
     var banner: Banner?
+    /// The past conversation on screen whose messages are not on this device; `failed` once the server did not answer.
+    private var unloaded: (thread: CoachThread, failed: Bool)?
 
     @ObservationIgnored private let repository: CoachRepository
     @ObservationIgnored private let applier: ProposalApplier?
@@ -66,13 +68,16 @@ final class CoachModel {
     @ObservationIgnored private let reconsent: (@MainActor () async -> Bool)?
     @ObservationIgnored private let loadQuota: (@MainActor () async -> CoachQuota?)?
     @ObservationIgnored private let loadFirstName: (@MainActor () async -> String?)?
+    /// An accepted suggestion changed the programs; the Workout tab reloads them.
+    @ObservationIgnored private let programsChanged: @MainActor () -> Void
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init(
         session: CoachSession, repository: CoachRepository, applier: ProposalApplier?, locale: Locale,
         reconsent: (@MainActor () async -> Bool)? = nil,
         loadQuota: (@MainActor () async -> CoachQuota?)? = nil,
-        loadFirstName: (@MainActor () async -> String?)? = nil
+        loadFirstName: (@MainActor () async -> String?)? = nil,
+        programsChanged: @escaping @MainActor () -> Void = {}
     ) {
         self.session = session
         self.repository = repository
@@ -81,6 +86,7 @@ final class CoachModel {
         self.reconsent = reconsent
         self.loadQuota = loadQuota
         self.loadFirstName = loadFirstName
+        self.programsChanged = programsChanged
     }
 
     /// Read on every appearance: a local read, and the name may have been edited in the profile meanwhile.
@@ -122,7 +128,7 @@ final class CoachModel {
 
     /// Text, or an attachment on its own (it then goes out with a short default line).
     var canSend: Bool {
-        guard isOnline, session.canSend, !isOverLimit else { return false }
+        guard isOnline, session.canSend, !isOverLimit, threadPage == nil else { return false }
         return CoachSession.sendable(draft) != nil || !attachments.isEmpty
     }
 
@@ -258,6 +264,7 @@ final class CoachModel {
         }
         do {
             let outcome = try await applier.apply(proposal)
+            if outcome != .nothingToChange { programsChanged() }
             decide(proposal, thenEdit ? .edited : .applied)
             AppAnalytics.shared.send(.coachSuggestionDecided(.applied))
             switch outcome {
@@ -299,28 +306,61 @@ final class CoachModel {
         attachments = []
     }
 
+    enum ThreadPage: Equatable { case loading, failed }
+
+    /// Set while the open conversation has nothing to show yet: it must not look like a new, empty one.
+    var threadPage: ThreadPage? {
+        guard let unloaded, session.threadId == unloaded.thread.id, session.messages.isEmpty else { return nil }
+        return unloaded.failed ? .failed : .loading
+    }
+
+    /// Shows what is on the device and returns; what the server knows follows on its own.
     func open(_ thread: CoachThread) async {
         let cached = await repository.cachedMessages(threadId: thread.id)
         session.open(threadId: thread.id, messages: cached)
-        if let fresh = try? await repository.refreshMessages(threadId: thread.id), !session.isBusy, session.threadId == thread.id {
+        unloaded = cached.isEmpty ? (thread, false) : nil
+        Task { await refreshOpen(thread) }
+    }
+
+    func reopen() {
+        guard let thread = unloaded?.thread else { return }
+        unloaded = (thread, false)
+        Task { await refreshOpen(thread) }
+    }
+
+    private func refreshOpen(_ thread: CoachThread) async {
+        let fresh = try? await repository.refreshMessages(threadId: thread.id)
+        guard !session.isBusy, session.threadId == thread.id else { return }
+        if let fresh {
             session.open(threadId: thread.id, messages: fresh)
+            unloaded = nil
+        } else if unloaded != nil {
+            unloaded = (thread, true)
         }
     }
 
-    func rename(_ thread: CoachThread, to title: String) async {
-        try? await repository.rename(threadId: thread.id, title: title)
+    /// True when the server took it. These changes happen on the server first, so without one nothing changes, and the
+    /// person has to hear that: a history they believe deleted must not still be there.
+    @discardableResult
+    func rename(_ thread: CoachThread, to title: String) async -> Bool {
+        let done = (try? await repository.rename(threadId: thread.id, title: title)) != nil
         threads = await repository.cachedThreads()
+        return done
     }
 
-    func delete(_ thread: CoachThread) async {
-        guard (try? await repository.delete(threadId: thread.id)) != nil else { return }
+    @discardableResult
+    func delete(_ thread: CoachThread) async -> Bool {
+        guard (try? await repository.delete(threadId: thread.id)) != nil else { return false }
         threads = await repository.cachedThreads()
         if session.threadId == thread.id { session.startNewThread() }
+        return true
     }
 
-    func deleteAll() async {
-        guard (try? await repository.deleteAll()) != nil else { return }
+    @discardableResult
+    func deleteAll() async -> Bool {
+        guard (try? await repository.deleteAll()) != nil else { return false }
         threads = []
         session.startNewThread()
+        return true
     }
 }

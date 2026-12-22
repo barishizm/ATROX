@@ -13,14 +13,14 @@ public enum Spacing {
 
 /// Corner radius scale. Always paired with `.continuous` corner style.
 public enum Radius {
-    public static let sm: CGFloat = 8
-    public static let md: CGFloat = 14
-    public static let lg: CGFloat = 20
-    public static let xl: CGFloat = 28
+    public static let sm: CGFloat = 10
+    public static let md: CGFloat = 16
+    public static let lg: CGFloat = 24
+    public static let xl: CGFloat = 32
 }
 
 /// Minimum interactive size (HIG: 44pt).
 public enum HitTarget {
     public static let minimum: CGFloat = 44
-    public static let button: CGFloat = 52
+    public static let button: CGFloat = 54
 }

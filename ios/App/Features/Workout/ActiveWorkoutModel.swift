@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import StrengthKit
@@ -22,6 +23,8 @@ final class ActiveWorkoutModel {
         let isCompleted: Bool
         /// The most important record this completed set broke (weight > e1RM > volume > reps); nil if none.
         var record: RecordKind?
+        /// Nothing entered yet; zero repetitions are not a set.
+        var isBlank: Bool { !isCompleted && repsText == "0" }
     }
 
     /// A record shown on a set. It holds only while the set still has the values that earned it.
@@ -39,6 +42,8 @@ final class ActiveWorkoutModel {
         let rows: [SetRow]
         /// One sentence explaining the pre-filled target (P043); nil without history.
         var suggestionText: String?
+        /// Why the numbers in the boxes are what they are, in a few words; the full sentence is for VoiceOver.
+        var hintText: String?
     }
 
     /// A catalog or custom exercise with its movement pattern (for "similar" suggestions).
@@ -55,19 +60,22 @@ final class ActiveWorkoutModel {
     }
 
     let session: WorkoutSession
-    var unit: WeightUnit
-    var showsRir: Bool
-    /// Starts a rest countdown when a set is completed.
-    var autoStartsRest: Bool
+    private(set) var unit: WeightUnit
+    /// Starts a rest countdown when a set is completed; read each time, so the switch in Settings counts at once.
+    @ObservationIgnored private let autoStartsRest: () -> Bool
     let rest: RestTimerController
+    /// Rest times picked for exercises outside a program.
+    var restTimes: RestTimes?
     private(set) var editing: Editing?
     /// An e1RM record that jumped more than 12% above the previous best, waiting for "Did you enter this set correctly?".
     var recordToConfirm: PersonalRecordHit?
-    /// Bumped on every celebrated record; the view plays its animation and haptic on change.
+    /// Counts the celebrated records of this session.
     var recordCelebrations = 0
     @ObservationIgnored var recordBadges: [UUID: RecordBadge] = [:]
     /// Every record hit of this workout, for the summary screen (unconfirmed ones are dropped there).
     @ObservationIgnored var recordHits: [PersonalRecordHit] = []
+    /// The last removal, offered back for a few seconds.
+    var undo: Undo?
     /// Localization key of the last failed action, shown once.
     var errorKey: String?
 
@@ -75,17 +83,17 @@ final class ActiveWorkoutModel {
     @ObservationIgnored private var items: [String: ExerciseListItem] = [:]
     @ObservationIgnored private var patterns: [String: String] = [:]
     @ObservationIgnored private var mechanics: [String: String] = [:]
-    @ObservationIgnored let languageCode: String
-    @ObservationIgnored let decimalSeparator: String
+    private(set) var languageCode: String
+    private(set) var decimalSeparator: String
+    var locale: Locale { Locale(identifier: languageCode) }
 
     init(
-        session: WorkoutSession, unit: WeightUnit, showsRir: Bool = true, autoStartsRest: Bool = true,
+        session: WorkoutSession, unit: WeightUnit, autoStartsRest: @escaping @autoclosure () -> Bool = true,
         rest: RestTimerController? = nil, languageCode: String = "en",
         decimalSeparator: String = ".", itemsProvider: @escaping @Sendable () async -> [CatalogEntry]
     ) {
         self.session = session
         self.unit = unit
-        self.showsRir = showsRir
         self.autoStartsRest = autoStartsRest
         self.rest = rest ?? RestTimerController(notifications: FakeNotificationService(status: .denied))
         self.languageCode = languageCode
@@ -104,15 +112,23 @@ final class ActiveWorkoutModel {
         )
     }
 
+    /// The unit or language was changed in Settings. A number being typed is kept as what it was typed as.
+    func show(unit: WeightUnit, languageCode: String, decimalSeparator: String) async {
+        if editing != nil { await dismissKeypad() }
+        self.unit = unit
+        self.languageCode = languageCode
+        self.decimalSeparator = decimalSeparator
+    }
+
     // MARK: Display
 
     var isActive: Bool { session.phase == .active }
     var plateStep: Double { PlateRounding.step(for: unit) }
 
-    var title: String { session.workout?.name ?? "" }
+    var title: String { shownWorkout?.name ?? "" }
 
     var cards: [ExerciseCard] {
-        guard let workout = session.workout, session.phase == .active else { return [] }
+        guard let workout = shownWorkout else { return [] }
         return workout.exercises.map { exercise in
             let last = session.previous[exercise.id] ?? []
             var working = 0
@@ -129,16 +145,32 @@ final class ActiveWorkoutModel {
             return ExerciseCard(
                 id: exercise.id, ref: exercise.ref, name: name(of: exercise.ref), notes: exercise.notes,
                 supersetGroup: exercise.supersetGroup, rows: rows,
-                suggestionText: session.suggestions[exercise.id].map(suggestionText(for:))
+                suggestionText: session.suggestions[exercise.id].map(suggestionText(for:)),
+                hintText: session.suggestions[exercise.id].map(hintText(for:))
             )
         }
     }
 
-    var completedSetCount: Int {
-        session.workout?.exercises.flatMap(\.sets).filter(\.input.isCompleted).count ?? 0
+    /// The workout on screen. A finished one stays until its summary has taken over: an empty workout in between reads as
+    /// if everything were lost.
+    private var shownWorkout: WorkoutSnapshot? {
+        switch session.phase {
+        case .active: session.workout
+        case .finished(let workout): workout
+        default: nil
+        }
     }
 
-    var totalSetCount: Int { session.workout?.exercises.flatMap(\.sets).count ?? 0 }
+    var completedSetCount: Int {
+        shownWorkout?.exercises.flatMap(\.sets).filter(\.input.isCompleted).count ?? 0
+    }
+
+    var totalSetCount: Int { shownWorkout?.exercises.flatMap(\.sets).count ?? 0 }
+    var allSetsAreDone: Bool { totalSetCount > 0 && completedSetCount == totalSetCount }
+
+    func exerciseId(ofSet setId: UUID) -> UUID? {
+        session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }?.id
+    }
 
     func name(of ref: ExerciseRef) -> String {
         items[Self.id(of: ref)]?.name(languageCode: languageCode) ?? "—"
@@ -168,36 +200,42 @@ final class ActiveWorkoutModel {
             .replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
-    /// "Target 62.5 kg × 8. Last time …" in the user's language (P043).
-    func suggestionText(for suggestion: ProgressionSuggestion) -> String {
-        let target = suggestion.weightKg > 0
-            ? "\(weightText(kg: suggestion.weightKg)) \(unit.symbol) × \(suggestion.reps)" : "\(suggestion.reps)"
-        let reason: String
-        switch suggestion.rationale {
-        case .addWeight(let kg): reason = String(localized: "progression.addWeight \(increment(kg))")
-        case .addWeightFast(let kg): reason = String(localized: "progression.addWeightFast \(increment(kg))")
-        case .addRep: reason = String(localized: "progression.addRep")
-        case .addRepsFast: reason = String(localized: "progression.addRepsFast")
-        case .holdHard: reason = String(localized: "progression.holdHard")
-        case .recovery: reason = String(localized: "progression.recovery")
-        case .deload: reason = String(localized: "progression.deload")
-        case .addRepBodyweight: reason = String(localized: "progression.addRepBodyweight")
-        }
-        return String(localized: "progression.target \(target) \(reason)")
+    func previousText(_ input: SetInput) -> String {
+        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) × \(input.reps)" : "× \(input.reps)"
     }
 
-    private func increment(_ kg: Double) -> String { "\(weightText(kg: kg)) \(unit.symbol)" }
-
-    func previousText(_ input: SetInput) -> String {
-        "\(weightText(kg: input.weightKg)) × \(input.reps)"
+    /// What to lift in a set, with its unit; without a weight only the reps ("× 12").
+    func targetText(_ input: SetInput) -> String {
+        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) \(unit.symbol) × \(input.reps)" : "× \(input.reps)"
     }
 
     // MARK: Completing
 
+    /// The Lock Screen's button: completes the set, never takes one back.
+    func completeFromLockScreen(_ setId: UUID) async {
+        guard isActive, session.set(setId)?.input.isCompleted == false else { return }
+        await toggleComplete(setId)
+    }
+
+    /// Whether a tap on the check completes this set: it takes a done one back, and asks an empty one for its numbers.
+    func willComplete(_ setId: UUID) -> Bool {
+        guard let input = session.set(setId)?.input, !input.isCompleted else { return false }
+        guard let editing, editing.setId == setId else { return input.reps > 0 }
+        guard keypadIsValid else { return false }
+        return editing.keypad.field == .reps || input.reps > 0
+    }
+
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
     func toggleComplete(_ setId: UUID) async {
-        await commit()
+        // The field of this very set is empty: the planned number behind it is not what was lifted.
+        if editing?.setId == setId, !keypadIsValid, session.set(setId)?.input.isCompleted == false { return Haptics.play(.warning) }
+        guard await commit() else { return }
         editing = nil
+        // Nothing was entered yet: zero repetitions are not a set. The tap asks for the numbers instead.
+        if let input = session.set(setId)?.input, !input.isCompleted, input.reps == 0 {
+            return await beginEditing(setId, field: input.weightKg == 0 && isLoaded(setId) ? .weight : .reps)
+        }
+        if undoneBy(completing: setId) { undo = nil }
         await run {
             if self.session.set(setId)?.input.isCompleted == true {
                 try await self.session.uncompleteSet(setId)
@@ -211,22 +249,88 @@ final class ActiveWorkoutModel {
 
     // MARK: Rest
 
+    /// Sets in the order they are done, supersets in rounds.
+    var order: WorkoutOrder? { session.order }
+
+    /// "Bent Over Row, Face Pull": what alternates with this exercise in a superset; nil outside one.
+    func partnerNames(of exerciseId: UUID) -> String? {
+        guard let order else { return nil }
+        let names = order.partners(of: exerciseId).filter { $0 != exerciseId }.compactMap { session.exercise($0) }.map { name(of: $0.ref) }
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// The exercise of the set to do now.
+    var currentExerciseName: String? {
+        order?.currentExercise.flatMap { session.exercise($0) }.map { name(of: $0.ref) }
+    }
+
+    /// The set to do now.
+    var currentSetId: UUID? { order?.current }
+
     /// Seconds of rest after a set of this workout exercise: the routine's value, else by movement type.
     func restSeconds(forExercise exerciseId: UUID) -> Int {
         let ref = session.exercise(exerciseId)?.ref
         let mechanic = ref.flatMap { mechanics[Self.id(of: $0)] }
-        return RestDefaults.seconds(program: session.programRest[exerciseId], mechanic: mechanic)
+        return RestDefaults.seconds(program: session.programRest[exerciseId], chosen: ref.flatMap { restTimes?[$0] }, mechanic: mechanic)
     }
 
-    /// Starts the countdown after a completed set, unless that was the last open set of the workout.
+    /// The rest after this exercise from now on, next time too: kept in the program when the exercise comes from one.
+    func setRest(_ exerciseId: UUID, seconds: Int) async {
+        await run {
+            if try await self.session.setProgramRest(exerciseId, seconds: seconds) { return }
+            guard let ref = self.session.exercise(exerciseId)?.ref else { return }
+            self.restTimes?[ref] = seconds
+        }
+    }
+
+    /// Starts the countdown after a completed set, unless that was the last open set or the partner of a superset is
+    /// up next. A superset rests as long as its longest member asks for.
     private func startRestAfter(_ setId: UUID) async {
-        guard autoStartsRest, nextOpenSet(after: setId) != nil,
+        guard let order, order.restsAfter(setId),
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == setId } })
-        else { return }
+        else {
+            // The next set follows at once (or there is none): a rest still running from before would ring into it.
+            return await rest.skip()
+        }
+        guard autoStartsRest() else { return }
         await rest.start(
-            seconds: restSeconds(forExercise: exercise.id),
-            title: String(localized: "workout.rest.done.title"), body: String(localized: "workout.rest.done.body")
+            seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
+            title: LocalizedText.text("workout.rest.done.title", locale: locale), body: self.nextSetText
         )
+    }
+
+    /// The set that follows: whose, and what to lift (nil while its numbers are still empty).
+    private var nextUp: (name: String, target: String?)? {
+        guard let next = order?.current, let input = session.set(next)?.input,
+              let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } }) else { return nil }
+        return (name(of: exercise.ref), input.reps > 0 ? targetText(input) : nil)
+    }
+
+    /// "Bench Press, 80 kg × 8": what the notification says to do next.
+    private var nextSetText: String {
+        guard let nextUp, let target = nextUp.target else { return LocalizedText.text("workout.rest.done.body", locale: locale) }
+        return "\(nextUp.name), \(target)"
+    }
+
+    /// "Next: 80 kg × 8 · Bench Press" in the rest bar: the numbers first, so a long name never pushes them out.
+    var upNextText: String? {
+        guard let nextUp else { return nil }
+        guard let target = nextUp.target else { return LocalizedText.text("workout.rest.upnext.exercise \(nextUp.name)", locale: locale) }
+        return LocalizedText.text("workout.rest.upnext \(target) \(nextUp.name)", locale: locale)
+    }
+
+    /// What the Lock Screen offers to log, or nil when the numbers have to be filled in first: an exercise done for the
+    /// first time has no weight yet, and "0 kg" is not what will be lifted.
+    func lockScreenTarget(_ set: SetSnapshot) -> String? {
+        guard set.input.reps > 0, let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == set.id } }) else { return nil }
+        let isNew = session.previous[exercise.id]?.isEmpty ?? true
+        return set.input.weightKg == 0 && isLoaded(set.id) && isNew ? nil : targetText(set.input)
+    }
+
+    /// Whether the set's exercise is done with a weight (and not body weight alone).
+    private func isLoaded(_ setId: UUID) -> Bool {
+        let exercise = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }
+        return exercise.flatMap { item(of: $0.ref)?.loadConvention }.map { $0 != "bodyweight_plus" } ?? false
     }
 
     // MARK: Keypad
@@ -275,37 +379,43 @@ final class ActiveWorkoutModel {
         return nil
     }
 
-    /// Saves the typed value and moves on: weight → reps of the same set → weight of the next open set → done.
+    /// The keypad's main key: weight → reps of the same set → the set is done, which also closes the keypad and starts
+    /// the rest. On a set that was done before, the last step only saves the correction.
     func advance() async {
-        guard let current = editing else { return }
-        await commit()
-        switch current.keypad.field {
-        case .weight:
+        guard let current = editing, keypadIsValid else { return }
+        if current.keypad.field == .weight {
             await beginEditing(current.setId, field: .reps)
-        case .reps:
-            if let next = nextOpenSet(after: current.setId) {
-                await beginEditing(next, field: .weight)
-            } else {
-                editing = nil
-            }
+        } else if session.set(current.setId)?.input.isCompleted == false {
+            await toggleComplete(current.setId)
+        } else {
+            await dismissKeypad()
         }
     }
 
+    /// False while the field is empty or holds a number no set can have; the main key waits for a real one.
+    var keypadIsValid: Bool {
+        guard let editing, let value = editing.keypad.value else { return false }
+        return editing.keypad.field == .weight ? unit.kilograms(from: value) <= 1000 : (1...100).contains(value)
+    }
+
+    /// Whether the keypad's main key completes the set (else it moves on or saves).
+    var keypadCompletesSet: Bool {
+        guard let editing, editing.keypad.field == .reps else { return false }
+        return session.set(editing.setId)?.input.isCompleted == false
+    }
+
     func dismissKeypad() async {
-        await commit()
+        if keypadIsValid { await commit() }
         editing = nil
     }
 
-    func nextOpenSet(after setId: UUID) -> UUID? {
-        let all = (session.workout?.exercises ?? []).flatMap(\.sets)
-        guard let index = all.firstIndex(where: { $0.id == setId }) else { return nil }
-        return all[(index + 1)...].first { !$0.input.isCompleted }?.id
-    }
-
-    /// Writes the typed number to the set. An empty field leaves the value as it was.
-    private func commit() async {
-        guard let editing, let typed = editing.keypad.value, session.set(editing.setId) != nil else { return }
+    /// Writes the typed number to the set; an empty field leaves the value as it was. False when it could not be saved,
+    /// so nothing goes on as if the number on the screen counted.
+    @discardableResult
+    private func commit() async -> Bool {
+        guard let editing, let typed = editing.keypad.value, session.set(editing.setId) != nil else { return true }
         let setId = editing.setId
+        errorKey = nil
         switch editing.keypad.field {
         case .weight:
             let kg = (unit.kilograms(from: typed) * 1000).rounded() / 1000
@@ -313,6 +423,7 @@ final class ActiveWorkoutModel {
         case .reps:
             await run { try await self.session.setReps(setId, reps: Int(typed)) }
         }
+        return errorKey == nil
     }
 
     // MARK: Sets and exercises
@@ -327,7 +438,11 @@ final class ActiveWorkoutModel {
 
     func removeSet(_ setId: UUID) async {
         if editing?.setId == setId { editing = nil }
-        await run { try await self.session.removeSet(setId) }
+        let name = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }.map { self.name(of: $0.ref) }
+        await run {
+            try await self.session.removeSet(setId)
+            self.undo = Undo(kind: .set(setId), exerciseName: name ?? "")
+        }
     }
 
     func addSet(to exerciseId: UUID) async {
@@ -340,13 +455,53 @@ final class ActiveWorkoutModel {
 
     func replaceExercise(_ exerciseId: UUID, with ref: ExerciseRef) async {
         editing = nil
-        await run { _ = try await self.session.replaceExercise(exerciseId, with: ref) }
+        let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
+        await run {
+            let replacement = try await self.session.replaceExercise(exerciseId, with: ref)
+            self.undo = Undo(kind: .exercise(exerciseId, replacement: replacement), exerciseName: name)
+        }
     }
 
     func removeExercise(_ exerciseId: UUID) async {
         editing = nil
-        await run { try await self.session.removeExercise(exerciseId) }
+        let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
+        await run {
+            try await self.session.removeExercise(exerciseId)
+            self.undo = Undo(kind: .exercise(exerciseId, replacement: nil), exerciseName: name)
+        }
     }
+
+    // MARK: Order and supersets
+
+    /// Moves an exercise to where it was dropped in the list (`List.onMove`: an index in the list before the move).
+    func moveExercise(from source: Int, to destination: Int) async {
+        guard let exercises = session.workout?.exercises, exercises.indices.contains(source) else { return }
+        await run { try await self.session.moveExercise(exercises[source].id, to: destination > source ? destination - 1 : destination) }
+    }
+
+    /// Whether the rest of this exercise is kept in the program it comes from.
+    func restIsPlanned(_ exerciseId: UUID) -> Bool { session.programRest[exerciseId] != nil }
+
+    /// Whether the exercise below alternates with this one: the two are drawn as one block.
+    func joinsNext(_ exerciseId: UUID) -> Bool {
+        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }),
+              index + 1 < exercises.count else { return false }
+        return order?.partners(of: exerciseId).contains(exercises[index + 1].id) == true
+    }
+
+    /// The exercise below, when it is not trained together with this one yet.
+    func supersetCandidate(for exerciseId: UUID) -> String? {
+        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }),
+              index + 1 < exercises.count, order?.partners(of: exerciseId).contains(exercises[index + 1].id) == false else { return nil }
+        return name(of: exercises[index + 1].ref)
+    }
+
+    func supersetWithNext(_ exerciseId: UUID) async {
+        await run { try await self.session.supersetWithNext(exerciseId) }
+        // The partner's set is up at once now; the rest that was running would only hold it back.
+        if let last = session.lastCompletedSet, order?.restsAfter(last) == false { await rest.skip() }
+    }
+    func leaveSuperset(_ exerciseId: UUID) async { await run { try await self.session.leaveSuperset(exerciseId) } }
 
     func setNotes(_ exerciseId: UUID, _ notes: String) async {
         await run { try await self.session.setExerciseNotes(exerciseId, notes: notes) }
@@ -369,6 +524,7 @@ final class ActiveWorkoutModel {
 
     func finish() async -> WorkoutSession.FinishResult? {
         await commit()
+        undo = nil
         editing = nil
         await rest.skip()
         do {
@@ -381,6 +537,7 @@ final class ActiveWorkoutModel {
 
     func cancel() async {
         editing = nil
+        undo = nil
         await rest.skip()
         await run { try await self.session.cancel() }
     }
@@ -420,7 +577,7 @@ final class ActiveWorkoutModel {
 
     func currentWeightKg(_ setId: UUID) -> Double { session.set(setId)?.input.weightKg ?? 0 }
 
-    private func run(_ work: @MainActor () async throws -> Void) async {
+    func run(_ work: @MainActor () async throws -> Void) async {
         do { try await work() } catch { errorKey = "workout.error.generic" }
     }
 }

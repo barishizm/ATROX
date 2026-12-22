@@ -128,13 +128,19 @@ struct AppRootModelUpdatesTests {
         for _ in 0..<20 { await Task.yield() }
     }
 
+    /// Waits for the event to arrive; a busy machine needs more than a few yields.
+    private func wait(for state: SessionState, in model: AppRootModel) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while model.state != state, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(5)) }
+    }
+
     @Test func remoteSignOutReturnsToSignedOut() async {
         let service = ScriptedSessionService(initial: .signedIn(onboardingComplete: true))
         let model = AppContainer(sessionService: service).root
         await model.start()
         #expect(model.state == .ready)
         service.emit(.signedOut)
-        await settle()
+        await wait(for: .signedOut, in: model)
         #expect(model.state == .signedOut)
     }
 
@@ -143,7 +149,7 @@ struct AppRootModelUpdatesTests {
         let model = AppContainer(sessionService: service).root
         await model.start()
         service.emit(.signedIn(onboardingComplete: false))
-        await settle()
+        await wait(for: .needsOnboarding, in: model)
         #expect(model.state == .needsOnboarding)
     }
 

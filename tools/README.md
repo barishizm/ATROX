@@ -16,6 +16,13 @@ output is cropped to its alpha bounds with 4% padding and saved at 72 px (@2x) a
 The water cup icons in `ios/App/Resources/Assets.xcassets/Water{Tea,Glass,Large,Jug}.imageset` are made the same way:
 a Turkish tea glass on a saucer, a short glass of water, a tall glass of water with an ice cube and a glass water jug.
 
+## Training photographs
+
+`ios/App/Resources/Assets.xcassets/Train*.imageset` and `Meal*Photo.imageset` are AI-generated (Higgsfield, default image
+model, 4:5, saved at 1080×1350 as quality 80 JPEG); the people in them do not exist. Every prompt asks for the same scene: a
+dark gym at night, cold blue rim light from the left, faint warm light from the right, the subject in the upper half and the
+lower 40 percent falling into pure black, where the app writes its titles.
+
 ## Anatomy figure
 
 The rendered muscle figure on the Analysis tab comes from BodyParts3D (CC BY 4.0) through the Blender pipeline in

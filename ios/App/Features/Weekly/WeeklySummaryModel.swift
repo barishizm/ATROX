@@ -60,7 +60,11 @@ final class WeeklySummaryModel {
                 cards: WeeklySummaryPresenter.cards(for: summary, names: names, locale: context.locale, insight: index == 0 ? insight : nil)
             )
         }
-        if selectedId == nil || !weeks.contains(where: { $0.id == selectedId }) { selectedId = weeks.first?.id }
+        if selectedId == nil || !weeks.contains(where: { $0.id == selectedId }) {
+            // Early in a week without a workout yet, the week just finished is the one worth reading.
+            let opening = weeks.first.map { $0.summary.isEmpty } == true && weeks.dropFirst().first.map { $0.summary.isEmpty } == false
+            selectedId = opening ? weeks[1].id : weeks.first?.id
+        }
         isLoading = false
         await loadComment()
     }

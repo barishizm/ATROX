@@ -113,9 +113,12 @@ final class HistoryModel {
 
     func title(of workout: WorkoutSnapshot, fallback: String) -> String { workout.name ?? fallback }
 
+    /// The first exercise and how many follow it: a list of names never fits the row.
     func exerciseNames(of workout: WorkoutSnapshot) -> String {
-        workout.exercises.map { names[HistoryContext.id(of: $0.ref)] ?? "—" }.joined(separator: ", ")
+        guard let first = workout.exercises.first else { return "—" }
+        let name = names[HistoryContext.id(of: first.ref)] ?? "—", others = workout.exercises.count - 1
+        return others > 0 ? "\(name) +\(others)" : name
     }
 
-    func volumeText(of workout: WorkoutSnapshot) -> String { context.weightText(WorkoutSummary.volume(of: workout)) }
+    func volumeText(of workout: WorkoutSnapshot) -> String { context.volumeText(of: workout) }
 }

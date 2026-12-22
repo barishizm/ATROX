@@ -63,3 +63,19 @@ nesting:
 
 function_parameter_count:
   warning: 8
+
+custom_rules:
+  raw_animation:
+    name: "Animation without Reduce Motion"
+    included: 'ios/App/.*\.swift'
+    regex: '\bwithAnimation\b|\.animation\((\.\w+(\([^()]*\))?), value:'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use withMotion or dsAnimation: they respect Reduce Motion."
+    severity: error
+  handwritten_curve:
+    name: "Animation curve outside DSMotion"
+    included: 'ios/App/.*\.swift'
+    regex: '(withMotion|dsAnimation|\.animation)\((reduceMotion \? nil : )?\.(snappy|ease|spring|smooth|bouncy|linear|default|interactive)'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use one of the DSMotion curves (docs/DESIGN.md)."
+    severity: error

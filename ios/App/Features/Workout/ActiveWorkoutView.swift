@@ -15,37 +15,67 @@ struct ActiveWorkoutView: View {
     let model: ActiveWorkoutModel
     let presenter: ActiveWorkoutPresenter
     @AppStorage(WorkoutPreferences.keepAwakeKey) private var keepAwake = true
-    @AppStorage(WorkoutPreferences.showRirKey) private var showsRir = true
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(WorkoutPreferences.showRirKey) var showsRir = true
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.locale) var locale
     @Environment(AppContainer.self) private var container
     @State private var finishPrompt: FinishPrompt?
+    /// Saving drops the sets that were not done; the log is gone from sight before it falls together.
+    @State private var isClosing = false
     @State private var confirmsCancel = false
     @State private var adding = false
     @State private var replacing: ActiveWorkoutModel.ExerciseCard?
     @State private var noting: ActiveWorkoutModel.ExerciseCard?
     @State private var noteText = ""
     @State private var history: ActiveWorkoutModel.ExerciseCard?
-    @State private var plateTarget: PlateTarget?
+    @State var plateTarget: PlateTarget?
+    @State private var reordering = false
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 list
+                    .allowsHitTesting(model.isActive)
+                    .safeAreaInset(edge: .top, spacing: 0) { progressLine }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
-                            RestTimerView(timer: model.rest)
-                            if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing) }
+                            if let undo = model.undo {
+                                WorkoutUndoBar(undo: undo, model: model).dsTransition(.dsDock)
+                            }
+                            // With the keypad open the rest is a clock in its header; two bars would bury the list.
+                            if model.rest.isRunning, model.editing == nil {
+                                RestTimerView(timer: model.rest, next: model.upNextText).dsTransition(.dsDock)
+                            }
+                            if showsFinishBar { finishBar.dsTransition(.dsDock) }
+                            if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing).dsTransition(.dsDock) }
                         }
                     }
+                    // Outside the inset, so the list makes room in the same movement the bar arrives with.
+                    .dsAnimation(DSMotion.move, value: model.undo?.id)
+                    .dsAnimation(DSMotion.move, value: model.rest.isRunning)
+                    .dsAnimation(DSMotion.move, value: model.editing != nil)
+                    .dsAnimation(DSMotion.move, value: showsFinishBar)
+                    .dsAnimation(DSMotion.move, value: model.cards.map { $0.rows.map(\.id) })
                     // The keypad takes half the screen; the set being edited moves into what is left.
                     .onChange(of: model.editing?.setId) { _, setId in
                         guard let setId else { return }
                         Task {
                             try? await Task.sleep(for: .milliseconds(120))
-                            withAnimation(.snappy) { proxy.scrollTo(setId, anchor: .center) }
+                            withMotion(DSMotion.move) { proxy.scrollTo(setId, anchor: .center) }
                         }
                     }
+                    // Back from the bar above the tabs, or after a restart: open where the workout is.
+                    .task {
+                        guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
+                        proxy.scrollTo(next, anchor: .center)
+                    }
+                    // The next set of a superset, or of the next exercise, can be off the screen.
+                    .onChange(of: nextSetId) { old, new in
+                        guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
+                        withMotion(DSMotion.move) { proxy.scrollTo(new, anchor: .center) }
+                    }
+                    .opacity(isClosing ? 0 : 1)
+                    .dsAnimation(DSMotion.state, value: isClosing)
             }
             .workoutScreen()
             .navigationBarTitleDisplayMode(.inline)
@@ -60,15 +90,17 @@ struct ActiveWorkoutView: View {
             }
         }
         .task { await model.load() }
-        .onChange(of: scenePhase) {
-            Task { await model.rest.scenePhaseChanged(active: scenePhase == .active) }
-        }
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
         .onAppear { applyKeepAwake() }
         .onChange(of: keepAwake) { applyKeepAwake() }
         .onDisappear { WorkoutPreferences.setIdleTimerDisabled(false) }
+        .sheet(item: $finishPrompt) { prompt in
+            FinishWorkoutSheet(
+                prompt: prompt, completed: model.completedSetCount, total: model.totalSetCount, finish: finish, discard: discard
+            )
+        }
         .sheet(isPresented: $adding) {
             NavigationStack {
                 LibraryView(onAdd: { ids in
@@ -80,6 +112,7 @@ struct ActiveWorkoutView: View {
             }
         }
         .sheet(item: $replacing) { card in replaceSheet(card) }
+        .sheet(isPresented: $reordering) { ReorderExercisesSheet(model: model) }
         .sheet(item: $history) { card in historySheet(card) }
         .sheet(item: $plateTarget) { target in
             PlateCalculatorView(unit: model.unit, initialWeight: target.weight) { weight in
@@ -95,8 +128,6 @@ struct ActiveWorkoutView: View {
             }
             Button("workout.cancel.keep", role: .cancel) { noting = nil }
         }
-        .sensoryFeedback(.success, trigger: model.recordCelebrations)
-        .dsAnimation(.snappy, value: model.recordCelebrations)
         .alert("workout.record.confirm.title", isPresented: Binding(get: { model.recordToConfirm != nil }, set: { _ in })) {
             Button("workout.record.confirm.yes") { model.confirmRecord() }
             Button("workout.record.confirm.fix", role: .cancel) { Task { await model.reviseRecordSet() } }
@@ -108,7 +139,7 @@ struct ActiveWorkoutView: View {
         } message: {
             Text(LocalizedStringKey(model.errorKey ?? "workout.error.generic"))
         }
-        .accessibilityIdentifier("active-workout-root")
+        .screenIdentifier("active-workout-root")
     }
 
     // MARK: List
@@ -124,42 +155,23 @@ struct ActiveWorkoutView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, Spacing.lg)
-                .workoutLiveRow()
+                .liveRow()
             }
             ForEach(model.cards) { card in
                 Section {
-                    if let text = card.suggestionText {
-                        Text(verbatim: text)
-                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .workoutLiveRow()
-                            .accessibilityIdentifier("workout-suggestion")
-                    }
-                    if !typeSize.isAccessibilitySize { columnHeads.workoutLiveRow() }
                     ForEach(card.rows) { row in
                         setRow(row, card: card, isNext: row.id == next)
-                            .workoutLiveRow()
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
                                     Task { await model.removeSet(row.id) }
                                 } label: { Label("workout.set.delete", systemImage: "trash") }
                             }
                     }
-                    Button { Task { await model.addSet(to: card.id) } } label: {
-                        HStack(spacing: Spacing.sm) {
-                            Image(systemName: "plus").accessibilityHidden(true)
-                            Text("workout.set.add")
-                        }
-                            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
-                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .workoutLiveRow()
-                    .accessibilityIdentifier("workout-add-set")
+                    addSetButton(card)
                 } header: {
                     header(card)
                 }
+                .listSectionSpacing(model.joinsNext(card.id) ? 0 : Spacing.md)
             }
             Section {
                 Button { adding = true } label: {
@@ -174,333 +186,124 @@ struct ActiveWorkoutView: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .workoutLiveRow()
+                .liveRow()
                 .accessibilityIdentifier("workout-add-exercise")
             }
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 1)
+        .contentMargins(.top, Spacing.sm, for: .scrollContent)
         .scrollContentBackground(.hidden)
     }
 
-    /// The first set still open: the one to do now.
-    private var nextSetId: UUID? {
-        model.cards.lazy.flatMap(\.rows).first { !$0.isCompleted }?.id
-    }
-
-    // MARK: Finishing
-
-    private func finish() {
-        Task {
-            guard let result = await model.finish() else { return }
-            await presenter.finished(result, model: model, container: container)
-        }
-    }
-
-    @ViewBuilder
-    private func finishButtons(_ prompt: FinishPrompt) -> some View {
-        switch prompt {
-        case .confirm:
-            Button("workout.finish.action") { finish() }
-        case .openSets:
-            Button("workout.finish.deleteAndFinish") { finish() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        case .short:
-            Button("workout.finish.save") { finish() }
-            Button("workout.finish.discard", role: .destructive) { discard() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        case .empty:
-            Button("workout.finish.discard", role: .destructive) { discard() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        }
-    }
-
-    private func discard() {
-        Task {
-            await model.cancel()
-            presenter.ended()
-        }
-    }
-
-    private static func finishTitle(_ prompt: FinishPrompt?) -> LocalizedStringKey {
-        switch prompt {
-        case .openSets(let count): "workout.finish.openSets.title \(count)"
-        case .short: "workout.finish.short.title"
-        case .empty: "workout.finish.empty.title"
-        case .confirm, nil: "workout.finish.confirm"
-        }
-    }
-
-    private static func finishMessage(_ prompt: FinishPrompt, completed: Int, total: Int) -> Text {
-        switch prompt {
-        case .confirm: Text("workout.finish.message \(completed) \(total)")
-        case .openSets: Text("workout.finish.openSets.message")
-        case .short(let open):
-            if open > 0 { Text("workout.finish.short.messageOpen \(open)") } else { Text("workout.finish.short.message") }
-        case .empty: Text("workout.finish.empty.message")
-        }
-    }
-
-    // MARK: Toolbar
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
-                .accessibilityLabel("workout.minimize")
-                .accessibilityIdentifier("workout-minimize")
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .principal) {
-            VStack(spacing: 0) {
-                Group {
-                    if model.title.isEmpty { Text("workout.title.default") } else { Text(verbatim: model.title) }
-                }
-                .font(DSFont.headline)
-                HStack(spacing: Spacing.xs) {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
-                            .accessibilityIdentifier("workout-elapsed")
-                    }
-                    if model.totalSetCount > 0 {
-                        Text(verbatim: "·")
-                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
-                    }
-                }
-                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
-            }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Toggle("settings.workout.keepAwake", isOn: $keepAwake)
-                Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
-            } label: { Image(systemName: "ellipsis.circle") }
-                .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
-                    Button("workout.cancel.action", role: .destructive) {
-                        Task {
-                            await model.cancel()
-                            presenter.ended()
-                        }
-                    }
-                }
-                .accessibilityLabel("workout.more")
-                .accessibilityIdentifier("workout-more")
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
-                .fontWeight(.semibold)
-                .confirmationDialog(
-                    Self.finishTitle(finishPrompt), isPresented: Binding(get: { finishPrompt != nil }, set: { if !$0 { finishPrompt = nil } }),
-                    titleVisibility: .visible, presenting: finishPrompt
-                ) { prompt in
-                    finishButtons(prompt)
-                } message: { prompt in
-                    Self.finishMessage(prompt, completed: model.completedSetCount, total: model.totalSetCount)
-                }
-                .accessibilityIdentifier("workout-finish")
-        }
-        .sharedBackgroundVisibility(.hidden)
-    }
+    /// The set to do now.
+    private var nextSetId: UUID? { model.currentSetId }
 
     // MARK: Exercise header
 
+    /// Stays pinned while the exercise's sets scroll: its name and what the columns are.
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack {
-                if card.supersetGroup != nil {
-                    Image(systemName: "link").foregroundStyle(DSColor.accent).accessibilityLabel("workout.superset")
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Spacing.sm + 4) {
+                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52) }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).textCase(nil)
-                Spacer()
-                Menu {
-                    NavigationLink(value: WorkoutRoute.exerciseDetail(id: ActiveWorkoutModel.id(of: card.ref))) {
-                        Label("workout.exercise.detail", systemImage: "info.circle")
-                    }
-                    Button { Task { await model.addWarmups(to: card.id) } } label: {
-                        Label("warmup.add", systemImage: "flame")
-                    }
-                    .disabled(model.warmupPreview(forExercise: card.id).isEmpty)
-                    Button { history = card } label: { Label("workout.exercise.history", systemImage: "clock.arrow.circlepath") }
-                    Button { replacing = card } label: { Label("workout.exercise.replace", systemImage: "arrow.triangle.2.circlepath") }
-                    Button {
-                        noteText = card.notes ?? ""
-                        noting = card
-                    } label: { Label("workout.exercise.note", systemImage: "note.text") }
-                    Button(role: .destructive) { Task { await model.removeExercise(card.id) } } label: {
-                        Label("workout.exercise.remove", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                }
-                .accessibilityLabel("workout.exercise.menu")
-                .accessibilityIdentifier("workout-exercise-menu")
+                    .lineLimit(2).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                exerciseMenu(card)
+            }
+            .padding(.bottom, Spacing.xs)
+            if let partners = model.partnerNames(of: card.id) {
+                Label("workout.superset.with \(partners)", systemImage: "arrow.triangle.2.circlepath")
+                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.accent).textCase(nil)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("workout-superset")
+            }
+            // One hint at a time: for the exercise being done.
+            if let hint = card.hintText, card.rows.contains(where: { $0.id == nextSetId }) {
+                Text(verbatim: hint).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).textCase(nil)
+                    .accessibilityLabel(card.suggestionText ?? hint)
+                    .accessibilityIdentifier("workout-suggestion")
             }
             if let notes = card.notes {
-                Text(verbatim: notes).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).textCase(nil)
+                Text(verbatim: notes).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).textCase(nil)
+                    // Pinned with the name: a long note must not cover the sets. All of it is behind "Note" in the menu.
+                    .lineLimit(2)
             }
+            columnHeads(card).padding(.top, Spacing.sm)
         }
+        .padding(.top, Spacing.sm + 4)
         .padding(.bottom, Spacing.xs)
-        .padding(.horizontal, Spacing.md)
+        .padding(.leading, Spacing.md + Self.cardInset)
+        .padding(.trailing, Spacing.md)
         // Opaque: the header stays pinned while the sets scroll under it.
-        .background(Color.black)
+        .background {
+            DSColor.background.overlay { Self.cardGround(top: followsPartner(card.id) ? 0 : Radius.lg) }
+        }
+        .overlay(alignment: .leading) { supersetBar(card, top: followsPartner(card.id) ? 0 : Radius.lg) }
         .listRowInsets(EdgeInsets())
     }
 
-    /// Fixed columns of a set row; what they leave over goes to "last time", which needs room for "102,5 × 12".
-    private enum Column {
-        static let badge = HitTarget.minimum
-        static let weight: CGFloat = 70
-        static let reps: CGFloat = 50
-        static let rir = HitTarget.minimum
-        static let gap: CGFloat = 4
-    }
-
-    private var columnHeads: some View {
-        HStack(spacing: Column.gap) {
-            Text("workout.col.set").frame(width: Column.badge)
-            Text("workout.col.previous").frame(maxWidth: .infinity)
-            Text(verbatim: model.unit.symbol.uppercased()).frame(width: Column.weight)
-            Text("workout.col.reps").frame(width: Column.reps)
-            if showsRir { Text("RIR").frame(width: Column.rir) }
-            Color.clear.frame(width: HitTarget.minimum, height: 1)
-        }
-        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary).textCase(nil)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    // MARK: Set row
-
-    /// One line of the log. An open set shows its planned numbers in boxes; completing it drops the boxes, so the
-    /// numbers read as written down. The set to do now has the bright check circle.
-    private func setRow(_ row: ActiveWorkoutModel.SetRow, card: ActiveWorkoutModel.ExerciseCard, isNext: Bool) -> some View {
-        let editingWeight = model.editing?.setId == row.id && model.editing?.keypad.field == .weight
-        let editingReps = model.editing?.setId == row.id && model.editing?.keypad.field == .reps
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Column.gap))
-        return layout {
-            typeMenu(row)
-            if let record = row.record {
-                recordBadge(record, celebrations: model.recordCelebrations)
-            } else {
-                Text(verbatim: row.previousText ?? "—")
-                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(Text("workout.col.previous"))
-                    .accessibilityValue(row.previousText ?? "—")
-            }
-            labeled(model.unit.symbol) { field(editingWeight ? liveText(model.editing) : row.weightText, active: editingWeight, row: row, width: Column.weight)
-                .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
-                .onLongPressGesture(minimumDuration: 0.4) {
-                    Haptics.play(.medium)
-                    plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
-                }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
-                .accessibilityValue(row.weightText)
-                .accessibilityIdentifier("set-weight-\(card.rows.firstIndex(of: row) ?? 0)") }
-            labeled(nil) { field(editingReps ? liveText(model.editing) : row.repsText, active: editingReps, row: row, width: Column.reps)
-                .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("workout.field.reps")
-                .accessibilityValue(row.repsText)
-                .accessibilityIdentifier("set-reps-\(card.rows.firstIndex(of: row) ?? 0)") }
-            if showsRir { rirMenu(row) }
-            Button {
-                Haptics.play(row.isCompleted ? .light : .success)
-                Task { await model.toggleComplete(row.id) }
-            } label: {
-                Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.system(.title, weight: isNext ? .semibold : .regular))
-                    .foregroundStyle(row.isCompleted ? DSColor.success : (isNext ? DSColor.accent : DSColor.textTertiary))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: HitTarget.minimum, height: HitTarget.button)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
-            .accessibilityIdentifier("set-complete-\(card.rows.firstIndex(of: row) ?? 0)")
-        }
-        .frame(minHeight: HitTarget.button)
-        .dsAnimation(.snappy(duration: 0.2), value: row.isCompleted)
-        // VoiceOver: complete/undo and delete are reachable from the rotor without finding the small controls.
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(named: Text(row.isCompleted ? "workout.set.undo" : "workout.set.complete")) {
-            Task { await model.toggleComplete(row.id) }
-        }
-        .accessibilityAction(named: Text("workout.set.delete")) { Task { await model.removeSet(row.id) } }
-    }
-
-    /// At accessibility text sizes the column heads are hidden, so each field carries its own visible caption.
-    @ViewBuilder
-    private func labeled<Content: View>(_ unitSymbol: String?, @ViewBuilder content: () -> Content) -> some View {
-        if typeSize.isAccessibilitySize {
-            HStack(spacing: Spacing.sm) {
-                if let unitSymbol {
-                    Text(verbatim: unitSymbol.uppercased()).font(DSFont.overline).foregroundStyle(DSColor.textTertiary)
-                } else {
-                    Text("workout.col.reps").font(DSFont.overline).foregroundStyle(DSColor.textTertiary).textCase(nil)
-                }
-                content()
-            }
-        } else {
-            content()
-        }
-    }
-
-    private func liveText(_ editing: ActiveWorkoutModel.Editing?) -> String {
-        editing?.keypad.displayText(decimalSeparator: model.decimalSeparator) ?? ""
-    }
-
-    private func field(_ text: String, active: Bool, row: ActiveWorkoutModel.SetRow, width: CGFloat) -> some View {
-        Text(verbatim: text)
-            .font(DSFont.numericMedium)
-            .foregroundStyle(active ? DSColor.onAccent : DSColor.textPrimary)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .frame(width: typeSize.isAccessibilitySize ? nil : width)
-            .frame(minWidth: width, minHeight: HitTarget.minimum)
-            .background(
-                active ? DSColor.accentFill : (row.isCompleted ? .clear : DSColor.surfaceRaised),
-                in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
-            )
-            .contentShape(Rectangle())
-    }
-
-    private func typeMenu(_ row: ActiveWorkoutModel.SetRow) -> some View {
+    /// What is needed in a full gym first, then what is set up once, then what takes something away.
+    private func exerciseMenu(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         Menu {
-            ForEach(SetType.allCases, id: \.self) { type in
-                Button { Task { await model.setType(row.id, type) } } label: {
-                    if type == row.type { Label(Self.typeName(type), systemImage: "checkmark") } else { Text(Self.typeName(type)) }
+            Section {
+                Button { replacing = card } label: { Label("workout.exercise.replace", systemImage: "arrow.triangle.2.circlepath") }
+                Button { history = card } label: { Label("workout.exercise.history", systemImage: "clock.arrow.circlepath") }
+                Button {
+                    noteText = card.notes ?? ""
+                    noting = card
+                } label: { Label("workout.exercise.note", systemImage: "note.text") }
+                NavigationLink(value: WorkoutRoute.exerciseDetail(id: ActiveWorkoutModel.id(of: card.ref))) {
+                    Label("workout.exercise.detail", systemImage: "info.circle")
+                }
+            }
+            Section {
+                Picker(selection: restChoice(card)) {
+                    ForEach(restChoices(card), id: \.self) { Text(verbatim: RoutineDayView.clock($0)).tag($0) }
+                } label: {
+                    Label("routine.field.rest", systemImage: "timer")
+                    let time = RoutineDayView.clock(model.restSeconds(forExercise: card.id))
+                    if model.restIsPlanned(card.id) { Text("workout.rest.planned \(time)") } else { Text(verbatim: time) }
+                }
+                .pickerStyle(.menu)
+                Button { Task { await model.addWarmups(to: card.id) } } label: {
+                    Label("warmup.add", systemImage: "flame")
+                }
+                .disabled(model.warmupPreview(forExercise: card.id).isEmpty)
+                if let next = model.supersetCandidate(for: card.id) {
+                    Button { Task { await model.supersetWithNext(card.id) } } label: {
+                        Label("workout.superset.make \(next)", systemImage: "arrow.triangle.swap")
+                    }
+                }
+                if model.partnerNames(of: card.id) != nil {
+                    Button { Task { await model.leaveSuperset(card.id) } } label: {
+                        Label("routine.superset.leave", systemImage: "arrow.triangle.branch")
+                    }
+                }
+                if model.cards.count > 1 {
+                    Button { reordering = true } label: { Label("workout.exercise.reorder", systemImage: "arrow.up.arrow.down") }
+                }
+            }
+            Section {
+                Button(role: .destructive) { Task { await model.removeExercise(card.id) } } label: {
+                    Label("workout.exercise.remove", systemImage: "trash")
                 }
             }
         } label: {
-            Text(verbatim: row.badge)
-                .font(DSFont.headline)
-                .foregroundStyle(row.type == .working ? DSColor.textPrimary : DSColor.accent)
-                .frame(minWidth: Column.badge, minHeight: HitTarget.minimum)
+            Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel("workout.set.type")
-        .accessibilityIdentifier("set-type-\(row.badge)")
+        .accessibilityLabel("workout.exercise.menu")
+        .accessibilityIdentifier("workout-exercise-menu")
     }
 
-    private func rirMenu(_ row: ActiveWorkoutModel.SetRow) -> some View {
-        Menu {
-            Button("workout.rir.none") { Task { await model.setRir(row.id, nil) } }
-            ForEach(0...5, id: \.self) { value in
-                Button(String(value)) { Task { await model.setRir(row.id, value) } }
-            }
-        } label: {
-            Text(verbatim: row.rir.map(String.init) ?? "–")
-                .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-                .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel("RIR")
+    private func restChoice(_ card: ActiveWorkoutModel.ExerciseCard) -> Binding<Int> {
+        Binding(get: { model.restSeconds(forExercise: card.id) }, set: { seconds in Task { await model.setRest(card.id, seconds: seconds) } })
+    }
+
+    /// The usual steps, and the current time when it is none of them.
+    private func restChoices(_ card: ActiveWorkoutModel.ExerciseCard) -> [Int] {
+        Set(RestTimes.choices).union([model.restSeconds(forExercise: card.id)]).sorted()
     }
 
     static func typeName(_ type: SetType) -> LocalizedStringKey {
@@ -514,15 +317,6 @@ struct ActiveWorkoutView: View {
 
     static func ref(_ id: String) -> ExerciseRef {
         UUID(uuidString: id).map(ExerciseRef.custom) ?? .catalog(id)
-    }
-}
-
-extension View {
-    /// A row of the live workout's log: straight on the black ground, full width, no separators.
-    fileprivate func workoutLiveRow() -> some View {
-        listRowInsets(EdgeInsets(top: 3, leading: Spacing.md, bottom: 3, trailing: Spacing.md))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
     }
 }
 
@@ -554,7 +348,8 @@ extension ActiveWorkoutView {
             }
             .navigationTitle("workout.exercise.replace")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } }
+            .sharedBackgroundVisibility(.hidden) }
         }
     }
 
@@ -570,7 +365,7 @@ extension ActiveWorkoutView {
                             HStack {
                                 Text(verbatim: "\(index + 1)").foregroundStyle(DSColor.textSecondary)
                                 Spacer()
-                                Text(verbatim: "\(model.previousText(input)) \(model.unit.symbol)").monospacedDigit()
+                                Text(verbatim: model.targetText(input)).monospacedDigit()
                             }
                         }
                     }
@@ -578,10 +373,122 @@ extension ActiveWorkoutView {
             }
             .navigationTitle(Text(verbatim: card.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } }
+            .sharedBackgroundVisibility(.hidden) }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 
     private func applyKeepAwake() { WorkoutPreferences.setIdleTimerDisabled(keepAwake) }
+}
+
+extension ActiveWorkoutView {
+    // MARK: Finishing
+
+    private func finish() {
+        isClosing = true
+        Task {
+            // As long as `DSMotion.state`: the log is dark by the time the open sets go.
+            try? await Task.sleep(for: .milliseconds(200))
+            guard let result = await model.finish() else { return isClosing = false }
+            await presenter.finished(result, model: model, container: container)
+        }
+    }
+
+    private func discard() {
+        Task {
+            await model.cancel()
+            presenter.ended()
+        }
+    }
+
+    // MARK: Toolbar
+
+    /// One mark per set, grouped by exercise: green when done, blue for the one to do now.
+    private var progressLine: some View {
+        HStack(spacing: Spacing.sm) {
+            ForEach(model.cards) { card in
+                HStack(spacing: 3) {
+                    ForEach(card.rows) { row in
+                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent : DSColor.surfaceOverlay))
+                    }
+                }
+            }
+        }
+        .frame(height: 5)
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.sm)
+        .background(DSColor.background)
+        .dsAnimation(DSMotion.move, value: model.completedSetCount)
+        .accessibilityHidden(true)
+    }
+
+    /// Everything is logged: the last step gets the thumb's place. Finishing early stays in the corner.
+    private var showsFinishBar: Bool { model.isActive && model.allSetsAreDone && model.editing == nil && !model.rest.isRunning }
+
+    private var finishBar: some View {
+        WorkoutActionButton("workout.finish.full", systemImage: "checkmark") { finishPrompt = model.finishPrompt() }
+            .accessibilityIdentifier("workout-finish-all")
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+            .dockGround(DSColor.background)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
+                .accessibilityLabel("workout.minimize")
+                .accessibilityIdentifier("workout-minimize")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        // At the leading edge in every state: centred, it was pushed aside by the two controls on the right.
+        ToolbarItem(placement: .topBarLeading) {
+            VStack(alignment: .leading, spacing: 0) {
+                Group {
+                    if model.title.isEmpty { Text("workout.title.default") } else { Text(verbatim: model.title) }
+                }
+                .font(DSFont.headline).lineLimit(1)
+                HStack(spacing: Spacing.xs) {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
+                            .accessibilityIdentifier("workout-elapsed")
+                    }
+                    if model.totalSetCount > 0 {
+                        Text(verbatim: "·").accessibilityHidden(true)
+                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
+                            .contentTransition(.numericText())
+                            .dsAnimation(DSMotion.state, value: model.completedSetCount)
+                    }
+                }
+                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
+            }
+            .fixedSize()
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Toggle("settings.workout.keepAwake", isOn: $keepAwake)
+                Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
+            } label: { Image(systemName: "ellipsis.circle") }
+                .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
+                    Button("workout.cancel.action", role: .destructive) {
+                        Task {
+                            await model.cancel()
+                            presenter.ended()
+                        }
+                    }
+                }
+                .accessibilityLabel("workout.more")
+                .accessibilityIdentifier("workout-more")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
+                .fontWeight(.semibold)
+                .accessibilityIdentifier("workout-finish")
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
 }

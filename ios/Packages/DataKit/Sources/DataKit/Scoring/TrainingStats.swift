@@ -122,6 +122,11 @@ public actor TrainingStats {
         )
     }
 
+    /// The program day trained last, in any program.
+    public func lastDayId(userId: UUID) -> UUID? {
+        finishedWorkouts(context: ModelContext(modelContainer), userId: userId).lazy.compactMap(\.routineDayId).first
+    }
+
     /// The routine day trained last within one routine.
     public func lastRoutineDayId(userId: UUID, routineId: UUID) -> UUID? {
         let context = ModelContext(modelContainer)

@@ -5,6 +5,7 @@ import SwiftUI
 /// A finished workout (P042): exercises, sets, records, notes; edit mode for set values, adding and removing; delete
 /// (with undo in the list), repeat and convert to a program.
 struct WorkoutDetailView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let workoutId: UUID
     @Environment(AppContainer.self) private var container
     @Environment(ActiveWorkoutPresenter.self) private var presenter
@@ -20,6 +21,14 @@ struct WorkoutDetailView: View {
     @State private var adding = false
     @State private var notice: LocalizedStringKey?
     @State private var repeatBlocked = false
+    /// The exercise whose removal is being asked about: it takes its sets and records along.
+    @State private var removing: WorkoutExerciseSnapshot?
+    @State private var items: [String: ExerciseListItem] = [:]
+    @State private var dayPictures: [UUID: TrainingArt] = [:]
+    @State private var shift = ScrollShift()
+    /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
+    @State private var heroHeight: CGFloat = 480
+    @Environment(\.locale) private var locale
 
     struct SetEdit: Identifiable {
         let setId: UUID
@@ -41,9 +50,10 @@ struct WorkoutDetailView: View {
         }
         .workoutScreen()
         .navigationTitle("history.detail.title")
+        .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("workout-detail-root")
+        .screenIdentifier("workout-detail-root")
     }
 
     private func prepare() async {
@@ -55,6 +65,8 @@ struct WorkoutDetailView: View {
         unavailable = false
         let created = WorkoutDetailModel(id: workoutId, context: context, events: container.historyEvents)
         model = created
+        items = await container.exerciseItems()
+        dayPictures = await container.dayPictures(items: items)
         await created.load()
         nameText = created.workout?.name ?? ""
         notesText = created.workout?.notes ?? ""
@@ -71,18 +83,34 @@ struct WorkoutDetailView: View {
         }
     }
 
-    private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+    /// The photograph and the log under it.
+    private func page(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         List {
-            headerSection(workout, model: model)
-            ForEach(workout.exercises) { exercise in exerciseSection(exercise, model: model) }
-            if model.isEditing {
-                Section { Button("history.addExercise", systemImage: "plus") { adding = true }.accessibilityIdentifier("history-add-exercise") }
+            heroSection(workout, model: model)
+            Group {
+                headerSection(workout, model: model)
+                ForEach(workout.exercises) { exercise in exerciseSection(exercise, model: model) }
+                if model.isEditing {
+                    Section { Button("history.addExercise", systemImage: "plus") { adding = true }.accessibilityIdentifier("history-add-exercise") }
+                }
+                actionsSection(workout, model: model)
             }
-            actionsSection(workout, model: model)
+            .workoutListRow()
         }
         .listStyle(.insetGrouped)
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
+        .background(alignment: .top) {
+            if !model.isEditing {
+                ListHeroPicture(art: TrainingArt.of(workout, items: items, days: dayPictures), height: heroHeight, shift: shift).transition(.opacity)
+            }
+        }
+        .barsOnPhoto(!model.isEditing && shift.isUnderBars)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
+    }
+
+    private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+        page(workout, model: model)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(model.isEditing ? "history.done" : "history.edit") {
@@ -91,8 +119,22 @@ struct WorkoutDetailView: View {
                 }
                 .accessibilityIdentifier("history-edit-toggle")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .onChange(of: model.wasDeleted) { if model.wasDeleted { dismiss() } }
+        // Sets are saved as they are changed; going back without "Done" must not lose the name and the notes either.
+        .onDisappear {
+            guard model.isEditing, !model.wasDeleted else { return }
+            Task { await model.saveDetails(name: nameText, notes: notesText) }
+        }
+        .confirmationDialog(
+            "history.removeExercise.confirm \(removing.map { model.name(of: $0.ref) } ?? "")",
+            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing
+        ) { exercise in
+            Button("history.removeExercise", role: .destructive) { Task { await model.removeExercise(exercise.id) } }
+        } message: { exercise in
+            Text("history.removeExercise.message \(exercise.sets.count)")
+        }
         .sheet(item: $editingSet) { edit in
             SetEditSheet(edit: edit, unitSymbol: model.context.unit.symbol) { weight, reps, type in
                 let saved = await model.saveSet(edit.setId, weightText: weight, repsText: reps, type: type)
@@ -116,7 +158,7 @@ struct WorkoutDetailView: View {
                 Task {
                     let name = programName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
-                    if await model.convertToRoutine(name: name, dayName: String(localized: "history.convert.day")) {
+                    if await model.convertToRoutine(name: name, dayName: LocalizedText.text("history.convert.day", locale: locale)) {
                         notice = "history.convert.done"
                     }
                 }
@@ -136,33 +178,52 @@ struct WorkoutDetailView: View {
 
     // MARK: Sections
 
+    /// Name, date and figures on the photograph; while editing, the fields below take over.
+    @ViewBuilder
+    private func heroSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+        if !model.isEditing {
+            Section {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text(verbatim: workout.name ?? LocalizedText.text("workout.title.default", locale: locale))
+                        .dsHero(size: 60, weight: .black).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(2).minimumScaleFactor(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    HStack(alignment: .top, spacing: Spacing.xl) {
+                        WorkoutFigure(value: model.durationText, label: "summary.duration")
+                        WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                    }
+                    .padding(.top, Spacing.sm)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 168)
+                .padding(.bottom, Spacing.lg)
+                .environment(\.colorScheme, .dark)
+                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { [shift] bottom in
+                    heroHeight = bottom + shift.y
+                }
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
     private func headerSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
             if model.isEditing {
                 TextField("summary.name.placeholder", text: $nameText).accessibilityIdentifier("history-name")
                 TextField("summary.notes.placeholder", text: $notesText, axis: .vertical).lineLimit(2...6)
                     .accessibilityIdentifier("history-notes")
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(verbatim: workout.name ?? String(localized: "workout.title.default")).font(DSFont.display)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    if let notes = workout.notes {
-                        Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).padding(.top, Spacing.xs)
-                    }
-                }
-                .padding(.vertical, Spacing.xs)
+            } else if let notes = workout.notes {
+                Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             }
-            HStack(alignment: .top, spacing: Spacing.xl) {
-                WorkoutFigure(value: model.durationText, label: "summary.duration")
-                WorkoutFigure(value: model.volumeText, label: "summary.volume")
-            }
-            .padding(.vertical, Spacing.xs)
-            HStack(spacing: Spacing.xs) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
                 Text("summary.feeling")
-                Spacer()
-                ForEach(1...5, id: \.self) { value in
+                if !typeSize.isAccessibilitySize { Spacer() }
+                HStack(spacing: Spacing.xs) { ForEach(1...5, id: \.self) { value in
                     Button {
                         Task { await model.setRating(workout.rating == value ? nil : value) }
                     } label: {
@@ -172,14 +233,18 @@ struct WorkoutDetailView: View {
                     .buttonStyle(.plain)
                     .disabled(!model.isEditing)
                     .accessibilityLabel("summary.feeling.value \(value)")
-                }
+                } }
             }
         }
     }
 
     private func exerciseSection(_ exercise: WorkoutExerciseSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
-            ForEach(exercise.sets) { set in setRow(set, model: model) }
+            ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
+                // Working sets are counted; the others carry their letter.
+                let number = exercise.sets.prefix(index + 1).count { $0.input.setType == .working }
+                setRow(set, number: number, model: model)
+            }
             if model.isEditing {
                 Button("history.addSet", systemImage: "plus.circle") { Task { await model.addSet(to: exercise.id) } }
                     .accessibilityIdentifier("history-add-set")
@@ -187,19 +252,30 @@ struct WorkoutDetailView: View {
         } header: {
             HStack {
                 NavigationLink(value: WorkoutRoute.exerciseHistory(id: HistoryContext.id(of: exercise.ref))) {
-                    Text(verbatim: model.name(of: exercise.ref)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    HStack(spacing: Spacing.sm + 4) {
+                        ExerciseThumbnail(fileName: items[HistoryContext.id(of: exercise.ref)]?.thumbnailName, size: 52, radius: Radius.md)
+                        Text(verbatim: model.name(of: exercise.ref)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                            .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                    }
                 }
+                .buttonStyle(.plain)
                 Spacer()
                 if model.isEditing {
-                    Button(role: .destructive) { Task { await model.removeExercise(exercise.id) } } label: { Image(systemName: "trash") }
-                        .accessibilityLabel("history.removeExercise")
+                    Button(role: .destructive) {
+                        if exercise.sets.isEmpty { Task { await model.removeExercise(exercise.id) } } else { removing = exercise }
+                    } label: {
+                        Image(systemName: "trash").frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .trailing)
+                    }
+                    .accessibilityLabel("history.removeExercise")
+                    .accessibilityIdentifier("history-remove-exercise")
                 }
             }
             .textCase(nil)
+            .padding(.bottom, Spacing.xs)
         }
     }
 
-    private func setRow(_ set: SetSnapshot, model: WorkoutDetailModel) -> some View {
+    private func setRow(_ set: SetSnapshot, number: Int, model: WorkoutDetailModel) -> some View {
         let working = set.input.setType == .working
         return Button {
             guard model.isEditing else { return }
@@ -208,11 +284,9 @@ struct WorkoutDetailView: View {
             )
         } label: {
             HStack {
-                if !working {
-                    Text(verbatim: Self.badge(set.input.setType)).font(DSFont.caption)
-                        .foregroundStyle(DSColor.textSecondary).frame(width: 20)
-                }
-                Text(verbatim: model.context.setText(set.input)).font(DSFont.numericSmall)
+                Text(verbatim: working ? "\(number)" : set.input.setType.letter(locale)).font(DSFont.numericSmall)
+                    .foregroundStyle(DSColor.textSecondary).frame(minWidth: 24, alignment: .leading)
+                Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium)
                     .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
                 if let rir = set.input.rir {
                     Text("history.rir \(rir)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
@@ -227,21 +301,13 @@ struct WorkoutDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .swipeActions {
+        // Two steps on purpose: a full swipe would delete the set with no way back.
+        .swipeActions(allowsFullSwipe: false) {
             if model.isEditing {
                 Button("history.delete", role: .destructive) { Task { await model.removeSet(set.id) } }
             }
         }
         .accessibilityIdentifier("history-set-row")
-    }
-
-    private static func badge(_ type: SetType) -> String {
-        switch type {
-        case .warmup: "W"
-        case .drop: "D"
-        case .failure: "F"
-        case .working: ""
-        }
     }
 
     private func actionsSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
@@ -266,7 +332,7 @@ struct WorkoutDetailView: View {
             }
             .confirmationDialog("history.delete.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
                 Button("history.delete", role: .destructive) {
-                    Task { await model.delete(title: workout.name ?? String(localized: "workout.title.default")) }
+                    Task { await model.delete(title: workout.name ?? LocalizedText.text("workout.title.default", locale: locale)) }
                 }
             } message: {
                 Text("history.delete.message")
@@ -302,7 +368,7 @@ private struct SetEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 HStack {
                     Text("history.set.weight \(unitSymbol)")
                     TextField("0", text: $weight).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
@@ -325,12 +391,14 @@ private struct SetEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("workout.cancel.keep") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("workout.note.save") { Task { await save(weight, reps, type) } }
                         .accessibilityIdentifier("history-set-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

@@ -13,8 +13,7 @@ struct ATROXApp: App {
         // before any view (and its `.task`) exists.
         let live = AppContainer.live()
         _container = State(initialValue: live)
-        BackgroundSync.shared.coordinator = live.sync
-        WeeklySummaryBackground.shared.container = live
+        Self.attach(live)
         DiagnosticsCollector.shared.start()
         AppAnalytics.shared.appLaunched()
         BackgroundSync.shared.register()
@@ -23,9 +22,24 @@ struct ATROXApp: App {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
     }
 
+    /// The background tasks work on the container the screens use.
+    private static func attach(_ container: AppContainer) {
+        BackgroundSync.shared.coordinator = container.sync
+        WeeklySummaryBackground.shared.container = container
+    }
+
+    /// Tries the store again (the user freed up space, or the device has been unlocked since).
+    private func reopenStore() {
+        let live = AppContainer.live()
+        guard !live.storeFailed else { return }
+        container = live
+        Self.attach(live)
+        live.startHealthObservers()
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(reopenStore: reopenStore)
                 .environment(container)
                 .modifier(LocalStoreModifier(container: container.modelContainer))
                 .task { await container.prepareCatalog() }
@@ -38,11 +52,21 @@ struct ATROXApp: App {
                     await container.syncPurchases()
                     await container.sendContributionIfDue()
                 }
+                // Midnight with the app open.
+                .task {
+                    for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) { container.noteDay() }
+                }
+                .id(ObjectIdentifier(container))
         }
         .onChange(of: scenePhase) { _, phase in
+            // Here and not on the workout screen: a rest also runs out while the workout is minimised.
+            Task { await container.restTimer.scenePhaseChanged(active: phase == .active) }
             // Sync triggers (P045): coming to the foreground syncs and starts the 15-minute timer; leaving stops it.
             switch phase {
             case .active:
+                if container.storeFailed { reopenStore() }
+                container.noteDay()
+                container.cameToFront += 1
                 container.sync?.appBecameActive()
                 Task { await container.checkModelUpdate() }
                 Task { await container.rescheduleWeeklySummary() }

@@ -83,7 +83,7 @@ struct InsightsSection: View {
                             .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     }
                 }
-                .animation(.snappy, value: model.current.map(\.id))
+                .dsAnimation(DSMotion.move, value: model.current.map(\.id))
             }
             if !model.history.isEmpty { history }
         }
@@ -91,7 +91,7 @@ struct InsightsSection: View {
 
     private var history: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("insight.history").padding(.horizontal, Spacing.xs)
+            WorkoutSectionTitle("insight.history")
             Card(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(model.history.enumerated()), id: \.element.id) { index, item in
@@ -141,6 +141,6 @@ struct InsightSuggestionsSheet: View {
                     .padding(.horizontal, Spacing.md).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

@@ -1,58 +1,55 @@
+import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Shown to free users who tap the camera: what photo logging does, then the paywall.
+/// Shown to free users who tap the camera: what photo logging does, on a real dish, then the paywall.
 struct FoodProPromoView: View {
-    let onClose: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @State private var showsPaywall = false
+    @State private var dish: Recipe?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            Button(action: onClose) {
-                Image(systemName: "chevron.left").font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                    .frame(width: 44, height: 44).background(DSColor.surfaceRaised, in: Circle())
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text("nutrition.promo.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("nutrition.promo.message").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+                    }
+                    if let dish { example(dish) }
+                    PrimaryButton("nutrition.promo.cta") { showsPaywall = true }.accessibilityIdentifier("food-promo-unlock")
+                }
+                .padding(Spacing.md)
             }
-            .accessibilityLabel(Text("nutrition.camera.close"))
-            .accessibilityIdentifier("food-promo-close")
-            Spacer(minLength: 0)
-            example
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("nutrition.promo.title").font(DSFont.display).foregroundStyle(DSColor.textPrimary).minimumScaleFactor(0.7)
-                Text("nutrition.promo.message").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+            .scrollBounceBehavior(.basedOnSize)
+            .background(DSColor.background)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.close") { dismiss() }.accessibilityIdentifier("food-promo-close")
+                }
+                .sharedBackgroundVisibility(.hidden)
             }
-            Spacer(minLength: 0)
-            PrimaryButton("nutrition.promo.cta", systemImage: "bolt.fill") { showsPaywall = true }
-                .accessibilityIdentifier("food-promo-unlock")
         }
-        .padding(Spacing.md)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(DSColor.background.ignoresSafeArea())
-        .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }
-        .accessibilityIdentifier("food-promo")
+        .task { if dish == nil { dish = RecipesModel().all.first { $0.id == "tavuk_sis_bulgur" } } }
+        .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .foodAnalysisUnlimited) }
+        .screenIdentifier("food-promo")
     }
 
-    /// A stand-in for the result screen: a plate, what was recognised, and the macros.
-    private var example: some View {
-        Card {
-            VStack(spacing: Spacing.sm) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-                        .fill(LinearGradient(
-                            colors: [DSColor.accentFill.opacity(0.35), DSColor.highlightFill.opacity(0.35)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
-                        ))
-                    Image(systemName: "camera.viewfinder").font(.system(size: 64)).foregroundStyle(DSColor.textPrimary).accessibilityHidden(true)
-                }
-                .frame(height: 150)
-                Text("nutrition.promo.example").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
-                HStack {
-                    Text(verbatim: "540 kcal").font(DSFont.numericSmall)
-                    Spacer()
-                    MacroLine(protein: 42, carbs: 55, fat: 14).font(DSFont.numericSmall)
-                }
-                .foregroundStyle(DSColor.textSecondary)
+    /// What a result looks like, with the numbers of a recipe in the app.
+    private func example(_ dish: Recipe) -> some View {
+        let name = dish.text(language: locale.language.languageCode?.identifier ?? "en").name
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            RecipePhoto(recipe: dish, name: name, cornerRadius: Radius.lg).frame(height: 220)
+            Text(verbatim: name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            HStack {
+                Text("nutrition.addfood.kcal \(dish.perServing.kcal)").font(DSFont.numericSmall)
+                Spacer()
+                MacroLine(protein: dish.perServing.proteinG, carbs: dish.perServing.carbsG, fat: dish.perServing.fatG).font(DSFont.numericSmall)
             }
+            .foregroundStyle(DSColor.textSecondary)
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
     }
 }

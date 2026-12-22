@@ -125,6 +125,15 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(zones.isEmpty)
     }
 
+    /// The chart's shaded stretches use the test that knows light days.
+    @Test func aLightDayDoesNotShadeAClimbAsAPlateau() throws {
+        let climbing = (0..<12).flatMap { week -> [ProgressAnalyzer.Session] in
+            let gain = Double(week / 2) * 5, start = Double(week * 7)
+            return [.init(day: start + 1, e1rmKg: 100 + gain), .init(day: start + 4, e1rmKg: 85 + gain)]
+        }
+        #expect(ProgressSeries.plateauZones(climbing, analyzer: try analyzer()).isEmpty)
+    }
+
     @Test func aFlatStretchAfterProgressBecomesAZoneThatStartsLate() throws {
         let data = sessions(rising: 12, flat: 14)
         let zones = ProgressSeries.plateauZones(data, analyzer: try analyzer())

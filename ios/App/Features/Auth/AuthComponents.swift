@@ -154,7 +154,7 @@ struct PasswordStrengthView: View {
                 }
             }
         }
-        .animation(.snappy(duration: 0.2), value: strength)
+        .dsAnimation(DSMotion.state, value: strength)
         .accessibilityIdentifier("auth-password-strength")
     }
 
@@ -219,7 +219,7 @@ struct AppleSignInButton: View {
             .font(.system(size: 19, weight: .semibold))
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(background, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+            .background(background, in: Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.4)

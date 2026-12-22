@@ -9,6 +9,7 @@ struct CoachThreadsView: View {
     @State private var renaming: CoachThread?
     @State private var newTitle = ""
     @State private var confirmsDeleteAll = false
+    @State private var failed = false
 
     var body: some View {
         Group {
@@ -24,7 +25,7 @@ struct CoachThreadsView: View {
                             }
                         } label: { row(thread) }
                             .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) { Task { await model.delete(thread) } } label: { Label("coach.threads.delete",
+                                Button(role: .destructive) { Task { failed = !(await model.delete(thread)) } } label: { Label("coach.threads.delete",
                                     systemImage: "trash") }
                                 Button {
                                     newTitle = thread.title ?? ""
@@ -41,14 +42,14 @@ struct CoachThreadsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("coach.preview.close", action: close) }
+            .sharedBackgroundVisibility(.hidden)
             if !model.threads.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Button(role: .destructive) { confirmsDeleteAll = true } label: { Text("coach.threads.deleteAll") }
                         .confirmationDialog("coach.threads.deleteAll.confirm", isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
                             Button("coach.threads.deleteAll", role: .destructive) {
                                 Task {
-                                    await model.deleteAll()
-                                    close()
+                                    if await model.deleteAll() { close() } else { failed = true }
                                 }
                             }
                         } message: {
@@ -56,15 +57,27 @@ struct CoachThreadsView: View {
                         }
                         .accessibilityIdentifier("coach-delete-all")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("coach.threads.rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("coach.threads.name", text: $newTitle)
             Button("coach.threads.save") {
-                if let thread = renaming { Task { await model.rename(thread, to: newTitle) } }
+                if let thread = renaming {
+                    Task {
+                        let done = await model.rename(thread, to: newTitle)
+                        // Without a network the answer is there before this alert has gone, and a second one would be dropped.
+                        if !done { try? await Task.sleep(for: .milliseconds(500)); failed = true }
+                    }
+                }
                 renaming = nil
             }
             Button("coach.threads.cancel", role: .cancel) { renaming = nil }
+        }
+        .alert("coach.change.failed.title", isPresented: $failed) {
+            Button("coach.ok", role: .cancel) {}
+        } message: {
+            Text("coach.change.failed.message")
         }
     }
 

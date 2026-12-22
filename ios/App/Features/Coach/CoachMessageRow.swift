@@ -28,7 +28,7 @@ struct CoachMessageRow: View {
             Text(verbatim: message.text)
                 .font(DSFont.body).foregroundStyle(DSColor.onAccent)
                 .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -68,12 +68,12 @@ struct CoachMessageRow: View {
                     }
                 }
                 .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .accessibilityLabel(Text("coach.attach.photo.sent"))
             }
         }
         .fixedSize()
-        .accessibilityIdentifier("coach-message-photos")
+        .screenIdentifier("coach-message-photos")
     }
 
     private func fileChip(_ file: CoachMessage.Attachment) -> some View {
@@ -84,7 +84,7 @@ struct CoachMessageRow: View {
         }
         .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     /// The coach writes straight onto the page, like an answer, not a chat bubble.
@@ -102,7 +102,7 @@ struct CoachMessageRow: View {
                     if message.status == .partial { partialNote }
                     if message.status == .complete { actions }
                 }
-                .accessibilityIdentifier("coach-answer")
+                .screenIdentifier("coach-answer")
             }
             ForEach(message.proposals) { proposal in
                 ProposalCardView(proposal: proposal, model: model)
@@ -201,11 +201,12 @@ struct TypingIndicator: View {
             ForEach(0..<3, id: \.self) { index in
                 Circle().fill(DSColor.textTertiary).frame(width: 8, height: 8)
                     .opacity(reduceMotion || phase ? 1 : 0.3)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever().delay(Double(index) * 0.2), value: phase)
+                    .animation(reduceMotion ? nil : DSMotion.loop(0.6).delay(Double(index) * 0.2), value: phase)
             }
         }
         .padding(.vertical, Spacing.sm)
         .onAppear { phase = true }
+        .accessibilityElement()
         .accessibilityLabel(Text("coach.typing"))
     }
 }

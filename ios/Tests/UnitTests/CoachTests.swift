@@ -115,6 +115,51 @@ import Testing
         // (The history list itself comes from the server on refresh; this fake server has none.)
     }
 
+    @Test func aDeletionTheServerDidNotTakeIsReportedAndKeepsTheHistory() async throws {
+        let repository = CoachRepository(remote: UnreachableCoachRemote(), cache: InMemoryCoachCache())
+        await repository.remember(threadId: UUID(), messages: [CoachMessage(role: .user, text: "Old question")], title: "Old question")
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        await model.start()
+        let thread = try #require(model.threads.first)
+        #expect(await model.deleteAll() == false)
+        #expect(await model.delete(thread) == false)
+        #expect(await model.rename(thread, to: "New") == false)
+        #expect(model.threads.map(\.title) == ["Old question"])
+    }
+
+    @Test func anOldConversationThatCannotBeLoadedSaysSoInsteadOfLookingNew() async throws {
+        let repository = CoachRepository(remote: UnreachableCoachRemote(), cache: InMemoryCoachCache())
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        await model.open(CoachThread(id: UUID(), title: "Bench plan", createdAt: Date(), updatedAt: Date()))
+        #expect(model.threadPage != nil)
+        for _ in 0..<200 where model.threadPage != .failed { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(model.threadPage == .failed)
+        model.draft = "And now?"
+        #expect(!model.canSend, "a message must not go into a conversation nobody can see")
+        model.newConversation()
+        #expect(model.threadPage == nil && model.canSend)
+    }
+
+    @Test func whatHappensInTheChatIsSpoken() {
+        #expect(CoachAnnouncements.key(from: .streaming(toolActivity: nil), to: .idle) == "coach.answered")
+        #expect(CoachAnnouncements.key(from: .sending, to: .failed(.offline)) == "coach.error.offline")
+        #expect(CoachAnnouncements.key(from: .idle, to: .sending) == nil)
+    }
+
+    @Test func agreeingTwiceStoresOneAnswer() async throws {
+        let user = UUID()
+        let repository = SwiftDataConsentRepository(modelContainer: try DataStore.inMemory())
+        let consent = FoodConsentModel(service: ConsentService(repository: repository), userId: user) { _, _ in
+            try? await Task.sleep(for: .milliseconds(80))
+            return true
+        }
+        async let first: Void = consent.accept()
+        async let second: Void = consent.accept()
+        _ = await (first, second)
+        #expect(consent.isGranted && !consent.isSaving)
+        #expect(try await repository.history(userId: user).count == 1)
+    }
+
     @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
         let (model, _) = await model()
         #expect(!model.canSend)
@@ -171,9 +216,23 @@ import Testing
 
     @Test func routineSummaryNamesDaysExercisesAndLimitationWarnings() {
         let summary = ProposalSummary.make(for: routineProposal(), locale: locale)
-        #expect(summary.title == "Starter" && summary.subtitle == "1 days · 1 exercises")
+        #expect(summary.title == "Starter" && summary.subtitle == "1 day · 1 exercise")
         #expect(summary.days.first?.lines == ["Goblet Squat · 3×8–12"])
         #expect(summary.warnings == ["Goblet Squat: be careful with your knee"])
+    }
+
+    /// The server sends ids (and English names); the card says what the exercise is called here.
+    @Test func cardsNameTheExercisesInTheLanguageOfTheApp() {
+        let names = ["goblet-squat": "Goblet Squat (TR)", "row": "Kürek", "press": "Pres", "curl": "Curl", "plank": "Plank"]
+        let edit = CoachProposal(id: "e", kind: .routineEdit, data: .object(["operations": .array([
+            .object(["op": .string("remove"), "exercise_id": .string("row")]),
+            .object(["op": .string("replace"), "exercise_id": .string("press"),
+                "with": .object(["exercise_id": .string("goblet-squat"), "sets": .number(3), "reps_min": .number(5), "reps_max": .number(5)])]),
+        ])]))
+        #expect(ProposalSummary.make(for: edit, names: names, locale: locale).lines == ["Remove: Kürek", "Replace: Pres → Goblet Squat (TR) · 3×5"])
+        let day = CoachJSON.object(["name": .string("A"), "exercises": .array(["row", "press", "curl", "plank"].map { .object(["exercise_id": .string($0)]) })])
+        let routine = CoachProposal(id: "r", kind: .routine, data: .object(["name": .string("X"), "days": .array([day])]))
+        #expect(ProposalSummary.make(for: routine, names: names, locale: locale).lines == ["A: Kürek, Pres, Curl +1"])
     }
 
     @Test func swapAndGoalCardsReadTheirData() {
@@ -308,4 +367,17 @@ import Testing
         let update = CoachProposal(id: "g", kind: .goalUpdate, data: .object(["goal": .string("strength")]))
         await #expect(throws: ApplyError.profileMissing) { try await applier.apply(update) }
     }
+}
+
+private struct UnreachableCoachRemote: CoachRemote {
+    private func fail() -> any Error { URLError(.notConnectedToInternet) }
+    func threads(limit: Int, before: Date?) async throws -> [CoachThread] { throw fail() }
+    func messages(threadId: UUID, limit: Int, before: Date?) async throws -> [CoachStoredMessage] { throw fail() }
+    func renameThread(id: UUID, title: String) async throws { throw fail() }
+    func deleteThread(id: UUID) async throws { throw fail() }
+    func deleteAllThreads() async throws { throw fail() }
+    func memory() async throws -> [CoachMemoryNote] { throw fail() }
+    func editMemory(id: UUID, note: String) async throws { throw fail() }
+    func deleteMemory(id: UUID) async throws { throw fail() }
+    func recordDecision(proposalID: String, decision: CoachProposal.Decision) async throws { throw fail() }
 }

@@ -35,8 +35,8 @@ struct AdminMacroPreview: View {
             if isOff { mismatch }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .animation(.snappy, value: isOff)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsAnimation(DSMotion.move, value: isOff)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("admin-macro-preview")
     }
@@ -55,7 +55,7 @@ struct AdminMacroPreview: View {
             }
         }
         .frame(height: 8)
-        .animation(.snappy, value: estimate)
+        .dsAnimation(DSMotion.move, value: estimate)
         .accessibilityHidden(true)
     }
 
@@ -114,7 +114,7 @@ struct AdminIssueBanner: View {
             .foregroundStyle(DSColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .animation(.snappy, value: issue)
+        .dsAnimation(DSMotion.move, value: issue)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("admin-issue")
     }
