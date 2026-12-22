@@ -463,6 +463,11 @@ final class ScreenTourUITests: XCTestCase {
         shot("welcome", after: 4)
         app.swipeUp()
         shot("welcome-2")
+        app.terminate()
+        let intro = launch(["-uitest-auth-intro"], onboarded: false)
+        shot("intro", after: 3)
+        for page in 2...3 { tap("welcome-next", in: intro, scrolls: 0); shot("intro-\(page)") }
+        if tap("welcome-continue", in: intro, scrolls: 0) { shot("account", after: 1.5) }
     }
 }
 
@@ -493,7 +498,8 @@ extension ScreenTourUITests {
         shot("summary", after: 2.5)
         tap("summary-done", in: app)
         tap("workout-menu", in: app, wait: 10)
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'librar' OR label CONTAINS[c] 'exercises'")).firstMatch.tap()
+        let library = NSPredicate(format: "label CONTAINS[c] 'exercise library' OR label CONTAINS[c] 'kütüphane'")
+        app.buttons.matching(library).firstMatch.tap()
         if search.waitForExistence(timeout: 5) { search.tap(); search.typeText("pull up") }
         tap("library-row-pullups", in: app)
         pages("detail", in: app, 1)

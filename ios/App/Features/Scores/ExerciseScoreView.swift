@@ -83,19 +83,15 @@ struct ExerciseScoreView: View {
     }
 
     private func groupPickerControl(_ model: ExerciseScoreModel, isPro: Bool) -> some View {
-        Picker("scorescreen.group", selection: Binding(get: { model.population }, set: { group in
+        CapsulePicker(items: ReferenceGroup.allCases, selection: Binding(get: { ReferenceGroup(model.population) }, set: { group in
             // A Pro-only reference group opens the paywall instead of switching (P091).
-            if FeatureGate.isLocked(population: group, isPro: isPro) {
+            if FeatureGate.isLocked(population: group.population, isPro: isPro) {
                 lockedFeature = .allReferenceGroups
             } else {
-                Task { await model.select(group) }
+                Task { await model.select(group.population) }
             }
-        })) {
-            Text("scorescreen.group.gym").tag(ReferencePopulation.gym)
-            Text("scorescreen.group.general").tag(ReferencePopulation.general)
-            Text("scorescreen.group.competitor").tag(ReferencePopulation.competitor)
-        }
-        .pickerStyle(.segmented)
+        }), title: \.title) { "score-group-\($0.rawValue)" }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("score-group-picker")
     }
 
@@ -103,12 +99,12 @@ struct ExerciseScoreView: View {
         let level = ScoreLevel(score: score)
         return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
-                Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 72).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 128, weight: .black).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText())
-                Text(verbatim: level.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.level(level))
+                Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
             }
             .accessibilityHidden(true)
-            PopulationField(score: score)
+            PopulationField(score: score).background { StageLight() }
             if let percentile = model.percentile {
                 sentence(model, percentile: percentile)
                     .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -133,13 +129,14 @@ struct ExerciseScoreView: View {
     /// What every level takes, heaviest first, with the user's own estimate where it falls.
     private func levelsSection(_ model: ExerciseScoreModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("scorescreen.levels").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(model.ladder) { rung in
-                    switch rung {
-                    case .level(let level, let weight): levelRow(level, weight: weight)
-                    case .you(let weight): youRow(weight)
+            WorkoutSectionTitle("scorescreen.levels")
+            Card {
+                VStack(spacing: 0) {
+                    ForEach(model.ladder) { rung in
+                        switch rung {
+                        case .level(let level, let weight): levelRow(level, weight: weight)
+                        case .you(let weight): youRow(weight)
+                        }
                     }
                 }
             }
@@ -194,7 +191,7 @@ struct ExerciseScoreView: View {
                 .foregroundStyle(confidenceColor(model.confidence))
                 .padding(Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             }
             .buttonStyle(.plain)
             // Not `disabled`: that would grey out the text, which still says something.
@@ -225,8 +222,7 @@ struct ExerciseScoreView: View {
 
     private func targetSection(_ target: ExerciseScoreModel.Target) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("scorescreen.next").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            WorkoutSectionTitle("scorescreen.next")
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text("scorescreen.next.level \(target.level.localizedName(locale: locale)) \(target.minScore)")
@@ -236,8 +232,9 @@ struct ExerciseScoreView: View {
                     Text("scorescreen.next.loads").dsOverline()
                     HStack(spacing: Spacing.sm) {
                         ForEach(target.loads, id: \.self) { load in
-                            Text(verbatim: load).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                                .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
+                            Text(verbatim: load).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                                 .background(DSColor.surfaceRaised, in: Capsule())
                         }
                     }
@@ -254,8 +251,7 @@ struct ExerciseScoreView: View {
 
     private func basisSection(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("scorescreen.basis").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            WorkoutSectionTitle("scorescreen.basis")
             Card { Text(verbatim: text).font(DSFont.callout).foregroundStyle(DSColor.textPrimary) }
                 .accessibilityIdentifier("score-basis")
         }
@@ -330,5 +326,35 @@ struct ExerciseScoreView: View {
         center = await container.scoreCenter()
         model = created
         await created.load()
+    }
+}
+
+/// The three crowds a score can be read against, for the picker.
+private enum ReferenceGroup: String, CaseIterable, Identifiable {
+    case gym, general, competitor
+    var id: String { rawValue }
+
+    init(_ population: ReferencePopulation) {
+        self = switch population {
+        case .gym: .gym
+        case .general: .general
+        case .competitor: .competitor
+        }
+    }
+
+    var population: ReferencePopulation {
+        switch self {
+        case .gym: .gym
+        case .general: .general
+        case .competitor: .competitor
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .gym: "scorescreen.group.gym"
+        case .general: "scorescreen.group.general"
+        case .competitor: "scorescreen.group.competitor"
+        }
     }
 }

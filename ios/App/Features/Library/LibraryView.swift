@@ -50,6 +50,7 @@ struct LibraryView: View {
             FlatSearchField(prompt: "library.search.prompt", text: $model.query, identifier: "library-search")
                 .padding(.horizontal, Spacing.md)
                 .padding(.bottom, Spacing.sm)
+                .safeAreaInset(edge: .bottom, spacing: 0) { muscleChips(model) }
                 .background(DSColor.background)
         }
         .toolbar { toolbar(model) }
@@ -65,6 +66,42 @@ struct LibraryView: View {
             model.languageCode = locale.language.languageCode?.identifier == "tr" ? "tr" : "en"
         }
         .onChange(of: locale) { _, new in model.languageCode = new.language.languageCode?.identifier == "tr" ? "tr" : "en" }
+    }
+
+    /// The muscles people look for first come first.
+    private static let chipOrder: [Muscle] = {
+        let first: [Muscle] = [.chest, .lats, .shoulders, .quadriceps, .biceps, .triceps, .glutes, .hamstrings, .abdominals]
+        return first + Muscle.allCases.filter { !first.contains($0) }
+    }()
+
+    /// The muscle filter within reach: one tap instead of a sheet. It is the same filter the sheet shows.
+    private func muscleChips(_ model: LibraryModel) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Spacing.sm) {
+                ForEach(Self.chipOrder, id: \.self) { muscle in
+                    let isOn = model.filter.muscles.contains(muscle.rawValue)
+                    Button {
+                        Haptics.play(.selection)
+                        withMotion(DSMotion.state) {
+                            if isOn { model.filter.muscles.remove(muscle.rawValue) } else { model.filter.muscles.insert(muscle.rawValue) }
+                        }
+                    } label: {
+                        Text(verbatim: muscle.localizedName(locale: locale))
+                            .font(DSFont.callout.weight(.semibold))
+                            .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
+                            .padding(.horizontal, Spacing.md)
+                            .frame(minHeight: HitTarget.minimum)
+                            .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: Capsule())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier("library-muscle-\(muscle.rawValue)")
+                }
+            }
+            .padding(.horizontal, Spacing.md)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.bottom, Spacing.sm)
     }
 
     private func list(_ model: LibraryModel) -> some View {
@@ -91,7 +128,7 @@ struct LibraryView: View {
                             .listRowSeparatorTint(DSColor.separator)
                     }
                 } header: {
-                    Text(title(of: section.kind)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Text(title(of: section.kind)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                         .background(DSColor.background)
@@ -150,7 +187,7 @@ struct LibraryView: View {
                     .font(.title3)
                     .accessibilityHidden(true)
             }
-            ExerciseThumbnail(fileName: item.thumbnailName)
+            ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name(languageCode: model.languageCode))
                     .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)

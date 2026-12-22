@@ -58,8 +58,10 @@ struct WelcomeView: View {
                         Spacer()
                         if !isLast {
                             Button("auth.intro.skip") { jump(to: Self.pages.count - 1) }
-                                .buttonStyle(.glass)
+                                .font(DSFont.headline)
                                 .foregroundStyle(.white)
+                                .frame(minHeight: HitTarget.minimum)
+                                .buttonStyle(.plain)
                                 .accessibilityIdentifier("welcome-skip")
                                 .transition(.opacity)
                         }
@@ -81,14 +83,14 @@ struct WelcomeView: View {
 
     /// Dark progressive blur from the lower half of the screen down, with caption, dots and the action on top.
     private func bottomPanel(height: CGFloat) -> some View {
-        VStack(spacing: Spacing.md) {
+        VStack(alignment: .leading, spacing: Spacing.lg) {
             Text(Self.pages[page].caption)
-                .font(Font.system(.title3, weight: .semibold))
+                .dsHero(size: 44, weight: .black)
                 .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.leading)
+                .lineLimit(4)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .id(page)
                 .transition(.opacity)
             pageDots
@@ -102,16 +104,9 @@ struct WelcomeView: View {
         .padding(.bottom, Spacing.lg)
         .frame(maxWidth: .infinity)
         .background(alignment: .bottom) {
-            ZStack {
-                Rectangle().fill(.regularMaterial)
-                LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.9)], startPoint: .top, endPoint: .bottom)
-            }
-            .environment(\.colorScheme, .dark)
-            .mask(
-                LinearGradient(
-                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.5)],
-                    startPoint: .top, endPoint: .bottom
-                )
+            LinearGradient(
+                stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.85), location: 0.4), .init(color: .black, location: 1)],
+                startPoint: .top, endPoint: .bottom
             )
             .ignoresSafeArea(edges: .bottom)
         }
@@ -131,22 +126,10 @@ struct WelcomeView: View {
 
     @ViewBuilder private var action: some View {
         if isLast {
-            Button { model.path.append(.account(.signUp)) } label: {
-                Text("auth.intro.getStarted")
-                    .font(DSFont.headline)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button - 16)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(DSColor.accentFill)
+            PrimaryButton("auth.intro.getStarted") { model.path.append(.account(.signUp)) }
             .accessibilityIdentifier("welcome-continue")
         } else {
-            Button { advance() } label: {
-                Text("auth.intro.tapToNext")
-                    .font(DSFont.callout.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button - 16)
-            }
-            .buttonStyle(.plain)
+            SecondaryButton("onboarding.continue") { advance() }
             .accessibilityIdentifier("welcome-next")
         }
     }
@@ -172,11 +155,12 @@ struct AuthMethodsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xl) {
-                MascotSpeech(
-                    image: mode == .signUp ? "MascotExcited" : "MascotCool",
-                    message: mode == .signUp ? "auth.methods.signUp" : "auth.methods.signIn",
-                    mascotWidth: 160
-                )
+                Text(mode == .signUp ? "auth.methods.signUp" : "auth.methods.signIn")
+                    .dsHero(size: 44, weight: .black).foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 216)
                 actions
                 if mode == .signUp { ContinueWithoutAccount(isBusy: model.isBusy) }
                 LegalLinksView(links: legal)
@@ -189,7 +173,25 @@ struct AuthMethodsView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(DSColor.background)
+        .scrollIndicators(.hidden)
+        .background(alignment: .top) {
+            Color.black.overlay(alignment: .top) {
+                Image(mode == .signUp ? "IntroTracking" : "IntroAnalysis").resizable().scaledToFill()
+            }
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.2), location: 0), .init(color: .black.opacity(0), location: 0.2),
+                        .init(color: .black.opacity(0.85), location: 0.42), .init(color: .black, location: 0.6),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+        }
+        .environment(\.colorScheme, .dark)
         .toolbar(isRoot && onCancel == nil ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             if let onCancel {

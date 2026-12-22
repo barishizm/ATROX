@@ -41,6 +41,19 @@ extension View {
     }
 }
 
+/// The two lamps of the room behind a figure: cool from the left, warm from the right.
+struct StageLight: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            Ellipse().fill(DSColor.accentFill.opacity(0.32))
+            Ellipse().fill(DSColor.highlightFill.opacity(0.18))
+        }
+        .blur(radius: 70)
+        .padding(.vertical, Spacing.xl)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.
 struct WorkoutHeader<Controls: View>: View {
     let title: Text
@@ -155,17 +168,27 @@ struct WorkoutQuietButton: View {
             Haptics.play(.light)
             action()
         } label: {
-            HStack(spacing: Spacing.sm) {
-                if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
-                Text(title).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            .padding(.horizontal, Spacing.lg)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .dsChromeSurface(Capsule(), interactive: true)
-            .contentShape(Capsule())
+            WorkoutQuietLabel(title: title, systemImage: systemImage)
         }
         .buttonStyle(PressScaleStyle())
+    }
+}
+
+/// The face of `WorkoutQuietButton`, for navigation links.
+struct WorkoutQuietLabel: View {
+    let title: LocalizedStringKey
+    var systemImage: String?
+
+    var body: some View {
+        HStack(spacing: Spacing.sm) {
+            if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
+            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+        .padding(.horizontal, Spacing.lg)
+        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+        .dsChromeSurface(Capsule(), interactive: true)
+        .contentShape(Capsule())
     }
 }
 

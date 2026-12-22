@@ -69,7 +69,7 @@ struct MuscleOverviewView: View {
                 withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
-            .background { stageLight }
+            .background { StageLight() }
             if let selected, let row = model.row(for: selected) {
                 Card { selection(row) }.transition(.opacity)
             }
@@ -78,16 +78,6 @@ struct MuscleOverviewView: View {
     }
 
     /// Cool light from the left and warm light from the right, the same two lamps as in the photographs.
-    private var stageLight: some View {
-        HStack(spacing: 0) {
-            Ellipse().fill(DSColor.accentFill.opacity(0.32))
-            Ellipse().fill(DSColor.highlightFill.opacity(0.18))
-        }
-        .blur(radius: 70)
-        .padding(.vertical, Spacing.xl)
-        .accessibilityHidden(true)
-    }
-
     /// The picked muscle: name and group, its figure and change, and the one way into its page.
     private func selection(_ row: MuscleAnalysisModel.Row) -> some View {
         NavigationLink(value: AnalysisRoute.muscle(row.muscle.rawValue)) {

@@ -67,6 +67,7 @@ struct MuscleDetailView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     MuscleMapView(primary: [model.muscle], style: .default)
+                        .background { StageLight() }
                         .frame(maxWidth: 150, maxHeight: 160)
                         .accessibilityHidden(true)
                 }

@@ -238,7 +238,11 @@ struct WorkoutDetailView: View {
 
     private func exerciseSection(_ exercise: WorkoutExerciseSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
-            ForEach(exercise.sets) { set in setRow(set, model: model) }
+            ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
+                // Working sets are counted; the others carry their letter.
+                let number = exercise.sets.prefix(index + 1).count { $0.input.setType == .working }
+                setRow(set, number: number, model: model)
+            }
             if model.isEditing {
                 Button("history.addSet", systemImage: "plus.circle") { Task { await model.addSet(to: exercise.id) } }
                     .accessibilityIdentifier("history-add-set")
@@ -246,8 +250,13 @@ struct WorkoutDetailView: View {
         } header: {
             HStack {
                 NavigationLink(value: WorkoutRoute.exerciseHistory(id: HistoryContext.id(of: exercise.ref))) {
-                    Text(verbatim: model.name(of: exercise.ref)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    HStack(spacing: Spacing.sm + 4) {
+                        ExerciseThumbnail(fileName: items[HistoryContext.id(of: exercise.ref)]?.thumbnailName, size: 52, radius: Radius.md)
+                        Text(verbatim: model.name(of: exercise.ref)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                            .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                    }
                 }
+                .buttonStyle(.plain)
                 Spacer()
                 if model.isEditing {
                     Button(role: .destructive) {
@@ -260,10 +269,11 @@ struct WorkoutDetailView: View {
                 }
             }
             .textCase(nil)
+            .padding(.bottom, Spacing.xs)
         }
     }
 
-    private func setRow(_ set: SetSnapshot, model: WorkoutDetailModel) -> some View {
+    private func setRow(_ set: SetSnapshot, number: Int, model: WorkoutDetailModel) -> some View {
         let working = set.input.setType == .working
         return Button {
             guard model.isEditing else { return }
@@ -272,11 +282,9 @@ struct WorkoutDetailView: View {
             )
         } label: {
             HStack {
-                if !working {
-                    Text(verbatim: Self.badge(set.input.setType)).font(DSFont.caption)
-                        .foregroundStyle(DSColor.textSecondary).frame(width: 20)
-                }
-                Text(verbatim: model.context.setText(set.input)).font(DSFont.numericSmall)
+                Text(verbatim: working ? "\(number)" : Self.badge(set.input.setType)).font(DSFont.numericSmall)
+                    .foregroundStyle(DSColor.textSecondary).frame(minWidth: 24, alignment: .leading)
+                Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium)
                     .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
                 if let rir = set.input.rir {
                     Text("history.rir \(rir)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

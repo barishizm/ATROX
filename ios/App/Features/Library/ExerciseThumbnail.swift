@@ -53,6 +53,7 @@ actor ThumbnailLoader {
 struct ExerciseThumbnail: View {
     let fileName: String?
     var size: CGFloat = 56
+    var radius: CGFloat = Radius.sm
     @State private var image: UIImage?
 
     var body: some View {
@@ -67,7 +68,7 @@ struct ExerciseThumbnail: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .accessibilityHidden(true)
         .task(id: fileName) {
             guard let fileName else { image = nil; return }

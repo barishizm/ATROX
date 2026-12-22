@@ -75,7 +75,7 @@ struct WeeklySummaryView: View {
     private func stories(_ week: WeeklySummaryModel.Week) -> some View {
         TabView {
             ForEach(week.cards) { card in
-                StoryCardView(card: card).carouselCard().padding(.horizontal, Spacing.md).padding(.bottom, Spacing.xl)
+                StoryCardView(card: card).padding(.horizontal, Spacing.md).padding(.bottom, Spacing.xl)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .always))

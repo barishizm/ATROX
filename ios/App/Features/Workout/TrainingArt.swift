@@ -158,7 +158,8 @@ struct HeroPicture: View {
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
-                .frame(height: imageHeight + 1)
+                // A short hero ends before the picture does: it is black at its own lower edge.
+                .frame(height: min(imageHeight, height) + 1)
             }
             .frame(width: proxy.size.width, height: height, alignment: .top)
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
