@@ -96,6 +96,13 @@ struct MainTabView: View {
             }
             #endif
         }
+        #if DEBUG
+        .task {
+            guard let tab = DebugScreens.tab else { return }
+            selection = tab
+            await DebugScreens(container: container, workout: workout, analysis: analysis, profile: profile, presenter: workoutPresenter).open()
+        }
+        #endif
         // Sync, Health and edits elsewhere move the numbers quietly; only the user's own logs celebrate.
         .onChange(of: container.dataRevision) { container.rewards.scheduleQuietRefresh() }
         .background(CelebrationWindowInstaller(container: container))

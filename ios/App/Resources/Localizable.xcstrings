@@ -30734,13 +30734,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sent to a third-party AI service"
+            "value" : "Sent to DeepSeek, a third-party AI service"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üçüncü taraf bir yapay zekâ hizmetine gönderilir"
+            "value" : "Üçüncü taraf yapay zekâ hizmeti DeepSeek'e gönderilir"
           }
         }
       }

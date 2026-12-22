@@ -1,0 +1,122 @@
+#if DEBUG
+import DataKit
+import SwiftUI
+import UIKit
+
+/// `-debug-open NAME` opens one screen right after launch, `-debug-scroll N` moves it N screenfuls down. Together with the
+/// `-uitest-*` arguments (in-memory store, demo training) `tools/autopilot/shots.sh` photographs the whole app without a
+/// test run and without touching the account on the simulator.
+struct DebugScreens {
+    /// Only on the in-memory demo account: some of these screens log a workout.
+    static let requested: String? = ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth")
+        ? UserDefaults.standard.string(forKey: "debug-open") : nil
+    static let scroll = UserDefaults.standard.double(forKey: "debug-scroll")
+
+    let container: AppContainer
+    let workout: TabRouter<WorkoutRoute>
+    let analysis: TabRouter<AnalysisRoute>
+    let profile: TabRouter<ProfileRoute>
+    let presenter: ActiveWorkoutPresenter
+
+    /// The tab the screen belongs to; nil when nothing was asked for.
+    static var tab: AppTab? {
+        guard let name = requested else { return nil }
+        let head = name.split(separator: "/").first.map(String.init) ?? name
+        return AppTab(rawValue: head)
+    }
+
+    private static let bench = "barbell-bench-press-medium-grip"
+
+    @MainActor
+    func open() async {
+        guard let name = Self.requested else { return }
+        // The demo training is written after launch.
+        for _ in 0..<60 where await firstRoutine() == nil { try? await Task.sleep(for: .milliseconds(250)) }
+        let page = name.split(separator: "/").dropFirst().first.map(String.init)
+        switch name.split(separator: "/").first {
+        case "workout": await openWorkout(page)
+        case "analysis": openAnalysis(page)
+        case "profile": openProfile(page)
+        default: break
+        }
+        guard Self.scroll > 0 else { return }
+        try? await Task.sleep(for: .seconds(2.5))
+        Self.scrollDown(Self.scroll)
+    }
+
+    @MainActor
+    private func openWorkout(_ page: String?) async {
+        guard let routine = await firstRoutine() else { return }
+        let day = routine.days.first
+        let routes: [String: WorkoutRoute] = [
+            "library": .exerciseLibrary, "exercise": .exerciseDetail(id: Self.bench), "exercise-history": .exerciseHistory(id: Self.bench),
+            "programs": .routines, "create": .create, "templates": .templates, "program": .routine(id: routine.id),
+            "history": .history, "weekly": .weeklySummary,
+        ]
+        if let page, let route = routes[page] { return workout.push(route) }
+        switch page {
+        case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
+        case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
+        case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
+        case "summary":
+            guard let day else { return }
+            await presenter.start(routineId: routine.id, dayId: day.id, container: container)
+            guard let model = presenter.model else { return }
+            for exercise in model.session.workout?.exercises ?? [] { for set in exercise.sets { _ = try? await model.session.completeSet(set.id) } }
+            guard let result = try? await model.session.finish() else { return }
+            await presenter.finished(result, model: model, container: container)
+        default: break
+        }
+    }
+
+    @MainActor
+    private func openAnalysis(_ page: String?) {
+        switch page {
+        case "muscle": analysis.push(.muscle("chest"))
+        case "score": analysis.push(.exerciseScore(catalogId: Self.bench))
+        case "measurements": analysis.push(.measurements)
+        case "add-measurement": analysis.push(.addMeasurement)
+        default: break
+        }
+    }
+
+    @MainActor
+    private func openProfile(_ page: String?) {
+        let routes: [String: ProfileRoute] = [
+            "settings": .settings, "workout-settings": .workoutSettings, "coach-settings": .coachSettings, "privacy": .privacySettings,
+            "paywall": .paywall, "edit": .editProfile, "about": .about, "how": .howItWorks, "delete": .deleteAccount,
+            "ranking": .ranking, "sharing": .sharing, "people": .findPeople, "measurements": .measurements, "licenses": .licenses,
+            "consents": .consentHistory, "contribution": .contributionPreview,
+        ]
+        if let page, let route = routes[page] { profile.push(route) }
+    }
+
+    private func firstRoutine() async -> RoutineSnapshot? {
+        guard let store = container.modelContainer, let user = await container.currentUser() else { return nil }
+        let all = (try? await SwiftDataRoutineRepository(modelContainer: store).all(userId: user.id)) ?? []
+        return all.first { $0.name.hasPrefix("Upper") } ?? all.first
+    }
+
+    private func newestWorkout() async -> UUID? {
+        guard let store = container.modelContainer, let user = await container.currentUser() else { return nil }
+        return try? await SwiftDataWorkoutRepository(modelContainer: store).finishedWorkouts(userId: user.id, before: nil, limit: 1).first?.id
+    }
+
+    /// Moves the largest vertical scroll view on screen.
+    @MainActor
+    static func scrollDown(_ pages: Double) {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        var found: [UIScrollView] = []
+        func search(_ view: UIView) {
+            if view.isHidden || view.alpha < 0.01 { return }
+            if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height + 1 { found.append(scroll) }
+            view.subviews.forEach(search)
+        }
+        for window in windows { search(window) }
+        guard let target = found.last(where: { $0.bounds.height > 300 }) ?? found.last else { return }
+        let end = target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height
+        let y = min(end, target.contentOffset.y + target.bounds.height * 0.8 * pages)
+        target.setContentOffset(CGPoint(x: target.contentOffset.x, y: y), animated: false)
+    }
+}
+#endif

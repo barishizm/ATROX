@@ -5,8 +5,8 @@ import SwiftUI
 /// there is no pre-ticked box.
 ///
 /// The screen is the short version: what goes out, who receives it, what never leaves the phone. The full disclosure
-/// is one tap away in `CoachConsentDetailView`, unchanged. Wording changes need a new `ConsentVersions.aiSharing` and a
-/// legal review (docs/YAYIN-KONTROL.md).
+/// is one tap away in `CoachConsentDetailView`. A change of what is sent or to whom needs a new `ConsentVersions.aiSharing`,
+/// the same value on the server and a legal review (docs/YAYIN-KONTROL.md).
 struct CoachConsentView: View {
     let model: CoachConsentModel
 
