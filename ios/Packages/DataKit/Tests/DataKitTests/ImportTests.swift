@@ -240,6 +240,30 @@ struct WorkoutImporterTests {
         #expect(try await workouts.finishedDates(userId: testUser).count == 6)
     }
 
+    /// At home, then abroad with newer workouts, then abroad again: the last file matches partly to the minute.
+    @Test func aThirdImportStillRecognisesTheFirst() async throws {
+        let (workouts, _, importer, _) = try make()
+        let file = history(8)
+        var home = file
+        home.workouts = Array(file.workouts[..<5])
+        _ = try await importer.run(home, choices: choices, userId: testUser)
+        var abroad = file
+        for index in abroad.workouts.indices { abroad.workouts[index].start += 7200; abroad.workouts[index].end += 7200 }
+        #expect(try await importer.run(abroad, choices: choices, userId: testUser).workoutIds.count == 3)
+        #expect(try await importer.run(abroad, choices: choices, userId: testUser).workoutIds.isEmpty)
+        #expect(try await workouts.finishedDates(userId: testUser).count == 8)
+    }
+
+    /// The same routine a day later is another workout, however alike the two are.
+    @Test func theNextDayIsNotTheSameWorkout() async throws {
+        let (_, _, importer, _) = try make()
+        _ = try await importer.run(history(1), choices: choices, userId: testUser)
+        var next = history(1)
+        next.workouts[0].start += day
+        next.workouts[0].end += day
+        #expect(try await importer.alreadyHere(next, userId: testUser).isEmpty)
+    }
+
     @Test func otherWorkoutsNearbyAreNew() async throws {
         let (_, _, importer, _) = try make()
         _ = try await importer.run(history(3), choices: choices, userId: testUser)

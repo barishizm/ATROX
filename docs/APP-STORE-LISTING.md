@@ -18,7 +18,7 @@ Pro is said. Character counts are checked by `tools/autopilot/check_listing.py`.
 
 Log your sets in one tap and see where your strength stands among gym-goers of your sex, age and body weight.
 
-LOGGING THAT KEEPS UP
+LOGGING
 • Sets start from your next target once an exercise has history, with last time next to them
 • One tap completes a set and starts the rest
 • Supersets take turns, with the rest after the round
@@ -31,7 +31,7 @@ YOUR STRENGTH SCORE
 • What each level takes in kilograms or pounds
 • Worked out on your iPhone, with how sure it is
 
-PROGRESS YOU CAN READ
+PROGRESS
 • Estimated 1RM, volume, records and a muscle map
 • A note when a lift has stopped moving for weeks
 
@@ -63,7 +63,7 @@ you have a health condition.
 
 Setlerini tek dokunuşla kaydet, gücünün senin cinsiyetin, yaşın ve kilondaki salon kullanıcıları arasında nerede olduğunu gör.
 
-HIZINA YETİŞEN KAYIT
+KAYIT
 • Geçmişi olan harekette setler sıradaki hedefinle başlar, geçen seferki yanında durur
 • Tek dokunuş seti bitirir ve dinlenmeyi başlatır
 • Süpersette sıra eşe geçer, dinlenme tur bitince gelir
@@ -76,7 +76,7 @@ GÜÇ SKORUN
 • Her seviye için kaç kilo gerektiği
 • iPhone'unda hesaplanır, ne kadar emin olduğunu da söyler
 
-OKUNUR GELİŞİM
+GELİŞİM
 • Tahmini 1TM, hacim, rekorlar ve kas haritası
 • Bir hareket haftalardır ilerlemiyorsa haber verir
 

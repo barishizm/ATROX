@@ -240,11 +240,15 @@ public enum NextWorkout {
         ((trainedToday ? 1 : 0)...7).lazy.compactMap { plan[(weekday - 1 + $0) % 7 + 1] }.first
     }
 
-    /// Without a plan: the day whose turn it is in the rotation someone keeps on their own, the one trained longest ago.
-    /// Needs two days trained lately; one alone is not a rotation, and a day given up weeks ago is not part of it.
-    public static func rotation(lastTrained: [UUID: Date], now: Date) -> UUID? {
-        let recent = lastTrained.filter { now.timeIntervalSince($0.value) < 28 * 86_400 }
-        guard recent.count > 1 else { return nil }
-        return recent.min { ($0.value, $0.key.uuidString) < ($1.value, $1.key.uuidString) }?.key
+    /// Without a plan: the day after the one trained last. In a program with several days that is its next day; one-day
+    /// programs made together (a template makes one per day) are taken as one program, in the order they were made.
+    /// Nil when nothing says what belongs together.
+    public static func following(_ lastDayId: UUID?, in routines: [RoutineSnapshot]) -> UUID? {
+        guard let lastDayId, let routine = routines.first(where: { $0.days.contains { $0.id == lastDayId } }) else { return nil }
+        if routine.days.count > 1 { return pick(routine: routine, weekdayPlan: [:], weekday: 0, lastDayId: lastDayId)?.id }
+        let together = routines.filter { $0.days.count == 1 && abs($0.createdAt.timeIntervalSince(routine.createdAt)) < 60 }
+            .sorted { ($0.createdAt, $0.name) < ($1.createdAt, $1.name) }
+        guard together.count > 1, let index = together.firstIndex(where: { $0.id == routine.id }) else { return nil }
+        return together[(index + 1) % together.count].days[0].id
     }
 }

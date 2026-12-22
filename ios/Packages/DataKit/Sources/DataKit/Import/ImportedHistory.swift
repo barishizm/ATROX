@@ -2,7 +2,10 @@ import Foundation
 
 /// Training read from another app's export, before it is matched to the catalogue and stored.
 public struct ImportedHistory: Sendable, Equatable {
-    public enum Source: String, Sendable { case hevy, strong }
+    public enum Source: String, Sendable { case hevy, strong
+        /// This app's own export, in Strong's layout.
+        case atrox
+    }
     public enum Unit: Sendable, Equatable {
         case kilograms, pounds
         func kilograms(_ value: Double) -> Double {

@@ -23,7 +23,7 @@ struct WorkoutLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if rest != nil {
-                        RestRow()
+                        RestRow(setId: context.state.setId)
                     } else if let setId = context.state.setId {
                         CompleteButton(setId: setId)
                     } else if context.state.isFinished {
@@ -167,12 +167,20 @@ private struct CompleteButton: View {
 }
 
 private struct RestRow: View {
+    /// The set to do next, for someone who starts before the rest is over.
+    let setId: UUID?
+
     var body: some View {
         HStack(spacing: 12) {
             Button(intent: SkipRestIntent()) { Text("liveactivity.skip").frame(maxWidth: .infinity) }
                 .tint(LiveStyle.accent)
             Button(intent: ExtendRestIntent()) { Text("liveactivity.extend").frame(maxWidth: .infinity) }
                 .tint(LiveStyle.accent)
+            if let setId {
+                Button(intent: CompleteSetIntent(setId: setId)) { Image(systemName: "checkmark").frame(maxWidth: .infinity) }
+                    .tint(LiveStyle.accent)
+                    .accessibilityLabel("liveactivity.complete")
+            }
         }
         .buttonStyle(.bordered)
     }
@@ -211,7 +219,7 @@ private struct LockScreenView: View {
                 }
             }
             if rest != nil {
-                RestRow()
+                RestRow(setId: state.setId)
             } else if let setId = state.setId {
                 CompleteButton(setId: setId)
             }

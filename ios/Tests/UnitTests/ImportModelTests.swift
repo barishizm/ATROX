@@ -65,6 +65,22 @@ import Testing
         #expect(stored.exercises[0].sets[0].input.weightKg == kilograms)
     }
 
+    /// A file this app wrote: its leg press is one side already.
+    @Test func theAppsOwnExportIsNotHalved() async throws {
+        let (model, workouts, _) = try make()
+        let start = Date(timeIntervalSinceNow: -86_400)
+        let mine = try await workouts.start(WorkoutDraft(name: "Legs", startedAt: start, endedAt: start.addingTimeInterval(3000), exercises: [
+            WorkoutExerciseDraft(ref: .catalog("leg-press"), sets: [SetInput(weightKg: 100, reps: 8, isCompleted: true)]),
+        ]), userId: UUID())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).csv")
+        try WorkoutCSV.text([mine], names: [.catalog("leg-press"): "Leg Press"]).write(to: url, atomically: true, encoding: .utf8)
+        await model.read(url)
+        #expect(model.history?.source == .atrox && !model.needsUnit && model.toCheck.isEmpty)
+        await model.add()
+        let stored = try #require(try await workouts.finishedWorkouts(userId: userId, before: nil, limit: 1).first)
+        #expect(stored.exercises[0].sets[0].input.weightKg == 100)
+    }
+
     /// The count is what will be added, and an import without anything new leaves the last one's way back alone.
     @Test func aWorkoutWithNothingLeftIsNotCounted() async throws {
         let (model, _, _) = try make()

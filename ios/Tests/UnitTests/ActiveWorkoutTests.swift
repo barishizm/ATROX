@@ -229,7 +229,7 @@ import Testing
         let service = FakeNotificationService(status: .authorized)
         let rest = RestTimerController(clock: { Date(timeIntervalSince1970: 1_800_000_000) }, notifications: service)
         let entry = ActiveWorkoutModel.CatalogEntry(
-            item: ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"]),
+            item: ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"], loadConvention: "total"),
             pattern: "push", mechanic: mechanic
         )
         let model = ActiveWorkoutModel(
@@ -237,6 +237,26 @@ import Testing
         )
         await model.load()
         return (model, service)
+    }
+
+    /// Nobody has done it yet, so nobody knows the weight: it cannot be logged unseen.
+    @Test func anExerciseWithoutAWeightIsNotOfferedOnTheLockScreen() async throws {
+        let (model, _) = try await makeModel(mechanic: "compound")
+        let set = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(set) { $0.reps = 8 }
+        #expect(model.lockScreenTarget(try #require(model.session.set(set))) == nil)
+        try await model.session.editSet(set) { $0.weightKg = 60 }
+        #expect(model.lockScreenTarget(try #require(model.session.set(set))) == "60 kg × 8")
+    }
+
+    /// The next set is changed during the rest; the notification says what is on the screen.
+    @Test func theNotificationFollowsAChangeDuringTheRest() async throws {
+        let (model, service) = try await makeModel(mechanic: "compound")
+        let sets = try #require(model.cards.first?.rows).map(\.id)
+        await model.toggleComplete(sets[0])
+        try await model.session.editSet(sets[1]) { $0.weightKg = 85; $0.reps = 5 }
+        await model.rest.scenePhaseChanged(active: false)
+        #expect(await service.scheduled[RestTimerController.notificationId]?.body == "Bench Press, 85 kg × 5")
     }
 
     @Test func theNotificationSaysWhatComesNext() async throws {

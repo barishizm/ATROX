@@ -26,6 +26,7 @@ struct ActiveWorkoutView: View {
     @State private var noteText = ""
     @State private var history: ActiveWorkoutModel.ExerciseCard?
     @State private var plateTarget: PlateTarget?
+    @State private var reordering = false
 
     var body: some View {
         NavigationStack {
@@ -91,6 +92,7 @@ struct ActiveWorkoutView: View {
             }
         }
         .sheet(item: $replacing) { card in replaceSheet(card) }
+        .sheet(isPresented: $reordering) { ReorderExercisesSheet(model: model) }
         .sheet(item: $history) { card in historySheet(card) }
         .sheet(item: $plateTarget) { target in
             PlateCalculatorView(unit: model.unit, initialWeight: target.weight) { weight in
@@ -217,7 +219,8 @@ struct ActiveWorkoutView: View {
                         ForEach(restChoices(card), id: \.self) { Text(verbatim: RoutineDayView.clock($0)).tag($0) }
                     } label: {
                         Label("routine.field.rest", systemImage: "timer")
-                        Text(verbatim: RoutineDayView.clock(model.restSeconds(forExercise: card.id)))
+                        let time = RoutineDayView.clock(model.restSeconds(forExercise: card.id))
+                        if model.restIsPlanned(card.id) { Text("workout.rest.planned \(time)") } else { Text(verbatim: time) }
                     }
                     .pickerStyle(.menu)
                     if let next = model.supersetCandidate(for: card.id) {
@@ -230,11 +233,8 @@ struct ActiveWorkoutView: View {
                             Label("routine.superset.leave", systemImage: "arrow.triangle.branch")
                         }
                     }
-                    ControlGroup {
-                        Button { Task { await model.move(card.id, by: -1) } } label: { Label("workout.exercise.up", systemImage: "arrow.up") }
-                            .disabled(!model.canMove(card.id, by: -1))
-                        Button { Task { await model.move(card.id, by: 1) } } label: { Label("workout.exercise.down", systemImage: "arrow.down") }
-                            .disabled(!model.canMove(card.id, by: 1))
+                    if model.cards.count > 1 {
+                        Button { reordering = true } label: { Label("workout.exercise.reorder", systemImage: "arrow.up.arrow.down") }
                     }
                     Divider()
                     Button { history = card } label: { Label("workout.exercise.history", systemImage: "clock.arrow.circlepath") }

@@ -125,7 +125,7 @@ final class AppContainer {
     struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int }
     /// One rest timer for the app; it outlives the workout screen (minimizing keeps it running).
     let restTimer: RestTimerController = {
-        let timer = RestTimerController(notifications: UserNotificationService())
+        let timer = RestTimerController(notifications: UserNotificationService(), defaults: .device)
         timer.onFinished = { RestCue.play() }
         return timer
     }()
@@ -134,6 +134,7 @@ final class AppContainer {
     @ObservationIgnored private(set) var liveActivity: LiveActivityCoordinator?
     /// The workout the Lock Screen buttons act on.
     @ObservationIgnored var liveWorkout: ActiveWorkoutModel?
+    @ObservationIgnored private var sessionTask: (userId: UUID, task: Task<WorkoutSession, Never>)?
 
     init(
         featureFlags: FeatureFlags = FeatureFlags(),
@@ -438,12 +439,21 @@ final class AppContainer {
     func activeWorkoutSession() async -> WorkoutSession? {
         guard let modelContainer, let user = await currentUser() else { return nil }
         if let workoutSession, workoutSession.userId == user.id { return workoutSession }
+        // Two callers at once (the Lock Screen's button while the app opens) must end up with the same one.
+        if let sessionTask, sessionTask.userId == user.id { return await sessionTask.task.value }
+        let task = Task { await makeWorkoutSession(userId: user.id, modelContainer: modelContainer) }
+        sessionTask = (user.id, task)
+        defer { sessionTask = nil }
+        return await task.value
+    }
+
+    private func makeWorkoutSession(userId: UUID, modelContainer: ModelContainer) async -> WorkoutSession {
         let session = WorkoutSession(
-            userId: user.id, workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
+            userId: userId, workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
             routines: SwiftDataRoutineRepository(modelContainer: modelContainer),
             records: SwiftDataPersonalRecordService(modelContainer: modelContainer)
         )
-        session.progression = await progressionContext(userId: user.id, modelContainer: modelContainer)
+        session.progression = await progressionContext(userId: userId, modelContainer: modelContainer)
         _ = try? await session.restore()
         workoutSession = session
         workoutEventsTask?.cancel()
@@ -529,7 +539,7 @@ final class AppContainer {
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
             fallbackName: String(localized: "liveactivity.workout.fallback"),
             exerciseName: { [weak model] ref in model?.name(of: ref) ?? "" },
-            target: { [weak model] input in model?.targetText(input) },
+            target: { [weak model] set in model?.lockScreenTarget(set) },
             isEnabled: { WorkoutPreferences.showsLiveActivity() }
         )
         liveActivity = coordinator

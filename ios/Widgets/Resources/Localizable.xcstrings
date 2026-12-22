@@ -677,13 +677,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trained today"
+            "value" : "Done today, next up"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün antrenman yapıldı"
+            "value" : "Bugün tamam, sıradaki"
           }
         }
       }

@@ -150,9 +150,8 @@ final class TodayModel {
             let last = await stats.lastRoutineDayId(userId: context.userId, routineId: routine.id)
             return planned(NextWorkout.pick(routine: routine, weekdayPlan: [:], weekday: weekday, lastDayId: last)?.id)
         }
-        if let active, active.days.count > 1, let plan = await next(in: active) { return plan }
-        let trained = await stats.lastTrainedByDay(userId: context.userId).filter { known.contains($0.key) }
-        if let plan = planned(NextWorkout.rotation(lastTrained: trained, now: Date())) { return plan }
+        let last = await stats.lastDayId(userId: context.userId)
+        if let plan = planned(NextWorkout.following(last, in: routines)) { return plan }
         if let active, let plan = await next(in: active) { return plan }
         if let profile, let library = try? TemplateLibrary.bundled(),
            let best = TemplateRecommender.recommend(library.templates, for: TemplateProfile(profile), count: 1).first {

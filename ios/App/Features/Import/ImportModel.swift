@@ -95,7 +95,10 @@ final class ImportModel {
                 }
             }
             // Halving a weight is nothing to do unseen.
-            for index in rows.indices where countsOneSide(rows[index]) { rows[index].isCertain = false }
+            // The app's own export already counts the way the app does.
+            for index in rows.indices {
+                if history.source == .atrox { rows[index].isBothSides = false } else if countsOneSide(rows[index]) { rows[index].isCertain = false }
+            }
             known = (try? await importer.alreadyHere(history, userId: userId)) ?? []
             phase = .review
         }

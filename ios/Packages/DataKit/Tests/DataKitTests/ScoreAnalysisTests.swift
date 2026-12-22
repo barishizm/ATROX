@@ -153,11 +153,29 @@ private let roles: [String: MuscleRoles] = [
         #expect(NextWorkout.planned([:], weekday: 2, trainedToday: false) == nil)
     }
 
-    @Test func aRotationContinuesWithTheDayTrainedLongestAgo() {
-        let a = UUID(), b = UUID(), old = UUID(), now = Date()
-        func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
-        #expect(NextWorkout.rotation(lastTrained: [a: ago(2), b: ago(4), old: ago(60)], now: now) == b)
-        #expect(NextWorkout.rotation(lastTrained: [a: ago(2), old: ago(60)], now: now) == nil, "one day is not a rotation")
+    @Test func withoutAPlanTheDayAfterTheLastOneIsNext() async throws {
+        let clock = TestClock()
+        let repo = SwiftDataRoutineRepository(modelContainer: try DataStore.inMemory(), clock: clock.closure)
+        func program(_ name: String, days: Int) async throws -> [UUID] {
+            let routine = try await repo.create(name: name, notes: nil, userId: testUser)
+            var ids: [UUID] = []
+            for day in 0..<days { ids.append(try await repo.addDay(routineId: routine.id, name: "\(name) \(day)").id) }
+            clock.advance(by: 1)
+            return ids
+        }
+        let arms = try await program("Arms", days: 1)[0]
+        clock.advance(by: 86_400)
+        // A template: one program per day, made together.
+        let push = try await program("Push", days: 1)[0], pull = try await program("Pull", days: 1)[0], legs = try await program("Legs", days: 1)[0]
+        clock.advance(by: 86_400)
+        let split = try await program("Split", days: 2)
+        let all = try await repo.all(userId: testUser)
+        #expect(NextWorkout.following(push, in: all) == pull)
+        #expect(NextWorkout.following(pull, in: all) == legs, "never trained yet, still next")
+        #expect(NextWorkout.following(legs, in: all) == push)
+        #expect(NextWorkout.following(split[1], in: all) == split[0])
+        #expect(NextWorkout.following(arms, in: all) == nil, "a program of its own says nothing about what comes next")
+        #expect(NextWorkout.following(UUID(), in: all) == nil && NextWorkout.following(nil, in: all) == nil)
     }
 }
 

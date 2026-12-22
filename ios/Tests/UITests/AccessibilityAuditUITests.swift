@@ -9,10 +9,11 @@ final class AccessibilityAuditUITests: XCTestCase {
     ]
 
     @MainActor
-    private func launch(largeText: Bool = false) -> XCUIApplication {
+    private func launch(largeText: Bool = false, light: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-uitest-fake-auth", "-uitest-onboarded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-settings.theme", light ? "light" : "dark"]
         if largeText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
@@ -49,7 +50,9 @@ final class AccessibilityAuditUITests: XCTestCase {
             var detail = ""
             if issue.auditType == .contrast {
                 if element.frame.maxY > barTop { return true }
-                let ratio = Self.contrast(in: element.screenshot().image)
+                // Text by text: in a picture of a whole row the title would vouch for everything beside it.
+                let texts = element.staticTexts.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && $0.frame.maxY <= barTop }
+                let ratio = (texts.isEmpty ? [element] : texts).map { Self.contrast(in: $0.screenshot().image) }.min() ?? 0
                 if ratio >= 4.5 { return true }
                 detail = String(format: " %.1f : 1", ratio)
             }
@@ -84,14 +87,26 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     @MainActor
-    func testCriticalTabsPassAudit() throws {
-        let app = launch()
+    func testCriticalTabsPassAudit() throws { try auditTabs(launch()) }
+
+    @MainActor
+    func testCriticalTabsPassAuditInLight() throws { try auditTabs(launch(light: true)) }
+
+    @MainActor
+    private func auditTabs(_ app: XCUIApplication) throws {
         var issues: [String] = []
         for tab in ["nutrition", "workout", "analysis", "coach", "profile"] {
             select(tab, in: app)
             issues += try audit(app, on: tab)
         }
         XCTAssertEqual(issues, [])
+    }
+
+    @MainActor
+    func testActiveWorkoutPassesAuditInLight() throws {
+        let app = launch(light: true)
+        startWorkoutWithExercise(app)
+        XCTAssertEqual(try audit(app, on: "live workout, light"), [])
     }
 
     @MainActor

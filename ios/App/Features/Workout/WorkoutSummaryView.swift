@@ -144,7 +144,7 @@ struct WorkoutSummaryView: View {
                         .font(DSFont.numericLarge).foregroundStyle(color(change.direction))
                     Text("summary.comparison.since \(comparison.previousDate.formatted(date: .abbreviated, time: .omitted))")
                         .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    Text("summary.comparison.sets \(comparison.setDelta)")
+                    Text("summary.comparison.sets \(signed(comparison.setDelta))")
                         .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             } else {
@@ -153,6 +153,8 @@ struct WorkoutSummaryView: View {
         }
         .accessibilityIdentifier("summary-comparison")
     }
+
+    private func signed(_ value: Int) -> String { value == 0 ? "0" : (value > 0 ? "+" : "−") + "\(abs(value))" }
 
     private var feelingSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {

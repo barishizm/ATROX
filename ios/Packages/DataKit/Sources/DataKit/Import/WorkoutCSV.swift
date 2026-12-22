@@ -3,7 +3,10 @@ import Foundation
 /// The training log as a spreadsheet, one row per completed set, in the column layout of Strong's export: the one other
 /// loggers read, and one this app reads back. Weights are kilograms.
 public enum WorkoutCSV {
-    static let header = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight (kg),Reps,Distance,Seconds,Notes,Workout Notes,RPE"
+    static let header = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight (kg),Reps,Distance,Seconds,Notes,Workout Notes,RPE,App"
+
+    /// Says in every row whose file it is, so reading it back never asks what the weights mean.
+    static let app = "ATROX"
 
     /// - Parameter names: display name of every exercise in the workouts.
     public static func text(_ workouts: [WorkoutSnapshot], names: [ExerciseRef: String], timeZone: TimeZone = .current) -> String {
@@ -29,7 +32,7 @@ public enum WorkoutCSV {
                     let effort = set.rpe ?? set.rir.map { Double(10 - $0) }
                     lines.append([
                         formatter.string(from: workout.startedAt), workout.name ?? "", duration, names[exercise.ref] ?? "", order,
-                        plain(set.weightKg), String(set.reps), "0", "0", exercise.notes ?? "", workout.notes ?? "", effort.map(plain) ?? "",
+                        plain(set.weightKg), String(set.reps), "0", "0", exercise.notes ?? "", workout.notes ?? "", effort.map(plain) ?? "", app,
                     ].map(field).joined(separator: ","))
                 }
             }

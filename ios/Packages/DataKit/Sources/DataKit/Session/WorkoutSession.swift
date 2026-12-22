@@ -234,8 +234,8 @@ public final class WorkoutSession {
         try await programRows(for: refs, routineId: routineId, dayId: dayId).map { $0?.input }
     }
 
-    /// The program rows that belong to `refs`, matched in order by reference (the user may have added or removed
-    /// exercises since the day was planned). Nil entries have no program row.
+    /// The program rows that belong to `refs`: the first unused one of the same exercise, whatever order the workout is
+    /// in by now. Nil entries have no program row.
     private func programRows(
         for refs: [ExerciseRef], routineId: UUID?, dayId: UUID?
     ) async throws -> [RoutineExerciseSnapshot?] {
@@ -243,11 +243,10 @@ public final class WorkoutSession {
         guard let routineId, let dayId,
               let day = try await routines?.routine(id: routineId)?.days.first(where: { $0.id == dayId })
         else { return result }
-        var rows = day.exercises[...]
+        var rows = day.exercises
         for (position, ref) in refs.enumerated() {
             guard let index = rows.firstIndex(where: { $0.ref == ref }) else { continue }
-            result[position] = rows[index]
-            rows = rows[(index + 1)...]
+            result[position] = rows.remove(at: index)
         }
         return result
     }
@@ -434,6 +433,7 @@ public final class WorkoutSession {
         guard exercise(workoutExerciseId) != nil else { throw activeOr(.unknownExercise) }
         try await workouts.moveExercise(id: workoutExerciseId, to: position)
         try await reload()
+        try await tidySupersets()
     }
 
     public func setExerciseNotes(_ workoutExerciseId: UUID, notes: String?) async throws {

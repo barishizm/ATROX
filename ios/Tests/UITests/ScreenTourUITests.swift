@@ -364,6 +364,73 @@ final class ScreenTourUITests: XCTestCase {
         shot("suggested-program", after: 1.5)
     }
 
+    /// The real store, no stand-ins: a guest trains, the app is killed, and the set is finished from the Lock Screen.
+    /// Only on a simulator nobody is signed in on.
+    @MainActor
+    func testLockScreenAfterAKill() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let skip = element("welcome-skip", in: app)
+        if skip.waitForExistence(timeout: 30) {
+            skip.tap()
+            tap("welcome-continue", in: app, scrolls: 0)
+        }
+        guard element("welcome-guest", in: app).waitForExistence(timeout: 20) else { throw XCTSkip("someone is signed in here") }
+        answerQuestions(app)
+        tap("tab-workout", in: app)
+        tap("workout-create", in: app)
+        tap("create-quick-workout", in: app)
+        tap("workout-add-exercise", in: app)
+        tap("library-row-barbell-bench-press-medium-grip", in: app)
+        tap("library-add-button", in: app)
+        tap("set-weight-0", in: app)
+        for key in ["6", "0"] { tap("keypad-\(key)", in: app, scrolls: 0) }
+        tap("keypad-next", in: app, scrolls: 0)
+        tap("keypad-5", in: app, scrolls: 0)
+        tap("keypad-next", in: app, scrolls: 0)
+        shot("first-set", after: 2)
+        if element("rest-primer-allow", in: app).exists { tap("rest-primer-allow", in: app, scrolls: 0) }
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if springboard.buttons["Allow"].waitForExistence(timeout: 5) { springboard.buttons["Allow"].tap() }
+        tap("rest-skip", in: app, scrolls: 0)
+        app.terminate()
+        lock()
+        lock()
+        shot("locked", after: 3)
+        let done = springboard.buttons["Set done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 10), springboard.debugDescription)
+        done.tap()
+        shot("done-on-lock-screen", after: 6)
+        app.launch()
+        app.buttons.matching(NSPredicate(format: "identifier == 'workout-mini-bar'")).firstMatch.tap()
+        shot("app-again", after: 3)
+    }
+
+    @MainActor
+    private func lock() {
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+
+    /// Name to consents with the first answer that will do.
+    @MainActor
+    private func answerQuestions(_ app: XCUIApplication) {
+        tap("welcome-guest", in: app, wait: 20)
+        let name = app.textFields["onboarding-first-name"]
+        _ = name.waitForExistence(timeout: 10)
+        name.tap()
+        name.typeText("Ada")
+        for choice in [nil, nil, "onboarding-sex-male", nil, nil, "onboarding-experience-*", "onboarding-goal-*", nil, "onboarding-equipment-*", nil] {
+            Thread.sleep(forTimeInterval: 0.8)
+            if let choice { tap(choice, in: app, scrolls: 0) }
+            tap("onboarding-continue", in: app, scrolls: 0)
+        }
+        tap("onboarding-terms-accept", in: app, wait: 10)
+        tap("onboarding-contribution-skip", in: app, wait: 10)
+        _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
+    }
+
     /// The same as a guest who finished the questions and has trained.
     @MainActor
     func testGuestInside() {

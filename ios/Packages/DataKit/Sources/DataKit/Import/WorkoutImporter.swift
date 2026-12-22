@@ -94,29 +94,33 @@ private actor Writer {
             }
             return low < starts.count && starts[low] <= start.addingTimeInterval(60)
         })
-        return same.isEmpty ? shifted(history, here: here) : same
+        return same.union(shifted(history, except: same, here: here))
     }
 
     /// The files carry no time zone, so one read again in another country has every start moved by the same hours. It is
-    /// the same training when the workouts with the same name and length are all (give or take an hour of summer time)
-    /// that far apart.
-    private func shifted(_ history: ImportedHistory, here: [Workout]) -> Set<Int> {
-        struct Shape: Hashable { let name: String?; let seconds: Int }
-        let known = Dictionary(grouping: here) { Shape(name: $0.name, seconds: Int(($0.endedAt ?? $0.startedAt).timeIntervalSince($0.startedAt))) }
-            .mapValues { $0.map(\.startedAt) }
+    /// the same training when workouts with the same name and length are all (give or take an hour of summer time) that
+    /// far apart. Lengths are compared in minutes: exports round them.
+    private func shifted(_ history: ImportedHistory, except found: Set<Int>, here: [Workout]) -> Set<Int> {
+        struct Shape: Hashable { let name: String?; let minutes: Int }
+        func shape(_ name: String?, _ start: Date, _ end: Date) -> Shape { Shape(name: name, minutes: Int((end.timeIntervalSince(start) / 60).rounded())) }
+        // What was recognised already is spoken for on both sides.
+        let taken = found.map { history.workouts[$0].start }.sorted()
+        let open = here.filter { row in !taken.contains { abs($0.timeIntervalSince(row.startedAt)) <= 60 } }
+        let known = Dictionary(grouping: open) { shape($0.name, $0.startedAt, $0.endedAt ?? $0.startedAt) }.mapValues { $0.map(\.startedAt) }
         var byShift: [Int: Set<Int>] = [:]
-        for (index, workout) in history.workouts.enumerated() {
-            let shape = Shape(name: workout.name, seconds: Int(workout.end.timeIntervalSince(workout.start)))
-            for start in known[shape] ?? [] {
+        for (index, workout) in history.workouts.enumerated() where !found.contains(index) {
+            for start in known[shape(workout.name, workout.start, workout.end)] ?? [] {
                 let quarters = workout.start.timeIntervalSince(start) / 900
-                guard abs(quarters) <= 26 * 4, abs(quarters - quarters.rounded()) < 0.07 else { continue }
+                // No two places where people train are a whole day apart, but two days of a routine are.
+                guard abs(quarters) <= 22 * 4, abs(quarters) > 0.5, abs(quarters - quarters.rounded()) < 0.07 else { continue }
                 byShift[Int(quarters.rounded()), default: []].insert(index)
             }
         }
         let candidates = byShift.keys.map { shift in (shift, [shift - 4, shift, shift + 4].reduce(into: Set<Int>()) { $0.formUnion(byShift[$1] ?? []) }) }
-        guard let best = candidates.max(by: { ($0.1.count, byShift[$0.0]?.count ?? 0, -abs($0.0)) < ($1.1.count, byShift[$1.0]?.count ?? 0, -abs($1.0)) })?.1,
-              best.count == history.workouts.count || best.count >= 3 && best.count * 2 >= min(here.count, history.workouts.count) else { return [] }
-        return best
+        guard let best = candidates.max(by: { ($0.1.count, byShift[$0.0]?.count ?? 0, -abs($0.0)) < ($1.1.count, byShift[$1.0]?.count ?? 0, -abs($1.0)) })?.1
+        else { return [] }
+        // One or two alike can be chance, unless they are the whole file.
+        return best.count >= 3 || best.count == history.workouts.count ? best : []
     }
 
     func write(_ history: ImportedHistory, choices: [String: ImportChoice], halved: Set<String>, userId: UUID, now: Date) throws -> Outcome {

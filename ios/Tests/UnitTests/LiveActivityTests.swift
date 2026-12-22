@@ -94,7 +94,7 @@ private struct Fixture {
         func state() throws -> WorkoutActivityAttributes.ContentState {
             WorkoutActivityMapper.state(
                 workout: try #require(f.session.workout), order: f.session.order, rest: nil, now: f.t0,
-                target: { "\(Int($0.weightKg)) kg × \($0.reps)" }, name: { _ in "Bench Press" }
+                target: { $0.input.reps > 0 ? "\(Int($0.input.weightKg)) kg × \($0.input.reps)" : nil }, name: { _ in "Bench Press" }
             )
         }
         #expect(try state().setId == nil, "no reps yet: nothing to log from the Lock Screen")

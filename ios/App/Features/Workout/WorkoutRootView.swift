@@ -173,7 +173,8 @@ struct WorkoutRootView: View {
             if let hero = heroDay(for: selected, week: week, routines: model.routines) {
                 DayCard(
                     routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
-                    names: today?.names ?? [:], targets: targets, isDone: selected.trained,
+                    names: today?.names ?? [:], targets: targets, isDone: selected.trained && week.plannedCount > 0,
+                    isUpNext: week.plannedCount == 0,
                     onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
                 )
                 .id(hero.day.id)

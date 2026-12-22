@@ -10,7 +10,7 @@ public final class RestTimerController {
     public static let primerSeenKey = "workout.rest.primerSeen"
     public static let adjustStep: TimeInterval = 15
 
-    public struct Run: Equatable, Sendable {
+    public struct Run: Equatable, Sendable, Codable {
         public let startedAt: Date
         public var endsAt: Date
         /// Length of the ring: grows and shrinks with ±15 s.
@@ -35,7 +35,7 @@ public final class RestTimerController {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let sleep: @Sendable (TimeInterval) async throws -> Void
     @ObservationIgnored private var title = ""
-    @ObservationIgnored private var body = ""
+    @ObservationIgnored private var body: @MainActor () -> String = { "" }
     @ObservationIgnored private var isForeground = true
     @ObservationIgnored private var waiter: Task<Void, Never>?
     /// Called when a countdown finishes in the foreground (sound).
@@ -67,14 +67,16 @@ public final class RestTimerController {
 
     // MARK: Control
 
-    /// Starts (or restarts) a countdown. `title` / `body` are the notification text.
-    public func start(seconds: Int, title: String, body: String) async {
+    /// Starts (or restarts) a countdown. `title` / `body` are the notification text; the body is asked for when the
+    /// notification is scheduled, because the next set can still be changed while the app is open.
+    public func start(seconds: Int, title: String, body: @autoclosure @escaping @MainActor () -> String) async {
         guard seconds > 0 else { return }
         self.title = title
         self.body = body
         let now = clock()
         run = Run(startedAt: now, endsAt: now.addingTimeInterval(TimeInterval(seconds)), total: TimeInterval(seconds))
         armWaiter()
+        remember()
         // Started from the Lock Screen: the app will not be awake when the time is up.
         if !isForeground { await scheduleNotification() }
         if await notifications.authorizationStatus() == .notDetermined, !defaults.bool(forKey: Self.primerSeenKey) {
@@ -92,6 +94,7 @@ public final class RestTimerController {
             return
         }
         run = current
+        remember()
         armWaiter()
         if !isForeground { await scheduleNotification() }
     }
@@ -101,7 +104,29 @@ public final class RestTimerController {
         waiter?.cancel()
         waiter = nil
         run = nil
+        remember()
         await notifications.cancel(id: Self.notificationId)
+    }
+
+    // MARK: After a restart
+
+    private struct Stored: Codable { var run: Run; var title: String; var body: String }
+    private static let storedKey = "workout.rest.run"
+
+    /// The app can be killed during a rest: the countdown on the Lock Screen goes on, and its buttons need it.
+    private func remember() {
+        guard let run else { return defaults.removeObject(forKey: Self.storedKey) }
+        defaults.set(try? JSONEncoder().encode(Stored(run: run, title: title, body: body())), forKey: Self.storedKey)
+    }
+
+    /// Picks up the countdown of before; once, at launch.
+    public func restore() {
+        guard run == nil, let data = defaults.data(forKey: Self.storedKey), let stored = try? JSONDecoder().decode(Stored.self, from: data) else { return }
+        guard stored.run.endsAt > clock() else { return defaults.removeObject(forKey: Self.storedKey) }
+        title = stored.title
+        body = { stored.body }
+        run = stored.run
+        armWaiter()
     }
 
     // MARK: Scene phase
@@ -114,6 +139,7 @@ public final class RestTimerController {
             if let run, run.endsAt <= clock() {
                 // Ran out while away: the notification already told the user.
                 self.run = nil
+                remember()
                 waiter?.cancel()
                 waiter = nil
             } else {
@@ -147,6 +173,7 @@ public final class RestTimerController {
     public func finishIfDue() async {
         guard let run, run.endsAt <= clock(), isForeground else { return }
         self.run = nil
+        remember()
         waiter = nil
         finishCount += 1
         onFinished?()
@@ -167,7 +194,7 @@ public final class RestTimerController {
     private func scheduleNotification() async {
         guard let run, run.endsAt > clock(), await notifications.authorizationStatus() == .authorized else { return }
         try? await notifications.schedule(
-            LocalNotification(id: Self.notificationId, title: title, body: body, fireDate: run.endsAt)
+            LocalNotification(id: Self.notificationId, title: title, body: body(), fireDate: run.endsAt)
         )
     }
 }

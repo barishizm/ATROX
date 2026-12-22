@@ -50,7 +50,7 @@ public enum ImportParser {
         let headerUnit: ImportedHistory.Unit? = weightColumn.contains("kg") ? .kilograms : weightColumn.contains("lb") ? .pounds : nil
         let hasUnitColumn = table.columns.contains("weight unit")
         let durationColumn = table.columns.first { $0.contains("duration") } ?? "duration"
-        var builder = Builder(source: .strong)
+        var builder = Builder(source: table.rows.first?["app"] == WorkoutCSV.app ? .atrox : .strong)
         var dates = DateReader(timeZone: timeZone)
         for row in table.rows {
             let order = row["set order"]?.lowercased() ?? ""

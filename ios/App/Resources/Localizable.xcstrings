@@ -24480,23 +24480,6 @@
         }
       }
     },
-    "summary.comparison.sets %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set difference: %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set farkı: %lld"
-          }
-        }
-      }
-    },
     "summary.comparison.since %@" : {
       "localizations" : {
         "en" : {
@@ -26216,7 +26199,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TEK."
+            "value" : "TEKRAR"
           }
         }
       }
@@ -40710,6 +40693,22 @@
         }
       }
     },
+    "summary.comparison.sets %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set difference: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set farkı: %@"
+          }
+        }
+      }
+    },
     "workout.col.weight.hand %@" : {
       "localizations" : {
         "en" : {
@@ -40742,34 +40741,34 @@
         }
       }
     },
-    "workout.exercise.down" : {
+    "workout.day.next" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move down"
+            "value" : "Up next"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aşağı taşı"
+            "value" : "Sıradaki"
           }
         }
       }
     },
-    "workout.exercise.up" : {
+    "workout.exercise.reorder" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move up"
+            "value" : "Reorder exercises"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yukarı taşı"
+            "value" : "Sırayı değiştir"
           }
         }
       }
@@ -40802,6 +40801,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya da başka bir gün"
+          }
+        }
+      }
+    },
+    "workout.rest.planned %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, kept in your program"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, programında kalır"
           }
         }
       }

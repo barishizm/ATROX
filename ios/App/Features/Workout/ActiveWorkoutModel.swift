@@ -280,16 +280,25 @@ final class ActiveWorkoutModel {
         guard autoStartsRest else { return }
         await rest.start(
             seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
-            title: String(localized: "workout.rest.done.title"), body: nextSetText(after: setId, order: order)
+            title: String(localized: "workout.rest.done.title"), body: self.nextSetText
         )
     }
 
     /// "Bench Press, 80 kg × 8": what the notification says to do next.
-    private func nextSetText(after setId: UUID, order: WorkoutOrder) -> String {
-        guard let next = order.next(after: setId), let input = session.set(next)?.input, input.reps > 0,
+    private var nextSetText: String {
+        guard let next = order?.current, let input = session.set(next)?.input, input.reps > 0,
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } })
         else { return String(localized: "workout.rest.done.body") }
         return "\(name(of: exercise.ref)), \(targetText(input))"
+    }
+
+    /// What the Lock Screen offers to log, or nil when the numbers have to be filled in first: an exercise done for the
+    /// first time has no weight yet, and "0 kg" is not what will be lifted.
+    func lockScreenTarget(_ set: SetSnapshot) -> String? {
+        guard set.input.reps > 0, let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == set.id } }) else { return nil }
+        let isLoaded = item(of: exercise.ref)?.loadConvention.map { $0 != "bodyweight_plus" } ?? false
+        let isNew = session.previous[exercise.id]?.isEmpty ?? true
+        return set.input.weightKg == 0 && isLoaded && isNew ? nil : targetText(set.input)
     }
 
     // MARK: Keypad
@@ -432,16 +441,14 @@ final class ActiveWorkoutModel {
 
     // MARK: Order and supersets
 
-    /// Moves an exercise one place up (−1) or down (+1).
-    func move(_ exerciseId: UUID, by offset: Int) async {
-        guard let index = session.workout?.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
-        await run { try await self.session.moveExercise(exerciseId, to: index + offset) }
+    /// Moves an exercise to where it was dropped in the list (`List.onMove`: an index in the list before the move).
+    func moveExercise(from source: Int, to destination: Int) async {
+        guard let exercises = session.workout?.exercises, exercises.indices.contains(source) else { return }
+        await run { try await self.session.moveExercise(exercises[source].id, to: destination > source ? destination - 1 : destination) }
     }
 
-    func canMove(_ exerciseId: UUID, by offset: Int) -> Bool {
-        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }) else { return false }
-        return exercises.indices.contains(index + offset)
-    }
+    /// Whether the rest of this exercise is kept in the program it comes from.
+    func restIsPlanned(_ exerciseId: UUID) -> Bool { session.programRest[exerciseId] != nil }
 
     /// The exercise below, when it is not trained together with this one yet.
     func supersetCandidate(for exerciseId: UUID) -> String? {

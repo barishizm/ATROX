@@ -143,6 +143,17 @@ struct WorkoutOrderTests {
         #expect(try partners(session, ids[2]) == [ids[2], ids[3]])
     }
 
+    /// bench + row, then bench is moved away: the number it had must not tie it to what comes next to it.
+    @Test func aMoveOutOfASupersetEndsIt() async throws {
+        let (session, ids) = try await make()
+        try await session.supersetWithNext(ids[0])
+        try await session.moveExercise(ids[0], to: 2)
+        #expect(try #require(session.workout).exercises.allSatisfy { $0.supersetGroup == nil })
+        try await session.supersetWithNext(ids[1])
+        #expect(try partners(session, ids[1]) == [ids[1], ids[2]])
+        #expect(try partners(session, ids[0]) == [ids[0]])
+    }
+
     @Test func movingKeepsTheSetsAndTheirOrder() async throws {
         let (session, ids) = try await make()
         let sets = try #require(session.exercise(ids[2])).sets.map(\.id)

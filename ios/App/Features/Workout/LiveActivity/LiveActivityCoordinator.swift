@@ -18,7 +18,7 @@ final class LiveActivityCoordinator {
     private let rest: RestTimerController
     private let service: any LiveActivityService
     private let exerciseName: (ExerciseRef) -> String
-    private let target: (SetInput) -> String?
+    private let target: (SetSnapshot) -> String?
     private let fallbackName: String
     private let isEnabled: () -> Bool
     private let clock: () -> Date
@@ -31,7 +31,7 @@ final class LiveActivityCoordinator {
 
     init(
         session: WorkoutSession, rest: RestTimerController, service: any LiveActivityService,
-        fallbackName: String, exerciseName: @escaping (ExerciseRef) -> String, target: @escaping (SetInput) -> String? = { _ in nil },
+        fallbackName: String, exerciseName: @escaping (ExerciseRef) -> String, target: @escaping (SetSnapshot) -> String? = { _ in nil },
         isEnabled: @escaping () -> Bool = { true }, clock: @escaping () -> Date = { Date() }
     ) {
         self.session = session

@@ -91,6 +91,8 @@ struct DayCard: View {
     var targets: [UUID: String] = [:]
     /// A workout was logged on this day already.
     var isDone = false
+    /// Not on the weekly plan for this date: simply the one whose turn it is.
+    var isUpNext = false
     /// Opens the day's page, where an exercise is picked and its sets are logged.
     let onStart: () -> Void
     @Environment(\.locale) private var locale
@@ -143,7 +145,7 @@ struct DayCard: View {
 
     /// "Today · Push / Pull / Legs" or "Friday".
     private var subtitle: String {
-        let when = isToday
+        let when = isUpNext ? String(localized: "workout.day.next", locale: locale) : isToday
             ? String(localized: "workout.tab.today", locale: locale)
             : date.formatted(.dateTime.weekday(.wide).locale(locale))
         return routine.days.count > 1 ? "\(when) · \(routine.name)" : when
