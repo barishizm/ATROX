@@ -55,6 +55,8 @@ struct ATROXApp: App {
                 .id(ObjectIdentifier(container))
         }
         .onChange(of: scenePhase) { _, phase in
+            // Here and not on the workout screen: a rest also runs out while the workout is minimised.
+            Task { await container.restTimer.scenePhaseChanged(active: phase == .active) }
             // Sync triggers (P045): coming to the foreground syncs and starts the 15-minute timer; leaving stops it.
             switch phase {
             case .active:

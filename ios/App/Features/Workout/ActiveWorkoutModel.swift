@@ -280,8 +280,16 @@ final class ActiveWorkoutModel {
         guard autoStartsRest else { return }
         await rest.start(
             seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
-            title: String(localized: "workout.rest.done.title"), body: String(localized: "workout.rest.done.body")
+            title: String(localized: "workout.rest.done.title"), body: nextSetText(after: setId, order: order)
         )
+    }
+
+    /// "Bench Press, 80 kg × 8": what the notification says to do next.
+    private func nextSetText(after setId: UUID, order: WorkoutOrder) -> String {
+        guard let next = order.next(after: setId), let input = session.set(next)?.input, input.reps > 0,
+              let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } })
+        else { return String(localized: "workout.rest.done.body") }
+        return "\(name(of: exercise.ref)), \(targetText(input))"
     }
 
     // MARK: Keypad

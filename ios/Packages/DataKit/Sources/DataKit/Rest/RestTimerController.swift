@@ -75,6 +75,8 @@ public final class RestTimerController {
         let now = clock()
         run = Run(startedAt: now, endsAt: now.addingTimeInterval(TimeInterval(seconds)), total: TimeInterval(seconds))
         armWaiter()
+        // Started from the Lock Screen: the app will not be awake when the time is up.
+        if !isForeground { await scheduleNotification() }
         if await notifications.authorizationStatus() == .notDetermined, !defaults.bool(forKey: Self.primerSeenKey) {
             showsPermissionPrimer = true
         }

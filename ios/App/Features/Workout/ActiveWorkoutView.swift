@@ -16,7 +16,6 @@ struct ActiveWorkoutView: View {
     let presenter: ActiveWorkoutPresenter
     @AppStorage(WorkoutPreferences.keepAwakeKey) private var keepAwake = true
     @AppStorage(WorkoutPreferences.showRirKey) private var showsRir = true
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
     @State private var finishPrompt: FinishPrompt?
@@ -69,9 +68,6 @@ struct ActiveWorkoutView: View {
             }
         }
         .task { await model.load() }
-        .onChange(of: scenePhase) {
-            Task { await model.rest.scenePhaseChanged(active: scenePhase == .active) }
-        }
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
@@ -275,6 +271,8 @@ struct ActiveWorkoutView: View {
         return switch model.item(of: card.ref)?.loadConvention {
         case "per_side": Text("workout.col.weight.side \(unit)")
         case "per_hand": Text("workout.col.weight.hand \(unit)")
+        // Pull-ups, dips: only what hangs on the belt.
+        case "bodyweight_plus": Text(verbatim: "+\(unit)")
         default: Text(verbatim: unit)
         }
     }

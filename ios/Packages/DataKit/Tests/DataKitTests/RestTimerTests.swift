@@ -85,6 +85,18 @@ import Testing
         #expect(timer.isRunning && timer.remaining() == 40)
     }
 
+    /// "Set done" on the Lock Screen: the app is asleep again long before the rest is over.
+    @Test func aRestStartedInTheBackgroundStillAnnouncesItself() async {
+        let (timer, _, service, _) = make()
+        await timer.scenePhaseChanged(active: false)
+        await timer.start(seconds: 90, title: "Rest over", body: "Next set")
+        #expect(await service.scheduled[RestTimerController.notificationId]?.fireDate == t0.addingTimeInterval(90))
+        await timer.adjust(by: 15)
+        #expect(await service.scheduled[RestTimerController.notificationId]?.fireDate == t0.addingTimeInterval(105))
+        await timer.skip()
+        #expect(await service.scheduled.isEmpty)
+    }
+
     @Test func timerThatEndedInTheBackgroundIsClearedOnReturn() async {
         let (timer, clock, service, _) = make()
         await timer.start(seconds: 30, title: "t", body: "b")

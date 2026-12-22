@@ -239,6 +239,15 @@ import Testing
         return (model, service)
     }
 
+    @Test func theNotificationSaysWhatComesNext() async throws {
+        let (model, service) = try await makeModel(mechanic: "compound")
+        let sets = try #require(model.cards.first?.rows).map(\.id)
+        try await model.session.editSet(sets[1]) { $0.weightKg = 82.5; $0.reps = 8 }
+        await model.rest.scenePhaseChanged(active: false)
+        await model.toggleComplete(sets[0])
+        #expect(await service.scheduled[RestTimerController.notificationId]?.body == "Bench Press, 82.5 kg × 8")
+    }
+
     /// Picked once in the exercise's menu, used from then on, also in the next workout.
     @Test func thePickedRestTimeIsRemembered() async throws {
         let defaults = try #require(UserDefaults(suiteName: "rest-\(UUID().uuidString)"))
