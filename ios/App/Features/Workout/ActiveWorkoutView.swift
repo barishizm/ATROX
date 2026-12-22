@@ -34,9 +34,13 @@ struct ActiveWorkoutView: View {
                 list
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
+                            if let undo = model.undo {
+                                WorkoutUndoBar(undo: undo, model: model).dsTransition(.move(edge: .bottom).combined(with: .opacity))
+                            }
                             RestTimerView(timer: model.rest)
                             if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing) }
                         }
+                        .dsAnimation(.snappy, value: model.undo?.id)
                     }
                     // The keypad takes half the screen; the set being edited moves into what is left.
                     .onChange(of: model.editing?.setId) { _, setId in
@@ -45,6 +49,11 @@ struct ActiveWorkoutView: View {
                             try? await Task.sleep(for: .milliseconds(120))
                             withAnimation(.snappy) { proxy.scrollTo(setId, anchor: .center) }
                         }
+                    }
+                    // The next set of a superset, or of the next exercise, can be off the screen.
+                    .onChange(of: nextSetId) { old, new in
+                        guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
+                        withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
                     }
             }
             .workoutScreen()
@@ -183,19 +192,14 @@ struct ActiveWorkoutView: View {
         .scrollContentBackground(.hidden)
     }
 
-    /// The first set still open: the one to do now.
-    private var nextSetId: UUID? {
-        model.cards.lazy.flatMap(\.rows).first { !$0.isCompleted }?.id
-    }
+    /// The set to do now.
+    private var nextSetId: UUID? { model.currentSetId }
 
     // MARK: Exercise header
 
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack {
-                if card.supersetGroup != nil {
-                    Image(systemName: "link").foregroundStyle(DSColor.accent).accessibilityLabel("workout.superset")
-                }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2).textCase(nil)
                 Spacer()
@@ -221,6 +225,12 @@ struct ActiveWorkoutView: View {
                 }
                 .accessibilityLabel("workout.exercise.menu")
                 .accessibilityIdentifier("workout-exercise-menu")
+            }
+            if let partners = model.partnerNames(of: card.id) {
+                Label("workout.superset.with \(partners)", systemImage: "arrow.triangle.2.circlepath")
+                    .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent).textCase(nil)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("workout-superset")
             }
             if let notes = card.notes {
                 Text(verbatim: notes).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).textCase(nil)

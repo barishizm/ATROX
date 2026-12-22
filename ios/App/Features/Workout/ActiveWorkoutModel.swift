@@ -68,6 +68,8 @@ final class ActiveWorkoutModel {
     @ObservationIgnored var recordBadges: [UUID: RecordBadge] = [:]
     /// Every record hit of this workout, for the summary screen (unconfirmed ones are dropped there).
     @ObservationIgnored var recordHits: [PersonalRecordHit] = []
+    /// The last removal, offered back for a few seconds.
+    var undo: Undo?
     /// Localization key of the last failed action, shown once.
     var errorKey: String?
 
@@ -140,6 +142,10 @@ final class ActiveWorkoutModel {
 
     var totalSetCount: Int { session.workout?.exercises.flatMap(\.sets).count ?? 0 }
 
+    func exerciseId(ofSet setId: UUID) -> UUID? {
+        session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }?.id
+    }
+
     func name(of ref: ExerciseRef) -> String {
         items[Self.id(of: ref)]?.name(languageCode: languageCode) ?? "—"
     }
@@ -211,6 +217,19 @@ final class ActiveWorkoutModel {
 
     // MARK: Rest
 
+    /// Sets in the order they are done, supersets in rounds.
+    var order: WorkoutOrder? { session.workout.map(WorkoutOrder.init) }
+
+    /// "Bent Over Row, Face Pull": what alternates with this exercise in a superset; nil outside one.
+    func partnerNames(of exerciseId: UUID) -> String? {
+        guard let order else { return nil }
+        let names = order.partners(of: exerciseId).filter { $0 != exerciseId }.compactMap { session.exercise($0) }.map { name(of: $0.ref) }
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// The set to do now.
+    var currentSetId: UUID? { order?.current }
+
     /// Seconds of rest after a set of this workout exercise: the routine's value, else by movement type.
     func restSeconds(forExercise exerciseId: UUID) -> Int {
         let ref = session.exercise(exerciseId)?.ref
@@ -218,13 +237,14 @@ final class ActiveWorkoutModel {
         return RestDefaults.seconds(program: session.programRest[exerciseId], mechanic: mechanic)
     }
 
-    /// Starts the countdown after a completed set, unless that was the last open set of the workout.
+    /// Starts the countdown after a completed set, unless that was the last open set or the partner of a superset is
+    /// up next. A superset rests as long as its longest member asks for.
     private func startRestAfter(_ setId: UUID) async {
-        guard autoStartsRest, nextOpenSet(after: setId) != nil,
+        guard autoStartsRest, let order, order.restsAfter(setId),
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == setId } })
         else { return }
         await rest.start(
-            seconds: restSeconds(forExercise: exercise.id),
+            seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
             title: String(localized: "workout.rest.done.title"), body: String(localized: "workout.rest.done.body")
         )
     }
@@ -275,31 +295,29 @@ final class ActiveWorkoutModel {
         return nil
     }
 
-    /// Saves the typed value and moves on: weight → reps of the same set → weight of the next open set → done.
+    /// The keypad's main key: weight → reps of the same set → the set is done, which also closes the keypad and starts
+    /// the rest. On a set that was done before, the last step only saves the correction.
     func advance() async {
         guard let current = editing else { return }
-        await commit()
-        switch current.keypad.field {
-        case .weight:
+        if current.keypad.field == .weight {
+            await commit()
             await beginEditing(current.setId, field: .reps)
-        case .reps:
-            if let next = nextOpenSet(after: current.setId) {
-                await beginEditing(next, field: .weight)
-            } else {
-                editing = nil
-            }
+        } else if session.set(current.setId)?.input.isCompleted == false {
+            await toggleComplete(current.setId)
+        } else {
+            await dismissKeypad()
         }
+    }
+
+    /// Whether the keypad's main key completes the set (else it moves on or saves).
+    var keypadCompletesSet: Bool {
+        guard let editing, editing.keypad.field == .reps else { return false }
+        return session.set(editing.setId)?.input.isCompleted == false
     }
 
     func dismissKeypad() async {
         await commit()
         editing = nil
-    }
-
-    func nextOpenSet(after setId: UUID) -> UUID? {
-        let all = (session.workout?.exercises ?? []).flatMap(\.sets)
-        guard let index = all.firstIndex(where: { $0.id == setId }) else { return nil }
-        return all[(index + 1)...].first { !$0.input.isCompleted }?.id
     }
 
     /// Writes the typed number to the set. An empty field leaves the value as it was.
@@ -327,7 +345,11 @@ final class ActiveWorkoutModel {
 
     func removeSet(_ setId: UUID) async {
         if editing?.setId == setId { editing = nil }
-        await run { try await self.session.removeSet(setId) }
+        let name = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }.map { self.name(of: $0.ref) }
+        await run {
+            try await self.session.removeSet(setId)
+            self.undo = Undo(kind: .set(setId), exerciseName: name ?? "")
+        }
     }
 
     func addSet(to exerciseId: UUID) async {
@@ -340,12 +362,20 @@ final class ActiveWorkoutModel {
 
     func replaceExercise(_ exerciseId: UUID, with ref: ExerciseRef) async {
         editing = nil
-        await run { _ = try await self.session.replaceExercise(exerciseId, with: ref) }
+        let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
+        await run {
+            let replacement = try await self.session.replaceExercise(exerciseId, with: ref)
+            self.undo = Undo(kind: .exercise(exerciseId, replacement: replacement), exerciseName: name)
+        }
     }
 
     func removeExercise(_ exerciseId: UUID) async {
         editing = nil
-        await run { try await self.session.removeExercise(exerciseId) }
+        let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
+        await run {
+            try await self.session.removeExercise(exerciseId)
+            self.undo = Undo(kind: .exercise(exerciseId, replacement: nil), exerciseName: name)
+        }
     }
 
     func setNotes(_ exerciseId: UUID, _ notes: String) async {
@@ -369,6 +399,7 @@ final class ActiveWorkoutModel {
 
     func finish() async -> WorkoutSession.FinishResult? {
         await commit()
+        undo = nil
         editing = nil
         await rest.skip()
         do {
@@ -381,6 +412,7 @@ final class ActiveWorkoutModel {
 
     func cancel() async {
         editing = nil
+        undo = nil
         await rest.skip()
         await run { try await self.session.cancel() }
     }
@@ -420,7 +452,7 @@ final class ActiveWorkoutModel {
 
     func currentWeightKg(_ setId: UUID) -> Double { session.set(setId)?.input.weightKg ?? 0 }
 
-    private func run(_ work: @MainActor () async throws -> Void) async {
+    func run(_ work: @MainActor () async throws -> Void) async {
         do { try await work() } catch { errorKey = "workout.error.generic" }
     }
 }

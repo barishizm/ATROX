@@ -110,6 +110,13 @@ extension AppContainer {
     private func seedUITestHistory(in store: ModelContainer, userId: UUID) async {
         do {
             try await TrainingFixtures.seed(store, userId: userId)
+            let routines = SwiftDataRoutineRepository(modelContainer: store)
+            let arms = try await routines.create(name: "Arms", notes: nil, userId: userId)
+            let day = try await routines.addDay(routineId: arms.id, name: "Arms")
+            for id in ["barbell-curl", "triceps-pushdown"] {
+                let target = RoutineExerciseInput(targetSets: 3, targetRepsMin: 8, targetRepsMax: 12, targetRir: 2, supersetGroup: 1, restSeconds: 90)
+                try await routines.addExercise(dayId: day.id, ref: .catalog(id), input: target)
+            }
         } catch {
             Log.app.error("Demo history could not be written: \(error)")
         }

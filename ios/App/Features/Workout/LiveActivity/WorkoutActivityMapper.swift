@@ -12,13 +12,14 @@ enum WorkoutActivityMapper {
         )
     }
 
-    /// Live content of a running workout. The current exercise is the first one with an open set (the last one when
-    /// everything is done); the current set is the first open one in it.
+    /// Live content of a running workout: the exercise of the set to do now (the last one when everything is done), and
+    /// how far along that exercise is.
     static func state(
         workout: WorkoutSnapshot, rest: RestTimerController.Run?, now: Date, name: (ExerciseRef) -> String
     ) -> State {
         let exercises = workout.exercises
-        let current = exercises.first { $0.sets.contains { !$0.input.isCompleted } } ?? exercises.last
+        let upNext = WorkoutOrder(workout).currentExercise
+        let current = exercises.first { $0.id == upNext } ?? exercises.last
         let sets = current?.sets ?? []
         let done = sets.filter(\.input.isCompleted).count
         let all = exercises.flatMap(\.sets)

@@ -108,7 +108,7 @@ import Testing
         #expect(model.cards[0].rows.map(\.badge) == ["W", "1", "2"])
     }
 
-    @Test func typingWeightThenRepsThenCompletingPersists() async throws {
+    @Test func typingWeightThenRepsFinishesTheSet() async throws {
         let model = try await makeModel()
         let first = try #require(model.cards.first?.rows.first)
         await model.beginEditing(first.id, field: .weight)
@@ -118,9 +118,9 @@ import Testing
         await model.advance()
         #expect(model.editing?.keypad.field == .reps)
         model.press(digit: 6)
+        #expect(model.keypadCompletesSet)
         await model.advance()
-        #expect(model.editing?.setId != first.id, "moves on to the next set")
-        await model.toggleComplete(first.id)
+        #expect(model.editing == nil, "the keypad makes room for the rest timer")
         let stored = try #require(model.session.set(first.id)).input
         #expect(stored.weightKg == 82.5 && stored.reps == 6 && stored.isCompleted)
     }
@@ -163,6 +163,19 @@ import Testing
     @Test func similarExercisesSkipWhatIsAlreadyInTheWorkout() async throws {
         let model = try await makeModel()
         #expect(model.similarExercises(to: bench).map(\.id) == ["fly"])
+    }
+
+    @Test func aRemovedExerciseCanBeTakenBack() async throws {
+        let model = try await makeModel()
+        let card = try #require(model.cards.first)
+        await model.toggleComplete(try #require(card.rows.first).id)
+        await model.removeExercise(card.id)
+        #expect(model.cards.isEmpty)
+        #expect(model.undo?.exerciseName == "Bench Press")
+        await model.undoRemoval()
+        #expect(model.undo == nil)
+        #expect(model.cards.first?.rows.count == card.rows.count)
+        #expect(model.cards.first?.rows.first?.isCompleted == true)
     }
 
     @Test func removingASetClosesItsKeypad() async throws {
@@ -225,6 +238,43 @@ import Testing
         let (off, _) = try await makeModel(mechanic: "compound", autoStart: false)
         await off.toggleComplete(try #require(off.cards.first?.rows.first).id)
         #expect(!off.rest.isRunning)
+    }
+
+    @Test func correctingADoneSetOnTheKeypadKeepsItDone() async throws {
+        let (model, _) = try await makeModel(mechanic: "compound")
+        let id = try #require(model.cards.first?.rows.first).id
+        await model.toggleComplete(id)
+        await model.rest.skip()
+        await model.beginEditing(id, field: .reps)
+        model.press(digit: 9)
+        #expect(!model.keypadCompletesSet)
+        await model.advance()
+        let stored = try #require(model.session.set(id)).input
+        #expect(stored.reps == 9 && stored.isCompleted)
+        #expect(!model.rest.isRunning && model.editing == nil)
+    }
+
+    @Test func aSupersetRestsAfterTheRoundAsLongAsItsLongestMemberAsks() async throws {
+        let store = try DataStore.inMemory()
+        let routines = SwiftDataRoutineRepository(modelContainer: store)
+        let routine = try await routines.create(name: "P", notes: nil, userId: user)
+        let day = try await routines.addDay(routineId: routine.id, name: "A")
+        for (id, rest) in [("bench", 60), ("row", 150)] {
+            let target = RoutineExerciseInput(targetSets: 2, targetRepsMin: 8, targetRepsMax: 8, supersetGroup: 1, restSeconds: rest)
+            try await routines.addExercise(dayId: day.id, ref: .catalog(id), input: target)
+        }
+        let session = WorkoutSession(userId: user, workouts: SwiftDataWorkoutRepository(modelContainer: store), routines: routines)
+        try await session.start(routineId: routine.id, dayId: day.id)
+        let timer = RestTimerController(clock: { Date(timeIntervalSince1970: 1_800_000_000) }, notifications: FakeNotificationService())
+        let model = ActiveWorkoutModel(session: session, unit: .kilograms, rest: timer, itemsProvider: { [] })
+        let bench = model.cards[0].rows, row = model.cards[1].rows
+        #expect(model.currentSetId == bench[0].id)
+        await model.toggleComplete(bench[0].id)
+        #expect(!model.rest.isRunning)
+        #expect(model.currentSetId == row[0].id)
+        await model.toggleComplete(row[0].id)
+        #expect(model.rest.remaining() == 150)
+        #expect(model.currentSetId == bench[1].id)
     }
 
     @Test func undoingASetDoesNotStartARest() async throws {

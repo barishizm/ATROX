@@ -6,6 +6,9 @@ struct WorkoutKeypadView: View {
     let model: ActiveWorkoutModel
     let editing: ActiveWorkoutModel.Editing
 
+    /// The main key finishes the set instead of moving on.
+    private var completes: Bool { model.keypadCompletesSet }
+
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: 4)
 
     var body: some View {
@@ -26,12 +29,15 @@ struct WorkoutKeypadView: View {
                 digit(0)
                 iconKey("delete.left", label: "workout.keypad.delete", id: "keypad-delete") { model.pressBackspace() }
                 Button {
+                    Haptics.play(completes ? .success : .light)
                     Task { await model.advance() }
                 } label: {
-                    Image(systemName: "arrow.right").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                    Image(systemName: editing.keypad.field == .weight ? "arrow.right" : "checkmark")
+                        .font(DSFont.headline).contentTransition(.symbolEffect(.replace))
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 }
                 .buttonStyle(KeypadKeyStyle(isPrimary: true))
-                .accessibilityLabel("workout.keypad.next")
+                .accessibilityLabel(completes ? "workout.set.complete" : "workout.keypad.next")
                 .accessibilityIdentifier("keypad-next")
             }
         }
@@ -39,7 +45,7 @@ struct WorkoutKeypadView: View {
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.sm)
         .background(DSColor.surface)
-        .accessibilityIdentifier("workout-keypad")
+        .screenIdentifier("workout-keypad")
     }
 
     private var header: some View {

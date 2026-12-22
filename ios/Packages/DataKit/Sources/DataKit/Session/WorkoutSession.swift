@@ -41,6 +41,7 @@ public final class WorkoutSession {
     /// Plate step and exercise classification the engine needs; the app sets it from the user's unit and the catalog.
     public var progression = ProgressionContext()
 
+    @ObservationIgnored private var setAside: [UUID: ProgressionLookup.Result] = [:]
     @ObservationIgnored private let workouts: any WorkoutRepository
     @ObservationIgnored private let routines: (any RoutineRepository)?
     @ObservationIgnored private let records: (any PersonalRecordDetecting)?
@@ -344,6 +345,14 @@ public final class WorkoutSession {
         if set.input.countsForScore { try await recordsChanged(exercise.ref) }
     }
 
+    /// Undo of `removeSet`.
+    public func restoreSet(_ setId: UUID) async throws {
+        guard phase == .active else { throw WorkoutSessionError.notActive }
+        try await workouts.restoreSet(id: setId)
+        try await reload()
+        if let (exercise, set) = try? locate(setId), set.input.countsForScore { try await recordsChanged(exercise.ref) }
+    }
+
     // MARK: Exercises
 
     /// Appends an exercise with sets pre-filled from last time.
@@ -356,8 +365,7 @@ public final class WorkoutSession {
     public func removeExercise(_ workoutExerciseId: UUID) async throws {
         guard let removed = exercise(workoutExerciseId) else { throw activeOr(.unknownExercise) }
         try await workouts.removeExercise(id: workoutExerciseId)
-        previous[workoutExerciseId] = nil
-        suggestions[workoutExerciseId] = nil
+        setAsideGuides(of: workoutExerciseId)
         try await reload()
         if removed.sets.contains(where: \.input.countsForScore) { try await recordsChanged(removed.ref) }
     }
@@ -370,11 +378,31 @@ public final class WorkoutSession {
         try await workouts.updateExerciseNotes(id: newId, notes: old.notes)
         try await workouts.removeExercise(id: workoutExerciseId)
         try await workouts.moveExercise(id: newId, to: old.position)
-        previous[workoutExerciseId] = nil
-        suggestions[workoutExerciseId] = nil
+        setAsideGuides(of: workoutExerciseId)
         try await reload()
         if old.sets.contains(where: \.input.countsForScore) { try await recordsChanged(old.ref) }
         return newId
+    }
+
+    /// Undo of `removeExercise`, or with `replacement` of `replaceExercise`: the exercise is back in its place with its
+    /// sets, and the one that took over is gone.
+    public func restoreExercise(_ workoutExerciseId: UUID, replacement: UUID? = nil) async throws {
+        guard phase == .active else { throw WorkoutSessionError.notActive }
+        if let replacement, exercise(replacement) != nil { try await removeExercise(replacement) }
+        try await workouts.restoreExercise(id: workoutExerciseId)
+        try await reload()
+        guard let restored = exercise(workoutExerciseId) else { throw activeOr(.unknownExercise) }
+        let guides = setAside.removeValue(forKey: workoutExerciseId)
+        previous[workoutExerciseId] = guides?.last
+        suggestions[workoutExerciseId] = guides?.suggestion
+        if restored.sets.contains(where: \.input.countsForScore) { try await recordsChanged(restored.ref) }
+    }
+
+    /// Keeps "last time" and the target of an exercise that is leaving, in case it is brought back.
+    private func setAsideGuides(of id: UUID) {
+        setAside[id] = ProgressionLookup.Result(last: previous[id] ?? [], suggestion: suggestions[id])
+        previous[id] = nil
+        suggestions[id] = nil
     }
 
     public func moveExercise(_ workoutExerciseId: UUID, to position: Int) async throws {
@@ -457,6 +485,7 @@ public final class WorkoutSession {
 
     private func end(_ phase: Phase) {
         self.phase = phase
+        setAside = [:]
         workout = nil
         previous = [:]
         suggestions = [:]

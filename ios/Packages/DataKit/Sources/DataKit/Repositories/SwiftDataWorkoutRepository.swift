@@ -145,6 +145,22 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         try modelContext.save()
     }
 
+    public func restoreExercise(id: UUID) throws {
+        var descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        guard let model = try modelContext.fetch(descriptor).first, let deletedAt = model.deletedAt else { return }
+        let now = clock()
+        // Sets removed one by one before the exercise stay removed.
+        let sets = try modelContext.fetch(
+            FetchDescriptor<SetEntry>(predicate: #Predicate { $0.workoutExerciseId == id && $0.deletedAt == deletedAt })
+        )
+        for set in sets { set.deletedAt = nil; set.markPending(at: now) }
+        Ordering.reinsert(model, among: try exercises(of: model.workoutId), at: now)
+        model.deletedAt = nil
+        model.markPending(at: now)
+        try modelContext.save()
+    }
+
     public func updateExerciseNotes(id: UUID, notes: String?) throws {
         let model = try live(WorkoutExercise.self, id: id)
         guard (notes?.count ?? 0) <= 2000 else { throw DataError.invalidValue("notes") }
@@ -177,6 +193,17 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         let now = clock()
         model.markDeleted(at: now)
         Ordering.compact(try sets(of: [model.workoutExerciseId]).filter { $0.id != id }, at: now)
+        try modelContext.save()
+    }
+
+    public func restoreSet(id: UUID) throws {
+        var descriptor = FetchDescriptor<SetEntry>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        guard let model = try modelContext.fetch(descriptor).first, model.deletedAt != nil else { return }
+        let now = clock()
+        Ordering.reinsert(model, among: try sets(of: [model.workoutExerciseId]), at: now)
+        model.deletedAt = nil
+        model.markPending(at: now)
         try modelContext.save()
     }
 

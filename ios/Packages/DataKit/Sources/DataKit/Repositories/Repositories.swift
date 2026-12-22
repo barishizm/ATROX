@@ -123,6 +123,9 @@ public protocol WorkoutRepository: Sendable {
     func addExercise(workoutId: UUID, ref: ExerciseRef, supersetGroup: Int?) async throws -> WorkoutExerciseSnapshot
     func moveExercise(id: UUID, to position: Int) async throws
     func removeExercise(id: UUID) async throws
+    /// The undo of `removeExercise`: the exercise returns to its place with the sets that were deleted together with it.
+    /// Does nothing when it is not deleted.
+    func restoreExercise(id: UUID) async throws
     /// Sets the note of one exercise in a workout (`nil` clears it).
     func updateExerciseNotes(id: UUID, notes: String?) async throws
 
@@ -130,6 +133,8 @@ public protocol WorkoutRepository: Sendable {
     func addSet(workoutExerciseId: UUID, input: SetInput) async throws -> SetSnapshot
     func updateSet(id: UUID, with input: SetInput) async throws
     func removeSet(id: UUID) async throws
+    /// The undo of `removeSet`: the set returns to its place as it was. Does nothing when it is not deleted.
+    func restoreSet(id: UUID) async throws
 
     /// Workouts whose `startedAt` lies in `[from, to)`, newest first.
     func workouts(userId: UUID, from: Date, to: Date) async throws -> [WorkoutSnapshot]
@@ -155,6 +160,16 @@ extension SchemaV4.WorkoutExercise: Positioned {}
 extension SetEntry: Positioned {}
 
 enum Ordering {
+    /// Puts a restored row back at the position it was deleted from: whatever moved up since makes room again.
+    static func reinsert<T: Positioned>(_ item: T, among live: [T], at now: Date) {
+        var ordered = live.sorted { $0.position < $1.position }
+        ordered.insert(item, at: min(max(item.position, 0), ordered.count))
+        for (index, entry) in ordered.enumerated() where entry.position != index {
+            entry.position = index
+            entry.markPending(at: now)
+        }
+    }
+
     /// Renumbers `items` 0…n-1 in their current order; only changed rows are marked pending.
     static func compact<T: Positioned>(_ items: [T], at now: Date) {
         for (index, item) in items.sorted(by: { $0.position < $1.position }).enumerated() where item.position != index {

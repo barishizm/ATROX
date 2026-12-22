@@ -9,9 +9,9 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 2 | Honest screen when the store does not open (B4) | 5 | 2 | done |
 | 3 | Open on the stored session (B3) | 5 | 2 | done |
 | 4 | Find the exercise you mean (B9) | 5 | 2 | done |
-| 5 | One flow per set: keypad finishes the set, supersets alternate (B5, B7) | 5 | 3 | next |
-| 6 | Undo in the live workout (B6) | 4 | 2 | |
-| 7 | Correct plateau insight (B10) | 4 | 2 | |
+| 5 | One flow per set: keypad finishes the set, supersets alternate (B5, B7) | 5 | 3 | done |
+| 6 | Undo in the live workout (B6) | 4 | 2 | done |
+| 7 | Correct plateau insight (B10) | 4 | 2 | next |
 | 8 | Start without an account (U1) | 5 | 4 | |
 | 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | |
 | 10 | No second questionnaire at first launch (U2) | 4 | 1 | |

@@ -144,6 +144,31 @@ final class ScreenTourUITests: XCTestCase {
         shot("summary-2")
     }
 
+    /// Superset order, the keypad that finishes a set, and undo.
+    @MainActor
+    func testSuperset() {
+        let app = launch()
+        tap("tab-workout", in: app, scrolls: 0, wait: 20)
+        _ = element("workout-streak", in: app).waitForExistence(timeout: 30)
+        tap("workout-tab-programs", in: app)
+        tap("program-card-Arms", in: app)
+        shot("day")
+        tap("routine-day-live", in: app)
+        tap("set-reps-0", in: app, wait: 10)
+        shot("keypad")
+        tap("keypad-next", in: app)
+        if element("rest-primer-later", in: app).waitForExistence(timeout: 2) { tap("rest-primer-later", in: app) }
+        shot("partner-next")
+        app.buttons.matching(identifier: "set-complete-0").element(boundBy: 1).tap()
+        if element("rest-primer-later", in: app).waitForExistence(timeout: 3) { tap("rest-primer-later", in: app) }
+        shot("round-done")
+        tap("workout-exercise-menu", in: app)
+        app.buttons.matching(NSPredicate(format: "label IN {'Remove exercise', 'Hareketi kaldır', 'Hareketi çıkar'}")).firstMatch.tap()
+        shot("removed")
+        tap("workout-undo", in: app, scrolls: 0)
+        shot("undone")
+    }
+
     @MainActor
     func testAnalysis() {
         let app = launch()
