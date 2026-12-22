@@ -71,23 +71,58 @@ struct SyncStatusCard: View {
     }
 }
 
-/// Full-screen progress while the first sign-in downloads the user's data (P045).
+/// Covers the app while the first sign-in downloads the user's data (P045), and only then: a restore that could not finish
+/// is tried again and again on a weak connection, and none of those tries may take the app away from someone training.
+struct RestoreOverlay: View {
+    let sync: SyncCoordinator
+    @State private var isShown = false
+    @State private var wasLeft = false
+
+    var body: some View {
+        let progress = Self.progress(phase: sync.phase, passCount: sync.passCount)
+        ZStack {
+            if isShown, let progress {
+                RestoreProgressView(progress: progress) { wasLeft = true; isShown = false }.transition(.opacity)
+            }
+        }
+        .dsAnimation(.easeOut(duration: 0.25), value: isShown)
+        .task(id: progress != nil) {
+            guard progress != nil, !wasLeft else { return isShown = false }
+            // A new account has nothing to download and is through in a moment.
+            try? await Task.sleep(for: .milliseconds(500))
+            if !Task.isCancelled { isShown = true }
+        }
+    }
+
+    /// What to show: the first pass after opening the app, or a later one that did find data to download.
+    static func progress(phase: SyncCoordinator.Phase, passCount: Int) -> SyncProgress? {
+        guard case .restoring(let progress) = phase, progress.total > 0 || passCount <= 1 else { return nil }
+        return progress
+    }
+}
+
 struct RestoreProgressView: View {
     let progress: SyncProgress
+    let onContinue: () -> Void
 
     var body: some View {
         VStack(spacing: Spacing.md) {
             Text("sync.restore.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            ProgressView(value: progress.fraction).frame(maxWidth: 280)
             if progress.total > 0 {
+                ProgressView(value: progress.fraction).frame(maxWidth: 280)
                 Text("sync.restore.detail \(progress.done) \(progress.total)")
                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).monospacedDigit()
+            } else {
+                ProgressView()
             }
+            Button("sync.restore.continue", action: onContinue)
+                .font(DSFont.callout).frame(minHeight: HitTarget.minimum).padding(.top, Spacing.md)
+                .accessibilityIdentifier("sync-restore-continue")
         }
         .padding(Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.background)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sync-restore-progress")
     }
 }

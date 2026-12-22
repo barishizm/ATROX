@@ -156,11 +156,12 @@ struct AnalysisRootView: View {
             failed = true
             return
         }
-        model = created
-        // The body block loads alongside the muscles, so neither waits on the other.
+        // Both blocks load at the same time and appear together: an unscored grey figure that turns into the person's own a
+        // moment later says something untrue first.
         async let body: Void = prepareBody()
         await created.load()
         await body
+        model = created
         if rebuild { await prepareSection() }
     }
 

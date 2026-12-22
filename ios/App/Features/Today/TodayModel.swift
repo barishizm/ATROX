@@ -85,7 +85,8 @@ final class TodayModel {
         self.calendar = calendar
     }
 
-    func load() async {
+    /// `whenShown` runs once everything on screen is known, before the work nobody waits for.
+    func load(whenShown: () -> Void = {}) async {
         let names = await context.loadNames()
         self.names = names
         trainedDays = Set(await stats.workoutCalendar(userId: context.userId).keys)
@@ -108,6 +109,7 @@ final class TodayModel {
         facts = loaded
         plan = await resolvePlan()
         isLoading = false
+        whenShown()
         // After the card is shown: nothing on screen waits for it.
         if let insights { _ = await insights.refresh(userId: context.userId) }
         await publishOverall(weekly: loaded.workoutsThisWeek)

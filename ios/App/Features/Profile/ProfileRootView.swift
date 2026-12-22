@@ -15,10 +15,26 @@ struct ProfileRootView: View {
     @State private var social: SocialModel?
     /// Streak, workout count and the overall score, read the same way the widgets read them (nothing is published).
     @State private var stats: TodayModel?
+    /// The numbers are known, or took so long that the rest of the page should not wait for them.
+    @State private var isReady = false
     @State private var showsForm = false
     @State private var milestone: MilestoneLadderKind?
 
     var body: some View {
+        Group { if isReady { page } else { LoadingState() } }
+            .workoutScreen()
+            .toolbar(.hidden, for: .navigationBar)
+            .task { await prepare() }
+            .task(id: container.dataRevision) { await loadStats() }
+            .onAppear { if let social { Task { await social.load() } } }
+            .sheet(isPresented: $showsForm) {
+                if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
+            }
+            .sheet(item: $milestone) { MilestoneSheet(item: $0) }
+            .screenIdentifier("profile-root")
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if let sync = container.sync, sync.isAvailable,
@@ -40,17 +56,7 @@ struct ProfileRootView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .top, spacing: 0) { header }
-        .workoutScreen()
-        .toolbar(.hidden, for: .navigationBar)
         .refreshable { await reload() }
-        .task { await prepare() }
-        .task(id: container.dataRevision) { await loadStats() }
-        .onAppear { if let social { Task { await social.load() } } }
-        .sheet(isPresented: $showsForm) {
-            if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
-        }
-        .sheet(item: $milestone) { MilestoneSheet(item: $0) }
-        .screenIdentifier("profile-root")
     }
 
     private var isSocialOn: Bool {
@@ -66,8 +72,15 @@ struct ProfileRootView: View {
     }
 
     private func loadStats() async {
-        if stats == nil { stats = await container.makeTodayModel(forWidgets: true) }
-        await stats?.load()
+        if let stats { return await stats.load() }
+        let limit = Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            isReady = true
+        }
+        defer { limit.cancel(); isReady = true }
+        let made = await container.makeTodayModel(forWidgets: true)
+        await made?.load()
+        stats = made
     }
 
     private func reload() async {

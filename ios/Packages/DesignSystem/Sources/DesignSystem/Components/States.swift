@@ -68,7 +68,11 @@ public struct EmptyState: View {
 
 /// Content is loading.
 public struct LoadingState: View {
+    /// Most loads on the device are over sooner; a spinner that lives for a few frames only makes a page flicker.
+    static let delay: Duration = .milliseconds(350)
+
     private let message: LocalizedStringKey?
+    @State private var isLong = false
 
     /// `nil` message shows the default localized "Loading…".
     public init(_ message: LocalizedStringKey? = nil) { self.message = message }
@@ -81,6 +85,12 @@ public struct LoadingState: View {
             }
             .font(DSFont.callout)
             .foregroundStyle(DSColor.textSecondary)
+        }
+        .opacity(isLong ? 1 : 0)
+        .animation(.easeOut(duration: 0.2), value: isLong)
+        .task {
+            try? await Task.sleep(for: Self.delay)
+            isLong = true
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(Spacing.xl)

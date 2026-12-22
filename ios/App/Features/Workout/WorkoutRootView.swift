@@ -18,6 +18,9 @@ struct WorkoutRootView: View {
     @State private var showsHowItWorks = false
     /// What to load next on the exercises of the day on screen, by routine row.
     @State private var targets: [UUID: String] = [:]
+    /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece instead of
+    /// showing "Pick a day" first and the workout a moment later.
+    @State private var waitsForToday = true
 
     var body: some View {
         Group {
@@ -55,9 +58,16 @@ struct WorkoutRootView: View {
 
     private func prepareToday(rebuild: Bool) async {
         if rebuild { today = nil }
-        guard today == nil, let made = await container.makeTodayModel() else { return }
+        guard today == nil else { return }
+        // On a very long history the programs must not wait for the numbers.
+        let limit = Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            waitsForToday = false
+        }
+        defer { limit.cancel(); waitsForToday = false }
+        guard let made = await container.makeTodayModel() else { return }
         today = made
-        await made.load()
+        await made.load(whenShown: { waitsForToday = false })
     }
 
     @ViewBuilder
@@ -65,7 +75,7 @@ struct WorkoutRootView: View {
         switch model.loadState {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
-        case .loaded: page(model)
+        case .loaded: if waitsForToday { LoadingState() } else { page(model) }
         }
     }
 
@@ -179,6 +189,7 @@ struct WorkoutRootView: View {
                 )
                 .id(hero.day.id)
                 .transition(.opacity)
+                .dsAnimation(.easeOut(duration: 0.2), value: targets)
                 .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
                     targets = await container.nextTargets(for: hero.day)
                 }

@@ -40827,6 +40827,22 @@
         }
       }
     },
+    "sync.restore.continue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the app meanwhile"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sırada uygulamayı kullan"
+          }
+        }
+      }
+    },
     "workout.col.weight.hand %@" : {
       "localizations" : {
         "en" : {

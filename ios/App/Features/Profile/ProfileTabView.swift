@@ -13,6 +13,8 @@ struct ProfileTabView: View {
     var body: some View {
         NavigationStack(path: $router.path) {
             content
+                // The page draws its own header; the system's would show for the first moments.
+                .toolbar(.hidden, for: .navigationBar)
                 .navigationTitle("shell.tabbar.profile")
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(for: ProfileRoute.self) { route in
