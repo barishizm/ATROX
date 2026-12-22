@@ -374,7 +374,9 @@ final class ScreenTourUITests: XCTestCase {
         let skip = element("welcome-skip", in: app)
         if skip.waitForExistence(timeout: 30) {
             skip.tap()
+            shot("intro", after: 1)
             tap("welcome-continue", in: app, scrolls: 0)
+            shot("register", after: 1.5)
         }
         guard element("welcome-guest", in: app).waitForExistence(timeout: 20) else { throw XCTSkip("someone is signed in here") }
         answerQuestions(app)
