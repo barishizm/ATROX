@@ -11480,23 +11480,6 @@
         }
       }
     },
-    "insight.plateau.body %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your estimated 1RM hasn't moved over your last %lld sessions. A lighter week, a different rep range or a bit more rest often gets it moving again."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmini 1TM'in son %lld antrenmandır değişmedi. Daha hafif bir hafta, farklı bir tekrar aralığı ya da biraz daha dinlenme çoğu zaman yeniden ilerletir."
-          }
-        }
-      }
-    },
     "insight.plateau.title %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11510,6 +11493,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ gelişimi yatay seyrediyor"
+          }
+        }
+      }
+    },
+    "insight.plateau.weeks %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your estimated 1RM hasn't gone up in the last %lld week. A lighter week, a different rep range or more rest often gets it moving again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your estimated 1RM hasn't gone up in the last %lld weeks. A lighter week, a different rep range or more rest often gets it moving again."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tahmini 1TM'in son %lld haftadır artmadı. Daha hafif bir hafta, farklı bir tekrar aralığı ya da daha uzun dinlenme çoğu zaman yeniden ilerletir."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tahmini 1TM'in son %lld haftadır artmadı. Daha hafif bir hafta, farklı bir tekrar aralığı ya da daha uzun dinlenme çoğu zaman yeniden ilerletir."
+                }
+              }
+            }
           }
         }
       }

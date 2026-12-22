@@ -254,7 +254,7 @@ public enum ProgressSeries {
         var zones: [PlateauZone] = []
         for index in firstIndex..<sorted.count {
             let prefix = Array(sorted[0...index])
-            guard analyzer.plateau(prefix).status == .plateau else { continue }
+            guard analyzer.plateauByWeek(prefix).status == .plateau else { continue }
             let end = Int(sorted[index].day)
             let start = max(Int(sorted[0].day), end - windowDays)
             if let last = zones.last, start <= last.endDay {
@@ -264,6 +264,18 @@ public enum ProgressSeries {
             }
         }
         return zones
+    }
+}
+
+extension ProgressAnalyzer {
+    /// The plateau test on the best of the last seven days instead of on single sessions. Programs that pair a heavy day
+    /// with a light one go up on both, yet seen session by session they swing so much that the climb disappears in the
+    /// swings and the lifter was told they had stalled.
+    func plateauByWeek(_ sessions: [Session]) -> Plateau {
+        plateau(sessions.map { session in
+            let week = sessions.lazy.filter { $0.day <= session.day && $0.day > session.day - 7 }.map(\.e1rmKg)
+            return Session(day: session.day, e1rmKg: week.max() ?? session.e1rmKg)
+        })
     }
 }
 

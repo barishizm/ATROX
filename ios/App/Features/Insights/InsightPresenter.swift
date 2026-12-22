@@ -55,7 +55,7 @@ enum InsightPresenter {
         case .plateau:
             return (
                 LocalizedText.string("insight.plateau.title %@", locale: locale, subject),
-                LocalizedText.string("insight.plateau.body %lld", locale: locale, Int(payload.values["sessions"] ?? 0))
+                LocalizedText.string("insight.plateau.weeks %lld", locale: locale, Int(payload.values["weeks"] ?? 6))
             )
         case .progressFast, .progressSlow:
             let observed = percent(payload.values["observed_pct"], locale: locale), expected = percent(payload.values["expected_pct"], locale: locale)

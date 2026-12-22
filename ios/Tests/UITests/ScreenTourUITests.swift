@@ -91,7 +91,7 @@ final class ScreenTourUITests: XCTestCase {
         _ = element("workout-streak", in: app).waitForExistence(timeout: 30)
         pages("today", in: app, 1)
         if tap("workout-tab-programs", in: app) { shot("programs") }
-        if tap("program-card-*", in: app) {
+        if tap("program-card-Upper*", in: app) {
             pages("program-editor", in: app, 1)
             if tap("routine-day-*", in: app) { pages("program-day", in: app, 1); back(app) }
             back(app)
@@ -111,7 +111,7 @@ final class ScreenTourUITests: XCTestCase {
         tap("tab-workout", in: app, scrolls: 0, wait: 20)
         _ = element("workout-streak", in: app).waitForExistence(timeout: 30)
         tap("workout-tab-programs", in: app)
-        tap("program-card-*", in: app)
+        tap("program-card-Upper*", in: app)
         tap("routine-day-*", in: app)
         guard tap("routine-day-live", in: app) else { return shot("live-missing") }
         shot("live", after: 2)

@@ -125,6 +125,28 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(zones.isEmpty)
     }
 
+    /// A heavy day and a light day every week, for twelve weeks; `step` is added to both every two weeks.
+    private func heavyAndLight(step: Double) -> [ProgressAnalyzer.Session] {
+        (0..<12).flatMap { week -> [ProgressAnalyzer.Session] in
+            let gain = Double(week / 2) * step
+            return [
+                ProgressAnalyzer.Session(day: Double(week * 7 + 1), e1rmKg: 100 + gain),
+                ProgressAnalyzer.Session(day: Double(week * 7 + 4), e1rmKg: 85 + gain),
+            ]
+        }
+    }
+
+    @Test func aLightDayDoesNotHideProgress() throws {
+        let analyzer = try analyzer()
+        #expect(analyzer.plateau(heavyAndLight(step: 5)).status == .plateau, "what the test sees session by session")
+        #expect(analyzer.plateauByWeek(heavyAndLight(step: 5)).status == .progressing)
+        #expect(ProgressSeries.plateauZones(heavyAndLight(step: 5), analyzer: analyzer).isEmpty)
+    }
+
+    @Test func aRealStallWithALightDayIsStillFound() throws {
+        #expect(try analyzer().plateauByWeek(heavyAndLight(step: 0)).status == .plateau)
+    }
+
     @Test func aFlatStretchAfterProgressBecomesAZoneThatStartsLate() throws {
         let data = sessions(rising: 12, flat: 14)
         let zones = ProgressSeries.plateauZones(data, analyzer: try analyzer())

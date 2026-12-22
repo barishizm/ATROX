@@ -83,6 +83,8 @@ public struct ExerciseProgressFact: Sendable, Equatable {
     public var exerciseId: String
     public var sessionCount: Int
     public var plateau: ProgressAnalyzer.PlateauStatus
+    /// The stretch the plateau test looks at.
+    public var plateauWeeks: Int
     /// Progress score 0–100 (50 = as expected for the level); nil without enough data.
     public var progressScore: Double?
     public var observedMonthlyPct: Double?
@@ -90,12 +92,13 @@ public struct ExerciseProgressFact: Sendable, Equatable {
     public var muscles: [String]
 
     public init(
-        exerciseId: String, sessionCount: Int, plateau: ProgressAnalyzer.PlateauStatus, progressScore: Double?,
+        exerciseId: String, sessionCount: Int, plateau: ProgressAnalyzer.PlateauStatus, plateauWeeks: Int = 6, progressScore: Double?,
         observedMonthlyPct: Double? = nil, expectedMonthlyPct: Double? = nil, muscles: [String] = []
     ) {
         self.exerciseId = exerciseId
         self.sessionCount = sessionCount
         self.plateau = plateau
+        self.plateauWeeks = plateauWeeks
         self.progressScore = progressScore
         self.observedMonthlyPct = observedMonthlyPct
         self.expectedMonthlyPct = expectedMonthlyPct
@@ -242,7 +245,10 @@ public enum InsightEngine {
             let level: InsightSeverity = (fact.progressScore ?? 50) <= InsightThresholds.slowScore ? .moderate : .mild
             return InsightCandidate(
                 kind: .plateau, subject: fact.exerciseId, severity: level, priority: priority(.plateau, level, extra: Double(fact.sessionCount) / 10),
-                payload: InsightPayload(subjects: [fact.exerciseId], muscles: fact.muscles, values: ["sessions": Double(fact.sessionCount)]),
+                payload: InsightPayload(
+                    subjects: [fact.exerciseId], muscles: fact.muscles,
+                    values: ["sessions": Double(fact.sessionCount), "weeks": Double(fact.plateauWeeks)]
+                ),
                 action: .askCoach
             )
         }, .plateau)
