@@ -37,6 +37,10 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 30 | Paywall closes, returns to the feature, no filler (U13, U15) | 4 | 1 | done |
 | 31 | Reduce Motion everywhere, enforced (B27) | 3 | 1 | done |
 | 32 | Lock Screen after the app was killed (B26) | 4 | 1 | done |
+| 33 | Repetitions as the measure of bodyweight work (B29), names however split (U19) | 4 | 2 | done |
+| 34 | Tabs open in one piece (U17) | 4 | 1 | done |
+| 35 | The restore page does not lock the app (B28) | 5 | 1 | done |
+| 36 | Failed deletions are said, typed forms stay (B30, U18) | 3 | 1 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -68,7 +72,7 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. Other network paths that swallow errors with `try?` (B25 was hidden that way): list and check each.
-2. Full UI suite, then the flows of the first run on a recording, frame by frame.
-3. Fourth independent review (items 28 to 32 and whatever follows).
-4. VoiceOver order by hand; every tab without a network.
+1. Fourth independent review (items 28 to 36).
+2. Recording of the first run, onboarding included, and of the live workout, on iPhone SE and in light appearance (`record.sh`).
+3. VoiceOver order by hand; every tab without a network.
+4. Pushed pages show a black page while they load; measure a Release build before changing anything.

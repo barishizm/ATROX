@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 13:00. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 13:55. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
@@ -54,9 +54,13 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 30 | Pro sayfaları | Fotoğrafla kayıt tanıtımında sahte tabak ve boş övgü yerine gerçek bir yemek ve ne yaptığını anlatan metin var. Ödeme sayfasında **Kapat düğmesi yoktu**, eklendi; abone olunca geldiğin yere dönüyor. | UI testi + ekran görüntüsü |
 | 31 | Hareketi Azalt | Onlarca animasyon bu ayarı dinlemiyordu. Artık hepsi dinliyor; kural kod denetimine eklendi. | Kod denetimi. Ayar açıkken gözle bakılmadı |
 | 32 | Uygulama kapalıyken kilit ekranı | "Set tamam" uygulama tamamen kapatılmışken de çalışıyor ve kilit ekranı yenileniyor. | Simülatörde uygulama öldürülerek denendi |
+| 33 | Vücut ağırlığı hareketleri | Ek ağırlıksız barfiks ve şınavda grafik düz sıfır, özet "0 kg" gösteriyordu. Artık en iyi set ve toplam tekrar gösteriliyor. "pull up", "pull-up", "pullup" aynı hareketi ilk sırada buluyor. | Testler + ekran görüntüsü |
+| 34 | Sekmeler tek seferde açılıyor | Antrenman sekmesi önce "Bir gün seç", Analiz önce gri figür, Profil önce sıfırlar gösterip bir an sonra doğrusuna geçiyordu. Artık doğru içerik tek parça geliyor. | Ekran kaydı kare kare incelendi |
+| 35 | "Verilerin geri yükleniyor" sayfası | Zayıf bağlantıda her yeniden denemede **uygulamanın tamamını kapatıyordu**; o sırada set kaydedilemiyordu. Artık yalnızca indirilecek veri varken çıkıyor ve "Bu sırada uygulamayı kullan" ile geçiliyor. | Test + ekran kaydı. Gerçek zayıf bağlantıda denenmedi |
+| 36 | Kazara kapanan formlar | Elle yiyecek, yemek analizi ve özel hareket sayfaları aşağı kaydırınca yazdıklarını siliyordu; koçta silinemeyen sohbet silinmiş gibi görünüyordu. | Koç için test; formlar için yalnızca derlendi |
 
 Önerdiğin [Appllama skill](https://github.com/Appllama/appllama-skills)'inin tasarım ölçütleriyle uygulama denetlendi (28 ile 31
-arası oradan çıktı). Kod örnekleri React Native için; ölçütler SwiftUI'ye uygulandı. Araştırma yarısı Appllama Pro üyeliği
+ve 34 ile 36 arası oradan çıktı). Kod örnekleri React Native için; ölçütler SwiftUI'ye uygulandı. Araştırma yarısı Appllama Pro üyeliği
 istediği için kullanılmadı. Skill alt sekmelerde yazı istiyor; yalnız ikonlu sekme çubuğu senin kararın olduğu için değişmedi.
 Önerdiğin 14 animasyon kütüphanesinden iOS'a uyan tek kütüphane Lottie; onun için maskotun Lottie dosyaları gerekiyor.
 
@@ -83,7 +87,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 546, DataKit 617, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı en son 10:37'de geçti (28 test); o zamandan beri eklenen 4 test ayrı ayrı geçti.
+Derleme başarılı. Testler: uygulama 549, DataKit 619, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 13:09'da geçti (34 test; ekran turları normal koşuda atlanır).
 
 ## Gerçek cihazda bakman gerekenler
 
@@ -92,6 +96,9 @@ Derleme başarılı. Testler: uygulama 546, DataKit 617, StrengthKit 96, DesignS
 - Kilit ekranında "Set tamam": telefon kilitliyken seti kaydetmeli, süpersette eşin adını göstermeli.
 
 ## Senden beklenenler
+
+**Hacim nasıl sayılsın?** Dumbbell'da tek elin kilosu sayılıyor, barfikste vücut ağırlığı hiç sayılmıyor. Fitbod iki eli, Hevy
+barfikste vücut ağırlığını sayıyor. Sunucu (koç ve arkadaş profili) aynı kuralı kullandığı için tek başıma değiştirmedim (X9).
 
 **Leg press, hack squat ve calf press kayıtlarına bak:** iki tarafın toplamını girdiysen skorun olduğundan yüksek. Eski kayıtlara
 dokunmadım, çünkü hangisini girdiğini bilemem.

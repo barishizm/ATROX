@@ -39,6 +39,9 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B25 | P0 | Search for packaged foods finds nothing: `cgi/search.pl` answers 503 (5 of 5), and `try?` turned that into an empty list. | `curl`, 22 Dec 12:44 | fixed: `search.openfoodfacts.org`, errors are shown |
 | B26 | P2 | The Lock Screen could keep showing a finished set: a sync asked for during another returned before it was on screen, and the system may suspend the process then. | `LiveActivityCoordinator.requestSync` | fixed |
 | B27 | P2 | About 60 animations ignored Reduce Motion. | `withAnimation`, `.animation(_, value:)` | fixed, SwiftLint rule `raw_animation` |
+| B28 | P1 | The page "Restoring your data" covers the app during every retry of a first restore that could not finish, until the request times out; on a good connection it flashes for one frame. | Recording, frames at 26.488 and 81.097 | fixed |
+| B29 | P1 | Progress of an exercise without weight is a flat zero; its workouts read "0 kg". | `HistoryMath.ExercisePoint` had no repetitions | fixed |
+| B30 | P2 | "Delete all" conversations closes the list as if it had worked when the server was not reached. | `CoachModel.deleteAll` | fixed |
 
 ## User experience
 
@@ -60,6 +63,9 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | U14 | P2 | The Search tile of the add-food page does nothing; "Most logged" is a fixed list; with the keyboard open one and a half results fit. | fixed |
 | U15 | P2 | The photo offer shows a gradient as a stand-in for a dish and "a range of powerful benefits". | fixed |
 | U16 | P3 | Two names for one thing: "Log in"/"Sign in", "Şimdilik geç"/"Şimdilik atla", "Güç"/"Kuvvet" for the same goal, 18 in all. | fixed |
+| U17 | P2 | Workout, Analysis and Profile show untrue content for 0.1 s when first opened ("Pick a day", an unscored figure, zeros), then the real one. | fixed |
+| U18 | P2 | Food forms and the custom exercise form lose what was typed on a stray swipe. | fixed |
+| U19 | P2 | "pull up" did not list Pullups first. | fixed |
 
 ## Debt
 

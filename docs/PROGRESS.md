@@ -18,6 +18,7 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 | 10:05 | 10:45 | Onboarding seen end to end, suggested program, next day in the rotation, widgets, rest alert in the background, order and supersets live. First full green UI run | app 542, DataKit 607, UI 28 |
 | 10:45 | 11:15 | Third independent review and its fixes, guest button on the real sign-up page, Lock Screen after a kill, 14 animation repositories looked at | app 545, DataKit 611 |
 | 12:16 | 13:00 | (Nothing ran between 11:15 and 12:16.) Appllama skill as a checklist: packaged food search repaired, foods logged before, paywall, Reduce Motion, labels; Lock Screen refresh | app 546, DataKit 617, UI: 3 new |
+| 13:00 | 13:55 | Swallowed errors listed, bodyweight history, search, recordings scanned frame by frame: wrong content on opening three tabs, restore page | app 549, DataKit 619, UI 34 at 13:09 |
 
 ## Test gate
 
@@ -25,6 +26,7 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 - Every five items and at the end: also `test.sh ui`.
 - Pictures: `tools/autopilot/tour.sh OUT [testLiveWorkout ...]` (`LANG_CODE`, `THEME`, `TEXT`, `UDID`), sheets with
   `tools/autopilot/sheet.py`. The tour uses an in-memory account; it never touches the installed app's data.
+- Motion: `tools/autopilot/record.sh OUT testAnalysis …` records and lists flashes, blinks and jumps.
 - Simulators: iPhone 14 `6167C52B-1138-4104-B243-51175030CB77` (default, holds the user's debug account), iPhone SE 2
   `8908FB29-442A-43EA-9A5F-F4447EC3B102`, iPhone 18 Pro Max `CB9E4CFD-CF99-44C1-AB4C-8774107AEF1B`. One booted at a time.
 - The user's debug store was restored after an accidental wipe; a copy is in `~/Downloads/ATROX-simulator-backup-2026-12-22`.
