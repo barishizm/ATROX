@@ -39,9 +39,9 @@ struct WorkoutKeypadView: View {
             }
         }
         .padding(.horizontal, Spacing.md)
-        .padding(.top, Spacing.xs)
+        .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.sm)
-        .dockGround(DSColor.surface)
+        .dockPanel()
         .geometryGroup()
         .onAppear { Haptics.prepare(.selection) }
         .screenIdentifier("workout-keypad")
@@ -79,7 +79,7 @@ struct WorkoutKeypadView: View {
             }
             Spacer()
             Text(verbatim: editing.keypad.displayText(decimalSeparator: model.decimalSeparator))
-                .font(DSFont.numericLarge)
+                .dsHero(size: 40)
                 .monospacedDigit()
                 .accessibilityIdentifier("keypad-value")
             Button { Task { await model.dismissKeypad() } } label: {
@@ -137,10 +137,12 @@ private struct KeypadKeyStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         configuration.label
             .foregroundStyle(isPrimary ? DSColor.onAccent : DSColor.textPrimary)
-            .background(isPrimary ? DSColor.accentFill : DSColor.surfaceOverlay, in: shape)
+            .background {
+                if isPrimary { Color.clear.dsAccentSurface(shape, glow: false) } else { shape.fill(DSColor.surfaceOverlay) }
+            }
             .overlay(shape.fill(DSColor.textPrimary.opacity(configuration.isPressed ? 0.16 : 0)))
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(shape)

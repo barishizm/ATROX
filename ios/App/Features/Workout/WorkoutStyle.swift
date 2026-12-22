@@ -26,6 +26,19 @@ extension View {
     func dockGround(_ color: Color) -> some View {
         background(alignment: .top) { color.padding(.bottom, -Spacing.xxl) }
     }
+
+    /// The same for a panel that rises over the page: round shoulders, lit from above.
+    func dockPanel() -> some View {
+        background(alignment: .top) {
+            let shape = UnevenRoundedRectangle(topLeadingRadius: Radius.xl, topTrailingRadius: Radius.xl, style: .continuous)
+            shape.fill(LinearGradient(colors: [DSColor.surfaceRaised, DSColor.surface], startPoint: .top, endPoint: .bottom))
+                .overlay(shape.strokeBorder(
+                    LinearGradient(colors: [DSColor.textPrimary.opacity(0.18), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.3)), lineWidth: 1
+                ))
+                .shadow(color: .black.opacity(0.35), radius: 18, y: -6)
+                .padding(.bottom, -Spacing.xxl)
+        }
+    }
 }
 
 /// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.

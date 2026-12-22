@@ -54,9 +54,9 @@ extension ActiveWorkoutView {
 
     /// Two exercises done in turns share one line down the side, as on the program's page.
     @ViewBuilder
-    func supersetBar(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+    func supersetBar(_ card: ActiveWorkoutModel.ExerciseCard, top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
         if model.partnerNames(of: card.id) != nil {
-            DSColor.accentFill.frame(width: 3).accessibilityHidden(true)
+            DSColor.accentFill.frame(width: 3).padding(.top, top).padding(.bottom, bottom).padding(.leading, Self.cardInset).accessibilityHidden(true)
         }
     }
 
@@ -99,9 +99,9 @@ extension ActiveWorkoutView {
         .dsAnimation(DSMotion.state, value: row.isCompleted)
         .dsAnimation(DSMotion.state, value: isNext)
         .dsAnimation(DSMotion.celebrate, value: row.record)
-        .liveRow(leading: 0) {
-            (isNext ? DSColor.surface : Color.clear)
-                .dsAnimation(DSMotion.state, value: isNext)
+        .liveRow(leading: Self.cardInset) {
+            Self.cardGround()
+                .overlay { currentBand.opacity(isNext ? 1 : 0).dsAnimation(DSMotion.state, value: isNext) }
                 .overlay(alignment: .leading) { supersetBar(card) }
         }
         // VoiceOver: complete/undo and delete are reachable from the rotor without finding the small controls.
@@ -110,6 +110,31 @@ extension ActiveWorkoutView {
             Task { await model.toggleComplete(row.id) }
         }
         .accessibilityAction(named: Text("workout.set.delete")) { Task { await model.removeSet(row.id) } }
+    }
+
+    /// Every exercise stands on its own card, a little in from the edges of the screen.
+    static let cardInset: CGFloat = Spacing.sm
+
+    static func cardGround(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous
+        )
+        .fill(DSColor.surface)
+        .padding(.horizontal, cardInset)
+    }
+
+    /// Whether the exercise above alternates with this one: its card goes on without round corners.
+    func followsPartner(_ id: UUID) -> Bool {
+        guard let index = model.cards.firstIndex(where: { $0.id == id }), index > 0 else { return false }
+        return model.joinsNext(model.cards[index - 1].id)
+    }
+
+    /// Light on the set to do now.
+    private var currentBand: some View {
+        LinearGradient(colors: [DSColor.accentFill.opacity(0.34), DSColor.accentFill.opacity(0.1)], startPoint: .leading, endPoint: .trailing)
+            .overlay(alignment: .leading) { DSColor.accentFill.frame(width: 4) }
+            .padding(.horizontal, Self.cardInset)
+            .accessibilityHidden(true)
     }
 
     func addSetButton(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
@@ -123,7 +148,11 @@ extension ActiveWorkoutView {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .liveRow { Color.clear.overlay(alignment: .leading) { supersetBar(card) } }
+        .padding(.bottom, Spacing.xs)
+        .liveRow(leading: Self.cardInset + Spacing.md) {
+            let bottom = model.joinsNext(card.id) ? 0 : Radius.lg
+            Self.cardGround(bottom: bottom).overlay(alignment: .leading) { supersetBar(card, bottom: bottom) }
+        }
         .accessibilityIdentifier("workout-add-set")
     }
 
@@ -159,7 +188,8 @@ extension ActiveWorkoutView {
     }
 
     private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
-        field(isEditing ? liveText(model.editing) : (row.isBlank && row.weightText == "0" ? "–" : row.weightText), active: isEditing, ink: ink, width: Column.weight)
+        let shown = isEditing ? liveText(model.editing) : (row.isBlank && row.weightText == "0" ? "–" : row.weightText)
+        return field(shown, active: isEditing, ink: ink, width: Column.weight)
             .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
             .onLongPressGesture(minimumDuration: 0.4) { showPlates(row) }
             .accessibilityAction(named: "plates.title") { showPlates(row) }

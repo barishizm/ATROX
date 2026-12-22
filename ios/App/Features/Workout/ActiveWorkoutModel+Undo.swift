@@ -56,7 +56,7 @@ struct WorkoutUndoBar: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.xs)
-        .dockGround(DSColor.surfaceRaised)
+        .dockPanel()
         .task(id: undo.id) {
             // Counted from the removal: closing and reopening the screen does not start the time again.
             try? await Task.sleep(for: .seconds(max(0, undo.expiresAt.timeIntervalSinceNow)))

@@ -13,13 +13,16 @@ struct RestTimerView: View {
         VStack(spacing: 0) {
             TimelineView(.animation(minimumInterval: 0.1)) { context in
                 DSColor.surfaceOverlay
-                    .overlay { DSColor.accent.scaleEffect(x: timer.fraction(at: context.date), anchor: .leading) }
-                    .frame(height: 3)
+                    .overlay { Capsule().fill(DSColor.accent).scaleEffect(x: timer.fraction(at: context.date), anchor: .leading) }
+                    .frame(height: 5)
+                    .clipShape(Capsule())
             }
+            .padding(.horizontal, Spacing.md + 4)
+            .padding(.top, Spacing.md)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
-                    RestClock(timer: timer, size: 44)
+                    RestClock(timer: timer, size: 56)
                     Spacer(minLength: Spacing.sm)
                     stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus")
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
@@ -43,11 +46,11 @@ struct RestTimerView: View {
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.horizontal, Spacing.md)
+            .padding(.horizontal, Spacing.md + 4)
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.sm)
         }
-        .dockGround(DSColor.surface)
+        .dockPanel()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("rest-timer")
     }

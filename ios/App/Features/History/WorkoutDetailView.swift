@@ -81,16 +81,17 @@ struct WorkoutDetailView: View {
         }
     }
 
-    private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+    /// The photograph and the log under it.
+    private func page(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         List {
             heroSection(workout, model: model)
             Group {
-            headerSection(workout, model: model)
-            ForEach(workout.exercises) { exercise in exerciseSection(exercise, model: model) }
-            if model.isEditing {
-                Section { Button("history.addExercise", systemImage: "plus") { adding = true }.accessibilityIdentifier("history-add-exercise") }
-            }
-            actionsSection(workout, model: model)
+                headerSection(workout, model: model)
+                ForEach(workout.exercises) { exercise in exerciseSection(exercise, model: model) }
+                if model.isEditing {
+                    Section { Button("history.addExercise", systemImage: "plus") { adding = true }.accessibilityIdentifier("history-add-exercise") }
+                }
+                actionsSection(workout, model: model)
             }
             .workoutListRow()
         }
@@ -103,6 +104,10 @@ struct WorkoutDetailView: View {
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
+    }
+
+    private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+        page(workout, model: model)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(model.isEditing ? "history.done" : "history.edit") {

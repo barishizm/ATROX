@@ -166,7 +166,7 @@ struct ActiveWorkoutView: View {
                 } header: {
                     header(card)
                 }
-                .listSectionSpacing(model.joinsNext(card.id) ? 0 : Spacing.lg)
+                .listSectionSpacing(model.joinsNext(card.id) ? 0 : Spacing.md)
             }
             Section {
                 Button { adding = true } label: {
@@ -199,12 +199,14 @@ struct ActiveWorkoutView: View {
     /// Stays pinned while the exercise's sets scroll: its name and what the columns are.
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm + 4) {
+                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52) }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2).textCase(nil)
                 Spacer(minLength: 0)
                 exerciseMenu(card)
             }
+            .padding(.bottom, Spacing.xs)
             if let partners = model.partnerNames(of: card.id) {
                 Label("workout.superset.with \(partners)", systemImage: "arrow.triangle.2.circlepath")
                     .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.accent).textCase(nil)
@@ -223,11 +225,15 @@ struct ActiveWorkoutView: View {
             }
             columnHeads(card).padding(.top, Spacing.sm)
         }
+        .padding(.top, Spacing.sm + 4)
         .padding(.bottom, Spacing.xs)
-        .padding(.horizontal, Spacing.md)
+        .padding(.leading, Spacing.md + Self.cardInset)
+        .padding(.trailing, Spacing.md)
         // Opaque: the header stays pinned while the sets scroll under it.
-        .background(DSColor.background)
-        .overlay(alignment: .leading) { supersetBar(card) }
+        .background {
+            DSColor.background.overlay { Self.cardGround(top: followsPartner(card.id) ? 0 : Radius.lg) }
+        }
+        .overlay(alignment: .leading) { supersetBar(card, top: followsPartner(card.id) ? 0 : Radius.lg) }
         .listRowInsets(EdgeInsets())
     }
 
@@ -389,14 +395,24 @@ extension ActiveWorkoutView {
 
     // MARK: Toolbar
 
-    /// How much of the workout is done.
+    /// One mark per set, grouped by exercise: green when done, blue for the one to do now.
     private var progressLine: some View {
-        let done = model.totalSetCount == 0 ? 0 : CGFloat(model.completedSetCount) / CGFloat(model.totalSetCount)
-        return DSColor.separator
-            .overlay { DSColor.success.scaleEffect(x: done, anchor: .leading) }
-            .frame(height: 2)
-            .dsAnimation(DSMotion.move, value: done)
-            .accessibilityHidden(true)
+        HStack(spacing: Spacing.sm) {
+            ForEach(model.cards) { card in
+                HStack(spacing: 3) {
+                    ForEach(card.rows) { row in
+                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent : DSColor.surfaceOverlay))
+                    }
+                }
+            }
+        }
+        .frame(height: 5)
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.sm)
+        .background(DSColor.background)
+        .dsAnimation(DSMotion.move, value: model.completedSetCount)
+        .accessibilityHidden(true)
     }
 
     /// Everything is logged: the last step gets the thumb's place. Finishing early stays in the corner.
