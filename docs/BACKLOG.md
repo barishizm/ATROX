@@ -1,7 +1,7 @@
 # Backlog: UI and motion
 
-From `AUDIT.md` (F numbers), the first recordings (M numbers) and own findings. Worst first; the live workout leads because
-AUTOPILOT.md says so. A box is ticked when the change is built, tested, looked at in the picture matrix, reviewed and
+From the visual audit of 22 December (F numbers; read it with `git show 18dc082:docs/AUDIT.md`), the first recordings
+(M numbers) and own findings. Worst first; the live workout leads. A box is ticked when the change is built, tested, looked at in the picture matrix, reviewed and
 committed. When the list is empty: new audit, new round.
 
 ## Taps to log a set (must not grow)

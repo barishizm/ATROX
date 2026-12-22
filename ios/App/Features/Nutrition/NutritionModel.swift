@@ -99,12 +99,6 @@ final class NutritionModel {
     /// Calories left to the target (negative = over); nil without a target.
     var caloriesLeft: Double? { target.map { Double($0.values.calories) - summary.calories } }
 
-    /// Progress of the day toward the calorie target, 0…∞.
-    var calorieProgress: Double {
-        guard let target, target.values.calories > 0 else { return 0 }
-        return summary.calories / Double(target.values.calories)
-    }
-
     func entries(for meal: MealType) -> [FoodEntrySnapshot] { summary.entries.filter { $0.input.meal == meal } }
 
     func load() async {

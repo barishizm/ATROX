@@ -34,9 +34,6 @@ public enum SyncTable: String, Sendable, CaseIterable, Codable {
         case .personalRecords: ["set_id": .sets, "custom_exercise_id": .customExercises]
         }
     }
-
-    /// Rows that belong to a workout's tree and therefore follow its sync lock while it is active.
-    var isWorkoutTree: Bool { self == .workouts || self == .workoutExercises || self == .sets }
 }
 
 /// Wire formats of time values. Timestamps go out in UTC with microseconds; the server may answer with any number of

@@ -125,9 +125,4 @@ enum LiftNames {
         let key = "onboarding.lift." + lift.rawValue + "." + implement.rawValue
         return LocalizedStringKey(key)
     }
-
-    static func shortName(_ lift: BasicLift) -> LocalizedStringKey {
-        let key = "onboarding.lift." + lift.rawValue
-        return LocalizedStringKey(key)
-    }
 }

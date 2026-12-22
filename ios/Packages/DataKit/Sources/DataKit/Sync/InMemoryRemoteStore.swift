@@ -6,7 +6,7 @@ import Foundation
 public actor InMemoryRemoteStore: RemoteStore {
     private var tables: [SyncTable: [UUID: JSONObject]] = [:]
     private var lastStamp = Date.distantPast
-    private var clock: @Sendable () -> Date
+    private let clock: @Sendable () -> Date
     /// The signed-in user; nil means no session.
     public private(set) var userId: UUID?
     public private(set) var isOffline = false
@@ -23,7 +23,6 @@ public actor InMemoryRemoteStore: RemoteStore {
 
     public func signIn(_ userId: UUID?) { self.userId = userId }
     public func setOffline(_ value: Bool) { isOffline = value }
-    public func setClock(_ clock: @escaping @Sendable () -> Date) { self.clock = clock }
     /// Every upsert that contains `id` fails with a constraint-style error.
     public func reject(id: UUID, reason: String = "check constraint violated") { rejected[id] = reason }
     public func accept(id: UUID) { rejected[id] = nil }

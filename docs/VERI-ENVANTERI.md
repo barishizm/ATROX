@@ -5,7 +5,7 @@
 > Hukuki dayanak sütunu bir **öneridir**; nihai karar veri sorumlusunun ve hukukçunun.
 
 Kaynaklar: `supabase/migrations/*`, `supabase/functions/*`, `ios/App/**`, `ios/Packages/DataKit/**`,
-`docs/ANALITIK.md`, `docs/04-AI-KOC.md`. Son kod denetimi: P101 (bkz. §5).
+`AnalyticsEvent.swift`, `docs/04-AI-KOC.md`. Son kod denetimi: P101 (bkz. §5).
 
 ## 1. Taraflar ve alıcılar
 
@@ -114,7 +114,7 @@ için k-anonimlik eşiği (k=20). Onay geri alınınca sunucudaki satırlar anah
 
 ### Analitik ve tanılama (anonim, kapatılabilir)
 
-- **TelemetryDeck olayları:** `docs/ANALITIK.md` sözlüğündeki kapalı küme (kayıt yöntemi, huni adımları, koç mesajı gönderildi,
+- **TelemetryDeck olayları:** `AnalyticsEvent.swift` içindeki kapalı küme (kayıt yöntemi, huni adımları, koç mesajı gönderildi,
   öneri uygulandı/reddedildi, paylaşım hedefi, referans grubu, ödeme duvarı kaynağı, deneme/abonelik planı). Kişisel veri, ağırlık,
   skor, mesaj içeriği yok. Ayarlar → Gizlilik → "Anonim kullanım istatistiklerini paylaş" (varsayılan **açık**).
 - **SDK'nın kendi eklediği alanlar:** TelemetryDeck SDK varsayılan olarak uygulama sürümü, işletim sistemi sürümü, cihaz modeli,
