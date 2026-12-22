@@ -96,6 +96,7 @@ struct PersonProfileView: View {
                     .accessibilityLabel("social.more")
                     .accessibilityIdentifier("person-menu")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .confirmationDialog("social.block.confirm", isPresented: $confirmsBlock, titleVisibility: .visible) {
             Button("social.block", role: .destructive) { Task { if await model.block() { dismiss() } } }
@@ -232,6 +233,7 @@ struct ReportView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("social.close") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("social.report.send") {
                     Task {
@@ -244,6 +246,7 @@ struct ReportView: View {
                 }
                 .disabled(sent || model.isBusy)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 }

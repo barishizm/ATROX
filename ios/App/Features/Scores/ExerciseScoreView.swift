@@ -28,7 +28,8 @@ struct ExerciseScoreView: View {
         .workoutScreen()
         .navigationTitle("scorescreen.title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) } }
+        .toolbar { ToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) }
+        .sharedBackgroundVisibility(.hidden) }
         .howItWorksButton()
         .sheet(item: $lockedFeature) { feature in NavigationStack { PaywallView(feature: feature) } }
         .task { await prepare() }

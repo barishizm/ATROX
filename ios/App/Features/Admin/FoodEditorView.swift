@@ -112,6 +112,7 @@ struct FoodEditorView: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("common.cancel") { if isDirty { confirmDiscard = true } else { dismiss() } }
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .confirmationAction) {
             Button {
                 Task { await save() }
@@ -121,6 +122,7 @@ struct FoodEditorView: View {
             .disabled(model.isSaving)
             .accessibilityIdentifier("admin-food-save")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Barcode

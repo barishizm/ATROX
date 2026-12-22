@@ -51,6 +51,7 @@ struct MeasurementsView: View {
                 Button("measurements.add", systemImage: "plus") { showingAdd = true }
                     .accessibilityIdentifier("measurements-add")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
         .screenIdentifier("measurements-screen")

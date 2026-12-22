@@ -221,6 +221,7 @@ struct HowItWorksSheet: View {
             HowItWorksView()
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("how.done") { dismiss() } }
+                    .sharedBackgroundVisibility(.hidden)
                 }
         }
     }
@@ -237,6 +238,7 @@ private struct HowItWorksButton: ViewModifier {
                         .accessibilityLabel(Text("how.open"))
                         .accessibilityIdentifier("how-it-works-button")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $isShown) { HowItWorksSheet() }
     }

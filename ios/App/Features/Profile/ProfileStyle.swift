@@ -184,7 +184,7 @@ struct LevelAvatar<Picture: View>: View {
                     .padding(.horizontal, Spacing.sm)
                     .padding(.vertical, 3)
                     .background(tint, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.black, lineWidth: 2))
+                    .overlay(Capsule().strokeBorder(DSColor.background, lineWidth: 2))
                     .offset(y: 8)
             }
         }

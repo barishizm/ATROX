@@ -113,6 +113,7 @@ struct ProgramSetupSheet: View {
                         Button("routine.action.cancel") { dismiss() }.accessibilityIdentifier("setup-cancel")
                     }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(phase != .questions)

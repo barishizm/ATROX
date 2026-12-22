@@ -29,7 +29,7 @@ struct NutritionRootView: View {
                 LoadingState()
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(DSColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }

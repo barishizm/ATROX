@@ -41,6 +41,7 @@ struct CoachThreadsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("coach.preview.close", action: close) }
+            .sharedBackgroundVisibility(.hidden)
             if !model.threads.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Button(role: .destructive) { confirmsDeleteAll = true } label: { Text("coach.threads.deleteAll") }
@@ -56,6 +57,7 @@ struct CoachThreadsView: View {
                         }
                         .accessibilityIdentifier("coach-delete-all")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("coach.threads.rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {

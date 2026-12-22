@@ -80,6 +80,7 @@ struct AddMeasurementView: View {
                         .accessibilityIdentifier("measurement-done")
                 }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             if weightText.isEmpty, let kg = model.latestWeightKg {

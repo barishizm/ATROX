@@ -22,7 +22,6 @@ public struct Card<Content: View>: View {
             padded
                 .background(DSColor.surface, in: shape)
                 .overlay(shape.strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1))
-                .dsShadow(.card)
         }
     }
 }

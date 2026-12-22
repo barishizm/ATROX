@@ -239,7 +239,7 @@ struct ActiveWorkoutView: View {
         .padding(.bottom, Spacing.xs)
         .padding(.horizontal, Spacing.md)
         // Opaque: the header stays pinned while the sets scroll under it.
-        .background(Color.black)
+        .background(DSColor.background)
         .listRowInsets(EdgeInsets())
     }
 
@@ -371,7 +371,7 @@ struct ActiveWorkoutView: View {
             .frame(width: typeSize.isAccessibilitySize ? nil : width)
             .frame(minWidth: width, minHeight: HitTarget.minimum)
             .background(
-                active ? DSColor.accentFill : (row.isCompleted ? .clear : DSColor.surfaceRaised),
+                active ? DSColor.accentFill : (row.isCompleted ? .clear : DSColor.field),
                 in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
             )
             .contentShape(Rectangle())
@@ -461,7 +461,8 @@ extension ActiveWorkoutView {
             }
             .navigationTitle("workout.exercise.replace")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } }
+            .sharedBackgroundVisibility(.hidden) }
         }
     }
 
@@ -485,7 +486,8 @@ extension ActiveWorkoutView {
             }
             .navigationTitle(Text(verbatim: card.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } }
+            .sharedBackgroundVisibility(.hidden) }
         }
         .flatSheet([.medium])
     }

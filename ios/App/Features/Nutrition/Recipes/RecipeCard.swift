@@ -70,14 +70,14 @@ struct RecipeCard: View {
             .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
     }
 
-    /// Cooking time on a dark glass pill, readable on any photo.
+    /// Cooking time on a dark pill, readable on any photo.
     private var timeBadge: some View {
         Label("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock.fill")
             .font(DSFont.caption.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
-            .dsGlassFill(cornerRadius: 12)
+            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func stats(color: Color) -> some View {

@@ -157,6 +157,7 @@ struct MealDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel(Text("nutrition.add.more"))
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .accessibilityIdentifier("nutrition-meal-detail")
     }

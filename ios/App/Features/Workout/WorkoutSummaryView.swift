@@ -42,6 +42,7 @@ struct WorkoutSummaryView: View {
                     .disabled(isSaving)
                     .accessibilityIdentifier("summary-done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .task { await model.loadComment() }

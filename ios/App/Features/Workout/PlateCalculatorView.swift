@@ -66,7 +66,8 @@ struct PlateCalculatorView: View {
             .workoutScreen()
             .navigationTitle("plates.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
         .screenIdentifier("plate-calculator")
     }

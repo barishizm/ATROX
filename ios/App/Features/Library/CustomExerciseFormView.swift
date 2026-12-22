@@ -83,6 +83,7 @@ struct CustomExerciseFormView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("library.select.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("custom.form.save") {
                         Task { if let saved = await model.save() { onSaved(saved) } }
@@ -90,6 +91,7 @@ struct CustomExerciseFormView: View {
                     .disabled(!model.isValid || model.isSaving)
                     .accessibilityIdentifier("custom-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $pickingSimilar) {
                 NavigationStack {

@@ -76,6 +76,7 @@ struct ExerciseDetailView: View {
                 .accessibilityLabel("coach.ask.accessibility")
                 .accessibilityIdentifier("exercise-ask-coach")
             }
+            .sharedBackgroundVisibility(.hidden)
             if model.canManage {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -96,6 +97,7 @@ struct ExerciseDetailView: View {
                     .accessibilityLabel("exercise.detail.menu")
                     .accessibilityIdentifier("exercise-detail-menu")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("exercise.detail.delete.failed", isPresented: $deleteFailed) {

@@ -5,15 +5,12 @@ import SwiftUI
 // The brand blue is for actions; apricot (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
-    /// The app's ground: plain black, DesignSystem cards and buttons drawn flat. The ground is always black, so the
-    /// content is drawn in the dark scheme even when the app runs Light; otherwise the adaptive text colours turn dark
-    /// on black.
+    /// The app's ground: plain black (a light grey in the light appearance), DesignSystem cards and buttons drawn flat.
     func workoutScreen() -> some View {
         self
             .dsGlassSurfaces(false)
             .scrollContentBackground(.hidden)
-            .background(Color.black.ignoresSafeArea())
-            .environment(\.colorScheme, .dark)
+            .background(DSColor.background.ignoresSafeArea())
     }
 
     /// A list row on the black ground: the same surface as `Card`.
@@ -213,7 +210,10 @@ struct WorkoutSectionTitle<Trailing: View>: View {
 struct WorkoutHeaderFade: View {
     var body: some View {
         LinearGradient(
-            stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+            stops: [
+                .init(color: DSColor.background, location: 0), .init(color: DSColor.background, location: 0.9),
+                .init(color: DSColor.background.opacity(0), location: 1),
+            ],
             startPoint: .top, endPoint: .bottom
         )
         .padding(.bottom, -Spacing.sm)
@@ -224,7 +224,7 @@ struct WorkoutHeaderFade: View {
 /// The black fade under a pinned bottom action, so the list scrolls out beneath it.
 struct WorkoutBottomFade: View {
     var body: some View {
-        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
+        LinearGradient(colors: [DSColor.background.opacity(0), DSColor.background], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
             .ignoresSafeArea(edges: .bottom)
     }
 }

@@ -35,6 +35,9 @@ public enum DSColor {
     public static let surface = pair(\.surface)
     public static let surfaceRaised = pair(\.surfaceRaised)
     public static let surfaceOverlay = pair(\.surfaceOverlay)
+    /// A field to type in, straight on the background: raised in the dark appearance, white in the light one, where
+    /// `surfaceRaised` can hardly be told from the ground.
+    public static let field = Color(light: Palette.light.surface, dark: Palette.dark.surfaceRaised)
     public static let separator = pair(\.separator)
     // Text
     public static let textPrimary = pair(\.textPrimary)

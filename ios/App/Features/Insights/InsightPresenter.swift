@@ -155,11 +155,10 @@ enum InsightPresenter {
         (value ?? 0).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
-    /// "+2,3 %" for a signed percentage, "86 %" for a share.
+    /// "+2.3%" for a signed percentage, "86%" for a share.
     private static func percent(_ value: Double?, locale: Locale, signed: Bool = true) -> String {
         guard let value else { return "–" }
-        guard signed else { return abs(value).formatted(.number.precision(.fractionLength(0...1)).locale(locale)) + " %" }
-        return ProgressModel.percentText(value / 100, locale: locale)
+        return PercentFormat.text(value, signed: signed, locale: locale)
     }
 
     private static func icon(_ kind: InsightKind) -> String {

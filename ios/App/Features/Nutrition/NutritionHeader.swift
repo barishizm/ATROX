@@ -114,7 +114,9 @@ struct NutritionCalendarSheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("nutrition.calendar.done") { onSelect(selection); dismiss() }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+                    .sharedBackgroundVisibility(.hidden)
                 }
         }
         .flatSheet([.medium])

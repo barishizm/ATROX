@@ -212,7 +212,7 @@ struct ImportView: View {
         .textCase(nil)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-        .background(Color.black)
+        .background(DSColor.background)
         .listRowInsets(EdgeInsets())
     }
 

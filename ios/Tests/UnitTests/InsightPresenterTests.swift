@@ -57,11 +57,11 @@ import Testing
         #expect(plateau.title.contains("Bench Press"))
         #expect(plateau.body.contains("6") && !plateau.body.contains("9"), "the weeks looked at, not every session ever done")
         let pace = InsightPresenter.item(for: samples[1], names: names, locale: en)
-        #expect(pace.body.contains("+4.2 %") && pace.body.contains("+2.1 %"))
+        #expect(pace.body.contains("+4.2%") && pace.body.contains("+2.1%"))
         let neglected = InsightPresenter.item(for: samples[3], names: names, locale: tr)
         #expect(neglected.title.contains("Kol") == false && neglected.body.contains("8,5"))
         let side = InsightPresenter.item(for: samples[15], names: names, locale: en)
-        #expect(side.title.contains("left") && side.title.contains("Barbell Row") && side.body.contains("12 %"))
+        #expect(side.title.contains("left") && side.title.contains("Barbell Row") && side.body.contains("12%"))
     }
 
     @Test func pushPullTitleFollowsTheWeakSideAndRatioNamesBothGroups() {

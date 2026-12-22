@@ -25,3 +25,5 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
   `8908FB29-442A-43EA-9A5F-F4447EC3B102`, iPhone 18 Pro Max `CB9E4CFD-CF99-44C1-AB4C-8774107AEF1B`. One booted at a time.
 - The user's debug store was restored after an accidental wipe; a copy is in `~/Downloads/ATROX-simulator-backup-2026-12-22`.
 - The keep-awake hold lasts 12 hours: ask again around 12:30.
+- A crash inside SwiftUI right after changing the return type of a shared `View` helper is a stale incremental build: delete
+  `DerivedData/ATROX-…/Build/Intermediates.noindex/ATROX.build` and build again before looking for a bug.

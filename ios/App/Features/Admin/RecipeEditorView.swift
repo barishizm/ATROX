@@ -80,6 +80,7 @@ struct RecipeEditorView: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("common.cancel") { if isDirty { confirmDiscard = true } else { dismiss() } }
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .confirmationAction) {
             Button {
                 Task { await save() }
@@ -89,6 +90,7 @@ struct RecipeEditorView: View {
             .disabled(model.isSaving)
             .accessibilityIdentifier("admin-recipe-save")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Header

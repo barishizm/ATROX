@@ -99,6 +99,7 @@ struct AvatarCropView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("social.avatar.use") {
                         if let data = state.jpeg(from: image), let preview = UIImage(data: data) {
@@ -108,6 +109,7 @@ struct AvatarCropView: View {
                     }
                     .accessibilityIdentifier("avatar-use")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
     }

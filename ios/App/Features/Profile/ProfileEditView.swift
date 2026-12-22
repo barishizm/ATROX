@@ -101,6 +101,7 @@ struct ProfileEditView: View {
                 .disabled(!edit.canSave || !edit.hasChanges || isSaving)
                 .accessibilityIdentifier("profile-edit-save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

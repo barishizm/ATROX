@@ -91,6 +91,7 @@ struct WorkoutDetailView: View {
                 }
                 .accessibilityIdentifier("history-edit-toggle")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .onChange(of: model.wasDeleted) { if model.wasDeleted { dismiss() } }
         .sheet(item: $editingSet) { edit in
@@ -325,10 +326,12 @@ private struct SetEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("workout.cancel.keep") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("workout.note.save") { Task { await save(weight, reps, type) } }
                         .accessibilityIdentifier("history-set-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium])

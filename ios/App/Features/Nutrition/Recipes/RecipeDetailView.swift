@@ -69,6 +69,7 @@ struct RecipeDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button("admin.recipe.edit", systemImage: "pencil") { editing = true }.accessibilityIdentifier("admin-edit-recipe")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sheet(isPresented: $editing) {

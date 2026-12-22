@@ -28,6 +28,7 @@ struct FoodAnalyzeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task { await model.startIfNeeded() }
             .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }

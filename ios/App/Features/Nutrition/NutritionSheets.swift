@@ -23,9 +23,11 @@ private struct InputSheet<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("nutrition.editor.save") { Task { if await onSave() { dismiss() } else { failed = true } } }.disabled(!canSave)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium, .large])
@@ -59,7 +61,8 @@ struct FastPlanSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.fasting.choose")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
         .flatSheet([.medium])
     }
@@ -86,7 +89,8 @@ struct NutritionSourcesSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.sources.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden) }
         }
     }
 }

@@ -98,14 +98,14 @@ final class WorkoutSummaryModel {
         let direction: ChangeDirection
     }
 
-    /// "+1,200 kg (+12 %)" against the previous comparable workout; nil for a first workout.
+    /// "+1,200 kg (+12%)" against the previous comparable workout; nil for a first workout.
     var volumeChange: Change? {
         guard let comparison = summary.comparison else { return nil }
         let delta = unit.value(fromKilograms: comparison.volumeDeltaKg)
         let sign = delta > 0 ? "+" : delta < 0 ? "−" : ""
         var text = "\(sign)\(Self.number(abs(delta), separator: decimalSeparator)) \(unit.symbol)"
         if let percent = comparison.volumePercent {
-            text += " (\(sign)\(Self.number(abs(percent), separator: decimalSeparator, maxFraction: 0)) %)"
+            text += " (\(PercentFormat.text(percent, maxFraction: 0, locale: Locale(identifier: language))))"
         }
         return Change(text: text, direction: delta > 0 ? .up : delta < 0 ? .down : .flat)
     }

@@ -103,7 +103,7 @@ struct AnalysisRootView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.sm)
-            .background(Color.black.ignoresSafeArea(edges: .top))
+            .background(DSColor.background.ignoresSafeArea(edges: .top))
     }
 
     /// The overall score's curve under Progress, with its pace against what is expected for the level.

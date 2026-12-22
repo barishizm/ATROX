@@ -252,6 +252,7 @@ struct RoutineDayView: View {
                 .disabled(selection.count < 2)
                 .accessibilityIdentifier("routine-make-superset")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

@@ -73,7 +73,7 @@ struct FindPeopleView: View {
             FlatSearchField(prompt: "social.search.prompt", text: $query, identifier: "people-search")
                 .padding(.horizontal, Spacing.md)
                 .padding(.bottom, Spacing.sm)
-                .background(Color.black)
+                .background(DSColor.background)
         }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(400))

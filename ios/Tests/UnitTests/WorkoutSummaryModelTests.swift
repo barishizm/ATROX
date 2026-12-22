@@ -135,7 +135,7 @@ private final class Clock: @unchecked Sendable {
         let (second, _) = try await makeModel(previousKg: 80)
         let change = try #require(second.volumeChange)
         #expect(change.direction == .up)
-        #expect(change.text == "+200 kg (+25 %)")
+        #expect(change.text == "+200 kg (+25%)")
     }
 
     @Test func muscleIntensitiesAreNormalisedToOne() async throws {

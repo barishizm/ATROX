@@ -31,6 +31,7 @@ struct NewPasswordView: View {
                     Button("auth.newPassword.cancel") { Task { await model.cancel() } }
                         .accessibilityIdentifier("newpassword-cancel")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .onAppear { model.clearError() }

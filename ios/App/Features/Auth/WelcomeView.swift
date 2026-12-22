@@ -197,6 +197,7 @@ struct AuthMethodsView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("common.cancel", action: onCancel).accessibilityIdentifier("account-sheet-cancel")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .onAppear { model.clearError() }

@@ -65,9 +65,11 @@ struct ManualFoodView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("nutrition.editor.save") { save() }.disabled(!canSave || saving).accessibilityIdentifier("manual-save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .screenIdentifier("manual-food")

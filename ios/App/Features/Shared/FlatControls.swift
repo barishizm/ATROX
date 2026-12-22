@@ -31,7 +31,7 @@ struct FlatSearchField: View {
         .padding(.leading, Spacing.md)
         .padding(.trailing, text.isEmpty ? Spacing.md : 0)
         .frame(minHeight: HitTarget.minimum)
-        .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        .background(DSColor.field, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { isFocused = true }
     }

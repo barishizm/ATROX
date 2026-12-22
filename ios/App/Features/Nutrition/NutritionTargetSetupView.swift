@@ -53,11 +53,13 @@ struct NutritionTargetSetupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                .sharedBackgroundVisibility(.hidden)
                 if step != .choose {
                     ToolbarItem(placement: .navigation) {
                         Button { back() } label: { Image(systemName: "chevron.backward") }
                             .accessibilityLabel(Text("common.back"))
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }

@@ -8209,18 +8209,17 @@
       }
     },
     "exercise.detail.e1rm" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimated 1RM"
+            "value" : "Best est. 1RM"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmini 1TM"
+            "value" : "En iyi tah. 1TM"
           }
         }
       }
@@ -25846,18 +25845,17 @@
       }
     },
     "weekly.volume.change %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%% vs. the week before"
+            "value" : "%@ vs. the week before"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önceki haftaya göre %@%%"
+            "value" : "Önceki haftaya göre %@"
           }
         }
       }
@@ -40281,13 +40279,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimated 1RM for your sex, age and body weight."
+            "value" : "Estimated 1RM for your sex, age and body weight. Yours is your strength now, so it can be below your best."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinsiyetine, yaşına ve kilona göre tahmini 1TM."
+            "value" : "Cinsiyetine, yaşına ve kilona göre tahmini 1TM. Seninki şu anki gücün, en iyinden düşük olabilir."
           }
         }
       }

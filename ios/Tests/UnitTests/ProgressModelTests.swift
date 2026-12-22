@@ -17,9 +17,9 @@ import Testing
     }
 
     @Test func percentTextIsSignedAndLocaleAware() {
-        #expect(ProgressModel.percentText(0.0234, locale: Locale(identifier: "en")) == "+2.3 %")
-        #expect(ProgressModel.percentText(0.0234, locale: Locale(identifier: "tr")) == "+2,3 %")
-        #expect(ProgressModel.percentText(-0.01, locale: Locale(identifier: "en")) == "−1 %")
+        #expect(ProgressModel.percentText(0.0234, locale: Locale(identifier: "en")) == "+2.3%")
+        #expect(ProgressModel.percentText(0.0234, locale: Locale(identifier: "tr")) == "+%2,3")
+        #expect(ProgressModel.percentText(-0.01, locale: Locale(identifier: "en")) == "−1%")
     }
 
     @Test func chartScaleCentresTheDataOnRoundLines() {

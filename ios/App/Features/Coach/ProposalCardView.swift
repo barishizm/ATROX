@@ -146,6 +146,7 @@ struct RoutinePreviewView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("coach.preview.close") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .accessibilityIdentifier("routine-preview")

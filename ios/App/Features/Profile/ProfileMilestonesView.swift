@@ -98,7 +98,7 @@ struct MilestoneBadge: View {
                         .foregroundStyle(DSColor.onHighlight)
                         .frame(minWidth: 18, minHeight: 18)
                         .background(DSColor.highlightFill, in: Circle())
-                        .overlay(Circle().strokeBorder(Color.black, lineWidth: 2))
+                        .overlay(Circle().strokeBorder(DSColor.background, lineWidth: 2))
                         .offset(x: 5, y: 5)
                 }
             }
@@ -185,10 +185,11 @@ struct MilestoneSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.done") { dismiss() }.accessibilityIdentifier("milestone-done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.black)
+        .presentationBackground(DSColor.background)
         .screenIdentifier("milestone-sheet")
     }
 

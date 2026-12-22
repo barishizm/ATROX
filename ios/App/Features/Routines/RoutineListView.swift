@@ -55,11 +55,13 @@ struct RoutineListView: View {
                     .accessibilityLabel("routine.list.templates")
                     .accessibilityIdentifier("routine-templates")
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button { startNaming() } label: { Image(systemName: "plus") }
                     .accessibilityLabel("routine.list.new")
                     .accessibilityIdentifier("routine-add")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
         .alert("routine.new.title", isPresented: $naming) {

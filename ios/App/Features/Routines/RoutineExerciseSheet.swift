@@ -66,6 +66,7 @@ struct RoutineExerciseSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("routine.action.cancel") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("routine.action.done") {
                         onSave(result)
@@ -73,6 +74,7 @@ struct RoutineExerciseSheet: View {
                     }
                     .accessibilityIdentifier("routine-exercise-done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium, .large])

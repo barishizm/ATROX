@@ -32,6 +32,7 @@ struct ShareCardSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("share.close") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task(id: options) { image = ShareCardRenderer.image(content: content, options: options, locale: locale) }
         }

@@ -50,7 +50,7 @@ struct LibraryView: View {
             FlatSearchField(prompt: "library.search.prompt", text: $model.query, identifier: "library-search")
                 .padding(.horizontal, Spacing.md)
                 .padding(.bottom, Spacing.sm)
-                .background(Color.black)
+                .background(DSColor.background)
         }
         .toolbar { toolbar(model) }
         .sheet(isPresented: $showFilters) { LibraryFilterSheet(model: model) }
@@ -94,7 +94,7 @@ struct LibraryView: View {
                     Text(title(of: section.kind)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .background(Color.black)
+                        .background(DSColor.background)
                         .listRowInsets(EdgeInsets())
                 }
             }
@@ -205,6 +205,7 @@ struct LibraryView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Button("library.select.cancel") { dismiss() }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -254,6 +255,7 @@ struct LibraryFilterSheet: View {
                         options: Muscle.allCases.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },
                         selection: $model.filter.muscles
                     )
+                    .flatFilterRow()
                 }
                 Section("library.filter.equipment") {
                     FlowChips(
@@ -262,8 +264,9 @@ struct LibraryFilterSheet: View {
                         },
                         selection: $model.filter.equipment
                     )
+                    .flatFilterRow()
                     if model.hasEquipmentSuggestion {
-                        Button("library.filter.useMyEquipment") { model.useSuggestedEquipment() }
+                        Button("library.filter.useMyEquipment") { model.useSuggestedEquipment() }.flatFilterRow()
                     }
                 }
                 Section {
@@ -273,6 +276,7 @@ struct LibraryFilterSheet: View {
                             Text("library.filter.scorableOnly.detail").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                         }
                     }
+                    .flatFilterRow()
                 }
             }
             .scrollContentBackground(.hidden)
@@ -282,10 +286,19 @@ struct LibraryFilterSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("library.filter.clear") { model.clearFilters() }.disabled(!model.filter.isActive)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium, .large])
+    }
+}
+
+private extension View {
+    /// Straight on the sheet: the chips are surfaces of their own.
+    func flatFilterRow() -> some View {
+        listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(.horizontal, Spacing.xs)
     }
 }
 
@@ -305,7 +318,7 @@ struct FlowChips: View {
                         .font(DSFont.callout)
                         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                         .foregroundStyle(on ? DSColor.onAccent : DSColor.textPrimary)
-                        .background(on ? DSColor.accentFill : DSColor.surfaceRaised, in: Capsule())
+                        .background(on ? DSColor.accentFill : DSColor.surfaceOverlay, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

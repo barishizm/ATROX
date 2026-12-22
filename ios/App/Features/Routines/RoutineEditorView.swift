@@ -94,12 +94,14 @@ struct RoutineEditorView: View {
                     .accessibilityLabel("routine.action.undo")
                     .accessibilityIdentifier("routine-undo")
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button(editMode.isEditing ? "routine.action.finishEdit" : "routine.action.reorder") {
                     editMode = editMode.isEditing ? .inactive : .active
                 }
                 .accessibilityIdentifier("routine-reorder")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .alert("routine.day.newTitle", isPresented: $addingDay) {
             TextField("routine.day.namePrompt", text: $newDayName)

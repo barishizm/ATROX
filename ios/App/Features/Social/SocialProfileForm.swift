@@ -92,10 +92,12 @@ struct SocialProfileForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data) { dismiss() } } }
                     .disabled(!canSave).accessibilityIdentifier("social-save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             guard !loaded else { return }
