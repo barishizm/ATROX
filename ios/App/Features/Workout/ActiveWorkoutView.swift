@@ -350,11 +350,11 @@ struct ActiveWorkoutView: View {
 
     /// Fixed columns of a set row; what they leave over goes to "last time", which needs room for "102,5 × 12".
     private enum Column {
-        static let badge: CGFloat = 36
-        static let weight: CGFloat = 74
+        static let badge = HitTarget.minimum
+        static let weight: CGFloat = 70
         static let reps: CGFloat = 50
-        static let rir: CGFloat = 38
-        static let gap: CGFloat = 6
+        static let rir = HitTarget.minimum
+        static let gap: CGFloat = 4
     }
 
     private var columnHeads: some View {

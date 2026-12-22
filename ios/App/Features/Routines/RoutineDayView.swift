@@ -280,6 +280,7 @@ struct RoutineDayView: View {
                 Button { editing = exercise } label: {
                     Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(DSColor.textPrimary)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("routine.action.edit")

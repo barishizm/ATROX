@@ -105,8 +105,9 @@ struct DayCard: View {
                     .accessibilityIdentifier("today-open-day")
                 figures
             }
-            if !day.exercises.isEmpty { exerciseList }
+            // Above the list: a five-exercise day pushes everything below it under the tab bar.
             action
+            if !day.exercises.isEmpty { exerciseList }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today-day-card")

@@ -107,7 +107,9 @@ struct WorkoutRootView: View {
             }
         }
         .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.xs)
+        .padding(.top, Spacing.xs)
+        // Black below the picker too, so a scrolled title is gone before it touches the capsule.
+        .padding(.bottom, Spacing.sm)
         .background { WorkoutHeaderFade() }
     }
 
