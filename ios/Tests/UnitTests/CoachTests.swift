@@ -115,6 +115,18 @@ import Testing
         // (The history list itself comes from the server on refresh; this fake server has none.)
     }
 
+    @Test func aDeletionTheServerDidNotTakeIsReportedAndKeepsTheHistory() async throws {
+        let repository = CoachRepository(remote: UnreachableCoachRemote(), cache: InMemoryCoachCache())
+        await repository.remember(threadId: UUID(), messages: [CoachMessage(role: .user, text: "Old question")], title: "Old question")
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        await model.start()
+        let thread = try #require(model.threads.first)
+        #expect(await model.deleteAll() == false)
+        #expect(await model.delete(thread) == false)
+        #expect(await model.rename(thread, to: "New") == false)
+        #expect(model.threads.map(\.title) == ["Old question"])
+    }
+
     @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
         let (model, _) = await model()
         #expect(!model.canSend)
@@ -322,4 +334,17 @@ import Testing
         let update = CoachProposal(id: "g", kind: .goalUpdate, data: .object(["goal": .string("strength")]))
         await #expect(throws: ApplyError.profileMissing) { try await applier.apply(update) }
     }
+}
+
+private struct UnreachableCoachRemote: CoachRemote {
+    private func fail() -> any Error { URLError(.notConnectedToInternet) }
+    func threads(limit: Int, before: Date?) async throws -> [CoachThread] { throw fail() }
+    func messages(threadId: UUID, limit: Int, before: Date?) async throws -> [CoachStoredMessage] { throw fail() }
+    func renameThread(id: UUID, title: String) async throws { throw fail() }
+    func deleteThread(id: UUID) async throws { throw fail() }
+    func deleteAllThreads() async throws { throw fail() }
+    func memory() async throws -> [CoachMemoryNote] { throw fail() }
+    func editMemory(id: UUID, note: String) async throws { throw fail() }
+    func deleteMemory(id: UUID) async throws { throw fail() }
+    func recordDecision(proposalID: String, decision: CoachProposal.Decision) async throws { throw fail() }
 }

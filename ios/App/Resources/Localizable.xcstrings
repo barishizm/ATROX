@@ -5451,6 +5451,38 @@
         }
       }
     },
+    "coach.change.failed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server could not be reached. Try again when you are online."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuya ulaşılamadı. Çevrimiçi olduğunda tekrar dene."
+          }
+        }
+      }
+    },
+    "coach.change.failed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey değişmedi"
+          }
+        }
+      }
+    },
     "coach.consent.accept" : {
       "localizations" : {
         "en" : {

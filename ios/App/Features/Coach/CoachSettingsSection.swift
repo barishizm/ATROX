@@ -103,6 +103,7 @@ struct CoachMemoryView: View {
     @State private var failed = false
     @State private var editing: CoachMemoryNote?
     @State private var draft = ""
+    @State private var changeFailed = false
 
     var body: some View {
         List {
@@ -143,6 +144,11 @@ struct CoachMemoryView: View {
             Button("coach.memory.save") { Task { await save() } }
             Button("common.cancel", role: .cancel) {}
         }
+        .alert("coach.change.failed.title", isPresented: $changeFailed) {
+            Button("coach.ok", role: .cancel) {}
+        } message: {
+            Text("coach.change.failed.message")
+        }
         .screenIdentifier("coach-memory")
     }
 
@@ -158,14 +164,15 @@ struct CoachMemoryView: View {
     }
 
     private func delete(_ note: CoachMemoryNote) async {
-        guard (try? await container.coach?.repository.deleteMemory(id: note.id)) != nil else { return }
+        guard (try? await container.coach?.repository.deleteMemory(id: note.id)) != nil else { return changeFailed = true }
         notes.removeAll { $0.id == note.id }
     }
 
     private func save() async {
         guard let note = editing else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, (try? await container.coach?.repository.editMemory(id: note.id, note: text)) != nil else { return }
+        guard !text.isEmpty else { return }
+        guard (try? await container.coach?.repository.editMemory(id: note.id, note: text)) != nil else { return changeFailed = true }
         await load()
     }
 }

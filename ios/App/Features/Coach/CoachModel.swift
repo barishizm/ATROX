@@ -307,20 +307,28 @@ final class CoachModel {
         }
     }
 
-    func rename(_ thread: CoachThread, to title: String) async {
-        try? await repository.rename(threadId: thread.id, title: title)
+    /// True when the server took it. These changes happen on the server first, so without one nothing changes, and the
+    /// person has to hear that: a history they believe deleted must not still be there.
+    @discardableResult
+    func rename(_ thread: CoachThread, to title: String) async -> Bool {
+        let done = (try? await repository.rename(threadId: thread.id, title: title)) != nil
         threads = await repository.cachedThreads()
+        return done
     }
 
-    func delete(_ thread: CoachThread) async {
-        guard (try? await repository.delete(threadId: thread.id)) != nil else { return }
+    @discardableResult
+    func delete(_ thread: CoachThread) async -> Bool {
+        guard (try? await repository.delete(threadId: thread.id)) != nil else { return false }
         threads = await repository.cachedThreads()
         if session.threadId == thread.id { session.startNewThread() }
+        return true
     }
 
-    func deleteAll() async {
-        guard (try? await repository.deleteAll()) != nil else { return }
+    @discardableResult
+    func deleteAll() async -> Bool {
+        guard (try? await repository.deleteAll()) != nil else { return false }
         threads = []
         session.startNewThread()
+        return true
     }
 }
