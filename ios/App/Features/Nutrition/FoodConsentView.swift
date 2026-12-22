@@ -36,7 +36,7 @@ struct FoodConsentView: View {
             .padding(Spacing.md)
         }
         .background(DSColor.background)
-        .accessibilityIdentifier("food-consent")
+        .screenIdentifier("food-consent")
     }
 
     private func block(_ title: LocalizedStringKey, lines: [LocalizedStringKey]) -> some View {

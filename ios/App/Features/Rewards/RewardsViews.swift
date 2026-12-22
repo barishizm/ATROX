@@ -271,7 +271,7 @@ struct RewardsSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .task { await container.rewards.refreshQuietly() }
-        .accessibilityIdentifier("rewards-sheet")
+        .screenIdentifier("rewards-sheet")
     }
 
     private func rankCard(_ snapshot: ProgressionSnapshot) -> some View {

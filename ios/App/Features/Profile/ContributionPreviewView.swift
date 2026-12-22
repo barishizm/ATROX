@@ -46,6 +46,6 @@ struct ContributionPreviewView: View {
         .navigationTitle("settings.contribution.preview")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.loadContributionPreview() }
-        .accessibilityIdentifier("contribution-preview")
+        .screenIdentifier("contribution-preview")
     }
 }

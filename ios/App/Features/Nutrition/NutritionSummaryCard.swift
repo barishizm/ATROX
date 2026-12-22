@@ -15,9 +15,9 @@ struct NutritionSummaryCard: View {
 
     var body: some View {
         if embedded {
-            content.padding(Spacing.md).accessibilityIdentifier("nutrition-summary")
+            content.padding(Spacing.md).screenIdentifier("nutrition-summary")
         } else {
-            Card { content }.accessibilityIdentifier("nutrition-summary")
+            Card { content }.screenIdentifier("nutrition-summary")
         }
     }
 

@@ -1,10 +1,9 @@
-import Charts
 import DataKit
 import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// Full-screen exercise score (P065): number, crowd of one hundred + sentence, "where you are in the distribution", group switcher, confidence
+/// Full-screen exercise score (P065): number, crowd of one hundred + sentence, the weight every level takes, group switcher, confidence
 /// with reasons, next-level target and the set behind the score.
 struct ExerciseScoreView: View {
     let exerciseID: String
@@ -59,7 +58,7 @@ struct ExerciseScoreView: View {
                 if let notice = center?.modelChange { modelChangeCard(notice) }
                 if let score = model.score {
                     hero(model, score: score)
-                    if insight.distribution != nil { distributionSection(model) }
+                    if !model.ladder.isEmpty { levelsSection(model) }
                     confidenceSection(model)
                     if let target = model.target { targetSection(target) } else if model.percentile != nil { topLevelNote }
                     if let basis = model.basisText { basisSection(basis) }
@@ -128,23 +127,51 @@ struct ExerciseScoreView: View {
         }
     }
 
-    // MARK: Distribution chart
+    // MARK: Levels
 
-    private func distributionSection(_ model: ExerciseScoreModel) -> some View {
+    /// What every level takes, heaviest first, with the user's own estimate where it falls.
+    private func levelsSection(_ model: ExerciseScoreModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("scorescreen.distribution").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            Text("scorescreen.levels").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    ScoreDistributionChart(model: model).frame(height: 190)
-                    Text("scorescreen.distribution.axis \(model.axisUnit)")
-                        .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+            VStack(spacing: 0) {
+                ForEach(model.ladder) { rung in
+                    switch rung {
+                    case .level(let level, let weight): levelRow(level, weight: weight)
+                    case .you(let weight): youRow(weight)
+                    }
                 }
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("scorescreen.distribution.a11y"))
-            .accessibilityIdentifier("score-distribution")
+            Text("scorescreen.levels.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .screenIdentifier("score-levels")
+    }
+
+    private func levelRow(_ level: ScoreLevel, weight: String) -> some View {
+        HStack(spacing: Spacing.sm) {
+            Circle().fill(DSColor.level(level)).frame(width: 8, height: 8).accessibilityHidden(true)
+            Text(verbatim: level.localizedName(locale: locale)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+            Spacer(minLength: Spacing.sm)
+            Text(verbatim: weight).font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
+        }
+        .frame(minHeight: HitTarget.minimum)
+        .overlay(alignment: .bottom) { WorkoutHairline() }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func youRow(_ weight: String) -> some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "arrowtriangle.right.fill").font(.caption2).foregroundStyle(DSColor.textPrimary)
+                .frame(width: 8).accessibilityHidden(true)
+            Text("scorescreen.distribution.you").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            Spacer(minLength: Spacing.sm)
+            Text(verbatim: weight).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+        }
+        .frame(minHeight: HitTarget.button)
+        .overlay(alignment: .bottom) { WorkoutHairline() }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("score-levels-you")
     }
 
     // MARK: Confidence
@@ -301,57 +328,5 @@ struct ExerciseScoreView: View {
         center = await container.scoreCenter()
         model = created
         await created.load()
-    }
-}
-
-/// The population density over e1RM with the user's position, median, level thresholds and uncertainty band.
-struct ScoreDistributionChart: View {
-    let model: ExerciseScoreModel
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        Chart {
-            if let band = model.bandX {
-                RectangleMark(xStart: .value("low", band.lowerBound), xEnd: .value("high", band.upperBound))
-                    .foregroundStyle(DSColor.accent.opacity(0.16))
-            }
-            ForEach(model.densityPoints) { point in
-                AreaMark(x: .value("e1RM", point.x), y: .value("density", point.y))
-                    .foregroundStyle(LinearGradient(colors: [DSColor.accent.opacity(0.35), DSColor.accent.opacity(0.05)], startPoint: .top, endPoint: .bottom))
-                LineMark(x: .value("e1RM", point.x), y: .value("density", point.y))
-                    .foregroundStyle(DSColor.accent)
-                    .interpolationMethod(.catmullRom)
-            }
-            ForEach(model.levelMarkers) { marker in
-                RuleMark(x: .value("level", marker.x))
-                    .foregroundStyle(DSColor.level(marker.level).opacity(0.55))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .annotation(position: .top, alignment: .center, spacing: 2) {
-                        Text(verbatim: marker.level.localizedName(locale: locale).prefix(3).uppercased())
-                            .font(.caption2.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
-                    }
-            }
-            if let median = model.medianX {
-                RuleMark(x: .value("median", median))
-                    .foregroundStyle(DSColor.textSecondary)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5))
-                    .annotation(position: .bottom, alignment: .center, spacing: 2) {
-                        Text("scorescreen.distribution.median").font(.caption2.weight(.semibold))
-                            .foregroundStyle(DSColor.textSecondary)
-                    }
-            }
-            if let user = model.userX {
-                RuleMark(x: .value("you", user))
-                    .foregroundStyle(DSColor.textPrimary)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5))
-                    .annotation(position: .overlay, alignment: .topLeading, spacing: 4) {
-                        Text("scorescreen.distribution.you").font(.caption.weight(.bold))
-                            .foregroundStyle(DSColor.onAccent).padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(DSColor.accentFill, in: Capsule())
-                    }
-            }
-        }
-        .chartYAxis(.hidden)
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 5)) { _ in AxisGridLine(); AxisValueLabel() } }
     }
 }

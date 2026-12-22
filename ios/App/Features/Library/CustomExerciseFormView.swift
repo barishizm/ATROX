@@ -99,7 +99,7 @@ struct CustomExerciseFormView: View {
             }
         }
         .interactiveDismissDisabled(model.isSaving)
-        .accessibilityIdentifier("custom-form")
+        .screenIdentifier("custom-form")
     }
 
     private var muscleOptions: [(id: String, label: Text)] {

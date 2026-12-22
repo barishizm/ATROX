@@ -45,7 +45,7 @@ struct WaterCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .sensoryFeedback(.success, trigger: tick)
-        .accessibilityIdentifier("nutrition-water")
+        .screenIdentifier("nutrition-water")
     }
 
     /// Water rises in it as the day's total grows, and reaches the top at the goal.
@@ -205,7 +205,7 @@ struct FastingCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxHeight: .infinity)
-        .accessibilityIdentifier("nutrition-fasting")
+        .screenIdentifier("nutrition-fasting")
     }
 
     private var idleContent: some View {

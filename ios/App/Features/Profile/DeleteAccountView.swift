@@ -31,7 +31,7 @@ struct DeleteAccountView: View {
         .onDisappear { account.cancelDeletion() }
         .animation(.snappy, value: account.deletionStep)
         .manageSubscriptionsSheet(isPresented: $showsSubscriptions)
-        .accessibilityIdentifier("delete-account-screen")
+        .screenIdentifier("delete-account-screen")
     }
 
     private var explainStep: some View {

@@ -15,15 +15,15 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 8 | Start without an account (U1) | 5 | 4 | done |
 | 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | done |
 | 10 | No second questionnaire at first launch (U2) | 4 | 1 | done |
-| 11 | Subscription row in Settings (B11) | 2 | 1 | |
-| 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | |
+| 11 | Subscription row in Settings (B11) | 2 | 1 | built, not seen in the simulator |
+| 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | built and tested, not seen in the simulator |
 | 12 | Minimised workout shows the rest (U4) | 3 | 1 | done |
 | 13 | Export as CSV other apps read (U3) | 3 | 2 | done |
 | 14 | One surface for pushed pages and sheets (U6) | 3 | 2 | partly: search, sheets; back buttons are the system's |
-| 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | |
+| 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | next |
 | 16 | Numbers in the user's format (U5) | 2 | 1 | done |
-| 17 | Rating prompt after a good workout | 3 | 1 | |
-| 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | |
+| 17 | Rating prompt after a good workout | 3 | 1 | built and tested, not seen |
+| 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
 
@@ -51,3 +51,13 @@ records, scores and score history are rebuilt.
 **11.** Settings has a subscription row that opens the same page as the Profile row.
 
 **12.** While resting, the bar shows the countdown and the next set.
+
+## Pick up here (stopped 2026-12-22 04:10, usage limit)
+
+1. Run `tools/autopilot/test.sh ui`. The last run was stopped after 14 tests with five failures: three in `CoachUITests` (the consent
+   buttons were hidden behind the container's identifier; `screenIdentifier` should fix it, not rerun yet) and two in
+   `AccessibilityAuditUITests` ("Contrast failed" on a tab, "Hit area is too small" in the live workout). The audit now prints
+   the element (`AUDIT ...` lines in `ui.log`). There is no UI baseline from before this run, so whether they are old is unknown.
+2. Picture the level list, the subscription row and the import on iPhone 14: `tools/autopilot/tour.sh OUT testLibrary testProfile`.
+3. Item 15: light appearance, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish.
+4. Second independent review (items 8 to 18), then a fresh audit.

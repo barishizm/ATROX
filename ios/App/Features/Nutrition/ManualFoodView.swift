@@ -70,7 +70,7 @@ struct ManualFoodView: View {
                 }
             }
         }
-        .accessibilityIdentifier("manual-food")
+        .screenIdentifier("manual-food")
     }
 
     private func save() {

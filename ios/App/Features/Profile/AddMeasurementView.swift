@@ -109,7 +109,7 @@ struct AddMeasurementView: View {
         } message: {
             Text("measurements.photos.info.message")
         }
-        .accessibilityIdentifier("add-measurement-screen")
+        .screenIdentifier("add-measurement-screen")
     }
 
     // MARK: Rows

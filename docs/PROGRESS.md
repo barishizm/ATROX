@@ -12,6 +12,7 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 |---|---|---|---|
 | 02:20 | 03:10 | Phase 0 to 2: baseline, first fixes, screen tour, audit, research, backlog | 4 fixes, 58 screens pictured |
 | 03:10 | 04:00 | Items 4 to 13 and 16: search, set flow, undo, plateau, guest mode, import/export, polish; independent review with ten findings, nine fixed | app 530, DataKit 590 tests |
+| 04:00 | 04:10 | Level list, rating rule, subscription row, listing and privacy drafts. Stopped by the usage limit; see "Pick up here" in BACKLOG.md | app 532 tests pass, UI tests open |
 
 ## Test gate
 

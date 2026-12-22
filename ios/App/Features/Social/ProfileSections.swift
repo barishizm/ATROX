@@ -147,7 +147,7 @@ private struct LockedRow: View {
             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
             .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .accessibilityIdentifier("section-locked")
+            .screenIdentifier("section-locked")
     }
 }
 

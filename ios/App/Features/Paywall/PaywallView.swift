@@ -30,7 +30,7 @@ struct PaywallView: View {
             }
             await model?.load()
         }
-        .accessibilityIdentifier("paywall")
+        .screenIdentifier("paywall")
     }
 
     private static func analyticsSource(_ feature: ProFeature?) -> AnalyticsEvent.PaywallSource {

@@ -40,7 +40,7 @@ struct RecipeCookingView: View {
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled }
-        .accessibilityIdentifier("recipe-cooking")
+        .screenIdentifier("recipe-cooking")
     }
 
     private var topBar: some View {

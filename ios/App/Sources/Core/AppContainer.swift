@@ -616,6 +616,11 @@ final class AppContainer {
         }
     }
 
+    func finishedWorkoutCount() async -> Int? {
+        guard let modelContainer, let user = await currentUser() else { return nil }
+        return try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).finishedDates(userId: user.id).count
+    }
+
     /// Keeps Apple Health and the local workouts in step (P041); nil without a local store.
     func workoutHealthRecorder() -> WorkoutHealthRecorder? {
         modelContainer.map { WorkoutHealthRecorder(workouts: SwiftDataWorkoutRepository(modelContainer: $0), health: health) }

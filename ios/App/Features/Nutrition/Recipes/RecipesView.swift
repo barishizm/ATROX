@@ -57,7 +57,7 @@ struct RecipesView: View {
                 FoodEditorView(remote: remote, store: container.contentStore, lookup: container.packagedFoods) {}
             }
         }
-        .accessibilityIdentifier("nutrition-recipes")
+        .screenIdentifier("nutrition-recipes")
     }
 
     /// Shown to admin accounts only; the server checks the role again on every save.

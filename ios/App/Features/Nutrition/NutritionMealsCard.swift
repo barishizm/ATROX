@@ -13,9 +13,9 @@ struct NutritionMealsCard: View {
 
     var body: some View {
         if embedded {
-            rows.accessibilityIdentifier("nutrition-meals")
+            rows.screenIdentifier("nutrition-meals")
         } else {
-            Card(padding: 0) { rows }.accessibilityIdentifier("nutrition-meals")
+            Card(padding: 0) { rows }.screenIdentifier("nutrition-meals")
         }
     }
 

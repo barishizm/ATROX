@@ -1,4 +1,5 @@
 import DesignSystem
+import StoreKit
 import SwiftUI
 
 /// The five-tab shell. Each tab owns a `NavigationStack` driven by its typed route enum.
@@ -11,6 +12,7 @@ struct MainTabView: View {
     @State private var workoutPresenter = ActiveWorkoutPresenter()
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.requestReview) private var requestReview
     /// The bar steps aside while the keyboard is up, so a focused field sits straight on the keyboard.
     @State private var keyboardVisible = false
     /// Tabs opened at least once; only these are built, and they stay alive afterwards.
@@ -116,7 +118,7 @@ struct MainTabView: View {
             Text("workout.error.generic")
         }
         // However the workout screen goes away, moments held for its summary are let go.
-        .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: { container.rewards.release() }) {
+        .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: workoutClosed) {
             if let summary = workoutPresenter.summary {
                 WorkoutSummaryView(model: summary) {
                     workoutPresenter.summaryDone()
@@ -246,6 +248,16 @@ struct MainTabView: View {
         for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
             keyboardVisible = false
         }
+    }
+
+    /// However the workout screen went away: held moments play, and a good workout may end with the rating question.
+    private func workoutClosed() {
+        container.rewards.release()
+        guard workoutPresenter.asksForReview else { return }
+        workoutPresenter.asksForReview = false
+        guard !ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("-uitest") }) else { return }
+        ReviewPrompt().noteAsked()
+        requestReview()
     }
 
     /// Opens a deep link in the right tab (P088).

@@ -23,7 +23,7 @@ struct PersonProfileView: View {
         .workoutScreen()
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("person-profile")
+        .screenIdentifier("person-profile")
     }
 
     private func prepare() async {

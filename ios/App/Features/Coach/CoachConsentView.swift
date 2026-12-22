@@ -49,7 +49,7 @@ struct CoachConsentView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
-        .accessibilityIdentifier("coach-consent")
+        .screenIdentifier("coach-consent")
     }
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {

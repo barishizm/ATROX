@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 04:00.
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 04:10. **Kullanım sınırı nedeniyle 1 saat 50 dakikada durdu; 24 saatlik hedef tamamlanmadı.**
 
 ## Kısa özet
 
@@ -28,6 +28,11 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 10 | Düz arama ve sayfalar | Arama alanı listenin üstünde yüzmüyor; küçültülmüş antrenman çubuğu dinlenme süresini ve sıradaki hareketi gösteriyor; 31,25 kg artık 31,2 görünmüyor. | Ekran görüntüsü |
 | 11 | Strong ve Hevy'den aktarma | Dosyayı seç (ya da paylaş menüsünden ATROX'a gönder), emin olunmayan hareketlere bak, ekle. Rekorlar, Güç Skoru ve skorun geçmişi hepsinden hesaplanıyor. İkinci kez eklemiyor, tek dokunuşla geri alınıyor. | 26 test + ekran görüntüsü. Gerçek bir Strong/Hevy dosyasıyla denenmedi; biçimler yayımlanmış örneklerden |
 | 12 | Antrenmanları dışa aktarma | Ayarlar'da CSV; diğer uygulamalar ve ATROX'un kendisi okuyabiliyor. | Gidiş-dönüş testi |
+| 13 | Seviyeler kilo olarak | Hareket skoru sayfasındaki okunmayan grafik yerine her seviyenin kaç kilo istediği ve senin yerin. | Test. Simülatörde henüz görülmedi |
+| 14 | Değerlendirme isteği ve abonelik satırı | İyi geçen bir antrenmandan sonra (en az 8 antrenman) App Store puanı istenir; Ayarlar'da abonelik satırı var. | Kural testli; ikisi de simülatörde görülmedi |
+
+**Açık sorun:** UI testlerinin son koşusu 14 testten sonra durduruldu ve 5'i başarısızdı (3 koç onayı, 2 erişilebilirlik). Koç
+için bir düzeltme yazıldı ama yeniden koşulmadı. Bu çalışmadan önceki UI sonucu alınmadığı için eski mi yeni mi bilinmiyor.
 
 Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim eklediğim). Dokuzu testleriyle düzeltildi; biri
 (eski ortak favori listesinin hangi hesaba ait olduğu bilinemiyor) yalnızca eski TestFlight kullanıcılarını etkiliyor.
@@ -44,11 +49,11 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 | Diller | Var | Türkçe ve İngilizce, eksik metin yok |
 | Performans | Kısmen | Açılış düzeltildi; ölçüm turu yapılacak |
 | Gizlilik bildirimi | Var | Denetim betiği geçiyor |
-| App Store metni ve gizlilik politikası | Kısmen | Taslaklar var, güncellenecek |
+| App Store metni ve gizlilik politikası | Kısmen | Mağaza metni `docs/APP-STORE-LISTING.md`; gizlilik politikası taslağı düzeltildi, yayınlanmadı |
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 530, DataKit 590, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
+Derleme başarılı. Testler: uygulama 532, DataKit 590, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testleri: yukarıdaki açık soruna bak.
 
 ## Gerçek cihazda bakman gerekenler
 
@@ -60,4 +65,4 @@ Derleme başarılı. Testler: uygulama 530, DataKit 590, StrengthKit 96, DesignS
 
 Elinde gerçek bir Strong veya Hevy dışa aktarma dosyası varsa Ayarlar › Antrenmanları içe aktar ile dene.
 
-`docs/BLOCKED.md`: staging sunucusu katalog isteğine 404 dönüyor; koç onay ekranında DeepSeek adının ilk ekranda geçip geçmeyeceği.
+`docs/BLOCKED.md`: **yayındaki gizlilik politikası kamera ve mikrofon kullanılmadığını söylüyor, bu yanlış**; staging sunucusu katalog isteğine 404 dönüyor; koç onay ekranında DeepSeek adının ilk ekranda geçip geçmeyeceği.

@@ -65,7 +65,7 @@ struct AddSetSheet: View {
         .presentationDragIndicator(.visible)
         .onAppear { focus = .weight }
         .alert("addset.error", isPresented: $failed) { Button("routine.action.ok", role: .cancel) {} }
-        .accessibilityIdentifier("add-set-sheet")
+        .screenIdentifier("add-set-sheet")
     }
 
     private var header: some View {

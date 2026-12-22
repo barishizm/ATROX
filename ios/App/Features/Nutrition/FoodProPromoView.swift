@@ -28,7 +28,7 @@ struct FoodProPromoView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DSColor.background.ignoresSafeArea())
         .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }
-        .accessibilityIdentifier("food-promo")
+        .screenIdentifier("food-promo")
     }
 
     /// A stand-in for the result screen: a plate, what was recognised, and the macros.

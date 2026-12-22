@@ -17,6 +17,7 @@ final class ActiveWorkoutPresenter {
     var startFailed = false
     /// The summary of the workout that was just finished; shown in place of the workout screen.
     private(set) var summary: WorkoutSummaryModel?
+    private var finishedWorkouts: Int?
 
     var hasActiveWorkout: Bool { model?.isActive == true }
 
@@ -100,6 +101,7 @@ final class ActiveWorkoutPresenter {
         summary = await container.makeSummaryModel(
             workout: workout, records: records, names: names, unit: model.unit, decimalSeparator: model.decimalSeparator
         )
+        finishedWorkouts = await container.finishedWorkoutCount()
         summary?.reward = container.rewards.lastChange
         summary?.rank = container.rewards.snapshot.rank
         if summary == nil {
@@ -108,8 +110,16 @@ final class ActiveWorkoutPresenter {
         }
     }
 
+    /// Set when the workout just closed was one to ask for a rating after; the shell asks once the screen is gone.
+    var asksForReview = false
+
     /// The summary was saved: close the screen.
     func summaryDone() {
+        if let summary, let workouts = finishedWorkouts {
+            asksForReview = ReviewPrompt().shouldAsk(
+                finishedWorkouts: workouts, brokeRecord: !summary.recordRows.isEmpty, rating: summary.rating
+            )
+        }
         summary = nil
         isPresented = false
     }

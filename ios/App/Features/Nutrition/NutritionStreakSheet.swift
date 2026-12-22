@@ -48,7 +48,7 @@ struct NutritionStreakSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } } }
         }
         .presentationDetents([.large])
-        .accessibilityIdentifier("nutrition-streak-sheet")
+        .screenIdentifier("nutrition-streak-sheet")
     }
 
     private var summary: some View {

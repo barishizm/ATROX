@@ -68,7 +68,7 @@ struct PlateCalculatorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } } }
         }
-        .accessibilityIdentifier("plate-calculator")
+        .screenIdentifier("plate-calculator")
     }
 
     @ViewBuilder private var result: some View {

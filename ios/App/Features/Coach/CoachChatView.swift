@@ -309,7 +309,7 @@ struct CoachChatView: View {
         .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("coach-attach-panel")
+        .screenIdentifier("coach-attach-panel")
     }
 
     private static let panelRadius: CGFloat = 40

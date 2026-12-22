@@ -27,7 +27,7 @@ struct NutritionOnboardingView: View {
         .dsGlassSurfaces()
         .environment(\.colorScheme, .dark)
         .interactiveDismissDisabled()
-        .accessibilityIdentifier("nutrition-quiz")
+        .screenIdentifier("nutrition-quiz")
     }
 
     private var showsContinue: Bool { [.weight, .goalWeight, .plan].contains(flow.step) }

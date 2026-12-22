@@ -39,7 +39,7 @@ struct HowItWorksView: View {
             if model == nil { model = HowItWorksModel(container: container) }
             await model?.load()
         }
-        .accessibilityIdentifier("how-it-works-screen")
+        .screenIdentifier("how-it-works-screen")
     }
 
     private var intro: some View {

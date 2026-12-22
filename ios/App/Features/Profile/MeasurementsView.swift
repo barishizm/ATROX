@@ -53,7 +53,7 @@ struct MeasurementsView: View {
             }
         }
         .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
-        .accessibilityIdentifier("measurements-screen")
+        .screenIdentifier("measurements-screen")
         // Weigh-ins Apple Health brought in while this screen is open.
         .onChange(of: container.dataRevision) { Task { await model.reloadMeasurements() } }
     }

@@ -73,7 +73,7 @@ struct SettingsView: View {
         .workoutScreen()
         .navigationTitle("settings.title")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-screen")
+        .screenIdentifier("settings-screen")
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) -> some View {
@@ -284,6 +284,14 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var memberActions: some View {
+        NavigationLink(value: ProfileRoute.paywall) {
+            ProfileRowLabel("settings.subscription", systemImage: "bolt.fill", tint: DSColor.highlight) {
+                Text(container.purchases.isPro ? "settings.subscription.pro" : "settings.subscription.free").foregroundStyle(DSColor.textSecondary)
+            }
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("settings-subscription")
+        ProfileDivider()
         importRow
         ProfileDivider()
         workoutExportRow
@@ -367,7 +375,7 @@ struct WorkoutSettingsView: View {
         .profileForm()
         .navigationTitle("settings.section.workout")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-workout-screen")
+        .screenIdentifier("settings-workout-screen")
     }
 }
 
@@ -378,7 +386,7 @@ struct CoachSettingsView: View {
             .profileForm()
             .navigationTitle("settings.coach.section")
             .navigationBarTitleDisplayMode(.inline)
-            .accessibilityIdentifier("settings-coach-screen")
+            .screenIdentifier("settings-coach-screen")
     }
 }
 
@@ -418,7 +426,7 @@ struct PrivacySettingsView: View {
         .profileForm()
         .navigationTitle("settings.row.data")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("settings-privacy-screen")
+        .screenIdentifier("settings-privacy-screen")
     }
 }
 
@@ -453,7 +461,7 @@ struct ConsentHistoryView: View {
         .profileForm()
         .navigationTitle("settings.consentHistory")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("consent-history")
+        .screenIdentifier("consent-history")
     }
 
     private static func title(for kind: ConsentKind) -> Text {

@@ -200,7 +200,7 @@ struct MuscleOverviewView: View {
                     }
                 }
             }
-            .accessibilityIdentifier("muscle-groups")
+            .screenIdentifier("muscle-groups")
         }
     }
 

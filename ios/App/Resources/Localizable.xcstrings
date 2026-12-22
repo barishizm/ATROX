@@ -21080,70 +21080,6 @@
         }
       }
     },
-    "scorescreen.distribution" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where you are in the distribution"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dağılımda buradasın"
-          }
-        }
-      }
-    },
-    "scorescreen.distribution.a11y" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distribution of the reference group with your position marked"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Referans grubun dağılımı, senin konumun işaretli"
-          }
-        }
-      }
-    },
-    "scorescreen.distribution.axis %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated 1RM (%@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmini 1TM (%@)"
-          }
-        }
-      }
-    },
-    "scorescreen.distribution.median" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Median"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medyan"
-          }
-        }
-      }
-    },
     "scorescreen.distribution.you" : {
       "localizations" : {
         "en" : {
@@ -40180,6 +40116,38 @@
         }
       }
     },
+    "scorescreen.levels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What each level takes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her seviye için gereken"
+          }
+        }
+      }
+    },
+    "scorescreen.levels.note" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM for your sex, age and body weight."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinsiyetine, yaşına ve kilona göre tahmini 1TM."
+          }
+        }
+      }
+    },
     "search.clear" : {
       "localizations" : {
         "en" : {
@@ -40192,6 +40160,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aramayı temizle"
+          }
+        }
+      }
+    },
+    "settings.subscription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonelik"
+          }
+        }
+      }
+    },
+    "settings.subscription.free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz"
+          }
+        }
+      }
+    },
+    "settings.subscription.pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro"
           }
         }
       }

@@ -30,7 +30,7 @@ struct ScanBarcodeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.background.ignoresSafeArea())
         .onDisappear { Self.setTorch(false) }
-        .accessibilityIdentifier("scan-barcode")
+        .screenIdentifier("scan-barcode")
     }
 
     private var topBar: some View {

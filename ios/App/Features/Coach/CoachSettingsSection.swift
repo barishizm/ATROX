@@ -143,7 +143,7 @@ struct CoachMemoryView: View {
             Button("coach.memory.save") { Task { await save() } }
             Button("common.cancel", role: .cancel) {}
         }
-        .accessibilityIdentifier("coach-memory")
+        .screenIdentifier("coach-memory")
     }
 
     private func load() async {

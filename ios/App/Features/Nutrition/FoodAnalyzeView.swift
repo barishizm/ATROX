@@ -33,7 +33,7 @@ struct FoodAnalyzeView: View {
             .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }
         }
         .interactiveDismissDisabled(saving)
-        .accessibilityIdentifier("food-analyze")
+        .screenIdentifier("food-analyze")
     }
 
     private var title: LocalizedStringKey {

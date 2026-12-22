@@ -38,7 +38,7 @@ struct PlanQuizView: View {
         .background(DSColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: model.step) { nameFocused = false }
-        .accessibilityIdentifier("plan-quiz")
+        .screenIdentifier("plan-quiz")
     }
 
     // MARK: Header and footer

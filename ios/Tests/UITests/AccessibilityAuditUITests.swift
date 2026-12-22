@@ -27,12 +27,22 @@ final class AccessibilityAuditUITests: XCTestCase {
         button.tap()
     }
 
+    /// Names the element in the log; the audit's own message only says what kind of problem it found.
+    @MainActor
+    private func audit(_ app: XCUIApplication, on screen: String) throws {
+        try app.performAccessibilityAudit(for: Self.auditTypes) { issue in
+            let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' \($0.frame)" } ?? "no element"
+            print("AUDIT \(screen): \(issue.compactDescription) \(element)")
+            return false
+        }
+    }
+
     @MainActor
     func testCriticalTabsPassAudit() throws {
         let app = launch()
         for tab in ["nutrition", "workout", "analysis", "coach", "profile"] {
             select(tab, in: app)
-            try app.performAccessibilityAudit(for: Self.auditTypes)
+            try audit(app, on: tab)
         }
     }
 
@@ -40,7 +50,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     func testActiveWorkoutPassesAudit() throws {
         let app = launch()
         startWorkoutWithExercise(app)
-        try app.performAccessibilityAudit(for: Self.auditTypes)
+        try audit(app, on: "live workout")
     }
 
     /// Start → complete a set → finish, at the largest accessibility size (the set row switches to a vertical layout).

@@ -21,7 +21,7 @@ struct FindPeopleView: View {
             model = created
             await created.load()
         }
-        .accessibilityIdentifier("find-people")
+        .screenIdentifier("find-people")
     }
 
     @ViewBuilder private func content(_ model: SocialModel) -> some View {

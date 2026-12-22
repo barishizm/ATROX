@@ -42,7 +42,7 @@ struct BodyOverviewSection: View {
             ProgressPhotosStrip(model: model)
                 .padding(.top, Spacing.md)
         }
-        .accessibilityIdentifier("body-overview")
+        .screenIdentifier("body-overview")
     }
 
     private var columns: [GridItem] {

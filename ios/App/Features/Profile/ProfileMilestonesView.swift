@@ -189,7 +189,7 @@ struct MilestoneSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationBackground(.black)
-        .accessibilityIdentifier("milestone-sheet")
+        .screenIdentifier("milestone-sheet")
     }
 
     private func rungRow(_ rung: Int, milestone: Milestone) -> some View {
