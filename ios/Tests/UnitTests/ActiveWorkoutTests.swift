@@ -239,6 +239,21 @@ import Testing
         return (model, service)
     }
 
+    /// Picked once in the exercise's menu, used from then on, also in the next workout.
+    @Test func thePickedRestTimeIsRemembered() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "rest-\(UUID().uuidString)"))
+        let user = UUID()
+        let made = try await makeModel(mechanic: "compound")
+        let model = made.0
+        model.restTimes = RestTimes(userId: user, defaults: defaults)
+        let exercise = try #require(model.session.workout?.exercises.first)
+        #expect(model.restSeconds(forExercise: exercise.id) == 120)
+        await model.setRest(exercise.id, seconds: 180)
+        #expect(model.restSeconds(forExercise: exercise.id) == 180)
+        #expect(RestTimes(userId: user, defaults: defaults)[exercise.ref] == 180)
+        #expect(RestTimes(userId: UUID(), defaults: defaults)[exercise.ref] == nil, "another account has its own")
+    }
+
     @Test func completingASetStartsTheRestForItsMovementType() async throws {
         let (compound, _) = try await makeModel(mechanic: "compound")
         await compound.toggleComplete(try #require(compound.cards.first?.rows.first).id)

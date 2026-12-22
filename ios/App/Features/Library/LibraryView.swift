@@ -156,11 +156,12 @@ struct LibraryView: View {
                 Text(verbatim: item.name(languageCode: model.languageCode))
                     .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                 HStack(spacing: Spacing.xs) {
+                    let equipment = Text(equipmentKey(item.equipment)).foregroundStyle(DSColor.textTertiary)
                     if let muscle = item.primaryMuscle.flatMap(Muscle.init(rawValue:)) {
-                        Text(verbatim: muscle.localizedName(locale: locale))
-                        Text(verbatim: "·").foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+                        Text("\(Text(verbatim: muscle.localizedName(locale: locale))) · \(equipment)")
+                    } else {
+                        equipment
                     }
-                    Text(equipmentKey(item.equipment)).foregroundStyle(DSColor.textTertiary)
                     if item.isCustom { TagChip("library.badge.custom", style: .accent) }
                 }
                 .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

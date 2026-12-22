@@ -524,6 +524,7 @@ final class AppContainer {
             }
             return entries
         }
+        model.restTimes = RestTimes(userId: userId)
         let coordinator = LiveActivityCoordinator(
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
             fallbackName: String(localized: "liveactivity.workout.fallback"),

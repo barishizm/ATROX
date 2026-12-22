@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 08:45. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 10:05. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
@@ -32,8 +32,13 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 14 | Değerlendirme isteği ve abonelik satırı | İyi geçen bir antrenmandan sonra (en az 8 antrenman) App Store puanı istenir; Ayarlar'da abonelik satırı var. | Kural testli; ikisi de simülatörde görülmedi |
 
 | 15 | Kilit ekranından set bitirme | Kilit ekranında sıradaki setin kilosu ve tekrarı yazıyor; "Set tamam" telefonu açmadan seti kaydedip dinlenmeyi başlatıyor. | Simülatörde basılarak denendi + testler |
-| 16 | Ağırlığın neyi saydığı | Leg press, hack squat ve calf press skorda **tek taraf** olarak sayılıyor ama uygulama bunu yazmıyordu; iki tarafın toplamını giren kişinin skoru yaklaşık iki kat yüksek çıkıyordu. Artık sütunda "KG/TARAF" (dumbbell'da "KG/EL") yazıyor, içe aktarma da soruyor. | Testler. Simülatörde henüz görülmedi |
+| 16 | Ağırlığın neyi saydığı | Leg press, hack squat ve calf press skorda **tek taraf** olarak sayılıyor ama uygulama bunu yazmıyordu; iki tarafın toplamını giren kişinin skoru yaklaşık iki kat yüksek çıkıyordu. Artık sütunda "KG/TARAF" (dumbbell'da "KG/EL") yazıyor, içe aktarma da soruyor. | Testler. İçe aktarma sorusu simülatörde görüldü |
 | 17 | İkinci incelemenin bulduğu 13 hata | Hesapsız kaydedilen gelişim fotoğrafları artık hesaba geliyor; kullanımdaki bir hesaba sormadan hiçbir şey karışmıyor; başka saat diliminde aynı dosya ikinci kez eklenmiyor; içe aktarma eski skorları bugünkü kiloyla yeniden yazmıyor. | Her biri için test |
+| 18 | Açık görünüm | "Açık" veya "Sistem" seçilince sayfaların çoğu siyah kalıyor, başlıklar ve durum çubuğu okunmuyordu. Artık her sayfa gerçekten açık; koyu görünüm aynı kaldı. | 5 sekmenin resimleri |
+| 19 | Büyük yazı | Koçun onay metni düğmelerin altında kalıyor, takvimde "12" iki satıra bölünüyordu. Set satırı büyük yazıda iki satırlık okunur bir düzene geçti. | Erişilebilirlik boyutu XL ile resimler + testler |
+| 20 | Hareket başına dinlenme | Canlı antrenmanda hareketin menüsünden süre seçiliyor; program ya da hesap hatırlıyor. | Testler + ekran görüntüsü |
+| 21 | Koç kartları | Program değişikliği önerileri hareketin adı yerine `barbell-bench-press-…` gibi kimlik gösteriyordu; yeni program kartı artık her günün hareketlerini yazıyor. | Test + ekran görüntüsü |
+| 22 | Türkçe ve küçük ekran | Sürelerdeki "h / min", "1RM" ve "+10 %" yazımları dile göre; iPhone SE'de kesilen bildirim açıklaması düzeldi; haftalık özet boş hafta yerine son antrenmanlı haftayla açılıyor. | iPhone SE'de Türkçe tur |
 
 UI testlerinde kalan beş hata kapandı: üçü benim eklediğim bir hataydı (koç onay düğmeleri bulunamıyordu), biri eskimiş bir
 testti, biri de koçun "Uygulandı" çubuğundaki küçük düğmelerdi. Erişilebilirlik denetimi siyah üstüne beyaz yazıyı da "kontrast
@@ -46,19 +51,19 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 | Alan | Durum | Not |
 |---|---|---|
-| Arayüz | Kısmen | Tasarım sistemi var. Açık görünüm, küçük/büyük telefon ve büyük yazı turu yapılacak |
+| Arayüz | Büyük ölçüde | Koyu, açık, iPhone SE ve büyük yazı turları yapıldı; en büyük telefon turu sürüyor. Geri düğmesinde sistemin camı kalıyor |
 | Hareket ve titreşim | Kısmen | Mevcut; Hareketi Azalt destekli. Cihazda bakılacaklar aşağıda |
 | Sunucu | Var | Supabase; bu çalışmada uzak sunucuya hiçbir şey yazılmadı |
 | Abonelik | Var | StoreKit 2 ve yerel yapılandırma çalışıyor; ödeme ekranı Apple'ın istediklerini gösteriyor |
 | Erişilebilirlik | Kısmen | Otomatik denetim testleri var; elle VoiceOver turu yapılmadı |
-| Diller | Var | Türkçe ve İngilizce, eksik metin yok |
-| Performans | Kısmen | Açılış düzeltildi; ölçüm turu yapılacak |
+| Diller | Var | Türkçe ve İngilizce, eksik metin yok; tekil/çoğul ve yüzde yazımları düzeldi |
+| Performans | Kısmen | 450 antrenmanlık geçmişte bir seti tamamlamak 3 ms (Mac'te, Debug). Gerçek cihazda ölçülmedi |
 | Gizlilik bildirimi | Var | Denetim betiği geçiyor |
 | App Store metni ve gizlilik politikası | Kısmen | Mağaza metni `docs/APP-STORE-LISTING.md`; gizlilik politikası taslağı düzeltildi, yayınlanmadı |
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 539, DataKit 600, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinde kalanlar düzeltilip tek tek geçti; tam UI koşusu bir sonraki turda tekrarlanacak.
+Derleme başarılı. Testler: uygulama 541, DataKit 601, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinde kalanlar düzeltilip tek tek geçti; tam UI koşusu bir sonraki turda tekrarlanacak.
 
 ## Gerçek cihazda bakman gerekenler
 

@@ -5,6 +5,7 @@ import SwiftUI
 /// The Workout tab. "Today" leads with the day the plan holds for today: its exercises and one Start button, with the
 /// week above it so any other day is one tap away. "Programs" lists the programs. 
 struct WorkoutRootView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -248,7 +249,8 @@ struct WorkoutRootView: View {
                 }
             }
         }
-        HStack(spacing: Spacing.sm) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sm)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
+        layout {
             WorkoutQuietButton(title: "routine.list.new", systemImage: "plus") { router.push(.create) }
                 .accessibilityIdentifier("workout-create")
             WorkoutQuietButton(title: "routine.list.templates", systemImage: "square.grid.2x2") { router.push(.templates) }

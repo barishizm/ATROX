@@ -23,6 +23,7 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B9 | P1 | Searching "bench" in the exercise library does not show Barbell Bench Press on the first screen; Bench Jump and Bench Sprint come first. The list has no sense of which exercises people do, and "Recently used" ignores the workout history. | Tour picture `Library-03`; `ExerciseSearch.rank`, `ExerciseLists` | fixed |
 | B10 | P1 | A lifter with a heavy and a light day of the same lift is told it "has levelled off" while both days go up every two weeks. The text also claims "over your last 24 sessions", the number of all sessions, when the test looks at six weeks. | Tour picture `Analysis-08`; `ProgressAnalyzer.plateau`, `InsightEngine.plateau` | fixed |
 | B11 | P3 | Corrected after a second look: the way to Pro is a row at the end of the Profile page, not in Settings, where people look for a subscription. The paywall itself shows name, length, price, trial, renewal, restore, Terms and Privacy. | `ProfileRootView.more`, `PaywallView` | open |
+| B21 | P1 | The coach's cards show catalogue ids for changes to a program, and "Day A: 1" for a new one. | `ProposalSummary.operationLine` | fixed |
 | B12 | P2 | The Calories options button is 22 × 8 pt to the touch. | Accessibility tree | fixed |
 | B13 | P3 | A page's accessibility identifier replaced the identifiers of its header and footer controls. | Accessibility tree | fixed |
 | B14 | P0 | A guest's progress photos stay behind when the training moves to an account; "Delete them" leaves them on disk. | second review; `ProgressPhotoStore` folders are per user | fixed |
@@ -42,10 +43,13 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | U3 | P1 | A lifter coming from another app starts at zero: no import. The export is JSON only. | fixed |
 | U4 | P2 | The bar of a minimised workout shows neither the rest countdown nor what comes next. | fixed |
 | U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | fixed |
-| U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |
-| U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. To check screen by screen. | open |
+| U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | fixed except the back button |
+| U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. Seen: the first screen had a black title on black. | fixed |
 | U9 | P2 | The exercise score page's distribution chart is unreadable: level labels overlap ("DEVINTADV"), "Median" sits on the axis value, the marker's label is cut to a blue bar. It repeats what the dot field above it says. | fixed (list in kilograms) |
 | U8 | P2 | The coach's first consent screen says "a third-party AI service"; the name (DeepSeek) is behind "Read the details". App Review 5.1.2 asks who gets the data before it is sent. The short screen was the user's decision (2026-12-15, see BLOCKED X2). | blocked |
+| U10 | P1 | At accessibility text sizes the coach's consent text lies under its buttons, calendar days break in two, "How did it feel?" runs letter by letter, each set takes four lines. | fixed |
+| U11 | P2 | No way to set how long to rest after an exercise outside the program editor. | fixed |
+| U12 | P2 | Turkish pages say "1 h 04 min", "e1RM", "+10 %". | fixed |
 
 ## Debt
 

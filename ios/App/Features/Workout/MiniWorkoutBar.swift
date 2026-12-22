@@ -23,6 +23,8 @@ struct MiniWorkoutBar: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in clock(at: context.date) }
                 Image(systemName: "chevron.up").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
             }
+            // One line above the tabs; larger text would cut the name and the clock.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Spacing.md)
             .contentShape(Rectangle())
         }

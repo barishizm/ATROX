@@ -27,7 +27,7 @@ struct RestTimerView: View {
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
                     Button { Task { await timer.skip() } } label: {
                         Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.accent)
-                            .lineLimit(1)
+                            .lineLimit(1).fixedSize()
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.button)
                             .background(DSColor.surfaceOverlay, in: Capsule())
@@ -36,6 +36,7 @@ struct RestTimerView: View {
                     .buttonStyle(PressScaleStyle())
                     .accessibilityIdentifier("rest-skip")
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.sm)
             }

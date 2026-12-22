@@ -58,7 +58,9 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
             ForEach(items) { item in
                 let selected = selection == item
                 Button { withAnimation(.snappy) { selection = item } } label: {
-                    Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .padding(.horizontal, Spacing.xs)
                         .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {

@@ -79,6 +79,8 @@ struct CoachConsentView: View {
             .accessibilityIdentifier("coach-consent-decline")
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.sm)
+        // Opaque: at large text sizes the page scrolls under it, and what is being agreed to has to stay readable.
+        .background(DSColor.background)
     }
 }
 

@@ -6,9 +6,11 @@ public enum RestDefaults {
     public static let isolationSeconds = 75
     public static let fallbackSeconds = 90
 
-    /// The routine row's own rest wins; else by the catalog `mechanic` ("compound" / "isolation"); else 90 s.
-    public static func seconds(program: Int?, mechanic: String?) -> Int {
+    /// The routine row's own rest wins, then what the user picked for the exercise; else by the catalog `mechanic`
+    /// ("compound" / "isolation"); else 90 s.
+    public static func seconds(program: Int?, chosen: Int? = nil, mechanic: String?) -> Int {
         if let program, program > 0 { return program }
+        if let chosen, chosen > 0 { return chosen }
         switch mechanic?.lowercased() {
         case "compound": return compoundSeconds
         case "isolation": return isolationSeconds

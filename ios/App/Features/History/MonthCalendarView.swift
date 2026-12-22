@@ -42,6 +42,8 @@ struct MonthCalendarView: View {
                 }
             }
         }
+        // Seven columns: beyond this size a two-digit day no longer fits one.
+        .lineLimit(1).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityIdentifier("history-calendar")
     }
 }

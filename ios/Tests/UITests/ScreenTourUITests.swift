@@ -329,6 +329,39 @@ final class ScreenTourUITests: XCTestCase {
         shot("first-question", after: 1.5)
     }
 
+    /// Every question of the first start, answered as a guest, up to the first screen of the app.
+    @MainActor
+    func testOnboarding() {
+        let app = launch(onboarded: false)
+        tap("welcome-guest", in: app, wait: 20)
+        let name = app.textFields["onboarding-first-name"]
+        _ = name.waitForExistence(timeout: 10)
+        name.tap()
+        name.typeText("Ada")
+        shot("name")
+        let steps: [(String, String?)] = [
+            ("name", nil), ("birth", nil), ("sex", "onboarding-sex-male"), ("units", nil), ("body", nil),
+            ("experience", "onboarding-experience-*"), ("goal", "onboarding-goal-*"), ("frequency", nil),
+            ("equipment", "onboarding-equipment-*"), ("limits", nil),
+        ]
+        for (index, step) in steps.enumerated() {
+            if index > 0 { shot(step.0) }
+            if let choice = step.1 {
+                tap(choice, in: app, scrolls: 0)
+                shot("\(step.0)-picked")
+            }
+            tap("onboarding-continue", in: app, scrolls: 0)
+        }
+        shot("terms", after: 1.5)
+        tap("onboarding-terms-accept", in: app)
+        shot("contribution", after: 1.5)
+        tap("onboarding-contribution-skip", in: app)
+        _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
+        shot("first-screen", after: 2)
+        tap("tab-workout", in: app)
+        shot("first-workout", after: 1.5)
+    }
+
     /// The same as a guest who finished the questions and has trained.
     @MainActor
     func testGuestInside() {

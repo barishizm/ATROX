@@ -61,6 +61,8 @@ final class ActiveWorkoutModel {
     /// Starts a rest countdown when a set is completed.
     var autoStartsRest: Bool
     let rest: RestTimerController
+    /// Rest times picked for exercises outside a program.
+    var restTimes: RestTimes?
     private(set) var editing: Editing?
     /// An e1RM record that jumped more than 12% above the previous best, waiting for "Did you enter this set correctly?".
     var recordToConfirm: PersonalRecordHit?
@@ -254,7 +256,16 @@ final class ActiveWorkoutModel {
     func restSeconds(forExercise exerciseId: UUID) -> Int {
         let ref = session.exercise(exerciseId)?.ref
         let mechanic = ref.flatMap { mechanics[Self.id(of: $0)] }
-        return RestDefaults.seconds(program: session.programRest[exerciseId], mechanic: mechanic)
+        return RestDefaults.seconds(program: session.programRest[exerciseId], chosen: ref.flatMap { restTimes?[$0] }, mechanic: mechanic)
+    }
+
+    /// The rest after this exercise from now on, next time too: kept in the program when the exercise comes from one.
+    func setRest(_ exerciseId: UUID, seconds: Int) async {
+        await run {
+            if try await self.session.setProgramRest(exerciseId, seconds: seconds) { return }
+            guard let ref = self.session.exercise(exerciseId)?.ref else { return }
+            self.restTimes?[ref] = seconds
+        }
     }
 
     /// Starts the countdown after a completed set, unless that was the last open set or the partner of a superset is

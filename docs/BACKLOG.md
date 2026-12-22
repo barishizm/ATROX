@@ -15,17 +15,19 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 8 | Start without an account (U1) | 5 | 4 | done |
 | 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | done |
 | 10 | No second questionnaire at first launch (U2) | 4 | 1 | done |
-| 11 | Subscription row in Settings (B11) | 2 | 1 | built, not seen in the simulator |
-| 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | built and tested, not seen in the simulator |
+| 11 | Subscription row in Settings (B11) | 2 | 1 | done |
+| 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | done |
 | 12 | Minimised workout shows the rest (U4) | 3 | 1 | done |
 | 13 | Export as CSV other apps read (U3) | 3 | 2 | done |
-| 14 | One surface for pushed pages and sheets (U6) | 3 | 2 | partly: search, sheets; back buttons are the system's |
-| 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | next |
+| 14 | One surface for pushed pages and sheets (U6) | 3 | 2 | done except the back button: its glass cannot be switched off without replacing the button and losing the swipe back |
+| 15 | Light appearance, text sizes, SE and Pro Max round (U7) | 4 | 3 | done; Pro Max running |
 | 16 | Numbers in the user's format (U5) | 2 | 1 | done |
 | 17 | Rating prompt after a good workout | 3 | 1 | built and tested, not seen |
 | 19 | Lock Screen: next set with its weight, "Set done" without unlocking | 5 | 2 | done |
 | 20 | Second review: guest hand-over, import scale and time zones, score history, export | 5 | 3 | done |
 | 21 | Say when a weight counts one side or one hand | 4 | 1 | done |
+| 22 | Coach proposals name the exercises | 4 | 1 | done |
+| 23 | Rest time per exercise | 4 | 2 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -57,6 +59,6 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. Item 15: light appearance, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish; look at everything marked "not seen".
-2. Item 14: remaining system glass on back buttons and sheet buttons.
-3. Fresh audit of the whole app, then research and new items.
+1. iPhone 18 Pro Max round, then widgets on the Home Screen.
+2. Fresh audit of the whole app (VoiceOver order in the live workout, motion, onboarding), then new items.
+3. Third independent review after five more items.

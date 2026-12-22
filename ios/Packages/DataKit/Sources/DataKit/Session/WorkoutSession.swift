@@ -215,19 +215,38 @@ public final class WorkoutSession {
         }
     }
 
-    /// The program rows that belong to `refs`, matched in order by reference (the user may have added or removed
-    /// exercises since the day was planned). Nil entries have no program row.
+    /// Changes the rest the program plans for an exercise of this workout, from now on. Returns false when the exercise
+    /// does not come from the program; nothing is changed then.
+    public func setProgramRest(_ workoutExerciseId: UUID, seconds: Int) async throws -> Bool {
+        guard let workout, let index = workout.exercises.firstIndex(where: { $0.id == workoutExerciseId }) else { throw activeOr(.unknownExercise) }
+        let rows = try await programRows(for: workout.exercises.map(\.ref), routineId: workout.routineId, dayId: workout.routineDayId)
+        guard let routines, let row = rows[index] else { return false }
+        var input = row.input
+        input.restSeconds = seconds
+        try await routines.updateExercise(id: row.id, with: input)
+        programRest[workoutExerciseId] = seconds
+        return true
+    }
+
     private func programTargets(
         for refs: [ExerciseRef], routineId: UUID?, dayId: UUID?
     ) async throws -> [RoutineExerciseInput?] {
-        var result = [RoutineExerciseInput?](repeating: nil, count: refs.count)
+        try await programRows(for: refs, routineId: routineId, dayId: dayId).map { $0?.input }
+    }
+
+    /// The program rows that belong to `refs`, matched in order by reference (the user may have added or removed
+    /// exercises since the day was planned). Nil entries have no program row.
+    private func programRows(
+        for refs: [ExerciseRef], routineId: UUID?, dayId: UUID?
+    ) async throws -> [RoutineExerciseSnapshot?] {
+        var result = [RoutineExerciseSnapshot?](repeating: nil, count: refs.count)
         guard let routineId, let dayId,
               let day = try await routines?.routine(id: routineId)?.days.first(where: { $0.id == dayId })
         else { return result }
         var rows = day.exercises[...]
         for (position, ref) in refs.enumerated() {
             guard let index = rows.firstIndex(where: { $0.ref == ref }) else { continue }
-            result[position] = rows[index].input
+            result[position] = rows[index]
             rows = rows[(index + 1)...]
         }
         return result

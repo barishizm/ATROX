@@ -10,6 +10,7 @@ import SwiftUI
 /// The composer is one rounded field over the tab bar: attach on the leading edge, dictation and a filled send / stop
 /// button on the trailing edge, each in its own circle. Usage figures live in Settings > AI Coach, not here.
 struct CoachChatView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -41,7 +42,8 @@ struct CoachChatView: View {
             if !model.isOnline { offlineBanner }
             messages
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea }
+        // The field has no fill of its own, so the messages fade out before they reach it.
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea.background { WorkoutBottomFade() } }
         // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
         .overlay(alignment: .bottomLeading) { attachLayer }
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
@@ -143,6 +145,8 @@ struct CoachChatView: View {
                 .defaultScrollAnchor(.bottom)
                 .onChange(of: session.messages.last?.text) { proxy.scrollTo("coach-bottom", anchor: .bottom) }
                 .onChange(of: session.messages.count) { withAnimation { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
+                // A plan card arrives after the text; its buttons are what the answer leads to.
+                .onChange(of: session.messages.last?.proposals.count) { withAnimation { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
             }
         }
     }
@@ -154,6 +158,20 @@ struct CoachChatView: View {
 
     /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
+        // Scrolls only when large text leaves no room for all of it.
+        ViewThatFits(in: .vertical) {
+            starterList
+            ScrollView { starterList.padding(.vertical, Spacing.lg) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { inputFocused = false }
+        .onAppear {
+            starters = CoachSuggestion.randomThree()
+            greetingKey = CoachGreeting.key(for: Date())
+        }
+    }
+
+    private var starterList: some View {
         VStack(spacing: Spacing.lg) {
             Spacer()
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
@@ -171,12 +189,6 @@ struct CoachChatView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.md)
-        .contentShape(Rectangle())
-        .onTapGesture { inputFocused = false }
-        .onAppear {
-            starters = CoachSuggestion.randomThree()
-            greetingKey = CoachGreeting.key(for: Date())
-        }
     }
 
     private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
@@ -192,10 +204,11 @@ struct CoachChatView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                        .lineLimit(1)
                     Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                        .lineLimit(1)
                 }
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)

@@ -5,6 +5,7 @@ import SwiftUI
 /// The exercises of one routine day (P033): add from the library, drag to reorder, swipe to delete or duplicate,
 /// group into supersets, tap to edit the targets. Every change is saved at once; the toolbar undoes the last ones.
 struct RoutineDayView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let routineId: UUID
     let dayId: UUID
     @Environment(AppContainer.self) private var container
@@ -163,10 +164,11 @@ struct RoutineDayView: View {
     }
 
     private func listHeader(_ day: RoutineDaySnapshot) -> some View {
-        HStack {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
+        return layout {
             Text("routine.day.exercises.title")
                 .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
                     .font(DSFont.callout.weight(.semibold))
@@ -333,11 +335,11 @@ struct RoutineDayView: View {
     private func targetSummary(_ exercise: RoutineExerciseSnapshot) -> some View {
         let rir = exercise.input.targetRir.map { Double($0).formatted(.number.precision(.fractionLength(0...1)).locale(locale)) }
         return VStack(alignment: .leading, spacing: Spacing.xxs) {
-            HStack(spacing: Spacing.xs) {
-                Text(verbatim: Self.setsAndReps(exercise.input))
+            Group {
                 if let rir {
-                    Text(verbatim: "·")
-                    Text("routine.target.rir \(rir)")
+                    Text("\(Text(verbatim: Self.setsAndReps(exercise.input))) · \(Text("routine.target.rir \(rir)"))")
+                } else {
+                    Text(verbatim: Self.setsAndReps(exercise.input))
                 }
             }
             .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary)
@@ -345,7 +347,7 @@ struct RoutineDayView: View {
                 Text("workout.target.value \(target)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
             }
         }
-        .lineLimit(1)
+        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
     }
 
     /// The second way to train the day, next to picking an exercise and adding its sets: the live screen with every

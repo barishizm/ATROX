@@ -57,7 +57,10 @@ struct WeeklySummaryView: View {
             } label: {
                 Label { Text(verbatim: week.title) } icon: { Image(systemName: "calendar") }
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.6)
                     .frame(minHeight: HitTarget.minimum)
+                    // Room for the share button on the right.
+                    .padding(.horizontal, HitTarget.minimum + Spacing.md)
             }
             .accessibilityIdentifier("weekly-week-picker")
             CapsulePicker(items: [Layout.stories, .list], selection: $layout, title: { $0 == .stories ? "weekly.layout.stories" : "weekly.layout.list" }) {

@@ -4,6 +4,7 @@ import SwiftUI
 
 /// History tab section (P042): a month calendar with totals above the chronological list of finished workouts.
 struct HistoryView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
     @State private var model: HistoryModel?
     @State private var unavailable = false
@@ -98,7 +99,9 @@ struct HistoryView: View {
 
     private func monthTotals(_ model: HistoryModel) -> some View {
         let summary = model.monthSummary
-        return HStack(alignment: .top, spacing: Spacing.md) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))
+        return layout {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
             totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))

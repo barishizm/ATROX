@@ -5,6 +5,7 @@ import SwiftUI
 /// A finished workout (P042): exercises, sets, records, notes; edit mode for set values, adding and removing; delete
 /// (with undo in the list), repeat and convert to a program.
 struct WorkoutDetailView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let workoutId: UUID
     @Environment(AppContainer.self) private var container
     @Environment(ActiveWorkoutPresenter.self) private var presenter
@@ -160,10 +161,11 @@ struct WorkoutDetailView: View {
                 WorkoutFigure(value: model.volumeText, label: "summary.volume")
             }
             .padding(.vertical, Spacing.xs)
-            HStack(spacing: Spacing.xs) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
                 Text("summary.feeling")
-                Spacer()
-                ForEach(1...5, id: \.self) { value in
+                if !typeSize.isAccessibilitySize { Spacer() }
+                HStack(spacing: Spacing.xs) { ForEach(1...5, id: \.self) { value in
                     Button {
                         Task { await model.setRating(workout.rating == value ? nil : value) }
                     } label: {
@@ -173,7 +175,7 @@ struct WorkoutDetailView: View {
                     .buttonStyle(.plain)
                     .disabled(!model.isEditing)
                     .accessibilityLabel("summary.feeling.value \(value)")
-                }
+                } }
             }
         }
     }

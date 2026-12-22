@@ -178,5 +178,12 @@ import Testing
         let again = WorkoutSession(userId: testUser, workouts: workouts, routines: routines, clock: clock.closure)
         #expect(try await again.restore())
         #expect(again.programRest[ids[0]] == 180)
+
+        // Changed during the workout: the program keeps it for next time; an exercise added on the spot is not the program's.
+        #expect(try await session.setProgramRest(ids[0], seconds: 210))
+        #expect(session.programRest[ids[0]] == 210)
+        #expect(try await routines.routine(id: routine.id)?.days[0].exercises.map(\.input.restSeconds) == [210, nil])
+        let extra = try await session.addExercise(.catalog("face_pull"))
+        #expect(try await session.setProgramRest(extra, seconds: 60) == false)
     }
 }

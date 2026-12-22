@@ -144,7 +144,7 @@ struct ActiveWorkoutView: View {
                             .workoutLiveRow()
                             .accessibilityIdentifier("workout-suggestion")
                     }
-                    if !typeSize.isAccessibilitySize { columnHeads(card).workoutLiveRow() }
+                    columnHeads(card).workoutLiveRow()
                     ForEach(card.rows) { row in
                         setRow(row, card: card, isNext: row.id == next)
                             .workoutLiveRow()
@@ -211,6 +211,13 @@ struct ActiveWorkoutView: View {
                         Label("warmup.add", systemImage: "flame")
                     }
                     .disabled(model.warmupPreview(forExercise: card.id).isEmpty)
+                    Picker(selection: restChoice(card)) {
+                        ForEach(restChoices(card), id: \.self) { Text(verbatim: RoutineDayView.clock($0)).tag($0) }
+                    } label: {
+                        Label("routine.field.rest", systemImage: "timer")
+                        Text(verbatim: RoutineDayView.clock(model.restSeconds(forExercise: card.id)))
+                    }
+                    .pickerStyle(.menu)
                     Button { history = card } label: { Label("workout.exercise.history", systemImage: "clock.arrow.circlepath") }
                     Button { replacing = card } label: { Label("workout.exercise.replace", systemImage: "arrow.triangle.2.circlepath") }
                     Button {
@@ -252,6 +259,15 @@ struct ActiveWorkoutView: View {
         static let gap: CGFloat = 4
     }
 
+    private func restChoice(_ card: ActiveWorkoutModel.ExerciseCard) -> Binding<Int> {
+        Binding(get: { model.restSeconds(forExercise: card.id) }, set: { seconds in Task { await model.setRest(card.id, seconds: seconds) } })
+    }
+
+    /// The usual steps, and the current time when it is none of them.
+    private func restChoices(_ card: ActiveWorkoutModel.ExerciseCard) -> [Int] {
+        Set(RestTimes.choices).union([model.restSeconds(forExercise: card.id)]).sorted()
+    }
+
     /// The unit, and what is weighed where that is not the whole load: the score counts one dumbbell, and one side of a
     /// plate-loaded leg press.
     private func weightHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
@@ -263,7 +279,17 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    @ViewBuilder
     private func columnHeads(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text("\(weightHead(card)) × \(Text("workout.col.reps"))").font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
+                .padding(.leading, HitTarget.minimum + Spacing.sm)
+        } else {
+            columnRow(card)
+        }
+    }
+
+    private func columnRow(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         HStack(spacing: Column.gap) {
             Text("workout.col.set").frame(width: Column.badge)
             Text("workout.col.previous").frame(maxWidth: .infinity)
@@ -284,53 +310,35 @@ struct ActiveWorkoutView: View {
     private func setRow(_ row: ActiveWorkoutModel.SetRow, card: ActiveWorkoutModel.ExerciseCard, isNext: Bool) -> some View {
         let editingWeight = model.editing?.setId == row.id && model.editing?.keypad.field == .weight
         let editingReps = model.editing?.setId == row.id && model.editing?.keypad.field == .reps
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Column.gap))
-        return layout {
-            typeMenu(row)
-            if let record = row.record {
-                recordBadge(record, celebrations: model.recordCelebrations)
-            } else {
-                Text(verbatim: row.previousText ?? "—")
-                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
-                    // Read with the weight, which it is there to compare with.
-                    .accessibilityHidden(true)
-            }
-            labeled(model.unit.symbol) { field(editingWeight ? liveText(model.editing) : row.weightText, active: editingWeight, row: row, width: Column.weight)
-                .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
-                .onLongPressGesture(minimumDuration: 0.4) {
-                    Haptics.play(.medium)
-                    plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+        let index = card.rows.firstIndex(of: row) ?? 0
+        return Group {
+            if typeSize.isAccessibilitySize {
+                // Two lines: the numbers and the check in reach of each other, then what they are compared with.
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Spacing.sm) {
+                        typeMenu(row)
+                        weightField(row, index: index, isEditing: editingWeight)
+                        Text(verbatim: "×").font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
+                        repsField(row, index: index, isEditing: editingReps)
+                        Spacer(minLength: 0)
+                        checkButton(row, index: index, isNext: isNext)
+                    }
+                    HStack(spacing: Spacing.md) {
+                        previous(row).fixedSize()
+                        if showsRir { rirMenu(row) }
+                    }
+                    .padding(.leading, HitTarget.minimum + Spacing.sm)
                 }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
-                .accessibilityValue(row.weightText)
-                .accessibilityHint(row.previousText.map { Text("workout.field.previous \($0)") } ?? Text(verbatim: ""))
-                .accessibilityIdentifier("set-weight-\(card.rows.firstIndex(of: row) ?? 0)") }
-            labeled(nil) { field(editingReps ? liveText(model.editing) : row.repsText, active: editingReps, row: row, width: Column.reps)
-                .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("workout.field.reps")
-                .accessibilityValue(row.repsText)
-                .accessibilityIdentifier("set-reps-\(card.rows.firstIndex(of: row) ?? 0)") }
-            if showsRir { rirMenu(row) }
-            Button {
-                Haptics.play(row.isCompleted ? .light : .success)
-                Task { await model.toggleComplete(row.id) }
-            } label: {
-                Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.system(.title, weight: isNext ? .semibold : .regular))
-                    .foregroundStyle(row.isCompleted ? DSColor.success : (isNext ? DSColor.accent : DSColor.textTertiary))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: HitTarget.minimum, height: HitTarget.button)
-                    .contentShape(Rectangle())
+            } else {
+                HStack(spacing: Column.gap) {
+                    typeMenu(row)
+                    previous(row).frame(maxWidth: .infinity)
+                    weightField(row, index: index, isEditing: editingWeight)
+                    repsField(row, index: index, isEditing: editingReps)
+                    if showsRir { rirMenu(row) }
+                    checkButton(row, index: index, isNext: isNext)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
-            .accessibilityIdentifier("set-complete-\(card.rows.firstIndex(of: row) ?? 0)")
         }
         .frame(minHeight: HitTarget.button)
         .dsAnimation(.snappy(duration: 0.2), value: row.isCompleted)
@@ -342,21 +350,59 @@ struct ActiveWorkoutView: View {
         .accessibilityAction(named: Text("workout.set.delete")) { Task { await model.removeSet(row.id) } }
     }
 
-    /// At accessibility text sizes the column heads are hidden, so each field carries its own visible caption.
+    /// What this set was last time, or the record it just broke.
     @ViewBuilder
-    private func labeled<Content: View>(_ unitSymbol: String?, @ViewBuilder content: () -> Content) -> some View {
-        if typeSize.isAccessibilitySize {
-            HStack(spacing: Spacing.sm) {
-                if let unitSymbol {
-                    Text(verbatim: unitSymbol.uppercased()).font(DSFont.overline).foregroundStyle(DSColor.textTertiary)
-                } else {
-                    Text("workout.col.reps").font(DSFont.overline).foregroundStyle(DSColor.textTertiary).textCase(nil)
-                }
-                content()
-            }
+    private func previous(_ row: ActiveWorkoutModel.SetRow) -> some View {
+        if let record = row.record {
+            recordBadge(record, celebrations: model.recordCelebrations)
         } else {
-            content()
+            Text(verbatim: row.previousText ?? "—")
+                .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                // Read with the weight, which it is there to compare with.
+                .accessibilityHidden(true)
         }
+    }
+
+    private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool) -> some View {
+        field(isEditing ? liveText(model.editing) : row.weightText, active: isEditing, row: row, width: Column.weight)
+            .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
+            .onLongPressGesture(minimumDuration: 0.4) {
+                Haptics.play(.medium)
+                plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+            }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
+            .accessibilityValue(row.weightText)
+            .accessibilityHint(row.previousText.map { Text("workout.field.previous \($0)") } ?? Text(verbatim: ""))
+            .accessibilityIdentifier("set-weight-\(index)")
+    }
+
+    private func repsField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool) -> some View {
+        field(isEditing ? liveText(model.editing) : row.repsText, active: isEditing, row: row, width: Column.reps)
+            .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("workout.field.reps")
+            .accessibilityValue(row.repsText)
+            .accessibilityIdentifier("set-reps-\(index)")
+    }
+
+    private func checkButton(_ row: ActiveWorkoutModel.SetRow, index: Int, isNext: Bool) -> some View {
+        Button {
+            Haptics.play(row.isCompleted ? .light : .success)
+            Task { await model.toggleComplete(row.id) }
+        } label: {
+            Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
+                .font(.system(.title, weight: isNext ? .semibold : .regular))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .foregroundStyle(row.isCompleted ? DSColor.success : (isNext ? DSColor.accent : DSColor.textTertiary))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: HitTarget.minimum, height: HitTarget.button)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
+        .accessibilityIdentifier("set-complete-\(index)")
     }
 
     private func liveText(_ editing: ActiveWorkoutModel.Editing?) -> String {
@@ -402,7 +448,8 @@ struct ActiveWorkoutView: View {
                 Button(String(value)) { Task { await model.setRir(row.id, value) } }
             }
         } label: {
-            Text(verbatim: row.rir.map(String.init) ?? "–")
+            // Without the column head above it, the number says what it is.
+            Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (row.rir.map(String.init) ?? "–"))
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                 .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
                 .contentShape(Rectangle())

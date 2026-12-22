@@ -17256,18 +17256,17 @@
       }
     },
     "paywall.main.title" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium"
+            "value" : "ATROX Pro"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium"
+            "value" : "ATROX Pro"
           }
         }
       }

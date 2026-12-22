@@ -5,6 +5,7 @@ import SwiftUI
 /// The subscription paywall (P091): value proposition, plan choice, clear renewal terms, Restore, Terms and Privacy.
 /// `feature` is the locked thing that brought the user here; it only changes the headline.
 struct PaywallView: View {
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 32
     var feature: ProFeature?
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
@@ -103,7 +104,7 @@ struct PaywallView: View {
 
     private func benefit(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: icon).foregroundStyle(DSColor.accent).frame(width: 24).accessibilityHidden(true)
+            Image(systemName: icon).foregroundStyle(DSColor.accent).frame(width: iconWidth).accessibilityHidden(true)
             Text(text).font(DSFont.body).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
         }
     }
