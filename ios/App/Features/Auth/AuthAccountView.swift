@@ -33,6 +33,7 @@ struct AuthAccountView: View {
                 divider
                 providers
                 switchMode
+                if isSignUp { ContinueWithoutAccount(isBusy: model.isBusy) }
                 LegalLinksView(links: legal)
             }
             .padding(.horizontal, Spacing.lg)
@@ -46,7 +47,7 @@ struct AuthAccountView: View {
         .navigationBarTitleDisplayMode(.inline)
         .disabled(model.busy == .email)
         .onAppear { model.clearError() }
-        .accessibilityIdentifier(isSignUp ? "auth-account-signup" : "auth-account-signin")
+        .screenIdentifier(isSignUp ? "auth-account-signup" : "auth-account-signin")
     }
 
     private var header: some View {

@@ -1,6 +1,29 @@
 import DesignSystem
 import SwiftUI
 
+/// The way in for someone who wants no account (yet). On every page a new person can end up on to register.
+struct ContinueWithoutAccount: View {
+    @Environment(AppContainer.self) private var container
+    let isBusy: Bool
+
+    var body: some View {
+        if !container.isGuest {
+            VStack(spacing: Spacing.xs) {
+                Button { container.startGuest() } label: {
+                    Text("guest.start").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(isBusy)
+                .accessibilityIdentifier("welcome-guest")
+                Text("guest.start.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
 /// Creating an account (or signing in) from inside the app, for someone who has been using it without one.
 struct AccountSheet: View {
     @Environment(AppContainer.self) private var container

@@ -85,6 +85,13 @@ struct RestNotificationPrimerView: View {
     @State private var height: CGFloat = 420
 
     var body: some View {
+        // Scrolls at the largest text sizes, where it is taller than the screen.
+        ScrollView { content }
+            .scrollBounceBehavior(.basedOnSize)
+            .flatSheet([.height(height)])
+    }
+
+    private var content: some View {
         VStack(spacing: Spacing.lg) {
             Image(systemName: "bell.badge.fill").font(.system(size: 56)).foregroundStyle(DSColor.accent)
                 .accessibilityHidden(true)
@@ -105,6 +112,5 @@ struct RestNotificationPrimerView: View {
         .padding(Spacing.lg)
         // As tall as its text: half of a small screen cut it off.
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
-        .flatSheet([.height(height)])
     }
 }
