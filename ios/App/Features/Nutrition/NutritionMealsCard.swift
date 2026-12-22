@@ -13,9 +13,24 @@ struct NutritionMealsGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.sm + 2), count: typeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: Spacing.sm + 2) {
-            ForEach(MealType.allCases, id: \.self) { tile($0) }
+        Group {
+            if compact, !typeSize.isAccessibilitySize {
+                // One row to swipe through: two rows do not fit on a short page.
+                ScrollView(.horizontal) {
+                    HStack(spacing: Spacing.sm + 2) {
+                        ForEach(MealType.allCases, id: \.self) { tile($0).containerRelativeFrame(.horizontal) { width, _ in width * 0.44 } }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+            } else {
+                let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.sm + 2), count: typeSize.isAccessibilitySize ? 1 : 2)
+                LazyVGrid(columns: columns, spacing: Spacing.sm + 2) {
+                    ForEach(MealType.allCases, id: \.self) { tile($0) }
+                }
+            }
         }
         .environment(\.colorScheme, .dark)
         .screenIdentifier("nutrition-meals")
@@ -36,7 +51,7 @@ struct NutritionMealsGrid: View {
                     .contentTransition(.numericText(value: Double(eaten)))
             }
             .padding(.horizontal, Spacing.sm + 4).padding(.vertical, Spacing.sm + 2)
-            .frame(maxWidth: .infinity, minHeight: compact ? 82 : 102, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: compact ? 92 : 102, alignment: .leading)
             .background {
                 Color.black
                     .overlay { Image(meal.photoName).resizable().scaledToFill().offset(y: -Spacing.sm).scaleEffect(1.12) }

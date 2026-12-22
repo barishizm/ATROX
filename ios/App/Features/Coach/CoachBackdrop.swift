@@ -14,6 +14,8 @@ struct CoachBackdrop: View {
         GeometryReader { proxy in
             if scheme == .dark {
                 HeroPicture(art: .chalk, height: proxy.size.width * 1.25).offset(y: -lift)
+                    // On a short screen the words reach up over the weights.
+                    .opacity(proxy.size.height < 700 ? 0.4 : 1)
             } else {
                 Color.black
                     .overlay { TrainingArt.chalk.image.resizable().scaledToFill() }
