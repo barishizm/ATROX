@@ -34,7 +34,8 @@ struct NutritionSummaryCard: View {
     }
 
     private var ring: some View {
-        CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 132 : 166)
+        CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 124 : 152)
+            .padding(Spacing.sm)
             // The ring lights the ground it stands on.
             .background { Circle().fill(tint.opacity(0.22)).blur(radius: 48).scaleEffect(1.1).accessibilityHidden(true) }
     }

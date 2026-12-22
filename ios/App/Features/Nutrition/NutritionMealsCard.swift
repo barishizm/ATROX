@@ -39,9 +39,9 @@ struct NutritionMealsGrid: View {
             .frame(maxWidth: .infinity, minHeight: compact ? 82 : 102, alignment: .leading)
             .background {
                 Color.black
-                    .overlay { Image(meal.photoName).resizable().scaledToFill() }
+                    .overlay { Image(meal.photoName).resizable().scaledToFill().offset(y: -Spacing.sm).scaleEffect(1.12) }
                     .overlay {
-                        LinearGradient(colors: [.black.opacity(0), .black.opacity(0.85)], startPoint: UnitPoint(x: 0.5, y: 0.15), endPoint: .bottom)
+                        LinearGradient(colors: [.black.opacity(0), .black.opacity(0.92)], startPoint: UnitPoint(x: 0.5, y: 0.2), endPoint: .bottom)
                     }
             }
             .overlay(alignment: .bottomLeading) { if let share, share > 0 { meter(share) } }
