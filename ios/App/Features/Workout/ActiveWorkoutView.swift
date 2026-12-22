@@ -188,121 +188,6 @@ struct ActiveWorkoutView: View {
         model.cards.lazy.flatMap(\.rows).first { !$0.isCompleted }?.id
     }
 
-    // MARK: Finishing
-
-    private func finish() {
-        Task {
-            guard let result = await model.finish() else { return }
-            await presenter.finished(result, model: model, container: container)
-        }
-    }
-
-    @ViewBuilder
-    private func finishButtons(_ prompt: FinishPrompt) -> some View {
-        switch prompt {
-        case .confirm:
-            Button("workout.finish.action") { finish() }
-        case .openSets:
-            Button("workout.finish.deleteAndFinish") { finish() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        case .short:
-            Button("workout.finish.save") { finish() }
-            Button("workout.finish.discard", role: .destructive) { discard() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        case .empty:
-            Button("workout.finish.discard", role: .destructive) { discard() }
-            Button("workout.finish.goBack", role: .cancel) {}
-        }
-    }
-
-    private func discard() {
-        Task {
-            await model.cancel()
-            presenter.ended()
-        }
-    }
-
-    private static func finishTitle(_ prompt: FinishPrompt?) -> LocalizedStringKey {
-        switch prompt {
-        case .openSets(let count): "workout.finish.openSets.title \(count)"
-        case .short: "workout.finish.short.title"
-        case .empty: "workout.finish.empty.title"
-        case .confirm, nil: "workout.finish.confirm"
-        }
-    }
-
-    private static func finishMessage(_ prompt: FinishPrompt, completed: Int, total: Int) -> Text {
-        switch prompt {
-        case .confirm: Text("workout.finish.message \(completed) \(total)")
-        case .openSets: Text("workout.finish.openSets.message")
-        case .short(let open):
-            if open > 0 { Text("workout.finish.short.messageOpen \(open)") } else { Text("workout.finish.short.message") }
-        case .empty: Text("workout.finish.empty.message")
-        }
-    }
-
-    // MARK: Toolbar
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
-                .accessibilityLabel("workout.minimize")
-                .accessibilityIdentifier("workout-minimize")
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .principal) {
-            VStack(spacing: 0) {
-                Group {
-                    if model.title.isEmpty { Text("workout.title.default") } else { Text(verbatim: model.title) }
-                }
-                .font(DSFont.headline)
-                HStack(spacing: Spacing.xs) {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
-                            .accessibilityIdentifier("workout-elapsed")
-                    }
-                    if model.totalSetCount > 0 {
-                        Text(verbatim: "·")
-                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
-                    }
-                }
-                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
-            }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Toggle("settings.workout.keepAwake", isOn: $keepAwake)
-                Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
-            } label: { Image(systemName: "ellipsis.circle") }
-                .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
-                    Button("workout.cancel.action", role: .destructive) {
-                        Task {
-                            await model.cancel()
-                            presenter.ended()
-                        }
-                    }
-                }
-                .accessibilityLabel("workout.more")
-                .accessibilityIdentifier("workout-more")
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
-                .fontWeight(.semibold)
-                .confirmationDialog(
-                    Self.finishTitle(finishPrompt), isPresented: Binding(get: { finishPrompt != nil }, set: { if !$0 { finishPrompt = nil } }),
-                    titleVisibility: .visible, presenting: finishPrompt
-                ) { prompt in
-                    finishButtons(prompt)
-                } message: { prompt in
-                    Self.finishMessage(prompt, completed: model.completedSetCount, total: model.totalSetCount)
-                }
-                .accessibilityIdentifier("workout-finish")
-        }
-        .sharedBackgroundVisibility(.hidden)
-    }
-
     // MARK: Exercise header
 
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
@@ -584,4 +469,121 @@ extension ActiveWorkoutView {
     }
 
     private func applyKeepAwake() { WorkoutPreferences.setIdleTimerDisabled(keepAwake) }
+}
+
+extension ActiveWorkoutView {
+    // MARK: Finishing
+
+    private func finish() {
+        Task {
+            guard let result = await model.finish() else { return }
+            await presenter.finished(result, model: model, container: container)
+        }
+    }
+
+    @ViewBuilder
+    private func finishButtons(_ prompt: FinishPrompt) -> some View {
+        switch prompt {
+        case .confirm:
+            Button("workout.finish.action") { finish() }
+        case .openSets:
+            Button("workout.finish.deleteAndFinish") { finish() }
+            Button("workout.finish.goBack", role: .cancel) {}
+        case .short:
+            Button("workout.finish.save") { finish() }
+            Button("workout.finish.discard", role: .destructive) { discard() }
+            Button("workout.finish.goBack", role: .cancel) {}
+        case .empty:
+            Button("workout.finish.discard", role: .destructive) { discard() }
+            Button("workout.finish.goBack", role: .cancel) {}
+        }
+    }
+
+    private func discard() {
+        Task {
+            await model.cancel()
+            presenter.ended()
+        }
+    }
+
+    private static func finishTitle(_ prompt: FinishPrompt?) -> LocalizedStringKey {
+        switch prompt {
+        case .openSets(let count): "workout.finish.openSets.title \(count)"
+        case .short: "workout.finish.short.title"
+        case .empty: "workout.finish.empty.title"
+        case .confirm, nil: "workout.finish.confirm"
+        }
+    }
+
+    private static func finishMessage(_ prompt: FinishPrompt, completed: Int, total: Int) -> Text {
+        switch prompt {
+        case .confirm: Text("workout.finish.message \(completed) \(total)")
+        case .openSets: Text("workout.finish.openSets.message")
+        case .short(let open):
+            if open > 0 { Text("workout.finish.short.messageOpen \(open)") } else { Text("workout.finish.short.message") }
+        case .empty: Text("workout.finish.empty.message")
+        }
+    }
+
+    // MARK: Toolbar
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
+                .accessibilityLabel("workout.minimize")
+                .accessibilityIdentifier("workout-minimize")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .principal) {
+            VStack(spacing: 0) {
+                Group {
+                    if model.title.isEmpty { Text("workout.title.default") } else { Text(verbatim: model.title) }
+                }
+                .font(DSFont.headline)
+                HStack(spacing: Spacing.xs) {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
+                            .accessibilityIdentifier("workout-elapsed")
+                    }
+                    if model.totalSetCount > 0 {
+                        Text(verbatim: "·")
+                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
+                    }
+                }
+                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Toggle("settings.workout.keepAwake", isOn: $keepAwake)
+                Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
+            } label: { Image(systemName: "ellipsis.circle") }
+                .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
+                    Button("workout.cancel.action", role: .destructive) {
+                        Task {
+                            await model.cancel()
+                            presenter.ended()
+                        }
+                    }
+                }
+                .accessibilityLabel("workout.more")
+                .accessibilityIdentifier("workout-more")
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
+                .fontWeight(.semibold)
+                .confirmationDialog(
+                    Self.finishTitle(finishPrompt), isPresented: Binding(get: { finishPrompt != nil }, set: { if !$0 { finishPrompt = nil } }),
+                    titleVisibility: .visible, presenting: finishPrompt
+                ) { prompt in
+                    finishButtons(prompt)
+                } message: { prompt in
+                    Self.finishMessage(prompt, completed: model.completedSetCount, total: model.totalSetCount)
+                }
+                .accessibilityIdentifier("workout-finish")
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
 }

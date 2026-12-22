@@ -1,5 +1,5 @@
-@preconcurrency import DGCharts
 import DesignSystem
+@preconcurrency import DGCharts
 import SwiftUI
 import UIKit
 

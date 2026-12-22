@@ -52,13 +52,13 @@ struct WorkoutKeypadView: View {
                 .font(DSFont.numericLarge)
                 .monospacedDigit()
                 .accessibilityIdentifier("keypad-value")
-            Button { Task { await model.dismissKeypad() } } label: { 
+            Button { Task { await model.dismissKeypad() } } label: {
                 Image(systemName: "keyboard.chevron.compact.down").foregroundStyle(DSColor.textSecondary)
                     .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-                .accessibilityLabel("workout.keypad.close")
-                .accessibilityIdentifier("keypad-close")
+            .accessibilityLabel("workout.keypad.close")
+            .accessibilityIdentifier("keypad-close")
         }
     }
 

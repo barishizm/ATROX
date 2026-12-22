@@ -38,7 +38,7 @@ final class AppContainer {
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
     let modelContainer: ModelContainer?
     /// The device's store could not be opened; the app shows only that until opening it works. Set by `live()`.
-    private(set) var storeFailed = false
+    @ObservationIgnored var storeFailed = false
     /// Apple Health (P023); `UnavailableHealthService` where Health does not exist.
     let health: any HealthService
     /// Copies new Health weigh-ins in automatically once the user connected Health (`AppContainer+Health`).
@@ -314,23 +314,6 @@ final class AppContainer {
             if case let .failed(reason) = outcome { Log.app.error("Model update failed: \(reason)") }
         }
         await prepareScores()
-    }
-
-    private static func makeModelUpdater(config: SupabaseConfiguration, info: [String: Any]) -> ModelUpdater? {
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let defaults = UserDefaults.standard
-        let deviceKey = "ModelRolloutDeviceID"
-        let deviceId = defaults.string(forKey: deviceKey) ?? {
-            let id = UUID().uuidString
-            defaults.set(id, forKey: deviceKey)
-            return id
-        }()
-        return ModelUpdater(
-            source: SupabaseModelVersionSource(configuration: config),
-            directory: support.appendingPathComponent("ModelBundles", isDirectory: true),
-            appVersion: info["CFBundleShortVersionString"] as? String ?? "1.0.0",
-            deviceId: deviceId
-        )
     }
 
     /// Builds the onboarding model for the signed-in user; nil when there is no user or no local store.
@@ -628,116 +611,4 @@ final class AppContainer {
             onDeleted: { [weak self] in await self?.signOut() }
         )
     }
-
-    /// Production wiring.
-    static func live(bundle: Bundle = .main) -> AppContainer {
-        #if DEBUG
-        // UI tests run against an in-memory auth service instead of a real backend.
-        if ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth") {
-            // `-uitest-onboarded` starts signed in with a finished profile so tests can open the main tabs directly.
-            let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
-            let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
-            let fake = FakeAuthService(initial: onboarded ? .signedIn(user) : .signedOut)
-            let store = try? DataStore.inMemory()
-            if onboarded, let store { seedUITestData(in: store, userId: user.id) }
-            return AppContainer(
-                sessionService: AuthSessionService(auth: fake), authService: fake,
-                accountService: FakeAccountService(), modelContainer: store, health: uiTestHealth(),
-                catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
-                purchases: PurchaseService(store: FakeStoreClient())
-            )
-        }
-        #endif
-        let info = bundle.infoDictionary ?? [:]
-        let store = LocalStore.open(appGroupID: info["AppGroupID"] as? String)
-        guard let config = SupabaseConfiguration(
-            infoDictionary: info, urlScheme: info["AppURLScheme"] as? String
-        ) else {
-            Log.app.error("Supabase is not configured; running signed out. See docs/KURULUM.md.")
-            return finishing(AppContainer(
-                sessionService: debugSession(over: PlaceholderSessionService()), modelContainer: store,
-                catalog: store.map { CatalogService(modelContainer: $0) },
-                purchases: makePurchases(config: nil, accessToken: { nil })
-            ))
-        }
-        let apple = AppleIDTokenProvider()
-        let auth = SupabaseAuthService(configuration: config, apple: apple, google: GoogleIDTokenProvider())
-        let accessToken: SupabaseRemoteStore.AccessToken = { await auth.accessToken() }
-        // Apple users confirm once more with Apple so the server can revoke their Sign in with Apple tokens.
-        let appleCode: @Sendable () async -> String? = {
-            guard await auth.hasAppleIdentity() else { return nil }
-            return try? await apple.credential().authorizationCode
-        }
-        let account = SupabaseAccountService(configuration: config, accessToken: accessToken, appleAuthorizationCode: appleCode)
-        let remote = SupabaseRemoteStore(configuration: config, accessToken: accessToken)
-        let consentRemote = SupabaseConsentRemote(configuration: config, accessToken: accessToken)
-        let consentPusher = store.map { ConsentPusher(repository: SwiftDataConsentRepository(modelContainer: $0), remote: consentRemote) }
-        let coach = makeCoach(
-            config: config, accessToken: accessToken, refreshedToken: { await auth.refreshedAccessToken() }, consentPusher: consentPusher
-        )
-        return finishing(AppContainer(
-            sessionService: debugSession(over: AuthSessionService(auth: auth)), authService: auth, accountService: account, modelContainer: store,
-            health: HealthKitService(),
-            catalog: store.map { CatalogService(modelContainer: $0, remote: SupabaseCatalogRemote(configuration: config)) },
-            exerciseImageBaseURL: config.url.appendingPathComponent("storage/v1/object/public/exercise-images"),
-            contentRemote: SupabaseContentRemote(configuration: config, accessToken: accessToken),
-            recipePhotoBaseURL: config.url.appendingPathComponent("storage/v1/object/public/recipe-photos"),
-            sync: store.map { makeSync(store: $0, appGroupID: info["AppGroupID"] as? String, remote: remote) },
-            modelUpdater: makeModelUpdater(config: config, info: info), coach: coach,
-            social: SupabaseSocialService(configuration: config, accessToken: accessToken),
-            purchases: makePurchases(config: config, accessToken: accessToken),
-            contributionTransport: SupabaseContributionTransport(configuration: config, accessToken: accessToken),
-            consentPusher: consentPusher
-        ))
-    }
-
-    /// Debug builds keep the developer "Continue" session across launches (see `DebugSessionStore`).
-    private static func debugSession(over service: any SessionService) -> any SessionService {
-        #if DEBUG
-        DebugSessionService(base: service, store: DebugSessionStore())
-        #else
-        service
-        #endif
-    }
-
-    private static func finishing(_ container: AppContainer) -> AppContainer {
-        container.storeFailed = container.modelContainer == nil
-        #if DEBUG
-        container.debugSessionStore = DebugSessionStore()
-        let proSwitch = DebugProSwitch()
-        container.debugProSwitch = proSwitch
-        container.purchases.entitlements.debugForcesPro = proSwitch.isOn
-        #endif
-        return container
-    }
-
-    #if DEBUG
-    /// `-uitest-fake-health`: a Health with sample data; otherwise Health is absent and its buttons stay hidden.
-    private static func uiTestHealth() -> any HealthService {
-        guard ProcessInfo.processInfo.arguments.contains("-uitest-fake-health") else { return UnavailableHealthService() }
-        let birth = Calendar.current.date(byAdding: .year, value: -31, to: Date()) ?? Date()
-        // Today, so it is not older than the seeded weigh-in (imports start at the newest local day).
-        let weighIn = Date()
-        return FakeHealthService(
-            profile: HealthBodyProfile(heightCm: 182, weightKg: 84.5, birthDate: birth, sex: .male),
-            samples: [HealthWeightSample(date: weighIn, weightKg: 84.5, isFromThisApp: false)], activeEnergy: 412
-        )
-    }
-
-    /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async).
-    private static func seedUITestData(in container: ModelContainer, userId: UUID) {
-        let context = ModelContext(container)
-        let now = Date()
-        let birth = Calendar.current.date(byAdding: .year, value: -28, to: now) ?? now
-        context.insert(UserProfile(userId: userId, input: ProfileInput(
-            firstName: "Ada", lastName: "Lovelace", birthDate: birth, sex: .female, heightCm: 170,
-            experience: .twoToFiveYears, goal: .strength, weeklyFrequency: 4, equipmentAccess: .fullGym
-        )))
-        for (days, kg) in [(14.0, 62.0), (0.0, 61.0)] {
-            let date = now.addingTimeInterval(-days * 86_400)
-            context.insert(BodyMeasurement(userId: userId, input: MeasurementInput(date: date, weightKg: kg)))
-        }
-        try? context.save()
-    }
-    #endif
 }

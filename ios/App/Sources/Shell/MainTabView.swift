@@ -137,21 +137,7 @@ struct MainTabView: View {
         case .workout:
             NavigationStack(path: $workout.path) {
                 WorkoutRootView(router: workout)
-                    .navigationDestination(for: WorkoutRoute.self) { route in
-                        switch route {
-                        case .exerciseLibrary: LibraryView()
-                        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
-                        case .routines: RoutineListView()
-                        case .create: WorkoutCreateView()
-                        case .templates: TemplateListView()
-                        case .routine(let id): RoutineEditorView(routineId: id)
-                        case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
-                        case .history: HistoryView()
-                        case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
-                        case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
-                        case .weeklySummary: WeeklySummaryView()
-                        }
-                    }
+                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0) }
             }
             .environment(\.finishCreation) { [workout] in workout.popToRoot() }
             .id(locale.identifier)
@@ -176,6 +162,23 @@ struct MainTabView: View {
             .id(locale.identifier)
         case .profile:
             ProfileTabView(router: profile)
+        }
+    }
+
+    @ViewBuilder
+    private func workoutDestination(_ route: WorkoutRoute) -> some View {
+        switch route {
+        case .exerciseLibrary: LibraryView()
+        case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
+        case .routines: RoutineListView()
+        case .create: WorkoutCreateView()
+        case .templates: TemplateListView()
+        case .routine(let id): RoutineEditorView(routineId: id)
+        case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
+        case .history: HistoryView()
+        case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
+        case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
+        case .weeklySummary: WeeklySummaryView()
         }
     }
 
