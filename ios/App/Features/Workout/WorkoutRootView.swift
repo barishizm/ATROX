@@ -181,6 +181,9 @@ struct WorkoutRootView: View {
                 .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
                     targets = await container.nextTargets(for: hero.day)
                 }
+                if week.plannedCount == 0 {
+                    DayPickerList(routines: weekOrdered(model.routines, plan: model.plan), except: hero.day.id)
+                }
             } else if week.plannedCount == 0 {
                 DayPickerList(routines: weekOrdered(model.routines, plan: model.plan))
             } else {
@@ -220,21 +223,39 @@ struct WorkoutRootView: View {
 
     private var emptyBlock: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("workout.empty.title").dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text("workout.empty.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if case .suggestion(let program)? = today?.plan {
+                emptyTitle("workout.suggested.title", "workout.suggested.message")
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: program.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    Text("template.summary \(program.daysPerWeek) \(program.minutes)")
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
+                WorkoutActionButton("workout.suggested.open") { router.push(.template(id: program.templateId)) }
+                    .accessibilityIdentifier("workout-suggested")
+                WorkoutQuietButton(title: "workout.suggested.own", systemImage: "plus") { router.push(.create) }
+                    .accessibilityIdentifier("workout-create")
+            } else {
+                emptyTitle("workout.empty.title", "workout.empty.message")
+                WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
+                    .accessibilityIdentifier("workout-create")
             }
-            WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
-                .accessibilityIdentifier("workout-create")
             if (today?.facts?.finishedWorkouts ?? 0) == 0 {
                 WorkoutQuietButton(title: "import.empty.button") { container.importRequest = ImportRequest() }
                     .accessibilityIdentifier("workout-import")
             }
         }
         .padding(.top, Spacing.md)
+    }
+
+    private func emptyTitle(_ title: LocalizedStringKey, _ message: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(title).dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: - Programs

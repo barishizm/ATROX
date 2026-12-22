@@ -75,6 +75,34 @@ struct TemplateListView: View {
     }
 }
 
+/// A template opened on its own, from the program suggested on the Workout tab.
+struct TemplateView: View {
+    let id: String
+    @Environment(AppContainer.self) private var container
+    @State private var model: TemplateListModel?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let model, let template = model.template(id: id) {
+                TemplateDetailView(model: model, template: template)
+            } else if failed {
+                ErrorState(message: "template.error.load") { Task { await prepare() } }
+            } else {
+                LoadingState()
+            }
+        }
+        .workoutScreen()
+        .task { await prepare() }
+    }
+
+    private func prepare() async {
+        guard model == nil else { return }
+        model = await container.makeTemplateListModel()
+        failed = model?.template(id: id) == nil
+    }
+}
+
 /// One template: who it is for, the days with their exercises (as personalized for the user) and "use this".
 struct TemplateDetailView: View {
     let model: TemplateListModel
@@ -176,7 +204,7 @@ struct TemplateDetailView: View {
                 Text(verbatim: model.exerciseName(shownId, languageCode: languageCode))
                     .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
-                Text("template.exercise.target \(target.sets) \(target.repsMin) \(target.repsMax)")
+                Text(verbatim: "\(target.sets) × " + (target.repsMin == target.repsMax ? "\(target.repsMin)" : "\(target.repsMin)–\(target.repsMax)"))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             if exercise.isFlagged, !useAlternatives {

@@ -197,7 +197,8 @@ struct ExerciseScoreView: View {
                 .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             }
             .buttonStyle(.plain)
-            .disabled(model.reasons.isEmpty)
+            // Not `disabled`: that would grey out the text, which still says something.
+            .allowsHitTesting(!model.reasons.isEmpty)
             .accessibilityIdentifier("score-confidence")
             if showsReasons {
                 VStack(alignment: .leading, spacing: Spacing.xs) {

@@ -122,6 +122,15 @@ public actor TrainingStats {
         )
     }
 
+    /// When each program day was last trained.
+    public func lastTrainedByDay(userId: UUID) -> [UUID: Date] {
+        let context = ModelContext(modelContainer)
+        // Newest first, so the first date of a day is its last.
+        return Dictionary(finishedWorkouts(context: context, userId: userId).compactMap { workout in
+            workout.routineDayId.map { ($0, workout.startedAt) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// The routine day trained last within one routine.
     public func lastRoutineDayId(userId: UUID, routineId: UUID) -> UUID? {
         let context = ModelContext(modelContainer)

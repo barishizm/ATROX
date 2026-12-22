@@ -360,6 +360,8 @@ final class ScreenTourUITests: XCTestCase {
         shot("first-screen", after: 2)
         tap("tab-workout", in: app)
         shot("first-workout", after: 1.5)
+        tap("workout-suggested", in: app)
+        shot("suggested-program", after: 1.5)
     }
 
     /// The same as a guest who finished the questions and has trained.

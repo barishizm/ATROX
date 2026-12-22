@@ -263,20 +263,26 @@ struct DayPickerList: View {
     let entries: [Entry]
     @Environment(\.locale) private var locale
 
-    init(routines: [RoutineSnapshot]) {
+    /// Under the day whose turn it is: the others, with a plain title.
+    private let isAddition: Bool
+
+    init(routines: [RoutineSnapshot], except shown: UUID? = nil) {
+        isAddition = shown != nil
         entries = routines.flatMap { routine in routine.days.map { Entry(routine: routine, day: $0) } }
-            .filter { !$0.day.exercises.isEmpty }
+            .filter { !$0.day.exercises.isEmpty && $0.day.id != shown }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            VStack(alignment: .leading, spacing: 0) {
+            if isAddition {
+                if !entries.isEmpty { WorkoutSectionTitle("workout.pick.other") }
+            } else { VStack(alignment: .leading, spacing: 0) {
                 Text("workout.pick.title").dsHero().foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                 Text("workout.pick.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-            }
+            } }
             VStack(spacing: 0) {
                 ForEach(entries) { entry in
                     Divider().overlay(DSColor.separator)
@@ -284,7 +290,7 @@ struct DayPickerList: View {
                         .buttonStyle(RowPressStyle())
                         .accessibilityIdentifier("today-pick-day")
                 }
-                Divider().overlay(DSColor.separator)
+                if !entries.isEmpty { Divider().overlay(DSColor.separator) }
             }
         }
         .accessibilityElement(children: .contain)

@@ -539,6 +539,22 @@
         }
       }
     },
+    "widget.sample.level" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İleri"
+          }
+        }
+      }
+    },
     "widget.score.description" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -627,13 +643,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open ATROX to sign in"
+            "value" : "Open ATROX to get started"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş yapmak için ATROX'u aç"
+            "value" : "Başlamak için ATROX'u aç"
           }
         }
       }
@@ -676,15 +692,39 @@
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld exercises"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld hareket"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hareket"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hareket"
+                }
+              }
+            }
           }
         }
       }

@@ -177,6 +177,7 @@ struct MainTabView: View {
         case .routines: RoutineListView()
         case .create: WorkoutCreateView()
         case .templates: TemplateListView()
+        case .template(let id): TemplateView(id: id)
         case .routine(let id): RoutineEditorView(routineId: id)
         case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
         case .history: HistoryView()

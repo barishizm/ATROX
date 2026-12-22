@@ -12,6 +12,10 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         var isProvisional: Bool
         /// Points gained or lost over the last 30 days; nil when there is nothing to compare with.
         var change: Int?
+        /// The level's name in the app's language and its place from Beginner (0) to Elite (5). Optional: a snapshot
+        /// written before they existed still reads.
+        var levelName: String?
+        var level: Int?
     }
 
     struct PlannedDay: Codable, Equatable, Sendable, Identifiable {
@@ -20,6 +24,8 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         var routineName: String
         var dayName: String
         var exerciseCount: Int
+        /// The first exercises, in order; nil in a snapshot written before they existed.
+        var exercises: [String]?
         var id: UUID { dayId }
     }
 

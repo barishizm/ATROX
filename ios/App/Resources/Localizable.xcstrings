@@ -16028,18 +16028,17 @@
       }
     },
     "onboarding.goal.title" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What's your main goal?"
+            "value" : "What are your goals?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana hedefin ne?"
+            "value" : "Hedeflerin neler?"
           }
         }
       }
@@ -25101,23 +25100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekipmanına göre değiştirildi"
-          }
-        }
-      }
-    },
-    "template.exercise.target %lld %lld %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld × %2$lld–%3$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld × %2$lld–%3$lld"
           }
         }
       }
@@ -40772,6 +40754,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçen sefer %@"
+          }
+        }
+      }
+    },
+    "workout.pick.other" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or another day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya da başka bir gün"
+          }
+        }
+      }
+    },
+    "workout.suggested.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It fits the days, equipment and goal you told us. Every exercise can be changed."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söylediğin güne, ekipmana ve hedefe uyuyor. Her hareketi değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "workout.suggested.open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the program"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programı gör"
+          }
+        }
+      }
+    },
+    "workout.suggested.own" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build my own"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendim oluşturayım"
+          }
+        }
+      }
+    },
+    "workout.suggested.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A program for you"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sana uygun program"
           }
         }
       }

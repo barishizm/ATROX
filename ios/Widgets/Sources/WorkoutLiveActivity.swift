@@ -50,6 +50,16 @@ enum LiveStyle {
     static let accent = Color(red: 0x8C / 255, green: 0xAD / 255, blue: 0xFA / 255)
     static let accentFill = Color(red: 0x3A / 255, green: 0x6B / 255, blue: 0xE0 / 255)
     static let background = Color(red: 0x16 / 255, green: 0x18 / 255, blue: 0x1D / 255)
+    /// `Palette.dark.levels`, Beginner to Elite.
+    private static let levels: [(Double, Double, Double)] = [
+        (0x9A, 0xA3, 0xB2), (0x5B, 0xB8, 0xF0), (0x4F, 0xCD, 0xB4), (0xE9, 0xB9, 0x49), (0xF0, 0x90, 0x4A), (0xB7, 0x9A, 0xF5),
+    ]
+
+    static func level(_ index: Int?) -> Color {
+        guard let index, levels.indices.contains(index) else { return accent }
+        let (red, green, blue) = levels[index]
+        return Color(red: red / 255, green: green / 255, blue: blue / 255)
+    }
 }
 
 // MARK: Content

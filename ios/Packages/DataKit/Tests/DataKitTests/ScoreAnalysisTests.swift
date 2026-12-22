@@ -142,6 +142,23 @@ private let roles: [String: MuscleRoles] = [
         #expect(NextWorkout.pick(routine: routine, weekdayPlan: [:], weekday: 3, lastDayId: nil)?.id == ids[0])
         #expect(NextWorkout.pick(routine: routine, weekdayPlan: [4: UUID()], weekday: 4, lastDayId: ids[1])?.id == ids[2])
     }
+
+    @Test func theNextPlannedDayIsTodaysUntilItIsTrained() {
+        let push = UUID(), pull = UUID()
+        let plan = [2: push, 5: pull]
+        #expect(NextWorkout.planned(plan, weekday: 2, trainedToday: false) == push)
+        #expect(NextWorkout.planned(plan, weekday: 2, trainedToday: true) == pull)
+        #expect(NextWorkout.planned(plan, weekday: 6, trainedToday: false) == push, "over the end of the week")
+        #expect(NextWorkout.planned([2: push], weekday: 2, trainedToday: true) == push, "next week again")
+        #expect(NextWorkout.planned([:], weekday: 2, trainedToday: false) == nil)
+    }
+
+    @Test func aRotationContinuesWithTheDayTrainedLongestAgo() {
+        let a = UUID(), b = UUID(), old = UUID(), now = Date()
+        func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
+        #expect(NextWorkout.rotation(lastTrained: [a: ago(2), b: ago(4), old: ago(60)], now: now) == b)
+        #expect(NextWorkout.rotation(lastTrained: [a: ago(2), old: ago(60)], now: now) == nil, "one day is not a rotation")
+    }
 }
 
 @Suite struct ScoreAnalysisModelTests {

@@ -233,4 +233,18 @@ public enum NextWorkout {
         if let last = lastDayId, let index = days.firstIndex(where: { $0.id == last }) { return days[(index + 1) % days.count] }
         return days[0]
     }
+
+    /// The day the weekly plan holds next: today's while it is still to do, else the first one after today.
+    /// Weekdays are `Calendar`'s (1 = Sunday).
+    public static func planned(_ plan: [Int: UUID], weekday: Int, trainedToday: Bool) -> UUID? {
+        ((trainedToday ? 1 : 0)...7).lazy.compactMap { plan[(weekday - 1 + $0) % 7 + 1] }.first
+    }
+
+    /// Without a plan: the day whose turn it is in the rotation someone keeps on their own, the one trained longest ago.
+    /// Needs two days trained lately; one alone is not a rotation, and a day given up weeks ago is not part of it.
+    public static func rotation(lastTrained: [UUID: Date], now: Date) -> UUID? {
+        let recent = lastTrained.filter { now.timeIntervalSince($0.value) < 28 * 86_400 }
+        guard recent.count > 1 else { return nil }
+        return recent.min { ($0.value, $0.key.uuidString) < ($1.value, $1.key.uuidString) }?.key
+    }
 }
