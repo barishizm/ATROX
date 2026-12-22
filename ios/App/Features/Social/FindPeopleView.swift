@@ -69,8 +69,12 @@ struct FindPeopleView: View {
             .profileColumn()
         }
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("social.search.prompt"))
-        .textInputAutocapitalization(.never)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            FlatSearchField(prompt: "social.search.prompt", text: $query, identifier: "people-search")
+                .padding(.horizontal, Spacing.md)
+                .padding(.bottom, Spacing.sm)
+                .background(Color.black)
+        }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }

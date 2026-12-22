@@ -117,7 +117,7 @@ private final class Clock: @unchecked Sendable {
 
     @Test func showsVolumeDurationAndRecords() async throws {
         let (model, _) = try await makeModel()
-        #expect(model.volumeText == "1000")
+        #expect(model.volumeText == "1.000")
         #expect(model.durationText == "30:00")
         #expect(model.recordRows.map(\.exercise) == ["Bench Press"])
         #expect(model.recordRows.first?.valueText == "100 kg")
@@ -125,7 +125,7 @@ private final class Clock: @unchecked Sendable {
 
     @Test func volumeFollowsTheDisplayUnit() async throws {
         let (model, _) = try await makeModel(unit: .pounds)
-        #expect(model.volumeText == "2204,6")
+        #expect(model.volumeText == "2.204,6")
         #expect(model.recordRows.first?.valueText.hasSuffix("lb") == true)
     }
 

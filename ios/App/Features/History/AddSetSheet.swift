@@ -61,7 +61,7 @@ struct AddSetSheet: View {
             saveButton.background(DSColor.surface)
         }
         .background(DSColor.surface)
-        .presentationDetents([.fraction(0.82)])
+        .flatSheet([.fraction(0.82)])
         .presentationDragIndicator(.visible)
         .onAppear { focus = .weight }
         .alert("addset.error", isPresented: $failed) { Button("routine.action.ok", role: .cancel) {} }

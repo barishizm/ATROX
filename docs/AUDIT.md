@@ -30,11 +30,11 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 
 | # | Sev | Finding | Status |
 |---|---|---|---|
-| U1 | P1 | No use without an account. Contradicts App Review 5.1.1(v) and puts a sign-up wall in front of a feature that works offline. | open |
-| U2 | P1 | After sign-up, the first screen of the app is a second full-screen questionnaire ("Part 2 of sign-up", food). Eleven questions, two consents and the sign-up come before it. | open |
+| U1 | P1 | No use without an account. Contradicts App Review 5.1.1(v) and puts a sign-up wall in front of a feature that works offline. | fixed |
+| U2 | P1 | After sign-up, the first screen of the app is a second full-screen questionnaire ("Part 2 of sign-up", food). Eleven questions, two consents and the sign-up come before it. | fixed |
 | U3 | P1 | A lifter coming from another app starts at zero: no import. The export is JSON only. | open |
-| U4 | P2 | The bar of a minimised workout shows neither the rest countdown nor what comes next. | open |
-| U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | open |
+| U4 | P2 | The bar of a minimised workout shows neither the rest countdown nor what comes next. | fixed |
+| U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | fixed |
 | U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |
 | U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. To check screen by screen. | open |
 | U9 | P2 | The exercise score page's distribution chart is unreadable: level labels overlap ("DEVINTADV"), "Median" sits on the axis value, the marker's label is cut to a blue bar. It repeats what the dot field above it says. | open |

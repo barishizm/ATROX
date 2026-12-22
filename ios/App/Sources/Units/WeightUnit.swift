@@ -25,6 +25,12 @@ enum WeightUnit: String, CaseIterable, Codable, Sendable {
 }
 
 enum WeightFormat {
+    /// A load on the bar: quarter kilos count ("31,25 kg"), so what a set shows is what is put on.
+    static func load(kilograms: Double, unit: WeightUnit, locale: Locale) -> String {
+        let number = unit.value(fromKilograms: kilograms).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        return "\(number) \(unit.symbol)"
+    }
+
     /// "82,5 kg" / "220.5 lb" — at most one decimal, locale-aware separator.
     static func string(kilograms: Double, unit: WeightUnit, locale: Locale) -> String {
         let value = unit.value(fromKilograms: kilograms)

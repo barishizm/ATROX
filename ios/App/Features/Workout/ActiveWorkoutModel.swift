@@ -231,6 +231,11 @@ final class ActiveWorkoutModel {
         return names.isEmpty ? nil : names.joined(separator: ", ")
     }
 
+    /// The exercise of the set to do now.
+    var currentExerciseName: String? {
+        order?.currentExercise.flatMap { session.exercise($0) }.map { name(of: $0.ref) }
+    }
+
     /// The set to do now.
     var currentSetId: UUID? { order?.current }
 

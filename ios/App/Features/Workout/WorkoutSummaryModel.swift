@@ -147,10 +147,12 @@ final class WorkoutSummaryModel {
     static func number(_ value: Double, separator: String, maxFraction: Int = 1) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.usesGroupingSeparator = false
+        formatter.decimalSeparator = separator
+        formatter.groupingSeparator = separator == "," ? "." : ","
+        formatter.usesGroupingSeparator = true
+        formatter.groupingSize = 3
         formatter.maximumFractionDigits = maxFraction
         formatter.minimumFractionDigits = 0
-        return (formatter.string(from: NSNumber(value: value)) ?? "0").replacingOccurrences(of: ".", with: separator)
+        return formatter.string(from: NSNumber(value: value)) ?? "0"
     }
 }

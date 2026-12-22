@@ -1,12 +1,12 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 03:30.
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 03:50.
 
 ## Kısa özet
 
 Uygulama zaten olgundu; bu çalışma onu baştan kurmuyor, zayıf yerlerini bulup düzeltiyor. İlk saatte üç veri kaybı/erişim
-sorunu, set kaydının akışı, hareket araması ve yanlış bir "takıldın" uyarısı düzeltildi. Sırada hesapsız kullanım ve
-Strong/Hevy geçmişini içe aktarma var.
+sorunu, set kaydının akışı, hareket araması ve yanlış bir "takıldın" uyarısı düzeltildi. Sırada Strong/Hevy geçmişini
+içe aktarma var.
 
 **Bilmen gereken bir olay:** İlk test koşum, simülatördeki geliştirici hesabının 50 antrenmanını sildi. Sebep uygulamadaki
 gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günlüğünden geri yükledim ve kontrol ettim: 50 antrenman,
@@ -23,6 +23,12 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 5 | Set kaydı | Tuş takımındaki ✓ seti bitirip dinlenmeyi başlatıyor. Süpersette sıra eşe geçiyor, dinlenme tur sonunda. | Testler + ekran görüntüsü |
 | 6 | Geri al | Silinen veya değiştirilen hareket ve set 6 saniye boyunca geri alınabiliyor. | Testler + ekran görüntüsü |
 | 7 | Yanlış plato uyarısı | Ağır/hafif gün düzeninde ilerleyen kişiye "takıldın" denmiyor. | Testler + ekran görüntüsü |
+| 8 | Hesapsız kullanım | Kayıt ekranında "Hesapsız devam et" var. Sonradan hesap açınca her şey hesaba taşınıyor. Apple'ın 5.1.1(v) kuralı bunu istiyor. | Yarım kalan giriş dahil 6 senaryo testi + ekran görüntüsü |
+| 9 | İkinci anket kalktı | Kayıttan sonra tam ekran beslenme anketi açılmıyor; "Günlük hedef belirle"ye basınca geliyor. | Test + ekran görüntüsü |
+| 10 | Düz arama ve sayfalar | Arama alanı listenin üstünde yüzmüyor; küçültülmüş antrenman çubuğu dinlenme süresini ve sıradaki hareketi gösteriyor; 31,25 kg artık 31,2 görünmüyor. | Ekran görüntüsü |
+
+Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim eklediğim). Dokuzu testleriyle düzeltildi; biri
+(eski ortak favori listesinin hangi hesaba ait olduğu bilinemiyor) yalnızca eski TestFlight kullanıcılarını etkiliyor.
 
 ## Alanların durumu
 
@@ -40,7 +46,7 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 519, DataKit 566, StrengthKit 91, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
+Derleme başarılı. Testler: uygulama 527, DataKit 574, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
 
 ## Gerçek cihazda bakman gerekenler
 

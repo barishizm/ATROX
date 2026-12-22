@@ -475,7 +475,7 @@ extension ActiveWorkoutView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } } }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 
     private func applyKeepAwake() { WorkoutPreferences.setIdleTimerDisabled(keepAwake) }

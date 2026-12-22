@@ -23,6 +23,7 @@ import Testing
         #expect(WeightFormat.string(kilograms: 82.5, unit: .kilograms, locale: en) == "82.5 kg")
         #expect(WeightFormat.string(kilograms: 82.5, unit: .kilograms, locale: tr) == "82,5 kg")
         #expect(WeightFormat.string(kilograms: 80, unit: .kilograms, locale: en) == "80 kg")
+        #expect(WeightFormat.load(kilograms: 31.25, unit: .kilograms, locale: tr) == "31,25 kg", "a load is never rounded off")
     }
 
     @Test func formatsPoundsAndTrimsToOneDecimal() {

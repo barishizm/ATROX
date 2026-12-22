@@ -141,6 +141,6 @@ struct InsightSuggestionsSheet: View {
                     .padding(.horizontal, Spacing.md).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

@@ -194,9 +194,9 @@ final class ProgressModel {
 
     /// "+2,3 %" (a fraction in, percent text out).
     nonisolated static func percentText(_ fraction: Double, locale: Locale) -> String {
-        let value = fraction * 100
+        let value = (fraction * 1000).rounded() / 10
         let number = abs(value).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
-        return (value < 0 ? "−" : "+") + number + " %"
+        return (value < 0 ? "−" : value > 0 ? "+" : "") + number + " %"
     }
 
     /// The point nearest in time to where the finger is (chart value reading).

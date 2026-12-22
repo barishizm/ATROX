@@ -46,9 +46,12 @@ struct LibraryView: View {
             case .loaded: list(model)
             }
         }
-        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "library.search.prompt")
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            FlatSearchField(prompt: "library.search.prompt", text: $model.query, identifier: "library-search")
+                .padding(.horizontal, Spacing.md)
+                .padding(.bottom, Spacing.sm)
+                .background(Color.black)
+        }
         .toolbar { toolbar(model) }
         .sheet(isPresented: $showFilters) { LibraryFilterSheet(model: model) }
         .sheet(item: $creating) { form in
@@ -189,12 +192,14 @@ struct LibraryView: View {
             .accessibilityValue(model.filter.isActive ? Text(verbatim: "\(model.filter.activeCount)") : Text(verbatim: ""))
             .accessibilityIdentifier("library-filter-button")
         }
+        .sharedBackgroundVisibility(.hidden)
         if model.canCreateCustom {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { startCreating(model) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("library.custom.add")
                     .accessibilityIdentifier("library-add-custom")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         if onAdd != nil {
             ToolbarItem(placement: .topBarLeading) {
@@ -270,6 +275,7 @@ struct LibraryFilterSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("library.filter.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -279,7 +285,7 @@ struct LibraryFilterSheet: View {
                 ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() } }
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
     }
 }
 

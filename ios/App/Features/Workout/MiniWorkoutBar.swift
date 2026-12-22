@@ -12,15 +12,15 @@ struct MiniWorkoutBar: View {
                 Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(DSColor.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("workout.mini.title").font(DSFont.callout)
+                    Group {
+                        if let name = model.currentExerciseName { Text(verbatim: name) } else { Text("workout.mini.title") }
+                    }
+                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                     Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
                         .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
-                Spacer()
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
-                        .font(DSFont.headline).monospacedDigit()
-                }
+                Spacer(minLength: 0)
+                TimelineView(.periodic(from: .now, by: 1)) { context in clock(at: context.date) }
                 Image(systemName: "chevron.up").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.md)
@@ -29,6 +29,23 @@ struct MiniWorkoutBar: View {
         .buttonStyle(.plain)
         .accessibilityLabel("workout.mini.open")
         .accessibilityIdentifier("workout-mini-bar")
+    }
+
+    /// While resting the countdown is what matters; otherwise how long the workout has been going.
+    @ViewBuilder
+    private func clock(at date: Date) -> some View {
+        if model.rest.isRunning {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "timer").accessibilityHidden(true)
+                Text(verbatim: ActiveWorkoutFormat.clock(model.rest.remaining(at: date).rounded(.up)))
+            }
+            .font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("workout.rest.title")
+        } else {
+            Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: date)))
+                .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+        }
     }
 }
 

@@ -194,7 +194,7 @@ final class ScreenTourUITests: XCTestCase {
         app.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: labels)).firstMatch.tap()
         shot("library", after: 2)
         if tap("library-filter-button", in: app) { shot("library-filter"); app.swipeDown(velocity: .fast) }
-        let search = app.searchFields.firstMatch
+        let search = app.textFields["library-search"]
         if search.waitForExistence(timeout: 3) { search.tap(); search.typeText("bench"); shot("library-search") }
         if tap("library-row-barbell-bench-press-medium-grip", in: app) {
             pages("exercise-detail", in: app, 2)

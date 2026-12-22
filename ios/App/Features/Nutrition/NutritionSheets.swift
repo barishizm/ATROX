@@ -28,7 +28,7 @@ private struct InputSheet<Content: View>: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
     }
 }
 
@@ -61,7 +61,7 @@ struct FastPlanSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } } }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }
 

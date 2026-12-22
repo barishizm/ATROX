@@ -20,11 +20,13 @@ struct HistoryContext: Sendable {
     func weightText(_ kg: Double) -> String { WeightFormat.string(kilograms: kg, unit: unit, locale: locale) }
 
     /// "100 kg × 5" for a set.
-    func setText(_ input: SetInput) -> String { "\(weightText(input.weightKg)) × \(input.reps)" }
+    func setText(_ input: SetInput) -> String { "\(loadText(input.weightKg)) × \(input.reps)" }
+
+    private func loadText(_ kg: Double) -> String { WeightFormat.load(kilograms: kg, unit: unit, locale: locale) }
 
     /// The next session's target of an exercise: "62,5 kg × 8", or "× 12" for a bodyweight movement.
     func targetText(_ suggestion: ProgressionSuggestion) -> String {
-        suggestion.weightKg > 0 ? "\(weightText(suggestion.weightKg)) × \(suggestion.reps)" : "× \(suggestion.reps)"
+        suggestion.weightKg > 0 ? "\(loadText(suggestion.weightKg)) × \(suggestion.reps)" : "× \(suggestion.reps)"
     }
 
     /// "1 h 05 min" / "42 min".

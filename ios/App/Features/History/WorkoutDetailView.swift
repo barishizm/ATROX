@@ -331,6 +331,6 @@ private struct SetEditSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

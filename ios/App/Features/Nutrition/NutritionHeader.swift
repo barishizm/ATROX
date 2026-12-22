@@ -117,6 +117,6 @@ struct NutritionCalendarSheet: View {
                     ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
                 }
         }
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }

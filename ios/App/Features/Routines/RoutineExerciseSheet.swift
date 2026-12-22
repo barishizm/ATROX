@@ -75,7 +75,7 @@ struct RoutineExerciseSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .flatSheet([.medium, .large])
     }
 
     private var result: RoutineExerciseInput {

@@ -100,6 +100,6 @@ struct RestNotificationPrimerView: View {
                 .accessibilityIdentifier("rest-primer-later")
         }
         .padding(Spacing.lg)
-        .presentationDetents([.medium])
+        .flatSheet([.medium])
     }
 }
