@@ -1,20 +1,27 @@
 import DesignSystem
 import SwiftUI
 
-/// The photograph behind the coach's first screens: no person in it, the coach is an AI. Only in the dark appearance; on white
-/// the picture would be a black block behind dark text.
+/// The photograph behind the coach's first screens: no person in it, the coach is an AI. On black the words stand on the
+/// picture; in the light appearance it is a shorter picture above them.
 struct CoachBackdrop: View {
     /// Moves the picture up where the words need more of the page.
     var lift: CGFloat = 0
+    /// Height of the picture in the light appearance, as a part of the page's width.
+    var lightHeight: CGFloat = 0.8
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if scheme == .dark {
-            GeometryReader { proxy in
+        GeometryReader { proxy in
+            if scheme == .dark {
                 HeroPicture(art: .chalk, height: proxy.size.width * 1.25).offset(y: -lift)
+            } else {
+                Color.black
+                    .overlay { TrainingArt.chalk.image.resizable().scaledToFill() }
+                    .frame(width: proxy.size.width, height: proxy.size.width * lightHeight)
+                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
             }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
         }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }

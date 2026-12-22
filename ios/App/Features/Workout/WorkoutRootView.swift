@@ -99,7 +99,7 @@ struct WorkoutRootView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if model.routines.isEmpty {
-                    PhotoHero(art: .full, topInset: headerBottom) { emptyBlock }
+                    PhotoHero(art: .full, topInset: headerBottom, hasPinnedHeader: true) { emptyBlock }
                     scoreCard
                 } else {
                     switch tab {
@@ -201,7 +201,7 @@ struct WorkoutRootView: View {
         if let selected {
             let hero = heroDay(for: selected, week: week, routines: model.routines)
             let isUnplanned = week.plannedCount == 0
-            PhotoHero(art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom) {
+            PhotoHero(art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, hasPinnedHeader: true) {
                 Group {
                     if let hero {
                         DayHeadline(

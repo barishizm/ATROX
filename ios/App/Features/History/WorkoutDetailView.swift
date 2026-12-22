@@ -96,12 +96,13 @@ struct WorkoutDetailView: View {
             .workoutListRow()
         }
         .listStyle(.insetGrouped)
-        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.y = y }
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) {
             if !model.isEditing {
                 ListHeroPicture(art: TrainingArt.of(workout, items: items), height: heroHeight, shift: shift).transition(.opacity)
             }
         }
+        .barsOnPhoto(!model.isEditing && shift.isUnderBars)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
     }

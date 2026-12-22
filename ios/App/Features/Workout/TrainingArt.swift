@@ -74,7 +74,11 @@ struct PhotoHero<Content: View>: View {
     let topInset: CGFloat
     /// Free picture between the header and the words.
     var opening: CGFloat = 184
+    /// The page has its own header, which gets a ground as soon as the page moves; the bars then leave the picture early.
+    var hasPinnedHeader = false
     @ViewBuilder let content: () -> Content
+    /// The bars at the top stand on the picture, so they are written in white in the light appearance too.
+    @State private var isUnderBars = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) { content() }
@@ -94,7 +98,17 @@ struct PhotoHero<Content: View>: View {
                 .accessibilityHidden(true)
             }
             .environment(\.colorScheme, .dark)
+            .onGeometryChange(for: Bool.self, of: { proxy in
+                let frame = proxy.frame(in: .global)
+                return hasPinnedHeader ? frame.minY > topInset - Spacing.md : frame.maxY > topInset
+            }, action: { isUnderBars = $0 })
+            .barsOnPhoto(isUnderBars)
     }
+}
+
+extension View {
+    /// Status bar and toolbar in white while a photograph lies behind them.
+    func barsOnPhoto(_ isOn: Bool) -> some View { toolbarColorScheme(isOn ? .dark : nil, for: .navigationBar) }
 }
 
 /// The picture of a hero with its fades, `height` tall from the top edge of the screen.
@@ -138,7 +152,15 @@ struct HeroPicture: View {
 /// How far a `List` has scrolled, read only by the picture behind it, so the rows are not laid out again on every frame.
 @MainActor @Observable
 final class ScrollShift {
-    var y: CGFloat = 0
+    private(set) var y: CGFloat = 0
+    /// The photograph still reaches the bars at the top.
+    private(set) var isUnderBars = true
+
+    func move(to y: CGFloat, height: CGFloat) {
+        self.y = y
+        let under = height - y > 110
+        if under != isUnderBars { isUnderBars = under }
+    }
 }
 
 /// The photograph behind a `List`, whose rows cannot reach the edges of the screen: it follows the page.

@@ -50,6 +50,7 @@ struct CoachChatView: View {
         .background(alignment: .top) {
             if session.messages.isEmpty, model.threadPage == nil { CoachBackdrop().transition(.opacity) }
         }
+        .barsOnPhoto(session.messages.isEmpty && model.threadPage == nil)
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")

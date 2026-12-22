@@ -107,8 +107,9 @@ struct RoutineDayView: View {
         .listSectionSpacing(Spacing.xs)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
-        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.y = y }
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) { ListHeroPicture(art: art(of: day, model: model), height: heroHeight, shift: shift) }
+        .barsOnPhoto(shift.isUnderBars)
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
         .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {
