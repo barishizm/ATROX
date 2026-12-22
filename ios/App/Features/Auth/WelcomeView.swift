@@ -162,10 +162,12 @@ struct WelcomeView: View {
 /// How to get in: Apple first (per Apple's guidelines), then Google, then e-mail. Same screen for
 /// sign-up and sign-in; only the mascot's line and the e-mail destination differ.
 struct AuthMethodsView: View {
+    @Environment(AppContainer.self) private var container
     let model: AuthFlowModel
     let mode: AuthMode
     /// Shown as the first screen (no intro in front of it): offer a way over to sign-in.
     var isRoot = false
+    var onCancel: (() -> Void)?
     var legal: LegalLinks = .current
 
     var body: some View {
@@ -177,6 +179,7 @@ struct AuthMethodsView: View {
                     mascotWidth: 160
                 )
                 actions
+                if mode == .signUp, !container.isGuest { withoutAccount }
                 LegalLinksView(links: legal)
                 #if DEBUG
                 if isRoot { AuthDebugTools() }
@@ -188,9 +191,30 @@ struct AuthMethodsView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(DSColor.background)
-        .toolbar(isRoot ? .hidden : .automatic, for: .navigationBar)
+        .toolbar(isRoot && onCancel == nil ? .hidden : .automatic, for: .navigationBar)
+        .toolbar {
+            if let onCancel {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.cancel", action: onCancel).accessibilityIdentifier("account-sheet-cancel")
+                }
+            }
+        }
         .onAppear { model.clearError() }
-        .accessibilityIdentifier(mode == .signUp ? "auth-methods-signup" : "auth-methods-signin")
+        .screenIdentifier(mode == .signUp ? "auth-methods-signup" : "auth-methods-signin")
+    }
+
+    private var withoutAccount: some View {
+        VStack(spacing: Spacing.xs) {
+            Button { container.startGuest() } label: {
+                Text("guest.start").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(model.isBusy)
+            .accessibilityIdentifier("welcome-guest")
+            Text("guest.start.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .multilineTextAlignment(.center)
+        }
     }
 
     private var actions: some View {

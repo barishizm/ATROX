@@ -10,6 +10,7 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var model: PaywallModel?
+    @State private var showsAccountSheet = false
 
     var body: some View {
         Group {
@@ -52,7 +53,7 @@ struct PaywallView: View {
                     proState(model)
                 } else {
                     plans(model)
-                    buyButton(model)
+                    if container.isGuest { accountFirst } else { buyButton(model) }
                     terms(model)
                 }
                 footer(model)
@@ -156,6 +157,16 @@ struct PaywallView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(product.period == .year ? "paywall-plan-yearly" : "paywall-plan-monthly")
+    }
+
+    /// A subscription has to belong to somebody: the coach and the photo analysis run on the server for an account.
+    private var accountFirst: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("guest.paywall").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            PrimaryButton("guest.create") { showsAccountSheet = true }
+                .accessibilityIdentifier("paywall-create-account")
+        }
+        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
     }
 
     private func buyButton(_ model: PaywallModel) -> some View {

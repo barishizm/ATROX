@@ -15,7 +15,8 @@ extension AppContainer {
 
     /// Follows the session: a signed-in user starts the purchase service, signing out stops it. Idempotent.
     func syncPurchases() async {
-        if let user = await currentUser() {
+        // Pro is mostly work done on the server, so it belongs to an account.
+        if !isGuest, let user = await currentUser() {
             await purchases.start(userId: user.id)
         } else {
             purchases.stop()

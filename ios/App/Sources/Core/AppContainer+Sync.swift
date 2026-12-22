@@ -29,7 +29,7 @@ extension AppContainer {
 
     /// Sends pending consent rows to the server; a failure leaves them pending for the next trigger.
     func pushConsents() {
-        guard let consentPusher else { return }
+        guard let consentPusher, !isGuest else { return }
         Task { [weak self] in
             guard let user = await self?.currentUser() else { return }
             await consentPusher.push(userId: user.id)
@@ -41,6 +41,8 @@ extension AppContainer {
         switch state {
         case .ready, .needsOnboarding:
             sessionIsOpen = true
+            // A sign-in that was cut short finishes here, before anything can take the guest's rows for a stranger's.
+            if isGuest { Task { [weak self] in await self?.resolveGuestLink() } }
             if case .ready = state {
                 Task { [weak self] in
                     #if DEBUG
@@ -50,7 +52,7 @@ extension AppContainer {
                 }
                 Task { [weak self] in await self?.importFromHealth() }
             }
-            guard let sync else { return }
+            guard let sync, !isGuest else { return }
             pushConsents()
             if let user = await currentUser() { await sync.activate(userId: user.id) }
         case .signedOut:

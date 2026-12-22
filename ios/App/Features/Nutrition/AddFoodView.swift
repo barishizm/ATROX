@@ -35,11 +35,12 @@ struct AddFoodView: View {
     private enum AIAction { case camera, library, text }
     private enum Cover: String, Identifiable { case camera, scanner; var id: String { rawValue } }
     private enum Sheet: Identifiable {
-        case promo, consent, manual, analyze(AnalyzeLaunch)
+        case promo, consent, manual, account, analyze(AnalyzeLaunch)
         var id: String {
             switch self {
             case .promo: "promo"
             case .consent: "consent"
+            case .account: "account"
             case .manual: "manual"
             case .analyze(let launch): "analyze-\(launch.id)"
             }
@@ -288,6 +289,10 @@ struct AddFoodView: View {
 
     /// Photo analysis is Pro; every AI action needs the food-photo consent first.
     private func request(_ action: AIAction) {
+        guard !container.isGuest else {
+            sheet = .account
+            return
+        }
         if action != .text, !isPro {
             sheet = .promo
             return
@@ -374,6 +379,8 @@ struct AddFoodView: View {
         switch sheet {
         case .promo:
             FoodProPromoView { self.sheet = nil }
+        case .account:
+            AccountNeededView(systemImage: "text.viewfinder", title: "guest.food.title", message: "guest.food.message")
         case .consent:
             FoodConsentView(model: consent) { if !consent.isGranted { pending = nil; self.sheet = nil } }
         case .manual:

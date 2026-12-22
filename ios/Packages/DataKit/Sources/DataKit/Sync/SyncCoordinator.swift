@@ -118,7 +118,8 @@ public final class SyncCoordinator {
         networkTask?.cancel()
         networkTask = nil
         await running?.value
-        var keep = false
+        // Without an engine nothing was ever sent, so nothing here has a copy elsewhere.
+        var keep = keepingUnsynced && engine == nil
         if keepingUnsynced, engine != nil { keep = await unsyncedCount() > 0 }
         engine = nil
         userId = nil

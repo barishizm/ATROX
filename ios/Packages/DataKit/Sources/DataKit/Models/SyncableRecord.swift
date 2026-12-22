@@ -5,7 +5,7 @@ import Foundation
 public protocol SyncableRecord: AnyObject {
     /// Client-generated primary key, identical to the server row id.
     var id: UUID { get }
-    var userId: UUID { get }
+    var userId: UUID { get set }
     var createdAt: Date { get }
     var updatedAt: Date { get set }
     /// Soft delete marker; rows are never removed locally until the server confirms the tombstone.

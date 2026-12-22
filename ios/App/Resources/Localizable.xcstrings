@@ -9204,6 +9204,350 @@
         }
       }
     },
+    "guest.card.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an account it's backed up and comes with you to a new phone. Everything you logged moves over."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap açarsan yedeklenir ve yeni telefonuna da gelir. Kaydettiğin her şey hesaba taşınır."
+          }
+        }
+      }
+    },
+    "guest.card.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your training is only on this iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanların yalnızca bu iPhone'da"
+          }
+        }
+      }
+    },
+    "guest.coach.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It answers from your training log on our server. Create an account and your workouts come with you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucumuzdaki antrenman kaydına bakarak cevap verir. Hesap aç, antrenmanların da seninle gelsin."
+          }
+        }
+      }
+    },
+    "guest.coach.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The coach needs an account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koç için hesap gerekiyor"
+          }
+        }
+      }
+    },
+    "guest.create" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap oluştur"
+          }
+        }
+      }
+    },
+    "guest.erase" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything on this iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'daki her şeyi sil"
+          }
+        }
+      }
+    },
+    "guest.erase.confirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all your training?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm antrenmanların silinsin mi?"
+          }
+        }
+      }
+    },
+    "guest.erase.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts, programs, measurements and photos are deleted. There is no copy anywhere else."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlar, programlar, ölçümler ve fotoğraflar silinir. Başka yerde kopyası yok."
+          }
+        }
+      }
+    },
+    "guest.food.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos and descriptions are analysed on our server. Search, barcode and manual entry work without one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf ve tarifler sunucumuzda incelenir. Arama, barkod ve elle giriş hesapsız da çalışır."
+          }
+        }
+      }
+    },
+    "guest.food.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food analysis needs an account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemek analizi için hesap gerekiyor"
+          }
+        }
+      }
+    },
+    "guest.link.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add them"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "guest.link.discard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete them"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        }
+      }
+    },
+    "guest.link.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your training could not be moved to the account. It is still on this iPhone; try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanların hesaba taşınamadı. Hâlâ bu iPhone'da; tekrar dene."
+          }
+        }
+      }
+    },
+    "guest.link.message %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld workout on this iPhone that is not in the account. Add it?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld workouts on this iPhone that are not in the account. Add them?"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bu iPhone'da hesapta olmayan %lld antrenman var. Eklensin mi?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bu iPhone'da hesapta olmayan %lld antrenman var. Eklensin mi?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "guest.link.notNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi değil"
+          }
+        }
+      }
+    },
+    "guest.link.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already has training"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesapta zaten antrenman var"
+          }
+        }
+      }
+    },
+    "guest.paywall" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro belongs to an account, so it works on every iPhone you sign in to. Create one first; your training moves with you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro bir hesaba bağlıdır, giriş yaptığın her iPhone'da çalışır. Önce hesap oluştur; antrenmanların da taşınır."
+          }
+        }
+      }
+    },
+    "guest.settings.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account, only on this iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap yok, yalnızca bu iPhone'da"
+          }
+        }
+      }
+    },
+    "guest.start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without an account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesapsız devam et"
+          }
+        }
+      }
+    },
+    "guest.start.note" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your training stays on this iPhone. You can create an account later."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanların bu iPhone'da kalır. Hesabı sonra da açabilirsin."
+          }
+        }
+      }
+    },
     "history.addExercise" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27803,57 +28147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın buna göre hesaplanır."
-          }
-        }
-      }
-    },
-    "nutrition.quiz.intro.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now, your food plan"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdi yemek planın"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.intro.badge" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PART 2 OF SIGN-UP"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KAYDIN 2. AŞAMASI"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.intro.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In this second step we ask a few questions for food tracking, to set your daily calories and macros. We won't ask again what you already told us."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ikinci aşamada yiyecek takibi için birkaç soru soracağız; günlük kalori ve makro hedeflerini buna göre belirleyeceğiz. Daha önce söylediklerini tekrar sormayacağız."
           }
         }
       }

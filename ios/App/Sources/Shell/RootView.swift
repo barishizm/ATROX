@@ -49,7 +49,10 @@ struct RootView: View {
             if GIDSignIn.sharedInstance.handle(url) { return }
             // Navigation links (friend invites, tabs) wait in the router until the main shell is up.
             if container.deepLinks.receive(url: url) { return }
-            Task { _ = await container.authService?.handle(url: url) }
+            Task {
+                _ = await container.authService?.handle(url: url)
+                await container.resolveGuestLink()
+            }
         }
     }
 }

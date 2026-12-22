@@ -96,6 +96,7 @@ struct MainTabView: View {
         // Sync, Health and edits elsewhere move the numbers quietly; only the user's own logs celebrate.
         .onChange(of: container.dataRevision) { container.rewards.scheduleQuietRefresh() }
         .background(CelebrationWindowInstaller(container: container))
+        .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
         .alert("workout.stale.title", isPresented: $workoutPresenter.asksAboutStaleWorkout) {
             Button("workout.stale.finish") { Task { await workoutPresenter.finishStale(container: container) } }
             Button("workout.stale.discard", role: .destructive) { Task { await workoutPresenter.discardStale() } }

@@ -251,6 +251,38 @@ final class ScreenTourUITests: XCTestCase {
         if row.waitForExistence(timeout: 5) { row.tap(); pages("paywall", in: app, 1) } else { print("TOUR missing pro row") }
     }
 
+    /// Without an account: in, through the questions, around the app, and the way to an account.
+    @MainActor
+    func testGuest() {
+        let app = launch(onboarded: false)
+        _ = element("welcome-guest", in: app).waitForExistence(timeout: 20)
+        shot("methods")
+        tap("welcome-guest", in: app)
+        shot("first-question", after: 1.5)
+    }
+
+    /// The same as a guest who finished the questions and has trained.
+    @MainActor
+    func testGuestInside() {
+        let app = launch(["-uitest-guest"])
+        tap("tab-profile", in: app, scrolls: 0, wait: 20)
+        shot("profile", after: 1.5)
+        tap("guest-create-account", in: app)
+        shot("account-sheet", after: 1.2)
+        tap("account-sheet-cancel", in: app)
+        tap("profile-settings", in: app)
+        shot("settings")
+        app.swipeUp()
+        shot("settings-2")
+        back(app)
+        tap("tab-coach", in: app, scrolls: 0)
+        shot("coach")
+        tap("tab-profile", in: app, scrolls: 0)
+        tap("guest-create-account", in: app)
+        app.buttons["welcome-google"].firstMatch.tap()
+        shot("after-sign-in", after: 3)
+    }
+
     @MainActor
     func testWelcome() {
         let app = launch(onboarded: false)

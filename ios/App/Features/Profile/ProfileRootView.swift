@@ -168,7 +168,9 @@ struct ProfileRootView: View {
     }
 
     @ViewBuilder private var actions: some View {
-        if let social, isSocialOn, let profile = social.profile {
+        if container.isGuest {
+            GuestAccountCard()
+        } else if let social, isSocialOn, let profile = social.profile {
             HStack(spacing: Spacing.sm) {
                 WorkoutQuietButton(title: "social.edit", systemImage: "pencil") { showsForm = true }
                     .accessibilityIdentifier("profile-edit-social")

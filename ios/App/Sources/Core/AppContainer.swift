@@ -33,6 +33,14 @@ final class AppContainer {
     @ObservationIgnored private var cachedUser: AuthUser?
     /// The Analysis tab's loaded profile model, shared with the measurement pages it pushes so they open at once.
     @ObservationIgnored var analysisProfileModel: ProfileModel?
+    /// The person using the app without an account; nil once they have one.
+    var guest: Guest?
+    @ObservationIgnored let guestStore: GuestStore
+    /// Asked when a guest signs in to an account that already has training of its own.
+    var guestQuestion: GuestLinkQuestion?
+    /// The guest's rows could not be handed over; nothing changed.
+    var guestLinkFailed = false
+    var isAccountSheetOpen = false
     let authFlow: AuthFlowModel
     let passwordRecovery: PasswordRecoveryModel
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
@@ -80,7 +88,8 @@ final class AppContainer {
     /// AI Koç (P079/P080): the chat client and the conversation cache; nil without Supabase.
     let coach: CoachDependencies?
     /// Friends and blocks (P085/P086); nil without Supabase, in which case the social screens say they are unavailable.
-    let social: (any SocialService)?
+    var social: (any SocialService)? { isGuest ? nil : socialService }
+    private let socialService: (any SocialService)?
     /// StoreKit 2 subscription flow and the single entitlement source (P089); `purchases.entitlements.isPro` is the gate.
     let purchases: PurchaseService
     /// Anonymous monthly contribution (P093); nil without Supabase or a local store.
@@ -138,12 +147,16 @@ final class AppContainer {
         social: (any SocialService)? = nil,
         purchases: PurchaseService? = nil,
         contributionTransport: (any ContributionTransport)? = nil,
-        consentPusher: ConsentPusher? = nil
+        consentPusher: ConsentPusher? = nil,
+        guestStore: GuestStore = .temporary
     ) {
+        self.guestStore = guestStore
+        self.guest = guestStore.load()
+        let sessionService = GuestSessionService(base: sessionService, store: guestStore)
         self.consentPusher = consentPusher
         self.purchases = purchases ?? PurchaseService(store: FakeStoreClient())
         self.coach = coach
-        self.social = social
+        self.socialService = social
         self.sync = sync
         self.modelUpdater = modelUpdater
         self.scoreService = Self.makeScoreService(
@@ -166,13 +179,19 @@ final class AppContainer {
         self.appearance = appearance
         self.accountService = accountService
         let root = AppRootModel(service: sessionService)
+        let signedIn = SignInRelay()
         self.root = root
         self.authFlow = AuthFlowModel(
             service: authService ?? NotConfiguredAuthService(),
             localeCode: { [language] in language.effectiveLocale().language.languageCode?.identifier },
-            onSignedIn: { user in root.didSignIn(onboardingComplete: user.onboardingComplete) }
+            onSignedIn: { user in signedIn.handler?(user) }
         )
         self.passwordRecovery = PasswordRecoveryModel(service: authService)
+        root.hasLocalSession = { [weak self] in self?.isGuest ?? false }
+        signedIn.handler = { [weak self] user in
+            guard let self, isGuest else { return root.didSignIn(onboardingComplete: user.onboardingComplete) }
+            Task { await self.resolveGuestLink() }
+        }
         installRestIntentHandler()
         installIntentHandlers()
         observeLocalSaves()
@@ -221,7 +240,8 @@ final class AppContainer {
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
         purchases.stop()
-        await sync?.signOut(keepingUnsynced: !wipesUnsyncedData)
+        // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
+        if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
         // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.
         if wipesUnsyncedData { ProgressPhotoStore.shared.deleteAll() }
     }
@@ -268,6 +288,7 @@ final class AppContainer {
     func currentUser() async -> AuthUser? {
         // Dozens of call sites ask; restoring the session each time hit the Keychain (and sometimes the network).
         // The user is remembered until the session ends.
+        if let guest { return guest.user }
         if let cachedUser { return cachedUser }
         if let authService {
             switch await authService.restoreSession() {
@@ -614,4 +635,10 @@ final class AppContainer {
             onDeleted: { [weak self] in await self?.signOut() }
         )
     }
+}
+
+/// Lets the sign-in flow, built before the container is complete, report to it.
+@MainActor
+private final class SignInRelay {
+    var handler: (@MainActor (AuthUser) -> Void)?
 }

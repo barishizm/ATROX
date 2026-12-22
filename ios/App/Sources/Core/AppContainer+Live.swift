@@ -11,17 +11,20 @@ extension AppContainer {
         #if DEBUG
         // UI tests run against an in-memory auth service instead of a real backend.
         if ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth") {
+            UserDefaults.standard.removePersistentDomain(forName: "uitest")
             // `-uitest-onboarded` starts signed in with a finished profile so tests can open the main tabs directly.
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
-            let fake = FakeAuthService(initial: onboarded ? .signedIn(user) : .signedOut)
+            let asGuest = ProcessInfo.processInfo.arguments.contains("-uitest-guest")
+            let fake = FakeAuthService(initial: onboarded && !asGuest ? .signedIn(user) : .signedOut)
+            if asGuest { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: true)) }
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }
             let container = AppContainer(
                 sessionService: AuthSessionService(auth: fake), authService: fake,
                 accountService: FakeAccountService(), modelContainer: store, health: uiTestHealth(),
                 catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
-                purchases: PurchaseService(store: FakeStoreClient())
+                purchases: PurchaseService(store: FakeStoreClient()), guestStore: GuestStore(defaults: .device)
             )
             if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
                 NutritionPreferences.markQuizFinished(userId: user.id)
@@ -39,7 +42,7 @@ extension AppContainer {
             return finishing(AppContainer(
                 sessionService: debugSession(over: PlaceholderSessionService()), modelContainer: store,
                 catalog: store.map { CatalogService(modelContainer: $0) },
-                purchases: makePurchases(config: nil, accessToken: { nil })
+                purchases: makePurchases(config: nil, accessToken: { nil }), guestStore: GuestStore(defaults: .device)
             ))
         }
         let apple = AppleIDTokenProvider()
@@ -69,7 +72,7 @@ extension AppContainer {
             social: SupabaseSocialService(configuration: config, accessToken: accessToken),
             purchases: makePurchases(config: config, accessToken: accessToken),
             contributionTransport: SupabaseContributionTransport(configuration: config, accessToken: accessToken),
-            consentPusher: consentPusher
+            consentPusher: consentPusher, guestStore: GuestStore(defaults: .device)
         ))
     }
 

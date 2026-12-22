@@ -12,6 +12,8 @@ struct SettingsView: View {
     @Environment(ActiveWorkoutPresenter.self) private var workoutPresenter
     @Environment(\.locale) private var locale
     @State private var confirmsSignOut = false
+    @State private var showsAccountSheet = false
+    @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
     @State private var unsyncedCount = 0
 
@@ -89,8 +91,10 @@ struct SettingsView: View {
             HStack(spacing: Spacing.md) {
                 ProfileIcon(systemImage: "person.crop.circle.fill")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                    if let email = model.email {
+                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    if container.isGuest {
+                        Text("guest.settings.none").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    } else if let email = model.email {
                         Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
                     } else {
                         Text(verbatim: "—").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
@@ -101,7 +105,7 @@ struct SettingsView: View {
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
             .frame(minHeight: HitTarget.button)
             .accessibilityElement(children: .combine)
-            if let sync = container.sync, sync.isAvailable {
+            if !container.isGuest, let sync = container.sync, sync.isAvailable {
                 ProfileDivider()
                 syncRow(sync)
             }
@@ -218,6 +222,30 @@ struct SettingsView: View {
     // MARK: Account actions
 
     @ViewBuilder private var accountActions: some View {
+        if container.isGuest { guestActions } else { memberActions }
+    }
+
+    @ViewBuilder private var guestActions: some View {
+        Button { showsAccountSheet = true } label: {
+            ProfileRowLabel("guest.create", systemImage: "person.badge.plus", showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
+        .accessibilityIdentifier("settings-create-account")
+        ProfileDivider()
+        Button { confirmsErase = true } label: {
+            ProfileRowLabel("guest.erase", systemImage: "trash", tint: DSColor.error, showsChevron: false)
+        }
+        .buttonStyle(RowPressStyle())
+        .confirmationDialog("guest.erase.confirm", isPresented: $confirmsErase, titleVisibility: .visible) {
+            Button("guest.erase", role: .destructive) { Task { await container.eraseGuest() } }
+        } message: {
+            Text("guest.erase.message")
+        }
+        .accessibilityIdentifier("settings-erase-guest")
+    }
+
+    @ViewBuilder private var memberActions: some View {
         exportRow
         ProfileDivider()
         Button {

@@ -161,7 +161,7 @@ struct NutritionRootView: View {
         VStack(spacing: Spacing.sm) {
             Card(padding: 0) {
                 VStack(spacing: 0) {
-                    NutritionSummaryCard(model: model, onTarget: { sheet = .target }, embedded: true, compact: compact)
+                    NutritionSummaryCard(model: model, onTarget: { setTarget(model) }, embedded: true, compact: compact)
                     Divider().overlay(DSColor.separator)
                     NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
                 }
@@ -190,7 +190,7 @@ struct NutritionRootView: View {
 
     private var optionsMenu: some View {
         Menu {
-            Button { sheet = .target } label: { Label("nutrition.target.set", systemImage: "target") }
+            Button { if let model { setTarget(model) } } label: { Label("nutrition.target.set", systemImage: "target") }
             Button { sheet = .sources } label: { Label("nutrition.sources.link", systemImage: "books.vertical") }
             if model?.profile != nil { Button { showsQuiz = true } label: { Label("nutrition.quiz.restart", systemImage: "list.bullet.clipboard") } }
             if consent?.isGranted == true {
@@ -239,8 +239,16 @@ struct NutritionRootView: View {
         consent = agreed
         model = made
         await made.load()
-        // First visit: a target is worked out from a short quiz instead of an empty ring.
-        if made.target == nil, made.profile != nil, !NutritionPreferences.quizFinished(userId: made.userId) { showsQuiz = true }
+    }
+
+    /// The first target is worked out from a few questions, asked when the person reaches for it: they have just
+    /// answered a dozen to get in, and most opened the app to train. Later changes go to the numbers directly.
+    private func setTarget(_ model: NutritionModel) {
+        if model.target == nil, model.profile != nil, !NutritionPreferences.quizFinished(userId: model.userId) {
+            showsQuiz = true
+        } else {
+            sheet = .target
+        }
     }
 }
 

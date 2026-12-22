@@ -17,7 +17,7 @@ extension AppContainer {
 
     /// Sends last month's summary when the user consented and it is due. Failures wait for the next launch.
     func sendContributionIfDue() async {
-        guard let contribution, let user = await currentUser() else { return }
+        guard !isGuest, let contribution, let user = await currentUser() else { return }
         do {
             try await contribution.sendIfDue(userId: user.id)
         } catch {

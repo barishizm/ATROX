@@ -30,12 +30,12 @@ struct NutritionOnboardingView: View {
         .accessibilityIdentifier("nutrition-quiz")
     }
 
-    private var showsContinue: Bool { [.intro, .weight, .goalWeight, .plan].contains(flow.step) }
+    private var showsContinue: Bool { [.weight, .goalWeight, .plan].contains(flow.step) }
 
     /// The same illustrated backgrounds as the sign-up questions.
     private var backdropIndex: Int {
         switch flow.step {
-        case .intro, .plan: 0
+        case .plan: 0
         case .weight, .goalWeight: 4
         case .pace, .diet: 3
         case .activity: 5
@@ -102,8 +102,6 @@ struct NutritionOnboardingView: View {
 
     @ViewBuilder private var page: some View {
         switch flow.step {
-        case .intro:
-            OnboardingPage(title: "nutrition.quiz.intro.title") { intro }
         case .weight:
             OnboardingPage(title: "nutrition.quiz.weight.title", subtitle: "nutrition.quiz.weight.detail") {
                 WeightWheel(value: $flow.weight, unit: flow.unit, title: "nutrition.weight.field")
@@ -127,19 +125,6 @@ struct NutritionOnboardingView: View {
         case .time: "nutrition.quiz.time.title"
         default: "nutrition.quiz.diet.title"
         }
-    }
-
-    /// Explains why the questions start again: part 2 of sign-up, about food tracking.
-    private var intro: some View {
-        Card {
-            VStack(spacing: Spacing.sm) {
-                Image(systemName: "fork.knife.circle.fill").font(.system(size: 44)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                Text("nutrition.quiz.intro.badge").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.accent)
-                Text("nutrition.quiz.intro.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .accessibilityIdentifier("quiz-intro")
     }
 
     private var choices: some View {
