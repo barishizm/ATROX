@@ -27,3 +27,32 @@ struct LocalStoreTests {
         try await repo.delete(userId: userId)
     }
 }
+
+/// What the app does when its store does not open.
+struct LocalStoreOpeningTests {
+    private struct Broken: Error {}
+
+    @Test func aStoreThatDoesNotOpenIsNeverReplacedByAnEmptyOne() {
+        var openedSandbox = false
+        let store = LocalStore.open(appGroupID: "group", production: { _ in throw Broken() }, sandbox: {
+            openedSandbox = true
+            return try DataStore.inMemory()
+        })
+        #expect(store == nil)
+        #expect(!openedSandbox)
+    }
+
+    @Test func aBuildWithoutAnAppGroupUsesItsSandbox() throws {
+        let sandbox = try DataStore.inMemory()
+        let missingGroup = LocalStore.open(
+            appGroupID: "group", production: { throw DataStore.StoreError.appGroupUnavailable($0) }, sandbox: { sandbox }
+        )
+        let missingKey = LocalStore.open(appGroupID: nil, production: { _ in throw Broken() }, sandbox: { sandbox })
+        #expect(missingGroup === sandbox)
+        #expect(missingKey === sandbox)
+    }
+
+    @Test func aSandboxThatDoesNotOpenIsReportedToo() {
+        #expect(LocalStore.open(appGroupID: nil, sandbox: { throw Broken() }) == nil)
+    }
+}

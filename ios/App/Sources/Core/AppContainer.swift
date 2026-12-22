@@ -37,6 +37,8 @@ final class AppContainer {
     let passwordRecovery: PasswordRecoveryModel
     /// Local SwiftData store (app group container); nil only in tests that do not need persistence.
     let modelContainer: ModelContainer?
+    /// The device's store could not be opened; the app shows only that until opening it works. Set by `live()`.
+    private(set) var storeFailed = false
     /// Apple Health (P023); `UnavailableHealthService` where Health does not exist.
     let health: any HealthService
     /// Copies new Health weigh-ins in automatically once the user connected Health (`AppContainer+Health`).
@@ -647,12 +649,12 @@ final class AppContainer {
         }
         #endif
         let info = bundle.infoDictionary ?? [:]
-        let store = makeStore(appGroupID: info["AppGroupID"] as? String)
+        let store = LocalStore.open(appGroupID: info["AppGroupID"] as? String)
         guard let config = SupabaseConfiguration(
             infoDictionary: info, urlScheme: info["AppURLScheme"] as? String
         ) else {
             Log.app.error("Supabase is not configured; running signed out. See docs/KURULUM.md.")
-            return withDebugSession(AppContainer(
+            return finishing(AppContainer(
                 sessionService: debugSession(over: PlaceholderSessionService()), modelContainer: store,
                 catalog: store.map { CatalogService(modelContainer: $0) },
                 purchases: makePurchases(config: nil, accessToken: { nil })
@@ -673,7 +675,7 @@ final class AppContainer {
         let coach = makeCoach(
             config: config, accessToken: accessToken, refreshedToken: { await auth.refreshedAccessToken() }, consentPusher: consentPusher
         )
-        return withDebugSession(AppContainer(
+        return finishing(AppContainer(
             sessionService: debugSession(over: AuthSessionService(auth: auth)), authService: auth, accountService: account, modelContainer: store,
             health: HealthKitService(),
             catalog: store.map { CatalogService(modelContainer: $0, remote: SupabaseCatalogRemote(configuration: config)) },
@@ -698,7 +700,8 @@ final class AppContainer {
         #endif
     }
 
-    private static func withDebugSession(_ container: AppContainer) -> AppContainer {
+    private static func finishing(_ container: AppContainer) -> AppContainer {
+        container.storeFailed = container.modelContainer == nil
         #if DEBUG
         container.debugSessionStore = DebugSessionStore()
         let proSwitch = DebugProSwitch()
@@ -737,23 +740,4 @@ final class AppContainer {
         try? context.save()
     }
     #endif
-
-    /// App group store; if the group is missing (unsigned build) fall back to the app's own sandbox.
-    private static func makeStore(appGroupID: String?) -> ModelContainer? {
-        do {
-            if let appGroupID { return try DataStore.production(appGroupID: appGroupID) }
-            Log.app.error("AppGroupID missing from Info.plist; using the app sandbox for local data.")
-            return try DataStore.onDisk(directory: fallbackStoreDirectory)
-        } catch {
-            Log.app.error("App group store unavailable (\(error)); using the app sandbox for local data.")
-            return try? DataStore.onDisk(directory: fallbackStoreDirectory)
-        }
-    }
-
-    /// Where the store lives without an app group: Application Support, not the root of the sandbox.
-    private static var fallbackStoreDirectory: URL {
-        let base = URL.applicationSupportDirectory
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-        return base
-    }
 }

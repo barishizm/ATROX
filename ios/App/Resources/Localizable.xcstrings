@@ -39075,6 +39075,38 @@
           }
         }
       }
+    },
+    "store.unavailable.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was deleted. Check that your iPhone has free storage, then try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey silinmedi. iPhone'unda boş alan olduğundan emin ol ve tekrar dene."
+          }
+        }
+      }
+    },
+    "store.unavailable.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data couldn't be opened"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verilerin açılamadı"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
