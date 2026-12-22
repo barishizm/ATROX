@@ -44,3 +44,12 @@ Decisions made during the autopilot run (started 2026-12-22 02:20). Product deci
 | B15 | In the live workout every exercise is its own card, with its picture. The log keeps its columns and its one-tap check. | Easier to find the exercise at arm's length; logging takes no more taps than before. |
 | B16 | On a short page the four meals are one row to swipe through. | Two rows did not fit on an iPhone SE. |
 | B17 | Picture cards do not zoom into their page (`navigationTransition(.zoom)`); tried and removed. | The opened page was missing from the accessibility tree, and a quick pull at the top of the list closed it. |
+| B18 | In the light appearance the clock and battery are white while a photograph lies behind them; the overlay window of the celebrations draws them. | The shell is our own container, so `toolbarColorScheme` does not reach the status bar. |
+| B19 | Words on a photograph stand there from the first frame; only the picture settles. | DESIGN, Motion: a screen opens complete. The words arriving late cost reading time on every visit. |
+| B20 | The muscle rows under the figure open the muscle's page, like tapping the figure does. | They looked like a list and did nothing; the page could only be found through the figure. |
+| B21 | List rows take their light from one screen-tall gradient; exercise pictures from the catalogue are cooled and darkened to the same scene as the photographs. | A list lit row by row looked striped, and bright studio pictures broke the dark page. |
+| B22 | A program is edited on its photograph: the name in the picture, days as picture rows, the week as seven cells. | It was the last page that still looked like a form. |
+| B23 | A second set of ten photographs (Higgsfield, 7.5 of the credits the owner already had). Two days of one program that train the same muscles wear different pictures; every picture carries a focus point, so cards never cut off a head. | The same eight pictures came back on every page. |
+| B24 | A lift's chart is scaled to its own values, never closer than a tenth of the value; totals keep their zero. | From zero, 2.5 kg more on the bar was a flat line. The minimum span keeps half a kilogram from looking like a leap. |
+| B25 | Onboarding answers stand on the button, the photograph keeps the top. First and last name share a row. | The title jumped with every step, and on an iPhone SE the second field was behind the keyboard. |
+| B26 | One selected style for chips: filled with the text colour. | Library, filter sheet and plates each had their own. |

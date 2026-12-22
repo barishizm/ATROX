@@ -1,3 +1,4 @@
+import DataKit
 import DesignSystem
 import SwiftUI
 
@@ -13,9 +14,9 @@ extension View {
             .background(DSColor.background.ignoresSafeArea())
     }
 
-    /// A list row on the black ground: the same surface as `Card`.
+    /// A list row on the black ground: the same lit surface as `Card`.
     func workoutListRow() -> some View {
-        listRowBackground(DSColor.surface)
+        listRowBackground(LitRowGround())
             .listRowSeparatorTint(DSColor.separator)
     }
 }
@@ -276,10 +277,50 @@ struct WorkoutHeaderFade: View {
     }
 }
 
+extension View {
+    /// The one action pinned to the bottom of a page: clear of the fade above the tab bar, the page sinking behind it.
+    func pinnedAction() -> some View {
+        padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xl)
+            .padding(.bottom, Spacing.lg)
+            .frame(maxWidth: .infinity)
+            .background { WorkoutBottomFade() }
+    }
+}
+
+/// Rows of a list cannot share one gradient, so each shows its part of a single light that falls down the whole screen:
+/// neighbours always meet in the same shade.
+struct LitRowGround: View {
+    var body: some View {
+        GeometryReader { proxy in
+            LinearGradient(colors: [DSColor.surfaceTop, DSColor.surface], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.reach)
+                .offset(y: -proxy.frame(in: .global).minY)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    /// Longer than any iPhone is tall.
+    private static let reach: CGFloat = 1000
+}
+
 /// The black fade under a pinned bottom action, so the list scrolls out beneath it.
 struct WorkoutBottomFade: View {
     var body: some View {
         LinearGradient(colors: [DSColor.background.opacity(0), DSColor.background], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
             .ignoresSafeArea(edges: .bottom)
+    }
+}
+
+extension SetType {
+    /// The letter that stands for a set that is not a working set, in the reader's language.
+    func letter(_ locale: Locale) -> String {
+        switch self {
+        case .working: ""
+        case .warmup: LocalizedText.text("set.letter.warmup", locale: locale)
+        case .drop: LocalizedText.text("set.letter.drop", locale: locale)
+        case .failure: LocalizedText.text("set.letter.failure", locale: locale)
+        }
     }
 }

@@ -88,11 +88,10 @@ private struct OnboardingContent: View {
                     Image(systemName: "chevron.left")
                         .font(DSFont.headline)
                         .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
+                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .background(.black.opacity(0.35), in: Circle())
                 }
-                .buttonStyle(.glass)
-                .tint(dsGlassDim)
-                .buttonBorderShape(.circle)
+                .buttonStyle(PressScaleStyle())
                 .opacity(model.canGoBack ? 1 : 0)
                 .disabled(!model.canGoBack)
                 .accessibilityLabel("onboarding.back")
@@ -164,7 +163,7 @@ struct OnboardingBackdrop: View {
     /// Which of the photographs to show (0...5).
     let index: Int
     var extraDim: Double = 0
-    private static let pictures: [TrainingArt] = [.full, .rest, .deadlift, .chalk, .push, .pull]
+    private static let pictures: [TrainingArt] = [.full, .locker, .deadlift, .clap, .legs2, .pull]
 
     init(index: Int, extraDim: Double = 0) {
         self.index = index
@@ -235,19 +234,18 @@ struct ProgressBar: View {
     }
 }
 
-/// Shared page layout: title, optional subtitle, content, from the leading edge. In the middle of the height unless the step has a keyboard
-/// (`centered: false`), where content stays at the top so the keyboard does not cover it.
+/// Shared page layout: title, optional subtitle, content, from the leading edge.
+/// The question and its answers stand on the button, within reach of the thumb; the photograph keeps the top of the screen.
 struct OnboardingPage<Content: View>: View {
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey?
-    var centered = true
     @ViewBuilder let content: Content
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                    VStack(alignment: .leading, spacing: Spacing.sm + 4) {
                         Text(title)
                             .dsHero(size: 44, weight: .black)
                             .fixedSize(horizontal: false, vertical: true)
@@ -260,9 +258,10 @@ struct OnboardingPage<Content: View>: View {
                     content
                 }
                 .multilineTextAlignment(.leading)
-                .padding(Spacing.lg)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.lg)
                 .frame(maxWidth: 520, alignment: .leading)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: centered ? .center : .top)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)

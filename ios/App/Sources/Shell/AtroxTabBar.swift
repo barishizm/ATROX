@@ -12,6 +12,7 @@ struct AtroxTabBar: View {
     /// Counts picks per tab, so only the tab being opened bounces (not the one being left).
     @State private var bounces: [AppTab: Int] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     static let itemHeight: CGFloat = 48
 
@@ -23,7 +24,7 @@ struct AtroxTabBar: View {
         }
         .padding(Spacing.sm - 2)
         .dsSurface(Capsule(style: .continuous))
-        .shadow(color: .black.opacity(0.35), radius: 16, y: 6)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.1), radius: colorScheme == .dark ? 16 : 10, y: colorScheme == .dark ? 6 : 3)
         .padding(.horizontal, Spacing.md)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)

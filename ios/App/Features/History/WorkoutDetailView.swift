@@ -24,6 +24,7 @@ struct WorkoutDetailView: View {
     /// The exercise whose removal is being asked about: it takes its sets and records along.
     @State private var removing: WorkoutExerciseSnapshot?
     @State private var items: [String: ExerciseListItem] = [:]
+    @State private var dayPictures: [UUID: TrainingArt] = [:]
     @State private var shift = ScrollShift()
     /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
     @State private var heroHeight: CGFloat = 480
@@ -65,6 +66,7 @@ struct WorkoutDetailView: View {
         let created = WorkoutDetailModel(id: workoutId, context: context, events: container.historyEvents)
         model = created
         items = await container.exerciseItems()
+        dayPictures = await container.dayPictures(items: items)
         await created.load()
         nameText = created.workout?.name ?? ""
         notesText = created.workout?.notes ?? ""
@@ -99,7 +101,7 @@ struct WorkoutDetailView: View {
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) {
             if !model.isEditing {
-                ListHeroPicture(art: TrainingArt.of(workout, items: items), height: heroHeight, shift: shift).transition(.opacity)
+                ListHeroPicture(art: TrainingArt.of(workout, items: items, days: dayPictures), height: heroHeight, shift: shift).transition(.opacity)
             }
         }
         .barsOnPhoto(!model.isEditing && shift.isUnderBars)
@@ -282,7 +284,7 @@ struct WorkoutDetailView: View {
             )
         } label: {
             HStack {
-                Text(verbatim: working ? "\(number)" : Self.badge(set.input.setType)).font(DSFont.numericSmall)
+                Text(verbatim: working ? "\(number)" : set.input.setType.letter(locale)).font(DSFont.numericSmall)
                     .foregroundStyle(DSColor.textSecondary).frame(minWidth: 24, alignment: .leading)
                 Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium)
                     .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
@@ -306,15 +308,6 @@ struct WorkoutDetailView: View {
             }
         }
         .accessibilityIdentifier("history-set-row")
-    }
-
-    private static func badge(_ type: SetType) -> String {
-        switch type {
-        case .warmup: "W"
-        case .drop: "D"
-        case .failure: "F"
-        case .working: ""
-        }
     }
 
     private func actionsSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {

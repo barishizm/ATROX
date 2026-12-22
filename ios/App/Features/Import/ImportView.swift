@@ -159,10 +159,7 @@ struct ImportView: View {
                 .disabled(!model.canAdd)
                 .opacity(model.canAdd ? 1 : 0.5)
                 .accessibilityIdentifier("import-add")
-                .padding(.horizontal, Spacing.md)
-                .padding(.top, Spacing.xl)
-                .padding(.bottom, Spacing.sm)
-                .background { WorkoutBottomFade() }
+                .pinnedAction()
         }
     }
 

@@ -34,7 +34,7 @@ struct PlateCalculatorView: View {
             WorkoutForm {
                 Section("plates.target") {
                     Stepper(value: $target, in: 0...1000, step: step) {
-                        Text(verbatim: "\(Self.format(target)) \(unit.symbol)").font(DSFont.numericMedium).monospacedDigit()
+                        Text(verbatim: "\(Self.format(target, locale: locale)) \(unit.symbol)").font(DSFont.numericMedium).monospacedDigit()
                     }
                     .accessibilityIdentifier("plates-target")
                 }
@@ -49,7 +49,7 @@ struct PlateCalculatorView: View {
                             get: { unit.value(fromKilograms: customBarKg) },
                             set: { customBarKg = unit.kilograms(from: $0) }
                         ), in: 0...50, step: 0.5) {
-                            Text(verbatim: "\(Self.format(bar)) \(unit.symbol)")
+                            Text(verbatim: "\(Self.format(bar, locale: locale)) \(unit.symbol)")
                         }
                     }
                 }
@@ -83,10 +83,10 @@ struct PlateCalculatorView: View {
         if best.platesPerSide.isEmpty {
             Text("plates.empty").foregroundStyle(DSColor.textSecondary)
         } else {
-            Text(verbatim: Self.summary(best.platesPerSide)).font(DSFont.headline).monospacedDigit()
+            Text(verbatim: Self.summary(best.platesPerSide, locale: locale)).font(DSFont.headline).monospacedDigit()
                 .accessibilityIdentifier("plates-summary")
         }
-        LabeledContent("plates.total") { Text(verbatim: "\(Self.format(best.total)) \(unit.symbol)").monospacedDigit() }
+        LabeledContent("plates.total") { Text(verbatim: "\(Self.format(best.total, locale: locale)) \(unit.symbol)").monospacedDigit() }
     }
 
     @ViewBuilder private var alternatives: some View {
@@ -115,8 +115,8 @@ struct PlateCalculatorView: View {
                 Text(title)
                 Spacer()
                 VStack(alignment: .trailing) {
-                    Text(verbatim: "\(Self.format(load.total)) \(unit.symbol)").monospacedDigit()
-                    Text(verbatim: load.platesPerSide.isEmpty ? "—" : Self.summary(load.platesPerSide))
+                    Text(verbatim: "\(Self.format(load.total, locale: locale)) \(unit.symbol)").monospacedDigit()
+                    Text(verbatim: load.platesPerSide.isEmpty ? "—" : Self.summary(load.platesPerSide, locale: locale))
                         .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             }
@@ -132,10 +132,17 @@ struct PlateCalculatorView: View {
         case .custom: LocalizedText.text("plates.bar.custom", locale: locale)
         }
         guard let weight = type.weight(in: plateUnit) else { return name }
-        return "\(name) · \(Self.format(weight)) \(unit.symbol)"
+        return "\(name) · \(Self.format(weight, locale: locale)) \(unit.symbol)"
     }
 
-    static func summary(_ plates: [Double]) -> String { plates.map(format).joined(separator: " + ") }
+    static func summary(_ plates: [Double], locale: Locale) -> String {
+        plates.map { format($0, locale: locale) }.joined(separator: " + ")
+    }
+
+    /// For the eye; `format(_:)` without a locale names controls for the tests.
+    static func format(_ value: Double, locale: Locale) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
+    }
 
     static func format(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100

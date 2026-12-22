@@ -60,8 +60,10 @@ final class WorkoutSummaryModel {
     var volumeText: String { Self.number(unit.value(fromKilograms: summary.totalVolumeKg), separator: decimalSeparator) }
     var durationText: String { ActiveWorkoutFormat.clock(summary.duration) }
 
+    /// The photograph of the program day, set before the page is shown.
+    var dayArt: TrainingArt?
     /// The photograph of what was trained.
-    var art: TrainingArt { TrainingArt.ranking(load: summary.muscleLoad.map { ([$0.key], $0.value) })[0] }
+    var art: TrainingArt { dayArt ?? TrainingArt.ranking(load: summary.muscleLoad.map { ([$0.key], $0.value) })[0] }
 
     /// Muscle name → 0…1 intensity for `MuscleMapView`; catalog names the map does not know are ignored.
     var muscleIntensities: [Muscle: Double] {

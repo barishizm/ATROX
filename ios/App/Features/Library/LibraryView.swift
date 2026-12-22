@@ -69,7 +69,7 @@ struct LibraryView: View {
     }
 
     /// The muscles people look for first come first.
-    private static let chipOrder: [Muscle] = {
+    static let chipOrder: [Muscle] = {
         let first: [Muscle] = [.chest, .lats, .shoulders, .quadriceps, .biceps, .triceps, .glutes, .hamstrings, .abdominals]
         return first + Muscle.allCases.filter { !first.contains($0) }
     }()
@@ -91,7 +91,8 @@ struct LibraryView: View {
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: Capsule())
+                            .background(isOn ? DSColor.textPrimary : DSColor.field, in: Capsule())
+                            .overlay(Capsule().strokeBorder(DSColor.separator, lineWidth: isOn ? 0 : 1))
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -289,10 +290,10 @@ struct LibraryFilterSheet: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            WorkoutForm {
+            Form {
                 Section("library.filter.muscles") {
                     FlowChips(
-                        options: Muscle.allCases.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },
+                        options: LibraryView.chipOrder.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },
                         selection: $model.filter.muscles
                     )
                     .flatFilterRow()
@@ -320,6 +321,7 @@ struct LibraryFilterSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .dsGlassSurfaces(false)
             .navigationTitle("library.filter.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -355,10 +357,12 @@ struct FlowChips: View {
                     if on { selection.remove(option.id) } else { selection.insert(option.id) }
                 } label: {
                     option.label
-                        .font(DSFont.callout)
-                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
-                        .foregroundStyle(on ? DSColor.onAccent : DSColor.textPrimary)
-                        .background(on ? DSColor.accentFill : DSColor.surfaceOverlay, in: Capsule())
+                        .font(DSFont.callout.weight(.semibold))
+                        .padding(.horizontal, Spacing.md)
+                        .frame(minHeight: HitTarget.minimum)
+                        .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)
+                        .background(on ? DSColor.textPrimary : DSColor.surfaceOverlay, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

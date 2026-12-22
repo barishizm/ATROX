@@ -12,3 +12,12 @@ extension AppContainer {
         }.value
     }
 }
+
+extension AppContainer {
+    /// The photograph every program day wears, by the day's id: the same one on its program, in the history and on the summary.
+    func dayPictures(items: [String: ExerciseListItem]) async -> [UUID: TrainingArt] {
+        guard let modelContainer, let user = await currentUser() else { return [:] }
+        let routines = (try? await SwiftDataRoutineRepository(modelContainer: modelContainer).all(userId: user.id)) ?? []
+        return TrainingArt.assign(routines, items: items)
+    }
+}

@@ -5,7 +5,7 @@ import SwiftUI
 
 extension DSColor {
     /// The lit upper part of a card.
-    static let surfaceTop = Color(light: Palette.light.surface, dark: RGB(hex: 0x1C1F27))
+    public static let surfaceTop = Color(light: Palette.light.surface, dark: RGB(hex: 0x1C1F27))
     static let edgeTop = Color(light: Palette.light.separator, dark: RGB(hex: 0x3B404D))
     static let edgeBottom = Color(light: Palette.light.separator, dark: RGB(hex: 0x1A1D24))
     /// The two ends of the main button.

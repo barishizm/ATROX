@@ -27,7 +27,7 @@ struct AuthAccountView: View {
 
     var body: some View {
         ScrollView {
-            PhotoHero(art: .chalk, topInset: topInset, opening: 88) { header }
+            PhotoHero(art: .rack, topInset: topInset, opening: 88) { header }
             VStack(alignment: .leading, spacing: 20) {
                 form
                 if let error = model.error { AuthErrorBanner(error: error) }

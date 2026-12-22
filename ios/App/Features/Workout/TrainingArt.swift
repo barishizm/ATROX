@@ -4,11 +4,30 @@ import SwiftUI
 
 /// The photograph a training day wears: chosen by the muscles it works, so "Legs" shows a squat whatever it is called.
 enum TrainingArt: String {
-    case push, pull, legs, deadlift, arms, shoulders, full, rest
+    case push, pull, legs, deadlift, arms, shoulders, core, full, rest
+    /// A second picture of the same work, for the second such day of a program.
+    case push2, pull2, legs2, deadlift2, arms2, shoulders2
+    /// A rack of dumbbells and a bench in the locker room, for pages that are not about one day.
+    case rack, locker
+    /// Hands in a cloud of chalk: a workout is over.
+    case clap
     /// Two dumbbells in chalk dust, for pages that are not about one day.
     case chalk
+    /// A plate, for what is about eating.
+    case meal
 
-    var image: Image { Image("Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
+    var image: Image { Image(self == .meal ? "MealLunchPhoto" : "Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
+
+    /// How far down the picture its subject sits, so a wide card can show that part of it.
+    var focus: CGFloat {
+        switch self {
+        case .shoulders: 0.25
+        case .pull, .full, .shoulders2, .arms2: 0.3
+        case .push, .push2, .legs, .pull2, .clap: 0.36
+        case .deadlift: 0.5
+        default: 0.42
+        }
+    }
 
     private static let groups: [(art: TrainingArt, muscles: Set<String>)] = [
         (.push, ["chest"]),
@@ -17,8 +36,21 @@ enum TrainingArt: String {
         (.deadlift, ["hamstrings", "lower back"]),
         (.shoulders, ["shoulders", "neck"]),
         (.arms, ["biceps", "triceps", "forearms"]),
-        (.full, ["abdominals"]),
+        (.core, ["abdominals"]),
     ]
+
+    /// The other picture of the same work.
+    private var second: TrainingArt? {
+        switch self {
+        case .push: .push2
+        case .pull: .pull2
+        case .legs: .legs2
+        case .deadlift: .deadlift2
+        case .arms: .arms2
+        case .shoulders: .shoulders2
+        default: nil
+        }
+    }
 
     /// Best first, by how much work each group gets.
     static func ranking(load: [(muscles: [String], amount: Double)]) -> [TrainingArt] {
@@ -45,16 +77,17 @@ enum TrainingArt: String {
             let ranked = ranking(load: day.exercises.enumerated().map { index, exercise in
                 (item(exercise.ref)?.primaryMuscles ?? [], Double(max(exercise.input.targetSets, 1)) * (index == 0 ? 2 : 1))
             })
-            let art = ranked.first { !used.contains($0) } ?? ranked[0]
+            let art = ranked.flatMap { [$0, $0.second].compactMap(\.self) }.first { !used.contains($0) } ?? ranked[0]
             used.insert(art)
             result[day.id] = art
         }
         return result
     }
 
-    /// The picture of a workout that is already done.
-    static func of(_ workout: WorkoutSnapshot, items: [String: ExerciseListItem]) -> TrainingArt {
-        ranking(load: workout.exercises.enumerated().map { index, exercise in
+    /// The picture of a workout that is already done: the one its program day wears, else the one of what was trained.
+    static func of(_ workout: WorkoutSnapshot, items: [String: ExerciseListItem], days: [UUID: TrainingArt] = [:]) -> TrainingArt {
+        if let day = workout.routineDayId, let art = days[day] { return art }
+        return ranking(load: workout.exercises.enumerated().map { index, exercise in
             (items[HistoryContext.id(of: exercise.ref)]?.primaryMuscles ?? [], Double(max(exercise.sets.count, 1)) * (index == 0 ? 2 : 1))
         })[0]
     }
@@ -79,15 +112,9 @@ struct PhotoHero<Content: View>: View {
     @ViewBuilder let content: () -> Content
     /// The bars at the top stand on the picture, so they are written in white in the light appearance too.
     @State private var isUnderBars = true
-    @State private var hasArrived = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) { content() }
-            // The words rise into place while the picture settles behind them.
-            .opacity(hasArrived ? 1 : 0)
-            .offset(y: hasArrived ? 0 : Spacing.lg)
-            .dsAnimation(DSMotion.move, value: hasArrived)
-            .onAppear { hasArrived = true }
             .padding(.top, opening)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.lg)
@@ -194,6 +221,22 @@ struct ListHeroPicture: View {
     }
 }
 
+/// The photograph filling whatever it is laid behind, moved so that its subject stands in the upper half.
+struct FocusedPicture: View {
+    let art: TrainingArt
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = max(proxy.size.width, proxy.size.height / 1.25), height = width * 1.25
+            let y = min(0, max(proxy.size.height - height, proxy.size.height * 0.42 - height * art.focus))
+            art.image.resizable().frame(width: width, height: height)
+                .offset(x: (proxy.size.width - width) / 2, y: y)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
 /// A small square of the photograph, for rows that stand for a training day.
 struct TrainingThumb: View {
     let art: TrainingArt
@@ -202,7 +245,7 @@ struct TrainingThumb: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         Color.black
-            .overlay { art.image.resizable().scaledToFill() }
+            .overlay { FocusedPicture(art: art) }
             .frame(width: min(side, 84), height: min(side, 84))
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(0.12), lineWidth: 1))
@@ -240,7 +283,7 @@ struct PhotoCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background {
             Color.black
-                .overlay(alignment: .top) { art.image.resizable().scaledToFill() }
+                .overlay { FocusedPicture(art: art) }
                 .overlay {
                     LinearGradient(colors: [.black.opacity(0), .black.opacity(0.85)], startPoint: UnitPoint(x: 0.5, y: 0.3), endPoint: .bottom)
                 }

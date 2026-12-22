@@ -148,12 +148,16 @@ struct ExerciseHistoryView: View {
         let points = model.visiblePoints
         let domain = Self.xDomain(points, days: model.range.days ?? 30, now: model.now())
         let scale = Self.yScale(max: points.map(\.value).max() ?? 0, whole: model.metric == .bestReps || model.metric == .totalReps)
+        // A lift moves by a few kilograms: from zero its line would be flat. Totals keep their zero.
+        let fitted = model.metric == .e1rm || model.metric == .weight
+        let bottom = fitted ? Self.fittedScale(min: points.map(\.value).min() ?? 0, max: points.map(\.value).max() ?? 0) : nil
+        let floor = bottom?.floor ?? 0, top = bottom?.top ?? scale.top, step = bottom?.step ?? scale.step
         let picked = scrubbed.flatMap { date in points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) } }
         let unit = model.metric.hasWeightUnit ? " " + model.context.unit.symbol : ""
         return Chart {
             ForEach(points, id: \.date) { point in
-                AreaMark(x: .value("Date", point.date), y: .value("Value", point.value))
-                    .foregroundStyle(DSColor.accent.opacity(0.10))
+                AreaMark(x: .value("Date", point.date), yStart: .value("Floor", floor), yEnd: .value("Value", point.value))
+                    .foregroundStyle(LinearGradient(colors: [DSColor.accent.opacity(0.28), DSColor.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Date", point.date), y: .value("Value", point.value))
                     .foregroundStyle(DSColor.accent)
@@ -185,13 +189,16 @@ struct ExerciseHistoryView: View {
             }
         }
         .chartXScale(domain: domain)
-        .chartYScale(domain: 0...scale.top)
+        .chartYScale(domain: floor...top)
         .chartXSelection(value: $scrubbed)
         .scrubFeedback(picked?.date)
         .chartYAxis {
-            AxisMarks(position: .trailing, values: Array(stride(from: 0, through: scale.top, by: scale.step))) { _ in
+            AxisMarks(position: .trailing, values: Array(stride(from: floor, through: top, by: step))) { mark in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(DSColor.separator)
-                AxisValueLabel().font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                AxisValueLabel {
+                    if let value = mark.as(Double.self) { Text(verbatim: Self.number(value, signed: false, locale: locale)) }
+                }
+                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
         }
         .chartXAxis {
@@ -218,6 +225,17 @@ struct ExerciseHistoryView: View {
         let power = pow(10, floor(log10(rough)))
         let step = (whole ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map { $0 * power }.first { $0 >= rough } ?? 10 * power
         return (step * ceil(value * 1.05 / step), step)
+    }
+
+    /// A scale around the values themselves, on round lines, never closer than a tenth of the value: a half kilogram must not
+    /// look like a leap. Nil when there is nothing to fit.
+    static func fittedScale(min low: Double, max high: Double) -> (floor: Double, top: Double, step: Double)? {
+        guard low > 0, high >= low else { return nil }
+        let middle = (low + high) / 2, span = max((high - low) * 1.3, high * 0.1)
+        let rough = span / 3, power = pow(10, Darwin.floor(log10(rough)))
+        let step = ([1, 2, 2.5, 5, 10].map { $0 * power }.first { $0 >= rough }) ?? 10 * power
+        let floor = Swift.max(0, step * Darwin.floor((middle - span / 2) / step))
+        return (floor, step * ceil((middle + span / 2) / step), step)
     }
 
     /// The date span the chart shows: the points' own span, padded around a single point, or the range window

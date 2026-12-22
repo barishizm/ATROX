@@ -59,7 +59,8 @@ struct WaterCard: View {
 
     /// Water rises in it as the day's total grows, and reaches the top at the goal.
     private var tank: some View {
-        let level = min(max(progress, 0), 1)
+        // An empty day still shows where the water comes in.
+        let level = min(max(progress, 0.04), 1)
         let topShape = UnevenRoundedRectangle(topLeadingRadius: Radius.lg, topTrailingRadius: Radius.lg, style: .continuous)
         return ZStack {
             TimelineView(.animation(paused: reduceMotion)) { context in
@@ -88,14 +89,14 @@ struct WaterCard: View {
             }
             .clipShape(topShape)
             VStack(spacing: Spacing.sm) {
-                Image(systemName: "drop.fill").font(.title).foregroundStyle(tint).accessibilityHidden(true)
-                Text("nutrition.water.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(verbatim: amount(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                Label("nutrition.water.title", systemImage: "drop.fill").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: amount(model.waterMl)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: model.waterMl))
                     .dsAnimation(DSMotion.move, value: model.waterMl)
-                    .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
                 // Drawn over the water as it rises, so it is lightened from the primary text rather than greyed.
-                Text("nutrition.water.goal \(amount(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
+                Text("nutrition.water.goal \(amount(model.waterGoalMl))").padding(.top, Spacing.xs)
+                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

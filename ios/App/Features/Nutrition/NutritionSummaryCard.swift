@@ -15,12 +15,12 @@ struct NutritionSummaryCard: View {
         VStack(spacing: Spacing.sm + 4) {
             if typeSize.isAccessibilitySize {
                 ring
-                figure(Int(model.summary.calories.rounded()), "nutrition.summary.eaten")
+                leadingFigure
                 burnedFigure
                 VStack(alignment: .leading, spacing: Spacing.sm) { macros }
             } else {
                 HStack(alignment: .center, spacing: 0) {
-                    figure(Int(model.summary.calories.rounded()), "nutrition.summary.eaten").frame(maxWidth: .infinity)
+                    leadingFigure.frame(maxWidth: .infinity)
                     ring
                     // Same width as the Eaten figure, so the ring stays centred.
                     Group { if model.showsBurned { burnedFigure } else { Color.clear.frame(height: 1).accessibilityHidden(true) } }
@@ -47,6 +47,14 @@ struct NutritionSummaryCard: View {
         MacroBar(title: "nutrition.macro.fat", grams: model.summary.fatG, target: model.target?.values.fatG, tint: DSColor.nutritionFat)
     }
 
+    /// Without a target the ring itself counts what was eaten, so the side says what is missing instead of repeating it.
+    @ViewBuilder
+    private var leadingFigure: some View {
+        if model.target == nil { figure("—", "nutrition.summary.target") } else {
+            figure("\(Int(model.summary.calories.rounded()))", "nutrition.summary.eaten")
+        }
+    }
+
     /// What Apple Health recorded as burned; before the user has connected Health it is a tap target instead.
     @ViewBuilder
     private var burnedFigure: some View {
@@ -54,8 +62,11 @@ struct NutritionSummaryCard: View {
             if model.needsHealthConnect {
                 Button { Task { await model.connectHealthEnergy() } } label: {
                     VStack(spacing: Spacing.xxs) {
-                        Image(systemName: "heart.fill").font(DSFont.numericLarge).foregroundStyle(tint)
-                        Text("nutrition.summary.burned").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Image(systemName: "heart.fill").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                            .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                            .background(DSColor.surfaceRaised, in: Circle())
+                        Text("nutrition.summary.connect").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .multilineTextAlignment(.center)
                     }
                     .frame(minWidth: 56, minHeight: HitTarget.minimum)
                 }
@@ -63,15 +74,15 @@ struct NutritionSummaryCard: View {
                 .accessibilityHint(Text("nutrition.summary.burned.connect"))
                 .accessibilityIdentifier("nutrition-burned-connect")
             } else {
-                figure(Int((model.burnedKcal ?? 0).rounded()), "nutrition.summary.burned")
+                figure("\(Int((model.burnedKcal ?? 0).rounded()))", "nutrition.summary.burned")
                     .accessibilityIdentifier("nutrition-burned")
             }
         }
     }
 
-    private func figure(_ value: Int, _ title: LocalizedStringKey) -> some View {
+    private func figure(_ value: String, _ title: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xxs) {
-            Text(verbatim: "\(value)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
             Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
         }
         .frame(minWidth: 56)

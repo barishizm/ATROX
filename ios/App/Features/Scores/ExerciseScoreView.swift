@@ -204,7 +204,6 @@ struct ExerciseScoreView: View {
                             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     }
                 }
-                .padding(.horizontal, Spacing.xs)
                 .accessibilityIdentifier("score-confidence-reasons")
             }
         }

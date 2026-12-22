@@ -41,7 +41,7 @@ struct ProfileRootView: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                PhotoHero(art: .rest, topInset: headerBottom, opening: Spacing.lg, hasPinnedHeader: true) { hero }
+                PhotoHero(art: .locker, topInset: headerBottom, opening: Spacing.lg, hasPinnedHeader: true) { hero }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                 if let sync = container.sync, sync.isAvailable,
                    SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {

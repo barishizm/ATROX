@@ -383,10 +383,7 @@ struct RoutineDayView: View {
         if !editMode.isEditing, !day.exercises.isEmpty, !presenter.hasActiveWorkout {
             WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
             .accessibilityIdentifier("routine-day-live")
-            .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.xl)
-            .padding(.bottom, Spacing.lg)
-            .background { WorkoutBottomFade() }
+            .pinnedAction()
         }
     }
 

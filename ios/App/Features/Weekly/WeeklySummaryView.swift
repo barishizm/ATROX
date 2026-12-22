@@ -148,13 +148,13 @@ private struct StoryCardView: View {
     private var art: TrainingArt {
         switch card.kind {
         case .workouts: .full
-        case .volume: .deadlift
-        case .records: .push
-        case .scores: .shoulders
-        case .muscles: .pull
-        case .insight: .legs
+        case .volume: .deadlift2
+        case .records: .clap
+        case .scores: .shoulders2
+        case .muscles: .pull2
+        case .insight: .rack
         case .coach: .chalk
-        case .restart: .rest
+        case .restart: .locker
         }
     }
 
@@ -167,6 +167,8 @@ private struct StoryCardView: View {
             if !card.value.isEmpty {
                 Text(verbatim: card.value).dsHero(size: 120, weight: .black).foregroundStyle(.white)
                     .minimumScaleFactor(0.35).lineLimit(1)
+                    // The stroke of "4/4" hangs below the line.
+                    .padding(.bottom, Spacing.sm)
             }
             if card.isLoading {
                 Text(verbatim: "Placeholder comment text that stands in while the coach writes.")

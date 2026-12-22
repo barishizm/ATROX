@@ -32,6 +32,8 @@ private struct HeroType: ViewModifier {
 
     func body(content: Content) -> some View {
         content.font(.system(size: size, weight: weight).width(.condensed).monospacedDigit())
+            // Two lines of heavy condensed letters read as one title only when they stand close.
+            .lineHeight(.multiple(factor: 1.06))
     }
 }
 

@@ -10,6 +10,7 @@ struct HistoryView: View {
     @State private var model: HistoryModel?
     @State private var unavailable = false
     @State private var items: [String: ExerciseListItem] = [:]
+    @State private var dayPictures: [UUID: TrainingArt] = [:]
 
     var body: some View {
         Group {
@@ -37,6 +38,7 @@ struct HistoryView: View {
         let created = HistoryModel(context: context, events: container.historyEvents)
         model = created
         items = await container.exerciseItems()
+        dayPictures = await container.dayPictures(items: items)
         await created.load()
     }
 
@@ -132,7 +134,7 @@ struct HistoryView: View {
 
     private func row(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         HStack(spacing: Spacing.sm + 4) {
-            TrainingThumb(art: TrainingArt.of(workout, items: items))
+            TrainingThumb(art: TrainingArt.of(workout, items: items, days: dayPictures))
             rowText(workout, model: model)
         }
         .padding(.vertical, Spacing.xs)

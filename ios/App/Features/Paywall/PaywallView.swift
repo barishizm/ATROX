@@ -51,7 +51,7 @@ struct PaywallView: View {
     private func content(_ model: PaywallModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                PhotoHero(art: .deadlift, topInset: topInset, opening: 190) { header }
+                PhotoHero(art: feature == .foodAnalysisUnlimited ? .meal : .deadlift, topInset: topInset, opening: 190) { header }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                 benefits
                 if model.isPro {

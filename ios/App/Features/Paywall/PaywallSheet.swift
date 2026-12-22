@@ -12,7 +12,7 @@ struct PaywallSheet: View {
             PaywallView(feature: feature)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("common.close") { dismiss() }.accessibilityIdentifier("paywall-close")
+                        Button("common.close") { dismiss() }.fontWeight(.semibold).tint(.white).foregroundStyle(.white).accessibilityIdentifier("paywall-close")
                     }
                     .sharedBackgroundVisibility(.hidden)
                 }

@@ -20,6 +20,23 @@ Counted on `a1936b1`, before this run.
 | Next set while resting | **1** | ring (the rest starts again by itself) |
 | Finish, all sets done | **2** | Finish, Finish |
 
+## Round 2: the "night gym" look (from 22 December, evening)
+
+Asked for by the user: visibly beautiful first, everything else in the background. Replaces the order of round 1, whose
+open points are folded in where a page is rebuilt.
+
+- [x] Main tabs, program pages, history, weekly summary, Pro
+- [x] Onboarding, Create, exercise page, library, score, signed-out pages, past workout, forms
+- [x] White clock and battery over photographs in the light appearance
+- [x] iPhone SE and Pro Max looked at for the rebuilt pages
+- [ ] Finishing a workout: the log goes out of sight before the open sets are dropped (built, still to be recorded)
+- [x] Muscle rows open their page; the muscle page itself in the new look (never photographed before)
+- [ ] Findings of the independent review of 22 December
+- [ ] Movements on a recording made on a quiet machine (the recordings of 22:45 and 22:52 ran at a load of 60 to 100)
+- [ ] Large text on the rebuilt pages
+- [x] Exercises without a picture: looked at, nothing to do. All 142 scored exercises ship with theirs, 3 of 876 have none;
+  the icon in the tours is a download the test simulator does not make
+
 ## Round 1
 
 ### Live workout

@@ -24,7 +24,7 @@ struct RestTimerView: View {
                 HStack(spacing: 0) {
                     RestClock(timer: timer, size: 56)
                     Spacer(minLength: Spacing.sm)
-                    stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus")
+                    stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus").padding(.trailing, Spacing.sm)
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
                     Button { Task { await timer.skip() } } label: {
                         Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.accent)
@@ -42,6 +42,7 @@ struct RestTimerView: View {
                 if let next {
                     Text(verbatim: next).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(1).truncationMode(.tail)
+                        .padding(.top, Spacing.xs)
                         .accessibilityIdentifier("rest-next")
                 }
             }
@@ -57,8 +58,10 @@ struct RestTimerView: View {
 
     private func stepButton(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
-            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
-                .frame(minWidth: HitTarget.button, minHeight: HitTarget.button)
+            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                .frame(minWidth: HitTarget.button, minHeight: HitTarget.minimum)
+                .background(DSColor.surfaceOverlay, in: Capsule())
+                .frame(minHeight: HitTarget.button)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())

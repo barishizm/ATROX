@@ -13,7 +13,10 @@ struct RoutineEditorView: View {
     @State private var addingDay = false
     @State private var newDayName = ""
     @State private var editMode: EditMode = .inactive
+    @State private var shift = ScrollShift()
+    @State private var heroHeight: CGFloat = 320
     @FocusState private var nameFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -60,33 +63,37 @@ struct RoutineEditorView: View {
 
     private func editor(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
         List {
+            Section { header(routine, model: model) }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             Group {
-            Section {
-                TextField("routine.new.namePrompt", text: $name)
-                    .focused($nameFocused)
-                    .submitLabel(.done)
-                    .onSubmit { commitName(model) }
-                    .accessibilityIdentifier("routine-name-field")
-                Toggle("routine.editor.active", isOn: Binding(get: { model.isActive }, set: { model.setActive($0) }))
-                    .accessibilityIdentifier("routine-active-toggle")
-            } footer: {
-                Text("routine.editor.active.footer")
-            }
-            if !model.emptyDays.isEmpty {
-                Section {
-                    ForEach(model.emptyDays) { day in
-                        Label("routine.warning.emptyDay \(day.name)", systemImage: "exclamationmark.triangle.fill")
-                            .font(DSFont.callout).foregroundStyle(DSColor.warning)
+                if !model.emptyDays.isEmpty {
+                    Section {
+                        ForEach(model.emptyDays) { day in
+                            Label("routine.warning.emptyDay \(day.name)", systemImage: "exclamationmark.triangle.fill")
+                                .font(DSFont.callout).foregroundStyle(DSColor.warning)
+                        }
                     }
+                    .accessibilityIdentifier("routine-empty-day-warning")
                 }
-                .accessibilityIdentifier("routine-empty-day-warning")
-            }
-            daysSection(routine, model: model)
-            weekSection(routine, model: model)
-            volumeSection(model)
+                daysSection(routine, model: model)
+                weekSection(routine, model: model)
+                Section {
+                    Toggle("routine.editor.active", isOn: Binding(get: { model.isActive }, set: { model.setActive($0) }))
+                        .accessibilityIdentifier("routine-active-toggle")
+                } footer: {
+                    Text("routine.editor.active.footer")
+                }
+                volumeSection(model)
             }
             .workoutListRow()
         }
+        .listStyle(.insetGrouped)
+        .contentMargins(.top, 0, for: .scrollContent)
+        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
+        .background(alignment: .top) { ListHeroPicture(art: art(of: routine, model: model), height: heroHeight, shift: shift) }
+        .barsOnPhoto(shift.isUnderBars)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
         .scrollDismissesKeyboard(.interactively)
@@ -119,27 +126,74 @@ struct RoutineEditorView: View {
         .task { await model.load() }
     }
 
+    // MARK: Header
+
+    /// The program's name on the photograph of its first day; tapping the name changes it.
+    private func header(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                TextField("routine.new.namePrompt", text: $name, axis: .vertical)
+                    .dsHero(size: 48, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1...2)
+                    .focused($nameFocused)
+                    .submitLabel(.done)
+                    .onSubmit { commitName(model) }
+                    // Return in a field of several lines breaks the line instead of ending the entry.
+                    .onChange(of: name) { _, new in
+                        guard new.contains(where: \.isNewline) else { return }
+                        name = new.filter { !$0.isNewline }
+                        nameFocused = false
+                    }
+                    .accessibilityIdentifier("routine-name-field")
+                if !nameFocused {
+                    Image(systemName: "pencil").font(DSFont.headline).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
+                }
+            }
+            Text(verbatim: [
+                LocalizedText.text("template.chip.days \(routine.days.count)", locale: locale),
+                LocalizedText.text("routine.day.exerciseCount \(routine.exerciseCount)", locale: locale),
+            ].joined(separator: " · ")).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 150)
+        .padding(.bottom, Spacing.lg)
+        .environment(\.colorScheme, .dark)
+        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { [shift] bottom in
+            heroHeight = bottom + shift.y
+        }
+    }
+
+    private func art(of routine: RoutineSnapshot, model: RoutineEditorModel) -> TrainingArt {
+        guard let first = routine.days.first else { return .full }
+        return TrainingArt.assign(routine.days) { model.item(for: $0) }[first.id] ?? .full
+    }
+
+    private func title(_ key: LocalizedStringKey) -> some View {
+        Text(key).font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
+            .listRowInsets(EdgeInsets(top: Spacing.md, leading: 0, bottom: Spacing.sm, trailing: 0))
+    }
+
     // MARK: Sections
 
     private func daysSection(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
         let art = TrainingArt.assign(routine.days) { model.item(for: $0) }
-        return Section("routine.section.days") {
+        return Section {
             ForEach(routine.days) { day in
                 NavigationLink {
                     RoutineDayView(routineId: routine.id, dayId: day.id)
                 } label: {
                     HStack(spacing: Spacing.sm + 4) {
-                    TrainingThumb(art: art[day.id] ?? .full)
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(verbatim: day.name).font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                        if day.exercises.isEmpty {
-                            Label("routine.day.empty", systemImage: "exclamationmark.triangle.fill")
-                                .font(DSFont.caption).foregroundStyle(DSColor.warning)
-                        } else {
-                            Text("routine.day.exerciseCount \(day.exercises.count)")
-                                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        TrainingThumb(art: art[day.id] ?? .full)
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            Text(verbatim: day.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                            if day.exercises.isEmpty {
+                                Label("routine.day.empty", systemImage: "exclamationmark.triangle.fill")
+                                    .font(DSFont.footnote).foregroundStyle(DSColor.warning)
+                            } else {
+                                Text("routine.day.exerciseCount \(day.exercises.count)")
+                                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                            }
                         }
-                    }
                     }
                     .padding(.vertical, Spacing.xs)
                 }
@@ -164,37 +218,94 @@ struct RoutineEditorView: View {
                 Label("routine.day.add", systemImage: "plus")
             }
             .accessibilityIdentifier("routine-add-day")
+        } header: {
+            title("routine.section.days")
         }
     }
 
+    /// The week as one strip, a photograph on every training day. With very large text it is a list of seven menus.
     private func weekSection(_ routine: RoutineSnapshot, model: RoutineEditorModel) -> some View {
-        Section {
-            ForEach(weekdayOrder, id: \.self) { weekday in
-                Picker(selection: Binding(
-                    get: { model.weekdayPlan(weekday) },
-                    set: { choice in
-                        switch choice {
-                        case .rest: model.assign(dayId: nil, toWeekday: weekday)
-                        case .day(let id): model.assign(dayId: id, toWeekday: weekday)
-                        case .elsewhere: break
-                        }
-                    }
-                )) {
-                    Text("routine.week.rest").tag(RoutineEditorModel.WeekdayPlan.rest)
-                    ForEach(routine.days) { day in Text(verbatim: day.name).tag(RoutineEditorModel.WeekdayPlan.day(day.id)) }
-                    if model.weekdayPlan(weekday) == .elsewhere {
-                        Text("routine.week.elsewhere").tag(RoutineEditorModel.WeekdayPlan.elsewhere)
-                    }
-                } label: {
-                    Text(verbatim: weekdayName(weekday))
+        let art = TrainingArt.assign(routine.days) { model.item(for: $0) }
+        return Section {
+            if typeSize.isAccessibilitySize {
+                ForEach(weekdayOrder, id: \.self) { weekday in
+                    weekdayPicker(weekday, routine: routine, model: model) { Text(verbatim: weekdayName(weekday)) }
+                        .accessibilityIdentifier("routine-weekday-\(weekday)")
                 }
-                .accessibilityIdentifier("routine-weekday-\(weekday)")
+            } else {
+                HStack(alignment: .top, spacing: Spacing.xs) {
+                    ForEach(weekdayOrder, id: \.self) { weekday in
+                        weekdayCell(weekday, routine: routine, model: model, art: art)
+                    }
+                }
+                .padding(.vertical, Spacing.sm)
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.sm, bottom: 0, trailing: Spacing.sm))
             }
         } header: {
-            Text("routine.section.week")
+            title("routine.section.week")
         } footer: {
             Text("routine.week.footer")
         }
+    }
+
+    private func weekdayPicker<Label: View>(
+        _ weekday: Int, routine: RoutineSnapshot, model: RoutineEditorModel, @ViewBuilder label: () -> Label
+    ) -> some View {
+        Picker(selection: Binding(
+            get: { model.weekdayPlan(weekday) },
+            set: { choice in
+                switch choice {
+                case .rest: model.assign(dayId: nil, toWeekday: weekday)
+                case .day(let id): model.assign(dayId: id, toWeekday: weekday)
+                case .elsewhere: break
+                }
+            }
+        )) {
+            Text("routine.week.rest").tag(RoutineEditorModel.WeekdayPlan.rest)
+            ForEach(routine.days) { day in Text(verbatim: day.name).tag(RoutineEditorModel.WeekdayPlan.day(day.id)) }
+            if model.weekdayPlan(weekday) == .elsewhere {
+                Text("routine.week.elsewhere").tag(RoutineEditorModel.WeekdayPlan.elsewhere)
+            }
+        } label: { label() }
+    }
+
+    private func weekdayCell(
+        _ weekday: Int, routine: RoutineSnapshot, model: RoutineEditorModel, art: [UUID: TrainingArt]
+    ) -> some View {
+        let plan = model.weekdayPlan(weekday)
+        let day = routine.days.first { plan == .day($0.id) }
+        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+        let planText = day.map { Text(verbatim: $0.name) } ?? Text(plan == .elsewhere ? "routine.week.elsewhere" : "routine.week.rest")
+        return Menu {
+            weekdayPicker(weekday, routine: routine, model: model) { EmptyView() }.pickerStyle(.inline)
+        } label: {
+            VStack(spacing: Spacing.xs) {
+                Text(verbatim: weekdayName(weekday, short: true)).font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                ZStack {
+                    if let day {
+                        Color.black.overlay { FocusedPicture(art: art[day.id] ?? .full) }
+                    } else {
+                        DSColor.field
+                        Image(systemName: plan == .elsewhere ? "ellipsis" : "moon.zzz").font(DSFont.callout).foregroundStyle(DSColor.textTertiary)
+                    }
+                }
+                .frame(height: 64)
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(DSColor.separator, lineWidth: 1))
+                if weekdayOrder.contains(where: { model.weekdayPlan($0) != .rest && model.weekdayPlan($0) != .elsewhere }) {
+                    Text(verbatim: day?.name ?? " ").font(DSFont.caption).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: weekdayName(weekday)))
+        .accessibilityValue(planText)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("routine-weekday-\(weekday)")
     }
 
     private func volumeSection(_ model: RoutineEditorModel) -> some View {
@@ -221,7 +332,7 @@ struct RoutineEditorView: View {
                 }
             }
         } header: {
-            Text("routine.section.volume")
+            title("routine.section.volume")
         } footer: {
             Text("routine.volume.footer")
         }
@@ -234,10 +345,10 @@ struct RoutineEditorView: View {
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
 
-    private func weekdayName(_ weekday: Int) -> String {
+    private func weekdayName(_ weekday: Int, short: Bool = false) -> String {
         var calendar = Calendar.current
         calendar.locale = locale
-        return calendar.weekdaySymbols[weekday - 1]
+        return (short ? calendar.shortWeekdaySymbols : calendar.weekdaySymbols)[weekday - 1]
     }
 
     private func muscleName(_ raw: String) -> String {

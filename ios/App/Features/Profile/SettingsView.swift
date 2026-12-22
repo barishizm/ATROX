@@ -497,7 +497,7 @@ struct PlateSettingsSection: View {
             .accessibilityIdentifier("settings-bar")
             if barTypeRaw == BarType.custom.rawValue {
                 Stepper(value: $customBarKg, in: 0...50, step: 0.5) {
-                    Text(verbatim: "\(PlateCalculatorView.format(unit == .kilograms ? customBarKg : customBarKg * 2.2046226218)) \(symbol)")
+                    Text(verbatim: "\(PlateCalculatorView.format(unit == .kilograms ? customBarKg : customBarKg * 2.2046226218, locale: locale)) \(symbol)")
                 }
             }
             PlateChips(plates: PlateDefaults.denominations(for: unit), symbol: symbol, owned: owned)
@@ -517,7 +517,7 @@ struct PlateSettingsSection: View {
         case .custom: LocalizedText.text("plates.bar.custom", locale: locale)
         }
         guard let weight = type.weight(in: unit) else { return name }
-        return "\(name) · \(PlateCalculatorView.format(weight)) \(unit == .kilograms ? "kg" : "lb")"
+        return "\(name) · \(PlateCalculatorView.format(weight, locale: locale)) \(unit == .kilograms ? "kg" : "lb")"
     }
 }
 
@@ -526,6 +526,7 @@ private struct PlateChips: View {
     let plates: [Double]
     let symbol: String
     @Binding var owned: String
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let selected = Set(PlatePreferences.decode(owned))
@@ -540,12 +541,12 @@ private struct PlateChips: View {
                         if isOn { next.remove(plate) } else { next.insert(plate) }
                         owned = PlatePreferences.encode(next.sorted(by: >))
                     } label: {
-                        Text(verbatim: "\(PlateCalculatorView.format(plate)) \(symbol)")
+                        Text(verbatim: "\(PlateCalculatorView.format(plate, locale: locale)) \(symbol)")
                             .font(DSFont.numericSmall)
-                            .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textSecondary)
+                            .foregroundStyle(isOn ? DSColor.background : DSColor.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background {
-                                Capsule().fill(isOn ? DSColor.accentFill : Color.clear)
+                                Capsule().fill(isOn ? DSColor.textPrimary : Color.clear)
                                 Capsule().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
                             }
                             .contentShape(Capsule())

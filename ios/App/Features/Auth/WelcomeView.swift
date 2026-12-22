@@ -130,7 +130,7 @@ struct WelcomeView: View {
             PrimaryButton("auth.intro.getStarted") { model.path.append(.account(.signUp)) }
             .accessibilityIdentifier("welcome-continue")
         } else {
-            SecondaryButton("onboarding.continue") { advance() }
+            PrimaryButton("onboarding.continue") { advance() }
             .accessibilityIdentifier("welcome-next")
         }
     }
@@ -177,7 +177,7 @@ struct AuthMethodsView: View {
         .scrollIndicators(.hidden)
         .background(alignment: .top) {
             Color.black.overlay(alignment: .top) {
-                Image(mode == .signUp ? "IntroTracking" : "IntroAnalysis").resizable().scaledToFill()
+                (mode == .signUp ? TrainingArt.push : .pull2).image.resizable().scaledToFill().frame(maxHeight: 520, alignment: .top)
             }
             .overlay {
                 LinearGradient(

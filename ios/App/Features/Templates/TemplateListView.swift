@@ -258,9 +258,7 @@ struct TemplateDetailView: View {
     private var footer: some View {
         WorkoutActionButton("template.action.use") { settingUp = true }
             .accessibilityIdentifier("template-use")
-            .padding(.horizontal, Spacing.md).padding(.top, Spacing.lg).padding(.bottom, Spacing.sm)
             .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
-            .background { WorkoutBottomFade() }
+            .pinnedAction()
     }
 }

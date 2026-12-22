@@ -316,7 +316,7 @@ struct WorkoutRootView: View {
                 art: art, title: routine.name, subtitle: programMeta(routine, plan: model.plan),
                 badge: model.plan.activeRoutineId == routine.id ? "routine.badge.active" : nil, titleFont: DSFont.numericLarge
             )
-            .frame(height: typeSize.isAccessibilitySize ? 260 : 176)
+            .frame(height: typeSize.isAccessibilitySize ? 280 : 208)
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier("program-card-\(routine.name)")

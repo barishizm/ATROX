@@ -18621,6 +18621,24 @@
         }
       }
     },
+    "profile.edit.frequency" : {
+      "comment" : "Row label in the profile form: how many days a week the person trains.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days a week"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftada"
+          }
+        }
+      }
+    },
     "profile.edit.goal" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -33961,6 +33979,96 @@
         }
       }
     },
+    "set.letter.warmup" : {
+      "comment" : "One letter in the set column: a warm-up set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I"
+          }
+        }
+      }
+    },
+    "set.letter.drop" : {
+      "comment" : "One letter in the set column: a drop set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
+    },
+    "set.letter.failure" : {
+      "comment" : "One letter in the set column: a set taken to failure.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        }
+      }
+    },
+    "nutrition.summary.connect" : {
+      "comment" : "Two short words under a heart: connects Apple Health to show burned energy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık'ı bağla"
+          }
+        }
+      }
+    },
+    "nutrition.summary.target" : {
+      "comment" : "Caption under a dash beside the calorie ring while no daily target is set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef"
+          }
+        }
+      }
+    },
     "nutrition.summary.burned.connect" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -38861,13 +38969,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Good work today. Rest up, tomorrow counts too."
+            "value" : "Rest up. Muscle grows on the days off too."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün iyi iş çıkardın. Dinlen, yarın da sayılır."
+            "value" : "Güzelce dinlen. Kas, dinlenirken de gelişir."
           }
         }
       }

@@ -75,11 +75,11 @@ struct NutritionOnboardingView: View {
                 .accessibilityValue(Text(flow.progress, format: .percent.precision(.fractionLength(0))))
             HStack {
                 Button { advance { flow.back() } } label: {
-                    Image(systemName: "chevron.left").font(DSFont.headline).foregroundStyle(.white).frame(width: 24, height: 24)
+                    Image(systemName: "chevron.left").font(DSFont.headline).foregroundStyle(.white)
+                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .background(.black.opacity(0.35), in: Circle())
                 }
-                .buttonStyle(.glass)
-                .tint(dsGlassDim)
-                .buttonBorderShape(.circle)
+                .buttonStyle(PressScaleStyle())
                 .opacity(flow.index > 0 ? 1 : 0).disabled(flow.index == 0)
                 .accessibilityLabel(Text("common.back"))
                 Spacer()
@@ -111,7 +111,7 @@ struct NutritionOnboardingView: View {
                 WeightWheel(value: $flow.goalWeight, unit: flow.unit, title: "nutrition.weight.goal.field")
             }
         case .plan:
-            OnboardingPage(title: "nutrition.quiz.plan.title", subtitle: "nutrition.quiz.plan.detail", centered: false) { plan }
+            OnboardingPage(title: "nutrition.quiz.plan.title", subtitle: "nutrition.quiz.plan.detail") { plan }
         default:
             OnboardingPage(title: questionTitle) { choices }
         }

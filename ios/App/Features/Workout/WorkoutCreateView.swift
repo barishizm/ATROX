@@ -21,11 +21,11 @@ struct WorkoutCreateView: View {
                     settingUp = true
                 }
                 NavigationLink(value: WorkoutRoute.templates) {
-                    card("workout.create.template.title", "workout.create.template.message", art: .shoulders)
+                    card("workout.create.template.title", "workout.create.template.message", art: .rack)
                 }
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("create-template")
-                option("workout.start.empty", "workout.create.quick.message", art: .full, id: "create-quick-workout") {
+                option("workout.start.empty", "workout.create.quick.message", art: .clap, id: "create-quick-workout") {
                     Task {
                         await presenter.startEmpty(container: container)
                         // Leave Create behind so finishing the workout returns to the Workout home.

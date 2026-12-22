@@ -108,12 +108,12 @@ struct CoachChatView: View {
     // MARK: Toolbar
 
     /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). Both take the send button's blue.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). White over the photograph of an empty chat, blue after that.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(DSColor.accentFill)
+                .tint(session.messages.isEmpty ? .white : DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -124,7 +124,7 @@ struct CoachChatView: View {
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
-                .tint(DSColor.accentFill)
+                .tint(session.messages.isEmpty ? .white : DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
         .sharedBackgroundVisibility(.hidden)

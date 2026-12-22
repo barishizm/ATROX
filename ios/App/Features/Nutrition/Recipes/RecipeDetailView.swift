@@ -114,20 +114,18 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: Spacing.xs) {
-                Text(verbatim: recipe.cuisineFlag)
-                Text(cuisineTitleKey(recipe.cuisine))
-                Text(verbatim: "·")
-                Text(recipe.course.titleKey)
-            }
-            .font(DSFont.overline)
-            .textCase(.uppercase)
-            .foregroundStyle(DSColor.textSecondary)
             Text(verbatim: text.name)
-                .font(DSFont.display)
+                .dsHero(size: 44, weight: .black)
                 .foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Spacing.xs) {
+                Text(cuisineTitleKey(recipe.cuisine))
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text(recipe.course.titleKey)
+            }
+            .font(DSFont.callout.weight(.semibold))
+            .foregroundStyle(DSColor.textPrimary)
             Text(verbatim: text.summary)
                 .font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary)
@@ -398,8 +396,7 @@ struct RecipeDetailView: View {
             }
             .accessibilityIdentifier("recipe-add-to-diary")
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
+        .pinnedAction()
     }
 
     private func add(to meal: MealType) async {

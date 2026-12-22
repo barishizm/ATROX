@@ -7,11 +7,15 @@ import SwiftUI
 struct NameStepView: View {
     @Bindable var model: OnboardingViewModel
     @FocusState private var focus: Field?
+    @Environment(\.dynamicTypeSize) private var typeSize
     private enum Field { case first, last }
 
     var body: some View {
-        OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle", centered: false) {
-            VStack(spacing: Spacing.md) {
+        OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle") {
+            // Side by side, so the keyboard of a small phone never covers the second one.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: Spacing.md)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: Spacing.sm + 4))
+            layout {
                 field("onboarding.name.first", text: $model.firstName, field: .first, type: .givenName, id: "onboarding-first-name")
                     .submitLabel(.next)
                     .onSubmit { focus = .last }
@@ -427,7 +431,7 @@ struct LimitationsStepView: View {
     ]
 
     var body: some View {
-        OnboardingPage(title: "onboarding.limits.title", subtitle: "onboarding.limits.subtitle", centered: false) {
+        OnboardingPage(title: "onboarding.limits.title", subtitle: "onboarding.limits.subtitle") {
             VStack(spacing: Spacing.sm) {
                 ForEach(BodyLimitation.allCases, id: \.self) { area in
                     SelectableCard(

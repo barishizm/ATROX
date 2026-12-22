@@ -17,8 +17,11 @@ struct ActiveWorkoutView: View {
     @AppStorage(WorkoutPreferences.keepAwakeKey) private var keepAwake = true
     @AppStorage(WorkoutPreferences.showRirKey) var showsRir = true
     @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.locale) var locale
     @Environment(AppContainer.self) private var container
     @State private var finishPrompt: FinishPrompt?
+    /// Saving drops the sets that were not done; the log is gone from sight before it falls together.
+    @State private var isClosing = false
     @State private var confirmsCancel = false
     @State private var adding = false
     @State private var replacing: ActiveWorkoutModel.ExerciseCard?
@@ -71,6 +74,8 @@ struct ActiveWorkoutView: View {
                         guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
                         withMotion(DSMotion.move) { proxy.scrollTo(new, anchor: .center) }
                     }
+                    .opacity(isClosing ? 0 : 1)
+                    .dsAnimation(DSMotion.state, value: isClosing)
             }
             .workoutScreen()
             .navigationBarTitleDisplayMode(.inline)
@@ -202,7 +207,7 @@ struct ActiveWorkoutView: View {
             HStack(spacing: Spacing.sm + 4) {
                 if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52) }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).textCase(nil)
+                    .lineLimit(2).textCase(nil).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 exerciseMenu(card)
             }
@@ -213,7 +218,8 @@ struct ActiveWorkoutView: View {
                     .lineLimit(2)
                     .accessibilityIdentifier("workout-superset")
             }
-            if let hint = card.hintText {
+            // One hint at a time: for the exercise being done.
+            if let hint = card.hintText, card.rows.contains(where: { $0.id == nextSetId }) {
                 Text(verbatim: hint).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).textCase(nil)
                     .accessibilityLabel(card.suggestionText ?? hint)
                     .accessibilityIdentifier("workout-suggestion")
@@ -380,8 +386,11 @@ extension ActiveWorkoutView {
     // MARK: Finishing
 
     private func finish() {
+        isClosing = true
         Task {
-            guard let result = await model.finish() else { return }
+            // As long as `DSMotion.state`: the log is dark by the time the open sets go.
+            try? await Task.sleep(for: .milliseconds(200))
+            guard let result = await model.finish() else { return isClosing = false }
             await presenter.finished(result, model: model, container: container)
         }
     }

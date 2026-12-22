@@ -91,7 +91,7 @@ struct InsightsSection: View {
 
     private var history: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("insight.history").padding(.horizontal, Spacing.xs)
+            WorkoutSectionTitle("insight.history")
             Card(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(model.history.enumerated()), id: \.element.id) { index, item in

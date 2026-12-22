@@ -1,4 +1,5 @@
 #!/bin/bash
+# Taps in events.txt can lie 10 s beside the video on a busy machine: find the moment by looking, not by the number.
 # Records tour tests and prints every flash, blink and jump: tools/autopilot/record.sh OUT_DIR testAnalysis [testProfile ...]
 # Scrolling and page changes are jumps too: look at the frames (scan VIDEO DIR FROM TO) before calling one a defect.
 cd "$(dirname "$0")/../.." || exit 1

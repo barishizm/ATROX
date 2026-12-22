@@ -50,6 +50,14 @@ actor ThumbnailLoader {
     }
 }
 
+extension View {
+    /// The technique pictures come from a bright red gym. Graded cool and quiet they belong to the app's own photographs, and
+    /// blue and apricot stay the only colours that mean something.
+    func nightGraded() -> some View {
+        saturation(0.3).contrast(1.1).colorMultiply(Color(red: 0.82, green: 0.88, blue: 1))
+    }
+}
+
 struct ExerciseThumbnail: View {
     let fileName: String?
     var size: CGFloat = 56
@@ -60,7 +68,7 @@ struct ExerciseThumbnail: View {
         ZStack {
             DSColor.surfaceRaised
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().nightGraded()
             } else {
                 Image(systemName: "figure.strengthtraining.traditional")
                     .font(.system(size: size * 0.4))

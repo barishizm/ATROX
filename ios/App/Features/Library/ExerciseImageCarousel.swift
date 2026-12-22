@@ -24,6 +24,7 @@ struct ExerciseImageCarousel: View {
                     Image(uiImage: image).resizable().aspectRatio(contentMode: heroHeight == nil ? .fit : .fill)
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .clipped()
+                        .nightGraded()
                         .opacity(offset == index ? 1 : 0)
                 }
             }

@@ -78,7 +78,6 @@ struct WeekStrip: View {
             }
         }
         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-        .padding(.horizontal, Spacing.xs)
         .accessibilityIdentifier("workout-week-progress")
     }
 }

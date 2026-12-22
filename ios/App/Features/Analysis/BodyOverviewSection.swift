@@ -14,7 +14,6 @@ struct BodyOverviewSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("body.title")
-                .padding(.horizontal, Spacing.xs)
             LazyVGrid(columns: columns, spacing: Spacing.sm) {
                 tile("body.stat.weight", value: weightText, unit: model.weightUnit.symbol, caption: nil, id: "weight")
                 tile("body.stat.bmi", value: number(bmi), unit: nil, caption: bmiCaption, id: "bmi")
@@ -178,7 +177,7 @@ struct ProgressPhotosStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("measurements.photos").padding(.horizontal, Spacing.xs)
+            WorkoutSectionTitle("measurements.photos")
             if sets.isEmpty {
                 NavigationLink(value: AnalysisRoute.addMeasurement) { empty }
                     .buttonStyle(.plain)
@@ -188,7 +187,6 @@ struct ProgressPhotosStrip: View {
                     HStack(alignment: .top, spacing: Spacing.md) {
                         ForEach(sets) { set in photoSet(set) }
                     }
-                    .padding(.horizontal, Spacing.xs)
                 }
                 .scrollIndicators(.hidden)
                 .accessibilityIdentifier("body-photos")

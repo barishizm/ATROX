@@ -116,11 +116,11 @@ extension ActiveWorkoutView {
     static let cardInset: CGFloat = Spacing.sm
 
     static func cardGround(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
-        UnevenRoundedRectangle(
-            topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous
-        )
-        .fill(DSColor.surface)
-        .padding(.horizontal, cardInset)
+        LitRowGround()
+            .clipShape(UnevenRoundedRectangle(
+                topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous
+            ))
+            .padding(.horizontal, cardInset)
     }
 
     /// Whether the exercise above alternates with this one: its card goes on without round corners.
@@ -232,7 +232,7 @@ extension ActiveWorkoutView {
                 }
             }
         } label: {
-            Text(verbatim: row.badge)
+            Text(verbatim: row.type == .working ? row.badge : row.type.letter(locale))
                 .font(DSFont.numericMedium)
                 .foregroundStyle(isNext || row.type != .working ? DSColor.accent : DSColor.textSecondary)
                 .padding(.leading, Spacing.md)
