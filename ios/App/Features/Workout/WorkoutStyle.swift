@@ -124,7 +124,7 @@ struct WorkoutActionButton: View {
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(DSColor.accentFill, in: Capsule())
+            .dsAccentSurface(Capsule(style: .continuous))
             .contentShape(Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -209,7 +209,7 @@ struct WorkoutSectionTitle<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
+            Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
             trailing()
         }

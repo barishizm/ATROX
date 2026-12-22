@@ -60,9 +60,7 @@ private struct ChromeSurface<S: InsettableShape>: ViewModifier {
         if glass {
             content.glassEffect(interactive ? Glass.regular.tint(dsGlassDim).interactive() : Glass.regular.tint(dsGlassDim), in: shape)
         } else {
-            content
-                .background(DSColor.surface, in: shape)
-                .overlay(shape.strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1))
+            content.dsSurface(shape)
         }
     }
 }

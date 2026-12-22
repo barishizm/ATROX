@@ -2,18 +2,19 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The seven days of this week. Today wears a ring, the picked day the white thumb; a dot marks a planned day
-/// (blue) or a trained one (apricot). One tap shows that day below.
+/// The seven days of this week as seven tall pills. The picked day is white, a trained one apricot with a tick, a planned one
+/// carries a blue dot. One tap shows that day in the picture above.
 struct WeekStrip: View {
     let week: WorkoutWeek
     let selected: Int?
     let onSelect: (WorkoutWeek.Day) -> Void
     @Environment(\.locale) private var locale
+    @Namespace private var thumb
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: 0) {
-                ForEach(week.days) { day in cell(day).frame(maxWidth: .infinity) }
+        VStack(alignment: .leading, spacing: Spacing.sm + 4) {
+            HStack(spacing: Spacing.sm - 2) {
+                ForEach(week.days) { day in cell(day) }
             }
             progress
         }
@@ -23,37 +24,41 @@ struct WeekStrip: View {
 
     private func cell(_ day: WorkoutWeek.Day) -> some View {
         let isSelected = day.weekday == selected
+        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         return Button { onSelect(day) } label: {
             VStack(spacing: Spacing.xs) {
                 Text(verbatim: day.date.formatted(.dateTime.weekday(.narrow).locale(locale)))
                     .font(DSFont.caption.weight(.semibold))
-                    .foregroundStyle(day.isToday ? DSColor.textPrimary : DSColor.textSecondary)
+                    .foregroundStyle(isSelected ? DSColor.background.opacity(0.65) : DSColor.textSecondary)
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
-                    .font(DSFont.numericSmall)
-                    .foregroundStyle(isSelected ? DSColor.background : (day.planned == nil ? DSColor.textSecondary : DSColor.textPrimary))
-                    .frame(width: 38, height: 38)
-                    .background {
-                        if isSelected {
-                            Circle().fill(DSColor.textPrimary)
-                        } else if day.isToday {
-                            Circle().strokeBorder(DSColor.textPrimary.opacity(0.7), lineWidth: 1.5)
-                        }
-                    }
-                Circle().fill(dotColor(day)).frame(width: 5, height: 5)
+                    .font(DSFont.numericMedium)
+                    .foregroundStyle(isSelected ? DSColor.background : (day.planned == nil && !day.isToday ? DSColor.textSecondary : DSColor.textPrimary))
+                mark(day, isSelected: isSelected).frame(height: 14)
             }
+            .padding(.vertical, Spacing.sm + 2)
+            .frame(maxWidth: .infinity)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .frame(minHeight: HitTarget.minimum)
-            .contentShape(Rectangle())
+            .background {
+                if isSelected { shape.fill(DSColor.textPrimary).matchedGeometryEffect(id: "thumb", in: thumb) }
+            }
+            .background { if !isSelected { Color.clear.dsSurface(shape) } }
+            .overlay { if day.isToday, !isSelected { shape.strokeBorder(DSColor.textPrimary.opacity(0.6), lineWidth: 1.5) } }
+            .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(Text(verbatim: label(day)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("workout-week-\(day.weekday)")
     }
 
-    private func dotColor(_ day: WorkoutWeek.Day) -> Color {
-        if day.trained { return DSColor.highlight }
-        return day.planned == nil ? .clear : DSColor.accent
+    @ViewBuilder
+    private func mark(_ day: WorkoutWeek.Day, isSelected: Bool) -> some View {
+        if day.trained {
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 14, weight: .bold))
+                .foregroundStyle(DSColor.onHighlight, DSColor.highlightFill)
+        } else {
+            Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.accentFill : DSColor.accent)).frame(width: 6, height: 6)
+        }
     }
 
     private func label(_ day: WorkoutWeek.Day) -> String {
@@ -78,17 +83,13 @@ struct WeekStrip: View {
     }
 }
 
-/// The day the strip points at, set straight on the page: its name as the screen's one large element, how long it is,
-/// every exercise with its sets and the weight to load next, and one button to start.
-/// Tapping the name opens the day to edit it.
-struct DayCard: View {
+/// The words on the picture of the day the strip points at: its name as the screen's one large element, how long it is, and
+/// one button to start. Tapping the name opens the day to edit it.
+struct DayHeadline: View {
     let routine: RoutineSnapshot
     let day: RoutineDaySnapshot
     let isToday: Bool
     let date: Date
-    let names: [String: String]
-    /// Next target per exercise row ("62,5 kg × 8"); rows without history are absent.
-    var targets: [UUID: String] = [:]
     /// A workout was logged on this day already.
     var isDone = false
     /// Not on the weekly plan for this date: simply the one whose turn it is.
@@ -97,19 +98,13 @@ struct DayCard: View {
     let onStart: () -> Void
     @Environment(\.locale) private var locale
 
-    private static let previewLimit = 6
-
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) { heading }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("today-open-day")
-                figures
-            }
-            // Above the list: a five-exercise day pushes everything below it under the tab bar.
-            action
-            if !day.exercises.isEmpty { exerciseList }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) { heading }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("today-open-day")
+            DayFigures(day: day)
+            action.padding(.top, Spacing.xs)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today-day-card")
@@ -119,27 +114,22 @@ struct DayCard: View {
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                Text(verbatim: day.name.isEmpty ? title : day.name)
-                    .dsHero().foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).minimumScaleFactor(0.6)
-                    .multilineTextAlignment(.leading)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            HStack(spacing: Spacing.xs) {
+            HStack(spacing: Spacing.xs + 2) {
                 if isDone {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(DSColor.highlight)
-                        .accessibilityHidden(true)
-                    Text("workout.day.done").foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+                    Text("workout.day.done").foregroundStyle(DSColor.highlight)
                     Text(verbatim: "·").foregroundStyle(DSColor.textTertiary)
                 }
                 Text(verbatim: subtitle).foregroundStyle(DSColor.textSecondary)
             }
-            .font(DSFont.callout)
+            .font(DSFont.callout.weight(.semibold))
+            Text(verbatim: day.name.isEmpty ? title : day.name)
+                .dsHero(size: 64, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(2).minimumScaleFactor(0.5)
+                .multilineTextAlignment(.leading)
+                .accessibilityAddTraits(.isHeader)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -149,62 +139,6 @@ struct DayCard: View {
             ? LocalizedText.text("workout.tab.today", locale: locale)
             : date.formatted(.dateTime.weekday(.wide).locale(locale))
         return routine.days.count > 1 ? "\(when) · \(routine.name)" : when
-    }
-
-    private var figures: some View {
-        let sets = day.exercises.reduce(0) { $0 + $1.input.targetSets }
-        return HStack(alignment: .top, spacing: Spacing.xl) {
-            WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
-            WorkoutFigure(value: "\(sets)", label: "workout.figure.sets")
-            WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
-        }
-    }
-
-    private var exerciseList: some View {
-        let shown = day.exercises.prefix(Self.previewLimit)
-        let hidden = day.exercises.count - shown.count
-        return VStack(spacing: 0) {
-            if !targets.isEmpty {
-                Text("workout.target.next").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.bottom, Spacing.xs)
-                    .accessibilityHidden(true)
-            }
-            ForEach(Array(shown.enumerated()), id: \.element.id) { index, exercise in
-                Divider().overlay(DSColor.separator)
-                row(exercise)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("today-exercise-\(index)")
-            }
-            Divider().overlay(DSColor.separator)
-            if hidden > 0 {
-                NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) {
-                    Text("workout.day.more \(hidden)")
-                        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func row(_ exercise: RoutineExerciseSnapshot) -> some View {
-        HStack(alignment: .center, spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: names[HistoryContext.id(of: exercise.ref)] ?? "—")
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                Text(verbatim: RoutineDayView.setsAndReps(exercise.input))
-                    .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let target = targets[exercise.id] {
-                Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).fixedSize()
-                    .accessibilityLabel(Text("workout.target.value \(target)"))
-            }
-        }
-        .padding(.vertical, Spacing.sm + 2)
     }
 
     @ViewBuilder
@@ -222,23 +156,100 @@ struct DayCard: View {
     }
 }
 
-/// A strip day without a planned session: says so, and offers the next planned day.
-struct RestDayCard: View {
+/// "5 exercises | 18 sets | 64 min" as three large numbers.
+struct DayFigures: View {
+    let day: RoutineDaySnapshot
+
+    var body: some View {
+        HStack(spacing: Spacing.lg) {
+            WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
+            rule
+            WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
+            rule
+            WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
+        }
+    }
+
+    private var rule: some View {
+        Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true)
+    }
+}
+
+/// What the day holds: each exercise with its picture, its sets and the weight to load next.
+struct DayExercises: View {
+    let routine: RoutineSnapshot
+    let day: RoutineDaySnapshot
+    let names: [String: String]
+    let items: [String: ExerciseListItem]
+    /// Next target per exercise row ("62,5 kg × 8"); rows without history are absent.
+    var targets: [UUID: String] = [:]
+
+    private static let previewLimit = 6
+
+    var body: some View {
+        let shown = day.exercises.prefix(Self.previewLimit)
+        let hidden = day.exercises.count - shown.count
+        VStack(alignment: .leading, spacing: Spacing.sm + 4) {
+            WorkoutSectionTitle("routine.day.exercises.title") {
+                if !targets.isEmpty {
+                    Text("workout.target.next").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
+                }
+            }
+            Card(padding: 0) {
+                VStack(spacing: 0) {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, exercise in
+                        if index > 0 { WorkoutHairline().padding(.leading, 60 + Spacing.sm + Spacing.md + 4) }
+                        row(exercise)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("today-exercise-\(index)")
+                    }
+                    if hidden > 0 {
+                        WorkoutHairline()
+                        NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) {
+                            Text("workout.day.more \(hidden)")
+                                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPressStyle())
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ exercise: RoutineExerciseSnapshot) -> some View {
+        let id = HistoryContext.id(of: exercise.ref)
+        return HStack(spacing: Spacing.sm + 4) {
+            ExerciseThumbnail(fileName: items[id]?.thumbnailName, size: 60)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: names[id] ?? "—")
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                Text(verbatim: RoutineDayView.setsAndReps(exercise.input))
+                    .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let target = targets[exercise.id] {
+                Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1).fixedSize()
+                    .accessibilityLabel(Text("workout.target.value \(target)"))
+            }
+        }
+        .padding(.leading, Spacing.sm + 4).padding(.trailing, Spacing.md)
+        .padding(.vertical, Spacing.sm + 2)
+    }
+}
+
+/// The words on the picture of a day without a planned session: says so, and offers the next planned day.
+struct RestDayHeadline: View {
     let date: Date
     let next: WorkoutWeek.Day?
     let onNext: (WorkoutWeek.Day) -> Void
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("workout.rest.day").dsHero().foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                Text("workout.rest.message \(date.formatted(.dateTime.weekday(.wide).locale(locale)))")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HeroWords(title: "workout.rest.day", message: "workout.rest.message \(date.formatted(.dateTime.weekday(.wide).locale(locale)))")
             if let next, let planned = next.planned {
                 let weekday = next.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
                 WorkoutActionButton(verbatim: Text("workout.rest.next \(planned.name) \(weekday)"), systemImage: "arrow.right") {
@@ -247,14 +258,30 @@ struct RestDayCard: View {
                 .accessibilityIdentifier("today-next-day")
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today-rest-card")
     }
 }
 
-/// Programs exist but no weekday is planned and none is active: every program day is one tap away instead of a
-/// dead end. The active program's days would come first, but then `DayCard` already shows the next one.
+/// A large title and a sentence on a picture.
+struct HeroWords: View {
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(title).dsHero(size: 56, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(3).minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
+            Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Program days as a row of pictures to swipe through: the others next to the day whose turn it is, or all of them when no
+/// weekday is planned and no program is active, so that is never a dead end.
 struct DayPickerList: View {
     struct Entry: Identifiable {
         let routine: RoutineSnapshot
@@ -263,55 +290,43 @@ struct DayPickerList: View {
     }
 
     let entries: [Entry]
+    let art: [UUID: TrainingArt]
     @Environment(\.locale) private var locale
 
-    /// Under the day whose turn it is: the others, with a plain title.
-    private let isAddition: Bool
-
-    init(routines: [RoutineSnapshot], except shown: UUID? = nil) {
-        isAddition = shown != nil
+    init(routines: [RoutineSnapshot], except shown: UUID? = nil, art: [UUID: TrainingArt] = [:]) {
+        self.art = art
         entries = routines.flatMap { routine in routine.days.map { Entry(routine: routine, day: $0) } }
             .filter { !$0.day.exercises.isEmpty && $0.day.id != shown }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            if isAddition {
-                if !entries.isEmpty { WorkoutSectionTitle("workout.pick.other") }
-            } else { VStack(alignment: .leading, spacing: 0) {
-                Text("workout.pick.title").dsHero().foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                Text("workout.pick.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } }
-            VStack(spacing: 0) {
-                ForEach(entries) { entry in
-                    Divider().overlay(DSColor.separator)
-                    NavigationLink(value: WorkoutRoute.routineDay(routineId: entry.routine.id, dayId: entry.day.id)) { label(entry) }
-                        .buttonStyle(RowPressStyle())
-                        .accessibilityIdentifier("today-pick-day")
+        if !entries.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.sm + 4) {
+                WorkoutSectionTitle("workout.pick.other").padding(.horizontal, Spacing.md)
+                ScrollView(.horizontal) {
+                    HStack(spacing: Spacing.sm + 4) {
+                        ForEach(entries) { entry in
+                            NavigationLink(value: WorkoutRoute.routineDay(routineId: entry.routine.id, dayId: entry.day.id)) {
+                                PhotoCard(
+                                    art: art[entry.day.id] ?? .full,
+                                    title: entry.day.name.isEmpty ? entry.routine.name : entry.day.name,
+                                    subtitle: RoutineDayView.summary(entry.day, locale: locale)
+                                )
+                                .frame(width: 172, height: 216)
+                            }
+                            .buttonStyle(PressScaleStyle())
+                            .accessibilityIdentifier("today-pick-day")
+                        }
+                    }
+                    .scrollTargetLayout()
                 }
-                if !entries.isEmpty { Divider().overlay(DSColor.separator) }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
+                .contentMargins(.horizontal, Spacing.md, for: .scrollContent)
+                .scrollClipDisabled()
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("today-day-picker")
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("today-day-picker")
-    }
-
-    private func label(_ entry: Entry) -> some View {
-        HStack(spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: entry.day.name.isEmpty ? entry.routine.name : entry.day.name)
-                    .font(DSFont.title).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                Text(verbatim: RoutineDayView.summary(entry.day, locale: locale))
-                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-            }
-            Spacer(minLength: Spacing.sm)
-            Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(.vertical, Spacing.sm + 4)
-        .contentShape(Rectangle())
     }
 }

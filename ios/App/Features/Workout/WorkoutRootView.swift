@@ -6,6 +6,7 @@ import SwiftUI
 /// week above it so any other day is one tap away. "Programs" lists the programs. 
 struct WorkoutRootView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -21,6 +22,12 @@ struct WorkoutRootView: View {
     /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece instead of
     /// showing "Pick a day" first and the workout a moment later.
     @State private var waitsForToday = true
+    /// Pictures and muscles of the exercises; they choose the photograph of each day.
+    @State private var items: [String: ExerciseListItem] = [:]
+    /// Bottom edge of the pinned header on the screen: the photograph starts that far above the page's content.
+    @State private var headerBottom: CGFloat = 0
+    /// The page has moved up, so the header needs its own ground again.
+    @State private var isScrolled = false
 
     var body: some View {
         Group {
@@ -68,6 +75,7 @@ struct WorkoutRootView: View {
             waitsForToday = false
         }
         defer { limit.cancel(); waitsForToday = false }
+        if items.isEmpty { items = await container.exerciseItems() }
         guard let made = await container.makeTodayModel() else { return }
         today = made
         await made.load(whenShown: { waitsForToday = false })
@@ -84,11 +92,14 @@ struct WorkoutRootView: View {
 
     // MARK: - Page
 
+    /// The day's photograph runs up behind the header on "Today" and on the first visit; "Programs" starts below it.
+    private func showsPhoto(_ model: RoutineListModel) -> Bool { model.routines.isEmpty || tab == .today }
+
     private func page(_ model: RoutineListModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if model.routines.isEmpty {
-                    emptyBlock
+                    PhotoHero(art: .full, topInset: headerBottom) { emptyBlock }
                     scoreCard
                 } else {
                     switch tab {
@@ -97,16 +108,20 @@ struct WorkoutRootView: View {
                     }
                 }
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.sm)
             .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
+            withMotion(DSMotion.state) { isScrolled = moved }
+        }
         .refreshable {
             await model.load()
             await today?.load()
         }
-        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            pinnedHeader(model)
+                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { headerBottom = $0 }
+        }
         .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
     }
 
@@ -124,7 +139,9 @@ struct WorkoutRootView: View {
         .padding(.top, Spacing.xs)
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.
         .padding(.bottom, Spacing.sm)
-        .background { WorkoutHeaderFade() }
+        .background { WorkoutHeaderFade().opacity(showsPhoto(model) && !isScrolled ? 0 : 1) }
+        // White on the photograph in the light appearance too.
+        .environment(\.colorScheme, showsPhoto(model) && !isScrolled ? .dark : colorScheme)
     }
 
     @ViewBuilder
@@ -179,36 +196,46 @@ struct WorkoutRootView: View {
             dayByWeekday: model.plan.dayByWeekday, trainedDays: today?.trainedDays ?? []
         )
         let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
-        WeekStrip(week: week, selected: selected?.weekday) { day in
-            withMotion(DSMotion.move) { pickedWeekday = day.isToday ? nil : day.weekday }
-        }
+        let art = TrainingArt.assign(model.routines.flatMap(\.days), items: items)
+        let routines = weekOrdered(model.routines, plan: model.plan)
         if let selected {
-            if let hero = heroDay(for: selected, week: week, routines: model.routines) {
-                DayCard(
-                    routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
-                    names: today?.names ?? [:], targets: targets, isDone: selected.trained && week.plannedCount > 0,
-                    isUpNext: week.plannedCount == 0,
-                    onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
-                )
-                .id(hero.day.id)
+            let hero = heroDay(for: selected, week: week, routines: model.routines)
+            let isUnplanned = week.plannedCount == 0
+            PhotoHero(art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom) {
+                Group {
+                    if let hero {
+                        DayHeadline(
+                            routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
+                            isDone: selected.trained && !isUnplanned, isUpNext: isUnplanned,
+                            onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
+                        )
+                    } else if isUnplanned {
+                        HeroWords(title: "workout.pick.title", message: "workout.pick.message")
+                    } else {
+                        RestDayHeadline(date: selected.date, next: week.nextPlanned(after: selected.weekday), onNext: pick)
+                    }
+                }
+                .id(hero?.day.id)
                 .transition(.opacity)
-                .dsAnimation(DSMotion.state, value: targets)
-                .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
-                    targets = await container.nextTargets(for: hero.day)
-                }
-                if week.plannedCount == 0 {
-                    DayPickerList(routines: weekOrdered(model.routines, plan: model.plan), except: hero.day.id)
-                }
-            } else if week.plannedCount == 0 {
-                DayPickerList(routines: weekOrdered(model.routines, plan: model.plan))
-            } else {
-                RestDayCard(
-                    date: selected.date, next: week.nextPlanned(after: selected.weekday),
-                    onNext: { day in withMotion(DSMotion.move) { pickedWeekday = day.isToday ? nil : day.weekday } }
-                )
             }
+            WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+            if let hero, !hero.day.exercises.isEmpty {
+                DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
+                    .padding(.horizontal, Spacing.md)
+                    .id(hero.day.id)
+                    .transition(.opacity)
+                    .dsAnimation(DSMotion.state, value: targets)
+                    .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
+                        targets = await container.nextTargets(for: hero.day)
+                    }
+            }
+            if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
         }
         scoreCard
+    }
+
+    private func pick(_ day: WorkoutWeek.Day) {
+        withMotion(DSMotion.move) { pickedWeekday = day.isToday ? nil : day.weekday }
     }
 
     /// The day to show for a strip day: what the weekly plan puts there; for today without a weekly plan at all,
@@ -230,7 +257,7 @@ struct WorkoutRootView: View {
     @ViewBuilder
     private var scoreCard: some View {
         if let today, !today.isLoading {
-            StrengthScoreCard(model: today) { container.requestedTab = .analysis }
+            StrengthScoreCard(model: today) { container.requestedTab = .analysis }.padding(.horizontal, Spacing.md)
         }
     }
 
@@ -239,7 +266,7 @@ struct WorkoutRootView: View {
     private var emptyBlock: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             if case .suggestion(let program)? = today?.plan {
-                emptyTitle("workout.suggested.title", "workout.suggested.message")
+                HeroWords(title: "workout.suggested.title", message: "workout.suggested.message")
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: program.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     Text("template.summary \(program.daysPerWeek) \(program.minutes)")
@@ -251,7 +278,7 @@ struct WorkoutRootView: View {
                 WorkoutQuietButton(title: "workout.suggested.own", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             } else {
-                emptyTitle("workout.empty.title", "workout.empty.message")
+                HeroWords(title: "workout.empty.title", message: "workout.empty.message")
                 WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             }
@@ -260,79 +287,59 @@ struct WorkoutRootView: View {
                     .accessibilityIdentifier("workout-import")
             }
         }
-        .padding(.top, Spacing.md)
-    }
-
-    private func emptyTitle(_ title: LocalizedStringKey, _ message: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     // MARK: - Programs
 
-    @ViewBuilder
     private func programsTab(_ model: RoutineListModel) -> some View {
-        Card(padding: 0) {
-            VStack(spacing: 0) {
-                ForEach(Array(weekOrdered(model.routines, plan: model.plan).enumerated()), id: \.element.id) { index, routine in
-                    if index > 0 { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
-                    programRow(routine, model: model)
-                }
-            }
-        }
+        let art = TrainingArt.assign(model.routines.flatMap(\.days), items: items)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sm)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
-        layout {
-            WorkoutQuietButton(title: "routine.list.new", systemImage: "plus") { router.push(.create) }
-                .accessibilityIdentifier("workout-create")
-            WorkoutQuietButton(title: "routine.list.templates", systemImage: "square.grid.2x2") { router.push(.templates) }
-                .accessibilityIdentifier("workout-templates")
+        return VStack(spacing: Spacing.sm + 4) {
+            ForEach(weekOrdered(model.routines, plan: model.plan)) { routine in
+                programCard(routine, art: routine.days.first.flatMap { art[$0.id] } ?? .full, model: model)
+            }
+            layout {
+                WorkoutQuietButton(title: "routine.list.new", systemImage: "plus") { router.push(.create) }
+                    .accessibilityIdentifier("workout-create")
+                WorkoutQuietButton(title: "routine.list.templates", systemImage: "square.grid.2x2") { router.push(.templates) }
+                    .accessibilityIdentifier("workout-templates")
+            }
+            .padding(.top, Spacing.sm)
         }
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.sm)
     }
 
-    private func programRow(_ routine: RoutineSnapshot, model: RoutineListModel) -> some View {
-        let isActive = model.plan.activeRoutineId == routine.id
-        return HStack(spacing: Spacing.xs) {
-            NavigationLink(value: Self.destination(of: routine)) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    HStack(spacing: Spacing.sm) {
-                        Text(verbatim: routine.name)
-                            .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                        if isActive {
-                            Text("routine.badge.active").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.accent)
-                        }
-                    }
-                    Text(verbatim: programMeta(routine, plan: model.plan))
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, Spacing.md)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            Menu {
-                Button { model.setActive(routine.id) } label: { Label("routine.action.setActive", systemImage: "checkmark.circle") }
-                Button { Task { await model.duplicate(routine.id, name: "\(routine.name) 2") } } label: {
-                    Label("routine.action.duplicate", systemImage: "plus.square.on.square")
-                }
-                Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
-                    Label("routine.action.delete", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(.body, weight: .semibold)).foregroundStyle(DSColor.textSecondary)
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .accessibilityLabel("routine.action.more")
-            .accessibilityIdentifier("program-menu-\(routine.name)")
+    private func programCard(_ routine: RoutineSnapshot, art: TrainingArt, model: RoutineListModel) -> some View {
+        NavigationLink(value: Self.destination(of: routine)) {
+            PhotoCard(
+                art: art, title: routine.name, subtitle: programMeta(routine, plan: model.plan),
+                badge: model.plan.activeRoutineId == routine.id ? "routine.badge.active" : nil, titleFont: DSFont.numericLarge
+            )
+            .frame(height: typeSize.isAccessibilitySize ? 260 : 176)
         }
-        .padding(.leading, Spacing.md)
-        .padding(.trailing, Spacing.xs)
+        .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier("program-card-\(routine.name)")
+        .overlay(alignment: .topTrailing) { programMenu(routine, model: model).padding(Spacing.sm) }
+    }
+
+    private func programMenu(_ routine: RoutineSnapshot, model: RoutineListModel) -> some View {
+        Menu {
+            Button { model.setActive(routine.id) } label: { Label("routine.action.setActive", systemImage: "checkmark.circle") }
+            Button { Task { await model.duplicate(routine.id, name: "\(routine.name) 2") } } label: {
+                Label("routine.action.duplicate", systemImage: "plus.square.on.square")
+            }
+            Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
+                Label("routine.action.delete", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(.body, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                .background(.black.opacity(0.35), in: Circle())
+        }
+        .accessibilityLabel("routine.action.more")
+        .accessibilityIdentifier("program-menu-\(routine.name)")
     }
 
     /// "6 exercises · Mon, Thu" (the weekdays the plan gives its days).

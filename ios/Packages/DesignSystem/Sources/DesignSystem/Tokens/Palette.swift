@@ -111,10 +111,10 @@ public struct Palette: Sendable {
     /// Every hue sits at the same muted-but-vivid chroma so they can share a screen without shouting.
     public static let dark = Palette(
         background: RGB(hex: 0x000000),
-        surface: RGB(hex: 0x1E2026),
-        surfaceRaised: RGB(hex: 0x282A31),
-        surfaceOverlay: RGB(hex: 0x32353D),
-        separator: RGB(hex: 0x3E414A),
+        surface: RGB(hex: 0x14161B),
+        surfaceRaised: RGB(hex: 0x20232B),
+        surfaceOverlay: RGB(hex: 0x2B2F39),
+        separator: RGB(hex: 0x2C303A),
         textPrimary: RGB(hex: 0xF3F4F6),
         textSecondary: RGB(hex: 0xB0B4BD),
         textTertiary: RGB(hex: 0x9599A3),

@@ -1,11 +1,10 @@
 import DesignSystem
 import SwiftUI
 
-/// The app's own bottom bar: icons sitting straight on the background, no glass, stroke or separator.
+/// The app's own bottom bar: a floating capsule of icons in which the open tab is a white pill with its name.
 ///
-/// Icons only, every tab the same width. The selected one gets a soft-cornered square behind it (sliding from the previous tab)
-/// and a small bounce; its name is still its accessibility label. Tapping the selected tab again calls `onReselect`,
-/// which pops that tab back to its root like the system bar does.
+/// The pill slides to the picked tab and opens there while the others make room. Tapping the selected tab again calls
+/// `onReselect`, which pops that tab back to its root like the system bar does.
 struct AtroxTabBar: View {
     @Binding var selection: AppTab
     var onReselect: (AppTab) -> Void = { _ in }
@@ -14,9 +13,7 @@ struct AtroxTabBar: View {
     @State private var bounces: [AppTab: Int] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let itemHeight: CGFloat = 52
-    static let highlightSize = CGSize(width: 50, height: 40)
-    static let highlightRadius: CGFloat = 12
+    static let itemHeight: CGFloat = 48
 
     var body: some View {
         HStack(spacing: 0) {
@@ -24,6 +21,9 @@ struct AtroxTabBar: View {
                 item(tab)
             }
         }
+        .padding(Spacing.sm - 2)
+        .dsSurface(Capsule(style: .continuous))
+        .shadow(color: .black.opacity(0.35), radius: 16, y: 6)
         .padding(.horizontal, Spacing.md)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)
@@ -45,24 +45,27 @@ struct AtroxTabBar: View {
                 withMotion(animation) { selection = tab }
             }
         } label: {
-            Image(systemName: tab.systemImage)
-                .font(.system(size: 21, weight: isSelected ? .semibold : .regular))
-                .symbolVariant(isSelected ? .fill : .none)
-                // A small bounce when a tab is picked; the item itself never changes size.
-                .symbolEffect(.bounce.down.byLayer, options: .speed(1.4), value: bounces[tab, default: 0])
-                .foregroundStyle(isSelected ? DSColor.textPrimary : DSColor.textSecondary)
-                // Just around the icon: a soft-cornered square a little wider than the glyph.
-                .frame(width: Self.highlightSize.width, height: Self.highlightSize.height)
-                .background {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: Self.highlightRadius, style: .continuous)
-                            .fill(DSColor.surfaceRaised.opacity(0.5))
-                            .matchedGeometryEffect(id: "pill", in: pill)
-                    }
+            HStack(spacing: Spacing.sm - 2) {
+                Image(systemName: tab.systemImage)
+                    .font(.system(size: 19, weight: .semibold))
+                    .symbolVariant(isSelected ? .fill : .none)
+                    // A small bounce when a tab is picked.
+                    .symbolEffect(.bounce.down.byLayer, options: .speed(1.4), value: bounces[tab, default: 0])
+                if isSelected {
+                    Text(tab.title).font(DSFont.callout.weight(.bold)).lineLimit(1).fixedSize()
+                        .transition(.opacity)
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.itemHeight)
-                .contentShape(Rectangle())
+            }
+            .foregroundStyle(isSelected ? DSColor.background : DSColor.textSecondary)
+            .padding(.horizontal, isSelected ? Spacing.md + 2 : 0)
+            .frame(maxWidth: isSelected ? nil : .infinity)
+            .frame(height: Self.itemHeight)
+            .background {
+                if isSelected {
+                    Capsule(style: .continuous).fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(tab.title))
