@@ -35,7 +35,7 @@ struct ExerciseHistoryView: View {
         .sheet(isPresented: $adding) {
             if let model { AddSetSheet(model: model) { container.historyEvents.changed() } }
         }
-        .accessibilityIdentifier("exercise-history-root")
+        .screenIdentifier("exercise-history-root")
     }
 
     private func prepare() async {

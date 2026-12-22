@@ -18,7 +18,7 @@ struct StrengthScoreCard: View {
             case .full: scored(provisional: false, missing: [])
             }
         }
-        .accessibilityIdentifier("today-root")
+        .screenIdentifier("today-root")
     }
 
     private func scored(provisional: Bool, missing: [String]) -> some View {

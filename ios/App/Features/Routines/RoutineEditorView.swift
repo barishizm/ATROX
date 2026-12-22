@@ -29,7 +29,7 @@ struct RoutineEditorView: View {
         .navigationTitle("routine.editor.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("routine-editor-root")
+        .screenIdentifier("routine-editor-root")
     }
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }

@@ -28,7 +28,7 @@ struct WeeklySummaryView: View {
         .navigationTitle("weekly.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("weekly-summary-root")
+        .screenIdentifier("weekly-summary-root")
     }
 
     @ViewBuilder

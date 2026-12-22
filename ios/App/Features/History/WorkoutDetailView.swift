@@ -43,7 +43,7 @@ struct WorkoutDetailView: View {
         .navigationTitle("history.detail.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("workout-detail-root")
+        .screenIdentifier("workout-detail-root")
     }
 
     private func prepare() async {

@@ -50,7 +50,7 @@ struct ProfileRootView: View {
             if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
         }
         .sheet(item: $milestone) { MilestoneSheet(item: $0) }
-        .accessibilityIdentifier("profile-root")
+        .screenIdentifier("profile-root")
     }
 
     private var isSocialOn: Bool {

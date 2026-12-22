@@ -17,12 +17,17 @@ extension AppContainer {
             let fake = FakeAuthService(initial: onboarded ? .signedIn(user) : .signedOut)
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }
-            return AppContainer(
+            let container = AppContainer(
                 sessionService: AuthSessionService(auth: fake), authService: fake,
                 accountService: FakeAccountService(), modelContainer: store, health: uiTestHealth(),
                 catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
                 purchases: PurchaseService(store: FakeStoreClient())
             )
+            if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
+                NutritionPreferences.markQuizFinished(userId: user.id)
+                Task { await container.seedUITestHistory(in: store, userId: user.id) }
+            }
+            return container
         }
         #endif
         let info = bundle.infoDictionary ?? [:]
@@ -99,6 +104,17 @@ extension AppContainer {
             profile: HealthBodyProfile(heightCm: 182, weightKg: 84.5, birthDate: birth, sex: .male),
             samples: [HealthWeightSample(date: weighIn, weightKg: 84.5, isFromThisApp: false)], activeEnergy: 412
         )
+    }
+
+    /// `-uitest-demo-history`: the twelve-week demo training behind the seeded profile, for the screen tour.
+    private func seedUITestHistory(in store: ModelContainer, userId: UUID) async {
+        do {
+            try await TrainingFixtures.seed(store, userId: userId)
+        } catch {
+            Log.app.error("Demo history could not be written: \(error)")
+        }
+        historyEvents.changed()
+        await refreshScores()
     }
 
     /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async).

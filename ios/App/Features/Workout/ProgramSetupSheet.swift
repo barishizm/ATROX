@@ -119,7 +119,7 @@ struct ProgramSetupSheet: View {
         .alert("routine.error.save", isPresented: $failed) {
             Button("routine.action.ok", role: .cancel) {}
         }
-        .accessibilityIdentifier("program-setup-root")
+        .screenIdentifier("program-setup-root")
     }
 
     // MARK: - Questions

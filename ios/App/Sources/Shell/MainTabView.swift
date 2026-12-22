@@ -125,7 +125,7 @@ struct MainTabView: View {
                     .environment(container)
             }
         }
-        .accessibilityIdentifier("main-tabs")
+        .screenIdentifier("main-tabs")
     }
 
     @ViewBuilder

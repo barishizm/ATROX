@@ -51,7 +51,7 @@ struct NutritionRootView: View {
                 MealDetailView(model: model, meal: meal, onAdd: { sheet = .addFood(meal) }, onEdit: { sheet = .manual($0) })
             }
         }
-        .accessibilityIdentifier("nutrition-root")
+        .screenIdentifier("nutrition-root")
     }
 
     // MARK: Content
@@ -196,7 +196,10 @@ struct NutritionRootView: View {
             if consent?.isGranted == true {
                 Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
             }
-        } label: { Image(systemName: "ellipsis").font(.title3.weight(.semibold)) }
+        } label: {
+            Image(systemName: "ellipsis").font(.title3.weight(.semibold))
+                .frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
+        }
         .accessibilityLabel(Text("nutrition.options"))
     }
 

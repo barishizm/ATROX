@@ -24,7 +24,7 @@ struct TemplateListView: View {
         .navigationTitle("template.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("template-list-root")
+        .screenIdentifier("template-list-root")
     }
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }
@@ -107,7 +107,7 @@ struct TemplateDetailView: View {
         .sheet(isPresented: $settingUp) {
             ProgramSetupSheet(source: .template(model, template, useAlternatives: useAlternatives))
         }
-        .accessibilityIdentifier("template-detail-root")
+        .screenIdentifier("template-detail-root")
     }
 
     private var header: some View {

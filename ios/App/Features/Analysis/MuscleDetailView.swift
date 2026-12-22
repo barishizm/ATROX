@@ -27,7 +27,7 @@ struct MuscleDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .howItWorksButton()
         .task { await prepare() }
-        .accessibilityIdentifier("muscle-detail-root")
+        .screenIdentifier("muscle-detail-root")
     }
 
     private func content(_ model: MuscleDetailModel) -> some View {

@@ -10,3 +10,15 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 
 | Start | End | Work | Result |
 |---|---|---|---|
+| 02:20 | 03:10 | Phase 0 to 2: baseline, first fixes, screen tour, audit, research, backlog | 4 fixes, 58 screens pictured |
+
+## Test gate
+
+- Per item: `tools/autopilot/test.sh pkg <touched packages>`, `test.sh build`, `test.sh unit`, `test.sh lint`.
+- Every five items and at the end: also `test.sh ui`.
+- Pictures: `tools/autopilot/tour.sh OUT [testLiveWorkout ...]` (`LANG_CODE`, `THEME`, `TEXT`, `UDID`), sheets with
+  `tools/autopilot/sheet.py`. The tour uses an in-memory account; it never touches the installed app's data.
+- Simulators: iPhone 14 `6167C52B-1138-4104-B243-51175030CB77` (default, holds the user's debug account), iPhone SE 2
+  `8908FB29-442A-43EA-9A5F-F4447EC3B102`, iPhone 18 Pro Max `CB9E4CFD-CF99-44C1-AB4C-8774107AEF1B`. One booted at a time.
+- The user's debug store was restored after an accidental wipe; a copy is in `~/Downloads/ATROX-simulator-backup-2026-12-22`.
+- The keep-awake hold lasts 12 hours: ask again around 12:30.

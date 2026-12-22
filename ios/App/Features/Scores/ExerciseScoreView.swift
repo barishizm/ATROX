@@ -33,7 +33,7 @@ struct ExerciseScoreView: View {
         .howItWorksButton()
         .sheet(item: $lockedFeature) { feature in NavigationStack { PaywallView(feature: feature) } }
         .task { await prepare() }
-        .accessibilityIdentifier("exercise-score-root")
+        .screenIdentifier("exercise-score-root")
     }
 
     @ViewBuilder

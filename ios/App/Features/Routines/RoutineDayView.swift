@@ -35,7 +35,7 @@ struct RoutineDayView: View {
         .workoutScreen()
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("routine-day-root")
+        .screenIdentifier("routine-day-root")
     }
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }

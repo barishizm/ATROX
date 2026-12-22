@@ -12,11 +12,40 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 
 | # | Sev | Finding | Evidence | Status |
 |---|---|---|---|---|
-| B1 | P0 | Signing in while the store holds **one** row of another user deletes **every** row on the device, including the signed-in user's own unsynced workouts. | `SyncCoordinator.activate` calls `wipeAll()` when `hasRows(notOwnedBy:)` is true. Reproduced for real: 50 workouts and 574 sets were deleted at 02:23:29 because of a single foreign profile row. Recovered from the SQLite log. | open |
-| B2 | P0 | A unit test writes a profile row into the installed app's real app-group store and only soft-deletes it, which arms B1 on the developer's device. | `LocalStoreTests.appGroupContainerOpensAndPersists` | open |
-| B3 | P1 | Opening the app with an expired session waits for the network before showing anything ("Loading…"). On weak gym signal that can last as long as the request timeout. | `SupabaseAuthService.restoreSession` awaits `client.auth.session`, which refreshes an expired token first. | open, to measure |
-| B4 | P0 | If the app-group store cannot be opened (failed migration, disk full) the app silently opens a second, empty store in its sandbox. The user sees an empty account and logs into a store that is abandoned later. | `AppContainer.makeStore` | open |
+| B1 | P0 | Signing in while the store holds **one** row of another user deletes **every** row on the device, including the signed-in user's own unsynced workouts. | `SyncCoordinator.activate` calls `wipeAll()` when `hasRows(notOwnedBy:)` is true. Reproduced for real: 50 workouts and 574 sets were deleted at 02:23:29 because of a single foreign profile row. Recovered from the SQLite log. | fixed (dee6517) |
+| B2 | P0 | A unit test writes a profile row into the installed app's real app-group store and only soft-deletes it, which arms B1 on the developer's device. | `LocalStoreTests.appGroupContainerOpensAndPersists` | fixed (dee6517) |
+| B3 | P1 | Opening the app with an expired session waits for the network before showing anything ("Loading…"). On weak gym signal that can last as long as the request timeout. | `SupabaseAuthService.restoreSession` awaits `client.auth.session`, which refreshes an expired token first. | fixed (b5fbd52) |
+| B4 | P0 | If the app-group store cannot be opened (failed migration, disk full) the app silently opens a second, empty store in its sandbox. The user sees an empty account and logs into a store that is abandoned later. | `AppContainer.makeStore` | fixed (2c7b38f) |
 | B5 | P1 | Supersets are not followed: after a set the "next" set and the keypad go to the next set of the same exercise, and the rest timer starts after every set of the pair. | `ActiveWorkoutModel.nextOpenSet`, `startRestAfter` | open |
 | B6 | P1 | Removing an exercise from a running workout deletes its completed sets at once, with no confirmation and no undo. A full swipe on a set does the same. | `ActiveWorkoutView` header menu, `swipeActions` | open |
 | B7 | P1 | The keypad's last step does not complete the set: after typing the reps the user must close it or find the small circle. | `ActiveWorkoutModel.advance` | open |
 | B8 | P2 | UI tests write favourites and recents of the fake account into the real app's `UserDefaults`. | ILERLEME 2026-12-22 note (3) | open |
+| B9 | P1 | Searching "bench" in the exercise library does not show Barbell Bench Press on the first screen; Bench Jump and Bench Sprint come first. The list has no sense of which exercises people do, and "Recently used" ignores the workout history. | Tour picture `Library-03`; `ExerciseSearch.rank`, `ExerciseLists` | open |
+| B10 | P1 | A lifter with a heavy and a light day of the same lift is told it "has levelled off" while both days go up every two weeks. The text also claims "over your last 24 sessions", the number of all sessions, when the test looks at six weeks. | Tour picture `Analysis-08`; `ProgressAnalyzer.plateau`, `InsightEngine.plateau` | open |
+| B11 | P1 | Settings has no way to Pro: no purchase, no restore, no "manage subscription". The paywall opens only from locked features. | Tour pictures `Profile-04` to `-06` | open |
+| B12 | P2 | The Calories options button is 22 × 8 pt to the touch. | Accessibility tree | fixed |
+| B13 | P3 | A page's accessibility identifier replaced the identifiers of its header and footer controls. | Accessibility tree | fixed |
+
+## User experience
+
+| # | Sev | Finding | Status |
+|---|---|---|---|
+| U1 | P1 | No use without an account. Contradicts App Review 5.1.1(v) and puts a sign-up wall in front of a feature that works offline. | open |
+| U2 | P1 | After sign-up, the first screen of the app is a second full-screen questionnaire ("Part 2 of sign-up", food). Eleven questions, two consents and the sign-up come before it. | open |
+| U3 | P1 | A lifter coming from another app starts at zero: no import. The export is JSON only. | open |
+| U4 | P2 | The bar of a minimised workout shows neither the rest countdown nor what comes next. | open |
+| U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | open |
+| U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |
+| U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. To check screen by screen. | open |
+| U8 | P2 | The coach's first consent screen says "a third-party AI service"; the name (DeepSeek) is behind "Read the details". App Review 5.1.2 asks who gets the data before it is sent. The short screen was the user's decision (2026-12-15, see BLOCKED X2). | blocked |
+
+## Debt
+
+- Tests that read identifiers under `workout-keypad`, `nutrition-meals` and `muscle-groups` hit the same problem as B13.
+- `ActiveWorkoutModel.cards` is rebuilt for every access; each completed set saves and re-reads the whole workout. To measure.
+- 95 deferred notes in `ERTELENENLER.md` describe finished work; they are history, not a to-do list.
+
+## Not checked yet
+
+Widgets, Live Activity, exercise score page, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish, light
+appearance, VoiceOver order.

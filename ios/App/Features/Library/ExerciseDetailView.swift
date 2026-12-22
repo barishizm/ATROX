@@ -31,7 +31,7 @@ struct ExerciseDetailView: View {
         .navigationTitle("exercise.detail.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("exercise-detail-root")
+        .screenIdentifier("exercise-detail-root")
     }
 
     @ViewBuilder

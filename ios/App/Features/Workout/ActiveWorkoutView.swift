@@ -108,7 +108,7 @@ struct ActiveWorkoutView: View {
         } message: {
             Text(LocalizedStringKey(model.errorKey ?? "workout.error.generic"))
         }
-        .accessibilityIdentifier("active-workout-root")
+        .screenIdentifier("active-workout-root")
     }
 
     // MARK: List

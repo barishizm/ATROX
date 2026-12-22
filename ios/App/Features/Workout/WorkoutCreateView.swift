@@ -51,7 +51,7 @@ struct WorkoutCreateView: View {
         .sheet(isPresented: $settingUp) {
             ProgramSetupSheet(source: .scratch)
         }
-        .accessibilityIdentifier("workout-create-root")
+        .screenIdentifier("workout-create-root")
     }
 
     private func option(

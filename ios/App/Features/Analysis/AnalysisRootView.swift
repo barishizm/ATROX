@@ -58,7 +58,7 @@ struct AnalysisRootView: View {
             }
         }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
-        .accessibilityIdentifier("analysis-root")
+        .screenIdentifier("analysis-root")
     }
 
     /// The outgoing section leaves at once and the new one fades in from the top, so the two never draw over each other.

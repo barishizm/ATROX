@@ -34,7 +34,7 @@ struct WorkoutRootView: View {
         .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
         .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature)) { await today?.load() }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
-        .accessibilityIdentifier("workout-root")
+        .screenIdentifier("workout-root")
     }
 
     /// Builds the model once; coming back to the tab only reloads it, so state such as the undo bar survives.

@@ -26,7 +26,7 @@ struct RoutineListView: View {
         .navigationTitle("routine.list.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("routine-list-root")
+        .screenIdentifier("routine-list-root")
     }
 
     private func prepare() async {

@@ -33,7 +33,7 @@ struct LibraryView: View {
         .navigationTitle("library.exercises.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
-        .accessibilityIdentifier("library-root")
+        .screenIdentifier("library-root")
     }
 
     @ViewBuilder

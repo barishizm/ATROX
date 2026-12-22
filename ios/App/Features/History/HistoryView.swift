@@ -21,7 +21,7 @@ struct HistoryView: View {
         .workoutScreen()
         .navigationTitle("history.title")
         .task { await prepare() }
-        .accessibilityIdentifier("history-root")
+        .screenIdentifier("history-root")
     }
 
     private func prepare() async {
