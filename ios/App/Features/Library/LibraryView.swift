@@ -327,7 +327,7 @@ struct LibraryFilterSheet: View {
                     Button("library.filter.clear") { model.clearFilters() }.disabled(!model.filter.isActive)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done") }
                 .sharedBackgroundVisibility(.hidden)
             }
         }

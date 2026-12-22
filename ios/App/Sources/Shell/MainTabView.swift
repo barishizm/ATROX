@@ -36,6 +36,7 @@ struct MainTabView: View {
                     if visited.contains(tab) {
                         let isSelected = tab == selection
                         tabContent(tab)
+                            .environment(\.isTabSelected, isSelected)
                             .opacity(isSelected ? 1 : 0)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
@@ -122,6 +123,7 @@ struct MainTabView: View {
                 }
             } else if let model = workoutPresenter.model {
                 ActiveWorkoutView(model: model, presenter: workoutPresenter)
+                    .barsOnPhoto(false)
                     .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: true))
                     .environment(container)
             }

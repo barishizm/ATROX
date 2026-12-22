@@ -113,11 +113,6 @@ struct PhotoHero<Content: View>: View {
 }
 
 extension View {
-    /// Status bar and toolbar in white while a photograph lies behind them.
-    func barsOnPhoto(_ isOn: Bool) -> some View { toolbarColorScheme(isOn ? .dark : nil, for: .navigationBar) }
-}
-
-extension View {
     /// Cards in a row that scrolls sideways: the ones at the edges stand a little back.
     func carouselCard() -> some View {
         scrollTransition(.interactive, axis: .horizontal) { view, phase in

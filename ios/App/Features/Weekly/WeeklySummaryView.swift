@@ -12,6 +12,7 @@ struct WeeklySummaryView: View {
     @Environment(AppContainer.self) private var container
     @State private var model: WeeklySummaryModel?
     @State private var failed = false
+    @State private var story = 0
     @State private var layout: Layout = .stories
 
     var body: some View {
@@ -73,12 +74,24 @@ struct WeeklySummaryView: View {
     }
 
     private func stories(_ week: WeeklySummaryModel.Week) -> some View {
-        TabView {
-            ForEach(week.cards) { card in
-                StoryCardView(card: card).padding(.horizontal, Spacing.md).padding(.bottom, Spacing.xl)
+        VStack(spacing: Spacing.md) {
+            TabView(selection: $story) {
+                ForEach(Array(week.cards.enumerated()), id: \.element.id) { index, card in
+                    StoryCardView(card: card).padding(.horizontal, Spacing.md).tag(index)
+                }
             }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            HStack(spacing: Spacing.xs) {
+                ForEach(week.cards.indices, id: \.self) { index in
+                    Capsule().fill(index == story ? DSColor.textPrimary : DSColor.textTertiary)
+                        .frame(width: index == story ? 20 : 8, height: 8)
+                }
+            }
+            .dsAnimation(DSMotion.state, value: story)
+            .accessibilityHidden(true)
         }
-        .tabViewStyle(.page(indexDisplayMode: .always))
+        .padding(.bottom, Spacing.md)
+        .onAppear { story = 0 }
         .id(week.id)
         .accessibilityIdentifier("weekly-stories")
     }

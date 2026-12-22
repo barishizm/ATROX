@@ -417,12 +417,13 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
             let window = PassthroughWindow(windowScene: scene)
             window.windowLevel = .normal + 1
             window.backgroundColor = .clear
-            let host = UIHostingController(rootView: CelebrationLayerHost(container: container))
+            let host = StatusBarHost(rootView: CelebrationLayerHost(container: container))
             host.view.backgroundColor = .clear
             window.rootViewController = host
             window.isHidden = true
             overlay = window
             observe()
+            observeStatusBar()
         }
 
         /// Follows the moment on screen from here: a hidden window never renders its SwiftUI content, so the layer
@@ -432,6 +433,17 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
                 Task { @MainActor in self?.observe() }
             }
             show(current)
+        }
+
+        /// The clock on a photograph in the light appearance: the window stands by, empty, only to draw it in white.
+        private func observeStatusBar() {
+            let isOnPhoto = withObservationTracking { StatusBarGuide.shared.isOnPhoto } onChange: { [weak self] in
+                Task { @MainActor in self?.observeStatusBar() }
+            }
+            guard let overlay = overlay as? PassthroughWindow else { return }
+            overlay.isDrawingStatusBar = isOnPhoto
+            overlay.isHidden = !isOnPhoto && !overlay.isShowingMoment
+            (overlay.rootViewController as? StatusBarHost<CelebrationLayerHost>)?.isLight = isOnPhoto
         }
 
         private func show(_ current: Celebration?) {
@@ -445,16 +457,29 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
             // Hidden between moments (after the exit animation), so it never stands over the app for nothing.
             Task { @MainActor [weak overlay] in
                 try? await Task.sleep(for: .milliseconds(450))
-                if let overlay, !overlay.isShowingMoment { overlay.isHidden = true }
+                if let overlay, !overlay.isShowingMoment, !overlay.isDrawingStatusBar { overlay.isHidden = true }
             }
         }
     }
+}
+
+private final class StatusBarHost<Content: View>: UIHostingController<Content> {
+    var isLight = false {
+        didSet {
+            guard isLight != oldValue else { return }
+            UIView.animate(withDuration: 0.2) { self.setNeedsStatusBarAppearanceUpdate() }
+        }
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { isLight ? .lightContent : .default }
+    override var childForStatusBarStyle: UIViewController? { nil }
 }
 
 /// A window that lets touches through to the app unless a full-screen moment is showing.
 final class PassthroughWindow: UIWindow {
     var blocksTouches = false
     var isShowingMoment = false
+    var isDrawingStatusBar = false
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         blocksTouches ? super.hitTest(point, with: event) : nil

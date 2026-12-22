@@ -192,7 +192,7 @@ final class ScreenTourUITests: XCTestCase {
         let labels = ["library", "kütüphane", "exercises", "hareket"].map { NSPredicate(format: "label CONTAINS[c] %@", $0) }
         app.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: labels)).firstMatch.tap()
         shot("library", after: 2)
-        if tap("library-filter-button", in: app) { shot("library-filter"); app.swipeDown(velocity: .fast) }
+        if tap("library-filter-button", in: app) { shot("library-filter"); tap("library-filter-done", in: app, scrolls: 0) }
         let search = app.textFields["library-search"]
         if search.waitForExistence(timeout: 3) { search.tap(); search.typeText("bench"); shot("library-search") }
         if tap("library-row-barbell-bench-press-medium-grip", in: app) {

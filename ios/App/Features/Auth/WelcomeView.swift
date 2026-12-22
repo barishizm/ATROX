@@ -85,7 +85,8 @@ struct WelcomeView: View {
     private func bottomPanel(height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Text(Self.pages[page].caption)
-                .dsHero(size: 44, weight: .black)
+                // On a short screen the words would cover the picture.
+                .dsHero(size: height < 700 ? 34 : 44, weight: .black)
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .lineLimit(4)
