@@ -275,6 +275,7 @@ extension ActiveWorkoutView {
                 // Without repetitions the ring cannot be ticked yet; it does not shine as if it could.
                 .foregroundStyle(row.isCompleted ? DSColor.success : (isNext && !row.isBlank ? DSColor.accent : DSColor.textTertiary))
                 .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.bounce, value: row.isCompleted)
                 .frame(width: Column.check, height: HitTarget.button)
                 .contentShape(Rectangle())
         }

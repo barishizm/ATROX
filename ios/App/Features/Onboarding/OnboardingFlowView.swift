@@ -51,7 +51,7 @@ private struct OnboardingContent: View {
             }
         }
         .background { OnboardingBackdrop(step: model.step) }
-        .dsGlassSurfaces()
+        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         // The name field's keyboard would otherwise stay up over the following (non-text) steps.
         .onAppear(perform: finishIfDone)
@@ -142,32 +142,29 @@ private struct OnboardingContent: View {
     }
 }
 
-/// Determinate progress in a Liquid Glass capsule: a bright fill rides inside a glass track.
+/// How far the questions are, in white over the photograph.
 struct GlassProgressBar: View {
     let value: Double
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.12))
-                Capsule()
-                    .fill(LinearGradient(colors: [DSColor.accent, Color.white.opacity(0.95)], startPoint: .leading, endPoint: .trailing))
+                Capsule().fill(Color.white.opacity(0.22))
+                Capsule().fill(Color.white)
                     .frame(width: max(proxy.size.height, proxy.size.width * min(max(value, 0), 1)))
             }
         }
-        .frame(height: 8)
-        .padding(7)
-        .dsChromeSurface(Capsule())
+        .frame(height: 5)
         .dsAnimation(DSMotion.move, value: value)
     }
 }
 
-/// Illustrated, blurred and darkened backdrop for the onboarding questions; it cross-fades between steps.
+/// The photographs behind the questions, one at a time; they cross-fade between steps and sink into black under the cards.
 struct OnboardingBackdrop: View {
-    /// Which of the illustrated backgrounds to show (0...5).
+    /// Which of the photographs to show (0...5).
     let index: Int
     var extraDim: Double = 0
-    private static let images = (1...6).map { "OnboardingBg\($0)" }
+    private static let pictures: [TrainingArt] = [.full, .rest, .deadlift, .chalk, .push, .pull]
 
     init(index: Int, extraDim: Double = 0) {
         self.index = index
@@ -191,25 +188,28 @@ struct OnboardingBackdrop: View {
     }
 
     var body: some View {
-        ZStack {
-            DSColor.background
-            ForEach(Self.images.indices, id: \.self) { position in
-                Color.clear
-                    .overlay {
-                        Image(Self.images[position])
-                            .resizable()
-                            .scaledToFill()
-                            .blur(radius: 6)
-                            .scaleEffect(1.05)
-                    }
-                    .clipped()
-                    .opacity(position == index ? 1 : 0)
+        GeometryReader { proxy in
+            let height = proxy.size.width * 1.4
+            ZStack(alignment: .top) {
+                Color.black
+                ForEach(Self.pictures.indices, id: \.self) { position in
+                    Self.pictures[position].image.resizable().scaledToFill()
+                        .frame(width: proxy.size.width, height: height)
+                        .clipped()
+                        // The new picture settles while it fades in.
+                        .scaleEffect(position == index ? 1 : 1.06)
+                        .opacity(position == index ? 1 : 0)
+                }
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.45), location: 0), .init(color: .black.opacity(0.25), location: 0.25),
+                        .init(color: .black.opacity(0.7), location: 0.65), .init(color: .black, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: height + 1)
+                Color.black.opacity(extraDim)
             }
-            Color.black.opacity(extraDim)
-            LinearGradient(
-                colors: [Color.black.opacity(0.25), Color.black.opacity(0.4), Color.black.opacity(0.6)],
-                startPoint: .top, endPoint: .bottom
-            )
         }
         .dsAnimation(DSMotion.draw, value: index)
         .dsAnimation(DSMotion.draw, value: extraDim)
@@ -235,7 +235,7 @@ struct ProgressBar: View {
     }
 }
 
-/// Shared page layout: title, optional subtitle, content. Centered both ways unless the step has a keyboard
+/// Shared page layout: title, optional subtitle, content, from the leading edge. In the middle of the height unless the step has a keyboard
 /// (`centered: false`), where content stays at the top so the keyboard does not cover it.
 struct OnboardingPage<Content: View>: View {
     let title: LocalizedStringKey
@@ -246,10 +246,11 @@ struct OnboardingPage<Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(alignment: centered ? .center : .leading, spacing: Spacing.lg) {
-                    VStack(alignment: centered ? .center : .leading, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text(title)
-                            .font(DSFont.title)
+                            .dsHero(size: 44, weight: .black)
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(DSColor.textPrimary)
                             .accessibilityAddTraits(.isHeader)
                         if let subtitle {
@@ -258,9 +259,9 @@ struct OnboardingPage<Content: View>: View {
                     }
                     content
                 }
-                .multilineTextAlignment(centered ? .center : .leading)
+                .multilineTextAlignment(.leading)
                 .padding(Spacing.lg)
-                .frame(maxWidth: 520, alignment: centered ? .center : .leading)
+                .frame(maxWidth: 520, alignment: .leading)
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: centered ? .center : .top)
             }
             .scrollDismissesKeyboard(.interactively)

@@ -17,7 +17,8 @@ echo $(( ($(date +%s) - 1797955552) / 3600 )) hours
 
 | Start | End | Work | Result |
 |---|---|---|---|
-| 22 Dec 18:05 | | Setup: branch, records, baseline build, "before" pictures | |
+| 22 Dec 18:05 | 19:45 | Setup, "before" pictures, live workout polish (items 1–6) | The owner saw no change and asked for a new look |
+| 22 Dec 19:45 | 20:57 | New look (B11): Today, Programs, program day, summary, calories, coach, profile, analysis, templates, editor, history, weekly, paywall, live workout | Lint and package tests pass; unit 569 of 570 (`refundRevokesAccess`, a known simulator state) |
 
 ## Test gate
 

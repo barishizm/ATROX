@@ -24,7 +24,7 @@ struct NutritionOnboardingView: View {
             if showsContinue { footer }
         }
         .background { OnboardingBackdrop(index: backdropIndex) }
-        .dsGlassSurfaces()
+        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .interactiveDismissDisabled()
         .screenIdentifier("nutrition-quiz")

@@ -6,8 +6,17 @@ Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.m
 
 ## Direction
 
-**An athlete's logbook.** One black ground, thin rules, no light and no glass. Size of the numbers and space make the
-hierarchy, not boxes. What the user did is written down in front of them; what to do next is the brightest thing on screen.
+**Night gym.** (Since 22 December 2026, decision B11; it replaces "an athlete's logbook" and 16b/16d.) A dark room, one cool lamp
+from the left, one warm lamp from the right. A photograph opens every page that is about a training day; under it the
+numbers stand large, in condensed black type, on graphite surfaces that catch light on their upper edge. One blue button
+glows: the next thing to do.
+
+- **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
+  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day.
+- **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
+  one for the single main action. No glass, no card in a card.
+- **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
+- **Tab bar**: a floating capsule; the selected tab opens into a white pill with its name.
 
 The scene: a phone on a bench or in one sweaty hand, under gym light, looked at for two seconds between sets. So: large
 numbers, one obvious next action, targets a thumb hits without aiming, nothing to wait for.
@@ -19,8 +28,8 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 | Token | Values | Use |
 |---|---|---|
 | `Spacing` | 2, 4, 8, 16, 24, 32, 48 | inside a group ≤ 8, between groups 16 to 24, between sections 32 |
-| `Radius` | 8, 14, 20, 28, continuous | field 8, control 14, card 20, sheet 28; capsules for primary actions |
-| `HitTarget` | 44 minimum, 52 button | nothing tappable is smaller than 44 × 44 |
+| `Radius` | 10, 16, 24, 32, continuous | field 10, control 16, card 24, hero and sheet 32; capsules for buttons |
+| `HitTarget` | 44 minimum, 54 button | nothing tappable is smaller than 44 × 44 |
 | `DSFont` | text styles only, numbers condensed and monospaced | `dsHero` once per screen: the number or name the screen is about |
 | `DSColor` | `Palette`, AA tested | see below |
 | `DSMotion` | five curves | see Motion |
@@ -30,8 +39,8 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 (streak, record). Green: done. Level colours: only for a level. White: numbers. Grey: everything that explains a number.
 Calories has its own set (16a), the 1RM chart is purple (16c); both stay on their screens.
 
-**Surfaces.** Ground first. A `Card` only for a thing that can be picked up as one (a plan from the coach, a reward); never a
-card in a card. Lists sit on the ground with hairlines. Fields are the only filled boxes inside a list.
+**Surfaces.** Black first, then the photograph, then cards. A card holds one thing: an exercise, a figure, a list. Never a card in
+a card.
 
 **Text.** Titles and numbers condensed, sentences not. No label over a title. Nothing under 11 pt. Turkish is the longest
 language here: design with it.

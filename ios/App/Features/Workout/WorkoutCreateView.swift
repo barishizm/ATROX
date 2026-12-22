@@ -8,6 +8,7 @@ struct WorkoutCreateView: View {
     @Environment(AppContainer.self) private var container
     @Environment(ActiveWorkoutPresenter.self) private var presenter
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @State private var settingUp = false
 
     var body: some View {
@@ -16,30 +17,19 @@ struct WorkoutCreateView: View {
                 Text("workout.create.subtitle")
                     .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Card(padding: 0) {
-                    VStack(spacing: 0) {
-                        option(
-                            "workout.create.scratch.title", "workout.create.scratch.message", icon: "square.and.pencil", id: "create-scratch"
-                        ) {
-                            settingUp = true
-                        }
-                        Divider().overlay(DSColor.separator).padding(.leading, 56)
-                        NavigationLink(value: WorkoutRoute.templates) {
-                            optionLabel("workout.create.template.title", "workout.create.template.message", icon: "square.grid.2x2")
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("create-template")
-                    }
+                option("workout.create.scratch.title", "workout.create.scratch.message", art: .chalk, id: "create-scratch") {
+                    settingUp = true
                 }
-                Card(padding: 0) {
-                    option(
-                        "workout.start.empty", "workout.create.quick.message", icon: "bolt.fill", id: "create-quick-workout"
-                    ) {
-                        Task {
-                            await presenter.startEmpty(container: container)
-                            // Leave Create behind so finishing the workout returns to the Workout home.
-                            dismiss()
-                        }
+                NavigationLink(value: WorkoutRoute.templates) {
+                    card("workout.create.template.title", "workout.create.template.message", art: .shoulders)
+                }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("create-template")
+                option("workout.start.empty", "workout.create.quick.message", art: .full, id: "create-quick-workout") {
+                    Task {
+                        await presenter.startEmpty(container: container)
+                        // Leave Create behind so finishing the workout returns to the Workout home.
+                        dismiss()
                     }
                 }
             }
@@ -55,36 +45,23 @@ struct WorkoutCreateView: View {
     }
 
     private func option(
-        _ title: LocalizedStringKey, _ message: LocalizedStringKey, icon: String, id: String, action: @escaping () -> Void
+        _ title: String.LocalizationValue, _ message: String.LocalizationValue, art: TrainingArt, id: String, action: @escaping () -> Void
     ) -> some View {
         Button {
             Haptics.play(.light)
             action()
         } label: {
-            optionLabel(title, message, icon: icon)
+            card(title, message, art: art)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier(id)
     }
 
-    private func optionLabel(_ title: LocalizedStringKey, _ message: LocalizedStringKey, icon: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-            Image(systemName: icon)
-                .font(.system(.title3, weight: .semibold)).foregroundStyle(DSColor.accent)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(message)
-                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Spacing.sm)
-            Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(Spacing.md)
-        .contentShape(Rectangle())
+    private func card(_ title: String.LocalizationValue, _ message: String.LocalizationValue, art: TrainingArt) -> some View {
+        PhotoCard(
+            art: art, title: LocalizedText.text(title, locale: locale), subtitle: "",
+            detail: LocalizedText.text(message, locale: locale), titleFont: .system(size: 32, weight: .black).width(.condensed)
+        )
+        .frame(minHeight: 176)
     }
 }

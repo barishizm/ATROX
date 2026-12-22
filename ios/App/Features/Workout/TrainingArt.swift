@@ -79,9 +79,15 @@ struct PhotoHero<Content: View>: View {
     @ViewBuilder let content: () -> Content
     /// The bars at the top stand on the picture, so they are written in white in the light appearance too.
     @State private var isUnderBars = true
+    @State private var hasArrived = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) { content() }
+            // The words rise into place while the picture settles behind them.
+            .opacity(hasArrived ? 1 : 0)
+            .offset(y: hasArrived ? 0 : Spacing.lg)
+            .dsAnimation(DSMotion.move, value: hasArrived)
+            .onAppear { hasArrived = true }
             .padding(.top, opening)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.lg)
@@ -98,7 +104,7 @@ struct PhotoHero<Content: View>: View {
                 .accessibilityHidden(true)
             }
             .environment(\.colorScheme, .dark)
-            .onGeometryChange(for: Bool.self, of: { proxy in
+            .onGeometryChange(for: Bool.self, of: { [topInset, hasPinnedHeader] proxy in
                 let frame = proxy.frame(in: .global)
                 return hasPinnedHeader ? frame.minY > topInset - Spacing.md : frame.maxY > topInset
             }, action: { isUnderBars = $0 })
@@ -111,11 +117,21 @@ extension View {
     func barsOnPhoto(_ isOn: Bool) -> some View { toolbarColorScheme(isOn ? .dark : nil, for: .navigationBar) }
 }
 
+extension View {
+    /// Cards in a row that scrolls sideways: the ones at the edges stand a little back.
+    func carouselCard() -> some View {
+        scrollTransition(.interactive, axis: .horizontal) { view, phase in
+            view.scaleEffect(phase.isIdentity ? 1 : 0.92).opacity(phase.isIdentity ? 1 : 0.6)
+        }
+    }
+}
+
 /// The picture of a hero with its fades, `height` tall from the top edge of the screen.
 struct HeroPicture: View {
     let art: TrainingArt
     let height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasSettled = false
 
     var body: some View {
         let moves = !reduceMotion
@@ -128,6 +144,8 @@ struct HeroPicture: View {
                     .clipped()
                     .id(art)
                     .transition(.opacity)
+                    .scaleEffect(hasSettled || reduceMotion ? 1 : 1.1)
+                    .dsAnimation(DSMotion.draw, value: hasSettled)
                     // The picture trails the page a little, so the words slide over it.
                     .visualEffect { view, proxy in
                         view.offset(y: moves ? max(0, -proxy.frame(in: .global).minY) * 0.25 : 0)
@@ -146,6 +164,7 @@ struct HeroPicture: View {
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
         }
         .frame(height: height)
+        .onAppear { hasSettled = true }
     }
 }
 
@@ -217,7 +236,9 @@ struct PhotoCard: View {
             if let detail {
                 Text(verbatim: detail).font(DSFont.callout).foregroundStyle(.white.opacity(0.85)).lineLimit(2).multilineTextAlignment(.leading)
             }
-            Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+            if !subtitle.isEmpty {
+                Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+            }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

@@ -353,18 +353,12 @@ struct FrequencyStepView: View {
         OnboardingPage(title: "onboarding.frequency.title", subtitle: "onboarding.frequency.subtitle") {
             VStack(spacing: Spacing.lg) {
                 Text("onboarding.frequency.days \(model.draft.weeklyFrequency)")
-                    .font(DSFont.display)
-                    .foregroundStyle(FrequencyPalette.textColor(for: model.draft.weeklyFrequency))
+                    .dsHero(size: 88, weight: .black)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText(value: Double(model.draft.weeklyFrequency)))
                     .dsAnimation(DSMotion.move, value: model.draft.weeklyFrequency)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("onboarding-frequency-value")
-                Stepper(
-                    "onboarding.frequency.title",
-                    value: Binding(get: { model.draft.weeklyFrequency }, set: { model.setWeeklyFrequency($0) }),
-                    in: OnboardingRules.weeklyFrequencyRange
-                )
-                .labelsHidden()
-                .accessibilityIdentifier("onboarding-frequency-stepper")
                 HStack(spacing: Spacing.xs) {
                     ForEach(OnboardingRules.weeklyFrequencyRange, id: \.self) { day in
                         Button {
@@ -373,10 +367,10 @@ struct FrequencyStepView: View {
                         } label: {
                             Text("\(day)")
                                 .font(DSFont.headline)
-                                .foregroundStyle(model.draft.weeklyFrequency == day ? FrequencyPalette.labelColor(for: day) : DSColor.textPrimary)
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                                .foregroundStyle(model.draft.weeklyFrequency == day ? .white : DSColor.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                                 .dsGlassFill(
-                                    model.draft.weeklyFrequency == day ? FrequencyPalette.color(for: day) : nil,
+                                    model.draft.weeklyFrequency == day ? DSColor.accentFill : nil,
                                     cornerRadius: Radius.sm, interactive: true
                                 )
                         }
@@ -387,37 +381,6 @@ struct FrequencyStepView: View {
                     }
                 }
             }
-        }
-    }
-}
-
-/// Colour of the chosen weekly training load: ice blue → green → light yellow → dark orange → lava red.
-private enum FrequencyPalette {
-    static func color(for days: Int) -> Color {
-        switch days {
-        case ...2: Color(red: 0.62, green: 0.86, blue: 1.0)
-        case 3...4: Color(red: 0.07, green: 0.42, blue: 0.22)
-        case 5: Color(red: 1.0, green: 0.92, blue: 0.55)
-        case 6: Color(red: 0.80, green: 0.36, blue: 0.04)
-        default: Color(red: 0.90, green: 0.12, blue: 0.08)
-        }
-    }
-
-    /// The big "N days" number sits straight on the photo, so it uses a brighter shade of the same hue to stay readable.
-    static func textColor(for days: Int) -> Color {
-        switch days {
-        case 3...4: Color(red: 0.25, green: 0.80, blue: 0.46)
-        case 6: Color(red: 0.97, green: 0.52, blue: 0.12)
-        case 7: Color(red: 1.0, green: 0.30, blue: 0.22)
-        default: color(for: days)
-        }
-    }
-
-    /// Dark text on the two light colours, white on the others.
-    static func labelColor(for days: Int) -> Color {
-        switch days {
-        case ...2, 5: Color.black.opacity(0.85)
-        default: .white
         }
     }
 }

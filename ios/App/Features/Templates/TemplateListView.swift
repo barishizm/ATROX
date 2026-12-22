@@ -51,7 +51,9 @@ struct TemplateListView: View {
         }
         .scrollIndicators(.hidden)
         .navigationDestination(item: $opened) { id in
-            if let template = model.template(id: id) { TemplateDetailView(model: model, template: template) }
+            if let template = model.template(id: id) {
+                TemplateDetailView(model: model, template: template)
+            }
         }
     }
 

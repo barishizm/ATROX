@@ -314,6 +314,7 @@ struct DayPickerList: View {
                                 )
                                 .frame(width: 172, height: 216)
                             }
+                            .carouselCard()
                             .buttonStyle(PressScaleStyle())
                             .accessibilityIdentifier("today-pick-day")
                         }

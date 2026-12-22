@@ -88,7 +88,8 @@ struct BodyOverviewSection: View {
                     }
                     HStack(alignment: .firstTextBaseline) {
                         // One line always, so every tile keeps the same height.
-                        (caption ?? Text(verbatim: " ")).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        Group { if let caption { caption } else { Text(verbatim: "0").hidden() } }
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: Spacing.xs)
                         Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
