@@ -1,6 +1,6 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 14:35. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 18:00. **Çalışma 24 saat dolmadan, senin isteğinle bitirildi.** 04:10 ile 08:16 ve 14:55 ile 17:11 arasında çalışılmadı.
 
 ## Kısa özet
 
@@ -60,6 +60,12 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 36 | Kazara kapanan formlar | Elle yiyecek, yemek analizi ve özel hareket sayfaları aşağı kaydırınca yazdıklarını siliyordu; koçta silinemeyen sohbet silinmiş gibi görünüyordu. | Koç için test; formlar için yalnızca derlendi |
 | 37 | "Bitir" ile özet arası | "Bitir"e basınca bir an "İlk hareketini ekle" boş ekranı görünüyordu. Artık bitirdiğin setler özet gelene kadar ekranda; özet tek parça geliyor. | Test + ekran kaydı |
 | 38 | Dördüncü incelemenin 15 bulgusu | En önemlileri: "İ" ile başlayan ürün araması boş dönüyordu; barfikste "en iyi set" son antrenmanın ilk setini gösteriyordu; **başka bir gün açıkken elle girilen veya aranan yiyecek bugüne yazılıyordu**; Analiz bazen puansız gri kalıyordu. Hepsi düzeltildi. | Dördü için test; kalanlar okunarak ve mevcut testlerle |
+| 39 | Günlük | Gece yarısı geçince günlük ve seri kendiliğinden yeni güne geçiyor. Oruç bitirmeden önce soruluyor. Su, seçtiğin birimle (ml / fl oz) yazılıyor. Yiyecek düzenleme sayfasından silinebiliyor; çift dokunuş iki kayıt yapmıyor. | Testler |
+| 40 | İnternetsiz durum | Koç, profil, sıralama ve ödeme sayfasında yüklenemeyen bölüm artık bunu söylüyor ve "Tekrar dene" sunuyor. Onay sayfaları cevap vermeyen sunucuda 10 saniyeden fazla beklemiyor. | Testler. Gerçek zayıf bağlantıda denenmedi |
+| 41 | VoiceOver | Eksik etiket ve değerler eklendi; koçun cevabı hazır olunca sesli duyuruluyor. | Otomatik denetim. **Elle dinlenmedi** |
+| 42 | Kaloriler sekmesi | Bilinmeyen barkod hata yerine "ürün yok" diyor. Tarif seçili güne yazılıyor. Günlük hedef anketteki hareketliliğini kullanıyor, sayfada değiştirilebiliyor. Virgüllü sayı girişi doğru. Kamera izni kapalıysa barkod sayfası bunu söylüyor. | Testler; tarif ve kamera için yalnızca kod okundu |
+| 43 | Antrenman ve geçmiş | **0 kg × 0 set artık kaydedilmiyor**; ✓ tuş takımını açıyor. Birim veya dil antrenman sırasında değişince ekrana yansıyor. Açık unutulan antrenman uygulamaya dönünce de soruluyor. Geçmişten hareket ve fotoğraflı ölçü silmeden önce soruluyor. Widget'taki "bugün yapıldı" gece yarısı kalkıyor. | Testler |
+| 44 | Uygulama dili | Telefonun dili ile uygulamada seçilen dil farklıysa 50'den fazla yazı **telefonun dilinde** çıkıyordu (grafik başlıkları, gün kartları, tartı özetleri). | İki dilde test |
 
 Önerdiğin [Appllama skill](https://github.com/Appllama/appllama-skills)'inin tasarım ölçütleriyle uygulama denetlendi (28 ile 31
 ve 34 ile 36 arası oradan çıktı). Kod örnekleri React Native için; ölçütler SwiftUI'ye uygulandı. Araştırma yarısı Appllama Pro üyeliği
@@ -89,7 +95,18 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 551, DataKit 621, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 14:03'te geçti (34 test; sonrasında eklenen bir test ayrıca geçti; ekran turları normal koşuda atlanır).
+Derleme başarılı. Testler: uygulama 566, DataKit 622, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz.
+Son tam UI koşusunda 35 test geçti, 2 test düştü: ikisi de boş bir sete ✓ basıyordu, bu artık bilerek engelleniyor. Testler
+sayı girecek şekilde güncellendi ve geçti. Ekran turları normal koşuda atlanır.
+
+App Store iade testi (`refundRevokesAccess`) iki kez düştü; satın alma kodu değişmemişti, simülatör yeniden başlatılınca dört koşuda da geçti.
+
+## Yapılmayanlar
+
+- 39 ile 44 arasını bağımsız bir inceleyici okumadı.
+- Yeni sayfaların çoğuna gözle bakılmadı: hedefteki hareketlilik seçimi, geçmişten silme onayı, unutulan antrenman sorusu, barkodda kamera izni. Canlı antrenman, Kaloriler ve Antrenman sekmesi Türkçe ve koyu görünümde görüldü.
+- Açık görünümde ve iPhone SE'de ekran kaydı, elle VoiceOver turu, gerçek cihaz ve gerçek zayıf bağlantı denemesi.
+- Yaz/kış saati geçişinde hafta ve seri, Apple Health aktarması, senkron çakışmaları ve kısayollar denetlenmedi.
 
 ## Gerçek cihazda bakman gerekenler
 

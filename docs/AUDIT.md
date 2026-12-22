@@ -45,6 +45,12 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B31 | P1 | Fourth review: a packaged search for "İçim" finds nothing (lowercased to i + U+0307); "Best set" without weight is the first set of the latest session; a food typed or searched while another day is open goes to today; Analysis opened during the first calculation shows an unscored figure and keeps it. | reviewer, code paths | fixed, each with a test |
 | B32 | P2 | Fourth review: the restore page skipped for a second account; "0 × 9" in the live workout; an extra tap to leave after logging from search; the photo flow after subscribing relied on a fixed delay; swipe locks where nothing can be lost; thumbnails read for 60 days of foods. | reviewer | fixed |
 | B33 | P2 | "Finish" shows an empty workout before the summary; the XP card slides in later. | Recording at 156.82 | fixed |
+| B34 | P1 | The diary and streak stay on yesterday after midnight; a fast ends on one tap; water is always in ml; a double tap saves twice. | Code reading | fixed |
+| B35 | P2 | Social, ranking, plans, coach memory and conversations stay empty when the server is not reached; consent waits without end. | Code reading | fixed |
+| B36 | P2 | Missing labels and values; the coach's answer is not announced. | Code reading | fixed |
+| B37 | P1 | An unknown barcode is an error; a recipe goes to today while another day is open; the target ignores the answered activity; "12,5" is misread. | Code reading | fixed |
+| B38 | P1 | The check mark logs 0 kg × 0; a new unit does not reach a running workout; a workout left open is only noticed at launch; warm-ups give existing sets new ids; "trained today" outlives midnight in the widget. | Code reading | fixed |
+| B39 | P1 | `String(localized:locale:)` keeps the phone's language, so about 40 texts ignored the language picked in the app. | Test: English text for a Turkish locale | fixed, `LocalizedText` everywhere |
 
 ## User experience
 

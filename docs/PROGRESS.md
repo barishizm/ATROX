@@ -20,6 +20,8 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 | 12:16 | 13:00 | (Nothing ran between 11:15 and 12:16.) Appllama skill as a checklist: packaged food search repaired, foods logged before, paywall, Reduce Motion, labels; Lock Screen refresh | app 546, DataKit 617, UI: 3 new |
 | 13:00 | 13:55 | Swallowed errors listed, bodyweight history, search, recordings scanned frame by frame: wrong content on opening three tabs, restore page | app 549, DataKit 619, UI 34 at 13:09 |
 | 13:55 | 14:35 | Fourth independent review: 15 findings, all but one fixed (the Search tile stays, it is a decision); finish to summary | app 551, DataKit 621, UI 34 at 14:03 |
+| 14:35 | 14:55 | Items 39 to 43: diary, offline parts, VoiceOver, Calories audit, workout and history audit (three agents reading code) | coded, first build failed on a test |
+| 17:11 | 18:00 | (Nothing ran between 14:55 and 17:11.) Tests for the above, texts in the in-app language (44), full UI suite. **The owner ended the run here, before 24 hours** | app 566, DataKit 622, UI 37 |
 
 ## Test gate
 

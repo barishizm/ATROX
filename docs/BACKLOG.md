@@ -43,6 +43,12 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 36 | Failed deletions are said, typed forms stay (B30, U18) | 3 | 1 | done |
 | 37 | From "Finish" to the summary without an empty workout (B33) | 4 | 1 | done |
 | 38 | Fourth review (B31, B32) | 5 | 2 | done |
+| 39 | Diary follows the day, honest water unit, deletions and confirmations (B34) | 4 | 2 | done |
+| 40 | Every online part says when it cannot load (B35) | 4 | 2 | done; not tried on a real weak connection |
+| 41 | VoiceOver labels, values, coach announcements (B36) | 4 | 2 | done; not listened to by hand |
+| 42 | Calories audit: barcode, target, numbers, camera (B37) | 4 | 2 | done |
+| 43 | Workout, history and profile audit: twelve findings (B38) | 5 | 3 | done |
+| 44 | Texts follow the in-app language (B39) | 4 | 1 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -74,6 +80,11 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. Full UI suite, then a recording in light appearance and on iPhone SE (`record.sh`).
-2. VoiceOver order by hand; every tab without a network.
+The owner ended the run on 22 December, before the 24 hours were over. Left open:
+
+1. A recording in light appearance and on iPhone SE (`record.sh`).
+2. VoiceOver order by hand; every tab without a network, on a device.
 3. Pushed pages show a black page while they load; measure a Release build before changing anything.
+4. Not audited: week and streak across a clock change, Apple Health import, sync conflicts, a deleted custom exercise in old
+   workouts, App Intents, the String Catalog key by key.
+5. No independent review has read items 39 to 44.
