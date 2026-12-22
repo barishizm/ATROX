@@ -137,8 +137,7 @@ final class ScreenTourUITests: XCTestCase {
         tap("workout-mini-bar", in: app)
         tap("workout-finish", in: app)
         shot("live-finish-prompt")
-        app.buttons.matching(NSPredicate(format: "label IN {'Save', 'Finish', 'Delete and finish', 'Kaydet', 'Bitir'}"))
-            .allElementsBoundByIndex.last?.tap()
+        tap("finish-confirm", in: app, scrolls: 0)
         shot("summary", after: 2.5)
         app.swipeUp(velocity: .slow)
         shot("summary-2")
@@ -490,8 +489,7 @@ extension ScreenTourUITests {
         shot("live-done", after: 1)
         tap("workout-finish", in: app, scrolls: 0)
         shot("finish", after: 1)
-        let save = app.buttons["Save"].firstMatch
-        if save.waitForExistence(timeout: 3) { save.tap() }
+        tap("finish-confirm", in: app, scrolls: 0)
         shot("summary", after: 2.5)
         tap("summary-done", in: app)
         tap("workout-menu", in: app, wait: 10)

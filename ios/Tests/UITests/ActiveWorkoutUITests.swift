@@ -47,15 +47,47 @@ final class ActiveWorkoutUITests: XCTestCase {
 
         app.buttons["workout-finish"].tap()
         // A workout shorter than two minutes asks "Save?" first (P041); a longer one only asks "Finish?".
-        // The dialog's button is on top; a toolbar button of the same name would stay behind it.
-        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Finish'"))
-        XCTAssertTrue(confirm.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        confirm.allElementsBoundByIndex.last?.tap()
+        let confirm = app.buttons["finish-confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(["Save", "Finish"].contains(confirm.label), confirm.label)
+        confirm.tap()
         // The summary screen follows; "Done" returns to the workout tab.
         let done = app.buttons["summary-done"]
         XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
         done.tap()
         XCTAssertTrue(app.buttons["workout-create"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    /// Nothing logged: the sheet offers no "save". Going back keeps the workout, discarding leaves its screen.
+    @MainActor
+    func testGoBackAndDiscardFromTheFinishSheet() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-uitest-fake-auth", "-uitest-onboarded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab-workout"].waitForExistence(timeout: 15), app.debugDescription)
+        app.buttons["tab-workout"].tap()
+        let create = app.buttons["workout-create"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 45), app.debugDescription)
+        create.tap()
+        app.buttons["create-quick-workout"].firstMatch.tap()
+        let finish = app.buttons["workout-finish"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 10), app.debugDescription)
+
+        finish.tap()
+        let back = app.buttons["finish-back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["finish-confirm"].exists)
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(finish.isHittable, "the workout is still there")
+
+        finish.tap()
+        XCTAssertTrue(app.buttons["finish-discard"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["finish-discard"].tap()
+        XCTAssertTrue(finish.waitForNonExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["summary-done"].exists)
     }
 }
 
