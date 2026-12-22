@@ -121,8 +121,8 @@ struct PersonProfileView: View {
             .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background { if isNew { Capsule().fill(DSColor.accentFill) } }
-            .glassEffect(isNew ? Glass.identity : Glass.regular.tint(dsGlassDim).interactive(), in: Capsule())
+            .background(isNew ? DSColor.accentFill : DSColor.surface, in: Capsule())
+            .overlay { if !isNew { Capsule().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
             .contentShape(Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -227,7 +227,7 @@ struct ReportView: View {
             if let key = model.errorKey { Text(LocalizedStringKey(key)).foregroundStyle(DSColor.error) }
         }
         .scrollContentBackground(.hidden)
-        .workoutScreen(glow: false)
+        .workoutScreen()
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

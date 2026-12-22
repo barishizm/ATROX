@@ -43,6 +43,7 @@ struct OverallShareButton: View {
             reference: ShareLocalized.reference(population, locale: locale), name: nil, bodyweight: nil
         ))
         .labelStyle(.iconOnly)
+        .padding(.trailing, -Spacing.sm)  // the icon, not its touch area, lines up with the page edge
     }
 }
 

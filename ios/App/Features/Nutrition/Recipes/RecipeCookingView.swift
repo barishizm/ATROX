@@ -84,7 +84,7 @@ struct RecipeCookingView: View {
                     .padding(.vertical, Spacing.xs + 2)
                     .background(DSColor.accent.opacity(0.15), in: Capsule())
                 Text(verbatim: text)
-                    .font(.system(.title, design: .rounded, weight: .semibold))
+                    .font(.system(.title, weight: .semibold).width(.condensed))
                     .foregroundStyle(DSColor.textPrimary)
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)

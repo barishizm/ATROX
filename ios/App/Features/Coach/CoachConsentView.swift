@@ -19,7 +19,7 @@ struct CoachConsentView: View {
                     VStack(spacing: Spacing.md) {
                         // Scales with Dynamic Type like the text below it, so the page keeps its proportions.
                         Text(verbatim: "ATROX")
-                            .font(.system(.largeTitle, design: .rounded, weight: .black)).tracking(4)
+                            .font(.system(.largeTitle, weight: .black).width(.condensed)).tracking(4)
                             .foregroundStyle(DSColor.textPrimary)
                             .accessibilityLabel(Text("coach.consent.short.title"))
                             .accessibilityAddTraits(.isHeader)
@@ -70,7 +70,7 @@ struct CoachConsentView: View {
             Button { Task { await model.accept() } } label: {
                 Text("coach.consent.accept").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.glassProminent).tint(DSColor.accentFill)
+            .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
             .accessibilityIdentifier("coach-consent-accept")
             Button { Task { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)

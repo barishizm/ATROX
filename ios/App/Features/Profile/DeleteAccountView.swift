@@ -24,7 +24,7 @@ struct DeleteAccountView: View {
             .frame(maxWidth: 520, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .workoutScreen(glow: false)
+        .workoutScreen()
         .navigationTitle("account.delete.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { if account.deletionStep == nil { account.beginDeletion() } }
@@ -63,7 +63,7 @@ struct DeleteAccountView: View {
                 .focused($fieldFocused)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.button)
-                .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityLabel(Text("account.delete.confirm.field"))
                 .accessibilityIdentifier("delete-confirm-field")
             if account.deleteFailed {

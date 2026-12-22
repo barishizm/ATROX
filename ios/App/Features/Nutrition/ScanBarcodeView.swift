@@ -85,7 +85,7 @@ struct ScanBarcodeView: View {
     private func roundButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage).font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                .frame(width: 44, height: 44).glassEffect(Glass.regular.interactive(), in: Circle())
+                .frame(width: 44, height: 44).background(.black.opacity(0.55), in: Circle())
         }
         .accessibilityLabel(Text(label))
     }

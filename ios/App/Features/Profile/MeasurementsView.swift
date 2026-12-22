@@ -86,7 +86,6 @@ struct MeasurementsView: View {
                 }
             }
         }
-        .dsGlassSurfaces()
         .padding(.bottom, Spacing.sm)
     }
 

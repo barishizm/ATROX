@@ -30,42 +30,26 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(model.cards) { card in
-                    Section {
-                        ForEach(card.rows) { row in
-                            setRow(row, card: card)
-                                .listRowInsets(EdgeInsets(top: 2, leading: Spacing.md, bottom: 2, trailing: Spacing.md))
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        Task { await model.removeSet(row.id) }
-                                    } label: { Label("workout.set.delete", systemImage: "trash") }
-                                }
+            ScrollViewReader { proxy in
+                list
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        VStack(spacing: 0) {
+                            RestTimerView(timer: model.rest)
+                            if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing) }
                         }
-                        Button { Task { await model.addSet(to: card.id) } } label: {
-                            Label("workout.set.add", systemImage: "plus")
-                        }
-                        .accessibilityIdentifier("workout-add-set")
-                    } header: {
-                        header(card)
                     }
-                }
-                Section {
-                    Button { adding = true } label: { Label("workout.exercise.add", systemImage: "plus.circle.fill") }
-                        .accessibilityIdentifier("workout-add-exercise")
-                }
+                    // The keypad takes half the screen; the set being edited moves into what is left.
+                    .onChange(of: model.editing?.setId) { _, setId in
+                        guard let setId else { return }
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(120))
+                            withAnimation(.snappy) { proxy.scrollTo(setId, anchor: .center) }
+                        }
+                    }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
             .workoutScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    RestTimerView(timer: model.rest)
-                    if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing) }
-                }
-            }
             .navigationDestination(for: WorkoutRoute.self) { route in
                 switch route {
                 case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
@@ -125,6 +109,83 @@ struct ActiveWorkoutView: View {
             Text(LocalizedStringKey(model.errorKey ?? "workout.error.generic"))
         }
         .accessibilityIdentifier("active-workout-root")
+    }
+
+    // MARK: List
+
+    private var list: some View {
+        let next = nextSetId
+        return List {
+            if model.cards.isEmpty {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("workout.empty.live.title").dsHero(size: 40).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("workout.empty.live.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, Spacing.lg)
+                .workoutLiveRow()
+            }
+            ForEach(model.cards) { card in
+                Section {
+                    if let text = card.suggestionText {
+                        Text(verbatim: text)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .workoutLiveRow()
+                            .accessibilityIdentifier("workout-suggestion")
+                    }
+                    if !typeSize.isAccessibilitySize { columnHeads.workoutLiveRow() }
+                    ForEach(card.rows) { row in
+                        setRow(row, card: card, isNext: row.id == next)
+                            .workoutLiveRow()
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    Task { await model.removeSet(row.id) }
+                                } label: { Label("workout.set.delete", systemImage: "trash") }
+                            }
+                    }
+                    Button { Task { await model.addSet(to: card.id) } } label: {
+                        HStack(spacing: Spacing.sm) {
+                            Image(systemName: "plus").accessibilityHidden(true)
+                            Text("workout.set.add")
+                        }
+                            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .workoutLiveRow()
+                    .accessibilityIdentifier("workout-add-set")
+                } header: {
+                    header(card)
+                }
+            }
+            Section {
+                Button { adding = true } label: {
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: "plus").accessibilityHidden(true)
+                        Text("workout.exercise.add")
+                    }
+                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                        .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
+                        .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .workoutLiveRow()
+                .accessibilityIdentifier("workout-add-exercise")
+            }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+    }
+
+    /// The first set still open: the one to do now.
+    private var nextSetId: UUID? {
+        model.cards.lazy.flatMap(\.rows).first { !$0.isCompleted }?.id
     }
 
     // MARK: Finishing
@@ -189,17 +250,24 @@ struct ActiveWorkoutView: View {
                 .accessibilityLabel("workout.minimize")
                 .accessibilityIdentifier("workout-minimize")
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .principal) {
             VStack(spacing: 0) {
                 Group {
                     if model.title.isEmpty { Text("workout.title.default") } else { Text(verbatim: model.title) }
                 }
                 .font(DSFont.headline)
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
-                        .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
-                        .accessibilityIdentifier("workout-elapsed")
+                HStack(spacing: Spacing.xs) {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: context.date)))
+                            .accessibilityIdentifier("workout-elapsed")
+                    }
+                    if model.totalSetCount > 0 {
+                        Text(verbatim: "·")
+                        Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
+                    }
                 }
+                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
@@ -218,6 +286,7 @@ struct ActiveWorkoutView: View {
                 .accessibilityLabel("workout.more")
                 .accessibilityIdentifier("workout-more")
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
             Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
                 .fontWeight(.semibold)
@@ -231,6 +300,7 @@ struct ActiveWorkoutView: View {
                 }
                 .accessibilityIdentifier("workout-finish")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Exercise header
@@ -241,8 +311,8 @@ struct ActiveWorkoutView: View {
                 if card.supersetGroup != nil {
                     Image(systemName: "link").foregroundStyle(DSColor.accent).accessibilityLabel("workout.superset")
                 }
-                Text(verbatim: card.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    .textCase(nil)
+                Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(2).textCase(nil)
                 Spacer()
                 Menu {
                     NavigationLink(value: WorkoutRoute.exerciseDetail(id: ActiveWorkoutModel.id(of: card.ref))) {
@@ -270,49 +340,60 @@ struct ActiveWorkoutView: View {
             if let notes = card.notes {
                 Text(verbatim: notes).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).textCase(nil)
             }
-            if let text = card.suggestionText {
-                Label { Text(verbatim: text) } icon: { Image(systemName: "chart.line.uptrend.xyaxis") }
-                    .font(DSFont.caption).foregroundStyle(DSColor.accent).textCase(nil)
-                    .accessibilityIdentifier("workout-suggestion")
-            }
-            if !typeSize.isAccessibilitySize { columnHeads }
         }
+        .padding(.bottom, Spacing.xs)
+        .padding(.horizontal, Spacing.md)
+        // Opaque: the header stays pinned while the sets scroll under it.
+        .background(Color.black)
+        .listRowInsets(EdgeInsets())
+    }
+
+    /// Fixed columns of a set row; what they leave over goes to "last time", which needs room for "102,5 × 12".
+    private enum Column {
+        static let badge = HitTarget.minimum
+        static let weight: CGFloat = 70
+        static let reps: CGFloat = 50
+        static let rir = HitTarget.minimum
+        static let gap: CGFloat = 4
     }
 
     private var columnHeads: some View {
-        HStack(spacing: Spacing.sm) {
-            Text("workout.col.set").frame(width: 44)
-            // The column only gets what the fixed-width fields leave over: too narrow for a word, so a symbol stands in.
-            Image(systemName: "clock.arrow.circlepath")
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel(Text("workout.col.previous"))
-            Text(verbatim: model.unit.symbol.uppercased()).frame(width: 72)
-            Text("workout.col.reps").frame(width: 56)
-            if showsRir { Text("RIR").frame(width: 44) }
-            Color.clear.frame(width: HitTarget.button)
+        HStack(spacing: Column.gap) {
+            Text("workout.col.set").frame(width: Column.badge)
+            Text("workout.col.previous").frame(maxWidth: .infinity)
+            Text(verbatim: model.unit.symbol.uppercased()).frame(width: Column.weight)
+            Text("workout.col.reps").frame(width: Column.reps)
+            if showsRir { Text("RIR").frame(width: Column.rir) }
+            Color.clear.frame(width: HitTarget.minimum, height: 1)
         }
-        .font(DSFont.overline).foregroundStyle(DSColor.textTertiary).textCase(nil)
+        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary).textCase(nil)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     // MARK: Set row
 
-    private func setRow(_ row: ActiveWorkoutModel.SetRow, card: ActiveWorkoutModel.ExerciseCard) -> some View {
+    /// One line of the log. An open set shows its planned numbers in boxes; completing it drops the boxes, so the
+    /// numbers read as written down. The set to do now has the bright check circle.
+    private func setRow(_ row: ActiveWorkoutModel.SetRow, card: ActiveWorkoutModel.ExerciseCard, isNext: Bool) -> some View {
         let editingWeight = model.editing?.setId == row.id && model.editing?.keypad.field == .weight
         let editingReps = model.editing?.setId == row.id && model.editing?.keypad.field == .reps
-        let tint = row.isCompleted ? DSColor.textPrimary : DSColor.textSecondary
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Column.gap))
         return layout {
             typeMenu(row)
             if let record = row.record {
                 recordBadge(record, celebrations: model.recordCelebrations)
             } else {
                 Text(verbatim: row.previousText ?? "—")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textTertiary).monospacedDigit()
+                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
+                    .accessibilityLabel(Text("workout.col.previous"))
+                    .accessibilityValue(row.previousText ?? "—")
             }
-            labeled(model.unit.symbol) { field(editingWeight ? liveText(model.editing) : row.weightText, active: editingWeight, tint: tint, width: 72)
+            labeled(model.unit.symbol) { field(editingWeight ? liveText(model.editing) : row.weightText, active: editingWeight, row: row, width: Column.weight)
                 .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
                 .onLongPressGesture(minimumDuration: 0.4) {
                     Haptics.play(.medium)
@@ -322,7 +403,7 @@ struct ActiveWorkoutView: View {
                 .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
                 .accessibilityValue(row.weightText)
                 .accessibilityIdentifier("set-weight-\(card.rows.firstIndex(of: row) ?? 0)") }
-            labeled(nil) { field(editingReps ? liveText(model.editing) : row.repsText, active: editingReps, tint: tint, width: 56)
+            labeled(nil) { field(editingReps ? liveText(model.editing) : row.repsText, active: editingReps, row: row, width: Column.reps)
                 .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel("workout.field.reps")
@@ -334,16 +415,18 @@ struct ActiveWorkoutView: View {
                 Task { await model.toggleComplete(row.id) }
             } label: {
                 Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title)
-                    .foregroundStyle(row.isCompleted ? DSColor.success : DSColor.textTertiary)
-                    .frame(width: HitTarget.button, height: HitTarget.button)
+                    .font(.system(.title, weight: isNext ? .semibold : .regular))
+                    .foregroundStyle(row.isCompleted ? DSColor.success : (isNext ? DSColor.accent : DSColor.textTertiary))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: HitTarget.minimum, height: HitTarget.button)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
             .accessibilityIdentifier("set-complete-\(card.rows.firstIndex(of: row) ?? 0)")
         }
         .frame(minHeight: HitTarget.button)
-        .listRowBackground(row.isCompleted ? DSColor.success.opacity(0.12) : nil)
+        .dsAnimation(.snappy(duration: 0.2), value: row.isCompleted)
         // VoiceOver: complete/undo and delete are reachable from the rotor without finding the small controls.
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text(row.isCompleted ? "workout.set.undo" : "workout.set.complete")) {
@@ -373,13 +456,17 @@ struct ActiveWorkoutView: View {
         editing?.keypad.displayText(decimalSeparator: model.decimalSeparator) ?? ""
     }
 
-    private func field(_ text: String, active: Bool, tint: Color, width: CGFloat) -> some View {
+    private func field(_ text: String, active: Bool, row: ActiveWorkoutModel.SetRow, width: CGFloat) -> some View {
         Text(verbatim: text)
             .font(DSFont.numericMedium)
-            .foregroundStyle(active ? DSColor.onAccent : tint)
-            .frame(minWidth: width, minHeight: HitTarget.button - 8)
-            .fixedSize(horizontal: true, vertical: false)
-            .background(active ? DSColor.accentFill : DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .foregroundStyle(active ? DSColor.onAccent : DSColor.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(width: typeSize.isAccessibilitySize ? nil : width)
+            .frame(minWidth: width, minHeight: HitTarget.minimum)
+            .background(
+                active ? DSColor.accentFill : (row.isCompleted ? .clear : DSColor.surfaceRaised),
+                in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
+            )
             .contentShape(Rectangle())
     }
 
@@ -394,7 +481,8 @@ struct ActiveWorkoutView: View {
             Text(verbatim: row.badge)
                 .font(DSFont.headline)
                 .foregroundStyle(row.type == .working ? DSColor.textPrimary : DSColor.accent)
-                .frame(minWidth: 44, minHeight: HitTarget.minimum)
+                .frame(minWidth: Column.badge, minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("workout.set.type")
         .accessibilityIdentifier("set-type-\(row.badge)")
@@ -408,8 +496,9 @@ struct ActiveWorkoutView: View {
             }
         } label: {
             Text(verbatim: row.rir.map(String.init) ?? "–")
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                .frame(minWidth: 44, minHeight: HitTarget.minimum)
+                .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+                .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("RIR")
     }
@@ -425,6 +514,15 @@ struct ActiveWorkoutView: View {
 
     static func ref(_ id: String) -> ExerciseRef {
         UUID(uuidString: id).map(ExerciseRef.custom) ?? .catalog(id)
+    }
+}
+
+extension View {
+    /// A row of the live workout's log: straight on the black ground, full width, no separators.
+    fileprivate func workoutLiveRow() -> some View {
+        listRowInsets(EdgeInsets(top: 3, leading: Spacing.md, bottom: 3, trailing: Spacing.md))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }
 

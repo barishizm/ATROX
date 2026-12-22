@@ -12385,13 +12385,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exercise Library"
+            "value" : "Exercises"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hareket Kütüphanesi"
+            "value" : "Hareketler"
           }
         }
       }
@@ -23346,23 +23346,6 @@
         }
       }
     },
-    "summary.score.placeholder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strength Score change: coming soon"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç Skoru değişimi: yakında"
-          }
-        }
-      }
-    },
     "summary.sets" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23376,23 +23359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set"
-          }
-        }
-      }
-    },
-    "summary.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workout summary"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenman özeti"
           }
         }
       }
@@ -25045,6 +25011,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir sorun oluştu"
+          }
+        }
+      }
+    },
+    "workout.empty.live.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your first exercise"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk hareketini ekle"
+          }
+        }
+      }
+    },
+    "workout.empty.live.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last weights appear next to every set, and the rest timer starts when you complete one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçen seferki ağırlıkların her setin yanında görünür, set bitince dinlenme sayacı başlar."
           }
         }
       }
@@ -30134,38 +30134,6 @@
         }
       }
     },
-    "routine.target.sets %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sets"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld set"
-          }
-        }
-      }
-    },
-    "routine.target.reps %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ reps"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tekrar"
-          }
-        }
-      }
-    },
     "routine.target.rir %@" : {
       "localizations" : {
         "en" : {
@@ -35101,6 +35069,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar antrenman yap"
+          }
+        }
+      }
+    },
+    "workout.start.live" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start live workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı antrenmanı başlat"
+          }
+        }
+      }
+    },
+    "workout.streak.weeks %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld wk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hf"
+          }
+        }
+      }
+    },
+    "workout.target.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki hedef"
+          }
+        }
+      }
+    },
+    "workout.target.value %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef %@"
+          }
+        }
+      }
+    },
+    "workout.pick.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir gün seç"
+          }
+        }
+      }
+    },
+    "workout.pick.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week has no plan yet. Open any day of your programs to train it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftanın henüz bir planı yok. Çalışmak istediğin günü programlarından aç."
+          }
+        }
+      }
+    },
+    "today.score.crowd.gym" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your place among 100 gym-goers of your sex, age and weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı cinsiyet, yaş ve kilodaki 100 salon kullanıcısı arasında yerin"
+          }
+        }
+      }
+    },
+    "today.score.crowd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your place among 100 people of your sex, age and weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı cinsiyet, yaş ve kilodaki 100 kişi arasında yerin"
           }
         }
       }

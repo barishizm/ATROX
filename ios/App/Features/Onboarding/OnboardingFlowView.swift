@@ -157,7 +157,7 @@ struct GlassProgressBar: View {
         }
         .frame(height: 8)
         .padding(7)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .dsChromeSurface(Capsule())
         .animation(.snappy, value: value)
     }
 }

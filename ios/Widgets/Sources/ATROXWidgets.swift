@@ -81,7 +81,7 @@ struct ScoreWidgetView: View {
                     ZStack {
                         Ring(progress: Double(score.value) / 100)
                         VStack(spacing: 0) {
-                            Text(verbatim: "\(score.value)").font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                            Text(verbatim: "\(score.value)").font(.system(size: 34, weight: .bold).width(.condensed).monospacedDigit())
                                 .minimumScaleFactor(0.6).lineLimit(1)
                             if score.isProvisional {
                                 Text("widget.score.provisional").font(.system(size: 9)).foregroundStyle(.secondary)
@@ -194,13 +194,13 @@ struct WeeklyGoalView: View {
                 AccessoryWidgetBackground()
                 if let snapshot = entry.snapshot {
                     Gauge(value: entry.weeklyProgress) {
-                        Image(systemName: "flame.fill")
+                        Image(systemName: "dumbbell.fill")
                     } currentValueLabel: {
                         Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)").font(.caption.bold().monospacedDigit())
                     }
                     .gaugeStyle(.accessoryCircularCapacity)
                 } else {
-                    Image(systemName: "flame")
+                    Image(systemName: "dumbbell")
                 }
             }
         case .accessoryRectangular:
@@ -222,7 +222,7 @@ struct WeeklyGoalView: View {
                         Ring(progress: entry.weeklyProgress)
                         VStack(spacing: 0) {
                             Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)")
-                                .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                                .font(.system(size: 26, weight: .bold).width(.condensed).monospacedDigit())
                                 .minimumScaleFactor(0.6).lineLimit(1)
                             Text("widget.weekly.workouts").font(.system(size: 9)).foregroundStyle(.secondary)
                         }
@@ -231,7 +231,7 @@ struct WeeklyGoalView: View {
                     Label {
                         Text("widget.weekly.streak \(snapshot.streakWeeks)").monospacedDigit()
                     } icon: {
-                        Image(systemName: "flame.fill")
+                        Image(systemName: "calendar")
                     }
                     .font(.caption.weight(.semibold)).foregroundStyle(LiveStyle.accent)
                     .frame(maxWidth: .infinity, alignment: .center)

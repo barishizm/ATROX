@@ -93,7 +93,7 @@ struct WaterCard: View {
             if model.waterMl > 0 {
                 Button { Task { await model.removeWater() } } label: {
                     Image(systemName: "arrow.uturn.backward").font(.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                        .frame(width: 34, height: 34).glassEffect(Glass.regular.tint(dsGlassDim).interactive(), in: Circle())
+                        .frame(width: 34, height: 34).dsChromeSurface(Circle(), interactive: true)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 }
                 .padding(Spacing.xxs)
@@ -120,7 +120,7 @@ struct WaterCard: View {
                 }
                 .dsAnimation(.snappy, value: done)
                 .frame(width: 52, height: 52)
-                .glassEffect(done ? Glass.regular.tint(DSColor.success).interactive() : Glass.regular.interactive(), in: Circle())
+                .background(done ? DSColor.success : DSColor.surfaceRaised, in: Circle())
                 .accessibilityHidden(true)
                 Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
                 Text(verbatim: cup.label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)

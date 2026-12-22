@@ -2,11 +2,11 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-// The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, one blue glow, glass cards,
+// The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, flat cards,
 // numbers first. Apricot (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
 // only the Profile screens use; the shared ones come from WorkoutStyle and AnalysisStyle.
 
-/// A glass block of rows separated by hairlines; the rows bring their own padding.
+/// A block of rows separated by hairlines; the rows bring their own padding.
 struct ProfileGroup<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
@@ -14,7 +14,7 @@ struct ProfileGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -122,37 +122,31 @@ struct ProfileChevron: View {
     }
 }
 
-/// One figure of the statistics grid: a coloured symbol, the number, and what it counts.
+/// One figure of the statistics grid: the number, large, and what it counts, over a hairline. No icon and no box:
+/// the four figures read as one table.
 struct ProfileStatTile: View {
-    let systemImage: String
-    var tint: Color = DSColor.accent
     let value: String
     let label: Text
-    /// A thin meter under the label (this week against the goal).
+    /// The number's colour; white unless the figure has earned one (a running streak, the strength level).
+    var tint: Color = DSColor.textPrimary
+    /// This week against the goal: the hairline fills with it.
     var fraction: Double?
 
     var body: some View {
-        HStack(alignment: .center, spacing: Spacing.sm) {
-            Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(tint.opacity(0.16), in: Circle())
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: value)
-                    .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .contentTransition(.numericText())
-                label.font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-                if let fraction { MeterBar(fraction: fraction, tint: tint, height: 3).padding(.top, Spacing.xs) }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: value)
+                .dsHero(size: 40).foregroundStyle(tint)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            Group {
+                if let fraction { MeterBar(fraction: fraction, tint: DSColor.accent, height: 2) } else { WorkoutHairline() }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 2)
+            .padding(.top, Spacing.sm)
         }
-        .padding(.horizontal, Spacing.sm + 4)
-        .padding(.vertical, Spacing.sm + 4)
-        .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -214,9 +208,9 @@ struct InitialAvatar: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [DSColor.accent.opacity(0.55), DSColor.accent.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            DSColor.surfaceOverlay
             Text(verbatim: String((name ?? "A").prefix(1)).uppercased())
-                .font(.system(size: 38, weight: .bold, design: .rounded))
+                .font(.system(size: 38, weight: .bold).width(.condensed))
                 .foregroundStyle(DSColor.textPrimary)
         }
         .accessibilityHidden(true)

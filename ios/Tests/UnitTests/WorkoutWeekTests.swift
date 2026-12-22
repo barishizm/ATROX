@@ -26,6 +26,15 @@ import Testing
         return (repo, user, try await repo.all(userId: user))
     }
 
+    @Test func dayPickerListsOnlyDaysWithExercises() async throws {
+        let (repo, user, routines) = try await programs()
+        #expect(DayPickerList(routines: routines).entries.isEmpty)
+        let push = try #require(routines.first { $0.name.hasPrefix("Push") }?.days.first)
+        _ = try await repo.addExercise(dayId: push.id, ref: .catalog("bench"), input: RoutineExerciseInput(targetSets: 3))
+        let entries = DayPickerList(routines: try await repo.all(userId: user)).entries
+        #expect(entries.map(\.id) == [push.id])
+    }
+
     @Test func weekStartsOnTheCalendarsFirstWeekdayAndMarksToday() throws {
         let week = WorkoutWeek.make(today: wednesday, calendar: calendar, routines: [], dayByWeekday: [:], trainedDays: [])
         #expect(week.days.map(\.weekday) == [2, 3, 4, 5, 6, 7, 1])

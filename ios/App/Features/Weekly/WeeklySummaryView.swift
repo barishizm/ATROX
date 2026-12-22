@@ -132,7 +132,7 @@ private struct StoryCardView: View {
         Card {
             VStack(spacing: Spacing.md) {
                 if !card.value.isEmpty {
-                    Text(verbatim: card.value).font(.system(size: 64, weight: .heavy, design: .rounded).monospacedDigit())
+                    Text(verbatim: card.value).font(.system(size: 64, weight: .heavy).width(.condensed).monospacedDigit())
                         .foregroundStyle(DSColor.textPrimary)
                         .minimumScaleFactor(0.4).lineLimit(1)
                 }

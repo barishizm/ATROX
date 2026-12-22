@@ -144,7 +144,7 @@ struct HistoryView: View {
                     .accessibilityIdentifier("history-undo")
             }
             .padding(Spacing.md)
-            .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+            .dsChromeSurface(Capsule())
             .padding(Spacing.md)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: pending.id) {

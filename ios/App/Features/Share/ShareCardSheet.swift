@@ -106,6 +106,8 @@ struct ShareCardButton: View {
                 isPresented = true
             } label: {
                 Label("share.action", systemImage: "square.and.arrow.up")
+                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("share-card-button")
             .sheet(isPresented: $isPresented) { ShareCardSheet(content: content) }

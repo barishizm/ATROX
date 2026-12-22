@@ -46,14 +46,21 @@ struct MuscleDetailView: View {
 
     // MARK: Score
 
-    /// The score ring beside the muscle on the body, and the two figures that move it: this week's sets and the
+    /// The score beside the muscle on the body, and the two figures that move it: this week's sets and the
     /// four-week change.
     private func hero(_ model: MuscleDetailModel) -> some View {
         Card {
             VStack(spacing: Spacing.md) {
                 HStack(alignment: .center, spacing: Spacing.md) {
                     if let score = model.score {
-                        ScoreRing(score: score, diameter: 132, lineWidth: 12).frame(maxWidth: .infinity)
+                        let level = ScoreLevel(score: score)
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 72).foregroundStyle(DSColor.textPrimary)
+                                .contentTransition(.numericText())
+                            Text(verbatim: level.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.level(level))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     } else {
                         Text("muscles.detail.noScore").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -63,6 +70,7 @@ struct MuscleDetailView: View {
                         .frame(maxWidth: 150, maxHeight: 160)
                         .accessibilityHidden(true)
                 }
+                if let score = model.score { PopulationField(score: score) }
                 Divider().overlay(DSColor.separator)
                 HStack(alignment: .top) {
                     WorkoutFigure(value: MuscleFormat.sets(model.last7Days, locale: locale), label: "analysis.detail.week")

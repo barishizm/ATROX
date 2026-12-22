@@ -8,6 +8,8 @@ struct NutritionSummaryCard: View {
     let onTarget: () -> Void
     /// Drawn inside a card owned by the caller (shared with the meals) instead of in a card of its own.
     var embedded = false
+    /// A smaller ring and tighter rows, for when the page is short (small phones, or a workout bar above the tabs).
+    var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.diaryTint) private var tint
 
@@ -20,7 +22,7 @@ struct NutritionSummaryCard: View {
     }
 
     private var content: some View {
-            VStack(spacing: Spacing.md) {
+            VStack(spacing: compact ? Spacing.sm : Spacing.md) {
                 if typeSize.isAccessibilitySize {
                     ring
                     figure(Int(model.summary.calories.rounded()), "nutrition.summary.eaten")
@@ -40,7 +42,7 @@ struct NutritionSummaryCard: View {
     }
 
     private var ring: some View {
-        CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories)
+        CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 112 : 150)
     }
 
     @ViewBuilder
@@ -95,8 +97,11 @@ struct NutritionSummaryCard: View {
             .accessibilityIdentifier("nutrition-target-edit")
         } else {
             VStack(spacing: Spacing.xs) {
-                Text("nutrition.target.missing").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Short of room, the button alone says it.
+                if !compact {
+                    Text("nutrition.target.missing").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 SecondaryButton("nutrition.target.set", systemImage: "target") { onTarget() }
                     .accessibilityIdentifier("nutrition-target-set")
             }

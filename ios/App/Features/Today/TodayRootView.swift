@@ -3,7 +3,8 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The overall 0–100 strength score on the Workout tab (P067): the ring on the left, what changed on the right.
+/// The overall 0–100 strength score on the Workout tab (P067): the number, what changed, and the
+/// crowd of one hundred it is measured against.
 /// Its model belongs to `WorkoutRootView`, which also feeds the week strip and today's day from it.
 struct StrengthScoreCard: View {
     let model: TodayModel
@@ -21,46 +22,52 @@ struct StrengthScoreCard: View {
     }
 
     private func scored(provisional: Bool, missing: [String]) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .center, spacing: Spacing.md) {
-                    if let overall = model.overall {
-                        ScoreRing(score: overall.score, diameter: 92, lineWidth: 9, showsLevel: false)
-                            .accessibilityIdentifier("today-score-ring")
-                    }
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("today.score.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        if let overall = model.overall {
-                            Text(verbatim: ScoreLevel(score: overall.score).localizedName(locale: model.context.locale))
-                                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.level(ScoreLevel(score: overall.score)))
-                        }
-                        changeText
-                        if provisional {
-                            Label("today.score.provisional", systemImage: "hourglass")
-                                .font(DSFont.footnote).foregroundStyle(DSColor.warning)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    if let overall = model.overall, !provisional {
-                        OverallShareButton(score: overall.score, population: model.population)
-                            .foregroundStyle(DSColor.textSecondary)
-                    }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                Text("today.score.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let overall = model.overall, !provisional {
+                    OverallShareButton(score: overall.score, population: model.population)
+                        .foregroundStyle(DSColor.textSecondary)
                 }
-                if provisional { provisionalHint }
-                Button(action: onOpenAnalysis) {
-                    HStack {
-                        Text("workout.score.open")
-                        Spacer()
-                        Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
-                    }
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
-                    .frame(minHeight: HitTarget.minimum)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("today-open-analysis")
             }
+            if let overall = model.overall {
+                let level = ScoreLevel(score: overall.score)
+                HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
+                    Text(verbatim: "\(Int(overall.score.rounded()))").dsHero(size: 64).foregroundStyle(DSColor.textPrimary)
+                        .contentTransition(.numericText())
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: level.localizedName(locale: model.context.locale))
+                            .font(DSFont.headline).foregroundStyle(DSColor.level(level))
+                        changeText
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                PopulationField(score: overall.score)
+                    .accessibilityIdentifier("today-score-ring")
+                Text(model.population == .gym ? "today.score.crowd.gym" : "today.score.crowd").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if provisional {
+                Label("today.score.provisional", systemImage: "hourglass")
+                    .font(DSFont.footnote).foregroundStyle(DSColor.warning)
+                provisionalHint
+            }
+            Button(action: onOpenAnalysis) {
+                HStack {
+                    Text("workout.score.open")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
+                }
+                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                .frame(minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today-open-analysis")
         }
+        .padding(.top, Spacing.md)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today-score-card")
     }
@@ -89,13 +96,15 @@ struct StrengthScoreCard: View {
     }
 
     private var noScore: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("today.score.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("today.score.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            PopulationField(score: nil)
+            Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Spacing.md)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today-score-empty")
     }

@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// The Workout tab. "Today" leads with the day the plan holds for today: its exercises and one Start button, with the
-/// week above it so any other day is one tap away. "Programs" lists the programs. Same world as the Calories tab.
+/// week above it so any other day is one tap away. "Programs" lists the programs. 
 struct WorkoutRootView: View {
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
@@ -15,6 +15,8 @@ struct WorkoutRootView: View {
     /// The weekday picked in the strip; nil follows today.
     @State private var pickedWeekday: Int?
     @State private var showsHowItWorks = false
+    /// What to load next on the exercises of the day on screen, by routine row.
+    @State private var targets: [UUID: String] = [:]
 
     var body: some View {
         Group {
@@ -105,26 +107,30 @@ struct WorkoutRootView: View {
             }
         }
         .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.xs)
+        .padding(.top, Spacing.xs)
+        // Black below the picker too, so a scrolled title is gone before it touches the capsule.
+        .padding(.bottom, Spacing.sm)
         .background { WorkoutHeaderFade() }
     }
 
     @ViewBuilder
     private var headerControls: some View {
+        // Weeks in words, no flame: the flame counts days (Calories, rewards) and the two must not look alike.
         let streak = today?.facts?.streakWeeks ?? 0
         Button { router.push(.weeklySummary) } label: {
-            HStack(spacing: Spacing.xxs) {
-                Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
-                Text(verbatim: "\(streak)").font(DSFont.numericMedium)
-            }
-            .frame(minHeight: HitTarget.minimum)
-            .contentShape(Rectangle())
+            Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
+                .foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textSecondary)
+                .padding(.horizontal, Spacing.sm)
+                .frame(minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("workout.streak.a11y \(streak)"))
         .accessibilityHint(Text("weekly.title"))
         .accessibilityIdentifier("workout-streak")
-        Button { router.push(.history) } label: { Image(systemName: "clock.arrow.circlepath") }
+        Button { router.push(.history) } label: {
+            Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
+        }
             .accessibilityLabel(Text("history.title"))
             .accessibilityIdentifier("workout-history")
         Menu {
@@ -133,7 +139,7 @@ struct WorkoutRootView: View {
             Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
             Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
         } label: {
-            Image(systemName: "ellipsis").frame(minWidth: 28, minHeight: HitTarget.minimum)
+            Image(systemName: "ellipsis").frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
         }
         .accessibilityLabel(Text("workout.more"))
         .accessibilityIdentifier("workout-menu")
@@ -160,11 +166,16 @@ struct WorkoutRootView: View {
             if let hero = heroDay(for: selected, week: week, routines: model.routines) {
                 DayCard(
                     routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
-                    names: today?.names ?? [:], isDone: selected.trained,
+                    names: today?.names ?? [:], targets: targets, isDone: selected.trained,
                     onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
                 )
                 .id(hero.day.id)
                 .transition(.opacity)
+                .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
+                    targets = await container.nextTargets(for: hero.day)
+                }
+            } else if week.plannedCount == 0 {
+                DayPickerList(routines: weekOrdered(model.routines, plan: model.plan))
             } else {
                 RestDayCard(
                     date: selected.date, next: week.nextPlanned(after: selected.weekday),
@@ -201,17 +212,16 @@ struct WorkoutRootView: View {
     // MARK: - No program yet
 
     private var emptyBlock: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("workout.empty.title").font(DSFont.display).foregroundStyle(DSColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("workout.empty.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
-                    .accessibilityIdentifier("workout-create")
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("workout.empty.title").dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text("workout.empty.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
+                .accessibilityIdentifier("workout-create")
         }
         .padding(.top, Spacing.md)
     }
@@ -320,12 +330,25 @@ struct WorkoutRootView: View {
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: Capsule())
+        .dsChromeSurface(Capsule())
         .padding(.horizontal, Spacing.md)
         .task(id: model.lastDeleted?.id) {
             try? await Task.sleep(for: .seconds(6))
             model.dismissUndo()
         }
+    }
+}
+
+/// What makes the next targets of a program day reload: the day itself, new data, or another weight unit.
+struct TargetReload: Hashable {
+    let rows: [UUID]
+    let data: AppContainer.DataRevision
+    let unit: Int
+
+    init(day: RoutineDaySnapshot, data: AppContainer.DataRevision, unit: Int) {
+        rows = day.exercises.map(\.id)
+        self.data = data
+        self.unit = unit
     }
 }
 

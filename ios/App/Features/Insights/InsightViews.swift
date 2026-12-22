@@ -2,7 +2,7 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// One insight: its icon in a tinted disc, title and body, then one quiet action; dismiss sits top right.
+/// One insight: its icon beside the title, the text across the whole card, then one quiet action; dismiss sits top right.
 struct InsightCardView: View {
     let item: InsightItem
     var onAction: () -> Void
@@ -11,18 +11,19 @@ struct InsightCardView: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .top, spacing: Spacing.md) {
-                    Image(systemName: item.icon).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
-                        .frame(width: 36, height: 36)
-                        .background(DSColor.accent.opacity(0.16), in: Circle())
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Image(systemName: item.icon).font(DSFont.headline).foregroundStyle(DSColor.accent).accessibilityHidden(true)
                         Text(verbatim: item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(verbatim: item.body).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    // Room for the dismiss button, which sits over the corner.
+                    .padding(.trailing, onDismiss == nil ? 0 : HitTarget.minimum - Spacing.sm)
+                    Text(verbatim: item.body).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .topTrailing) {
                     if let onDismiss {
                         Button(action: onDismiss) {
                             Image(systemName: "xmark").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
@@ -30,8 +31,7 @@ struct InsightCardView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .padding(.top, -Spacing.sm)
-                        .padding(.trailing, -Spacing.sm)
+                        .offset(x: Spacing.sm, y: -Spacing.sm - Spacing.xs)
                         .accessibilityLabel(Text("insight.dismiss"))
                         .accessibilityIdentifier("insight-dismiss")
                     }
@@ -48,7 +48,6 @@ struct InsightCardView: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(PressScaleStyle())
-                .padding(.leading, 36 + Spacing.md)
                 .accessibilityIdentifier("insight-action")
             }
         }

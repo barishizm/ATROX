@@ -210,6 +210,60 @@ private func done(_ kg: Double, _ reps: Int, type: SetType = .working) -> SetInp
         #expect(try await env.workouts.workout(id: stored.id)?.exercises[0].sets[0].input.isCompleted == false)
     }
 
+    @Test func firstSetOfANewExerciseFillsTheEmptySetsAfterIt() async throws {
+        let env = try makeEnv()
+        let session = env.session()
+        try await session.startEmpty()
+        let exerciseId = try await session.addExercise(bench)
+        let sets = try #require(session.exercise(exerciseId)?.sets)
+        try await session.setWeight(sets[0].id, kg: 60)
+        try await session.setReps(sets[0].id, reps: 8)
+        try await session.setReps(sets[2].id, reps: 12)
+        try await session.completeSet(sets[0].id)
+
+        #expect(session.set(sets[1].id)?.input == SetInput(weightKg: 60, reps: 8))
+        #expect(session.set(sets[2].id)?.input == SetInput(weightKg: 60, reps: 12), "typed reps stay")
+    }
+
+    @Test func anExerciseWithHistoryKeepsItsBodyweightSets() async throws {
+        let env = try makeEnv()
+        try await seedHistory(env, bench, [done(0, 8), done(0, 8)])
+        let session = env.session()
+        try await session.startEmpty()
+        let exerciseId = try await session.addExercise(bench)
+        let sets = try #require(session.exercise(exerciseId)?.sets)
+        try await session.setWeight(sets[0].id, kg: 10)
+        try await session.completeSet(sets[0].id)
+        #expect(session.set(sets[1].id)?.input == sets[1].input)
+    }
+
+    // MARK: Progression lookup
+
+    /// The day page shows the target before the start; the live workout must then open with the same one.
+    @Test func dayPageTargetMatchesTheSetsTheWorkoutStartsWith() async throws {
+        let env = try makeEnv()
+        try await seedHistory(env, bench, [done(80, 8), done(80, 8), done(80, 8)])
+        let routine = try await env.routines.create(name: "PPL", notes: nil, userId: testUser)
+        let day = try await env.routines.addDay(routineId: routine.id, name: "Push")
+        let target = RoutineExerciseInput(targetSets: 3, targetRepsMin: 6, targetRepsMax: 8, targetRir: 2)
+        _ = try await env.routines.addExercise(dayId: day.id, ref: bench, input: target)
+
+        let lookup = ProgressionLookup(userId: testUser, workouts: env.workouts, progression: ProgressionContext())
+        let shown = try #require(try await lookup(bench, target: target).suggestion)
+        let session = env.session()
+        try await session.start(routineId: routine.id, dayId: day.id)
+        let planned = try #require(session.workout?.exercises.first?.sets.map(\.input))
+        #expect(planned.allSatisfy { $0.weightKg == shown.weightKg && $0.reps == shown.reps })
+    }
+
+    @Test func lookupWithoutHistoryHasNoTarget() async throws {
+        let env = try makeEnv()
+        let lookup = ProgressionLookup(userId: testUser, workouts: env.workouts, progression: ProgressionContext())
+        let result = try await lookup(bench, target: nil)
+        #expect(result.last.isEmpty)
+        #expect(result.suggestion == nil)
+    }
+
     @Test func invalidValuesThrowAndChangeNothing() async throws {
         let env = try makeEnv()
         let session = env.session()

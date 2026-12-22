@@ -29,8 +29,7 @@ struct NutritionRootView: View {
                 LoadingState()
             }
         }
-        .dsGlassSurfaces()
-        .background(GlowBackdrop(tint: tab == .diary ? block.tint : nil).ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.dataRevision) { await model?.load() }
@@ -96,13 +95,7 @@ struct NutritionRootView: View {
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
                 .background {
-                    // Fades out to nothing at its lower edge, so the block's glow runs on under the header instead of
-                    // stopping at a dark line.
-                    LinearGradient(
-                        stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.55), .init(color: .clear, location: 1)],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                        .ignoresSafeArea(edges: .top)
+                    WorkoutHeaderFade()
                 }
         }
     }
@@ -154,16 +147,27 @@ struct NutritionRootView: View {
         .environment(\.diaryTint, item.tint)
     }
 
-    @ViewBuilder
+    /// Full size when the page has room, tighter when it does not, scrolling at the largest text sizes: the block is
+    /// never cut by the header or by the workout bar.
     private func caloriesBlock(_ model: NutritionModel) -> some View {
-        Card(padding: 0) {
-            VStack(spacing: 0) {
-                NutritionSummaryCard(model: model, onTarget: { sheet = .target }, embedded: true)
-                Divider().overlay(DSColor.separator)
-                NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
-            }
+        ViewThatFits(in: .vertical) {
+            caloriesCard(model, compact: false)
+            caloriesCard(model, compact: true)
+            ScrollView(.vertical) { caloriesCard(model, compact: true) }.scrollIndicators(.hidden)
         }
-        if let left = model.analysesLeft { quotaChip(left) }
+    }
+
+    private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
+        VStack(spacing: Spacing.sm) {
+            Card(padding: 0) {
+                VStack(spacing: 0) {
+                    NutritionSummaryCard(model: model, onTarget: { sheet = .target }, embedded: true, compact: compact)
+                    Divider().overlay(DSColor.separator)
+                    NutritionMealsCard(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, embedded: true)
+                }
+            }
+            if let left = model.analysesLeft { quotaChip(left) }
+        }
     }
 
     /// "Saturday, November 21"; the header falls back to `shortDayTitle` ("Sat, Nov 21") when this does not fit.

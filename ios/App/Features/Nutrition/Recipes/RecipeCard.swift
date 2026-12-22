@@ -59,7 +59,7 @@ struct RecipeCard: View {
                     .textCase(.uppercase)
                     .foregroundStyle(.white.opacity(0.75))
                     Text(verbatim: name)
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .font(.system(.title3, weight: .bold).width(.condensed))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)

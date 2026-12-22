@@ -163,7 +163,7 @@ struct SocialJoinCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
-        .glassEffect(Glass.regular.tint(dsGlassDim), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .sheet(isPresented: $showsForm) { NavigationStack { SocialProfileForm(model: model, isNew: true) } }
         .accessibilityIdentifier("social-off")
     }

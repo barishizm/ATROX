@@ -8,6 +8,7 @@ struct RoutineDayView: View {
     let routineId: UUID
     let dayId: UUID
     @Environment(AppContainer.self) private var container
+    @Environment(ActiveWorkoutPresenter.self) private var presenter
     @Environment(\.locale) private var locale
     @State private var model: RoutineEditorModel?
     @State private var failed = false
@@ -17,6 +18,9 @@ struct RoutineDayView: View {
     @State private var picking = false
     @State private var dayName = ""
     @State private var renaming = false
+    /// What to load next on each exercise, by routine row.
+    @State private var targets: [UUID: String] = [:]
+    @State private var isStarting = false
 
     var body: some View {
         Group {
@@ -68,7 +72,6 @@ struct RoutineDayView: View {
         List(selection: $selection) {
             Section {
                 header(day, model: model)
-                analysisCard(day, model: model)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -100,6 +103,10 @@ struct RoutineDayView: View {
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
+        .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
+        .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {
+            targets = await container.nextTargets(for: day)
+        }
         .toolbar { toolbar(model, day: day) }
         .sheet(isPresented: $picking) {
             NavigationStack {
@@ -129,35 +136,30 @@ struct RoutineDayView: View {
 
     // MARK: Header, analysis, start
 
+    /// The day's name, its figures, and beside them the muscles it works, shaded by how many sets reach them.
     private func header(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: Self.title(of: day, routine: model.routine))
-                .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                .dsHero().foregroundStyle(DSColor.textPrimary)
+                .lineLimit(2).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .top, spacing: Spacing.xl) {
-                WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
-                WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
-                WorkoutFigure(value: "\(Self.estimatedMinutes(day))", label: "workout.figure.minutes")
+            HStack(alignment: .center, spacing: Spacing.md) {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
+                    WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
+                    WorkoutFigure(value: "\(Self.estimatedMinutes(day))", label: "workout.figure.minutes")
+                }
+                .accessibilityElement(children: .combine)
+                MuscleMapView(intensities: MuscleIntensities.heatmap(muscles), style: .default)
+                    .frame(height: 176)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("routine-day-analysis")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, Spacing.lg)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The muscles this day works, shaded by how many sets reach them.
-    private func analysisCard(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
-        let intensities = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
-        return Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("routine.day.analysis").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                MuscleMapView(intensities: MuscleIntensities.heatmap(intensities), style: .default)
-                    .frame(height: 170)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("routine-day-analysis")
+        .padding(.bottom, Spacing.sm)
     }
 
     private func listHeader(_ day: RoutineDaySnapshot) -> some View {
@@ -215,6 +217,7 @@ struct RoutineDayView: View {
                 .accessibilityLabel("routine.day.rename")
                 .accessibilityIdentifier("routine-day-rename")
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button { editMode = editMode.isEditing ? .inactive : .active } label: {
@@ -234,6 +237,7 @@ struct RoutineDayView: View {
             }
             .accessibilityLabel("routine.action.more")
         }
+        .sharedBackgroundVisibility(.hidden)
         if editMode.isEditing {
             ToolbarItem(placement: .bottomBar) {
                 Button {
@@ -266,7 +270,7 @@ struct RoutineDayView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: model.name(of: exercise.ref))
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
-                targetSummary(exercise.input)
+                targetSummary(exercise)
                 if let letter = model.supersetLetter(of: exercise, in: day), !joinsPrevious {
                     TagChip("routine.superset.badge \(letter)", style: .accent)
                 }
@@ -276,6 +280,7 @@ struct RoutineDayView: View {
                 Button { editing = exercise } label: {
                     Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(DSColor.textPrimary)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("routine.action.edit")
@@ -323,25 +328,52 @@ struct RoutineDayView: View {
         .accessibilityIdentifier("routine-exercise-\(index)")
     }
 
-    /// "3 sets · 5 reps · 2.0 RiR"; the short form (numbers only) when the row is too narrow.
-    private func targetSummary(_ input: RoutineExerciseInput) -> some View {
-        let reps = Self.repsText(input)
-        let rir = input.targetRir.map { Double($0).formatted(.number.precision(.fractionLength(1))) }
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.sm) {
-                Label("routine.target.sets \(input.targetSets)", systemImage: "square.stack")
-                if let reps { Label("routine.target.reps \(reps)", systemImage: "repeat") }
-                if let rir { Label("routine.target.rir \(rir)", systemImage: "gauge.medium") }
+    /// "3 × 5–8 · 2 RiR", and below it what to load next.
+    private func targetSummary(_ exercise: RoutineExerciseSnapshot) -> some View {
+        let rir = exercise.input.targetRir.map { Double($0).formatted(.number.precision(.fractionLength(0...1)).locale(locale)) }
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.xs) {
+                Text(verbatim: Self.setsAndReps(exercise.input))
+                if let rir {
+                    Text(verbatim: "·")
+                    Text("routine.target.rir \(rir)")
+                }
             }
-            HStack(spacing: Spacing.sm) {
-                Label { Text(verbatim: "\(input.targetSets)") } icon: { Image(systemName: "square.stack") }
-                if let reps { Label { Text(verbatim: reps) } icon: { Image(systemName: "repeat") } }
-                if let rir { Label { Text(verbatim: rir) } icon: { Image(systemName: "gauge.medium") } }
+            .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary)
+            if let target = targets[exercise.id] {
+                Text("workout.target.value \(target)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
             }
         }
-        .labelStyle(.titleAndIcon)
-        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
         .lineLimit(1)
+    }
+
+    /// The second way to train the day, next to picking an exercise and adding its sets: the live screen with every
+    /// set pre-filled, the rest timer and the Lock Screen activity.
+    @ViewBuilder
+    private func liveBar(_ day: RoutineDaySnapshot) -> some View {
+        if !editMode.isEditing, !day.exercises.isEmpty {
+            Group {
+                if presenter.hasActiveWorkout {
+                    WorkoutActionButton("workout.mini.open", systemImage: "arrow.up.forward") { presenter.resume() }
+                } else {
+                    WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
+                }
+            }
+            .accessibilityIdentifier("routine-day-live")
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xl)
+            .padding(.bottom, Spacing.lg)
+            .background { WorkoutBottomFade() }
+        }
+    }
+
+    private func startLive() {
+        guard !isStarting else { return }
+        isStarting = true
+        Task {
+            await presenter.start(routineId: routineId, dayId: dayId, container: container)
+            isStarting = false
+        }
     }
 
     static func repsText(_ input: RoutineExerciseInput) -> String? {

@@ -2,21 +2,11 @@ import Charts
 import DesignSystem
 import SwiftUI
 
-// The Analysis tab follows the flat design of 2026-12-14 (no Liquid Glass): a plain black ground with no glow, opaque
-// cards with a hairline, numbers first. `analysisScreen()` sets that up; these are the pieces its sections and detail
-// pages share.
+// The pieces the Analysis sections and detail pages share, on the app's flat ground (`workoutScreen()`).
 
 extension View {
-    /// Plain black ground, no light, and DesignSystem cards, buttons and chrome drawn flat (`dsGlassSurfaces(false)`).
-    /// The ground is always black, so the content is drawn in the dark scheme even when the app runs Light; otherwise
-    /// the adaptive text colours turn dark on black.
-    func analysisScreen() -> some View {
-        self
-            .dsGlassSurfaces(false)
-            .scrollContentBackground(.hidden)
-            .background(Color.black.ignoresSafeArea())
-            .environment(\.colorScheme, .dark)
-    }
+    /// The app's flat black ground; see `workoutScreen()`.
+    func analysisScreen() -> some View { workoutScreen() }
 }
 
 /// A card with a headline and an optional control on the right; the body follows below.
