@@ -162,15 +162,20 @@ actor SyncLocalStore {
         try modelContext.delete(model: M.self)
     }
 
-    /// Whether the store holds rows of another user (data of an earlier account).
-    func hasRows(notOwnedBy userId: UUID) throws -> Bool {
-        try SyncTable.allCases.contains { try hasForeignRows($0.modelType, userId: userId) }
+    /// Deletes the rows an earlier account left behind and nothing else.
+    func wipeRows(notOwnedBy userId: UUID) throws {
+        for table in SyncTable.allCases { try wipeForeignRows(table.modelType, userId: userId) }
+        for consent in try modelContext.fetch(FetchDescriptor<ConsentRecord>()) where consent.userId != userId {
+            modelContext.delete(consent)
+        }
+        if modelContext.hasChanges { try modelContext.save() }
     }
 
-    private func hasForeignRows<M: SyncableModel>(_ type: M.Type, userId: UUID) throws -> Bool {
+    private func wipeForeignRows<M: SyncableModel>(_ type: M.Type, userId: UUID) throws {
+        // The usual launch has none: two counts, no rows read.
         let all = try modelContext.fetchCount(M.syncDescriptor(.all))
-        let own = try modelContext.fetchCount(M.syncDescriptor(.user(userId)))
-        return all > own
+        guard all > (try modelContext.fetchCount(M.syncDescriptor(.user(userId)))) else { return }
+        for row in try modelContext.fetch(M.syncDescriptor(.all)) where row.userId != userId { modelContext.delete(row) }
     }
 
     // MARK: Locking rules

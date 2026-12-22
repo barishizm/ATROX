@@ -82,14 +82,17 @@ public final class SyncCoordinator {
 
     // MARK: Session
 
-    /// The user signed in (or the app started signed in). A store holding another account's rows is wiped first, so
-    /// two accounts never mix; then the first restore (or a normal pass) runs.
+    /// The user signed in (or the app started signed in). Rows of another account are removed first, so two accounts
+    /// never mix; the user's own rows always stay, because some of them may not have reached the server yet. Then the
+    /// first restore (or a normal pass) runs.
     public func activate(userId: UUID) async {
         guard self.userId != userId else { return }
         cancelTimers()
         let local = SyncLocalStore(modelContainer: container)
-        if (try? await local.hasRows(notOwnedBy: userId)) == true {
-            try? await local.wipeAll()
+        do {
+            try await local.wipeRows(notOwnedBy: userId)
+        } catch {
+            Log.sync.error("Another account's rows could not be removed: \(String(describing: error), privacy: .public)")
         }
         if await metadata.snapshot.ownerUserId != userId { await metadata.reset(owner: userId) }
         self.userId = userId

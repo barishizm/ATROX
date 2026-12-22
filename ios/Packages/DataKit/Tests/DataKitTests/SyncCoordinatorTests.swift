@@ -66,7 +66,7 @@ struct SyncCoordinatorTests {
         #expect(try await SwiftDataMeasurementRepository(modelContainer: container).all(userId: testUser).count == 3)
     }
 
-    @Test func anotherAccountsRowsAreWipedBeforeSigningIn() async throws {
+    @Test func onlyTheOtherAccountsRowsAreWipedBeforeSigningIn() async throws {
         let server = InMemoryRemoteStore(userId: testUser, clock: clock.closure)
         let container = try DataStore.inMemory()
         let context = ModelContext(container)
@@ -79,8 +79,30 @@ struct SyncCoordinatorTests {
         await coordinator.waitUntilIdle()
 
         let left = try ModelContext(container).fetch(FetchDescriptor<BodyMeasurement>())
-        #expect(left.isEmpty)
-        #expect(await server.rowCount(.bodyMeasurements) == 0)
+        #expect(left.map(\.userId) == [testUser])
+        #expect(await server.rowCount(.bodyMeasurements) == 1, "the user's own row still reaches the server")
+    }
+
+    /// One stray row of another account must cost only that row: the signed-in user's own rows, sent or not, stay.
+    @Test func ownRowsSurviveWhenAnotherAccountsRowIsRemoved() async throws {
+        let server = InMemoryRemoteStore(userId: testUser, clock: clock.closure)
+        let container = try DataStore.inMemory()
+        let context = ModelContext(container)
+        context.insert(measurement(90, on: clock.now, now: clock.now, userId: UUID()))
+        context.insert(measurement(80, on: clock.now, now: clock.now))
+        try context.save()
+        let metadata = SyncMetadataStore()
+        await metadata.reset(owner: testUser)
+        await metadata.setRestoreCompleted(true)
+        await server.setOffline(true)
+        let coordinator = make(server: server, container: container, metadata: metadata)
+
+        await coordinator.activate(userId: testUser)
+        await coordinator.waitUntilIdle()
+
+        let rows = try ModelContext(container).fetch(FetchDescriptor<BodyMeasurement>())
+        #expect(rows.map(\.weightKg) == [80])
+        #expect(rows.first?.syncState == .pending)
     }
 
     @Test func ownRowsFromBeforeSyncExistedAreKeptAndPushed() async throws {
