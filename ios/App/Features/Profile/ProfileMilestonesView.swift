@@ -118,7 +118,7 @@ struct LevelRow: View {
                 .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(tint)
                 .frame(width: 44, height: 44)
-                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 if let progress {

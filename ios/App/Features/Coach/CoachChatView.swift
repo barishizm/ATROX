@@ -55,7 +55,7 @@ struct CoachChatView: View {
         .sheet(isPresented: $showsThreads) {
             NavigationStack { CoachThreadsView(model: model) { showsThreads = false } }
         }
-        .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .coachUnlimited) } }
+        .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .coachUnlimited) }
         .photosPicker(
             isPresented: $showsPhotos, selection: $photoItems, maxSelectionCount: max(1, model.photoSlotsLeft),
             selectionBehavior: .ordered, matching: .images
@@ -144,9 +144,9 @@ struct CoachChatView: View {
                 .scrollDismissesKeyboard(.interactively)
                 .defaultScrollAnchor(.bottom)
                 .onChange(of: session.messages.last?.text) { proxy.scrollTo("coach-bottom", anchor: .bottom) }
-                .onChange(of: session.messages.count) { withAnimation { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
+                .onChange(of: session.messages.count) { withMotion { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
                 // A plan card arrives after the text; its buttons are what the answer leads to.
-                .onChange(of: session.messages.last?.proposals.count) { withAnimation { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
+                .onChange(of: session.messages.last?.proposals.count) { withMotion { proxy.scrollTo("coach-bottom", anchor: .bottom) } }
             }
         }
     }
@@ -268,7 +268,7 @@ struct CoachChatView: View {
     }
 
     private func setAttachPanel(_ open: Bool) {
-        withAnimation(attachAnimation) { showsAttachOptions = open }
+        withMotion(attachAnimation) { showsAttachOptions = open }
     }
 
     /// Picks after the panel has started closing, so the picker does not appear on top of a moving panel.
@@ -451,7 +451,7 @@ struct CoachChatView: View {
             } label: { filledGlyph("arrow.up", resting: !canSend) }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
-                .animation(.snappy, value: canSend)
+                .dsAnimation(.snappy, value: canSend)
                 .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
         }
     }
@@ -503,7 +503,7 @@ struct CoachChatView: View {
                 }
             }
             .frame(width: 64, height: 64)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
             .accessibilityLabel(Text("coach.attach.photo.sent"))
         case .document(let name, _):
             HStack(spacing: Spacing.sm) {
@@ -512,12 +512,12 @@ struct CoachChatView: View {
             }
             .padding(.horizontal, Spacing.md)
             .frame(maxWidth: 200, minHeight: 64)
-            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         }
     }
 
     private func removeButton(_ index: Int) -> some View {
-        Button { withAnimation(.snappy) { model.removeAttachment(at: index) } } label: {
+        Button { withMotion(.snappy) { model.removeAttachment(at: index) } } label: {
             Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
                 .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
@@ -580,7 +580,7 @@ struct CoachChatView: View {
                 prepared.append(attachment)
             }
             if prepared.isEmpty { attachmentFailed = true }
-            withAnimation(.snappy) { model.attach(prepared) }
+            withMotion(.snappy) { model.attach(prepared) }
         }
     }
 
@@ -592,14 +592,14 @@ struct CoachChatView: View {
                 attachmentFailed = true
                 return
             }
-            withAnimation(.snappy) { model.attach([attachment]) }
+            withMotion(.snappy) { model.attach([attachment]) }
         }
     }
 
     private func attachFile(_ url: URL) async {
         do {
             let attachment = try await CoachAttachmentReader.document(at: url)
-            withAnimation(.snappy) { model.attach([attachment]) }
+            withMotion(.snappy) { model.attach([attachment]) }
         } catch {
             attachmentFailed = true
         }

@@ -63,3 +63,12 @@ nesting:
 
 function_parameter_count:
   warning: 8
+
+custom_rules:
+  raw_animation:
+    name: "Animation without Reduce Motion"
+    included: 'ios/App/.*\.swift'
+    regex: '\bwithAnimation\b|\.animation\((\.\w+(\([^()]*\))?), value:'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use withMotion or dsAnimation: they respect Reduce Motion."
+    severity: error

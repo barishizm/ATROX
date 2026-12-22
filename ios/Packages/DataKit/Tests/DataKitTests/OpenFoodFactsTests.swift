@@ -41,11 +41,49 @@ import Testing
 
     @Test func searchParsesSeveralAndSkipsBadOnes() {
         let json = """
-        {"products":[{"code":"3017620422003","product_name":"A","nutriments":{"energy-kcal_100g":100}},
+        {"hits":[{"code":"3017620422003","product_name":"A","nutriments":{"energy-kcal_100g":100}},
                      {"code":"bad","product_name":"B","nutriments":{"energy-kcal_100g":100}},
                      {"code":"12345678","product_name":"","nutriments":{"energy-kcal_100g":100}}]}
         """
         #expect(OpenFoodFacts.parseSearch(Data(json.utf8)).map(\.name) == ["A"])
+    }
+
+    /// A reply of search.openfoodfacts.org, recorded 2026-12-22.
+    @Test func searchReadsTheIndexFormat() {
+        let json = """
+        {"hits":[{"code":"8690931006862","brands":["xx:yorukoglu"],"serving_quantity":200.0,"nutriments":{"energy-kcal_100g":72.2,
+        "fat_100g":3.8,"carbohydrates_100g":6.0,"proteins_100g":3.0},"product_name":"Yogurt","_score":6.66},
+        {"code":"8690931006879","brands":["xx:yorukoglu"],"nutriments":{"energy-kcal_100g":72},"product_name":"Yogurt"}],"count":2}
+        """
+        let foods = OpenFoodFacts.parseSearch(Data(json.utf8))
+        #expect(foods.count == 1, "one product under two barcodes")
+        #expect(foods.first?.displayName == "Yogurt · Yorukoglu")
+        #expect(foods.first?.defaultGrams == 200)
+    }
+
+    @Test func searchSendsWordsWithoutQuerySyntax() async throws {
+        final class Box: @unchecked Sendable { var request: URLRequest? }
+        let box = Box()
+        let client = OpenFoodFactsClient { request in
+            box.request = request
+            return (Data(#"{"hits":[]}"#.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        #expect(try await client.search("  7up: (%50) \"zero\"/light* ", languageCode: "tr").isEmpty)
+        let url = try #require(box.request?.url)
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(url.host() == "search.openfoodfacts.org")
+        #expect(items.first { $0.name == "q" }?.value == "7up %50 zero light")
+        #expect(items.first { $0.name == "langs" }?.value == "tr,en")
+        box.request = nil
+        #expect(try await client.search("((", languageCode: "en").isEmpty)
+        #expect(box.request == nil, "nothing to search for")
+    }
+
+    @Test func aServerErrorIsAnErrorAndNotAnEmptyResult() async {
+        let client = OpenFoodFactsClient { request in
+            (Data(), HTTPURLResponse(url: request.url!, statusCode: 503, httpVersion: nil, headerFields: nil)!)
+        }
+        await #expect(throws: (any Error).self) { _ = try await client.search("milk", languageCode: "en") }
     }
 
     @Test func clientSendsAUserAgentAndBuildsTheURL() async throws {

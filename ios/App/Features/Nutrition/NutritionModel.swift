@@ -148,6 +148,12 @@ final class NutritionModel {
         }
     }
 
+    /// What was logged before, best guess for `meal` first.
+    func loggedFoods(for meal: MealType) async -> [FoodEntryInput] {
+        let entries = try? await repository.entries(userId: userId, from: now().addingTimeInterval(-LoggedFoods.window), to: now().addingTimeInterval(60))
+        return LoggedFoods.again(from: entries ?? [], for: meal)
+    }
+
     func update(id: UUID, with input: FoodEntryInput) async -> Bool {
         do {
             _ = try await repository.update(id: id, with: input)

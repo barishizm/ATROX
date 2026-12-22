@@ -772,7 +772,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kim alır"
+            "value" : "Kimlere gider"
           }
         }
       }
@@ -852,7 +852,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne gönderilir"
+            "value" : "Neler gönderilir"
           }
         }
       }
@@ -942,7 +942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a photo"
+            "value" : "Take photo"
           }
         },
         "tr" : {
@@ -4872,7 +4872,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş"
+            "value" : "Giriş yap"
           }
         }
       }
@@ -4951,7 +4951,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I've confirmed — sign in"
+            "value" : "I've confirmed, sign in"
           }
         },
         "tr" : {
@@ -6001,7 +6001,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güç"
+            "value" : "Kuvvet"
           }
         }
       }
@@ -7330,6 +7330,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "common.close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
           }
         }
       }
@@ -13113,13 +13129,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strength Score"
+            "value" : "Strength score"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güç skoru"
+            "value" : "Güç Skoru"
           }
         }
       }
@@ -14733,6 +14749,54 @@
         }
       }
     },
+    "nutrition.addfood.logged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged before"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha önce kaydettiklerin"
+          }
+        }
+      }
+    },
+    "nutrition.addfood.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found by that name."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu adla bir şey bulunamadı."
+          }
+        }
+      }
+    },
+    "nutrition.addfood.offline" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packaged products can't be searched right now. You can enter the food yourself."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paketli ürünler şu an aranamıyor. Yiyeceği kendin girebilirsin."
+          }
+        }
+      }
+    },
     "onboarding.back" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15743,7 +15807,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Be honest — it helps us read your scores fairly."
+            "value" : "Be honest: it helps us read your scores fairly."
           }
         },
         "tr" : {
@@ -17209,13 +17273,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock your full insight history"
+            "value" : "See your full insight history"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm içgörü geçmişinin kilidini aç"
+            "value" : "Tüm içgörü geçmişini gör"
           }
         }
       }
@@ -22303,7 +22367,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anonim katkı sağla"
+            "value" : "Anonim olarak katkı sağla"
           }
         }
       }
@@ -22785,23 +22849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paylaş"
-          }
-        }
-      }
-    },
-    "share.close" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapat"
           }
         }
       }
@@ -23482,23 +23529,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
-          }
-        }
-      }
-    },
-    "social.close" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapat"
           }
         }
       }
@@ -25489,7 +25519,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güç skoru"
+            "value" : "Güç Skoru"
           }
         }
       }
@@ -25710,7 +25740,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karın"
+            "value" : "Gövde"
           }
         }
       }
@@ -28107,7 +28137,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in"
+            "value" : "Sign in"
           }
         },
         "tr" : {
@@ -29087,7 +29117,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şimdilik geç"
+            "value" : "Şimdilik atla"
           }
         }
       }
@@ -30754,22 +30784,6 @@
         }
       }
     },
-    "nutrition.addfood.new" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni"
-          }
-        }
-      }
-    },
     "nutrition.addfood.placeholder" : {
       "localizations" : {
         "en" : {
@@ -30791,13 +30805,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Most logged"
+            "value" : "Common foods"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En çok kaydedilenler"
+            "value" : "Yaygın yiyecekler"
           }
         }
       }
@@ -30903,13 +30917,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You snap it, we track it!"
+            "value" : "Log a meal from a photo"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sen çek, biz takip edelim!"
+            "value" : "Öğünü fotoğrafla kaydet"
           }
         }
       }
@@ -30919,13 +30933,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI-powered photo recognition offers a range of powerful benefits."
+            "value" : "Take a photo and get the foods, portions and macros as an estimate. You check them before anything is saved."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapay zekâ destekli fotoğraf tanıma sana güçlü avantajlar sunar."
+            "value" : "Fotoğraf çek; yiyecekleri, porsiyonları ve makroları tahmin olarak gör. Kaydetmeden önce sen kontrol edersin."
           }
         }
       }
@@ -30935,29 +30949,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock with Pro"
+            "value" : "See Pro"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro ile aç"
-          }
-        }
-      }
-    },
-    "nutrition.promo.example" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grilled chicken with rice and salad"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pilavlı ve salatalı ızgara tavuk"
+            "value" : "Pro'yu gör"
           }
         }
       }
@@ -31101,7 +31099,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dinlemeyi durdur"
+            "value" : "Dikteyi durdur"
           }
         }
       }
@@ -32800,7 +32798,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Body weight"
+            "value" : "Bodyweight"
           }
         },
         "tr" : {
@@ -35534,7 +35532,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraki"
+            "value" : "İleri"
           }
         }
       }
@@ -38857,7 +38855,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kas başına haftalık set"
+            "value" : "Kas grubu başına haftalık set"
           }
         }
       }
@@ -39808,7 +39806,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puansız"
+            "value" : "Skor yok"
           }
         }
       }
@@ -39968,7 +39966,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ölçüler"
+            "value" : "Ölçümler"
           }
         }
       }
@@ -40176,7 +40174,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kitaplıktan seç"
+            "value" : "Galeriden seç"
           }
         }
       }

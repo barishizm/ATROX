@@ -20,12 +20,12 @@ struct LockedFeatureCard: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 14))
+            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("paywall.seePro.hint"))
-        .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: feature) } }
+        .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: feature) }
         .accessibilityIdentifier("locked-\(feature.rawValue)")
     }
 

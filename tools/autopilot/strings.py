@@ -28,10 +28,10 @@ if cmd == "get":
     sys.exit()
 if cmd == "set":
     for k, en, tr in zip(args[::3], args[1::3], args[2::3]):
-        strings[k] = {"localizations": {"en": unit(en), "tr": unit(tr)}}
+        strings[k] = {**strings.get(k, {}), "localizations": {"en": unit(en), "tr": unit(tr)}}
 elif cmd == "plural":
     k, e1, e2, t1, t2 = args
-    strings[k] = {"localizations": {l: {"variations": {"plural": {"one": unit(a), "other": unit(b)}}} for l, a, b in (("en", e1, e2), ("tr", t1, t2))}}
+    strings[k] = {**strings.get(k, {}), "localizations": {l: {"variations": {"plural": {"one": unit(a), "other": unit(b)}}} for l, a, b in (("en", e1, e2), ("tr", t1, t2))}}
 elif cmd == "rm":
     for k in args: strings.pop(k)
 order = list(json.loads(raw)["strings"])

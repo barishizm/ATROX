@@ -354,7 +354,7 @@ struct FrequencyStepView: View {
                 Text("onboarding.frequency.days \(model.draft.weeklyFrequency)")
                     .font(DSFont.display)
                     .foregroundStyle(FrequencyPalette.textColor(for: model.draft.weeklyFrequency))
-                    .animation(.snappy, value: model.draft.weeklyFrequency)
+                    .dsAnimation(.snappy, value: model.draft.weeklyFrequency)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("onboarding-frequency-value")
                 Stepper(

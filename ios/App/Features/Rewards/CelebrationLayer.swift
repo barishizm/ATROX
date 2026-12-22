@@ -34,7 +34,7 @@ struct CelebrationLayer: View {
                 Color.clear
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: rewards.current)
+        .dsAnimation(.spring(response: 0.45, dampingFraction: 0.82), value: rewards.current)
         .preferredColorScheme(container.appearance.preference.colorScheme)
         .tint(DSColor.accent)
     }
@@ -300,7 +300,7 @@ struct WeekDots: View {
         .task {
             guard animateLast else { return }
             try? await Task.sleep(for: .milliseconds(700))
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { lastFilled = week.last ?? true }
+            withMotion(.spring(response: 0.35, dampingFraction: 0.5)) { lastFilled = week.last ?? true }
         }
     }
 }
@@ -378,8 +378,8 @@ private struct RankUpMoment: View {
                 ring = 1
                 return
             }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) { shown = true }
-            withAnimation(.easeOut(duration: 0.8).delay(0.15)) { ring = 1 }
+            withMotion(.spring(response: 0.55, dampingFraction: 0.7)) { shown = true }
+            withMotion(.easeOut(duration: 0.8).delay(0.15)) { ring = 1 }
             try? await Task.sleep(for: .milliseconds(800))
             burst += 1
             Haptics.play(.success)

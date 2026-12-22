@@ -162,8 +162,8 @@ struct FoodEditorView: View {
         }
         .padding(Spacing.md)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .animation(.snappy, value: looking)
-        .animation(.snappy, value: notFound)
+        .dsAnimation(.snappy, value: looking)
+        .dsAnimation(.snappy, value: notFound)
     }
 
     @ViewBuilder private var status: some View {
@@ -244,7 +244,7 @@ struct FoodEditorView: View {
     // MARK: Actions
 
     private func apply(_ found: PackagedFood) {
-        withAnimation(.snappy) {
+        withMotion(.snappy) {
             let commonId = values.commonId
             values = Values(found)
             values.commonId = commonId

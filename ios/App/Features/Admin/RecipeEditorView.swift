@@ -68,7 +68,7 @@ struct RecipeEditorView: View {
             .onChange(of: pickedItem) { _, item in
                 Task {
                     guard let data = try? await item?.loadTransferable(type: Data.self) else { return }
-                    withAnimation(.snappy) { photo = AdminSaveModel.jpeg(from: data) }
+                    withMotion(.snappy) { photo = AdminSaveModel.jpeg(from: data) }
                 }
             }
         }
@@ -148,7 +148,7 @@ struct RecipeEditorView: View {
         return HStack(spacing: Spacing.xs) {
             if photo != nil {
                 Button {
-                    withAnimation(.snappy) { photo = nil; pickedItem = nil }
+                    withMotion(.snappy) { photo = nil; pickedItem = nil }
                 } label: {
                     Image(systemName: "arrow.uturn.backward").glassIcon()
                 }
@@ -245,7 +245,7 @@ extension Image {
         font(.footnote.weight(.bold))
             .foregroundStyle(.white)
             .frame(width: 36, height: 36)
-            .dsGlassFill(cornerRadius: 18, interactive: true)
+            .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
     }
 }
 

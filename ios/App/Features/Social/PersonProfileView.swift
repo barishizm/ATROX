@@ -232,7 +232,7 @@ struct ReportView: View {
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("social.close") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("social.report.send") {

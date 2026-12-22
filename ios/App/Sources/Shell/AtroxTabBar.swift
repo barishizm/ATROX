@@ -42,7 +42,7 @@ struct AtroxTabBar: View {
                 onReselect(tab)
             } else {
                 if !reduceMotion { bounces[tab, default: 0] += 1 }
-                withAnimation(animation) { selection = tab }
+                withMotion(animation) { selection = tab }
             }
         } label: {
             Image(systemName: tab.systemImage)

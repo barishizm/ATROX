@@ -218,6 +218,28 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     @MainActor
+    func testFoodLogging() {
+        let app = launch()
+        tap("nutrition-add-breakfast", in: app, wait: 20)
+        for food in ["add-food-oats", "add-food-banana", "add-food-egg_boiled"] { tap(food, in: app) }
+        tap("add-food-done", in: app, scrolls: 0)
+        shot("diary", after: 1)
+        tap("nutrition-add-breakfast", in: app)
+        shot("logged-before", after: 1)
+        tap("add-food-search", in: app, scrolls: 0)
+        app.textFields["add-food-query"].typeText("yogurt")
+        shot("search", after: 4)
+        app.textFields["add-food-query"].typeText("qzxqzx")
+        shot("nothing-found", after: 4)
+        tap("add-food-search-cancel", in: app, scrolls: 0)
+        shot("search-left", after: 0.6)
+        tap("add-food-camera", in: app, scrolls: 0)
+        shot("photo-offer", after: 1.2)
+        tap("food-promo-unlock", in: app)
+        shot("paywall", after: 1.5)
+    }
+
+    @MainActor
     func testCoach() {
         let app = launch()
         tap("tab-coach", in: app, scrolls: 0, wait: 20)

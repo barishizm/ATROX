@@ -44,8 +44,8 @@ private struct OnboardingContent: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(.snappy, value: model.step)
-            .animation(.snappy, value: model.isBlocked)
+            .dsAnimation(.snappy, value: model.step)
+            .dsAnimation(.snappy, value: model.isBlocked)
             if showsFooter {
                 footer
             }
@@ -158,7 +158,7 @@ struct GlassProgressBar: View {
         .frame(height: 8)
         .padding(7)
         .dsChromeSurface(Capsule())
-        .animation(.snappy, value: value)
+        .dsAnimation(.snappy, value: value)
     }
 }
 
@@ -211,8 +211,8 @@ struct OnboardingBackdrop: View {
                 startPoint: .top, endPoint: .bottom
             )
         }
-        .animation(.easeInOut(duration: 0.6), value: index)
-        .animation(.easeInOut(duration: 0.4), value: extraDim)
+        .dsAnimation(.easeInOut(duration: 0.6), value: index)
+        .dsAnimation(.easeInOut(duration: 0.4), value: extraDim)
         .ignoresSafeArea()
         .accessibilityHidden(true)
     }
@@ -231,7 +231,7 @@ struct ProgressBar: View {
             }
         }
         .frame(height: 6)
-        .animation(.snappy, value: value)
+        .dsAnimation(.snappy, value: value)
     }
 }
 

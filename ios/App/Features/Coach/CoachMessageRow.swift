@@ -28,7 +28,7 @@ struct CoachMessageRow: View {
             Text(verbatim: message.text)
                 .font(DSFont.body).foregroundStyle(DSColor.onAccent)
                 .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -68,7 +68,7 @@ struct CoachMessageRow: View {
                     }
                 }
                 .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .accessibilityLabel(Text("coach.attach.photo.sent"))
             }
         }
@@ -84,7 +84,7 @@ struct CoachMessageRow: View {
         }
         .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     /// The coach writes straight onto the page, like an answer, not a chat bubble.

@@ -155,7 +155,7 @@ struct WelcomeView: View {
 
     private func jump(to target: Int) {
         guard target != page else { return }
-        if reduceMotion { page = target } else { withAnimation(.easeInOut(duration: 0.3)) { page = target } }
+        if reduceMotion { page = target } else { withMotion(.easeInOut(duration: 0.3)) { page = target } }
     }
 }
 

@@ -69,7 +69,6 @@ struct PaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Image(systemName: "bolt.fill").font(.largeTitle).foregroundStyle(DSColor.accent).accessibilityHidden(true)
             Text(feature.map(Self.headline) ?? "paywall.headline").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Text("paywall.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
         }
@@ -89,14 +88,28 @@ struct PaywallView: View {
         }
     }
 
+    private struct Benefit: Identifiable {
+        let icon: String
+        let text: LocalizedStringKey
+        let features: Set<ProFeature>
+        var id: String { icon }
+    }
+
+    private static let allBenefits = [
+        Benefit(icon: "bubble.left.and.text.bubble.right", text: "paywall.benefit.coach", features: [.coachUnlimited, .proactiveCoach]),
+        Benefit(icon: "chart.line.uptrend.xyaxis", text: "paywall.benefit.forecast", features: [.forecast]),
+        Benefit(icon: "person.3", text: "paywall.benefit.groups", features: [.allReferenceGroups, .fullInsightHistory]),
+        Benefit(icon: "square.and.arrow.up", text: "paywall.benefit.share", features: [.advancedShareCards]),
+        Benefit(icon: "camera.viewfinder", text: "paywall.benefit.food", features: [.foodAnalysisUnlimited])
+    ]
+
+    /// What the person tapped comes first.
     private var benefits: some View {
-        Card {
+        let asked = Self.allBenefits.filter { benefit in feature.map(benefit.features.contains) ?? false }
+        let rest = Self.allBenefits.filter { benefit in !asked.contains { $0.id == benefit.id } }
+        return Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                benefit("bubble.left.and.text.bubble.right", "paywall.benefit.coach")
-                benefit("chart.line.uptrend.xyaxis", "paywall.benefit.forecast")
-                benefit("person.3", "paywall.benefit.groups")
-                benefit("square.and.arrow.up", "paywall.benefit.share")
-                benefit("camera.viewfinder", "paywall.benefit.food")
+                ForEach(asked + rest) { benefit($0.icon, $0.text) }
             }
         }
         .accessibilityIdentifier("paywall-benefits")
@@ -152,8 +165,8 @@ struct PaywallView: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected ? DSColor.accent : .clear, lineWidth: 2))
+            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(isSelected ? DSColor.accent : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

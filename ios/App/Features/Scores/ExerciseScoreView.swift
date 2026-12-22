@@ -31,7 +31,7 @@ struct ExerciseScoreView: View {
         .toolbar { ToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) }
         .sharedBackgroundVisibility(.hidden) }
         .howItWorksButton()
-        .sheet(item: $lockedFeature) { feature in NavigationStack { PaywallView(feature: feature) } }
+        .sheet(item: $lockedFeature) { feature in PaywallSheet(feature: feature) }
         .task { await prepare() }
         .screenIdentifier("exercise-score-root")
     }

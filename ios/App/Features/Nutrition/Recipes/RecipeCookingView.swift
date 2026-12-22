@@ -56,7 +56,7 @@ struct RecipeCookingView: View {
                         .font(.body.weight(.bold))
                         .foregroundStyle(DSColor.textPrimary)
                         .frame(width: 40, height: 40)
-                        .dsGlassFill(cornerRadius: 20, interactive: true)
+                        .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
                 }
                 .accessibilityLabel(Text("nutrition.recipes.cook.close"))
                 .accessibilityIdentifier("recipe-cooking-close")
@@ -68,7 +68,7 @@ struct RecipeCookingView: View {
                         .frame(height: 4)
                 }
             }
-            .animation(.snappy, value: current)
+            .dsAnimation(.snappy, value: current)
             .accessibilityHidden(true)
         }
         .padding(.horizontal, Spacing.md)
@@ -117,6 +117,6 @@ struct RecipeCookingView: View {
 
     private func go(to step: Int) {
         guard steps.indices.contains(step) else { return }
-        withAnimation(.snappy) { index = step }
+        withMotion(.snappy) { index = step }
     }
 }

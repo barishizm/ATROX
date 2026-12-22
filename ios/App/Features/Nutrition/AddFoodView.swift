@@ -22,6 +22,10 @@ struct AddFoodView: View {
     @State private var saveFailed = false
     @State private var sheet: Sheet?
     @State private var cover: Cover?
+    @State private var logged: [FoodEntryInput] = []
+    @State private var isSearching = false
+    @State private var searchFailed = false
+    @FocusState private var searchFocused: Bool
     @State private var showsText = false
     @State private var showsLibrary = false
     @State private var description = ""
@@ -50,8 +54,11 @@ struct AddFoodView: View {
     private var isPro: Bool { !FeatureGate.isLocked(.foodAnalysisUnlimited, isPro: container.purchases.isPro) }
     private var languageCode: String { locale.language.languageCode?.identifier ?? "en" }
 
+    /// The common foods that are not in the person's own list already.
     private var foods: [CommonFood] {
-        CommonFood.filter(CommonFood.all.map { food in fixes[food.id].map(food.applying) ?? food }, query: query, name: { $0.name(in: locale) })
+        let own = Set(shownLogged.map { $0.name.lowercased() })
+        return CommonFood.filter(CommonFood.all.map { food in fixes[food.id].map(food.applying) ?? food }, query: query, name: { $0.name(in: locale) })
+            .filter { !own.contains($0.name(in: locale).lowercased()) }
     }
 
     var body: some View {
@@ -60,17 +67,29 @@ struct AddFoodView: View {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        modeTiles
-                        searchField
+                        // The keyboard takes half the screen; what is left belongs to the results.
+                        if !searchFocused { modeTiles.dsTransition(.opacity) }
+                        HStack(spacing: Spacing.sm) {
+                            searchField
+                            if searchFocused {
+                                Button("common.cancel") { query = ""; searchFocused = false }
+                                    .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("add-food-search-cancel")
+                                    .dsTransition(.opacity)
+                            }
+                        }
                         list
                     }
                     .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.md)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                PrimaryButton("nutrition.addfood.done") { onClose() }
-                    .padding(Spacing.md).accessibilityIdentifier("add-food-done")
+                if !searchFocused {
+                    PrimaryButton("nutrition.addfood.done") { onClose() }
+                        .padding(Spacing.md).accessibilityIdentifier("add-food-done")
+                }
             }
+            .dsAnimation(.easeOut(duration: 0.2), value: searchFocused)
             .background(DSColor.background.ignoresSafeArea())
+            .task { logged = await model.loggedFoods(for: meal) }
             .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsText) {
@@ -83,7 +102,7 @@ struct AddFoodView: View {
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
         .onChange(of: consent.state) { _, state in consentChanged(state) }
-        .onChange(of: isPro) { _, pro in if pro, case .promo = sheet { sheet = nil } }
+        .onChange(of: isPro) { _, pro in if pro { subscribed() } }
         .accessibilityIdentifier("add-food")
     }
 
@@ -113,31 +132,28 @@ struct AddFoodView: View {
 
     private var modeTiles: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
-            tile("magnifyingglass", "nutrition.addfood.search", selected: true) { }
+            tile("magnifyingglass", "nutrition.addfood.search", selected: true) { searchFocused = true }
                 .accessibilityIdentifier("add-food-search")
             tile("camera.fill", "nutrition.addfood.camera") { request(.camera) }.accessibilityIdentifier("add-food-camera")
             tile("barcode.viewfinder", "nutrition.addfood.barcode") { cover = .scanner }.accessibilityIdentifier("add-food-barcode")
-            tile("text.bubble.fill", "nutrition.addfood.voice", badge: "nutrition.addfood.new") { request(.text) }
-                .accessibilityIdentifier("add-food-text")
+            tile("text.bubble.fill", "nutrition.addfood.voice") { request(.text) }.accessibilityIdentifier("add-food-text")
             Menu {
                 Button { request(.library) } label: { Label("nutrition.add.library", systemImage: "photo") }
                 Button { sheet = .manual } label: { Label("nutrition.add.manual", systemImage: "square.and.pencil") }
             } label: {
-                tileLabel("ellipsis", "nutrition.addfood.more", selected: false, badge: nil)
+                tileLabel("ellipsis", "nutrition.addfood.more", selected: false)
             }
             .accessibilityIdentifier("add-food-more")
         }
     }
 
-    private func tile(
-        _ icon: String, _ title: LocalizedStringKey, selected: Bool = false, badge: LocalizedStringKey? = nil, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) { tileLabel(icon, title, selected: selected, badge: badge) }
+    private func tile(_ icon: String, _ title: LocalizedStringKey, selected: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) { tileLabel(icon, title, selected: selected) }
             .buttonStyle(.plain)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func tileLabel(_ icon: String, _ title: LocalizedStringKey, selected: Bool, badge: LocalizedStringKey?) -> some View {
+    private func tileLabel(_ icon: String, _ title: LocalizedStringKey, selected: Bool) -> some View {
         VStack(spacing: Spacing.xs) {
             Image(systemName: icon).font(.title2).foregroundStyle(selected ? DSColor.accent : DSColor.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 60)
@@ -146,12 +162,6 @@ struct AddFoodView: View {
                     RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                         .strokeBorder(selected ? DSColor.accent : DSColor.separator, lineWidth: selected ? 2 : 1)
                 )
-                .overlay(alignment: .top) {
-                    if let badge {
-                        Text(badge).font(DSFont.overline).foregroundStyle(DSColor.onHighlight).padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(DSColor.highlightFill, in: Capsule()).offset(y: -9)
-                    }
-                }
             Text(title).font(DSFont.caption).foregroundStyle(selected ? DSColor.textPrimary : DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
@@ -162,7 +172,7 @@ struct AddFoodView: View {
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
-            TextField("nutrition.addfood.placeholder", text: $query).submitLabel(.search).autocorrectionDisabled()
+            TextField("nutrition.addfood.placeholder", text: $query).submitLabel(.search).autocorrectionDisabled().focused($searchFocused)
                 .foregroundStyle(DSColor.textPrimary).accessibilityIdentifier("add-food-query")
             if !query.isEmpty {
                 Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(DSColor.textTertiary) }
@@ -171,29 +181,83 @@ struct AddFoodView: View {
         }
         .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.button)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(DSColor.accent, lineWidth: 2))
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                .strokeBorder(searchFocused ? DSColor.accent : DSColor.separator, lineWidth: searchFocused ? 2 : 1)
+        )
     }
 
     // MARK: List
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !shownLogged.isEmpty {
+                section("nutrition.addfood.logged")
+                ForEach(shownLogged, id: \.name) { food in
+                    loggedRow(food)
+                    Divider().overlay(DSColor.separator)
+                }
+            }
             if !foods.isEmpty {
-                Text("nutrition.addfood.frequent").font(DSFont.overline).foregroundStyle(DSColor.textSecondary).padding(.bottom, Spacing.xs)
+                section("nutrition.addfood.frequent")
                 ForEach(foods) { food in
                     commonRow(food)
                     Divider().overlay(DSColor.separator)
                 }
             }
             if !packaged.isEmpty {
-                Text("nutrition.addfood.packaged").font(DSFont.overline).foregroundStyle(DSColor.textSecondary).padding(.vertical, Spacing.xs)
+                section("nutrition.addfood.packaged")
                 ForEach(packaged) { food in
                     packagedRow(food)
                     Divider().overlay(DSColor.separator)
                 }
             }
+            if isSearching {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, Spacing.md)
+            } else if shownLogged.isEmpty, foods.isEmpty, packaged.isEmpty {
+                nothingFound
+            }
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error).padding(.top, Spacing.sm) }
         }
+    }
+
+    private func section(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(DSFont.overline).foregroundStyle(DSColor.textSecondary).padding(.vertical, Spacing.xs)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A few before searching, every match while searching.
+    private var shownLogged: [FoodEntryInput] {
+        let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !terms.isEmpty else { return Array(logged.prefix(6)) }
+        return logged.filter { $0.name.range(of: terms, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+
+    private var nothingFound: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(searchFailed ? "nutrition.addfood.offline" : "nutrition.addfood.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .accessibilityIdentifier("add-food-none")
+            SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { sheet = .manual }
+        }
+        .padding(.vertical, Spacing.md)
+    }
+
+    private func loggedRow(_ food: FoodEntryInput) -> some View {
+        let id = "logged-\(food.name)"
+        return HStack(spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: food.name).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                if let grams = food.grams, grams > 0 {
+                    Text(verbatim: "\(Int(grams.rounded())) g").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+            }
+            Spacer(minLength: Spacing.sm)
+            Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            addButton(done: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
+                .accessibilityIdentifier("add-food-\(id)")
+        }
+        .padding(.vertical, Spacing.sm)
+        .accessibilityElement(children: .contain)
     }
 
     private func commonRow(_ food: CommonFood) -> some View {
@@ -205,7 +269,7 @@ struct AddFoodView: View {
             }
             Spacer(minLength: Spacing.sm)
             Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(done: done) { quickAdd(food) }
+            addButton(done: done) { quickAdd(food.id) { food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment()) } }
                 .accessibilityIdentifier("add-food-\(food.id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -245,44 +309,48 @@ struct AddFoodView: View {
                     .opacity(done ? 1 : 0).scaleEffect(done ? 1 : 0.4)
             }
             .font(.system(size: 30, weight: .regular))
-            .animation(.spring(duration: 0.35, bounce: 0.4), value: done)
+            .dsAnimation(.spring(duration: 0.35, bounce: 0.4), value: done)
             .frame(width: HitTarget.minimum, height: HitTarget.minimum)
         }
         .buttonStyle(.plain).allowsHitTesting(!done)
         .accessibilityLabel(Text(done ? "nutrition.addfood.added" : "nutrition.addfood.add"))
     }
 
-    private func quickAdd(_ food: CommonFood) {
-        guard !added.contains(food.id) else { return }
+    private func quickAdd(_ id: String, input: @escaping () -> FoodEntryInput) {
+        guard !added.contains(id) else { return }
         saveFailed = false
         // The check shows at once; it is taken back if the save fails.
-        added.insert(food.id)
+        added.insert(id)
         Task {
-            let input = food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment())
-            guard await model.save(input) else {
-                added.remove(food.id)
+            guard await model.save(input()) else {
+                added.remove(id)
                 saveFailed = true
                 Haptics.play(.error)
                 return
             }
             Haptics.play(.success)
             try? await Task.sleep(for: .seconds(2.5))
-            added.remove(food.id)
+            added.remove(id)
         }
     }
 
     private func searchPackaged() async {
         let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        searchFailed = false
         guard terms.count >= 2 else {
             packaged = []
+            isSearching = false
             return
         }
+        isSearching = true
         // Typing pauses: only the last query reaches Open Food Facts.
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled else { return }
-        let results = (try? await container.packagedFoods.search(terms, languageCode: languageCode)) ?? []
+        let results = try? await container.packagedFoods.search(terms, languageCode: languageCode)
         guard !Task.isCancelled else { return }
-        packaged = results
+        packaged = results ?? []
+        searchFailed = results == nil
+        isSearching = false
     }
 
     // MARK: Flows
@@ -294,6 +362,7 @@ struct AddFoodView: View {
             return
         }
         if action != .text, !isPro {
+            pending = action
             sheet = .promo
             return
         }
@@ -303,6 +372,17 @@ struct AddFoodView: View {
             return
         }
         run(action)
+    }
+
+    /// Goes on with what the paywall interrupted.
+    private func subscribed() {
+        guard case .promo = sheet, let action = pending else { return }
+        sheet = nil
+        pending = nil
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            request(action)
+        }
     }
 
     private func run(_ action: AIAction) {
@@ -378,7 +458,7 @@ struct AddFoodView: View {
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .promo:
-            FoodProPromoView { self.sheet = nil }
+            FoodProPromoView()
         case .account:
             AccountNeededView(systemImage: "text.viewfinder", title: "guest.food.title", message: "guest.food.message")
         case .consent:

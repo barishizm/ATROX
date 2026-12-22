@@ -57,7 +57,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
         HStack(spacing: 0) {
             ForEach(items) { item in
                 let selected = selection == item
-                Button { withAnimation(.snappy) { selection = item } } label: {
+                Button { withMotion(.snappy) { selection = item } } label: {
                     Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .padding(.horizontal, Spacing.xs)

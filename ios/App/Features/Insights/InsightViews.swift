@@ -83,7 +83,7 @@ struct InsightsSection: View {
                             .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     }
                 }
-                .animation(.snappy, value: model.current.map(\.id))
+                .dsAnimation(.snappy, value: model.current.map(\.id))
             }
             if !model.history.isEmpty { history }
         }

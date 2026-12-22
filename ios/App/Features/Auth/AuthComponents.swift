@@ -154,7 +154,7 @@ struct PasswordStrengthView: View {
                 }
             }
         }
-        .animation(.snappy(duration: 0.2), value: strength)
+        .dsAnimation(.snappy(duration: 0.2), value: strength)
         .accessibilityIdentifier("auth-password-strength")
     }
 

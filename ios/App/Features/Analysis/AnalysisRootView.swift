@@ -109,7 +109,7 @@ struct AnalysisRootView: View {
     /// The overall score's curve under Progress, with its pace against what is expected for the level.
     private func showProgress() {
         progressModel?.scoreScope = .overall
-        withAnimation(.snappy) { section = .progress }
+        withMotion(.snappy) { section = .progress }
     }
 
     @ViewBuilder private var progressContent: some View {

@@ -23,7 +23,7 @@ struct RootView: View {
             }
         }
         .id(root.epoch)
-        .animation(.default, value: root.state)
+        .dsAnimation(.default, value: root.state)
         .task { await root.start() }
         // Sync follows the session (P045): sign-in starts it (with the first restore).
         .task(id: SessionKey(state: root.state, epoch: root.epoch)) {

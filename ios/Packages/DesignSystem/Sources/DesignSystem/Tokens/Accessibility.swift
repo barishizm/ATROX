@@ -1,7 +1,28 @@
 import Accessibility
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
 // MARK: - Motion
+
+/// Like `withAnimation`, but the change applies instantly when Reduce Motion is on. The only way app code animates a
+/// state change; SwiftLint rejects the raw call.
+@MainActor
+public func withMotion<Result>(_ animation: Animation? = .snappy, _ body: () throws -> Result) rethrows -> Result {
+    try withAnimation(reducesMotion ? nil : animation, body)
+}
+
+@MainActor private var reducesMotion: Bool {
+    #if canImport(UIKit)
+    UIAccessibility.isReduceMotionEnabled
+    #else
+    NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    #endif
+}
 
 private struct MotionAdaptiveModifier<V: Equatable>: ViewModifier {
     let animation: Animation?

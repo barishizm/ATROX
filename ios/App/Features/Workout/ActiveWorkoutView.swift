@@ -48,7 +48,7 @@ struct ActiveWorkoutView: View {
                         guard let setId else { return }
                         Task {
                             try? await Task.sleep(for: .milliseconds(120))
-                            withAnimation(.snappy) { proxy.scrollTo(setId, anchor: .center) }
+                            withMotion(.snappy) { proxy.scrollTo(setId, anchor: .center) }
                         }
                     }
                     // Back from the bar above the tabs, or after a restart: open where the workout is.
@@ -59,7 +59,7 @@ struct ActiveWorkoutView: View {
                     // The next set of a superset, or of the next exercise, can be off the screen.
                     .onChange(of: nextSetId) { old, new in
                         guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
-                        withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
+                        withMotion(.snappy) { proxy.scrollTo(new, anchor: .center) }
                     }
             }
             .workoutScreen()

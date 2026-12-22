@@ -129,7 +129,7 @@ struct AuthAccountView: View {
                 focus = nil
                 model.clearError()
                 password = ""
-                withAnimation(.easeInOut(duration: 0.2)) { mode = isSignUp ? .signIn : .signUp }
+                withMotion(.easeInOut(duration: 0.2)) { mode = isSignUp ? .signIn : .signUp }
             }
             .fontWeight(.semibold)
             .disabled(model.isBusy)

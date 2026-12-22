@@ -75,7 +75,7 @@ struct WaterCard: View {
                             lineWidth: 1.5
                         )
                 }
-                .animation(.easeInOut(duration: 1.1), value: level)
+                .dsAnimation(.easeInOut(duration: 1.1), value: level)
             }
             .clipShape(topShape)
             VStack(spacing: Spacing.sm) {
@@ -137,10 +137,10 @@ struct WaterCard: View {
     private func add(_ ml: Double) {
         Task { await model.addWater(ml: ml) }
         tick += 1
-        withAnimation(.snappy) { confirmed = ml }
+        withMotion(.snappy) { confirmed = ml }
         Task {
             try? await Task.sleep(for: .seconds(1.2))
-            withAnimation(.snappy) { if confirmed == ml { confirmed = nil } }
+            withMotion(.snappy) { if confirmed == ml { confirmed = nil } }
         }
     }
 

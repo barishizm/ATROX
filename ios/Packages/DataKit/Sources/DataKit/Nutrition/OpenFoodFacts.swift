@@ -74,12 +74,28 @@ public enum OpenFoodFacts {
         let p = max(0, protein ?? 0), c = max(0, carbs ?? 0), f = max(0, fat ?? 0)
         let energy = max(0, kcal ?? (4 * p + 4 * c + 9 * f))
         guard energy <= 950 else { return nil } // more than pure fat per 100 g is a data error
-        let brand = (product["brands"] as? String)?.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) }
+        let brand = brand(product["brands"])
         let serving = number(product["serving_quantity"]).flatMap { (1...2000).contains($0) ? $0 : nil }
         return PackagedFood(
             barcode: code, name: String(name.prefix(120)), brand: brand?.isEmpty == false ? brand : nil, caloriesPer100g: energy,
             proteinPer100g: p, carbsPer100g: c, fatPer100g: f, servingGrams: serving
         )
+    }
+
+    /// The product pages give "Ülker, Yıldız"; the search index gives tags such as "xx:ulker".
+    private static func brand(_ value: Any?) -> String? {
+        if let text = value as? String { return text.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } }
+        guard let tag = (value as? [String])?.first else { return nil }
+        let name = tag.split(separator: ":", maxSplits: 1).last.map(String.init) ?? tag
+        // Written by hand ("FitNut") it stays as it is; a tag ("nut-master") becomes a name.
+        return name == name.lowercased() ? name.replacingOccurrences(of: "-", with: " ").capitalized : name
+    }
+
+    /// The words of a search: the index reads Lucene syntax, in which a stray ":" or "(" is an error.
+    static func words(_ query: String) -> String {
+        let syntax = CharacterSet(charactersIn: "+-&|!(){}[]^\"~*?:\\/<>=").union(.controlCharacters)
+        return query.components(separatedBy: syntax).joined(separator: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            .lowercased(with: Locale(identifier: "en_US_POSIX"))
     }
 
     public static func parseProduct(_ data: Data, barcode: String) -> PackagedFood? {
@@ -90,9 +106,12 @@ public enum OpenFoodFacts {
     }
 
     public static func parseSearch(_ data: Data) -> [PackagedFood] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let products = root["products"] as? [[String: Any]]
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let hits = root["hits"] as? [[String: Any]]
         else { return [] }
-        return products.compactMap { food(from: $0) }
+        // The same product is often in there under several barcodes.
+        var seen = Set<String>()
+        return hits.compactMap { food(from: $0) }
+            .filter { seen.insert("\($0.displayName.lowercased())|\(Int($0.caloriesPer100g.rounded()))").inserted }
     }
 }
 
@@ -102,11 +121,16 @@ public struct OpenFoodFactsClient: PackagedFoodService {
     public typealias Send = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
 
     private let baseURL: URL
+    private let searchURL: URL
     private let send: Send
     static let fields = "code,product_name,product_name_en,brands,serving_quantity,nutriments"
 
-    public init(baseURL: URL = URL(string: "https://world.openfoodfacts.org")!, send: @escaping Send = Self.urlSession) {
+    public init(
+        baseURL: URL = URL(string: "https://world.openfoodfacts.org")!,
+        searchURL: URL = URL(string: "https://search.openfoodfacts.org/search")!, send: @escaping Send = Self.urlSession
+    ) {
         self.baseURL = baseURL
+        self.searchURL = searchURL
         self.send = send
     }
 
@@ -133,14 +157,15 @@ public struct OpenFoodFactsClient: PackagedFoodService {
         return OpenFoodFacts.parseProduct(try await get(components.url!), barcode: barcode)
     }
 
+    /// Full-text search lives on its own server; the old `cgi/search.pl` answers 503 (checked 2026-12-22).
     public func search(_ query: String, languageCode: String) async throws -> [PackagedFood] {
-        let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard terms.count >= 2 else { return [] }
-        var components = URLComponents(url: baseURL.appendingPathComponent("cgi/search.pl"), resolvingAgainstBaseURL: false)!
+        let words = String(OpenFoodFacts.words(query).prefix(80))
+        guard words.count >= 2 else { return [] }
+        var components = URLComponents(url: searchURL, resolvingAgainstBaseURL: false)!
+        let languages = languageCode == "en" ? "en" : "\(languageCode),en"
         components.queryItems = [
-            URLQueryItem(name: "search_terms", value: String(terms.prefix(80))), URLQueryItem(name: "search_simple", value: "1"),
-            URLQueryItem(name: "action", value: "process"), URLQueryItem(name: "json", value: "1"), URLQueryItem(name: "page_size", value: "12"),
-            URLQueryItem(name: "lc", value: languageCode), URLQueryItem(name: "fields", value: Self.fields),
+            URLQueryItem(name: "q", value: words), URLQueryItem(name: "langs", value: languages),
+            URLQueryItem(name: "page_size", value: "20"), URLQueryItem(name: "fields", value: Self.fields)
         ]
         return OpenFoodFacts.parseSearch(try await get(components.url!))
     }

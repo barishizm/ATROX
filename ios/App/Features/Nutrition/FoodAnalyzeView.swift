@@ -31,7 +31,7 @@ struct FoodAnalyzeView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             .task { await model.startIfNeeded() }
-            .sheet(isPresented: $showsPaywall) { NavigationStack { PaywallView(feature: .foodAnalysisUnlimited) } }
+            .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .foodAnalysisUnlimited) }
         }
         .interactiveDismissDisabled(saving)
         .screenIdentifier("food-analyze")

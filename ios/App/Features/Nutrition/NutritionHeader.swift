@@ -65,7 +65,7 @@ struct NutritionTabPicker: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(NutritionTab.allCases) { tab in
-                Button { withAnimation(.snappy) { selection = tab } } label: {
+                Button { withMotion(.snappy) { selection = tab } } label: {
                     Text(tab.titleKey).font(DSFont.headline)
                         .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)

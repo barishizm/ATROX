@@ -99,11 +99,11 @@ struct MascotView: View {
             .onAppear {
                 if popsIn {
                     if reduceMotion { appeared = true } else {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) { appeared = true }
+                        withMotion(.spring(response: 0.5, dampingFraction: 0.55)) { appeared = true }
                     }
                 }
                 guard breathes, !reduceMotion, IdleMotion.isAllowed else { return }
-                withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true).delay(0.3)) { breathing = true }
+                withMotion(.easeInOut(duration: 1.9).repeatForever(autoreverses: true).delay(0.3)) { breathing = true }
             }
             .onChange(of: hopTrigger) { _, _ in hop() }
             .task(id: keepsCelebrating) {

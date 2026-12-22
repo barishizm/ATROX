@@ -17,12 +17,12 @@ extension RecipeEditorView {
                 .contextMenu { moveButtons(in: $draft.ingredients, id: item.id) }
             }
             .onDelete { offsets in
-                withAnimation(.snappy) { draft.ingredients.remove(atOffsets: offsets) }
+                withMotion(.snappy) { draft.ingredients.remove(atOffsets: offsets) }
             }
             .onMove { draft.ingredients.move(fromOffsets: $0, toOffset: $1) }
             Button("admin.recipe.ingredient.add", systemImage: "plus.circle.fill") {
                 let item = RecipeDraft.Ingredient()
-                withAnimation(.snappy) {
+                withMotion(.snappy) {
                     draft.ingredients.append(item)
                     openIngredient = item.id
                 }
@@ -45,7 +45,7 @@ extension RecipeEditorView {
     private func expanded(_ id: String) -> Binding<Bool> {
         Binding(
             get: { openIngredient == id },
-            set: { open in withAnimation(.snappy) { openIngredient = open ? id : nil } }
+            set: { open in withMotion(.snappy) { openIngredient = open ? id : nil } }
         )
     }
 
@@ -123,10 +123,10 @@ extension RecipeEditorView {
                 stepRow(text, index: index)
                     .contextMenu { moveButtons(in: text.steps, index: index) }
             }
-            .onDelete { offsets in withAnimation(.snappy) { text.wrappedValue.steps.remove(atOffsets: offsets) } }
+            .onDelete { offsets in withMotion(.snappy) { text.wrappedValue.steps.remove(atOffsets: offsets) } }
             .onMove { text.wrappedValue.steps.move(fromOffsets: $0, toOffset: $1) }
             Button("admin.recipe.step.add", systemImage: "plus.circle.fill") {
-                withAnimation(.snappy) { text.wrappedValue.steps.append("") }
+                withMotion(.snappy) { text.wrappedValue.steps.append("") }
             }
             HStack(alignment: .top, spacing: Spacing.sm) {
                 Image(systemName: "lightbulb.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
@@ -172,7 +172,7 @@ extension RecipeEditorView {
         let target = index + offset
         guard list.wrappedValue.indices.contains(index), list.wrappedValue.indices.contains(target) else { return }
         Haptics.play(.selection)
-        withAnimation(.snappy) { list.wrappedValue.swapAt(index, target) }
+        withMotion(.snappy) { list.wrappedValue.swapAt(index, target) }
     }
 
     /// A binding that stays safe while a row is being deleted or moved.

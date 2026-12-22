@@ -77,7 +77,7 @@ struct RecipeCard: View {
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
-            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
     }
 
     private func stats(color: Color) -> some View {

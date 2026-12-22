@@ -150,7 +150,7 @@ struct SocialJoinCard: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(DSColor.accent)
                     .frame(width: 44, height: 44)
-                    .background(DSColor.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .background(DSColor.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("social.off.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)

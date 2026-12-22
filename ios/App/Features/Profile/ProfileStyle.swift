@@ -37,7 +37,7 @@ struct ProfileIcon: View {
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: 30, height: 30)
-            .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -198,7 +198,7 @@ struct LevelAvatar<Picture: View>: View {
 
     private func animate() {
         let target = progress.map { max($0.fraction, 0.02) } ?? 0
-        if reduceMotion { shown = target } else { withAnimation(.easeOut(duration: 0.9)) { shown = target } }
+        if reduceMotion { shown = target } else { withMotion(.easeOut(duration: 0.9)) { shown = target } }
     }
 }
 
