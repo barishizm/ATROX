@@ -214,6 +214,7 @@ private struct WeightWheel: View {
     @Binding var value: Double
     let unit: WeightUnit
     let title: LocalizedStringKey
+    @Environment(\.locale) private var locale
 
     private var metric: Bool { unit == .kilograms }
 
@@ -234,7 +235,7 @@ private struct WeightWheel: View {
                 set: { value = Double($0) / 2 }
             )) {
                 ForEach(60...600, id: \.self) { half in
-                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                 }
             }
             .accessibilityIdentifier("quiz-weight-wheel")

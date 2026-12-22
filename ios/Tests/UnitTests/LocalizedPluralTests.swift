@@ -24,4 +24,14 @@ struct LocalizedPluralTests {
         #expect(try format("rewards.line.water %lld", language: "en", 1) == "About 1 more glass of water to go.")
         #expect(try format("rewards.streak.longest %lld", language: "tr", 4) == "En uzun: 4 gün")
     }
+
+    /// The in-app language can differ from the phone's. `String(localized:locale:)` only formats for the locale and keeps
+    /// the phone's language, which is why the app uses `LocalizedText`.
+    @Test func textFollowsTheGivenLanguageNotThePhones() {
+        let days = 4
+        for (code, expected) in [("en", "Longest: 4 days"), ("tr", "En uzun: 4 gün")] {
+            let locale = Locale(identifier: code)
+            #expect(LocalizedText.text("rewards.streak.longest \(days)", locale: locale) == expected)
+        }
+    }
 }

@@ -56,6 +56,8 @@ public struct SupabaseConsentRemote: ConsentRemote {
         guard let url = components?.url else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        // "I agree" waits for this.
+        request.timeoutInterval = 10
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

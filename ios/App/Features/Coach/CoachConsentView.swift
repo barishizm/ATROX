@@ -68,16 +68,17 @@ struct CoachConsentView: View {
                 Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
             }
             Button { Task { await model.accept() } } label: {
-                Text("coach.consent.accept").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving).font(DSFont.headline).frame(minHeight: HitTarget.minimum)
             }
             .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
             .accessibilityIdentifier("coach-consent-accept")
             Button { Task { await model.decline() } } label: {
-                Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)
+                Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
             }
             .buttonStyle(.plain).foregroundStyle(DSColor.textSecondary)
             .accessibilityIdentifier("coach-consent-decline")
         }
+        .disabled(model.isSaving)
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.sm)
         // Opaque: at large text sizes the page scrolls under it, and what is being agreed to has to stay readable.
         .background(DSColor.background)

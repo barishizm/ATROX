@@ -405,7 +405,7 @@ struct RecipeDetailView: View {
     private func add(to meal: MealType) async {
         saving = true
         failed = false
-        let input = recipe.entryInput(servings: 1, language: locale.recipeLanguage, meal: meal, eatenAt: nutrition.now())
+        let input = recipe.entryInput(servings: 1, language: locale.recipeLanguage, meal: meal, eatenAt: nutrition.moment())
         let ok = await nutrition.save(input)
         saving = false
         if ok {

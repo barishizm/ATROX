@@ -149,6 +149,7 @@ struct UnitsStepView: View {
 // MARK: 5 · Height and weight
 
 struct BodyStepView: View {
+    @Environment(\.locale) private var locale
     @Bindable var model: OnboardingViewModel
 
     private var isMetric: Bool { model.draft.unitSystem == .metric }
@@ -193,21 +194,21 @@ struct BodyStepView: View {
         var lines: [String] = []
         if let height = found.heightCm {
             let unit: LengthUnit = isMetric ? .centimeters : .feetInches
-            lines.append(String(localized: "onboarding.body.height") + ": "
-                + LengthFormat.string(centimeters: height, unit: unit, locale: .current))
+            lines.append(LocalizedText.text("onboarding.body.height", locale: locale) + ": "
+                + LengthFormat.string(centimeters: height, unit: unit, locale: locale))
         }
         if let weight = found.weightKg {
             let unit: WeightUnit = isMetric ? .kilograms : .pounds
-            lines.append(String(localized: "onboarding.body.weight") + ": "
-                + WeightFormat.string(kilograms: weight, unit: unit, locale: .current))
+            lines.append(LocalizedText.text("onboarding.body.weight", locale: locale) + ": "
+                + WeightFormat.string(kilograms: weight, unit: unit, locale: locale))
         }
         if let birthDate = found.birthDate {
-            lines.append(String(localized: "onboarding.body.health.birth") + ": "
-                + birthDate.formatted(.dateTime.day().month().year()))
+            lines.append(LocalizedText.text("onboarding.body.health.birth", locale: locale) + ": "
+                + birthDate.formatted(.dateTime.day().month().year().locale(locale)))
         }
         if let sex = found.sex {
-            lines.append(String(localized: "onboarding.body.health.sex") + ": "
-                + String(localized: sex == .male ? "onboarding.sex.male" : "onboarding.sex.female"))
+            lines.append(LocalizedText.text("onboarding.body.health.sex", locale: locale) + ": "
+                + LocalizedText.text(sex == .male ? "onboarding.sex.male" : "onboarding.sex.female", locale: locale))
         }
         return lines.joined(separator: "\n")
     }
@@ -250,7 +251,7 @@ struct BodyStepView: View {
                 set: { model.setWeight(kg: Double($0) / 2) }
             )) {
                 ForEach(60...600, id: \.self) { half in
-                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                 }
             }
             .accessibilityIdentifier("onboarding-weight")

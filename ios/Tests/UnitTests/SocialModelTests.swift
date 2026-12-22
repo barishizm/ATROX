@@ -81,6 +81,23 @@ import Testing
         #expect(model.usernameStatus == .taken)
     }
 
+    @Test func whatTheServerCouldNotAnswerIsSaidAndCanBeAskedAgain() async throws {
+        let service = FakeSocialService(profile: me, people: [bob])
+        let model = SocialModel(service: service)
+        await model.load()
+        try await service.block(bob.id)
+        await service.setFailure(.rateLimited)
+        await model.checkUsername("new_name")
+        await model.loadBlocked()
+        #expect(model.usernameStatus == .unchecked)
+        #expect(model.blockedFailed, "not: nobody is blocked")
+        await service.setFailure(nil)
+        await model.checkUsername("new_name")
+        await model.loadBlocked()
+        #expect(model.usernameStatus == .available)
+        #expect(!model.blockedFailed && model.blocked.map(\.username) == ["bob_lifts"])
+    }
+
     @Test func searchFollowAndApproveFlow() async {
         let model = model(profile: me, incoming: [carol.id])
         await model.load()

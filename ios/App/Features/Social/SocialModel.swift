@@ -21,6 +21,8 @@ final class SocialModel {
         case checking
         case available
         case taken
+        /// The server could not be asked.
+        case unchecked
     }
 
     private(set) var phase: Phase = .loading
@@ -29,6 +31,7 @@ final class SocialModel {
     private(set) var view: SocialProfileView?
     private(set) var requests: [SocialPerson] = []
     private(set) var blocked: [SocialPerson] = []
+    private(set) var blockedFailed = false
     private(set) var results: [SocialPerson] = []
     private(set) var usernameStatus: UsernameStatus = .idle
     /// A `Localizable` key for the last failure; cleared by the next successful action.
@@ -89,7 +92,12 @@ final class SocialModel {
     }
 
     func loadBlocked() async {
-        blocked = (try? await service.blockedPeople()) ?? blocked
+        do {
+            blocked = try await service.blockedPeople()
+            blockedFailed = false
+        } catch {
+            blockedFailed = true
+        }
     }
 
     // MARK: Profile
@@ -113,7 +121,7 @@ final class SocialModel {
         let available = try? await service.usernameAvailable(name)
         // A newer keystroke may have replaced this answer while the request was in flight.
         guard name == SocialTextPolicy.canonical(raw) else { return }
-        usernameStatus = available == true ? .available : (available == false ? .taken : .idle)
+        usernameStatus = available == true ? .available : (available == false ? .taken : .unchecked)
     }
 
     /// Saves the identity. A new photo (square JPEG) is uploaded first and replaces the old one only once the profile

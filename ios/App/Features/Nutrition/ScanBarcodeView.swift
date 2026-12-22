@@ -14,6 +14,8 @@ struct ScanBarcodeView: View {
     @State private var message: LocalizedStringKey?
     @State private var manualCode = ""
     @State private var torchOn = false
+    /// nil until the camera question is answered; the scanner is there only once it is.
+    @State private var hasCamera: Bool?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,13 +31,17 @@ struct ScanBarcodeView: View {
         .padding(.horizontal, Spacing.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.background.ignoresSafeArea())
+        .task {
+            guard CameraPicker.isAvailable else { return }
+            hasCamera = await CameraModel.hasAccess()
+        }
         .onDisappear { Self.setTorch(false) }
         .screenIdentifier("scan-barcode")
     }
 
     private var topBar: some View {
         HStack {
-            if BarcodeScannerView.isSupported {
+            if hasCamera == true, BarcodeScannerView.isSupported {
                 roundButton(torchOn ? "flashlight.on.fill" : "flashlight.off.fill", label: "nutrition.scan.torch") {
                     torchOn.toggle()
                     Self.setTorch(torchOn)
@@ -53,12 +59,15 @@ struct ScanBarcodeView: View {
 
     private var scannerFrame: some View {
         ZStack {
-            if BarcodeScannerView.isSupported {
+            if hasCamera == true, BarcodeScannerView.isSupported {
                 BarcodeScannerView { code in
                     guard !scanned else { return }
                     scanned = true
                     Task { await lookup(code) }
                 }
+            } else if hasCamera == false {
+                Color.black
+                CameraUnavailable(isDenied: true, deniedMessage: "nutrition.scan.denied")
             } else {
                 DSColor.surface
                 Image(systemName: "barcode.viewfinder").font(.system(size: 64)).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
@@ -67,6 +76,7 @@ struct ScanBarcodeView: View {
         }
         .frame(maxWidth: 340).aspectRatio(1, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("nutrition.barcode.scanner.a11y"))
     }
 

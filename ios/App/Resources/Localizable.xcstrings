@@ -1518,13 +1518,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow meal analysis in the nutrition menu to continue."
+            "value" : "The server doesn't have your permission for meal analysis yet."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devam etmek için beslenme menüsünden yemek analizine izin ver."
+            "value" : "Yemek analizi iznin henüz sunucuya ulaşmamış."
           }
         }
       }
@@ -3308,13 +3308,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Based on your goal, weight, height, age and how often you train."
+            "value" : "Based on your goal, weight, height, age and how active you are."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedefine, kilona, boyuna, yaşına ve antrenman sıklığına göre."
+            "value" : "Hedefine, kilona, boyuna, yaşına ve ne kadar hareketli olduğuna göre."
           }
         }
       }
@@ -5231,6 +5231,22 @@
         }
       }
     },
+    "coach.answered" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The coach has answered."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koç yanıt verdi."
+          }
+        }
+      }
+    },
     "coach.area.elbow" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6874,6 +6890,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durdur"
+          }
+        }
+      }
+    },
+    "coach.thread.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation could not be loaded. Check your connection."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sohbet yüklenemedi. Bağlantını kontrol et."
           }
         }
       }
@@ -10249,6 +10281,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hareketi kaldır"
+          }
+        }
+      }
+    },
+    "history.removeExercise.confirm %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from this workout?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu antrenmandan çıkarılsın mı?"
+          }
+        }
+      }
+    },
+    "history.removeExercise.message %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its set and records are deleted. This can't be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld sets and their records are deleted. This can't be undone."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seti ve rekorları silinir. Bu işlem geri alınamaz."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seti ve rekorları silinir. Bu işlem geri alınamaz."
+                }
+              }
+            }
           }
         }
       }
@@ -14341,6 +14429,38 @@
         }
       }
     },
+    "measurements.delete.photos.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The progress photos of this day exist only on this phone and cannot be brought back."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu günün gelişim fotoğrafları yalnızca bu telefonda duruyor ve geri getirilemez."
+          }
+        }
+      }
+    },
+    "measurements.delete.photos.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this entry and its photos?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kayıt fotoğraflarıyla birlikte silinsin mi?"
+          }
+        }
+      }
+    },
     "measurements.empty.message" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -14897,6 +15017,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paketli ürünler şu an aranamıyor. Yiyeceği kendin girebilirsin."
+          }
+        }
+      }
+    },
+    "nutrition.delete.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not delete. Try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinemedi. Tekrar dene."
+          }
+        }
+      }
+    },
+    "nutrition.error.consent.again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree again and retry"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar onayla ve dene"
+          }
+        }
+      }
+    },
+    "nutrition.fasting.end.confirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End the fast before its goal?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oruç hedefe varmadan bitirilsin mi?"
+          }
+        }
+      }
+    },
+    "nutrition.photo.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This photo could not be opened. Check your connection or pick another one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu fotoğraf açılamadı. Bağlantını kontrol et ya da başka bir fotoğraf seç."
+          }
+        }
+      }
+    },
+    "nutrition.photo.loading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting the photo…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf alınıyor…"
+          }
+        }
+      }
+    },
+    "nutrition.scan.denied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow camera access in Settings to scan barcodes, or type the number below."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barkod taramak için Ayarlar'dan kamera erişimine izin ver ya da numarayı aşağıya yaz."
+          }
+        }
+      }
+    },
+    "nutrition.target.activity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün"
+          }
+        }
+      }
+    },
+    "nutrition.target.activity.athlete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training every day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün antrenman"
           }
         }
       }
@@ -17595,13 +17843,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plans could not be loaded. Check your connection and try again later."
+            "value" : "Plans could not be loaded. Check your connection."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planlar yüklenemedi. Bağlantını kontrol edip daha sonra tekrar dene."
+            "value" : "Planlar yüklenemedi. Bağlantını kontrol et."
           }
         }
       }
@@ -40743,6 +40991,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro"
+          }
+        }
+      }
+    },
+    "social.avatar.move.down" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşağı taşı"
+          }
+        }
+      }
+    },
+    "social.avatar.move.left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move left"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola taşı"
+          }
+        }
+      }
+    },
+    "social.avatar.move.right" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move right"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağa taşı"
+          }
+        }
+      }
+    },
+    "social.avatar.move.up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yukarı taşı"
+          }
+        }
+      }
+    },
+    "social.blocked.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list of blocked people could not be loaded."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engellediğin kişilerin listesi yüklenemedi."
+          }
+        }
+      }
+    },
+    "social.profile.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your social profile could not be loaded."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosyal profilin yüklenemedi."
+          }
+        }
+      }
+    },
+    "social.username.unchecked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check this name."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ad kontrol edilemedi."
           }
         }
       }

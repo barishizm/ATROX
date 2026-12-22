@@ -32,7 +32,7 @@ struct NutritionRootView: View {
         .background(DSColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
-        .task(id: container.dataRevision) { await model?.load() }
+        .task(id: DiaryReload(data: container.dataRevision, unit: container.unitRevision)) { await model?.load() }
         .onChange(of: container.healthEnergyRevision) { Task { await model?.reloadBurned() } }
         .sheet(item: $sheet) { sheet in sheetContent(sheet) }
         .fullScreenCover(isPresented: $showsQuiz) {
@@ -214,7 +214,7 @@ struct NutritionRootView: View {
             }
         case .manual(let entry):
             ManualFoodView(
-                editing: entry, meal: nil,
+                editing: entry, meal: nil, onDelete: entry.map { entry in { await model?.delete(id: entry.id) ?? false } },
                 onSave: { input in
                     if let entry { return await model?.update(id: entry.id, with: input) ?? false }
                     return await model?.save(input) ?? false
@@ -272,4 +272,9 @@ enum NutritionSheet: Identifiable {
         case .sources: "sources"
         }
     }
+}
+
+private struct DiaryReload: Hashable {
+    let data: AppContainer.DataRevision
+    let unit: Int
 }

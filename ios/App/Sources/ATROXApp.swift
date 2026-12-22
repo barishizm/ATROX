@@ -52,6 +52,10 @@ struct ATROXApp: App {
                     await container.syncPurchases()
                     await container.sendContributionIfDue()
                 }
+                // Midnight with the app open.
+                .task {
+                    for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) { container.noteDay() }
+                }
                 .id(ObjectIdentifier(container))
         }
         .onChange(of: scenePhase) { _, phase in
@@ -61,6 +65,8 @@ struct ATROXApp: App {
             switch phase {
             case .active:
                 if container.storeFailed { reopenStore() }
+                container.noteDay()
+                container.cameToFront += 1
                 container.sync?.appBecameActive()
                 Task { await container.checkModelUpdate() }
                 Task { await container.rescheduleWeeklySummary() }

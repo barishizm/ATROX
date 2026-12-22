@@ -386,13 +386,16 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    private func showPlates(_ row: ActiveWorkoutModel.SetRow) {
+        Haptics.play(.medium)
+        plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+    }
+
     private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool) -> some View {
         field(isEditing ? liveText(model.editing) : row.weightText, active: isEditing, row: row, width: Column.weight)
             .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
-            .onLongPressGesture(minimumDuration: 0.4) {
-                Haptics.play(.medium)
-                plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
-            }
+            .onLongPressGesture(minimumDuration: 0.4) { showPlates(row) }
+            .accessibilityAction(named: "plates.title") { showPlates(row) }
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
             .accessibilityValue(row.weightText)
@@ -460,6 +463,7 @@ struct ActiveWorkoutView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("workout.set.type")
+        .accessibilityValue(row.type == .working ? Text(verbatim: row.badge) : Text(Self.typeName(row.type)))
         .accessibilityIdentifier("set-type-\(row.badge)")
     }
 
@@ -477,6 +481,7 @@ struct ActiveWorkoutView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("RIR")
+        .accessibilityValue(row.rir.map { Text(verbatim: String($0)) } ?? Text("workout.rir.none"))
     }
 
     static func typeName(_ type: SetType) -> LocalizedStringKey {

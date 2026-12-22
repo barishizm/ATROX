@@ -133,6 +133,8 @@ public protocol WorkoutRepository: Sendable {
 
     @discardableResult
     func addSet(workoutExerciseId: UUID, input: SetInput) async throws -> SetSnapshot
+    /// Puts new sets in front of the exercise's other sets, which keep their identity (and with it their records).
+    func insertSetsFirst(workoutExerciseId: UUID, inputs: [SetInput]) async throws
     func updateSet(id: UUID, with input: SetInput) async throws
     func removeSet(id: UUID) async throws
     /// The undo of `removeSet`: the set returns to its place as it was. Does nothing when it is not deleted.

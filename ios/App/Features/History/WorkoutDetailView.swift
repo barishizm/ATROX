@@ -21,6 +21,9 @@ struct WorkoutDetailView: View {
     @State private var adding = false
     @State private var notice: LocalizedStringKey?
     @State private var repeatBlocked = false
+    /// The exercise whose removal is being asked about: it takes its sets and records along.
+    @State private var removing: WorkoutExerciseSnapshot?
+    @Environment(\.locale) private var locale
 
     struct SetEdit: Identifiable {
         let setId: UUID
@@ -95,6 +98,19 @@ struct WorkoutDetailView: View {
             .sharedBackgroundVisibility(.hidden)
         }
         .onChange(of: model.wasDeleted) { if model.wasDeleted { dismiss() } }
+        // Sets are saved as they are changed; going back without "Done" must not lose the name and the notes either.
+        .onDisappear {
+            guard model.isEditing, !model.wasDeleted else { return }
+            Task { await model.saveDetails(name: nameText, notes: notesText) }
+        }
+        .confirmationDialog(
+            "history.removeExercise.confirm \(removing.map { model.name(of: $0.ref) } ?? "")",
+            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing
+        ) { exercise in
+            Button("history.removeExercise", role: .destructive) { Task { await model.removeExercise(exercise.id) } }
+        } message: { exercise in
+            Text("history.removeExercise.message \(exercise.sets.count)")
+        }
         .sheet(item: $editingSet) { edit in
             SetEditSheet(edit: edit, unitSymbol: model.context.unit.symbol) { weight, reps, type in
                 let saved = await model.saveSet(edit.setId, weightText: weight, repsText: reps, type: type)
@@ -118,7 +134,7 @@ struct WorkoutDetailView: View {
                 Task {
                     let name = programName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
-                    if await model.convertToRoutine(name: name, dayName: String(localized: "history.convert.day")) {
+                    if await model.convertToRoutine(name: name, dayName: LocalizedText.text("history.convert.day", locale: locale)) {
                         notice = "history.convert.done"
                     }
                 }
@@ -146,7 +162,7 @@ struct WorkoutDetailView: View {
                     .accessibilityIdentifier("history-notes")
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(verbatim: workout.name ?? String(localized: "workout.title.default")).font(DSFont.display)
+                    Text(verbatim: workout.name ?? LocalizedText.text("workout.title.default", locale: locale)).font(DSFont.display)
                         .accessibilityAddTraits(.isHeader)
                     Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -194,8 +210,13 @@ struct WorkoutDetailView: View {
                 }
                 Spacer()
                 if model.isEditing {
-                    Button(role: .destructive) { Task { await model.removeExercise(exercise.id) } } label: { Image(systemName: "trash") }
-                        .accessibilityLabel("history.removeExercise")
+                    Button(role: .destructive) {
+                        if exercise.sets.isEmpty { Task { await model.removeExercise(exercise.id) } } else { removing = exercise }
+                    } label: {
+                        Image(systemName: "trash").frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .trailing)
+                    }
+                    .accessibilityLabel("history.removeExercise")
+                    .accessibilityIdentifier("history-remove-exercise")
                 }
             }
             .textCase(nil)
@@ -230,7 +251,8 @@ struct WorkoutDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .swipeActions {
+        // Two steps on purpose: a full swipe would delete the set with no way back.
+        .swipeActions(allowsFullSwipe: false) {
             if model.isEditing {
                 Button("history.delete", role: .destructive) { Task { await model.removeSet(set.id) } }
             }
@@ -269,7 +291,7 @@ struct WorkoutDetailView: View {
             }
             .confirmationDialog("history.delete.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
                 Button("history.delete", role: .destructive) {
-                    Task { await model.delete(title: workout.name ?? String(localized: "workout.title.default")) }
+                    Task { await model.delete(title: workout.name ?? LocalizedText.text("workout.title.default", locale: locale)) }
                 }
             } message: {
                 Text("history.delete.message")

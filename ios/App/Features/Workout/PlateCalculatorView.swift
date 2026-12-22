@@ -9,6 +9,7 @@ struct PlateCalculatorView: View {
     let initialWeight: Double
     let onApply: ((Double) -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @AppStorage(PlatePreferences.barTypeKey) private var barTypeRaw = BarType.olympic20.rawValue
     @AppStorage(PlatePreferences.customBarKgKey) private var customBarKg = 20.0
     @State private var target: Double
@@ -125,10 +126,10 @@ struct PlateCalculatorView: View {
 
     private func label(_ type: BarType) -> String {
         let name = switch type {
-        case .olympic20: String(localized: "plates.bar.olympic20")
-        case .olympic15: String(localized: "plates.bar.olympic15")
-        case .ez: String(localized: "plates.bar.ez")
-        case .custom: String(localized: "plates.bar.custom")
+        case .olympic20: LocalizedText.text("plates.bar.olympic20", locale: locale)
+        case .olympic15: LocalizedText.text("plates.bar.olympic15", locale: locale)
+        case .ez: LocalizedText.text("plates.bar.ez", locale: locale)
+        case .custom: LocalizedText.text("plates.bar.custom", locale: locale)
         }
         guard let weight = type.weight(in: plateUnit) else { return name }
         return "\(name) · \(Self.format(weight)) \(unit.symbol)"

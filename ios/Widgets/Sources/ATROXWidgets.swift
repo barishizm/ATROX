@@ -160,7 +160,7 @@ struct TodayWorkoutView: View {
             } else {
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Caption(key: entry.snapshot?.trainedToday == true ? "widget.today.done" : "widget.today.next")
+                        Caption(key: entry.snapshot?.trainedToday(at: entry.date) == true ? "widget.today.done" : "widget.today.next")
                         if let day = entry.snapshot?.next {
                             Text(verbatim: day.dayName).font(.title2.bold().width(.condensed)).lineLimit(1).minimumScaleFactor(0.7)
                             if let exercises = day.exercises, !exercises.isEmpty {

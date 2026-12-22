@@ -94,11 +94,11 @@ struct ExerciseHistoryView: View {
 
     private func descriptorTitle(of metric: ProgressMetric) -> String {
         switch metric {
-        case .weight: String(localized: "exprogress.tab.weight", locale: locale)
-        case .volume: String(localized: "exprogress.tab.volume", locale: locale)
-        case .e1rm: String(localized: "exprogress.tab.e1rm", locale: locale)
-        case .bestReps: String(localized: "exprogress.tab.bestReps", locale: locale)
-        case .totalReps: String(localized: "exprogress.tab.totalReps", locale: locale)
+        case .weight: LocalizedText.text("exprogress.tab.weight", locale: locale)
+        case .volume: LocalizedText.text("exprogress.tab.volume", locale: locale)
+        case .e1rm: LocalizedText.text("exprogress.tab.e1rm", locale: locale)
+        case .bestReps: LocalizedText.text("exprogress.tab.bestReps", locale: locale)
+        case .totalReps: LocalizedText.text("exprogress.tab.totalReps", locale: locale)
         }
     }
 

@@ -39,9 +39,15 @@ enum WeightFormat {
     }
 
     /// Parses user input in `unit` into stored kilograms. Returns nil for non-numeric or negative input.
-    static func kilograms(from text: String, unit: WeightUnit, locale: Locale) -> Double? {
-        guard let value = try? Double(text.trimmingCharacters(in: .whitespaces), format: .number.locale(locale)),
-              value.isFinite, value >= 0 else { return nil }
-        return unit.kilograms(from: value)
+    static func kilograms(from text: String, unit: WeightUnit) -> Double? {
+        number(from: text).map(unit.kilograms(from:))
+    }
+
+    /// A typed number. The keyboard's decimal key follows the phone's region and not the app's language, so both "82,5"
+    /// and "82.5" are eighty-two and a half everywhere; read by the language alone, one of them became 825.
+    static func number(from text: String) -> Double? {
+        let plain = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard !plain.isEmpty, plain.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }) else { return nil }
+        return Double(plain)
     }
 }

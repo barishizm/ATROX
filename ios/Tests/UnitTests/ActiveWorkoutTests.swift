@@ -70,11 +70,14 @@ import Testing
         ExerciseListItem(id: "fly", nameEn: "Cable Fly", nameTr: "Kablo Fly", primaryMuscles: ["chest"]),
     ]
 
-    private func makeModel(unit: ATROX.WeightUnit = .kilograms) async throws -> ActiveWorkoutModel {
+    private func makeModel(unit: ATROX.WeightUnit = .kilograms, reps: Int = 0) async throws -> ActiveWorkoutModel {
         let repo = SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory())
         let session = WorkoutSession(userId: user, workouts: repo)
         try await session.startEmpty()
-        _ = try await session.addExercise(bench)
+        let exercise = try await session.addExercise(bench)
+        for set in session.exercise(exercise)?.sets ?? [] where reps > 0 {
+            try await session.editSet(set.id) { $0.reps = reps }
+        }
         let entries = items.map { ActiveWorkoutModel.CatalogEntry(item: $0, pattern: "push") }
         let model = ActiveWorkoutModel(session: session, unit: unit, itemsProvider: { entries })
         await model.load()
@@ -151,13 +154,34 @@ import Testing
     }
 
     @Test func completingAcceptsPrefilledValuesWithOneTapAndTogglesBack() async throws {
-        let model = try await makeModel()
+        let model = try await makeModel(reps: 8)
         let first = try #require(model.cards.first?.rows.first)
         await model.toggleComplete(first.id)
         #expect(model.cards[0].rows[0].isCompleted)
         #expect(model.completedSetCount == 1)
         await model.toggleComplete(first.id)
         #expect(model.completedSetCount == 0)
+    }
+
+    /// Zero repetitions are not a set: the check mark asks for the numbers instead of logging 0 kg × 0.
+    @Test func checkingAnEmptySetOpensTheKeypad() async throws {
+        let model = try await makeModel()
+        let first = try #require(model.cards.first?.rows.first)
+        await model.toggleComplete(first.id)
+        #expect(model.completedSetCount == 0)
+        #expect(model.editing?.setId == first.id)
+    }
+
+    /// Changing the unit in Settings during a workout reaches the workout screen; the stored weight stays.
+    @Test func aNewUnitShowsInTheRunningWorkout() async throws {
+        let model = try await makeModel(reps: 5)
+        let first = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(first) { $0.weightKg = 100 }
+        #expect(model.cards[0].rows[0].weightText == "100")
+        await model.show(unit: .pounds, languageCode: "tr", decimalSeparator: ",")
+        #expect(model.cards[0].rows[0].weightText.hasPrefix("220"))
+        #expect(model.cards[0].name == "Bench Press")
+        #expect(model.session.set(first)?.input.weightKg == 100)
     }
 
     @Test func sameAsPreviousCopiesTheSetAbove() async throws {
@@ -196,12 +220,14 @@ import Testing
         let model = try await makeModel()
         await model.replaceExercise(try #require(model.cards.first).id, with: .catalog("fly"))
         #expect(model.undo != nil)
-        await model.toggleComplete(try #require(model.cards.first?.rows.first).id)
+        let set = try #require(model.cards.first?.rows.first).id
+        try await model.session.editSet(set) { $0.reps = 8 }
+        await model.toggleComplete(set)
         #expect(model.undo == nil)
     }
 
     @Test func aRemovedExerciseCanBeTakenBack() async throws {
-        let model = try await makeModel()
+        let model = try await makeModel(reps: 8)
         let card = try #require(model.cards.first)
         await model.toggleComplete(try #require(card.rows.first).id)
         await model.removeExercise(card.id)
@@ -248,6 +274,7 @@ import Testing
             session: session, unit: .kilograms, autoStartsRest: autoStart, rest: rest, itemsProvider: { [entry] }
         )
         await model.load()
+        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.reps = 8 } }
         return (model, service)
     }
 

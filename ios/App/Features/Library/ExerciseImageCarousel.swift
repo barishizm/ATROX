@@ -50,6 +50,10 @@ struct ExerciseImageCarousel: View {
         .accessibilityHint(paused ? "exercise.image.hint.resume" : "exercise.image.hint.pause")
         .accessibilityAddTraits(.isImage)
         .accessibilityAction { paused.toggle() }
+        .accessibilityAdjustableAction { direction in
+            paused = true
+            step(by: direction == .increment ? 1 : -1)
+        }
         .accessibilityIdentifier("exercise-image")
     }
 

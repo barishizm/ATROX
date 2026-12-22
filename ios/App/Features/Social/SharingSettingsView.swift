@@ -30,7 +30,7 @@ struct SharingSettingsView: View {
     @ViewBuilder private func content(_ model: SocialModel) -> some View {
         switch model.phase {
         case .loading: LoadingState()
-        case .failed: ErrorState(message: "social.error.generic") { Task { await model.load() } }
+        case .failed: ErrorState(message: "social.error.generic") { Task { await model.load(); await model.loadBlocked() } }
         case .off: VStack { SocialJoinCard(model: model).padding(Spacing.md); Spacer() }
         case .on:
             if let profile = model.profile { form(model, profile: profile) }
@@ -76,7 +76,13 @@ struct SharingSettingsView: View {
                 Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
             }
             Section("social.blocked.title") {
-                if model.blocked.isEmpty { Text("social.blocked.none").foregroundStyle(DSColor.textSecondary) }
+                if model.blockedFailed {
+                    // Never "nobody" when the list could not be read: somebody blocked would seem to be free again.
+                    Text("social.blocked.failed").foregroundStyle(DSColor.error)
+                    Button("common.retry") { Task { await model.loadBlocked() } }
+                } else if model.blocked.isEmpty {
+                    Text("social.blocked.none").foregroundStyle(DSColor.textSecondary)
+                }
                 ForEach(model.blocked) { person in
                     HStack {
                         PersonRow(person: person)

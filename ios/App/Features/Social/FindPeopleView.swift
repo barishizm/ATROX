@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Search by username and share my invite link. Joining comes first when I have no public profile.
 struct FindPeopleView: View {
+    @Environment(\.locale) private var locale
     @Environment(AppContainer.self) private var container
     @State private var model: SocialModel?
     @State private var query = ""
@@ -38,7 +39,7 @@ struct FindPeopleView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let me = model.profile {
                     ProfileGroup {
-                        ShareLink(item: Self.invitation(for: me.username)) {
+                        ShareLink(item: Self.invitation(for: me.username, locale: locale)) {
                             ProfileRowLabel("social.invite", systemImage: "link", subtitle: Text(verbatim: "@\(me.username)"))
                         }
                         .buttonStyle(RowPressStyle())
@@ -83,8 +84,8 @@ struct FindPeopleView: View {
     }
 
     /// The invitation text with the universal link (`/u/<username>`); without a configured link host it is text only.
-    static func invitation(for username: String) -> String {
-        let text = String(localized: "social.invite.text \(username)")
+    static func invitation(for username: String, locale: Locale) -> String {
+        let text = LocalizedText.text("social.invite.text \(username)", locale: locale)
         guard let link = DeepLink.inviteLink(username: username) else { return text }
         return "\(text) \(link.absoluteString)"
     }

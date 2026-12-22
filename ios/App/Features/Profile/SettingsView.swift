@@ -145,7 +145,7 @@ struct SettingsView: View {
                     Task {
                         await model.setUnitSystem(value)
                         container.unitRevision += 1
-                        await workoutPresenter.rebuild(container: container)
+                        await workoutPresenter.displayChanged(container: container)
                     }
                 }
             )) {
@@ -475,6 +475,7 @@ struct ConsentHistoryView: View {
 
 /// Default bar and the plates the user owns (used by the plate calculator and warm-up sets).
 struct PlateSettingsSection: View {
+    @Environment(\.locale) private var locale
     let unit: PlateUnit
     @AppStorage(PlatePreferences.barTypeKey) private var barTypeRaw = BarType.olympic20.rawValue
     @AppStorage(PlatePreferences.customBarKgKey) private var customBarKg = 20.0
@@ -490,7 +491,7 @@ struct PlateSettingsSection: View {
         Section {
             Picker("settings.workout.bar", selection: $barTypeRaw) {
                 ForEach(BarType.allCases, id: \.rawValue) { type in
-                    Text(verbatim: Self.name(type, unit: unit)).tag(type.rawValue)
+                    Text(verbatim: Self.name(type, unit: unit, locale: locale)).tag(type.rawValue)
                 }
             }
             .accessibilityIdentifier("settings-bar")
@@ -508,12 +509,12 @@ struct PlateSettingsSection: View {
         .workoutListRow()
     }
 
-    private static func name(_ type: BarType, unit: PlateUnit) -> String {
+    private static func name(_ type: BarType, unit: PlateUnit, locale: Locale) -> String {
         let name = switch type {
-        case .olympic20: String(localized: "plates.bar.olympic20")
-        case .olympic15: String(localized: "plates.bar.olympic15")
-        case .ez: String(localized: "plates.bar.ez")
-        case .custom: String(localized: "plates.bar.custom")
+        case .olympic20: LocalizedText.text("plates.bar.olympic20", locale: locale)
+        case .olympic15: LocalizedText.text("plates.bar.olympic15", locale: locale)
+        case .ez: LocalizedText.text("plates.bar.ez", locale: locale)
+        case .custom: LocalizedText.text("plates.bar.custom", locale: locale)
         }
         guard let weight = type.weight(in: unit) else { return name }
         return "\(name) · \(PlateCalculatorView.format(weight)) \(unit == .kilograms ? "kg" : "lb")"
@@ -621,6 +622,7 @@ struct SettingsInfoHeader<Info: View>: View {
             } label: {
                 Image(systemName: "info.circle")
                     .imageScale(.small)
+                    .contentShape(Rectangle().inset(by: -14))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("settings.info.label")

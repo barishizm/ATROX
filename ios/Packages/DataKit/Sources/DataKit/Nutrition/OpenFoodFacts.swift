@@ -141,11 +141,13 @@ public struct OpenFoodFactsClient: PackagedFoodService {
         return (data, http)
     }
 
-    private func get(_ url: URL) async throws -> Data {
+    /// nil when there is no such page.
+    private func get(_ url: URL) async throws -> Data? {
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         request.setValue("ATROX-iOS/1.0 (https://atrox.online)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await send(request)
+        if response.statusCode == 404 { return nil }
         guard (200..<300).contains(response.statusCode) else { throw URLError(.badServerResponse) }
         return data
     }
@@ -155,7 +157,8 @@ public struct OpenFoodFactsClient: PackagedFoodService {
         var components = URLComponents(url: baseURL.appendingPathComponent("api/v2/product/\(barcode).json"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "fields", value: Self.fields)]
         // The v2 product reply carries `code` at the top level, not inside `product`.
-        return OpenFoodFacts.parseProduct(try await get(components.url!), barcode: barcode)
+        // An unknown code is a 404: a product nobody entered yet, not a failed connection.
+        return try await get(components.url!).flatMap { OpenFoodFacts.parseProduct($0, barcode: barcode) }
     }
 
     /// Full-text search lives on its own server; the old `cgi/search.pl` answers 503 (checked 2026-12-22).
@@ -168,6 +171,7 @@ public struct OpenFoodFactsClient: PackagedFoodService {
             URLQueryItem(name: "q", value: words), URLQueryItem(name: "langs", value: languages),
             URLQueryItem(name: "page_size", value: "20"), URLQueryItem(name: "fields", value: Self.fields)
         ]
-        return OpenFoodFacts.parseSearch(try await get(components.url!))
+        guard let data = try await get(components.url!) else { throw URLError(.badServerResponse) }
+        return OpenFoodFacts.parseSearch(data)
     }
 }

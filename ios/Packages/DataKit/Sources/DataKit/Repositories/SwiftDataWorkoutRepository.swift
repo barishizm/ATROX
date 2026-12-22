@@ -200,6 +200,20 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return Self.snapshot(of: model)
     }
 
+    public func insertSetsFirst(workoutExerciseId: UUID, inputs: [SetInput]) throws {
+        let exercise = try live(WorkoutExercise.self, id: workoutExerciseId)
+        let now = clock()
+        let valid = try inputs.map { try $0.validated() }
+        for entry in try sets(of: [workoutExerciseId]) {
+            entry.position += valid.count
+            entry.markPending(at: now)
+        }
+        for (position, input) in valid.enumerated() {
+            modelContext.insert(SetEntry(userId: exercise.userId, workoutExerciseId: workoutExerciseId, position: position, input: input, now: now))
+        }
+        try modelContext.save()
+    }
+
     public func updateSet(id: UUID, with input: SetInput) throws {
         let model = try live(SetEntry.self, id: id)
         model.apply(try input.validated())

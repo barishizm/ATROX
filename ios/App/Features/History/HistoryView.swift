@@ -4,6 +4,7 @@ import SwiftUI
 
 /// History tab section (P042): a month calendar with totals above the chronological list of finished workouts.
 struct HistoryView: View {
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
     @State private var model: HistoryModel?
@@ -71,7 +72,7 @@ struct HistoryView: View {
         .accessibilityIdentifier("history-list")
     }
 
-    private var defaultTitle: String { String(localized: "workout.title.default") }
+    private var defaultTitle: String { LocalizedText.text("workout.title.default", locale: locale) }
 
     private func calendarCard(_ model: HistoryModel) -> some View {
         Card {

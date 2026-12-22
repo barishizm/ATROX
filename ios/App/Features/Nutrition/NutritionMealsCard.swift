@@ -55,7 +55,7 @@ struct NutritionMealsCard: View {
                     .frame(width: 40, height: 40).background(DSColor.surfaceOverlay, in: Circle())
                     .frame(width: HitTarget.minimum, height: HitTarget.minimum)
             }
-            .accessibilityLabel(Text("nutrition.add.more"))
+            .accessibilityLabel(Text("\(Text("nutrition.add.more")), \(Text(meal.titleKey))"))
             .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
         }
         .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)

@@ -11,6 +11,7 @@ final class ActiveWorkoutPresenter {
     var isPresented = false
     /// A restored workout that nobody touched for hours: the shell asks whether to finish or discard it.
     var asksAboutStaleWorkout = false
+    private var askedAt: Date?
     /// The program day a link or shortcut pointed to no longer exists.
     var routineUnavailable = false
     /// The workout could not be started for another reason (the store refused it).
@@ -26,7 +27,16 @@ final class ActiveWorkoutPresenter {
         guard model == nil else { return }
         model = await container.makeActiveWorkoutModel()
         await model?.load()
-        if model?.session.isStale == true { asksAboutStaleWorkout = true }
+        checkStale()
+    }
+
+    /// At launch and whenever the app comes back: a workout left open overnight is finished at its last set, not at the
+    /// moment somebody notices it. "Keep" is an answer for the next hours too.
+    func checkStale(now: Date = Date()) {
+        guard let session = model?.session, session.isStale else { return }
+        if let askedAt, now.timeIntervalSince(askedAt) < WorkoutSession.staleAfter { return }
+        askedAt = now
+        asksAboutStaleWorkout = true
     }
 
     /// "Finish" for a forgotten workout: ends it at its last set.
@@ -41,11 +51,10 @@ final class ActiveWorkoutPresenter {
         ended()
     }
 
-    /// Rebuilds the screen model so it picks up a changed unit; a workout in progress keeps what it has.
-    func rebuild(container: AppContainer) async {
-        guard !hasActiveWorkout else { return }
-        model = nil
-        await prepare(container: container)
+    /// The unit or the language was changed: the workout in progress shows it too, like every other screen.
+    func displayChanged(container: AppContainer) async {
+        guard let model else { return }
+        await container.applyDisplay(to: model)
     }
 
     func resume() { if hasActiveWorkout { isPresented = true } }
@@ -93,10 +102,11 @@ final class ActiveWorkoutPresenter {
         let names = model.exerciseNames(of: workout)
         model.recordHits = []
         if let recorder = container.workoutHealthRecorder() { Task { await recorder.record(workoutId: workout.id) } }
-        // The summary shows the XP itself; the streak and rank moments wait until it closes. A stale workout finished
-        // from the launch alert has no open screen to show a summary on, so its moments play straight away.
-        let holds = isPresented
-        if holds { container.rewards.hold() }
+        // A forgotten workout finished from the alert has no open screen to show a summary on: its moments play straight
+        // away, and no summary is left behind for the next workout's screen.
+        guard isPresented else { return await container.rewards.didLog() }
+        // The summary shows the XP itself; the streak and rank moments wait until it closes.
+        container.rewards.hold()
         await container.rewards.didLog()
         let made = await container.makeSummaryModel(
             workout: workout, records: records, names: names, unit: model.unit, decimalSeparator: model.decimalSeparator

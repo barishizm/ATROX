@@ -33,6 +33,7 @@ struct CoachChatView: View {
     @State private var reader = SpeechReader()
     /// The draft as it was when dictation started; what is spoken is added after it.
     @State private var dictationBase = ""
+    @State private var dictated = ""
     @FocusState private var inputFocused: Bool
 
     private var session: CoachSession { model.session }
@@ -80,12 +81,16 @@ struct CoachChatView: View {
         .onChange(of: photoItems) { _, items in attachPhotos(items) }
         .onChange(of: dictation.transcript) { _, spoken in
             guard dictation.isListening, !spoken.isEmpty else { return }
-            model.draft = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
+            dictated = dictationBase.isEmpty ? spoken : "\(dictationBase) \(spoken)"
+            model.draft = dictated
         }
+        // Something was corrected by hand: the next spoken words would be written over it.
+        .onChange(of: model.draft) { _, new in if dictation.isListening, new != dictated { dictation.stop() } }
         .onDisappear {
             dictation.stop()
             reader.stop()
         }
+        .modifier(CoachAnnouncements(state: session.state, banner: model.banner))
         .task { await model.watchConnectivity() }
         .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
@@ -114,7 +119,7 @@ struct CoachChatView: View {
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
-                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty)
+                .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
                 .tint(DSColor.accentFill)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
@@ -125,7 +130,15 @@ struct CoachChatView: View {
 
     @ViewBuilder
     private var messages: some View {
-        if session.messages.isEmpty {
+        if let page = model.threadPage {
+            Group {
+                switch page {
+                case .loading: LoadingState()
+                case .failed: ErrorState(message: "coach.thread.failed") { model.reopen() }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if session.messages.isEmpty {
             emptyConversation
         } else {
             ScrollViewReader { proxy in
@@ -376,12 +389,13 @@ struct CoachChatView: View {
             .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
             .background(DSColor.accentFill.opacity(0.15), in: Capsule())
-            .contentShape(Capsule())
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("coach.attach.think.off"))
         .accessibilityIdentifier("coach-think-chip")
-        .padding(.horizontal, Spacing.md).padding(.top, Spacing.sm)
+        .padding(.horizontal, Spacing.md).padding(.top, Spacing.xs)
     }
 
     private var field: some View {
@@ -562,6 +576,7 @@ struct CoachChatView: View {
         if !dictation.isListening {
             reader.stop()
             dictationBase = model.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            dictated = model.draft
         }
         Task {
             await dictation.toggle(locale: locale)
@@ -649,7 +664,7 @@ struct CoachChatView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(alignment: .top, spacing: Spacing.sm) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(DSColor.error).accessibilityHidden(true)
-                    Text(Self.message(for: error)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
                         Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
@@ -667,19 +682,6 @@ struct CoachChatView: View {
             .coachPanel()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("coach-error")
-        }
-    }
-
-    static func message(for error: CoachError) -> LocalizedStringKey {
-        switch error {
-        case .consentRequired: "coach.error.consent"
-        case .rateLimited: "coach.error.rateLimited"
-        case .duplicateMessage: "coach.error.duplicate"
-        case .unavailable: "coach.error.unavailable"
-        case .unauthorized: "coach.error.unauthorized"
-        case .offline: "coach.error.offline"
-        case .timeout: "coach.error.timeout"
-        case .quotaExceeded, .cancelled, .invalidResponse, .server: "coach.error.generic"
         }
     }
 

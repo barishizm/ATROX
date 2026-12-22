@@ -89,7 +89,7 @@ final class ExerciseHistoryModel {
             let text = rir >= 4.5
                 ? "4+"
                 : rir.formatted(FloatingPointFormatStyle<Double>.number.locale(locale).precision(.fractionLength(0...1)))
-            line += " @ " + String(localized: "exprogress.rir \(text)", locale: locale)
+            line += " @ " + LocalizedText.text("exprogress.rir \(text)", locale: locale)
         }
         return line
     }

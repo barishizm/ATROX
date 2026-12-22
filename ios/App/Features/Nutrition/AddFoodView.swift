@@ -21,6 +21,9 @@ struct AddFoodView: View {
     /// Foods that show the check mark right now (it fades back to "+" after a moment).
     @State private var added: Set<String> = []
     @State private var saveFailed = false
+    /// A library photo may have to come from iCloud first.
+    @State private var loadsPhoto = false
+    @State private var photoFailed = false
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var logged: [FoodEntryInput] = []
@@ -73,6 +76,8 @@ struct AddFoodView: View {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         // The keyboard takes half the screen; what is left belongs to the results.
                         if !searchFocused { modeTiles.dsTransition(.opacity) }
+                        if loadsPhoto { ProgressView("nutrition.photo.loading").font(DSFont.footnote).frame(maxWidth: .infinity) }
+                        if photoFailed { Text("nutrition.photo.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
                         searchLayout {
                             searchField
                             if searchFocused {
@@ -111,6 +116,8 @@ struct AddFoodView: View {
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
         .onChange(of: consent.state) { _, state in consentChanged(state) }
         .onChange(of: isPro) { _, pro in if pro { subscribed() } }
+        // A typed or dictated meal is not lost to a stray swipe.
+        .interactiveDismissDisabled(showsText && !description.isEmpty)
         .accessibilityIdentifier("add-food")
     }
 
@@ -189,8 +196,12 @@ struct AddFoodView: View {
             TextField("nutrition.addfood.placeholder", text: $query).submitLabel(.search).autocorrectionDisabled().focused($searchFocused)
                 .foregroundStyle(DSColor.textPrimary).accessibilityIdentifier("add-food-query")
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(DSColor.textTertiary) }
-                    .accessibilityLabel(Text("common.cancel"))
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(DSColor.textTertiary)
+                        .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
+                }
+                .padding(.trailing, -Spacing.sm)
+                .accessibilityLabel(Text("search.clear"))
             }
         }
         .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.button)
@@ -244,15 +255,16 @@ struct AddFoodView: View {
     private var searchTerms: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var shownLogged: [FoodEntryInput] {
-        let terms = searchTerms
+        let terms = SearchFolding.fold(searchTerms)
         guard !terms.isEmpty else { return Array(logged.prefix(6)) }
-        return logged.filter { $0.name.range(of: terms, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        return logged.filter { SearchFolding.fold($0.name).contains(terms) }
     }
 
     private var nothingFound: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(searchFailed ? "nutrition.addfood.offline" : "nutrition.addfood.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 .accessibilityIdentifier("add-food-none")
+            if searchFailed { SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await searchPackaged() } } }
             SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { sheet = .manual }
         }
         .padding(.vertical, Spacing.md)
@@ -269,7 +281,7 @@ struct AddFoodView: View {
             }
             Spacer(minLength: Spacing.sm)
             Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(done: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
+            addButton(food.name, done: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
                 .accessibilityIdentifier("add-food-\(id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -285,7 +297,9 @@ struct AddFoodView: View {
             }
             Spacer(minLength: Spacing.sm)
             Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(done: done) { quickAdd(food.id) { food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment()) } }
+            addButton(food.name(in: locale), done: done) {
+                quickAdd(food.id) { food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment()) }
+            }
                 .accessibilityIdentifier("add-food-\(food.id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -301,7 +315,7 @@ struct AddFoodView: View {
             Spacer(minLength: Spacing.sm)
             Text("nutrition.addfood.kcal \(Int((food.caloriesPer100g * food.defaultGrams / 100).rounded()))")
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(done: false) { openEditor(for: food, source: .search) }
+            addButton(food.displayName, done: false) { openEditor(for: food, source: .search) }
         }
         .padding(.vertical, Spacing.sm)
         .contextMenu {
@@ -316,7 +330,7 @@ struct AddFoodView: View {
         }
     }
 
-    private func addButton(done: Bool, action: @escaping () -> Void) -> some View {
+    private func addButton(_ name: String, done: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
                 Image(systemName: "plus.circle").foregroundStyle(DSColor.accent)
@@ -329,7 +343,7 @@ struct AddFoodView: View {
             .frame(width: HitTarget.minimum, height: HitTarget.minimum)
         }
         .buttonStyle(.plain).allowsHitTesting(!done)
-        .accessibilityLabel(Text(done ? "nutrition.addfood.added" : "nutrition.addfood.add"))
+        .accessibilityLabel(Text(verbatim: "\(LocalizedText.string(done ? "nutrition.addfood.added" : "nutrition.addfood.add", locale: locale)), \(name)"))
     }
 
     private func quickAdd(_ id: String, input: @escaping () -> FoodEntryInput) {
@@ -369,9 +383,11 @@ struct AddFoodView: View {
         searchFailed = results == nil
         isSearching = false
     }
+}
 
-    // MARK: Flows
+// MARK: - Flows
 
+extension AddFoodView {
     /// Photo analysis is Pro; every AI action needs the food-photo consent first.
     private func request(_ action: AIAction) {
         guard !container.isGuest else {
@@ -424,7 +440,13 @@ struct AddFoodView: View {
         guard let item else { return }
         photoItem = nil
         Task {
-            guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return }
+            photoFailed = false
+            loadsPhoto = true
+            defer { loadsPhoto = false }
+            guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
+                photoFailed = true
+                return
+            }
             // The picker is still leaving; a sheet presented in the same moment would be dropped.
             try? await Task.sleep(for: .milliseconds(450))
             startPhoto(image)
@@ -445,7 +467,10 @@ struct AddFoodView: View {
         Task {
             // Downsizing a camera original blocks for a moment; keep the main thread free while it runs.
             let prepared = await Task.detached(priority: .userInitiated) { FoodImage.prepare(image) }.value
-            guard let prepared else { return }
+            guard let prepared else {
+                photoFailed = true
+                return
+            }
             sheet = .analyze(makeLaunch(source: .photo(jpeg: prepared.jpeg, thumbnail: prepared.thumbnail)))
         }
     }
@@ -480,7 +505,7 @@ struct AddFoodView: View {
         case .account:
             AccountNeededView(systemImage: "text.viewfinder", title: "guest.food.title", message: "guest.food.message")
         case .consent:
-            FoodConsentView(model: consent) { if !consent.isGranted { pending = nil; self.sheet = nil } }
+            FoodConsentView(model: consent) { if !consent.isGranted, !consent.failed { pending = nil; self.sheet = nil } }
         case .manual:
             ManualFoodView(editing: nil, meal: meal, eatenAt: model.moment(), onSave: { await model.save($0) }, onClose: { self.sheet = nil })
         case .analyze(let launch):
@@ -494,7 +519,8 @@ struct AddFoodView: View {
                 onClose: {
                     self.sheet = nil
                     if savedFromAnalysis { savedFromAnalysis = false; onClose() }
-                }
+                },
+                onAgreeAgain: { await consent.accept() }
             )
             .onChange(of: launch.model.remaining) { _, left in if let left { model.analysesLeft = left } }
         }

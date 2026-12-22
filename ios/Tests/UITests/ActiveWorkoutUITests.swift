@@ -1,6 +1,7 @@
 import XCTest
 
-/// Start an empty workout, add an exercise, complete three pre-filled sets with one tap each, finish.
+/// Start an empty workout, add an exercise, log three sets, finish. The exercise is new, so its first set has no numbers:
+/// the check mark opens the keypad.
 /// The first completed set starts the rest timer, which shows the notification explanation once (P037).
 final class ActiveWorkoutUITests: XCTestCase {
     @MainActor
@@ -34,6 +35,7 @@ final class ActiveWorkoutUITests: XCTestCase {
             let complete = app.buttons["set-complete-\(index)"]
             XCTAssertTrue(complete.waitForExistence(timeout: 10), app.debugDescription)
             complete.tap()
+            app.enterSetNumbersIfAsked()
             if index == 0 {
                 // The first rest timer ever explains notifications first (a reused simulator may have seen it).
                 let later = app.buttons["rest-primer-later"]
@@ -54,5 +56,20 @@ final class ActiveWorkoutUITests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
         done.tap()
         XCTAssertTrue(app.buttons["workout-create"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+}
+
+extension XCUIApplication {
+    /// The check mark of a set without numbers opens the keypad: types a weight (when it asks for one) and repetitions.
+    /// The keypad's last ✓ completes the set.
+    @MainActor
+    func enterSetNumbersIfAsked() {
+        let next = buttons["keypad-next"]
+        guard next.waitForExistence(timeout: 2) else { return }
+        for _ in 0..<2 where next.exists {
+            buttons["keypad-8"].tap()
+            next.tap()
+            _ = next.waitForNonExistence(timeout: 1)
+        }
     }
 }

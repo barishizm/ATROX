@@ -108,4 +108,44 @@ final class NutritionUITests: XCTestCase {
         expectation(for: NSPredicate(format: "label CONTAINS '321'"), evaluatedWith: app.buttons["nutrition-meal-breakfast"])
         waitForExpectations(timeout: 5)
     }
+
+    /// Tapping a logged food opens it, and it can be deleted there, not only from a long press.
+    @MainActor
+    func testALoggedFoodIsDeletedFromItsForm() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-banana"].tap()
+        app.buttons["add-food-done"].tap()
+        let breakfast = app.buttons["nutrition-meal-breakfast"]
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        breakfast.tap()
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Banana'")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
+        let delete = app.buttons["manual-delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !delete.isHittable { app.swipeUp(velocity: .slow) }
+        delete.tap()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
+    }
+
+    /// A stray tap does not end a running fast.
+    @MainActor
+    func testEndingAFastBeforeItsGoalAsksFirst() {
+        let app = launch()
+        let start = app.buttons["nutrition-fasting-start"]
+        XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 30))
+        for _ in 0..<8 where !start.isHittable { app.swipeUp(velocity: .slow) }
+        start.tap()
+        app.buttons["fast-plan-16:8"].tap()
+        let end = app.buttons["nutrition-fasting-end"]
+        XCTAssertTrue(end.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !end.isHittable { app.swipeUp(velocity: .slow) }
+        end.tap()
+        XCTAssertTrue(app.staticTexts["End the fast before its goal?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(end.exists, "still fasting")
+        app.buttons.matching(NSPredicate(format: "label == 'End fast' AND identifier != 'nutrition-fasting-end'")).firstMatch.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+    }
 }

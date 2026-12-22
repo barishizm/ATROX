@@ -127,7 +127,6 @@ struct LibraryView: View {
             rowContent(item, model: model)
                 .contentShape(Rectangle())
                 .onTapGesture { tap(item, model: model) }
-                .accessibilityAddTraits(.isButton)
         }
     }
 
@@ -166,6 +165,10 @@ struct LibraryView: View {
                 }
                 .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
+            // Picking: name and muscle are one button that says whether it is picked; the star stays its own.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(onAdd == nil ? [] : .isButton)
+            .accessibilityAddTraits(selected ? .isSelected : [])
             Spacer(minLength: Spacing.sm)
             Button {
                 model.toggleFavorite(item.id)
@@ -178,7 +181,6 @@ struct LibraryView: View {
             .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("library-row-\(item.id)")
     }
 

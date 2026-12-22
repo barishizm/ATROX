@@ -59,7 +59,7 @@ struct WeekStrip: View {
     private func label(_ day: WorkoutWeek.Day) -> String {
         var parts = [day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))]
         if let planned = day.planned { parts.append(planned.name) }
-        if day.trained { parts.append(String(localized: "workout.week.trained", locale: locale)) }
+        if day.trained { parts.append(LocalizedText.text("workout.week.trained", locale: locale)) }
         return parts.joined(separator: ", ")
     }
 
@@ -145,8 +145,8 @@ struct DayCard: View {
 
     /// "Today · Push / Pull / Legs" or "Friday".
     private var subtitle: String {
-        let when = isUpNext ? String(localized: "workout.day.next", locale: locale) : isToday
-            ? String(localized: "workout.tab.today", locale: locale)
+        let when = isUpNext ? LocalizedText.text("workout.day.next", locale: locale) : isToday
+            ? LocalizedText.text("workout.tab.today", locale: locale)
             : date.formatted(.dateTime.weekday(.wide).locale(locale))
         return routine.days.count > 1 ? "\(when) · \(routine.name)" : when
     }

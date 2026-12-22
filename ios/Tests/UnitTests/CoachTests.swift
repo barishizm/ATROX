@@ -127,6 +127,39 @@ import Testing
         #expect(model.threads.map(\.title) == ["Old question"])
     }
 
+    @Test func anOldConversationThatCannotBeLoadedSaysSoInsteadOfLookingNew() async throws {
+        let repository = CoachRepository(remote: UnreachableCoachRemote(), cache: InMemoryCoachCache())
+        let model = CoachModel(session: CoachSession(service: ScriptedCoachService()), repository: repository, applier: nil, locale: Locale(identifier: "en"))
+        await model.open(CoachThread(id: UUID(), title: "Bench plan", createdAt: Date(), updatedAt: Date()))
+        #expect(model.threadPage != nil)
+        for _ in 0..<200 where model.threadPage != .failed { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(model.threadPage == .failed)
+        model.draft = "And now?"
+        #expect(!model.canSend, "a message must not go into a conversation nobody can see")
+        model.newConversation()
+        #expect(model.threadPage == nil && model.canSend)
+    }
+
+    @Test func whatHappensInTheChatIsSpoken() {
+        #expect(CoachAnnouncements.key(from: .streaming(toolActivity: nil), to: .idle) == "coach.answered")
+        #expect(CoachAnnouncements.key(from: .sending, to: .failed(.offline)) == "coach.error.offline")
+        #expect(CoachAnnouncements.key(from: .idle, to: .sending) == nil)
+    }
+
+    @Test func agreeingTwiceStoresOneAnswer() async throws {
+        let user = UUID()
+        let repository = SwiftDataConsentRepository(modelContainer: try DataStore.inMemory())
+        let consent = FoodConsentModel(service: ConsentService(repository: repository), userId: user) { _, _ in
+            try? await Task.sleep(for: .milliseconds(80))
+            return true
+        }
+        async let first: Void = consent.accept()
+        async let second: Void = consent.accept()
+        _ = await (first, second)
+        #expect(consent.isGranted && !consent.isSaving)
+        #expect(try await repository.history(userId: user).count == 1)
+    }
+
     @Test func anAttachmentAloneCanBeSentWithADefaultLine() async {
         let (model, _) = await model()
         #expect(!model.canSend)

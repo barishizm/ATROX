@@ -9,7 +9,6 @@ struct AddSetSheet: View {
     /// Called after a set was saved, so lists elsewhere reload.
     var onSaved: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.locale) private var locale
     @State private var weightText = ""
     @State private var repsText = ""
     @State private var rir = 2.5
@@ -29,7 +28,7 @@ struct AddSetSheet: View {
     private var weightKg: Double? {
         let trimmed = weightText.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty { return 0 }
-        return WeightFormat.kilograms(from: trimmed, unit: model.context.unit, locale: locale)
+        return WeightFormat.kilograms(from: trimmed, unit: model.context.unit)
     }
 
     private var reps: Int? { Int(repsText.trimmingCharacters(in: .whitespaces)).flatMap { (1...100).contains($0) ? $0 : nil } }

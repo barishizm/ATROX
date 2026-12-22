@@ -10,6 +10,7 @@ private struct InputSheet<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var failed = false
+    @State private var saving = false
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,13 @@ private struct InputSheet<Content: View>: View {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("nutrition.editor.save") { Task { if await onSave() { dismiss() } else { failed = true } } }.disabled(!canSave)
+                    Button("nutrition.editor.save") {
+                        // Set before the task starts: a second tap must not save twice.
+                        saving = true
+                        failed = false
+                        Task { if await onSave() { dismiss() } else { (saving, failed) = (false, true) } }
+                    }
+                    .disabled(!canSave || saving)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }

@@ -113,8 +113,12 @@ private struct Env {
         try await env.editor.editSet(workoutId: workout.id, setId: added.id) { $0.weightKg = 105 }
         #expect(try await env.record(.weight) == 105)
         let row = try await env.editor.addExercise(workoutId: workout.id, ref: squat)
-        #expect(row.sets.allSatisfy { $0.input.isCompleted })
+        // Never done before, so there are no numbers yet: 0 kg × 0 is not a finished set.
+        #expect(!row.sets.isEmpty && row.sets.allSatisfy { $0.input.reps == 0 && !$0.input.isCompleted })
         try await env.editor.removeExercise(workoutId: workout.id, exerciseId: row.id)
+        let known = try await env.editor.addExercise(workoutId: workout.id, ref: bench)
+        #expect(!known.sets.isEmpty && known.sets.allSatisfy { $0.input.reps > 0 && $0.input.isCompleted })
+        try await env.editor.removeExercise(workoutId: workout.id, exerciseId: known.id)
         let stored = try #require(try await env.workouts.workout(id: workout.id))
         #expect(stored.exercises.map(\.ref) == [bench])
         #expect(stored.positionsAreContiguous)

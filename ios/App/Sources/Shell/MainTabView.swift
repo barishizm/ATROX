@@ -100,13 +100,9 @@ struct MainTabView: View {
         .background(CelebrationWindowInstaller(container: container))
         .sheet(item: Binding(get: { container.importRequest }, set: { container.importRequest = $0 })) { ImportView(file: $0.file) }
         .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
-        .alert("workout.stale.title", isPresented: $workoutPresenter.asksAboutStaleWorkout) {
-            Button("workout.stale.finish") { Task { await workoutPresenter.finishStale(container: container) } }
-            Button("workout.stale.discard", role: .destructive) { Task { await workoutPresenter.discardStale() } }
-            Button("workout.stale.keep", role: .cancel) {}
-        } message: {
-            Text("workout.stale.message")
-        }
+        .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: false))
+        .onChange(of: container.cameToFront) { workoutPresenter.checkStale() }
+        .onChange(of: locale.identifier) { Task { await workoutPresenter.displayChanged(container: container) } }
         .alert("workout.unavailable.title", isPresented: $workoutPresenter.routineUnavailable) {
             Button("workout.ok", role: .cancel) {}
         } message: {
@@ -126,6 +122,7 @@ struct MainTabView: View {
                 }
             } else if let model = workoutPresenter.model {
                 ActiveWorkoutView(model: model, presenter: workoutPresenter)
+                    .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: true))
                     .environment(container)
             }
         }
@@ -276,6 +273,26 @@ struct MainTabView: View {
             selection = .profile
             profile.popToRoot()
             profile.push(.invite(username: username))
+        }
+    }
+}
+
+/// "You left a workout open": asked on the workout screen when that is what is on top, else over the tabs.
+private struct StaleWorkoutAlert: ViewModifier {
+    @Bindable var presenter: ActiveWorkoutPresenter
+    let onWorkoutScreen: Bool
+    @Environment(AppContainer.self) private var container
+
+    func body(content: Content) -> some View {
+        content.alert("workout.stale.title", isPresented: Binding(
+            get: { presenter.asksAboutStaleWorkout && presenter.isPresented == onWorkoutScreen },
+            set: { presenter.asksAboutStaleWorkout = $0 }
+        )) {
+            Button("workout.stale.finish") { Task { await presenter.finishStale(container: container) } }
+            Button("workout.stale.discard", role: .destructive) { Task { await presenter.discardStale() } }
+            Button("workout.stale.keep", role: .cancel) {}
+        } message: {
+            Text("workout.stale.message")
         }
     }
 }

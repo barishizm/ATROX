@@ -117,35 +117,41 @@ extension FoodSource {
     }
 }
 
-/// A numeric text field for grams / calories: keeps what the user types, parsed by the caller.
+/// A numeric text field for grams / calories. Only typing changes the value: showing a number, rounded for reading, does not.
 struct NumberField: View {
     let title: LocalizedStringKey
     @Binding var value: Double
     var unit: String
     var maximum: Double = 20_000
 
+    @Environment(\.locale) private var locale
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack {
-            Text(title).foregroundStyle(DSColor.textPrimary)
+            Text(title).foregroundStyle(DSColor.textPrimary).accessibilityHidden(true)
             Spacer()
             TextField("0", text: $text)
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($focused)
                 .frame(maxWidth: 90)
-                .onChange(of: text) { _, new in
-                    let parsed = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
-                    value = min(max(parsed, 0), maximum)
-                }
+                .accessibilityLabel(Text(title))
+                .onChange(of: text) { if focused { value = typed } }
             Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
         }
-        .onAppear { text = Self.format(value) }
-        .onChange(of: value) { _, new in if !focused { text = Self.format(new) } }
+        .onAppear { text = Self.format(value, locale: locale) }
+        // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once.
+        .onChange(of: value) { _, new in if !focused || new != typed { text = Self.format(new, locale: locale) } }
+        // Leaving the field shows what is kept: 99999 where 5000 is the most becomes 5000.
+        .onChange(of: focused) { _, now in if !now { text = Self.format(value, locale: locale) } }
         .frame(minHeight: HitTarget.minimum)
     }
 
-    static func format(_ value: Double) -> String { value == 0 ? "" : (value.rounded() == value ? "\(Int(value))" : String(format: "%.1f", value)) }
+    private var typed: Double { min(max(Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0, 0), maximum) }
+
+    static func format(_ value: Double, locale: Locale) -> String {
+        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
+    }
 }
 
 /// "P 20 · C 30 · F 10" with the short macro names of the app language (TR: P / K / Y).
@@ -153,6 +159,7 @@ struct MacroLine: View {
     let protein: Double
     let carbs: Double
     let fat: Double
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
@@ -163,7 +170,12 @@ struct MacroLine: View {
             pair("nutrition.macro.short.fat", fat)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(Int(protein.rounded())) g, \(Int(carbs.rounded())) g, \(Int(fat.rounded())) g"))
+        .accessibilityLabel(Text(verbatim: spoken))
+    }
+
+    private var spoken: String {
+        [("nutrition.macro.protein", protein), ("nutrition.macro.carbs", carbs), ("nutrition.macro.fat", fat)]
+            .map { "\(LocalizedText.string($0.0, locale: locale)) \(Int($0.1.rounded())) g" }.joined(separator: ", ")
     }
 
     private func pair(_ key: LocalizedStringKey, _ grams: Double) -> some View {

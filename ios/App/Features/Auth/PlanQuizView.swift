@@ -6,6 +6,7 @@ import SwiftUI
 /// a quiet explanation under it, the answer controls, and "Next". The last page is the "designing your plan"
 /// animation; its "Next" goes on to creating the account.
 struct PlanQuizView: View {
+    @Environment(\.locale) private var locale
     let authModel: AuthFlowModel
     @State private var model = PlanQuizModel()
     @State private var planReady = false
@@ -218,7 +219,7 @@ struct PlanQuizView: View {
                     set: { model.setWeight(kg: Double($0) / 2) }
                 )) {
                     ForEach(60...600, id: \.self) { half in
-                        Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: .current)).tag(half)
+                        Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
                     }
                 }
             } else {

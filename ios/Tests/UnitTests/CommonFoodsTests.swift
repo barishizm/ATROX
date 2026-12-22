@@ -49,6 +49,14 @@ struct CommonFoodsTests {
         #expect(CommonFood.filter(foods, query: "pizza", name: name).isEmpty)
     }
 
+    @Test func aPlainIFindsTheTurkishDotlessOne() {
+        let names = ["butter": "Tereyağı", "egg_boiled": "Haşlanmış yumurta", "tea": "Çay"]
+        let foods = CommonFood.all.filter { names.keys.contains($0.id) }
+        for (query, id) in [("tereyagi", "butter"), ("haslanmis", "egg_boiled"), ("HAŞLANMIŞ", "egg_boiled")] {
+            #expect(CommonFood.filter(foods, query: query, name: { names[$0.id] ?? "" }).map(\.id) == [id], "\(query)")
+        }
+    }
+
     private static var catalogURL: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("App/Resources/Localizable.xcstrings")

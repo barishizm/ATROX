@@ -153,6 +153,12 @@ struct SocialProfileForm: View {
         case .available: Label("social.username.available", systemImage: "checkmark.circle.fill")
             .font(DSFont.caption).foregroundStyle(DSColor.success)
         case .taken: Label("social.error.taken", systemImage: "xmark.circle.fill").font(DSFont.caption).foregroundStyle(DSColor.error)
+        case .unchecked:
+            HStack {
+                Text("social.username.unchecked").font(DSFont.caption).foregroundStyle(DSColor.error)
+                Spacer(minLength: Spacing.sm)
+                Button("common.retry") { Task { await model.checkUsername(username) } }.font(DSFont.caption.weight(.semibold))
+            }
         case .invalid(let issue): Text(LocalizedStringKey(Self.key(issue))).font(DSFont.caption).foregroundStyle(DSColor.error)
         }
     }

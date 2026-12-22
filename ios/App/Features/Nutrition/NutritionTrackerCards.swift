@@ -21,13 +21,22 @@ struct WaterCard: View {
     @State private var confirmed: Double?
     @State private var tick = 0
 
-    /// `image` is the cup's illustration in the asset catalog.
-    private static let cups: [(ml: Double, image: String, name: LocalizedStringKey, label: String)] = [
-        (125, "WaterTea", "nutrition.water.cup.tea", "125 ml"),
-        (250, "WaterGlass", "nutrition.water.cup.glass", "250 ml"),
-        (500, "WaterLarge", "nutrition.water.cup.large", "500 ml"),
-        (1000, "WaterJug", "nutrition.water.cup.jug", "1 L")
-    ]
+    private struct Cup: Identifiable {
+        let ml: Double
+        /// The cup's illustration in the asset catalog.
+        let image: String
+        let name: LocalizedStringKey
+        var id: String { image }
+    }
+
+    private var unit: WaterUnit { WaterUnit(weightUnit: model.profile?.weightUnit) }
+
+    private var cups: [Cup] {
+        zip(unit.cupsMl, [
+            ("WaterTea", "nutrition.water.cup.tea"), ("WaterGlass", "nutrition.water.cup.glass"),
+            ("WaterLarge", "nutrition.water.cup.large"), ("WaterJug", "nutrition.water.cup.jug")
+        ] as [(String, LocalizedStringKey)]).map { Cup(ml: $0, image: $1.0, name: $1.1) }
+    }
 
     /// 1 = the goal, where the water reaches the top of the card.
     private var progress: Double { model.waterMl / max(model.waterGoalMl, 1) }
@@ -38,7 +47,7 @@ struct WaterCard: View {
                 tank
                 Divider().overlay(DSColor.separator)
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(Self.cups, id: \.ml) { cup in cupButton(cup).frame(maxWidth: .infinity) }
+                    ForEach(cups) { cup in cupButton(cup).frame(maxWidth: .infinity) }
                 }
                 .padding(.vertical, Spacing.md).padding(.horizontal, Spacing.xs)
             }
@@ -81,17 +90,17 @@ struct WaterCard: View {
             VStack(spacing: Spacing.sm) {
                 Image(systemName: "drop.fill").font(.title).foregroundStyle(tint).accessibilityHidden(true)
                 Text("nutrition.water.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text(verbatim: liters(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: amount(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: model.waterMl))
                     .dsAnimation(.snappy, value: model.waterMl)
                     .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
                 // Drawn over the water as it rises, so it is lightened from the primary text rather than greyed.
-                Text("nutrition.water.goal \(liters(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
+                Text("nutrition.water.goal \(amount(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if model.waterMl > 0 {
-                Button { Task { await model.removeWater() } } label: {
+                Button { Task { await model.removeWater(); announceTotal() } } label: {
                     Image(systemName: "arrow.uturn.backward").font(.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .frame(width: 34, height: 34).dsChromeSurface(Circle(), interactive: true)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
@@ -105,8 +114,9 @@ struct WaterCard: View {
         .frame(minHeight: 150)
     }
 
-    private func cupButton(_ cup: (ml: Double, image: String, name: LocalizedStringKey, label: String)) -> some View {
+    private func cupButton(_ cup: Cup) -> some View {
         let done = confirmed == cup.ml
+        let label = unit.cup(ml: cup.ml, locale: locale)
         return Button { add(cup.ml) } label: {
             VStack(spacing: Spacing.xs) {
                 ZStack {
@@ -123,19 +133,19 @@ struct WaterCard: View {
                 .background(done ? DSColor.success : DSColor.surfaceRaised, in: Circle())
                 .accessibilityHidden(true)
                 Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
-                Text(verbatim: cup.label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(verbatim: label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(cup.name))
-        .accessibilityValue(Text(verbatim: cup.label))
+        .accessibilityValue(Text(verbatim: label))
         .accessibilityHint(Text("nutrition.add.more"))
     }
 
     private func add(_ ml: Double) {
-        Task { await model.addWater(ml: ml) }
+        Task { await model.addWater(ml: ml); announceTotal() }
         tick += 1
         withMotion(.snappy) { confirmed = ml }
         Task {
@@ -144,9 +154,11 @@ struct WaterCard: View {
         }
     }
 
-    private func liters(_ ml: Double) -> String {
-        (ml / 1000).formatted(.number.precision(.fractionLength(2)).locale(locale)) + " L"
+    private func announceTotal() {
+        AccessibilityNotification.Announcement("\(LocalizedText.string("nutrition.water.title", locale: locale)) \(amount(model.waterMl))").post()
     }
+
+    private func amount(_ ml: Double) -> String { unit.total(ml: ml, locale: locale) }
 }
 
 /// The water: a wave whose surface sits at `level` (0 empty, 1 full) of the height.
@@ -191,7 +203,9 @@ struct FastingCard: View {
     let model: NutritionModel
     let onStart: () -> Void
     @Environment(\.diaryTint) private var tint
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var asksToEnd = false
 
     var body: some View {
         Card {
@@ -217,7 +231,7 @@ struct FastingCard: View {
             }
             Text("nutrition.fasting.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             if let last = model.lastFinishedFast, let end = last.input.endedAt {
-                Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at)))")
+                Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at), locale: locale))")
                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             DiaryActionButton("nutrition.fasting.start", tint: tint) { onStart() }.accessibilityIdentifier("nutrition-fasting-start")
@@ -235,11 +249,18 @@ struct FastingCard: View {
                         Text(verbatim: Self.clock(elapsed)).font(DSFont.numericMedium.monospacedDigit()).foregroundStyle(DSColor.textPrimary)
                             .minimumScaleFactor(0.6).lineLimit(1).padding(.horizontal, Spacing.md)
                     }
-                    Text(elapsed >= planned ? "nutrition.fasting.done" : "nutrition.fasting.remaining \(Self.duration(planned - elapsed))")
+                    Text(elapsed >= planned ? "nutrition.fasting.done" : "nutrition.fasting.remaining \(Self.duration(planned - elapsed, locale: locale))")
                         .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            DiaryActionButton("nutrition.fasting.end", tint: tint) { Task { await model.endFast() } }.accessibilityIdentifier("nutrition-fasting-end")
+            DiaryActionButton("nutrition.fasting.end", tint: tint) {
+                // An ended fast cannot be picked up again: before the goal, hours of it hang on one tap.
+                if Date().timeIntervalSince(fast.input.at) < planned { asksToEnd = true } else { Task { await model.endFast() } }
+            }
+            .accessibilityIdentifier("nutrition-fasting-end")
+            .confirmationDialog("nutrition.fasting.end.confirm", isPresented: $asksToEnd, titleVisibility: .visible) {
+                Button("nutrition.fasting.end", role: .destructive) { Task { await model.endFast() } }
+            }
         }
     }
 
@@ -254,8 +275,10 @@ struct FastingCard: View {
         return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
     }
 
-    static func duration(_ seconds: TimeInterval) -> String {
+    static func duration(_ seconds: TimeInterval, locale: Locale) -> String {
         let minutes = max(Int(seconds / 60), 0)
-        return "\(minutes / 60)h \(minutes % 60)m"
+        return minutes >= 60
+            ? LocalizedText.string("history.duration.hours %lld %@", locale: locale, minutes / 60, String(format: "%02d", minutes % 60))
+            : LocalizedText.string("history.duration.minutes %lld", locale: locale, minutes)
     }
 }

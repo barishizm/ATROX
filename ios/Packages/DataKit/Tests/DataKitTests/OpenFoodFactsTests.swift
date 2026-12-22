@@ -87,6 +87,15 @@ import Testing
         await #expect(throws: (any Error).self) { _ = try await client.search("milk", languageCode: "en") }
     }
 
+    /// The server's answer for a code nobody entered (checked 2026-12-22): a product to type in, not a lost connection.
+    @Test func anUnknownBarcodeIsNoProductAndNotAnError() async throws {
+        let client = OpenFoodFactsClient { request in
+            (Data(#"{"status":0,"status_verbose":"product not found"}"#.utf8),
+             HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!)
+        }
+        #expect(try await client.product(barcode: "3017620422003") == nil)
+    }
+
     @Test func clientSendsAUserAgentAndBuildsTheURL() async throws {
         final class Box: @unchecked Sendable { var request: URLRequest? }
         let box = Box()

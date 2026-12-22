@@ -547,5 +547,6 @@ extension WorkoutSessionTests {
         #expect(sets.prefix(2).allSatisfy { !$0.input.isCompleted })
         #expect(sets[2].input.weightKg == 100 && sets[2].input.isCompleted)
         #expect(sets.map(\.position) == Array(0..<sets.count))
+        #expect(sets.dropFirst(2).map(\.id) == before.map(\.id), "a set that broke a record keeps it")
     }
 }

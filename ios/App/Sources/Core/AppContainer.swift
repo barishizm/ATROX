@@ -117,12 +117,27 @@ final class AppContainer {
     var unitRevision = 0
     /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
     /// and completed sync passes (a restore on a new device, a workout pulled from another device), and data Apple
-    /// Health brought in (weigh-ins, burned energy).
+    /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
+    /// it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
-        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision)
+        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision, day: today, programs: programRevision)
     }
 
-    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int }
+    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int; let day: Date; let programs: Int }
+
+    /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
+    var programRevision = 0
+
+    private(set) var today = Calendar.current.startOfDay(for: Date())
+
+    /// Goes up each time the app comes to the front.
+    var cameToFront = 0
+
+    /// Called when the app comes to the front and at midnight.
+    func noteDay(now: Date = Date(), calendar: Calendar = .current) {
+        let day = calendar.startOfDay(for: now)
+        if day != today { today = day }
+    }
     /// One rest timer for the app; it outlives the workout screen (minimizing keeps it running).
     let restTimer: RestTimerController = {
         let timer = RestTimerController(notifications: UserNotificationService(), defaults: .device)
@@ -476,8 +491,7 @@ final class AppContainer {
 
     /// What the progression engine (P043) needs: the user's smallest loadable step and each catalog exercise's jump class.
     func progressionContext(userId: UUID, modelContainer: ModelContainer) async -> ProgressionContext {
-        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: userId)
-        let unit: WeightUnit = profile?.input.unitSystem == .imperial ? .pounds : .kilograms
+        let unit = await weightUnit(userId: userId, modelContainer: modelContainer)
         let classes = Dictionary(
             catalogCache.entries(in: modelContainer).map {
                 ($0.item.id, LoadClass.classify(movementPattern: $0.pattern, mechanic: $0.mechanic))
@@ -513,15 +527,13 @@ final class AppContainer {
     /// Screen model of the active workout (P036) around the shared `WorkoutSession`; nil without user or store.
     func makeActiveWorkoutModel() async -> ActiveWorkoutModel? {
         guard let modelContainer, let user = await currentUser(), let session = await activeWorkoutSession() else { return nil }
-        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: user.id)
-        let unit: WeightUnit = profile?.input.unitSystem == .imperial ? .pounds : .kilograms
+        let unit = await weightUnit(userId: user.id, modelContainer: modelContainer)
         let catalogCache = self.catalogCache
         let locale = language.effectiveLocale()
         let userId = user.id
         session.progression = await progressionContext(userId: userId, modelContainer: modelContainer)
         let model = ActiveWorkoutModel(
-            session: session, unit: unit, showsRir: WorkoutPreferences.showsRir(),
-            autoStartsRest: WorkoutPreferences.autoStartsRest(),
+            session: session, unit: unit, autoStartsRest: WorkoutPreferences.autoStartsRest(),
             rest: restTimer,
             languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en",
             decimalSeparator: locale.decimalSeparator ?? "."
@@ -537,7 +549,7 @@ final class AppContainer {
         model.restTimes = RestTimes(userId: userId)
         let coordinator = LiveActivityCoordinator(
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
-            fallbackName: String(localized: "liveactivity.workout.fallback"),
+            fallbackName: LocalizedText.text("liveactivity.workout.fallback", locale: locale),
             exerciseName: { [weak model] ref in model?.name(of: ref) ?? "" },
             target: { [weak model] set in model?.lockScreenTarget(set) },
             isEnabled: { WorkoutPreferences.showsLiveActivity() }
@@ -546,6 +558,23 @@ final class AppContainer {
         liveWorkout = model
         Task { await coordinator.start() }
         return model
+    }
+
+    /// Unit, language and rounding for a workout screen that was built before they were changed.
+    func applyDisplay(to model: ActiveWorkoutModel) async {
+        guard let modelContainer, let user = await currentUser() else { return }
+        let locale = language.effectiveLocale()
+        await model.show(
+            unit: await weightUnit(userId: user.id, modelContainer: modelContainer),
+            languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en", decimalSeparator: locale.decimalSeparator ?? "."
+        )
+        model.session.progression = await progressionContext(userId: user.id, modelContainer: modelContainer)
+        await liveActivity?.preferenceChanged()
+    }
+
+    private func weightUnit(userId: UUID, modelContainer: ModelContainer) async -> WeightUnit {
+        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: userId)
+        return profile?.input.unitSystem == .imperial ? .pounds : .kilograms
     }
 
     /// The summary screen of a just-finished workout (P041): numbers from DataKit plus the previous comparable

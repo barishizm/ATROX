@@ -45,6 +45,7 @@ struct CelebrationLayer: View {
 /// "+10 XP · Meal logged": the everyday acknowledgement. The mascot pops up beside the number, a few sparks fly off
 /// it, and any daily goal this completed rides along underneath.
 private struct XPToast: View {
+    @Environment(\.locale) private var locale
     let gained: Int
     let source: XPSource?
     let goals: [ProgressionChange.Goal]
@@ -121,7 +122,7 @@ private struct XPToast: View {
     }
 
     private var announcement: String {
-        String(localized: "rewards.a11y.gained \(gained)")
+        LocalizedText.text("rewards.a11y.gained \(gained)", locale: locale)
     }
 }
 
@@ -310,6 +311,7 @@ struct WeekDots: View {
 /// The authored moment: the screen dims, the ring around the rank draws itself, the number rolls over, the plush
 /// coach lifts the trophy and felt confetti falls. Tap anywhere (or wait) to carry on.
 private struct RankUpMoment: View {
+    @Environment(\.locale) private var locale
     let rank: Int
     let next: XPRank
     let done: @MainActor @Sendable () -> Void
@@ -371,7 +373,7 @@ private struct RankUpMoment: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .task {
-            UIAccessibility.post(notification: .announcement, argument: String(localized: "rewards.a11y.rank \(rank)"))
+            UIAccessibility.post(notification: .announcement, argument: LocalizedText.text("rewards.a11y.rank \(rank)", locale: locale))
             Haptics.play(.heavy)
             if reduceMotion {
                 shown = true

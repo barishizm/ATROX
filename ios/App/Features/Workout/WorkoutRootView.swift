@@ -37,6 +37,9 @@ struct WorkoutRootView: View {
         .task { await prepare() }
         .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
         .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature)) { await today?.load() }
+        // Programs that came with a sync or from the coach.
+        .onChange(of: container.dataRevision) { Task { await model?.load() } }
+        .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
         .screenIdentifier("workout-root")
     }
@@ -335,10 +338,10 @@ struct WorkoutRootView: View {
     /// "6 exercises · Mon, Thu" (the weekdays the plan gives its days).
     private func programMeta(_ routine: RoutineSnapshot, plan: RoutinePlanStore) -> String {
         let count = routine.days.count == 1
-            ? String(localized: "routine.day.exerciseCount \(routine.exerciseCount)", locale: locale)
+            ? LocalizedText.text("routine.day.exerciseCount \(routine.exerciseCount)", locale: locale)
             : [
-                String(localized: "template.chip.days \(routine.days.count)", locale: locale),
-                String(localized: "routine.day.exerciseCount \(routine.exerciseCount)", locale: locale),
+                LocalizedText.text("template.chip.days \(routine.days.count)", locale: locale),
+                LocalizedText.text("routine.day.exerciseCount \(routine.exerciseCount)", locale: locale),
             ].joined(separator: " · ")
         var calendar = Calendar.current
         calendar.locale = locale

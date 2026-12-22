@@ -166,8 +166,11 @@ struct RecipesView: View {
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)
             .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: Capsule())
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(title))
+        .accessibilityValue(value.map { Text($0) } ?? Text(verbatim: ""))
     }
 
     // MARK: Grid

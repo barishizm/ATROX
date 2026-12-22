@@ -132,6 +132,21 @@ import Testing
         #expect(env.events.version == 1)
     }
 
+    /// An exercise nobody has done before is added with empty sets: open until their numbers are entered.
+    @Test func setsWithoutRepetitionsStayOpenUntilTheyAreEntered() async throws {
+        let env = try makeEnv()
+        let last = try #require(try await seed(env, count: 1).last)
+        let model = WorkoutDetailModel(id: last.id, context: env.context, events: env.events)
+        await model.load()
+        await model.addExercise(.catalog("fly"))
+        let sets = try #require(model.workout?.exercises.last?.sets)
+        #expect(!sets.isEmpty && sets.allSatisfy { !$0.input.isCompleted })
+        let id = try #require(sets.first?.id)
+        #expect(await model.saveSet(id, weightText: "20", repsText: "0", type: .working) == false)
+        #expect(await model.saveSet(id, weightText: "20", repsText: "12", type: .working))
+        #expect(model.workout?.exercises.last?.sets.first?.input.isCompleted == true)
+    }
+
     @Test func detailRejectsInvalidSetValuesWithoutWriting() async throws {
         let env = try makeEnv()
         let workout = try #require(try await seed(env, count: 1).first)

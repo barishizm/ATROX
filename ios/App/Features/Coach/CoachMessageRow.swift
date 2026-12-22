@@ -206,6 +206,7 @@ struct TypingIndicator: View {
         }
         .padding(.vertical, Spacing.sm)
         .onAppear { phase = true }
+        .accessibilityElement()
         .accessibilityLabel(Text("coach.typing"))
     }
 }

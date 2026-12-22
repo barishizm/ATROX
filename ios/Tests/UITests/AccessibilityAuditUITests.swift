@@ -124,6 +124,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let complete = app.buttons["set-complete-0"]
         XCTAssertTrue(complete.waitForExistence(timeout: 10), app.debugDescription)
         complete.tap()
+        app.enterSetNumbersIfAsked()
         let later = app.buttons["rest-primer-later"]
         if later.waitForExistence(timeout: 5) { later.tap() }
         XCTAssertTrue(app.buttons["Undo complete"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)

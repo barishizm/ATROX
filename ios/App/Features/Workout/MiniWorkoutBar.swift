@@ -29,7 +29,8 @@ struct MiniWorkoutBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("workout.mini.open")
+        // The exercise, the sets and the rest are read; what a tap does is the hint.
+        .accessibilityHint("workout.mini.open")
         .accessibilityIdentifier("workout-mini-bar")
     }
 
@@ -42,8 +43,9 @@ struct MiniWorkoutBar: View {
                 Text(verbatim: ActiveWorkoutFormat.clock(model.rest.remaining(at: date).rounded(.up)))
             }
             .font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("workout.rest.title")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("workout.rest.title"))
+            .accessibilityValue(Text(verbatim: ActiveWorkoutFormat.clock(model.rest.remaining(at: date).rounded(.up))))
         } else {
             Text(verbatim: ActiveWorkoutFormat.clock(model.session.elapsed(at: date)))
                 .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)

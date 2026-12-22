@@ -27,6 +27,11 @@ enum LocalizedText {
         return args.isEmpty ? format : String(format: format, locale: locale, arguments: args)
     }
 
+    /// The same for a key written with its arguments in it (`"plates.bar \(name)"`), plural forms included.
+    static func text(_ value: String.LocalizationValue, locale: Locale) -> String {
+        String(localized: LocalizedStringResource(value, locale: locale))
+    }
+
     static func bundle(for locale: Locale) -> Bundle {
         guard let code = locale.language.languageCode?.identifier, let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }

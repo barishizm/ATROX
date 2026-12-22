@@ -95,14 +95,18 @@ struct ProfileRootView: View {
         WorkoutHeader(title: Text("shell.tabbar.profile"), shortTitle: Text("shell.tabbar.profile")) {
             if container.social != nil {
                 NavigationLink(value: ProfileRoute.findPeople) {
-                    Image(systemName: "person.badge.plus").frame(minWidth: 28, minHeight: HitTarget.minimum)
+                    Image(systemName: "person.badge.plus")
+                        .frame(minWidth: 28, minHeight: HitTarget.minimum)
+                        .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("social.find"))
                 .accessibilityIdentifier("profile-find")
             }
             NavigationLink(value: ProfileRoute.settings) {
-                Image(systemName: "gearshape").frame(minWidth: 28, minHeight: HitTarget.minimum)
+                Image(systemName: "gearshape")
+                    .frame(minWidth: 28, minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("profile.row.settings"))
@@ -187,7 +191,7 @@ struct ProfileRootView: View {
             HStack(spacing: Spacing.sm) {
                 WorkoutQuietButton(title: "social.edit", systemImage: "pencil") { showsForm = true }
                     .accessibilityIdentifier("profile-edit-social")
-                ShareLink(item: FindPeopleView.invitation(for: profile.username)) {
+                ShareLink(item: FindPeopleView.invitation(for: profile.username, locale: locale)) {
                     Label("social.invite", systemImage: "square.and.arrow.up")
                         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -203,7 +207,15 @@ struct ProfileRootView: View {
             switch social.phase {
             case .off: SocialJoinCard(model: social)
             case .loading: ProgressView().frame(maxWidth: .infinity)
-            default: EmptyView()
+            case .failed:
+                HStack(spacing: Spacing.sm) {
+                    Text("social.profile.failed").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Spacer(minLength: 0)
+                    Button("common.retry") { Task { await social.load() } }
+                        .font(DSFont.callout.weight(.semibold)).tint(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                }
+                .accessibilityElement(children: .contain).accessibilityIdentifier("profile-social-failed")
+            case .on: EmptyView()
             }
         }
     }

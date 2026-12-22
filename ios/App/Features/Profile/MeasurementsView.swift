@@ -8,6 +8,7 @@ import SwiftUI
 struct MeasurementsView: View {
     let model: ProfileModel
     @State private var showingAdd = false
+    @State private var deletingWithPhotos: UUID?
     @Environment(\.locale) private var locale
     @Environment(AppContainer.self) private var container
 
@@ -35,8 +36,9 @@ struct MeasurementsView: View {
                         row(measurement, previous: model.measurements.indices.contains(index + 1) ? model.measurements[index + 1] : nil)
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { model.measurements[$0].id }
-                        Task { for id in ids { await model.deleteMeasurement(id: id) } }
+                        guard let id = offsets.first.map({ model.measurements[$0].id }) else { return }
+                        // Progress photos live only on this phone: they are not thrown away by a swipe.
+                        if model.photoIndex[id]?.isEmpty == false { deletingWithPhotos = id } else { Task { await model.deleteMeasurement(id: id) } }
                     }
                 }
                 .workoutListRow()
@@ -54,6 +56,14 @@ struct MeasurementsView: View {
             .sharedBackgroundVisibility(.hidden)
         }
         .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
+        .confirmationDialog(
+            "measurements.delete.photos.title", isPresented: Binding(get: { deletingWithPhotos != nil }, set: { if !$0 { deletingWithPhotos = nil } }),
+            titleVisibility: .visible, presenting: deletingWithPhotos
+        ) { id in
+            Button("history.delete", role: .destructive) { Task { await model.deleteMeasurement(id: id) } }
+        } message: { _ in
+            Text("measurements.delete.photos.message")
+        }
         .screenIdentifier("measurements-screen")
         // Weigh-ins Apple Health brought in while this screen is open.
         .onChange(of: container.dataRevision) { Task { await model.reloadMeasurements() } }
@@ -251,9 +261,9 @@ struct WeightChart: View {
         .frame(height: height)
         .accessibilityLabel(Text("measurements.chart.title"))
         .dsChartDescriptor(ChartAccessibility.descriptor(
-            title: String(localized: "measurements.chart.title", locale: locale),
+            title: LocalizedText.text("measurements.chart.title", locale: locale),
             points: points.map { ChartSeriesPoint(date: $0.date, value: unit.value(fromKilograms: $0.kilograms)) },
-            yTitle: String(localized: "measurements.chart.title", locale: locale), unit: unit.symbol, locale: locale))
+            yTitle: LocalizedText.text("measurements.chart.title", locale: locale), unit: unit.symbol, locale: locale))
         .accessibilityIdentifier("weight-chart")
     }
 }

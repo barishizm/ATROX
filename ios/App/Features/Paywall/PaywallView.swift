@@ -130,6 +130,7 @@ struct PaywallView: View {
             } else {
                 Text("paywall.plans.unavailable").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     .accessibilityIdentifier("paywall-plans-unavailable")
+                SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await model.load() } }
             }
         } else {
             VStack(spacing: Spacing.sm) {
@@ -228,7 +229,7 @@ struct PaywallView: View {
     }
 
     private func periodName(_ product: PurchaseProduct) -> String {
-        product.period == .year ? String(localized: "paywall.period.year") : String(localized: "paywall.period.month")
+        product.period == .year ? LocalizedText.text("paywall.period.year", locale: locale) : LocalizedText.text("paywall.period.month", locale: locale)
     }
 
     private func proState(_ model: PaywallModel) -> some View {

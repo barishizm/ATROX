@@ -19,6 +19,8 @@ final class CoachConsentModel {
     let userId: UUID
     private(set) var state: State = .loading
     private(set) var failed = false
+    /// The answer is on its way to the server, which must have it before the first request does.
+    private(set) var isSaving = false
     @ObservationIgnored private let service: ConsentService
     /// Puts a granted consent on the server too (the coach endpoint decides there); nil without a server.
     @ObservationIgnored private let upload: (@Sendable (_ userId: UUID, _ version: String) async -> Bool)?
@@ -49,6 +51,9 @@ final class CoachConsentModel {
     func reconsider() { if state == .declined { state = .needed } }
 
     private func record(_ granted: Bool) async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         do {
             try await service.setAISharing(granted, userId: userId)
             // A failed upload does not undo the answer; the coach's "agree again" button covers that case.

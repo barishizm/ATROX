@@ -12,6 +12,8 @@ struct TextMealView: View {
     @Environment(\.locale) private var locale
     @State private var dictation = SpeechDictation()
     @State private var baseText = ""
+    /// The text as the last spoken words left it: anything else in the field was typed.
+    @State private var dictated = ""
     @FocusState private var focused: Bool
 
     private var trimmedCount: Int { text.trimmingCharacters(in: .whitespacesAndNewlines).count }
@@ -37,11 +39,16 @@ struct TextMealView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { focused = true }
         .onDisappear { dictation.stop() }
-        .onChange(of: text) { _, new in if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) } }
+        .onChange(of: text) { _, new in
+            // The next words would be put after the text as it was, over the correction.
+            if dictation.isListening, new != dictated { dictation.stop() }
+            if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
+        }
         .onChange(of: dictation.transcript) { _, spoken in
             guard dictation.isListening, !spoken.isEmpty else { return }
             let joined = baseText.isEmpty ? spoken : baseText + " " + spoken
-            text = String(joined.prefix(Self.maxLength))
+            dictated = String(joined.prefix(Self.maxLength))
+            text = dictated
         }
         .accessibilityIdentifier("text-meal")
     }
@@ -71,7 +78,10 @@ struct TextMealView: View {
 
     private var micButton: some View {
         Button {
-            if !dictation.isListening { baseText = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            if !dictation.isListening {
+                baseText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                dictated = text
+            }
             Task { await dictation.toggle(locale: locale) }
         } label: {
             Image(systemName: dictation.isListening ? "stop.fill" : "mic.fill").font(.title3).foregroundStyle(DSColor.accent)

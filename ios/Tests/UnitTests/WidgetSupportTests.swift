@@ -110,6 +110,23 @@ private func snapshot(weekEndsAt: Date = t0.addingTimeInterval(3 * 86_400), scor
         #expect(plan.entryDates == [t0, end])
     }
 
+    /// Trained on Monday, app not opened on Tuesday: "Done today" ends at midnight by itself.
+    @Test func doneTodayEndsAtMidnight() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let midnight = try #require(utc.date(byAdding: .day, value: 1, to: utc.startOfDay(for: t0)))
+        let evening = midnight.addingTimeInterval(-3600)
+        var trained = snapshot()
+        trained.trainedToday = true
+        trained.generatedAt = evening
+        #expect(trained.trainedToday(at: evening, calendar: utc))
+        #expect(!trained.trainedToday(at: midnight, calendar: utc))
+        #expect(WidgetTimelinePlan.plan(for: trained, now: evening, calendar: utc).entryDates == [evening, midnight])
+        var nextDay = trained
+        nextDay.generatedAt = evening.addingTimeInterval(86_400)
+        #expect(!nextDay.hasSameContent(as: trained), "written again, so the new day counts")
+    }
+
     @Test func worksWithoutASnapshot() {
         let plan = WidgetTimelinePlan.plan(for: nil, now: t0)
         #expect(plan.entryDates == [t0])

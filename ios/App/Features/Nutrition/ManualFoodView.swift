@@ -7,6 +7,8 @@ struct ManualFoodView: View {
     let editing: FoodEntrySnapshot?
     let onSave: (FoodEntryInput) async -> Bool
     let onClose: () -> Void
+    /// Set when an entry can be deleted from here; false when that failed.
+    let onDelete: (() async -> Bool)?
 
     @State private var name: String
     @State private var meal: MealType
@@ -17,13 +19,14 @@ struct ManualFoodView: View {
     @State private var fat: Double
     @State private var grams: Double
     @State private var saving = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
 
     init(
         editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
-        onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
+        onDelete: (() async -> Bool)? = nil, onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
     ) {
         self.editing = editing
+        self.onDelete = onDelete
         self.onSave = onSave
         self.onClose = onClose
         let input = editing?.input
@@ -63,7 +66,13 @@ struct ManualFoodView: View {
                     NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 2000)
                     NumberField(title: "nutrition.manual.grams", value: $grams, unit: "g", maximum: 20_000)
                 } footer: {
-                    if failed { Text("nutrition.save.failed").foregroundStyle(DSColor.error) }
+                    if let failure { Text(failure).foregroundStyle(DSColor.error) }
+                }
+                if let onDelete {
+                    Section {
+                        Button("nutrition.entry.delete", role: .destructive) { delete(onDelete) }
+                            .disabled(saving).accessibilityIdentifier("manual-delete")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -83,9 +92,19 @@ struct ManualFoodView: View {
         .screenIdentifier("manual-food")
     }
 
+    private func delete(_ onDelete: @escaping () async -> Bool) {
+        saving = true
+        failure = nil
+        Task {
+            let deleted = await onDelete()
+            saving = false
+            if deleted { onClose() } else { failure = "nutrition.delete.failed" }
+        }
+    }
+
     private func save() {
         saving = true
-        failed = false
+        failure = nil
         let input = FoodEntryInput(
             eatenAt: eatenAt, meal: meal, name: name.trimmingCharacters(in: .whitespaces), calories: calories, proteinG: protein, carbsG: carbs,
             fatG: fat, grams: grams > 0 ? grams : nil, source: editing?.input.source ?? .manual, items: editing?.input.items ?? []
@@ -93,7 +112,7 @@ struct ManualFoodView: View {
         Task {
             let saved = await onSave(input)
             saving = false
-            if saved { onClose() } else { failed = true }
+            if saved { onClose() } else { failure = "nutrition.save.failed" }
         }
     }
 }

@@ -134,7 +134,8 @@ private struct E1RMCard: View {
             HStack {
                 Text("progress.forecast.row").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
-                Text(verbatim: model.progress?.forecast.last.map { model.weightText($0.e1rmKg) } ?? String(localized: "progress.forecast.none"))
+                let value = model.progress?.forecast.last.map { model.weightText($0.e1rmKg) }
+                Text(verbatim: value ?? LocalizedText.text("progress.forecast.none", locale: model.locale))
                     .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
             }
             .padding(.horizontal, Spacing.md)
@@ -273,9 +274,9 @@ private struct ScoreSeriesCard: View {
         .frame(height: 180)
         .accessibilityLabel(Text("progress.score.title"))
         .dsChartDescriptor(ChartAccessibility.descriptor(
-            title: String(localized: "progress.score.title", locale: model.locale),
+            title: LocalizedText.text("progress.score.title", locale: model.locale),
             points: model.scorePoints.map { ChartSeriesPoint(date: $0.date, value: $0.score) },
-            yTitle: String(localized: "progress.score.title", locale: model.locale), locale: model.locale))
+            yTitle: LocalizedText.text("progress.score.title", locale: model.locale), locale: model.locale))
     }
 
     private var selectedPoint: ScorePoint? {
@@ -316,7 +317,7 @@ private struct VolumeCard: View {
             if let week = selectedWeek ?? model.volume.last {
                 AnalysisReadout(
                     value: "\(week.totalSets)",
-                    caption: String(localized: "progress.volume.caption", locale: model.locale) + " · " + model.dateText(week.date)
+                    caption: LocalizedText.text("progress.volume.caption", locale: model.locale) + " · " + model.dateText(week.date)
                 )
             }
             if model.volume.contains(where: { $0.totalSets > 0 }) {

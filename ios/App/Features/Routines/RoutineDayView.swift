@@ -188,8 +188,8 @@ struct RoutineDayView: View {
 
     /// "6 exercises · 71 min"
     static func summary(_ day: RoutineDaySnapshot, locale: Locale) -> String {
-        let count = String(localized: "routine.day.exerciseCount \(day.exercises.count)", locale: locale)
-        let minutes = String(localized: "routine.day.minutes \(estimatedMinutes(day))", locale: locale)
+        let count = LocalizedText.text("routine.day.exerciseCount \(day.exercises.count)", locale: locale)
+        let minutes = LocalizedText.text("routine.day.minutes \(estimatedMinutes(day))", locale: locale)
         return "\(count) · \(minutes)"
     }
 

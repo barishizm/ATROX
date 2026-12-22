@@ -56,10 +56,9 @@ final class ActiveWorkoutModel {
     }
 
     let session: WorkoutSession
-    var unit: WeightUnit
-    var showsRir: Bool
-    /// Starts a rest countdown when a set is completed.
-    var autoStartsRest: Bool
+    private(set) var unit: WeightUnit
+    /// Starts a rest countdown when a set is completed; read each time, so the switch in Settings counts at once.
+    @ObservationIgnored private let autoStartsRest: () -> Bool
     let rest: RestTimerController
     /// Rest times picked for exercises outside a program.
     var restTimes: RestTimes?
@@ -80,17 +79,17 @@ final class ActiveWorkoutModel {
     @ObservationIgnored private var items: [String: ExerciseListItem] = [:]
     @ObservationIgnored private var patterns: [String: String] = [:]
     @ObservationIgnored private var mechanics: [String: String] = [:]
-    @ObservationIgnored let languageCode: String
-    @ObservationIgnored let decimalSeparator: String
+    private(set) var languageCode: String
+    private(set) var decimalSeparator: String
+    var locale: Locale { Locale(identifier: languageCode) }
 
     init(
-        session: WorkoutSession, unit: WeightUnit, showsRir: Bool = true, autoStartsRest: Bool = true,
+        session: WorkoutSession, unit: WeightUnit, autoStartsRest: @escaping @autoclosure () -> Bool = true,
         rest: RestTimerController? = nil, languageCode: String = "en",
         decimalSeparator: String = ".", itemsProvider: @escaping @Sendable () async -> [CatalogEntry]
     ) {
         self.session = session
         self.unit = unit
-        self.showsRir = showsRir
         self.autoStartsRest = autoStartsRest
         self.rest = rest ?? RestTimerController(notifications: FakeNotificationService(status: .denied))
         self.languageCode = languageCode
@@ -107,6 +106,14 @@ final class ActiveWorkoutModel {
         mechanics = Dictionary(
             fetched.compactMap { entry in entry.mechanic.map { (entry.item.id, $0) } }, uniquingKeysWith: { first, _ in first }
         )
+    }
+
+    /// The unit or language was changed in Settings. A number being typed is kept as what it was typed as.
+    func show(unit: WeightUnit, languageCode: String, decimalSeparator: String) async {
+        if editing != nil { await dismissKeypad() }
+        self.unit = unit
+        self.languageCode = languageCode
+        self.decimalSeparator = decimalSeparator
     }
 
     // MARK: Display
@@ -193,16 +200,16 @@ final class ActiveWorkoutModel {
             ? "\(weightText(kg: suggestion.weightKg)) \(unit.symbol) × \(suggestion.reps)" : "\(suggestion.reps)"
         let reason: String
         switch suggestion.rationale {
-        case .addWeight(let kg): reason = String(localized: "progression.addWeight \(increment(kg))")
-        case .addWeightFast(let kg): reason = String(localized: "progression.addWeightFast \(increment(kg))")
-        case .addRep: reason = String(localized: "progression.addRep")
-        case .addRepsFast: reason = String(localized: "progression.addRepsFast")
-        case .holdHard: reason = String(localized: "progression.holdHard")
-        case .recovery: reason = String(localized: "progression.recovery")
-        case .deload: reason = String(localized: "progression.deload")
-        case .addRepBodyweight: reason = String(localized: "progression.addRepBodyweight")
+        case .addWeight(let kg): reason = LocalizedText.text("progression.addWeight \(increment(kg))", locale: locale)
+        case .addWeightFast(let kg): reason = LocalizedText.text("progression.addWeightFast \(increment(kg))", locale: locale)
+        case .addRep: reason = LocalizedText.text("progression.addRep", locale: locale)
+        case .addRepsFast: reason = LocalizedText.text("progression.addRepsFast", locale: locale)
+        case .holdHard: reason = LocalizedText.text("progression.holdHard", locale: locale)
+        case .recovery: reason = LocalizedText.text("progression.recovery", locale: locale)
+        case .deload: reason = LocalizedText.text("progression.deload", locale: locale)
+        case .addRepBodyweight: reason = LocalizedText.text("progression.addRepBodyweight", locale: locale)
         }
-        return String(localized: "progression.target \(target) \(reason)")
+        return LocalizedText.text("progression.target \(target) \(reason)", locale: locale)
     }
 
     private func increment(_ kg: Double) -> String { "\(weightText(kg: kg)) \(unit.symbol)" }
@@ -230,6 +237,10 @@ final class ActiveWorkoutModel {
         if editing?.setId == setId, !keypadIsValid, session.set(setId)?.input.isCompleted == false { return Haptics.play(.warning) }
         guard await commit() else { return }
         editing = nil
+        // Nothing was entered yet: zero repetitions are not a set. The tap asks for the numbers instead.
+        if let input = session.set(setId)?.input, !input.isCompleted, input.reps == 0 {
+            return await beginEditing(setId, field: input.weightKg == 0 && isLoaded(setId) ? .weight : .reps)
+        }
         if undoneBy(completing: setId) { undo = nil }
         await run {
             if self.session.set(setId)?.input.isCompleted == true {
@@ -287,10 +298,10 @@ final class ActiveWorkoutModel {
             // The next set follows at once (or there is none): a rest still running from before would ring into it.
             return await rest.skip()
         }
-        guard autoStartsRest else { return }
+        guard autoStartsRest() else { return }
         await rest.start(
             seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
-            title: String(localized: "workout.rest.done.title"), body: self.nextSetText
+            title: LocalizedText.text("workout.rest.done.title", locale: locale), body: self.nextSetText
         )
     }
 
@@ -298,7 +309,7 @@ final class ActiveWorkoutModel {
     private var nextSetText: String {
         guard let next = order?.current, let input = session.set(next)?.input, input.reps > 0,
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } })
-        else { return String(localized: "workout.rest.done.body") }
+        else { return LocalizedText.text("workout.rest.done.body", locale: locale) }
         return "\(name(of: exercise.ref)), \(targetText(input))"
     }
 
@@ -306,9 +317,14 @@ final class ActiveWorkoutModel {
     /// first time has no weight yet, and "0 kg" is not what will be lifted.
     func lockScreenTarget(_ set: SetSnapshot) -> String? {
         guard set.input.reps > 0, let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == set.id } }) else { return nil }
-        let isLoaded = item(of: exercise.ref)?.loadConvention.map { $0 != "bodyweight_plus" } ?? false
         let isNew = session.previous[exercise.id]?.isEmpty ?? true
-        return set.input.weightKg == 0 && isLoaded && isNew ? nil : targetText(set.input)
+        return set.input.weightKg == 0 && isLoaded(set.id) && isNew ? nil : targetText(set.input)
+    }
+
+    /// Whether the set's exercise is done with a weight (and not body weight alone).
+    private func isLoaded(_ setId: UUID) -> Bool {
+        let exercise = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }
+        return exercise.flatMap { item(of: $0.ref)?.loadConvention }.map { $0 != "bodyweight_plus" } ?? false
     }
 
     // MARK: Keypad

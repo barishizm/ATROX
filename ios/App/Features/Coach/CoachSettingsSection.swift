@@ -111,6 +111,7 @@ struct CoachMemoryView: View {
                 ProgressView()
             } else if failed {
                 Text("coach.memory.failed").foregroundStyle(DSColor.error)
+                Button("common.retry") { Task { loading = true; await load() } }
             } else if notes.isEmpty {
                 Text("coach.memory.empty").foregroundStyle(DSColor.textSecondary).accessibilityIdentifier("coach-memory-empty")
             }
