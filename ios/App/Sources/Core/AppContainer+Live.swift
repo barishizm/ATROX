@@ -12,6 +12,9 @@ extension AppContainer {
         // UI tests run against an in-memory auth service instead of a real backend.
         if ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth") {
             UserDefaults.standard.removePersistentDomain(forName: "uitest")
+            if ProcessInfo.processInfo.arguments.contains("-uitest-store-failed") {
+                return finishing(AppContainer(sessionService: PlaceholderSessionService()))
+            }
             // `-uitest-onboarded` starts signed in with a finished profile so tests can open the main tabs directly.
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)

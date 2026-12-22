@@ -103,7 +103,7 @@ final class LiveActivityCoordinator {
                 await endShown(summary: nil)
                 return
             }
-            let state = WorkoutActivityMapper.state(workout: workout, rest: rest.run, now: now, name: exerciseName)
+            let state = WorkoutActivityMapper.state(workout: workout, order: session.order, rest: rest.run, now: now, name: exerciseName)
             guard workout.id != shownWorkoutId || state != shownState else { return }
             if let shownWorkoutId, shownWorkoutId != workout.id { await endShown(summary: nil) }
             await service.upsert(

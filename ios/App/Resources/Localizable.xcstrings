@@ -11825,18 +11825,17 @@
       }
     },
     "insight.plateau.title %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ has levelled off"
+            "value" : "No progress lately: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ gelişimi yatay seyrediyor"
+            "value" : "Son dönemde ilerleme yok: %@"
           }
         }
       }
@@ -11899,18 +11898,17 @@
       }
     },
     "insight.progress_fast.title %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is climbing quickly"
+            "value" : "Fast progress: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hızla yükseliyor"
+            "value" : "Hızlı ilerleme: %@"
           }
         }
       }
@@ -11933,18 +11931,17 @@
       }
     },
     "insight.progress_slow.title %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is progressing slowly"
+            "value" : "Slow progress: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ yavaş ilerliyor"
+            "value" : "Yavaş ilerleme: %@"
           }
         }
       }
@@ -30263,13 +30260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ RiR"
+            "value" : "%@ RIR"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ RiR"
+            "value" : "%@ RIR"
           }
         }
       }
@@ -30343,13 +30340,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RiR"
+            "value" : "RIR"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RiR"
+            "value" : "RIR"
           }
         }
       }
@@ -30471,13 +30468,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ RiR"
+            "value" : "%@ RIR"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ RiR"
+            "value" : "%@ RIR"
           }
         }
       }
@@ -35984,18 +35981,17 @@
       }
     },
     "addset.rir.info" : {
-      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What is RiR?"
+            "value" : "What is RIR?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RiR nedir?"
+            "value" : "RIR nedir?"
           }
         }
       }
@@ -39420,6 +39416,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiçbir şey silinmedi. iPhone'unda boş alan olduğundan emin ol ve tekrar dene."
+          }
+        }
+      }
+    },
+    "store.unavailable.support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get help"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yardım al"
           }
         }
       }

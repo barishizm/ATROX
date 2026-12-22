@@ -119,20 +119,21 @@ public enum ExerciseSearch {
         let length: Int
     }
 
-    /// Lower is better: name prefix, name word-start, the main muscle typed out ("omuz"), name contains, alias/any
+    /// Lower is better: the whole name, name prefix, name word-start, the main muscle typed out ("omuz"), name contains, alias/any
     /// word-start, alias/any contains, start of the main muscle's name, typo-tolerant (one edit per token).
     enum Tier: Int {
-        case namePrefix, nameWord, muscleName, nameContains, aliasWord, aliasContains, muscle, typo
+        case exactName, namePrefix, nameWord, muscleName, nameContains, aliasWord, aliasContains, muscle, typo
 
         /// Within a group the exercises people do come first, whatever part of the name matched: a word at the start of
         /// "Bench Jump" says no more about what was meant than the same word inside "Barbell Bench Press".
         var group: Int {
             switch self {
-            case .namePrefix, .nameWord, .muscleName: 0
-            case .nameContains: 1
-            case .aliasWord, .aliasContains: 2
-            case .muscle: 3
-            case .typo: 4
+            case .exactName: 0
+            case .namePrefix, .nameWord, .muscleName: 1
+            case .nameContains: 2
+            case .aliasWord, .aliasContains: 3
+            case .muscle: 4
+            case .typo: 5
             }
         }
     }
@@ -163,6 +164,7 @@ public enum ExerciseSearch {
     }
 
     static func tier(of item: ExerciseListItem, query: String, tokens: [String]) -> Tier? {
+        if item.foldedNames.contains(query) { return .exactName }
         if item.foldedNames.contains(where: { $0.hasPrefix(query) }) { return .namePrefix }
         let nameWords = item.foldedNames.map(words(of:))
         if nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import StrengthKit
@@ -202,8 +203,11 @@ final class ActiveWorkoutModel {
 
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
     func toggleComplete(_ setId: UUID) async {
-        await commit()
+        // The field of this very set is empty: the planned number behind it is not what was lifted.
+        if editing?.setId == setId, !keypadIsValid, session.set(setId)?.input.isCompleted == false { return Haptics.play(.warning) }
+        guard await commit() else { return }
         editing = nil
+        if undoneBy(completing: setId) { undo = nil }
         await run {
             if self.session.set(setId)?.input.isCompleted == true {
                 try await self.session.uncompleteSet(setId)
@@ -218,7 +222,7 @@ final class ActiveWorkoutModel {
     // MARK: Rest
 
     /// Sets in the order they are done, supersets in rounds.
-    var order: WorkoutOrder? { session.workout.map(WorkoutOrder.init) }
+    var order: WorkoutOrder? { session.order }
 
     /// "Bent Over Row, Face Pull": what alternates with this exercise in a superset; nil outside one.
     func partnerNames(of exerciseId: UUID) -> String? {
@@ -240,9 +244,13 @@ final class ActiveWorkoutModel {
     /// Starts the countdown after a completed set, unless that was the last open set or the partner of a superset is
     /// up next. A superset rests as long as its longest member asks for.
     private func startRestAfter(_ setId: UUID) async {
-        guard autoStartsRest, let order, order.restsAfter(setId),
+        guard let order, order.restsAfter(setId),
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == setId } })
-        else { return }
+        else {
+            // The next set follows at once (or there is none): a rest still running from before would ring into it.
+            return await rest.skip()
+        }
+        guard autoStartsRest else { return }
         await rest.start(
             seconds: order.partners(of: exercise.id).map(restSeconds(forExercise:)).max() ?? restSeconds(forExercise: exercise.id),
             title: String(localized: "workout.rest.done.title"), body: String(localized: "workout.rest.done.body")
@@ -298,15 +306,20 @@ final class ActiveWorkoutModel {
     /// The keypad's main key: weight → reps of the same set → the set is done, which also closes the keypad and starts
     /// the rest. On a set that was done before, the last step only saves the correction.
     func advance() async {
-        guard let current = editing else { return }
+        guard let current = editing, keypadIsValid else { return }
         if current.keypad.field == .weight {
-            await commit()
             await beginEditing(current.setId, field: .reps)
         } else if session.set(current.setId)?.input.isCompleted == false {
             await toggleComplete(current.setId)
         } else {
             await dismissKeypad()
         }
+    }
+
+    /// False while the field is empty or holds a number no set can have; the main key waits for a real one.
+    var keypadIsValid: Bool {
+        guard let editing, let value = editing.keypad.value else { return false }
+        return editing.keypad.field == .weight ? unit.kilograms(from: value) <= 1000 : (1...100).contains(value)
     }
 
     /// Whether the keypad's main key completes the set (else it moves on or saves).
@@ -316,14 +329,17 @@ final class ActiveWorkoutModel {
     }
 
     func dismissKeypad() async {
-        await commit()
+        if keypadIsValid { await commit() }
         editing = nil
     }
 
-    /// Writes the typed number to the set. An empty field leaves the value as it was.
-    private func commit() async {
-        guard let editing, let typed = editing.keypad.value, session.set(editing.setId) != nil else { return }
+    /// Writes the typed number to the set; an empty field leaves the value as it was. False when it could not be saved,
+    /// so nothing goes on as if the number on the screen counted.
+    @discardableResult
+    private func commit() async -> Bool {
+        guard let editing, let typed = editing.keypad.value, session.set(editing.setId) != nil else { return true }
         let setId = editing.setId
+        errorKey = nil
         switch editing.keypad.field {
         case .weight:
             let kg = (unit.kilograms(from: typed) * 1000).rounded() / 1000
@@ -331,6 +347,7 @@ final class ActiveWorkoutModel {
         case .reps:
             await run { try await self.session.setReps(setId, reps: Int(typed)) }
         }
+        return errorKey == nil
     }
 
     // MARK: Sets and exercises

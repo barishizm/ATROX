@@ -122,7 +122,7 @@ public actor InsightService {
             let trend = analyzer.trend(sessions)
             let score = analyzer.progressScore(trend, percentile: evaluation.score.score, trainingYears: nil)
             return ExerciseProgressFact(
-                exerciseId: id, sessionCount: sessions.count, plateau: analyzer.plateauByWeek(sessions).status,
+                exerciseId: id, sessionCount: sessions.count, plateau: analyzer.plateauAcrossDays(sessions).status,
                 plateauWeeks: Int(analyzer.params.plateau.windowWeeks.rounded()),
                 progressScore: score.status == .ok ? score.score : nil, observedMonthlyPct: score.observedMonthlyPct,
                 expectedMonthlyPct: score.expectedMonthlyPct, muscles: exercise.primaryMuscles

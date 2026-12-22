@@ -100,8 +100,9 @@ public actor SyncEngine {
 
     public func push(retryFailed: Bool = false) async throws -> SyncReport {
         var report = SyncReport()
-        let lock = try await local().lock(userId: userId)
         for table in SyncTable.allCases {
+            // Read for every table: a workout can be started while a long pass is under way.
+            let lock = try await local().lock(userId: userId)
             let rows = try await local().outgoing(table, userId: userId, lock: lock, includeFailed: retryFailed)
             for start in stride(from: 0, to: rows.count, by: chunkSize) {
                 let chunk = Array(rows[start..<min(start + chunkSize, rows.count)])

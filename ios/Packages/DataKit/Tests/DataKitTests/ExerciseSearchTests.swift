@@ -107,6 +107,11 @@ private func ids(_ query: String, _ items: [ExerciseListItem] = sample) -> [Stri
         #expect(typed.first?.id == "squat", "training something else does not bring it into the results")
     }
 
+    @Test func theExactNameComesFirstEvenIfALongerOneIsTrained() throws {
+        let used: Set = ["calf-press-on-the-leg-press-machine"]
+        #expect(ExerciseSearch.rank(query: "leg press", in: try realItems(), used: used).first?.id == "leg-press")
+    }
+
     @Test func everyStapleIsInTheCatalog() throws {
         let known = Set(try realItems().map(\.id))
         #expect(ExerciseStaples.ids.filter { !known.contains($0) }.isEmpty)

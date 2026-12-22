@@ -18,6 +18,9 @@ struct LegalLinks: Equatable, Sendable {
         )
     }
 
+    /// The support page next to the privacy policy on the app's site.
+    var support: URL? { privacy.map { $0.deletingLastPathComponent().appendingPathComponent("support") } }
+
     static var current: LegalLinks { LegalLinks(infoDictionary: Bundle.main.infoDictionary ?? [:]) }
 
     /// Only web links; an empty value or an unexpanded `$(VAR)` means "not configured".

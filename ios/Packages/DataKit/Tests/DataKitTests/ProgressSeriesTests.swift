@@ -125,26 +125,13 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(zones.isEmpty)
     }
 
-    /// A heavy day and a light day every week, for twelve weeks; `step` is added to both every two weeks.
-    private func heavyAndLight(step: Double) -> [ProgressAnalyzer.Session] {
-        (0..<12).flatMap { week -> [ProgressAnalyzer.Session] in
-            let gain = Double(week / 2) * step
-            return [
-                ProgressAnalyzer.Session(day: Double(week * 7 + 1), e1rmKg: 100 + gain),
-                ProgressAnalyzer.Session(day: Double(week * 7 + 4), e1rmKg: 85 + gain),
-            ]
+    /// The chart's shaded stretches use the test that knows light days.
+    @Test func aLightDayDoesNotShadeAClimbAsAPlateau() throws {
+        let climbing = (0..<12).flatMap { week -> [ProgressAnalyzer.Session] in
+            let gain = Double(week / 2) * 5, start = Double(week * 7)
+            return [.init(day: start + 1, e1rmKg: 100 + gain), .init(day: start + 4, e1rmKg: 85 + gain)]
         }
-    }
-
-    @Test func aLightDayDoesNotHideProgress() throws {
-        let analyzer = try analyzer()
-        #expect(analyzer.plateau(heavyAndLight(step: 5)).status == .plateau, "what the test sees session by session")
-        #expect(analyzer.plateauByWeek(heavyAndLight(step: 5)).status == .progressing)
-        #expect(ProgressSeries.plateauZones(heavyAndLight(step: 5), analyzer: analyzer).isEmpty)
-    }
-
-    @Test func aRealStallWithALightDayIsStillFound() throws {
-        #expect(try analyzer().plateauByWeek(heavyAndLight(step: 0)).status == .plateau)
+        #expect(ProgressSeries.plateauZones(climbing, analyzer: try analyzer()).isEmpty)
     }
 
     @Test func aFlatStretchAfterProgressBecomesAZoneThatStartsLate() throws {

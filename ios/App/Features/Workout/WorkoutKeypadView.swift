@@ -37,6 +37,7 @@ struct WorkoutKeypadView: View {
                         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 }
                 .buttonStyle(KeypadKeyStyle(isPrimary: true))
+                .disabled(!model.keypadIsValid)
                 .accessibilityLabel(completes ? "workout.set.complete" : "workout.keypad.next")
                 .accessibilityIdentifier("keypad-next")
             }
@@ -110,6 +111,7 @@ struct WorkoutKeypadView: View {
 /// A flat key that lights up while the finger is on it.
 private struct KeypadKeyStyle: ButtonStyle {
     var isPrimary = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
@@ -117,6 +119,7 @@ private struct KeypadKeyStyle: ButtonStyle {
             .foregroundStyle(isPrimary ? DSColor.onAccent : DSColor.textPrimary)
             .background(isPrimary ? DSColor.accentFill : DSColor.surfaceOverlay, in: shape)
             .overlay(shape.fill(DSColor.textPrimary.opacity(configuration.isPressed ? 0.16 : 0)))
+            .opacity(isEnabled ? 1 : 0.4)
             .contentShape(shape)
     }
 }

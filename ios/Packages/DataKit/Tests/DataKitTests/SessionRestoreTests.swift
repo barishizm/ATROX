@@ -62,8 +62,7 @@ struct SessionRestoreTests {
         """
     }
 
-    private func makeService(storedSessionExpiresIn seconds: TimeInterval?) throws -> SupabaseAuthService {
-        let storage = MemoryStorage()
+    private func makeService(storedSessionExpiresIn seconds: TimeInterval?, storage: MemoryStorage = MemoryStorage()) throws -> SupabaseAuthService {
         if let seconds {
             let json = Data(Self.sessionJSON(expiresIn: seconds, access: "old").utf8)
             let session = try AuthClient.Configuration.jsonDecoder.decode(Session.self, from: json)
@@ -116,6 +115,20 @@ struct SessionRestoreTests {
         _ = await service.restoreSession()
         #expect(await service.accessToken() == nil, "no token yet")
         guard case .signedIn = await service.restoreSession() else { Issue.record("a rate limit signed the user out"); return }
+    }
+
+    /// A's refresh is still out when A signs out and B signs in; its refusal must not end B's session.
+    @Test(.timeLimit(.minutes(1))) func aLateRefusalDoesNotEndTheNextSession() async throws {
+        let storage = MemoryStorage()
+        let service = try makeService(storedSessionExpiresIn: -600, storage: storage)
+        _ = await service.restoreSession()
+        #expect(await eventually { SilentServer.requestCount(host) > 0 })
+        let json = Data(Self.sessionJSON(expiresIn: 3000, access: "second").utf8)
+        let second = try AuthClient.Configuration.jsonDecoder.decode(Session.self, from: json)
+        try storage.store(key: "test-session", value: JSONEncoder().encode(second))
+        SilentServer.respond(host, 400, #"{"code":"refresh_token_not_found","message":"Invalid Refresh Token"}"#)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await service.accessToken() == "second")
     }
 
     @Test func withoutAStoredSessionTheUserIsSignedOut() async throws {

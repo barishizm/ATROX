@@ -62,7 +62,7 @@ extension ScoreService {
             exerciseId: id, points: points, trend: trend, trendLine: line,
             forecast: points.last.flatMap { last in forecast.map { ProgressSeries.forecastBands($0, lastDay: last.day, calendar: calendar) } } ?? [],
             plateauZones: ProgressSeries.plateauZones(sessions, analyzer: analyzer),
-            plateau: analyzer.plateauByWeek(sessions).status,
+            plateau: analyzer.plateauAcrossDays(sessions).status,
             score: analyzer.progressScore(trend, percentile: percentile, trainingYears: trainingYears), today: today
         )
     }

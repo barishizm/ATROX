@@ -165,6 +165,29 @@ import Testing
         #expect(model.similarExercises(to: bench).map(\.id) == ["fly"])
     }
 
+    @Test func anEmptyOrImpossibleNumberNeverCompletesASet() async throws {
+        let model = try await makeModel()
+        let first = try #require(model.cards.first?.rows.first)
+        await model.beginEditing(first.id, field: .reps)
+        model.pressBackspace()
+        #expect(!model.keypadIsValid)
+        await model.advance()
+        await model.toggleComplete(first.id)
+        #expect(model.session.set(first.id)?.input.isCompleted == false)
+        for digit in [1, 0, 8] { model.press(digit: digit) }
+        #expect(!model.keypadIsValid, "108 reps")
+        await model.advance()
+        #expect(model.session.set(first.id)?.input.isCompleted == false)
+    }
+
+    @Test func undoGoesOnceTheReplacementHasASet() async throws {
+        let model = try await makeModel()
+        await model.replaceExercise(try #require(model.cards.first).id, with: .catalog("fly"))
+        #expect(model.undo != nil)
+        await model.toggleComplete(try #require(model.cards.first?.rows.first).id)
+        #expect(model.undo == nil)
+    }
+
     @Test func aRemovedExerciseCanBeTakenBack() async throws {
         let model = try await makeModel()
         let card = try #require(model.cards.first)
@@ -275,6 +298,8 @@ import Testing
         await model.toggleComplete(row[0].id)
         #expect(model.rest.remaining() == 150)
         #expect(model.currentSetId == bench[1].id)
+        await model.toggleComplete(bench[1].id)
+        #expect(!model.rest.isRunning, "the rest of the last round does not ring into the partner's set")
     }
 
     @Test func undoingASetDoesNotStartARest() async throws {

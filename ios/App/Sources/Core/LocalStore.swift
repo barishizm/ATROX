@@ -46,8 +46,17 @@ struct StoreUnavailableView: View {
     let retry: @MainActor () -> Void
 
     var body: some View {
-        ErrorState(title: "store.unavailable.title", message: "store.unavailable.message", retry: retry)
-            .frame(maxHeight: .infinity)
+        VStack(spacing: Spacing.sm) {
+            ErrorState(title: "store.unavailable.title", message: "store.unavailable.message", retry: retry)
+            if let support = LegalLinks.current.support {
+                Link(destination: support) {
+                    Text("store.unavailable.support").font(DSFont.callout).foregroundStyle(DSColor.accent)
+                        .frame(minHeight: HitTarget.minimum)
+                }
+                .accessibilityIdentifier("store-support")
+            }
+        }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.background.ignoresSafeArea())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("store-unavailable")

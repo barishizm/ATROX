@@ -245,3 +245,20 @@ struct SyncCoordinatorTests {
         #expect(try ModelContext(container).fetch(FetchDescriptor<BodyMeasurement>()).isEmpty)
     }
 }
+
+@MainActor
+@Suite("Session end before sync ran")
+struct SessionEndWithoutEngineTests {
+    /// A session refused by the server right after the app opened on it: nothing was sent yet, so nothing may go.
+    @Test func rowsStayWhenSyncNeverStarted() async throws {
+        let container = try DataStore.inMemory()
+        let context = ModelContext(container)
+        context.insert(measurement(80, on: Date(), now: Date()))
+        try context.save()
+        let coordinator = SyncCoordinator(modelContainer: container, metadata: SyncMetadataStore()) { _ in nil }
+        await coordinator.signOut(keepingUnsynced: true)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<BodyMeasurement>()) == 1)
+        await coordinator.signOut()
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<BodyMeasurement>()) == 0, "signing out on purpose clears the device")
+    }
+}

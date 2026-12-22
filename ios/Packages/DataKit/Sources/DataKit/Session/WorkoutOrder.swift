@@ -19,7 +19,9 @@ public struct WorkoutOrder: Sendable {
     let steps: [Step]
     private let lastCompleted: UUID?
 
-    public init(_ workout: WorkoutSnapshot) {
+    /// - Parameter lastCompleted: the set ticked last. Without it (a workout picked up after a restart) the newest change
+    ///   to a completed set stands in, which an edit of an older set can move.
+    public init(_ workout: WorkoutSnapshot, lastCompleted known: UUID? = nil) {
         var steps: [Step] = []
         var block = 0
         var index = 0
@@ -34,7 +36,7 @@ public struct WorkoutOrder: Sendable {
             index = end
         }
         self.steps = steps
-        lastCompleted = exercises.flatMap(\.sets).filter(\.input.isCompleted)
+        lastCompleted = steps.contains { $0.setId == known } ? known : exercises.flatMap(\.sets).filter(\.input.isCompleted)
             .max { ($0.updatedAt ?? .distantPast) < ($1.updatedAt ?? .distantPast) }?.id
     }
 
@@ -60,7 +62,11 @@ public struct WorkoutOrder: Sendable {
     /// The set to do now: the one after the set completed last, so the marker follows a lifter who skips ahead because a
     /// rack is taken. Nil when nothing is open.
     public var current: UUID? {
-        if let lastCompleted { return next(after: lastCompleted) }
+        if let lastCompleted {
+            // Ticked and taken back: it is to be done again.
+            if steps.contains(where: { $0.setId == lastCompleted && !$0.isCompleted }) { return lastCompleted }
+            return next(after: lastCompleted)
+        }
         return steps.first { !$0.isCompleted }?.setId
     }
 

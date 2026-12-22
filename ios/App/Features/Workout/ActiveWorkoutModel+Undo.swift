@@ -11,9 +11,19 @@ extension ActiveWorkoutModel {
             case exercise(UUID, replacement: UUID?)
         }
 
+        /// Seconds the offer stands.
+        static let duration: TimeInterval = 6
+
         let id = UUID()
         let kind: Kind
         let exerciseName: String
+        let expiresAt = Date(timeIntervalSinceNow: Self.duration)
+    }
+
+    /// Sets done on an exercise that replaced another would be lost by bringing the old one back.
+    func undoneBy(completing setId: UUID) -> Bool {
+        guard case .exercise(_, let replacement?)? = undo?.kind else { return false }
+        return exerciseId(ofSet: setId) == replacement
     }
 
     func undoRemoval() async {
@@ -32,7 +42,6 @@ extension ActiveWorkoutModel {
 struct WorkoutUndoBar: View {
     let undo: ActiveWorkoutModel.Undo
     let model: ActiveWorkoutModel
-    static let duration: Duration = .seconds(6)
 
     var body: some View {
         HStack(spacing: Spacing.md) {
@@ -49,7 +58,8 @@ struct WorkoutUndoBar: View {
         .padding(.vertical, Spacing.xs)
         .background(DSColor.surfaceRaised)
         .task(id: undo.id) {
-            try? await Task.sleep(for: Self.duration)
+            // Counted from the removal: closing and reopening the screen does not start the time again.
+            try? await Task.sleep(for: .seconds(max(0, undo.expiresAt.timeIntervalSinceNow)))
             if !Task.isCancelled, model.undo?.id == undo.id { model.undo = nil }
         }
         .accessibilityElement(children: .contain)

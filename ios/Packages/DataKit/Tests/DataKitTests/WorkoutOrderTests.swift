@@ -86,6 +86,20 @@ struct WorkoutOrderTests {
         #expect(Plan(exercises, done: ["b1", "b2", "b3"]).current == "a1", "back to what was skipped")
     }
 
+    @Test func aCorrectionToAnOlderSetDoesNotMoveTheMarker() throws {
+        // "a1" was edited after "b1" was ticked, so its row is the newest.
+        let plan = Plan([("a", nil, three), ("b", nil, three)], done: ["b1", "a1"])
+        let b1 = try #require(plan.names.first { $0.value == "b1" }?.key)
+        let known = WorkoutOrder(plan.workout, lastCompleted: b1)
+        #expect(known.current.flatMap { plan.names[$0] } == "b2")
+    }
+
+    @Test func aSetTakenBackIsTheNextOne() throws {
+        let plan = Plan([("a", nil, three)], done: ["a1"])
+        let a2 = try #require(plan.names.first { $0.value == "a2" }?.key)
+        #expect(WorkoutOrder(plan.workout, lastCompleted: a2).current == a2)
+    }
+
     @Test func nothingIsNextAfterTheLastSet() {
         let plan = Plan([("a", nil, [.working])], done: ["a1"])
         #expect(plan.current == nil)

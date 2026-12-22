@@ -251,6 +251,22 @@ final class ScreenTourUITests: XCTestCase {
         if row.waitForExistence(timeout: 5) { row.tap(); pages("paywall", in: app, 1) } else { print("TOUR missing pro row") }
     }
 
+    /// Screens that need a special start.
+    @MainActor
+    func testRareStates() {
+        _ = launch(["-uitest-store-failed"])
+        shot("store-failed", after: 3)
+        let empty = launch(["-uitest-onboarded"], onboarded: false)
+        tap("tab-workout", in: empty, scrolls: 0, wait: 20)
+        shot("today-empty", after: 1.5)
+        tap("workout-create", in: empty)
+        tap("create-quick-workout", in: empty)
+        shot("live-empty")
+        tap("workout-add-exercise", in: empty)
+        shot("library-popular", after: 1.5)
+        empty.swipeDown(velocity: .fast)
+    }
+
     /// Without an account: in, through the questions, around the app, and the way to an account.
     @MainActor
     func testGuest() {

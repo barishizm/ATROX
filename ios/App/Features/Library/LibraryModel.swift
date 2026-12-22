@@ -191,7 +191,8 @@ final class LibraryModel {
         }
         let allowed = Set(filtered.map(\.id))
         let picked = lists.recentIDs.filter { !trained.contains($0) }
-        let recent = (trained + picked).filter(allowed.contains).prefix(Self.recentShown).compactMap { byID[$0] }
+        let recentPicks = picked.filter(allowed.contains).prefix(2)
+        let recent = (trained.filter(allowed.contains).prefix(Self.recentShown - recentPicks.count) + recentPicks).compactMap { byID[$0] }
         let favorites = lists.favoriteIDs.filter(allowed.contains).compactMap { byID[$0] }
             .sorted { sortKey($0) < sortKey($1) }
         let shown = Set((recent + favorites).map(\.id))

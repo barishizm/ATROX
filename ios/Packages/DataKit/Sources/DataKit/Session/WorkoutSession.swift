@@ -35,6 +35,11 @@ public final class WorkoutSession {
     /// Rest seconds the routine plans per workout exercise id (only for workouts started from a routine day).
     public private(set) var programRest: [UUID: Int] = [:]
 
+    /// The set ticked last since the app started; decides which one is next (`WorkoutOrder`).
+    public private(set) var lastCompletedSet: UUID?
+    /// Sets in the order they are done.
+    public var order: WorkoutOrder? { workout.map { WorkoutOrder($0, lastCompleted: lastCompletedSet) } }
+
     /// The progression engine's next-session target per workout exercise id (P043), with the reason it was chosen.
     /// Missing when the exercise has no history yet.
     public private(set) var suggestions: [UUID: ProgressionSuggestion] = [:]
@@ -238,6 +243,7 @@ public final class WorkoutSession {
         var input = set.input
         input.isCompleted = true
         try await workouts.updateSet(id: setId, with: input)
+        lastCompletedSet = setId
         try await carryForward(input, from: set, in: exercise)
         try await reload()
         send(.setCompleted(workoutExerciseId: exercise.id, setId: setId))
@@ -486,6 +492,7 @@ public final class WorkoutSession {
     private func end(_ phase: Phase) {
         self.phase = phase
         setAside = [:]
+        lastCompletedSet = nil
         workout = nil
         previous = [:]
         suggestions = [:]
