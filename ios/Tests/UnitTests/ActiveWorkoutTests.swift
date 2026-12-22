@@ -81,6 +81,18 @@ import Testing
         return model
     }
 
+    /// Between "Finish" and the summary the screen keeps showing what was done, not an empty workout.
+    @Test func aFinishedWorkoutStaysOnScreenUntilTheSummaryTakesOver() async throws {
+        let model = try await makeModel()
+        let set = try #require(model.cards.first?.rows.first?.id)
+        try await model.session.editSet(set) { $0.weightKg = 60; $0.reps = 5 }
+        try await model.session.completeSet(set)
+        _ = try await model.session.finish()
+        #expect(!model.isActive)
+        #expect(model.cards.first?.rows.first?.isCompleted == true)
+        #expect(model.completedSetCount == 1)
+    }
+
     @Test func suggestionTextLeadsWithTheTargetInTheDisplayUnit() async throws {
         let kg = try await makeModel()
         let up = ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: .addWeight(incrementKg: 2.5))

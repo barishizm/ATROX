@@ -32,6 +32,7 @@ struct ActiveWorkoutView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 list
+                    .allowsHitTesting(model.isActive)
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
                             if let undo = model.undo {

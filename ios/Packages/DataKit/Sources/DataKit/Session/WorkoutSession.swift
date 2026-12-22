@@ -85,6 +85,7 @@ public final class WorkoutSession {
 
     /// Time since the start, from the clock (`date` defaults to now). Zero when no workout is active.
     public func elapsed(at date: Date? = nil) -> TimeInterval {
+        if case .finished(let finished) = phase { return max(0, finished.duration ?? 0) }
         guard let workout, phase == .active else { return 0 }
         return max(0, (date ?? clock()).timeIntervalSince(workout.startedAt))
     }

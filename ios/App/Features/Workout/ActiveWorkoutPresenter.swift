@@ -98,12 +98,14 @@ final class ActiveWorkoutPresenter {
         let holds = isPresented
         if holds { container.rewards.hold() }
         await container.rewards.didLog()
-        summary = await container.makeSummaryModel(
+        let made = await container.makeSummaryModel(
             workout: workout, records: records, names: names, unit: model.unit, decimalSeparator: model.decimalSeparator
         )
         finishedWorkouts = await container.finishedWorkoutCount()
-        summary?.reward = container.rewards.lastChange
-        summary?.rank = container.rewards.snapshot.rank
+        // Complete before it is shown, so nothing slides in and pushes the rest of the page down.
+        made?.reward = container.rewards.lastChange
+        made?.rank = container.rewards.snapshot.rank
+        summary = made
         if summary == nil {
             container.rewards.release(droppingXP: false)
             ended()

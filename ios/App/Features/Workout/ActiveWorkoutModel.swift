@@ -114,10 +114,10 @@ final class ActiveWorkoutModel {
     var isActive: Bool { session.phase == .active }
     var plateStep: Double { PlateRounding.step(for: unit) }
 
-    var title: String { session.workout?.name ?? "" }
+    var title: String { shownWorkout?.name ?? "" }
 
     var cards: [ExerciseCard] {
-        guard let workout = session.workout, session.phase == .active else { return [] }
+        guard let workout = shownWorkout else { return [] }
         return workout.exercises.map { exercise in
             let last = session.previous[exercise.id] ?? []
             var working = 0
@@ -139,11 +139,21 @@ final class ActiveWorkoutModel {
         }
     }
 
-    var completedSetCount: Int {
-        session.workout?.exercises.flatMap(\.sets).filter(\.input.isCompleted).count ?? 0
+    /// The workout on screen. A finished one stays until its summary has taken over: an empty workout in between reads as
+    /// if everything were lost.
+    private var shownWorkout: WorkoutSnapshot? {
+        switch session.phase {
+        case .active: session.workout
+        case .finished(let workout): workout
+        default: nil
+        }
     }
 
-    var totalSetCount: Int { session.workout?.exercises.flatMap(\.sets).count ?? 0 }
+    var completedSetCount: Int {
+        shownWorkout?.exercises.flatMap(\.sets).filter(\.input.isCompleted).count ?? 0
+    }
+
+    var totalSetCount: Int { shownWorkout?.exercises.flatMap(\.sets).count ?? 0 }
 
     func exerciseId(ofSet setId: UUID) -> UUID? {
         session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }?.id
