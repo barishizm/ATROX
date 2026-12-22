@@ -8,14 +8,15 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 1 | Own rows survive another account's leftovers (B1, B2) | 5 | 1 | done |
 | 2 | Honest screen when the store does not open (B4) | 5 | 2 | done |
 | 3 | Open on the stored session (B3) | 5 | 2 | done |
-| 4 | Find the exercise you mean (B9) | 5 | 2 | next |
-| 5 | One flow per set: keypad finishes the set, supersets alternate (B5, B7) | 5 | 3 | |
+| 4 | Find the exercise you mean (B9) | 5 | 2 | done |
+| 5 | One flow per set: keypad finishes the set, supersets alternate (B5, B7) | 5 | 3 | next |
 | 6 | Undo in the live workout (B6) | 4 | 2 | |
 | 7 | Correct plateau insight (B10) | 4 | 2 | |
 | 8 | Start without an account (U1) | 5 | 4 | |
 | 9 | Bring your history: Strong and Hevy import (U3) | 5 | 4 | |
 | 10 | No second questionnaire at first launch (U2) | 4 | 1 | |
-| 11 | Pro in Settings, paywall against 3.1.2 (B11) | 4 | 2 | |
+| 11 | Subscription row in Settings (B11) | 2 | 1 | |
+| 11b | Levels in kilograms instead of the broken distribution chart (U9) | 3 | 2 | |
 | 12 | Minimised workout shows the rest (U4) | 3 | 1 | |
 | 13 | Export as CSV other apps read (U3) | 3 | 2 | |
 | 14 | One surface for pushed pages and sheets (U6) | 3 | 2 | |
@@ -47,7 +48,6 @@ records, scores and score history are rebuilt.
 
 **10.** The first screen after sign-up is the app. The food questions open from "Set daily target".
 
-**11.** Settings has a Pro row with state, purchase, restore and manage. The paywall shows name, length, full price as the
-largest price, renewal terms, restore, Terms and Privacy.
+**11.** Settings has a subscription row that opens the same page as the Profile row.
 
 **12.** While resting, the bar shows the countdown and the next set.

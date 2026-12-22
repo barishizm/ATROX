@@ -55,9 +55,12 @@ struct ExerciseDetailView: View {
                     ExerciseImageCarousel(frames: detail.frames)
                 }
                 header(detail, model: model)
+                // Someone who trains it opens the page for their numbers; someone who does not, for how it is done.
+                let isTrained = history?.isEmpty == false
+                if isTrained { yourDataSection }
                 musclesSection(detail)
                 instructionsSection(detail, model: model)
-                yourDataSection
+                if !isTrained { yourDataSection }
                 if let note = detail.scoreNote { scoreNote(note) }
             }
             .padding(Spacing.md)
@@ -212,7 +215,7 @@ struct ExerciseDetailView: View {
                     }
                 }
             }
-            .accessibilityIdentifier("exercise-your-data")
+            .screenIdentifier("exercise-your-data")
         }
     }
 
@@ -255,13 +258,14 @@ struct ExerciseDetailView: View {
         }
         unavailable = false
         created.languageCode = locale.language.languageCode?.identifier == "tr" ? "tr" : "en"
-        model = created
+        // The history decides the order of the page, so it is read before anything is drawn.
         await created.load()
         if let context = await container.makeHistoryContext() {
             let data = ExerciseHistoryModel(ref: ActiveWorkoutView.ref(exerciseID), context: context)
             await data.load()
             history = data
         }
+        model = created
         await loadScore()
     }
 

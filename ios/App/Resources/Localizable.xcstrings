@@ -12666,6 +12666,22 @@
         }
       }
     },
+    "library.section.popular" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popüler"
+          }
+        }
+      }
+    },
     "library.section.recent" : {
       "extractionState" : "stale",
       "localizations" : {

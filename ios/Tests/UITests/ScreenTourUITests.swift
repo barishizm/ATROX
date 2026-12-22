@@ -165,7 +165,8 @@ final class ScreenTourUITests: XCTestCase {
         tap("tab-workout", in: app, scrolls: 0, wait: 20)
         _ = element("workout-streak", in: app).waitForExistence(timeout: 30)
         tap("workout-menu", in: app)
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'library' OR label CONTAINS[c] 'kütüphane' OR label CONTAINS[c] 'exercises' OR label CONTAINS[c] 'hareket'")).firstMatch.tap()
+        let labels = ["library", "kütüphane", "exercises", "hareket"].map { NSPredicate(format: "label CONTAINS[c] %@", $0) }
+        app.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: labels)).firstMatch.tap()
         shot("library", after: 2)
         if tap("library-filter-button", in: app) { shot("library-filter"); app.swipeDown(velocity: .fast) }
         let search = app.searchFields.firstMatch

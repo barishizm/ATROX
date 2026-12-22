@@ -20,9 +20,9 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B6 | P1 | Removing an exercise from a running workout deletes its completed sets at once, with no confirmation and no undo. A full swipe on a set does the same. | `ActiveWorkoutView` header menu, `swipeActions` | open |
 | B7 | P1 | The keypad's last step does not complete the set: after typing the reps the user must close it or find the small circle. | `ActiveWorkoutModel.advance` | open |
 | B8 | P2 | UI tests write favourites and recents of the fake account into the real app's `UserDefaults`. | ILERLEME 2026-12-22 note (3) | open |
-| B9 | P1 | Searching "bench" in the exercise library does not show Barbell Bench Press on the first screen; Bench Jump and Bench Sprint come first. The list has no sense of which exercises people do, and "Recently used" ignores the workout history. | Tour picture `Library-03`; `ExerciseSearch.rank`, `ExerciseLists` | open |
+| B9 | P1 | Searching "bench" in the exercise library does not show Barbell Bench Press on the first screen; Bench Jump and Bench Sprint come first. The list has no sense of which exercises people do, and "Recently used" ignores the workout history. | Tour picture `Library-03`; `ExerciseSearch.rank`, `ExerciseLists` | fixed |
 | B10 | P1 | A lifter with a heavy and a light day of the same lift is told it "has levelled off" while both days go up every two weeks. The text also claims "over your last 24 sessions", the number of all sessions, when the test looks at six weeks. | Tour picture `Analysis-08`; `ProgressAnalyzer.plateau`, `InsightEngine.plateau` | open |
-| B11 | P1 | Settings has no way to Pro: no purchase, no restore, no "manage subscription". The paywall opens only from locked features. | Tour pictures `Profile-04` to `-06` | open |
+| B11 | P3 | Corrected after a second look: the way to Pro is a row at the end of the Profile page, not in Settings, where people look for a subscription. The paywall itself shows name, length, price, trial, renewal, restore, Terms and Privacy. | `ProfileRootView.more`, `PaywallView` | open |
 | B12 | P2 | The Calories options button is 22 × 8 pt to the touch. | Accessibility tree | fixed |
 | B13 | P3 | A page's accessibility identifier replaced the identifiers of its header and footer controls. | Accessibility tree | fixed |
 
@@ -37,6 +37,7 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | U5 | P2 | Large numbers have no grouping ("−3255 kg"), signs read "+0 %". | open |
 | U6 | P2 | Pushed pages and the filter sheet still use the system's glass buttons and material, next to flat pages (decision 16d). | open |
 | U7 | P2 | Light appearance: most screens force a black ground, so the setting changes little. To check screen by screen. | open |
+| U9 | P2 | The exercise score page's distribution chart is unreadable: level labels overlap ("DEVINTADV"), "Median" sits on the axis value, the marker's label is cut to a blue bar. It repeats what the dot field above it says. | open |
 | U8 | P2 | The coach's first consent screen says "a third-party AI service"; the name (DeepSeek) is behind "Read the details". App Review 5.1.2 asks who gets the data before it is sent. The short screen was the user's decision (2026-12-15, see BLOCKED X2). | blocked |
 
 ## Debt

@@ -342,7 +342,10 @@ final class AppContainer {
             access = profile.input.equipmentAccess
         }
         await ThumbnailLoader.shared.configure(storageBaseURL: exerciseImageBaseURL)
-        return LibraryModel(modelContainer: modelContainer, equipmentAccess: access, userId: user?.id, catalogOnly: catalogOnly)
+        return LibraryModel(
+            modelContainer: modelContainer, equipmentAccess: access, userId: user?.id, catalogOnly: catalogOnly,
+            lists: ExerciseLists(userId: user?.id, defaults: .device)
+        )
     }
 
     /// Detail screen of one exercise (catalog slug or custom exercise UUID); nil when there is no local store.

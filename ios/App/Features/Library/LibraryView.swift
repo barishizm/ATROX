@@ -212,6 +212,7 @@ struct LibraryView: View {
         switch kind {
         case .recent: "library.section.recent"
         case .favorites: "library.section.favorites"
+        case .popular: "library.section.popular"
         case .all: "library.section.all"
         case .results: "library.section.results"
         }

@@ -76,15 +76,44 @@ private func ids(_ query: String, _ items: [ExerciseListItem] = sample) -> [Stri
         #expect(ids("squat", items).first == "exact")
     }
 
-    @Test func realCatalogFindsTurkishPushUpWithoutAccents() throws {
-        let catalog = try CatalogPackage.decode(Data(contentsOf: realCatalogURL))
-        let items = catalog.exercises.map { record in
+    private func realItems() throws -> [ExerciseListItem] {
+        try CatalogPackage.decode(Data(contentsOf: realCatalogURL)).exercises.map { record in
             ExerciseListItem(
                 id: record.id, nameEn: record.translations["en"]?.name ?? record.id,
                 nameTr: record.translations["tr"]?.name ?? record.id,
                 aliases: (record.translations["en"]?.aliases ?? []) + (record.translations["tr"]?.aliases ?? []),
-                primaryMuscles: record.primaryMuscles, equipment: record.equipment, isScorable: record.scoringType != "none")
+                primaryMuscles: record.primaryMuscles, equipment: record.equipment, isScorable: record.scoringType != "none",
+                isCore: record.isCore)
         }
+    }
+
+    /// One word means the common lift, not the shortest or alphabetically first name that holds the word.
+    @Test(arguments: [
+        ("bench", "barbell-bench-press-medium-grip"), ("squat", "barbell-full-squat"), ("deadlift", "barbell-deadlift"),
+        ("row", "bent-over-barbell-row"), ("curl", "barbell-curl"), ("pulldown", "wide-grip-lat-pulldown"),
+        ("press", "barbell-bench-press-medium-grip"), ("lateral", "side-lateral-raise"), ("şınav", "pushups"), ("barfiks", "pullups"),
+        ("romen", "romanian-deadlift"), ("omuz", "barbell-shoulder-press"), ("göğüs", "barbell-bench-press-medium-grip"),
+        ("sırt", "bent-over-barbell-row"), ("chest", "barbell-bench-press-medium-grip"),
+    ])
+    func aSingleWordFindsTheCommonLift(query: String, expected: String) throws {
+        let found = ExerciseSearch.rank(query: query, in: try realItems()).prefix(3).map(\.id)
+        #expect(found.contains(expected), "\(query): \(found)")
+    }
+
+    @Test func exercisesTheUserTrainsLeadTheirGroup() throws {
+        let items = try realItems()
+        #expect(ExerciseSearch.rank(query: "bench", in: items, used: ["bench-dips"]).first?.id == "bench-dips")
+        let typed = ExerciseSearch.rank(query: "squat", in: sample, used: ["bench"])
+        #expect(typed.first?.id == "squat", "training something else does not bring it into the results")
+    }
+
+    @Test func everyStapleIsInTheCatalog() throws {
+        let known = Set(try realItems().map(\.id))
+        #expect(ExerciseStaples.ids.filter { !known.contains($0) }.isEmpty)
+    }
+
+    @Test func realCatalogFindsTurkishPushUpWithoutAccents() throws {
+        let items = try realItems()
         #expect(items.count >= 800)
         #expect(ExerciseSearch.rank(query: "bench", in: items).isEmpty == false)
         // Every keystroke of a typed query stays fast on the full catalog.
@@ -164,5 +193,16 @@ private func ids(_ query: String, _ items: [ExerciseListItem] = sample) -> [Stri
         lists.noteUsed((0..<30).map { "e\($0)" })
         #expect(lists.recentIDs.count == ExerciseLists.recentLimit)
         #expect(lists.recentIDs.first == "e29")
+    }
+
+    @Test func eachAccountHasItsOwnListsAndTheFirstTakesOverTheOldSharedOnes() {
+        let defaults = makeDefaults()
+        ExerciseLists(defaults: defaults).toggleFavorite("squat")
+        let first = UUID(), second = UUID()
+        #expect(ExerciseLists(userId: first, defaults: defaults).favoriteIDs == ["squat"])
+        #expect(ExerciseLists(userId: second, defaults: defaults).favoriteIDs.isEmpty)
+        ExerciseLists(userId: second, defaults: defaults).toggleFavorite("bench")
+        #expect(ExerciseLists(userId: first, defaults: defaults).favoriteIDs == ["squat"])
+        #expect(ExerciseLists(userId: second, defaults: defaults).favoriteIDs == ["bench"])
     }
 }

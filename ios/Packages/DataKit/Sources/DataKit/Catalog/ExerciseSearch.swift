@@ -18,11 +18,15 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     let searchText: String
     let foldedNames: [String]
     let words: [String]
+    /// Folded names of the main muscle, for queries such as "omuz".
+    let muscleWords: [String]
+    /// Position among the exercises people do most; lower comes first in search results.
+    let staple: Int
 
     public init(
         id: String, nameEn: String, nameTr: String, aliases: [String] = [],
         primaryMuscles: [String] = [], secondaryMuscles: [String] = [], equipment: String? = nil,
-        isScorable: Bool = false, thumbnailName: String? = nil, isCustom: Bool = false
+        isScorable: Bool = false, thumbnailName: String? = nil, isCustom: Bool = false, isCore: Bool = false
     ) {
         self.id = id
         self.nameEn = nameEn
@@ -37,6 +41,9 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         foldedNames = names
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")
         words = ExerciseSearch.words(of: searchText)
+        muscleWords = primaryMuscles.first.map { MuscleTerms.terms(for: $0).map(SearchFolding.fold) } ?? []
+        // The user's own exercises were made to be used.
+        staple = isCustom ? 0 : ExerciseStaples.rank(of: id, isCore: isCore)
     }
 
     public init(_ exercise: Exercise) {
@@ -46,7 +53,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
             primaryMuscles: exercise.primaryMuscles, secondaryMuscles: exercise.secondaryMuscles,
             equipment: exercise.equipment,
             isScorable: exercise.scoringTypeRaw != "none",
-            thumbnailName: exercise.imagePaths.first.map(ImageNaming.thumb(forFull:))
+            thumbnailName: exercise.imagePaths.first.map(ImageNaming.thumb(forFull:)), isCore: exercise.isCore
         )
     }
 
@@ -107,27 +114,48 @@ public struct ExerciseFilter: Sendable, Equatable {
 public enum ExerciseSearch {
     private struct Scored {
         let item: ExerciseListItem
-        let tier: Int
+        let tier: Tier
+        let used: Bool
         let length: Int
     }
 
-    /// Lower is better. Tiers: 0 name prefix, 1 name word-start, 2 name contains, 3 alias/any word-start,
-    /// 4 alias/any contains, 5 typo-tolerant (one edit per token).
-    enum Tier: Int { case namePrefix, nameWord, nameContains, aliasWord, aliasContains, typo }
+    /// Lower is better: name prefix, name word-start, the main muscle typed out ("omuz"), name contains, alias/any
+    /// word-start, alias/any contains, start of the main muscle's name, typo-tolerant (one edit per token).
+    enum Tier: Int {
+        case namePrefix, nameWord, muscleName, nameContains, aliasWord, aliasContains, muscle, typo
+
+        /// Within a group the exercises people do come first, whatever part of the name matched: a word at the start of
+        /// "Bench Jump" says no more about what was meant than the same word inside "Barbell Bench Press".
+        var group: Int {
+            switch self {
+            case .namePrefix, .nameWord, .muscleName: 0
+            case .nameContains: 1
+            case .aliasWord, .aliasContains: 2
+            case .muscle: 3
+            case .typo: 4
+            }
+        }
+    }
 
     /// Items matching `query` best first; an empty query returns `items` unchanged. Accent, case and Turkish
     /// dotted/dotless i are ignored, so "sinav" finds "Şınav".
-    public static func rank(query: String, in items: [ExerciseListItem]) -> [ExerciseListItem] {
+    /// - Parameter used: exercises the user has trained; they lead the results of their group.
+    public static func rank(query: String, in items: [ExerciseListItem], used: Set<String> = []) -> [ExerciseListItem] {
         let folded = SearchFolding.fold(query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !folded.isEmpty else { return items }
         let tokens = words(of: folded)
         var scored: [Scored] = []
         for item in items {
             guard let tier = tier(of: item, query: folded, tokens: tokens) else { continue }
-            scored.append(Scored(item: item, tier: tier.rawValue, length: item.foldedNames.map(\.count).min() ?? 0))
+            scored.append(Scored(
+                item: item, tier: tier, used: used.contains(item.id), length: item.foldedNames.map(\.count).min() ?? 0
+            ))
         }
         scored.sort {
-            if $0.tier != $1.tier { return $0.tier < $1.tier }
+            if $0.tier.group != $1.tier.group { return $0.tier.group < $1.tier.group }
+            if $0.used != $1.used { return $0.used }
+            if $0.item.staple != $1.item.staple { return $0.item.staple < $1.item.staple }
+            if $0.tier != $1.tier { return $0.tier.rawValue < $1.tier.rawValue }
             if $0.length != $1.length { return $0.length < $1.length }
             return $0.item.id < $1.item.id
         }
@@ -139,9 +167,11 @@ public enum ExerciseSearch {
         let nameWords = item.foldedNames.map(words(of:))
         if nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }
         if tokens.count > 1, nameWords.contains(where: { allTokensPrefix(tokens, in: $0) }) { return .nameWord }
+        if item.muscleWords.contains(query) { return .muscleName }
         if item.foldedNames.contains(where: { $0.contains(query) }) { return .nameContains }
         if item.words.contains(where: { $0.hasPrefix(query) }) || allTokensPrefix(tokens, in: item.words) { return .aliasWord }
         if item.searchText.contains(query) { return .aliasContains }
+        if query.count >= 3, item.muscleWords.contains(where: { $0.hasPrefix(query) }) { return .muscle }
         if tokens.allSatisfy({ token in item.words.contains { fuzzyPrefix(token, of: $0) } }) { return .typo }
         return nil
     }
