@@ -32,6 +32,11 @@ An item is done when its criteria hold, tests exist, it was seen in the simulato
 | 25 | The next day without a weekly plan, on the tab, widgets and shortcuts | 4 | 2 | done |
 | 26 | Rest alert when the app is not on screen | 5 | 1 | done |
 | 27 | Move exercises and make supersets during the workout | 4 | 2 | done |
+| 28 | Packaged food search works and says when it does not (B25) | 5 | 1 | done |
+| 29 | Log again what was eaten before | 4 | 1 | done |
+| 30 | Paywall closes, returns to the feature, no filler (U13, U15) | 4 | 1 | done |
+| 31 | Reduce Motion everywhere, enforced (B27) | 3 | 1 | done |
+| 32 | Lock Screen after the app was killed (B26) | 4 | 1 | done |
 | 18 | App Store listing draft, privacy policy brought up to date | 4 | 2 | drafts written, need the owner |
 
 ## Acceptance criteria
@@ -63,6 +68,7 @@ records, scores and score history are rebuilt.
 
 ## Pick up here
 
-1. Third independent review (items 19 to 27).
-2. VoiceOver order in the live workout, motion with a simulator recording.
-3. Timed sets (planks) cannot be logged: needs a server column, so write the plan to BLOCKED first.
+1. Other network paths that swallow errors with `try?` (B25 was hidden that way): list and check each.
+2. Full UI suite, then the flows of the first run on a recording, frame by frame.
+3. Fourth independent review (items 28 to 32 and whatever follows).
+4. VoiceOver order by hand; every tab without a network.

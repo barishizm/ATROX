@@ -1,12 +1,16 @@
 # ATROX autopilot raporu
 
-Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 10:45. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
+Başlangıç: 22 Aralık 2026 02:20. Dal: `autopilot` (push edilmedi). Son güncelleme: 22 Aralık 13:00. **Çalışma sürüyor; 24 saatlik hedef 23 Aralık 02:20'de doluyor. 04:10 ile 08:16 arasında kullanım sınırı nedeniyle çalışılmadı.**
 
 ## Kısa özet
 
 Uygulama zaten olgundu; bu çalışma onu baştan kurmuyor, zayıf yerlerini bulup düzeltiyor. İlk saatte üç veri kaybı/erişim
 sorunu, set kaydının akışı, hareket araması ve yanlış bir "takıldın" uyarısı düzeltildi. Hesapsız kullanım ve Strong/Hevy'den
-geçmiş aktarma eklendi. Sırada açık görünüm, büyük yazı ve farklı telefon boyutları turu var.
+geçmiş aktarma eklendi. Kilit ekranından set bitirme, açık görünüm, büyük yazı ve
+paketli yiyecek araması sonradan eklendi ya da onarıldı.
+
+**Düzeltme:** 8. maddeye (hesapsız kullanım) ilk raporda "bitti" yazmıştım, yanlıştı. Düğme yalnızca testlerin açtığı bir
+sayfadaydı; gerçek "Başla" yolundaki kayıt sayfasında yoktu. 22 Aralık 11:05'te düzeltildi ve gerçek yolu izleyen bir test eklendi.
 
 **Bilmen gereken bir olay:** İlk test koşum, simülatördeki geliştirici hesabının 50 antrenmanını sildi. Sebep uygulamadaki
 gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günlüğünden geri yükledim ve kontrol ettim: 50 antrenman,
@@ -23,7 +27,7 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 5 | Set kaydı | Tuş takımındaki ✓ seti bitirip dinlenmeyi başlatıyor. Süpersette sıra eşe geçiyor, dinlenme tur sonunda. | Testler + ekran görüntüsü |
 | 6 | Geri al | Silinen veya değiştirilen hareket ve set 6 saniye boyunca geri alınabiliyor. | Testler + ekran görüntüsü |
 | 7 | Yanlış plato uyarısı | Ağır/hafif gün düzeninde ilerleyen kişiye "takıldın" denmiyor. | Testler + ekran görüntüsü |
-| 8 | Hesapsız kullanım | Kayıt ekranında "Hesapsız devam et" var. Sonradan hesap açınca her şey hesaba taşınıyor. Apple'ın 5.1.1(v) kuralı bunu istiyor. | Yarım kalan giriş dahil 6 senaryo testi + ekran görüntüsü |
+| 8 | Hesapsız kullanım | Kayıt ekranında "Hesapsız devam et" var (yukarıdaki düzeltmeye bak). Sonradan hesap açınca her şey hesaba taşınıyor. Apple'ın 5.1.1(v) kuralı bunu istiyor. | Yarım kalan giriş dahil 6 senaryo testi + ekran görüntüsü |
 | 9 | İkinci anket kalktı | Kayıttan sonra tam ekran beslenme anketi açılmıyor; "Günlük hedef belirle"ye basınca geliyor. | Test + ekran görüntüsü |
 | 10 | Düz arama ve sayfalar | Arama alanı listenin üstünde yüzmüyor; küçültülmüş antrenman çubuğu dinlenme süresini ve sıradaki hareketi gösteriyor; 31,25 kg artık 31,2 görünmüyor. | Ekran görüntüsü |
 | 11 | Strong ve Hevy'den aktarma | Dosyayı seç (ya da paylaş menüsünden ATROX'a gönder), emin olunmayan hareketlere bak, ekle. Rekorlar, Güç Skoru ve skorun geçmişi hepsinden hesaplanıyor. İkinci kez eklemiyor, tek dokunuşla geri alınıyor. | 26 test + ekran görüntüsü. Gerçek bir Strong/Hevy dosyasıyla denenmedi; biçimler yayımlanmış örneklerden |
@@ -45,6 +49,17 @@ gerçek bir hataydı (aşağıda 1. madde). Verinin tamamını veritabanı günl
 | 26 | Sessiz kalan dinlenme bildirimi | Antrenman küçültülmüşken veya set kilit ekranından bitirilince "dinlenme bitti" bildirimi hiç gelmiyordu. Artık geliyor ve sıradaki seti söylüyor. | Testler. **Gerçek cihazda dene** |
 | 27 | Canlı antrenmanda sıra ve süperset | Hareketin menüsünden yukarı/aşağı taşınıyor, alttakiyle süperset yapılıyor ya da süpersetten çıkarılıyor. | Testler + ekran görüntüsü |
 
+| 28 | Paketli ürün araması | Kalori sekmesinde ürün araması **hiç çalışmıyordu**: Open Food Facts eski adresi kapatmış (503) ve uygulama bunu "sonuç yok" gibi gösteriyordu. Yeni adrese geçti; Türkçe aramalar da sonuç veriyor. Arama başarısızsa veya sonuç yoksa artık yazıyor ve elle girişi öneriyor. | Canlı sunucuda denendi, testler, ekran görüntüsü |
+| 29 | Daha önce yediklerin | Öğüne yiyecek eklerken kendi kaydettiklerin en üstte; tek dokunuşla tekrar ekleniyor. Önce o öğünde yediklerin geliyor. | Testler + yeni UI testi |
+| 30 | Pro sayfaları | Fotoğrafla kayıt tanıtımında sahte tabak ve boş övgü yerine gerçek bir yemek ve ne yaptığını anlatan metin var. Ödeme sayfasında **Kapat düğmesi yoktu**, eklendi; abone olunca geldiğin yere dönüyor. | UI testi + ekran görüntüsü |
+| 31 | Hareketi Azalt | Onlarca animasyon bu ayarı dinlemiyordu. Artık hepsi dinliyor; kural kod denetimine eklendi. | Kod denetimi. Ayar açıkken gözle bakılmadı |
+| 32 | Uygulama kapalıyken kilit ekranı | "Set tamam" uygulama tamamen kapatılmışken de çalışıyor ve kilit ekranı yenileniyor. | Simülatörde uygulama öldürülerek denendi |
+
+Önerdiğin [Appllama skill](https://github.com/Appllama/appllama-skills)'inin tasarım ölçütleriyle uygulama denetlendi (28 ile 31
+arası oradan çıktı). Kod örnekleri React Native için; ölçütler SwiftUI'ye uygulandı. Araştırma yarısı Appllama Pro üyeliği
+istediği için kullanılmadı. Skill alt sekmelerde yazı istiyor; yalnız ikonlu sekme çubuğu senin kararın olduğu için değişmedi.
+Önerdiğin 14 animasyon kütüphanesinden iOS'a uyan tek kütüphane Lottie; onun için maskotun Lottie dosyaları gerekiyor.
+
 UI testlerinde kalan beş hata kapandı: üçü benim eklediğim bir hataydı (koç onay düğmeleri bulunamıyordu), biri eskimiş bir
 testti, biri de koçun "Uygulandı" çubuğundaki küçük düğmelerdi. Erişilebilirlik denetimi siyah üstüne beyaz yazıyı da "kontrast
 hatası" sayabildiği için artık her uyarıyı ekrandaki piksellerden ölçüyor; sınır yine 4,5:1.
@@ -57,7 +72,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 | Alan | Durum | Not |
 |---|---|---|
 | Arayüz | Büyük ölçüde | Koyu, açık, iPhone SE, büyük yazı ve iPhone 18 Pro Max turları yapıldı. Geri düğmesinde sistemin camı kalıyor |
-| Hareket ve titreşim | Kısmen | Mevcut; Hareketi Azalt destekli. Cihazda bakılacaklar aşağıda |
+| Hareket ve titreşim | Kısmen | Mevcut; Hareketi Azalt her yerde dinleniyor. Cihazda bakılacaklar aşağıda |
 | Sunucu | Var | Supabase; bu çalışmada uzak sunucuya hiçbir şey yazılmadı |
 | Abonelik | Var | StoreKit 2 ve yerel yapılandırma çalışıyor; ödeme ekranı Apple'ın istediklerini gösteriyor |
 | Erişilebilirlik | Kısmen | Otomatik denetim testleri var; elle VoiceOver turu yapılmadı |
@@ -68,7 +83,7 @@ Bağımsız bir inceleyici ilk yedi işi okudu ve 10 hata buldu (ikisi benim ekl
 
 ## Sayılar
 
-Derleme başarılı. Testler: uygulama 542, DataKit 607, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı 10:37'de geçti (28 test; ekran turları normal koşuda atlanır).
+Derleme başarılı. Testler: uygulama 546, DataKit 617, StrengthKit 96, DesignSystem 42, CoachKit 85; hepsi geçiyor. Lint temiz. UI testlerinin tamamı en son 10:37'de geçti (28 test); o zamandan beri eklenen 4 test ayrı ayrı geçti.
 
 ## Gerçek cihazda bakman gerekenler
 

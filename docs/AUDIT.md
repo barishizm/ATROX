@@ -35,6 +35,10 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | B20 | P2 | The coach's "Applied" bar has 19 pt buttons, and its container hid their identifiers. | UI test | fixed |
 | B22 | P1 | No alert at the end of a rest when the workout is minimised or the set was finished from the Lock Screen: only the open workout screen scheduled it. | `scenePhaseChanged` was called from `ActiveWorkoutView` | fixed |
 | B23 | P2 | The "next workout" of the widget is always the first program on rest days, because templates make one program per day. | `TodayModel.resolvePlan` | fixed |
+| B24 | P0 | "Continue without an account" was not on the page real people reach (`AuthAccountView`); only UI tests opened the page that had it. | Real launch without test flags | fixed, with a test on the real path |
+| B25 | P0 | Search for packaged foods finds nothing: `cgi/search.pl` answers 503 (5 of 5), and `try?` turned that into an empty list. | `curl`, 22 Dec 12:44 | fixed: `search.openfoodfacts.org`, errors are shown |
+| B26 | P2 | The Lock Screen could keep showing a finished set: a sync asked for during another returned before it was on screen, and the system may suspend the process then. | `LiveActivityCoordinator.requestSync` | fixed |
+| B27 | P2 | About 60 animations ignored Reduce Motion. | `withAnimation`, `.animation(_, value:)` | fixed, SwiftLint rule `raw_animation` |
 
 ## User experience
 
@@ -52,14 +56,18 @@ Status: open, fixed (commit), blocked, rejected (with reason).
 | U10 | P1 | At accessibility text sizes the coach's consent text lies under its buttons, calendar days break in two, "How did it feel?" runs letter by letter, each set takes four lines. | fixed |
 | U11 | P2 | No way to set how long to rest after an exercise outside the program editor. | fixed |
 | U12 | P2 | Turkish pages say "1 h 04 min", "e1RM", "+10 %". | fixed |
+| U13 | P1 | A paywall opened from a feature has no Close button and stays after subscribing. | fixed |
+| U14 | P2 | The Search tile of the add-food page does nothing; "Most logged" is a fixed list; with the keyboard open one and a half results fit. | fixed |
+| U15 | P2 | The photo offer shows a gradient as a stand-in for a dish and "a range of powerful benefits". | fixed |
+| U16 | P3 | Two names for one thing: "Log in"/"Sign in", "Şimdilik geç"/"Şimdilik atla", "Güç"/"Kuvvet" for the same goal, 18 in all. | fixed |
 
 ## Debt
 
+- `PlanQuizView`, `PlanQuizModel` and `PreSignupAnswers` belong to a route nobody opens. About 200 strings are not used either.
 - Tests that read identifiers under `workout-keypad`, `nutrition-meals` and `muscle-groups` hit the same problem as B13.
 - `ActiveWorkoutModel.cards` is rebuilt for every access; each completed set saves and re-reads the whole workout. To measure.
 - 95 deferred notes in `ERTELENENLER.md` describe finished work; they are history, not a to-do list.
 
 ## Not checked yet
 
-Widgets on the Home Screen, exercise score page, accessibility text sizes, iPhone SE, iPhone 18 Pro Max, Turkish, light
-appearance, VoiceOver order.
+VoiceOver order by hand, landscape, a long flow with Reduce Motion on, behaviour without a network on every tab.

@@ -16,6 +16,8 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 | 08:16 | 08:45 | (Nothing ran between 04:10 and 08:16.) UI tests to green, Lock Screen set completion, second independent review: 13 bugs, all fixed; listing corrected | app 539, DataKit 600, UI suites that failed pass |
 | 08:45 | 10:05 | Light appearance, iPhone SE in Turkish, accessibility text size XL, toolbar glass, percent and duration formats, coach proposals, rest per exercise | app 541, DataKit 601 |
 | 10:05 | 10:45 | Onboarding seen end to end, suggested program, next day in the rotation, widgets, rest alert in the background, order and supersets live. First full green UI run | app 542, DataKit 607, UI 28 |
+| 10:45 | 11:15 | Third independent review and its fixes, guest button on the real sign-up page, Lock Screen after a kill, 14 animation repositories looked at | app 545, DataKit 611 |
+| 12:16 | 13:00 | (Nothing ran between 11:15 and 12:16.) Appllama skill as a checklist: packaged food search repaired, foods logged before, paywall, Reduce Motion, labels; Lock Screen refresh | app 546, DataKit 617, UI: 3 new |
 
 ## Test gate
 
@@ -26,6 +28,6 @@ After a context compaction: re-read docs/AUTOPILOT.md, this file and docs/BACKLO
 - Simulators: iPhone 14 `6167C52B-1138-4104-B243-51175030CB77` (default, holds the user's debug account), iPhone SE 2
   `8908FB29-442A-43EA-9A5F-F4447EC3B102`, iPhone 18 Pro Max `CB9E4CFD-CF99-44C1-AB4C-8774107AEF1B`. One booted at a time.
 - The user's debug store was restored after an accidental wipe; a copy is in `~/Downloads/ATROX-simulator-backup-2026-12-22`.
-- The keep-awake hold lasts 12 hours: ask again around 12:30.
+- The keep-awake hold lasts 12 hours: renewed 12:16, ask again around 23:30.
 - A crash inside SwiftUI right after changing the return type of a shared `View` helper is a stale incremental build: delete
   `DerivedData/ATROX-…/Build/Intermediates.noindex/ATROX.build` and build again before looking for a bug.
