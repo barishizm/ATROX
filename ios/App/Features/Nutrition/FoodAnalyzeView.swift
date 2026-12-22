@@ -33,7 +33,8 @@ struct FoodAnalyzeView: View {
             .task { await model.startIfNeeded() }
             .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .foodAnalysisUnlimited) }
         }
-        .interactiveDismissDisabled(saving)
+        // An estimate costs one of the day's analyses: a stray swipe must not throw it away. Cancel still does.
+        .interactiveDismissDisabled(saving || model.phase == .analyzing || model.phase == .result)
         .screenIdentifier("food-analyze")
     }
 

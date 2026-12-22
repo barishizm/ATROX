@@ -22,6 +22,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     let words: [String]
     /// Words of each folded name, split once instead of on every keystroke.
     let nameWords: [[String]]
+    /// The names written as one word, singular: "pull up", "Pull-Up" and "Pullups" are the same exercise to a person.
+    let joinedNames: [String]
     /// Folded names of the main muscle, for queries such as "omuz".
     let muscleWords: [String]
     /// Position among the exercises people do most; lower comes first in search results.
@@ -46,6 +48,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         let names = [SearchFolding.fold(nameEn), SearchFolding.fold(nameTr)]
         foldedNames = names
         nameWords = names.map(ExerciseSearch.words(of:))
+        joinedNames = nameWords.map(ExerciseSearch.joined)
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")
         words = ExerciseSearch.words(of: searchText)
         muscleWords = primaryMuscles.first.map { MuscleTerms.terms(for: $0).map(SearchFolding.fold) } ?? []
@@ -153,9 +156,10 @@ public enum ExerciseSearch {
         let folded = SearchFolding.fold(query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !folded.isEmpty else { return items }
         let tokens = words(of: folded)
+        let whole = joined(tokens)
         var scored: [Scored] = []
         for item in items {
-            guard let tier = tier(of: item, query: folded, tokens: tokens) else { continue }
+            guard let tier = tier(of: item, query: folded, tokens: tokens, whole: whole) else { continue }
             scored.append(Scored(
                 item: item, tier: tier, used: used.contains(item.id), length: item.foldedNames.map(\.count).min() ?? 0
             ))
@@ -171,8 +175,8 @@ public enum ExerciseSearch {
         return scored.map(\.item)
     }
 
-    static func tier(of item: ExerciseListItem, query: String, tokens: [String]) -> Tier? {
-        if item.foldedNames.contains(query) { return .exactName }
+    static func tier(of item: ExerciseListItem, query: String, tokens: [String], whole: String) -> Tier? {
+        if item.foldedNames.contains(query) || item.joinedNames.contains(whole) { return .exactName }
         if item.foldedNames.contains(where: { $0.hasPrefix(query) }) { return .namePrefix }
         if item.nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }
         if tokens.count > 1, item.nameWords.contains(where: { allTokensPrefix(tokens, in: $0) }) { return .nameWord }
@@ -187,6 +191,12 @@ public enum ExerciseSearch {
 
     private static func allTokensPrefix(_ tokens: [String], in words: [String]) -> Bool {
         tokens.allSatisfy { token in words.contains { $0.hasPrefix(token) } }
+    }
+
+    /// "pull", "ups" → "pullup"
+    static func joined(_ words: [String]) -> String {
+        let text = words.joined()
+        return text.count > 4 && text.hasSuffix("s") && !text.hasSuffix("ss") ? String(text.dropLast()) : text
     }
 
     static func words(of text: String) -> [String] {

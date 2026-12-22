@@ -194,7 +194,11 @@ struct ExerciseDetailView: View {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: Spacing.md) {
                         stat("exercise.detail.bestSet", history?.heaviestText)
-                        stat("exercise.detail.e1rm", history?.bestE1rmText)
+                        if history?.progress.isBodyweightOnly == true {
+                            stat("exprogress.tab.totalReps", history.map { "\($0.progress.points.reduce(0) { $0 + $1.totalReps })" })
+                        } else {
+                            stat("exercise.detail.e1rm", history?.bestE1rmText)
+                        }
                         stat(
                             "exercise.detail.lastPerformed",
                             history?.progress.lastDate.map { $0.formatted(.dateTime.day().month(.abbreviated)) }

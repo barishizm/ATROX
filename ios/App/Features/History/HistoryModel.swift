@@ -117,5 +117,5 @@ final class HistoryModel {
         workout.exercises.map { names[HistoryContext.id(of: $0.ref)] ?? "—" }.joined(separator: ", ")
     }
 
-    func volumeText(of workout: WorkoutSnapshot) -> String { context.weightText(WorkoutSummary.volume(of: workout)) }
+    func volumeText(of workout: WorkoutSnapshot) -> String { context.volumeText(of: workout) }
 }

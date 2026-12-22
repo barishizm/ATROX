@@ -19,8 +19,17 @@ struct HistoryContext: Sendable {
 
     func weightText(_ kg: Double) -> String { WeightFormat.string(kilograms: kg, unit: unit, locale: locale) }
 
-    /// "100 kg × 5" for a set.
-    func setText(_ input: SetInput) -> String { "\(loadText(input.weightKg)) × \(input.reps)" }
+    /// "100 kg × 5" for a set, "× 12" for one without a weight.
+    func setText(_ input: SetInput) -> String {
+        input.weightKg > 0 ? "\(loadText(input.weightKg)) × \(input.reps)" : "× \(input.reps)"
+    }
+
+    /// "5,400 kg", or "90 reps" for a workout of bodyweight exercises, whose volume in kilograms would read 0.
+    func volumeText(of workout: WorkoutSnapshot) -> String {
+        let volume = WorkoutSummary.volume(of: workout)
+        guard volume == 0 else { return weightText(volume) }
+        return LocalizedText.string("history.reps %lld", locale: locale, WorkoutSummary.repetitions(of: workout))
+    }
 
     private func loadText(_ kg: Double) -> String { WeightFormat.load(kilograms: kg, unit: unit, locale: locale) }
 

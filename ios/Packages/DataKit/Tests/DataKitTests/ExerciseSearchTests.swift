@@ -100,6 +100,14 @@ private func ids(_ query: String, _ items: [ExerciseListItem] = sample) -> [Stri
         #expect(found.contains(expected), "\(query): \(found)")
     }
 
+    @Test(arguments: [
+        ("pull up", "pullups"), ("pull-up", "pullups"), ("pullup", "pullups"), ("Pull Ups", "pullups"), ("push up", "pushups"),
+        ("push-ups", "pushups"), ("chinup", "chin-up"), ("chin ups", "chin-up"), ("situp", "sit-up"), ("legpress", "leg-press"),
+    ])
+    func howANameIsSplitDoesNotMatter(query: String, expected: String) throws {
+        #expect(ExerciseSearch.rank(query: query, in: try realItems()).first?.id == expected)
+    }
+
     @Test func exercisesTheUserTrainsLeadTheirGroup() throws {
         let items = try realItems()
         #expect(ExerciseSearch.rank(query: "bench", in: items, used: ["bench-dips"]).first?.id == "bench-dips")

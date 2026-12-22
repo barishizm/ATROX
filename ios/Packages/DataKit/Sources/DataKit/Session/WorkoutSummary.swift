@@ -19,6 +19,8 @@ public struct WorkoutSummary: Sendable, Equatable {
     public let duration: TimeInterval
     /// Σ weight × reps of the sets that count (completed, not warm-up).
     public let totalVolumeKg: Double
+    /// Repetitions of the same sets.
+    public let repetitions: Int
     /// Completed working sets (warm-ups are not counted).
     public let setCount: Int
     public let exerciseCount: Int
@@ -34,6 +36,7 @@ public struct WorkoutSummary: Sendable, Equatable {
         public let volumeDeltaKg: Double
         /// `nil` when the previous volume was zero.
         public let volumePercent: Double?
+        public let repetitionsDelta: Int
         public let setDelta: Int
         public let durationDelta: TimeInterval
     }
@@ -48,6 +51,7 @@ public struct WorkoutSummary: Sendable, Equatable {
         let sets = counted.reduce(0) { $0 + $1.sets.count }
         duration = length
         totalVolumeKg = volume
+        repetitions = Self.repetitions(of: workout)
         setCount = sets
         exerciseCount = counted.filter { !$0.sets.isEmpty }.count
         muscleLoad = Self.muscleLoad(of: counted, muscles: muscles)
@@ -59,6 +63,7 @@ public struct WorkoutSummary: Sendable, Equatable {
             return Comparison(
                 previousDate: previous.startedAt, volumeDeltaKg: volume - before,
                 volumePercent: before > 0 ? (volume - before) / before * 100 : nil,
+                repetitionsDelta: Self.repetitions(of: workout) - Self.repetitions(of: previous),
                 setDelta: sets - Self.workingSets(of: previous).reduce(0) { $0 + $1.sets.count },
                 durationDelta: length - max(0, previous.duration ?? 0)
             )
@@ -76,6 +81,11 @@ public struct WorkoutSummary: Sendable, Equatable {
 
     public static func volume(of workout: WorkoutSnapshot) -> Double {
         workingSets(of: workout).flatMap(\.sets).reduce(0) { $0 + $1.input.weightKg * Double($1.input.reps) }
+    }
+
+    /// Repetitions of the sets that count, for a workout without any weight.
+    public static func repetitions(of workout: WorkoutSnapshot) -> Int {
+        workingSets(of: workout).flatMap(\.sets).reduce(0) { $0 + $1.input.reps }
     }
 
     static func muscleLoad(

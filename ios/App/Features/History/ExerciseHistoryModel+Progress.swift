@@ -1,10 +1,17 @@
 import DataKit
 import Foundation
 
-/// What the exercise screen plots: heaviest set, total volume or best estimated 1RM per session.
-enum ProgressMetric: CaseIterable, Identifiable {
-    case weight, volume, e1rm
+/// What the exercise screen plots per session: heaviest set, total volume or best estimated 1RM; for an exercise that
+/// was never done with a weight, the longest set and all repetitions.
+enum ProgressMetric: Identifiable {
+    case weight, volume, e1rm, bestReps, totalReps
     var id: Self { self }
+
+    static let loaded: [Self] = [.weight, .volume, .e1rm]
+    static let bodyweight: [Self] = [.bestReps, .totalReps]
+
+    /// Volume and repetitions are plain numbers next to a title that names them.
+    var hasWeightUnit: Bool { self == .weight || self == .e1rm }
 }
 
 /// How far back the chart reaches.
@@ -23,6 +30,8 @@ enum ProgressRange: CaseIterable, Identifiable {
 }
 
 extension ExerciseHistoryModel {
+    var metrics: [ProgressMetric] { progress.isBodyweightOnly ? ProgressMetric.bodyweight : ProgressMetric.loaded }
+
     /// One point per session for the selected metric, oldest first, inside the selected range.
     var visiblePoints: [ChartPoint] {
         let unit = context.unit
@@ -31,6 +40,8 @@ extension ExerciseHistoryModel {
             case .weight: ChartPoint(date: point.date, value: unit.value(fromKilograms: point.bestWeightKg))
             case .volume: ChartPoint(date: point.date, value: unit.value(fromKilograms: point.volumeKg))
             case .e1rm: point.e1rmKg.map { ChartPoint(date: point.date, value: unit.value(fromKilograms: $0)) }
+            case .bestReps: ChartPoint(date: point.date, value: Double(point.bestReps))
+            case .totalReps: ChartPoint(date: point.date, value: Double(point.totalReps))
             }
         }
         return Self.window(all, days: range.days, now: now())

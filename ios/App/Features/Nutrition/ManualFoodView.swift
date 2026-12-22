@@ -37,6 +37,13 @@ struct ManualFoodView: View {
         _grams = State(initialValue: input?.grams ?? 0)
     }
 
+    /// Something was typed that a stray swipe would throw away.
+    private var isDirty: Bool {
+        guard let input = editing?.input else { return !name.isEmpty || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
+        return name != input.name || calories != input.calories || protein != input.proteinG || carbs != input.carbsG || fat != input.fatG
+            || grams != (input.grams ?? 0) || meal != input.meal || eatenAt != input.eatenAt
+    }
+
     private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && calories > 0 }
 
     var body: some View {
@@ -72,6 +79,7 @@ struct ManualFoodView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
         }
+        .interactiveDismissDisabled(isDirty)
         .screenIdentifier("manual-food")
     }
 

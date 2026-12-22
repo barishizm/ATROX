@@ -58,6 +58,9 @@ public enum HistoryMath {
         public let e1rmKg: Double?
         public let bestWeightKg: Double
         public let volumeKg: Double
+        /// Most repetitions in one set, and in the whole session.
+        public let bestReps: Int
+        public let totalReps: Int
     }
 
     public struct ExerciseProgress: Sendable, Equatable {
@@ -67,6 +70,9 @@ public enum HistoryMath {
         public let bestE1rmKg: Double?
         public let lastDate: Date?
         public var sessionCount: Int { points.count }
+        /// Never done with a weight: repetitions are the only thing that can grow.
+        public var isBodyweightOnly: Bool { !points.isEmpty && points.allSatisfy { $0.bestWeightKg == 0 } }
+        public var mostReps: Int? { points.map(\.bestReps).max() }
     }
 
     /// Progress from an exercise's sessions (as `WorkoutRepository.history` returns them, newest first). Warm-ups and
@@ -85,7 +91,8 @@ public enum HistoryMath {
                 ExercisePoint(
                     date: session.date, workoutId: session.workoutId, e1rmKg: e1rm,
                     bestWeightKg: counted.map(\.input.weightKg).max() ?? 0,
-                    volumeKg: counted.reduce(0) { $0 + $1.input.weightKg * Double($1.input.reps) }
+                    volumeKg: counted.reduce(0) { $0 + $1.input.weightKg * Double($1.input.reps) },
+                    bestReps: counted.map(\.input.reps).max() ?? 0, totalReps: counted.reduce(0) { $0 + $1.input.reps }
                 )
             )
         }

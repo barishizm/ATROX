@@ -54,6 +54,20 @@ import Testing
         return result
     }
 
+    @Test func anExerciseWithoutWeightShowsRepetitionsEverywhere() async throws {
+        let env = try makeEnv()
+        let workouts = try await seed(env, count: 3, kg: { _ in 0 })
+        let model = ExerciseHistoryModel(ref: bench, context: env.context)
+        await model.load()
+        #expect(model.metrics == ProgressMetric.bodyweight && model.metric == .bestReps)
+        #expect(model.visiblePoints.map(\.value) == [5, 5, 5])
+        #expect(model.heaviestText == "× 5")
+        #expect(env.context.volumeText(of: try #require(workouts.last)) == "5 reps")
+        let detail = WorkoutDetailModel(id: try #require(workouts.last).id, context: env.context, events: env.events)
+        await detail.load()
+        #expect(detail.workDone.value == "5" && detail.workDone.isRepetitions)
+    }
+
     @Test func listPagesNewestFirstWithoutGaps() async throws {
         let env = try makeEnv()
         let seeded = try await seed(env, count: 70)

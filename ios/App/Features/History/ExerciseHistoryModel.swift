@@ -35,6 +35,7 @@ final class ExerciseHistoryModel {
         do {
             sessions = try await context.workouts.history(userId: context.userId, ref: ref, limit: Self.sessionLimit)
             progress = HistoryMath.progress(of: sessions)
+            if !metrics.contains(metric), let first = metrics.first { metric = first }
             marks = try await context.records.current(userId: context.userId, ref: ref)
             failed = false
         } catch {

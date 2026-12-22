@@ -218,28 +218,6 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     @MainActor
-    func testFoodLogging() {
-        let app = launch()
-        tap("nutrition-add-breakfast", in: app, wait: 20)
-        for food in ["add-food-oats", "add-food-banana", "add-food-egg_boiled"] { tap(food, in: app) }
-        tap("add-food-done", in: app, scrolls: 0)
-        shot("diary", after: 1)
-        tap("nutrition-add-breakfast", in: app)
-        shot("logged-before", after: 1)
-        tap("add-food-search", in: app, scrolls: 0)
-        app.textFields["add-food-query"].typeText("yogurt")
-        shot("search", after: 4)
-        app.textFields["add-food-query"].typeText("qzxqzx")
-        shot("nothing-found", after: 4)
-        tap("add-food-search-cancel", in: app, scrolls: 0)
-        shot("search-left", after: 0.6)
-        tap("add-food-camera", in: app, scrolls: 0)
-        shot("photo-offer", after: 1.2)
-        tap("food-promo-unlock", in: app)
-        shot("paywall", after: 1.5)
-    }
-
-    @MainActor
     func testCoach() {
         let app = launch()
         tap("tab-coach", in: app, scrolls: 0, wait: 20)
@@ -486,5 +464,63 @@ final class ScreenTourUITests: XCTestCase {
         shot("welcome", after: 4)
         app.swipeUp()
         shot("welcome-2")
+    }
+}
+
+extension ScreenTourUITests {
+    /// Pull-ups without a belt: repetitions are all there is to see.
+    @MainActor
+    func testBodyweight() {
+        let app = launch(["-uitest-onboarded"], onboarded: false)
+        tap("tab-workout", in: app, scrolls: 0, wait: 20)
+        tap("workout-create", in: app)
+        tap("create-quick-workout", in: app)
+        tap("workout-add-exercise", in: app)
+        let search = app.textFields["library-search"]
+        if search.waitForExistence(timeout: 5) { search.tap(); search.typeText("pull up"); shot("search") }
+        tap("library-row-pullups", in: app, scrolls: 0)
+        tap("library-add-button", in: app)
+        shot("live", after: 1)
+        for (row, reps) in ["9", "8", "7"].enumerated() {
+            tap("set-reps-\(row)", in: app)
+            tap("keypad-\(reps)", in: app, scrolls: 0)
+            tap("keypad-next", in: app, scrolls: 0)
+            if element("rest-primer-later", in: app).waitForExistence(timeout: 1) { tap("rest-primer-later", in: app) }
+        }
+        shot("live-done", after: 1)
+        tap("workout-finish", in: app, scrolls: 0)
+        shot("finish", after: 1)
+        let save = app.buttons["Save"].firstMatch
+        if save.waitForExistence(timeout: 3) { save.tap() }
+        shot("summary", after: 2.5)
+        tap("summary-done", in: app)
+        tap("workout-menu", in: app, wait: 10)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'librar' OR label CONTAINS[c] 'exercises'")).firstMatch.tap()
+        if search.waitForExistence(timeout: 5) { search.tap(); search.typeText("pull up") }
+        tap("library-row-pullups", in: app)
+        pages("detail", in: app, 1)
+        if tap("open-exercise-history", in: app) { shot("history", after: 1.5) }
+    }
+
+    @MainActor
+    func testFoodLogging() {
+        let app = launch()
+        tap("nutrition-add-breakfast", in: app, wait: 20)
+        for food in ["add-food-oats", "add-food-banana", "add-food-egg_boiled"] { tap(food, in: app) }
+        tap("add-food-done", in: app, scrolls: 0)
+        shot("diary", after: 1)
+        tap("nutrition-add-breakfast", in: app)
+        shot("logged-before", after: 1)
+        tap("add-food-search", in: app, scrolls: 0)
+        app.textFields["add-food-query"].typeText("yogurt")
+        shot("search", after: 4)
+        app.textFields["add-food-query"].typeText("qzxqzx")
+        shot("nothing-found", after: 4)
+        tap("add-food-search-cancel", in: app, scrolls: 0)
+        shot("search-left", after: 0.6)
+        tap("add-food-camera", in: app, scrolls: 0)
+        shot("photo-offer", after: 1.2)
+        tap("food-promo-unlock", in: app)
+        shot("paywall", after: 1.5)
     }
 }

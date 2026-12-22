@@ -158,7 +158,7 @@ struct WorkoutDetailView: View {
             }
             HStack(alignment: .top, spacing: Spacing.xl) {
                 WorkoutFigure(value: model.durationText, label: "summary.duration")
-                WorkoutFigure(value: model.volumeText, label: "summary.volume")
+                WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
             }
             .padding(.vertical, Spacing.xs)
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())

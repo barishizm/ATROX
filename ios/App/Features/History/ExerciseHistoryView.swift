@@ -79,7 +79,7 @@ struct ExerciseHistoryView: View {
     // MARK: Tabs, numbers, chart
 
     private func tabs(_ model: ExerciseHistoryModel) -> some View {
-        CapsulePicker(items: ProgressMetric.allCases, selection: Bindable(model).metric, title: title(of:)) { "exercise-metric-\($0)" }
+        CapsulePicker(items: model.metrics, selection: Bindable(model).metric, title: title(of:)) { "exercise-metric-\($0)" }
     }
 
     private func title(of metric: ProgressMetric) -> LocalizedStringKey {
@@ -87,6 +87,8 @@ struct ExerciseHistoryView: View {
         case .weight: "exprogress.tab.weight"
         case .volume: "exprogress.tab.volume"
         case .e1rm: "exprogress.tab.e1rm"
+        case .bestReps: "exprogress.tab.bestReps"
+        case .totalReps: "exprogress.tab.totalReps"
         }
     }
 
@@ -95,11 +97,13 @@ struct ExerciseHistoryView: View {
         case .weight: String(localized: "exprogress.tab.weight", locale: locale)
         case .volume: String(localized: "exprogress.tab.volume", locale: locale)
         case .e1rm: String(localized: "exprogress.tab.e1rm", locale: locale)
+        case .bestReps: String(localized: "exprogress.tab.bestReps", locale: locale)
+        case .totalReps: String(localized: "exprogress.tab.totalReps", locale: locale)
         }
     }
 
     private func summary(_ model: ExerciseHistoryModel) -> some View {
-        let unit = model.metric == .volume ? "" : model.context.unit.symbol
+        let unit = model.metric.hasWeightUnit ? model.context.unit.symbol : ""
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(alignment: .top, spacing: Spacing.xl) {
                 figure("exprogress.current", value: model.currentValue, unit: unit, signed: false)
@@ -143,9 +147,9 @@ struct ExerciseHistoryView: View {
     private func chart(_ model: ExerciseHistoryModel) -> some View {
         let points = model.visiblePoints
         let domain = Self.xDomain(points, days: model.range.days ?? 30, now: model.now())
-        let scale = Self.yScale(max: points.map(\.value).max() ?? 0)
+        let scale = Self.yScale(max: points.map(\.value).max() ?? 0, whole: model.metric == .bestReps || model.metric == .totalReps)
         let picked = scrubbed.flatMap { date in points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) } }
-        let unit = model.metric == .volume ? "" : " " + model.context.unit.symbol
+        let unit = model.metric.hasWeightUnit ? " " + model.context.unit.symbol : ""
         return Chart {
             ForEach(points, id: \.date) { point in
                 AreaMark(x: .value("Date", point.date), y: .value("Value", point.value))
@@ -201,17 +205,18 @@ struct ExerciseHistoryView: View {
             title: descriptorTitle(of: model.metric),
             points: points.map { ChartSeriesPoint(date: $0.date, value: $0.value) },
             yTitle: descriptorTitle(of: model.metric),
-            unit: model.metric == .volume ? "" : model.context.unit.symbol, locale: locale))
+            unit: model.metric.hasWeightUnit ? model.context.unit.symbol : "", locale: locale))
         .accessibilityIdentifier("exercise-e1rm-chart")
     }
 
     /// A y scale that ends on a round gridline above the highest value, so the top point never floats past the last
     /// labelled line: four steps of 1, 2, 2.5 or 5 times a power of ten.
-    static func yScale(max value: Double) -> (top: Double, step: Double) {
+    /// `whole` keeps the lines on whole numbers, for repetitions.
+    static func yScale(max value: Double, whole: Bool = false) -> (top: Double, step: Double) {
         guard value > 0 else { return (100, 25) }
-        let rough = value * 1.05 / 4
+        let rough = whole ? max(1, value * 1.05 / 4) : value * 1.05 / 4
         let power = pow(10, floor(log10(rough)))
-        let step = [1, 2, 2.5, 5, 10].map { $0 * power }.first { $0 >= rough } ?? 10 * power
+        let step = (whole ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map { $0 * power }.first { $0 >= rough } ?? 10 * power
         return (step * ceil(value * 1.05 / step), step)
     }
 
@@ -291,25 +296,5 @@ struct ExerciseHistoryView: View {
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: HitTarget.minimum)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Heaviest set, best e1RM, last trained, session count and the standing records.
-struct ExerciseStatsGrid: View {
-    let model: ExerciseHistoryModel
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
-            StatTile("exercise.detail.bestSet", value: model.heaviestText ?? "—")
-            StatTile("exercise.detail.e1rm", value: model.bestE1rmText ?? "—")
-            StatTile(
-                "exercise.detail.lastPerformed",
-                value: model.progress.lastDate.map { $0.formatted(.dateTime.day().month(.abbreviated)) } ?? "—"
-            )
-            StatTile("exercisehistory.sessions", value: "\(model.progress.sessionCount)")
-            if let volume = model.recordText(.volume) { StatTile("workout.record.volume", value: volume) }
-            if let weight = model.recordText(.weight) { StatTile("workout.record.weight", value: weight) }
-        }
-        .accessibilityIdentifier("exercise-stats")
     }
 }

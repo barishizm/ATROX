@@ -9052,6 +9052,38 @@
         }
       }
     },
+    "exprogress.tab.bestReps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best set"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyi set"
+          }
+        }
+      }
+    },
+    "exprogress.tab.totalReps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All reps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam tekrar"
+          }
+        }
+      }
+    },
     "gate.coach.detail" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10251,6 +10283,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önce devam eden antrenmanı bitir ya da iptal et."
+          }
+        }
+      }
+    },
+    "history.reps %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tekrar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tekrar"
+                }
+              }
+            }
           }
         }
       }
@@ -40735,6 +40807,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set farkı: %@"
+          }
+        }
+      }
+    },
+    "summary.reps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar"
           }
         }
       }

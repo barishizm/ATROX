@@ -76,7 +76,11 @@ struct WorkoutSummaryView: View {
         Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.lg) {
             GridRow {
                 figure(model.durationText, "summary.duration")
-                figure("\(model.volumeText) \(model.unit.symbol)", "summary.volume")
+                if model.summary.totalVolumeKg > 0 {
+                    figure("\(model.volumeText) \(model.unit.symbol)", "summary.volume")
+                } else {
+                    figure("\(model.summary.repetitions)", "summary.reps")
+                }
             }
             GridRow {
                 figure("\(model.summary.setCount)", "summary.sets")
