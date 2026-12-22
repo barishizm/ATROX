@@ -172,6 +172,69 @@ import Testing
         #expect(model.editing?.setId == first.id)
     }
 
+    /// The "done" haptic is promised before the set is saved, so the promise has to match what the tap does.
+    @Test func theCheckKnowsWhetherItWillCompleteTheSet() async throws {
+        let empty = try await makeModel()
+        let blank = try #require(empty.cards.first?.rows.first).id
+        #expect(!empty.willComplete(blank), "it opens the keypad")
+
+        let model = try await makeModel(reps: 8)
+        let first = try #require(model.cards.first?.rows.first).id
+        #expect(model.willComplete(first))
+        await model.beginEditing(first, field: .weight)
+        #expect(model.willComplete(first), "a typed weight goes with the planned repetitions")
+        await model.beginEditing(first, field: .reps)
+        model.pressBackspace()
+        #expect(!model.willComplete(first), "the repetitions were just cleared")
+        await model.toggleComplete(first)
+        #expect(model.completedSetCount == 0)
+        model.press(digit: 6)
+        #expect(model.willComplete(first))
+        await model.toggleComplete(first)
+        #expect(model.completedSetCount == 1)
+        #expect(!model.willComplete(first), "a tap takes it back")
+    }
+
+    /// The boxes hold the target; the hint only says why. VoiceOver still hears the whole sentence.
+    @Test func theHintIsShortAndLeavesTheTargetOut() async throws {
+        let model = try await makeModel()
+        let rationales: [ProgressionRationale] = [
+            .addWeight(incrementKg: 2.5), .addWeightFast(incrementKg: 5), .addRep, .addRepsFast, .holdHard, .recovery, .deload, .addRepBodyweight,
+        ]
+        for rationale in rationales {
+            let suggestion = ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: rationale)
+            let hint = model.hintText(for: suggestion)
+            #expect(!hint.hasPrefix("progression."), "\(rationale) has a text")
+            #expect(!hint.contains("62.5") && hint.count <= 40, "\(hint)")
+        }
+        #expect(model.hintText(for: ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: .addWeight(incrementKg: 2.5))).contains("2.5 kg"))
+    }
+
+    /// The rest bar names the next set, numbers first; an exercise without numbers is only named.
+    @Test func theRestBarSaysWhatComesNext() async throws {
+        let blank = try await makeModel()
+        #expect(blank.upNextText == "Next: Bench Press")
+        let model = try await makeModel(reps: 8)
+        let ids = try #require(model.cards.first?.rows).map(\.id)
+        try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
+        await model.toggleComplete(ids[0])
+        #expect(model.upNextText == "Next: 60 kg × 8 · Bench Press")
+        #expect(!model.allSetsAreDone)
+        for id in ids.dropFirst() { await model.toggleComplete(id) }
+        #expect(model.allSetsAreDone)
+        #expect(model.upNextText == nil)
+    }
+
+    @Test func partnersOfASupersetAreDrawnAsOneBlock() async throws {
+        let model = try await makeModel()
+        await model.addExercise(.catalog("fly"))
+        let ids = model.cards.map(\.id)
+        #expect(!model.joinsNext(ids[0]))
+        await model.supersetWithNext(ids[0])
+        #expect(model.joinsNext(ids[0]))
+        #expect(!model.joinsNext(ids[1]), "nothing below it")
+    }
+
     /// Changing the unit in Settings during a workout reaches the workout screen; the stored weight stays.
     @Test func aNewUnitShowsInTheRunningWorkout() async throws {
         let model = try await makeModel(reps: 5)

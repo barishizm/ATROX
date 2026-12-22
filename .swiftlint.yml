@@ -72,3 +72,10 @@ custom_rules:
     excluded_match_kinds: [comment, doccomment, string]
     message: "Use withMotion or dsAnimation: they respect Reduce Motion."
     severity: error
+  handwritten_curve:
+    name: "Animation curve outside DSMotion"
+    included: 'ios/App/.*\.swift'
+    regex: '(withMotion|dsAnimation|\.animation)\((reduceMotion \? nil : )?\.(snappy|ease|spring|smooth|bouncy|linear|default|interactive)'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use one of the DSMotion curves (docs/DESIGN.md)."
+    severity: error

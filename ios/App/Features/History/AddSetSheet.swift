@@ -249,7 +249,7 @@ private struct RirSlider: View {
                     .frame(width: thumb, height: thumb)
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                     .position(x: x(index), y: 52)
-                    .dsAnimation(.snappy(duration: 0.18), value: index)
+                    .dsAnimation(DSMotion.state, value: index)
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in

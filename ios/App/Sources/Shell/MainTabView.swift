@@ -212,7 +212,7 @@ struct MainTabView: View {
                     }
                     .allowsHitTesting(false)
             }
-            .dsAnimation(.snappy, value: showsMiniBar)
+            .dsAnimation(DSMotion.move, value: showsMiniBar)
             .transition(.opacity)
         }
     }

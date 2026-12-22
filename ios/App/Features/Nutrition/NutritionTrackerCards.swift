@@ -84,7 +84,7 @@ struct WaterCard: View {
                             lineWidth: 1.5
                         )
                 }
-                .dsAnimation(.easeInOut(duration: 1.1), value: level)
+                .dsAnimation(DSMotion.draw, value: level)
             }
             .clipShape(topShape)
             VStack(spacing: Spacing.sm) {
@@ -92,7 +92,7 @@ struct WaterCard: View {
                 Text("nutrition.water.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: amount(model.waterMl)).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: model.waterMl))
-                    .dsAnimation(.snappy, value: model.waterMl)
+                    .dsAnimation(DSMotion.move, value: model.waterMl)
                     .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
                 // Drawn over the water as it rises, so it is lightened from the primary text rather than greyed.
                 Text("nutrition.water.goal \(amount(model.waterGoalMl))").font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
@@ -128,7 +128,7 @@ struct WaterCard: View {
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
-                .dsAnimation(.snappy, value: done)
+                .dsAnimation(DSMotion.move, value: done)
                 .frame(width: 52, height: 52)
                 .background(done ? DSColor.success : DSColor.surfaceRaised, in: Circle())
                 .accessibilityHidden(true)
@@ -147,10 +147,10 @@ struct WaterCard: View {
     private func add(_ ml: Double) {
         Task { await model.addWater(ml: ml); announceTotal() }
         tick += 1
-        withMotion(.snappy) { confirmed = ml }
+        withMotion(DSMotion.move) { confirmed = ml }
         Task {
             try? await Task.sleep(for: .seconds(1.2))
-            withMotion(.snappy) { if confirmed == ml { confirmed = nil } }
+            withMotion(DSMotion.move) { if confirmed == ml { confirmed = nil } }
         }
     }
 

@@ -195,6 +195,6 @@ private struct RecipePressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .dsAnimation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .dsAnimation(DSMotion.state, value: configuration.isPressed)
     }
 }

@@ -68,7 +68,7 @@ struct RecipeCookingView: View {
                         .frame(height: 4)
                 }
             }
-            .dsAnimation(.snappy, value: current)
+            .dsAnimation(DSMotion.move, value: current)
             .accessibilityHidden(true)
         }
         .padding(.horizontal, Spacing.md)
@@ -117,6 +117,6 @@ struct RecipeCookingView: View {
 
     private func go(to step: Int) {
         guard steps.indices.contains(step) else { return }
-        withMotion(.snappy) { index = step }
+        withMotion(DSMotion.move) { index = step }
     }
 }

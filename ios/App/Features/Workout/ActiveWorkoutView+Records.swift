@@ -3,19 +3,19 @@ import DesignSystem
 import SwiftUI
 
 extension ActiveWorkoutView {
-    /// Understated record chip in the "previous" column: trophy, label, one bounce.
-    func recordBadge(_ kind: RecordKind, celebrations: Int) -> some View {
+    /// Understated record chip in the "previous" column: it springs in on the set that broke the record, no other.
+    func recordBadge(_ kind: RecordKind) -> some View {
         Label {
             Text(Self.recordName(kind))
         } icon: {
-            Image(systemName: "trophy.fill").symbolEffect(.bounce, value: celebrations)
+            Image(systemName: "trophy.fill")
         }
         .font(DSFont.numericSmall)
         .labelStyle(RecordLabelStyle())
         .lineLimit(1).minimumScaleFactor(0.6)
         .foregroundStyle(DSColor.highlight)
         .frame(maxWidth: .infinity)
-        .dsTransition(.scale.combined(with: .opacity))
+        .dsTransition(.scale(scale: 0.6).combined(with: .opacity))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("set-record-badge")
     }

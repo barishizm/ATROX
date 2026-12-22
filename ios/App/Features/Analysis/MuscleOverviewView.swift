@@ -62,7 +62,7 @@ struct MuscleOverviewView: View {
         VStack(spacing: Spacing.md) {
             AnatomyFigureView(levels: model.levels, selected: selected) { muscle in
                 Haptics.play(.light)
-                withMotion(.snappy) { selected = selected == muscle ? nil : muscle }
+                withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
             if let selected, let row = model.row(for: selected) {

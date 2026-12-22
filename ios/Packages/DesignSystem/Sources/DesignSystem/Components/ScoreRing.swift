@@ -59,7 +59,7 @@ public struct ScoreRing: View {
         if reduceMotion || !animated {
             shown = score
         } else {
-            withAnimation(.easeOut(duration: 1.1)) { shown = score }
+            withAnimation(DSMotion.draw) { shown = score }
         }
     }
 }

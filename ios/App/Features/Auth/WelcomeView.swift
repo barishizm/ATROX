@@ -115,7 +115,7 @@ struct WelcomeView: View {
             )
             .ignoresSafeArea(edges: .bottom)
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: page)
+        .dsAnimation(DSMotion.state, value: page)
     }
 
     private var pageDots: some View {
@@ -155,7 +155,7 @@ struct WelcomeView: View {
 
     private func jump(to target: Int) {
         guard target != page else { return }
-        if reduceMotion { page = target } else { withMotion(.easeInOut(duration: 0.3)) { page = target } }
+        if reduceMotion { page = target } else { withMotion(DSMotion.move) { page = target } }
     }
 }
 

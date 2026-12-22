@@ -1,0 +1,264 @@
+import DataKit
+import DesignSystem
+import SwiftUI
+
+/// The log itself. Three states of a line, told apart from an arm's length away: what was lifted is written in white with a
+/// green check, the set to do now sits on a band and is the only one with boxes, what is still planned waits in grey.
+extension ActiveWorkoutView {
+    /// Fixed columns; what they leave over goes to "last time", which needs room for "102,5 × 12".
+    private enum Column {
+        static let badge = HitTarget.minimum
+        static let weight: CGFloat = 70
+        static let reps: CGFloat = 50
+        static let rir = HitTarget.minimum
+        static let check = HitTarget.minimum
+        static let gap = Spacing.sm
+    }
+
+    // MARK: Column heads
+
+    /// The unit, and what is weighed where that is not the whole load: the score counts one dumbbell, and one side of a
+    /// plate-loaded leg press.
+    private func weightHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
+        let unit = model.unit.symbol.uppercased()
+        return switch model.item(of: card.ref)?.loadConvention {
+        case "per_side": Text("workout.col.weight.side \(unit)")
+        case "per_hand": Text("workout.col.weight.hand \(unit)")
+        // Pull-ups, dips: only what hangs on the belt.
+        case "bodyweight_plus": Text(verbatim: "+\(unit)")
+        default: Text(verbatim: unit)
+        }
+    }
+
+    @ViewBuilder
+    func columnHeads(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                Text("\(weightHead(card)) × \(Text("workout.col.reps"))").padding(.leading, HitTarget.minimum + Spacing.sm)
+            } else {
+                HStack(spacing: Column.gap) {
+                    // The rows start at the screen's edge, so that the number's whole corner can be tapped.
+                    Text("workout.col.set").frame(width: Column.badge - Spacing.md, alignment: .leading)
+                    Text("workout.col.previous").frame(maxWidth: .infinity)
+                    weightHead(card).frame(width: Column.weight)
+                    Text("workout.col.reps").frame(width: Column.reps)
+                    if showsRir { Text(verbatim: "RIR").frame(width: Column.rir) }
+                    Color.clear.frame(width: Column.check, height: 1)
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            }
+        }
+        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary).textCase(nil)
+    }
+
+    /// Two exercises done in turns share one line down the side, as on the program's page.
+    @ViewBuilder
+    func supersetBar(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        if model.partnerNames(of: card.id) != nil {
+            DSColor.accentFill.frame(width: 3).accessibilityHidden(true)
+        }
+    }
+
+    // MARK: Set row
+
+    func setRow(_ row: ActiveWorkoutModel.SetRow, card: ActiveWorkoutModel.ExerciseCard, isNext: Bool) -> some View {
+        let field = model.editing?.setId == row.id ? model.editing?.keypad.field : nil
+        let index = card.rows.firstIndex(of: row) ?? 0
+        let ink = Ink(isDone: row.isCompleted, isOpen: isNext || field != nil)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                // Two lines: the numbers and the check in reach of each other, then what they are compared with.
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Spacing.sm) {
+                        typeMenu(row, isNext: isNext)
+                        weightField(row, index: index, isEditing: field == .weight, ink: ink)
+                        Text(verbatim: "×").font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
+                        repsField(row, index: index, isEditing: field == .reps, ink: ink)
+                        Spacer(minLength: 0)
+                        checkButton(row, index: index, isNext: isNext)
+                    }
+                    HStack(spacing: Spacing.md) {
+                        previous(row).fixedSize()
+                        if showsRir { rirMenu(row, ink: ink) }
+                    }
+                    .padding(.leading, HitTarget.minimum + Spacing.sm)
+                }
+            } else {
+                HStack(spacing: Column.gap) {
+                    typeMenu(row, isNext: isNext)
+                    previous(row).frame(maxWidth: .infinity)
+                    weightField(row, index: index, isEditing: field == .weight, ink: ink)
+                    repsField(row, index: index, isEditing: field == .reps, ink: ink)
+                    if showsRir { rirMenu(row, ink: ink) }
+                    checkButton(row, index: index, isNext: isNext)
+                }
+            }
+        }
+        .frame(minHeight: HitTarget.button)
+        .dsAnimation(DSMotion.state, value: row.isCompleted)
+        .dsAnimation(DSMotion.state, value: isNext)
+        .dsAnimation(DSMotion.celebrate, value: row.record)
+        .liveRow(leading: 0) {
+            (isNext ? DSColor.surface : Color.clear)
+                .dsAnimation(DSMotion.state, value: isNext)
+                .overlay(alignment: .leading) { supersetBar(card) }
+        }
+        // VoiceOver: complete/undo and delete are reachable from the rotor without finding the small controls.
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: Text(row.isCompleted ? "workout.set.undo" : "workout.set.complete")) {
+            Task { await model.toggleComplete(row.id) }
+        }
+        .accessibilityAction(named: Text("workout.set.delete")) { Task { await model.removeSet(row.id) } }
+    }
+
+    func addSetButton(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        Button { Task { await model.addSet(to: card.id) } } label: {
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "plus").accessibilityHidden(true)
+                Text("workout.set.add")
+            }
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .liveRow { Color.clear.overlay(alignment: .leading) { supersetBar(card) } }
+        .accessibilityIdentifier("workout-add-set")
+    }
+
+    /// What this set was last time, or the record it just broke.
+    @ViewBuilder
+    private func previous(_ row: ActiveWorkoutModel.SetRow) -> some View {
+        if let record = row.record {
+            recordBadge(record)
+        } else {
+            Text(verbatim: row.previousText ?? "—")
+                .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                // Read with the weight, which it is there to compare with.
+                .accessibilityHidden(true)
+        }
+    }
+
+    // MARK: Fields
+
+    /// How the numbers of a line are written.
+    private struct Ink {
+        let isDone: Bool
+        /// The set to do now, or the one being typed in: its numbers stand in boxes.
+        let isOpen: Bool
+
+        var text: Color { isDone || isOpen ? DSColor.textPrimary : DSColor.textSecondary }
+        var box: Color { isOpen && !isDone ? DSColor.surfaceOverlay : .clear }
+    }
+
+    private func showPlates(_ row: ActiveWorkoutModel.SetRow) {
+        Haptics.play(.medium)
+        plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+    }
+
+    private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
+        field(isEditing ? liveText(model.editing) : (row.isBlank && row.weightText == "0" ? "–" : row.weightText), active: isEditing, ink: ink, width: Column.weight)
+            .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
+            .onLongPressGesture(minimumDuration: 0.4) { showPlates(row) }
+            .accessibilityAction(named: "plates.title") { showPlates(row) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
+            .accessibilityValue(row.weightText)
+            .accessibilityHint(row.previousText.map { Text("workout.field.previous \($0)") } ?? Text(verbatim: ""))
+            .accessibilityIdentifier("set-weight-\(index)")
+    }
+
+    private func repsField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
+        field(isEditing ? liveText(model.editing) : (row.isBlank ? "–" : row.repsText), active: isEditing, ink: ink, width: Column.reps)
+            .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("workout.field.reps")
+            .accessibilityValue(row.repsText)
+            .accessibilityIdentifier("set-reps-\(index)")
+    }
+
+    private func liveText(_ editing: ActiveWorkoutModel.Editing?) -> String {
+        editing?.keypad.displayText(decimalSeparator: model.decimalSeparator) ?? ""
+    }
+
+    private func field(_ text: String, active: Bool, ink: Ink, width: CGFloat) -> some View {
+        Text(verbatim: text)
+            .font(DSFont.numericMedium)
+            .foregroundStyle(active ? DSColor.onAccent : ink.text)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(width: typeSize.isAccessibilitySize ? nil : width)
+            .frame(minWidth: width, minHeight: HitTarget.minimum)
+            .background(active ? DSColor.accentFill : ink.box, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .contentShape(Rectangle())
+    }
+
+    private func typeMenu(_ row: ActiveWorkoutModel.SetRow, isNext: Bool) -> some View {
+        Menu {
+            ForEach(SetType.allCases, id: \.self) { type in
+                Button { Task { await model.setType(row.id, type) } } label: {
+                    if type == row.type { Label(Self.typeName(type), systemImage: "checkmark") } else { Text(Self.typeName(type)) }
+                }
+            }
+        } label: {
+            Text(verbatim: row.badge)
+                .font(DSFont.numericMedium)
+                .foregroundStyle(isNext || row.type != .working ? DSColor.accent : DSColor.textSecondary)
+                .padding(.leading, Spacing.md)
+                .frame(minWidth: Column.badge, minHeight: HitTarget.minimum, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("workout.set.type")
+        .accessibilityValue(row.type == .working ? Text(verbatim: row.badge) : Text(Self.typeName(row.type)))
+        .accessibilityIdentifier("set-type-\(row.badge)")
+    }
+
+    private func rirMenu(_ row: ActiveWorkoutModel.SetRow, ink: Ink) -> some View {
+        Menu {
+            Button("workout.rir.none") { Task { await model.setRir(row.id, nil) } }
+            ForEach(0...5, id: \.self) { value in
+                Button(String(value)) { Task { await model.setRir(row.id, value) } }
+            }
+        } label: {
+            // Without the column head above it, the number says what it is.
+            Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (row.rir.map(String.init) ?? "–"))
+                .font(DSFont.numericSmall).foregroundStyle(ink.isOpen ? DSColor.textPrimary : DSColor.textSecondary)
+                .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : 0)
+                .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
+                .background(ink.box, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("RIR")
+        .accessibilityValue(row.rir.map { Text(verbatim: String($0)) } ?? Text("workout.rir.none"))
+    }
+
+    private func checkButton(_ row: ActiveWorkoutModel.SetRow, index: Int, isNext: Bool) -> some View {
+        Button {
+            // "Done" is only felt when the set really gets done: an empty one opens the keypad instead.
+            if model.willComplete(row.id) { Haptics.play(.success) } else if row.isCompleted { Haptics.play(.light) }
+            Task { await model.toggleComplete(row.id) }
+        } label: {
+            Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
+                .font(.system(.title, weight: isNext ? .semibold : .regular))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                // Without repetitions the ring cannot be ticked yet; it does not shine as if it could.
+                .foregroundStyle(row.isCompleted ? DSColor.success : (isNext && !row.isBlank ? DSColor.accent : DSColor.textTertiary))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: Column.check, height: HitTarget.button)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
+        .accessibilityIdentifier("set-complete-\(index)")
+    }
+}
+
+extension View {
+    /// A row of the live workout's log: straight on the black ground, full width, no separators, no gaps.
+    func liveRow(leading: CGFloat = Spacing.md, @ViewBuilder background: () -> some View = { Color.clear }) -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: leading, bottom: 0, trailing: Spacing.md))
+            .listRowBackground(background())
+            .listRowSeparator(.hidden)
+    }
+}

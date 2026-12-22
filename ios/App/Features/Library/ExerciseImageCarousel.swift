@@ -32,7 +32,7 @@ struct ExerciseImageCarousel: View {
         .aspectRatio(4.0 / 3.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .overlay(alignment: .bottom) { indicator }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: index)
+        .animation(reduceMotion ? nil : DSMotion.draw, value: index)
         .contentShape(Rectangle())
         .onTapGesture { paused.toggle() }
         .gesture(

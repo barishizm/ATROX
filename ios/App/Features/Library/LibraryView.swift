@@ -105,7 +105,7 @@ struct LibraryView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let onAdd, !singleSelection, model.selectionCount > 0 { addBar(model, onAdd: onAdd) }
         }
-        .dsAnimation(.snappy(duration: 0.25), value: model.selectionCount > 0)
+        .dsAnimation(DSMotion.state, value: model.selectionCount > 0)
     }
 
     /// Slides in with the first pick, so it never covers a row for nothing.

@@ -20,6 +20,14 @@ extension View {
     }
 }
 
+extension View {
+    /// Ground of a bar docked at the bottom edge. It is longer than the bar by itself: a background that asks for the safe
+    /// area is a few frames late under the home indicator while the bar is moving.
+    func dockGround(_ color: Color) -> some View {
+        background(alignment: .top) { color.padding(.bottom, -Spacing.xxl) }
+    }
+}
+
 /// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.
 struct WorkoutHeader<Controls: View>: View {
     let title: Text
@@ -57,7 +65,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
         HStack(spacing: 0) {
             ForEach(items) { item in
                 let selected = selection == item
-                Button { withMotion(.snappy) { selection = item } } label: {
+                Button { withMotion(DSMotion.move) { selection = item } } label: {
                     Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .padding(.horizontal, Spacing.xs)
@@ -153,7 +161,7 @@ struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .dsAnimation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
     }
 }
 
@@ -162,7 +170,7 @@ struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(DSColor.textPrimary.opacity(configuration.isPressed ? 0.08 : 0))
-            .dsAnimation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
     }
 }
 

@@ -85,7 +85,7 @@ struct RestoreOverlay: View {
                 RestoreProgressView(progress: progress) { wasLeft = true; isShown = false }.transition(.opacity)
             }
         }
-        .dsAnimation(.easeOut(duration: 0.25), value: isShown)
+        .dsAnimation(DSMotion.state, value: isShown)
         .task(id: progress != nil) {
             guard progress != nil, !wasLeft else { return isShown = false }
             // A new account has nothing to download and is through in a moment.

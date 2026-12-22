@@ -557,7 +557,7 @@ private struct PlateChips: View {
             }
         }
         .padding(.vertical, Spacing.xs)
-        .dsAnimation(.snappy, value: owned)
+        .dsAnimation(DSMotion.move, value: owned)
     }
 }
 

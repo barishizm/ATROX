@@ -57,7 +57,7 @@ struct RecipeDetailView: View {
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top > Self.heroHeight - 120
         } action: { _, visible in
-            withMotion(.easeInOut(duration: 0.2)) { titleVisible = visible }
+            withMotion(DSMotion.state) { titleVisible = visible }
         }
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle(Text(verbatim: titleVisible ? text.name : ""))
@@ -279,7 +279,7 @@ struct RecipeDetailView: View {
     private func servingsButton(_ systemImage: String, label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.play(.selection)
-            withMotion(.snappy) { action() }
+            withMotion(DSMotion.move) { action() }
         } label: {
             Image(systemName: systemImage)
                 .font(.callout.weight(.bold))
@@ -326,7 +326,7 @@ struct RecipeDetailView: View {
         let done = doneSteps.contains(index)
         return Button {
             Haptics.play(.selection)
-            withMotion(.snappy(duration: 0.25)) {
+            withMotion(DSMotion.state) {
                 if done { doneSteps.remove(index) } else { doneSteps.insert(index) }
             }
         } label: {

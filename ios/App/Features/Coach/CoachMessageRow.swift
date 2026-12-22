@@ -201,7 +201,7 @@ struct TypingIndicator: View {
             ForEach(0..<3, id: \.self) { index in
                 Circle().fill(DSColor.textTertiary).frame(width: 8, height: 8)
                     .opacity(reduceMotion || phase ? 1 : 0.3)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever().delay(Double(index) * 0.2), value: phase)
+                    .animation(reduceMotion ? nil : DSMotion.loop(0.6).delay(Double(index) * 0.2), value: phase)
             }
         }
         .padding(.vertical, Spacing.sm)

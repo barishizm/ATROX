@@ -58,7 +58,7 @@ struct NutritionOnboardingView: View {
     }
 
     private func advance(_ change: () -> Void) {
-        withMotion(.easeInOut(duration: 0.2)) { change() }
+        withMotion(DSMotion.state) { change() }
     }
 
     private func finish() {

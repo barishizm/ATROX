@@ -80,9 +80,9 @@ public struct AnatomyFigureView: View {
             }
         }
         .compositingGroup()
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: intensities)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: levels)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selected)
+        .animation(reduceMotion ? nil : DSMotion.state, value: intensities)
+        .animation(reduceMotion ? nil : DSMotion.state, value: levels)
+        .animation(reduceMotion ? nil : DSMotion.state, value: selected)
         .accessibilityHidden(true)
     }
 

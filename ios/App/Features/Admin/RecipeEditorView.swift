@@ -68,7 +68,7 @@ struct RecipeEditorView: View {
             .onChange(of: pickedItem) { _, item in
                 Task {
                     guard let data = try? await item?.loadTransferable(type: Data.self) else { return }
-                    withMotion(.snappy) { photo = AdminSaveModel.jpeg(from: data) }
+                    withMotion(DSMotion.move) { photo = AdminSaveModel.jpeg(from: data) }
                 }
             }
         }
@@ -148,7 +148,7 @@ struct RecipeEditorView: View {
         return HStack(spacing: Spacing.xs) {
             if photo != nil {
                 Button {
-                    withMotion(.snappy) { photo = nil; pickedItem = nil }
+                    withMotion(DSMotion.move) { photo = nil; pickedItem = nil }
                 } label: {
                     Image(systemName: "arrow.uturn.backward").glassIcon()
                 }

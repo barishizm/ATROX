@@ -54,9 +54,10 @@ Every animation answers one of these questions. If it answers none, it is remove
 |---|---|---|
 | `DSMotion.press` | snappy 0.15 s | the finger is on it |
 | `DSMotion.state` | snappy 0.2 s | something changed where it is: check, selection, colour, number |
-| `DSMotion.move` | snappy (0.35 s) | something moved, came or went: bars, rows, scrolling to the next set |
-| `DSMotion.draw` | ease out 0.6 s | data drawn once when it appears: score, ring, chart |
-| `DSMotion.celebrate` | spring, a little bounce | records, streaks, ranks |
+| `DSMotion.move` | snappy 0.35 s | something moved, came or went: bars, rows, scrolling to the next set |
+| `DSMotion.draw` | ease out 0.7 s | data drawn once when it appears: score, ring, chart |
+| `DSMotion.celebrate` | spring 0.5 / 0.65 | records, streaks, ranks; the only one that overshoots |
+| `DSMotion.loop(_:)` | ease in and out, forever | something is still running: thinking, listening, the mascot |
 
 Rules:
 

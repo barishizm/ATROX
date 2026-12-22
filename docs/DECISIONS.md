@@ -31,3 +31,9 @@ Decisions made during the autopilot run (started 2026-12-22 02:20). Product deci
 | B2 | Continue on the existing `autopilot` branch (head of the open PR #134); commits stay local. | AUTOPILOT.md names the branch and forbids pushing. |
 | B3 | Tests run locally, one simulator at a time (A2 and A3 still hold). | "Build, run tests" and "never push". |
 | B4 | A7 (what the user settled) still holds: tab order, icon-only tab bar, Set Ekle flow, Calories colours, purple chart, anatomy figure, `TextTabs`, handwritten greeting, mascot. | Those are the user's decisions, not open design questions. |
+| B5 | Tests and tours run on their own simulator ("ATROX Autopilot iPhone 14"), never on the one with the user's debug account. | A tour started at 18:42 drove the real store: iOS launched the freshly installed app in the background without arguments just before the test launch, and that process stayed. It saved a 41-second workout there (BLOCKED X10). |
+| B6 | Durations and curves come from `DSMotion` (press 0.15, state 0.2, move 0.35, draw 0.7, celebrate, loop); a SwiftLint rule rejects curves written by hand in the app. | About 50 hand-written curves with almost the same values. |
+| B7 | A haptic is played for what a tap really did: success only when the set gets done, selection for keypad digits, one pattern per tap. | The success tap also came when an empty set only opened the keypad, and twice for a record. |
+| B8 | The keypad is a `Grid`, not a `LazyVGrid`. | Lazy cells ignore the panel's transition: on the recording the keys appeared in place and the panel slid in behind them. |
+| B9 | The two SwiftUI skills the user suggested are read and distilled into DESIGN.md; the agents-never-sleep harness is not used, only its "park, don't ask" idea. | AUTOPILOT.md already defines the loop. |
+| B10 | The next set keeps its plain ring. A check mark inside it was tried and removed. | It drew itself twice when tapped and read as "already done". |

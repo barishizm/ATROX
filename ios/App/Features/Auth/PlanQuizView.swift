@@ -35,7 +35,7 @@ struct PlanQuizView: View {
             .scrollBounceBehavior(.basedOnSize)
             if !model.isBlocked { footer }
         }
-        .dsAnimation(.easeInOut(duration: 0.25), value: model.step)
+        .dsAnimation(DSMotion.state, value: model.step)
         .background(DSColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: model.step) { nameFocused = false }
@@ -608,7 +608,7 @@ private struct BuildingPlanView: View {
             try? await Task.sleep(for: .seconds(Self.duration / Double(frames)))
             // Ease out so the last percent points do not crawl.
             let t = Double(frame) / Double(frames)
-            withMotion(.linear(duration: Self.duration / Double(frames))) { progress = 1 - pow(1 - t, 1.6) }
+            withMotion(.linear(duration: Self.duration / Double(frames))) { progress = 1 - pow(1 - t, 1.6) } // swiftlint:disable:this handwritten_curve
         }
         progress = 1
         Haptics.play(.success)

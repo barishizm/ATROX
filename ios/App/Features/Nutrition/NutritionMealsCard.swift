@@ -77,7 +77,7 @@ private struct MealBadge: View {
                 Circle().trim(from: 0, to: min(share, 1))
                     .stroke(share > 1 ? DSColor.warning : tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .dsAnimation(.easeOut(duration: 0.6), value: share)
+                    .dsAnimation(DSMotion.draw, value: share)
             }
             Image(image).resizable().scaledToFit().frame(width: 30, height: 30)
         }

@@ -307,7 +307,7 @@ private struct VolumeCard: View {
     var body: some View {
         AnalysisCard("progress.volume.title", identifier: "progress-volume") {
             ChipMenu(label: Text(stacked ? "progress.volume.mode.muscle" : "progress.volume.mode.total")) {
-                Picker("progress.volume.mode", selection: $stacked.animation(.snappy)) {
+                Picker("progress.volume.mode", selection: $stacked.motion()) {
                     Text("progress.volume.mode.total").tag(false)
                     Text("progress.volume.mode.muscle").tag(true)
                 }

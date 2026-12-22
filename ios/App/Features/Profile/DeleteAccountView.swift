@@ -29,7 +29,7 @@ struct DeleteAccountView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { if account.deletionStep == nil { account.beginDeletion() } }
         .onDisappear { account.cancelDeletion() }
-        .dsAnimation(.snappy, value: account.deletionStep)
+        .dsAnimation(DSMotion.move, value: account.deletionStep)
         .manageSubscriptionsSheet(isPresented: $showsSubscriptions)
         .screenIdentifier("delete-account-screen")
     }

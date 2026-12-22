@@ -23,6 +23,8 @@ final class ActiveWorkoutModel {
         let isCompleted: Bool
         /// The most important record this completed set broke (weight > e1RM > volume > reps); nil if none.
         var record: RecordKind?
+        /// Nothing entered yet; zero repetitions are not a set.
+        var isBlank: Bool { !isCompleted && repsText == "0" }
     }
 
     /// A record shown on a set. It holds only while the set still has the values that earned it.
@@ -40,6 +42,8 @@ final class ActiveWorkoutModel {
         let rows: [SetRow]
         /// One sentence explaining the pre-filled target (P043); nil without history.
         var suggestionText: String?
+        /// Why the numbers in the boxes are what they are, in a few words; the full sentence is for VoiceOver.
+        var hintText: String?
     }
 
     /// A catalog or custom exercise with its movement pattern (for "similar" suggestions).
@@ -65,7 +69,7 @@ final class ActiveWorkoutModel {
     private(set) var editing: Editing?
     /// An e1RM record that jumped more than 12% above the previous best, waiting for "Did you enter this set correctly?".
     var recordToConfirm: PersonalRecordHit?
-    /// Bumped on every celebrated record; the view plays its animation and haptic on change.
+    /// Counts the celebrated records of this session.
     var recordCelebrations = 0
     @ObservationIgnored var recordBadges: [UUID: RecordBadge] = [:]
     /// Every record hit of this workout, for the summary screen (unconfirmed ones are dropped there).
@@ -141,7 +145,8 @@ final class ActiveWorkoutModel {
             return ExerciseCard(
                 id: exercise.id, ref: exercise.ref, name: name(of: exercise.ref), notes: exercise.notes,
                 supersetGroup: exercise.supersetGroup, rows: rows,
-                suggestionText: session.suggestions[exercise.id].map(suggestionText(for:))
+                suggestionText: session.suggestions[exercise.id].map(suggestionText(for:)),
+                hintText: session.suggestions[exercise.id].map(hintText(for:))
             )
         }
     }
@@ -161,6 +166,7 @@ final class ActiveWorkoutModel {
     }
 
     var totalSetCount: Int { shownWorkout?.exercises.flatMap(\.sets).count ?? 0 }
+    var allSetsAreDone: Bool { totalSetCount > 0 && completedSetCount == totalSetCount }
 
     func exerciseId(ofSet setId: UUID) -> UUID? {
         session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }?.id
@@ -194,26 +200,6 @@ final class ActiveWorkoutModel {
             .replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
-    /// "Target 62.5 kg × 8. Last time …" in the user's language (P043).
-    func suggestionText(for suggestion: ProgressionSuggestion) -> String {
-        let target = suggestion.weightKg > 0
-            ? "\(weightText(kg: suggestion.weightKg)) \(unit.symbol) × \(suggestion.reps)" : "\(suggestion.reps)"
-        let reason: String
-        switch suggestion.rationale {
-        case .addWeight(let kg): reason = LocalizedText.text("progression.addWeight \(increment(kg))", locale: locale)
-        case .addWeightFast(let kg): reason = LocalizedText.text("progression.addWeightFast \(increment(kg))", locale: locale)
-        case .addRep: reason = LocalizedText.text("progression.addRep", locale: locale)
-        case .addRepsFast: reason = LocalizedText.text("progression.addRepsFast", locale: locale)
-        case .holdHard: reason = LocalizedText.text("progression.holdHard", locale: locale)
-        case .recovery: reason = LocalizedText.text("progression.recovery", locale: locale)
-        case .deload: reason = LocalizedText.text("progression.deload", locale: locale)
-        case .addRepBodyweight: reason = LocalizedText.text("progression.addRepBodyweight", locale: locale)
-        }
-        return LocalizedText.text("progression.target \(target) \(reason)", locale: locale)
-    }
-
-    private func increment(_ kg: Double) -> String { "\(weightText(kg: kg)) \(unit.symbol)" }
-
     func previousText(_ input: SetInput) -> String {
         input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) × \(input.reps)" : "× \(input.reps)"
     }
@@ -229,6 +215,14 @@ final class ActiveWorkoutModel {
     func completeFromLockScreen(_ setId: UUID) async {
         guard isActive, session.set(setId)?.input.isCompleted == false else { return }
         await toggleComplete(setId)
+    }
+
+    /// Whether a tap on the check completes this set: it takes a done one back, and asks an empty one for its numbers.
+    func willComplete(_ setId: UUID) -> Bool {
+        guard let input = session.set(setId)?.input, !input.isCompleted else { return false }
+        guard let editing, editing.setId == setId else { return input.reps > 0 }
+        guard keypadIsValid else { return false }
+        return editing.keypad.field == .reps || input.reps > 0
     }
 
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
@@ -305,12 +299,24 @@ final class ActiveWorkoutModel {
         )
     }
 
+    /// The set that follows: whose, and what to lift (nil while its numbers are still empty).
+    private var nextUp: (name: String, target: String?)? {
+        guard let next = order?.current, let input = session.set(next)?.input,
+              let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } }) else { return nil }
+        return (name(of: exercise.ref), input.reps > 0 ? targetText(input) : nil)
+    }
+
     /// "Bench Press, 80 kg × 8": what the notification says to do next.
     private var nextSetText: String {
-        guard let next = order?.current, let input = session.set(next)?.input, input.reps > 0,
-              let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } })
-        else { return LocalizedText.text("workout.rest.done.body", locale: locale) }
-        return "\(name(of: exercise.ref)), \(targetText(input))"
+        guard let nextUp, let target = nextUp.target else { return LocalizedText.text("workout.rest.done.body", locale: locale) }
+        return "\(nextUp.name), \(target)"
+    }
+
+    /// "Next: 80 kg × 8 · Bench Press" in the rest bar: the numbers first, so a long name never pushes them out.
+    var upNextText: String? {
+        guard let nextUp else { return nil }
+        guard let target = nextUp.target else { return LocalizedText.text("workout.rest.upnext.exercise \(nextUp.name)", locale: locale) }
+        return LocalizedText.text("workout.rest.upnext \(target) \(nextUp.name)", locale: locale)
     }
 
     /// What the Lock Screen offers to log, or nil when the numbers have to be filled in first: an exercise done for the
@@ -475,6 +481,13 @@ final class ActiveWorkoutModel {
 
     /// Whether the rest of this exercise is kept in the program it comes from.
     func restIsPlanned(_ exerciseId: UUID) -> Bool { session.programRest[exerciseId] != nil }
+
+    /// Whether the exercise below alternates with this one: the two are drawn as one block.
+    func joinsNext(_ exerciseId: UUID) -> Bool {
+        guard let exercises = session.workout?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseId }),
+              index + 1 < exercises.count else { return false }
+        return order?.partners(of: exerciseId).contains(exercises[index + 1].id) == true
+    }
 
     /// The exercise below, when it is not trained together with this one yet.
     func supersetCandidate(for exerciseId: UUID) -> String? {

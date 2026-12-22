@@ -198,7 +198,7 @@ struct LevelAvatar<Picture: View>: View {
 
     private func animate() {
         let target = progress.map { max($0.fraction, 0.02) } ?? 0
-        if reduceMotion { shown = target } else { withMotion(.easeOut(duration: 0.9)) { shown = target } }
+        if reduceMotion { shown = target } else { withMotion(DSMotion.draw) { shown = target } }
     }
 }
 

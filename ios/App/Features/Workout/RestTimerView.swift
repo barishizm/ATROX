@@ -2,78 +2,94 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Rest countdown above the keypad: the clock large enough to read from the bench, a line that runs out with the time,
-/// −15 / +15 and skip.
+/// The bar of a running rest: the clock large enough to read from the bench, what to lift when it is over, and a line that
+/// runs out with the time.
 struct RestTimerView: View {
     let timer: RestTimerController
+    /// "Next: 62.5 kg × 6 · Bent Over Barbell Row"
+    let next: String?
 
     var body: some View {
-        if timer.isRunning {
-            VStack(spacing: 0) {
-                TimelineView(.animation(minimumInterval: 0.1)) { context in
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            DSColor.surfaceOverlay
-                            DSColor.accent.frame(width: proxy.size.width * timer.fraction(at: context.date))
-                        }
-                    }
+        VStack(spacing: 0) {
+            TimelineView(.animation(minimumInterval: 0.1)) { context in
+                DSColor.surfaceOverlay
+                    .overlay { DSColor.accent.scaleEffect(x: timer.fraction(at: context.date), anchor: .leading) }
                     .frame(height: 3)
-                }
-                .accessibilityHidden(true)
-                HStack(spacing: Spacing.sm) {
-                    TimelineView(.periodic(from: .now, by: 0.25)) { context in clock(at: context.date) }
-                    Spacer(minLength: 0)
+            }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 0) {
+                    RestClock(timer: timer, size: 44)
+                    Spacer(minLength: Spacing.sm)
                     stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus")
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
                     Button { Task { await timer.skip() } } label: {
                         Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.accent)
                             .lineLimit(1).fixedSize()
                             .padding(.horizontal, Spacing.md)
-                            .frame(minHeight: HitTarget.button)
+                            .frame(minHeight: HitTarget.minimum)
                             .background(DSColor.surfaceOverlay, in: Capsule())
-                            .contentShape(Capsule())
+                            .frame(minHeight: HitTarget.button)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PressScaleStyle())
+                    .padding(.leading, Spacing.sm)
                     .accessibilityIdentifier("rest-skip")
                 }
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .padding(.horizontal, Spacing.md)
-                .padding(.vertical, Spacing.sm)
+                if let next {
+                    Text(verbatim: next).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                        .lineLimit(1).truncationMode(.tail)
+                        .accessibilityIdentifier("rest-next")
+                }
             }
-            .background(DSColor.surface)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("rest-timer")
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .padding(.horizontal, Spacing.md)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.sm)
         }
-    }
-
-    private func clock(at date: Date) -> some View {
-        let text = ActiveWorkoutFormat.clock(timer.remaining(at: date).rounded(.up))
-        return Text(verbatim: text)
-            .dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .task(id: timer.run?.endsAt) { await tickUntilDue() }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("workout.rest.title")
-            .accessibilityValue(text)
-            .accessibilityIdentifier("rest-ring")
+        .dockGround(DSColor.surface)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("rest-timer")
     }
 
     private func stepButton(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
-            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
                 .frame(minWidth: HitTarget.button, minHeight: HitTarget.button)
-                .background(DSColor.surfaceOverlay, in: Capsule())
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityIdentifier(id)
     }
+}
 
-    /// Backup for the controller's own waiter: makes sure the ring settles when the time is up.
+/// The seconds that are left, in the rest bar and in the keypad's header.
+struct RestClock: View {
+    let timer: RestTimerController
+    let size: CGFloat
+    /// The time at which the bar leaves: the last picture stays instead of jumping to zero.
+    @State private var last = ""
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            let text = timer.isRunning ? ActiveWorkoutFormat.clock(timer.remaining(at: context.date).rounded(.up)) : last
+            Text(verbatim: text)
+                .dsHero(size: size).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .onChange(of: text, initial: true) { last = text }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("workout.rest.title")
+                .accessibilityValue(text)
+                .accessibilityIdentifier("rest-ring")
+        }
+        .task(id: timer.run?.endsAt) { await tickUntilDue() }
+    }
+
+    /// Backup for the controller's own waiter: makes sure the clock settles when the time is up.
     private func tickUntilDue() async {
         while timer.isRunning, timer.remaining() > 0 {
             try? await Task.sleep(for: .milliseconds(250))
+            if Task.isCancelled { return }
         }
         await timer.finishIfDue()
     }
@@ -99,15 +115,12 @@ struct RestNotificationPrimerView: View {
             Text("workout.rest.primer.body").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { Task { await timer.acceptPrimer() } } label: {
-                Text("workout.rest.primer.allow").font(DSFont.headline).foregroundStyle(DSColor.onAccent)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+            VStack(spacing: Spacing.sm) {
+                WorkoutActionButton("workout.rest.primer.allow") { Task { await timer.acceptPrimer() } }
+                    .accessibilityIdentifier("rest-primer-allow")
+                WorkoutQuietButton(title: "workout.rest.primer.later") { timer.declinePrimer() }
+                    .accessibilityIdentifier("rest-primer-later")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("rest-primer-allow")
-            Button("workout.rest.primer.later") { timer.declinePrimer() }
-                .accessibilityIdentifier("rest-primer-later")
         }
         .padding(Spacing.lg)
         // As tall as its text: half of a small screen cut it off.

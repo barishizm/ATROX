@@ -465,7 +465,7 @@ struct CoachChatView: View {
             } label: { filledGlyph("arrow.up", resting: !canSend) }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
-                .dsAnimation(.snappy, value: canSend)
+                .dsAnimation(DSMotion.move, value: canSend)
                 .accessibilityLabel(Text("coach.send")).accessibilityIdentifier("coach-send")
         }
     }
@@ -531,7 +531,7 @@ struct CoachChatView: View {
     }
 
     private func removeButton(_ index: Int) -> some View {
-        Button { withMotion(.snappy) { model.removeAttachment(at: index) } } label: {
+        Button { withMotion(DSMotion.move) { model.removeAttachment(at: index) } } label: {
             Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
                 .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
@@ -595,7 +595,7 @@ struct CoachChatView: View {
                 prepared.append(attachment)
             }
             if prepared.isEmpty { attachmentFailed = true }
-            withMotion(.snappy) { model.attach(prepared) }
+            withMotion(DSMotion.move) { model.attach(prepared) }
         }
     }
 
@@ -607,14 +607,14 @@ struct CoachChatView: View {
                 attachmentFailed = true
                 return
             }
-            withMotion(.snappy) { model.attach([attachment]) }
+            withMotion(DSMotion.move) { model.attach([attachment]) }
         }
     }
 
     private func attachFile(_ url: URL) async {
         do {
             let attachment = try await CoachAttachmentReader.document(at: url)
-            withMotion(.snappy) { model.attach([attachment]) }
+            withMotion(DSMotion.move) { model.attach([attachment]) }
         } catch {
             attachmentFailed = true
         }

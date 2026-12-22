@@ -24,10 +24,11 @@ echo $(( ($(date +%s) - 1797955552) / 3600 )) hours
 - Per item: `tools/autopilot/test.sh build`, `test.sh unit [Suite]`, `test.sh pkg <touched packages>`, `test.sh lint`.
 - Every five items and at the end of a round: also `test.sh ui`.
 - Pictures: `tools/autopilot/tour.sh OUT [testLiveWorkout ...]` (`LANG_CODE`, `THEME`, `TEXT`, `UDID`), sheets with
-  `tools/autopilot/sheet.py`. The tour uses an in-memory account; it never touches the installed app's data.
+  `tools/autopilot/sheet.py`. The tour asks for an in-memory account, but iOS can start the app without the test arguments (B5).
 - Motion: `tools/autopilot/record.sh OUT testAnalysis …` records and lists flashes, blinks and jumps.
-- Simulators: iPhone 14 `6167C52B-1138-4104-B243-51175030CB77` (default, holds the user's debug account), iPhone SE 2
+- Simulators: **"ATROX Autopilot iPhone 14" `786A5733-FABB-469D-B69E-B554BD5C894B`** (default, nobody signed in), iPhone SE 2
   `8908FB29-442A-43EA-9A5F-F4447EC3B102`, iPhone 18 Pro Max `CB9E4CFD-CF99-44C1-AB4C-8774107AEF1B`. One booted at a time.
+  **Never run tests or tours on the user's iPhone 14 (`6167C52B…`)**: see DECISIONS B5; `device.sh` refuses it.
 - The simulator needs commands outside the sandbox (CoreSimulator is blocked inside it).
 - A crash inside SwiftUI right after changing the return type of a shared `View` helper is a stale incremental build: delete
   `DerivedData/ATROX-…/Build/Intermediates.noindex/ATROX.build` and build again before looking for a bug.

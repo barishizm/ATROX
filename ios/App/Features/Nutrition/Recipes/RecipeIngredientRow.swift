@@ -20,7 +20,7 @@ struct RecipeIngredientRow: View {
     var body: some View {
         Button {
             Haptics.play(.selection)
-            withMotion(.snappy(duration: 0.25)) { checked.toggle() }
+            withMotion(DSMotion.state) { checked.toggle() }
         } label: {
             HStack(alignment: .center, spacing: Spacing.md) {
                 Image(systemName: checked ? "checkmark.circle.fill" : "circle")

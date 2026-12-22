@@ -20,7 +20,7 @@ struct DiaryRing<Center: View>: View {
                 .trim(from: 0, to: min(max(progress, 0), 1))
                 .stroke(progress > 1 ? (overTint ?? tint) : tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .dsAnimation(.easeOut(duration: 0.4), value: progress)
+                .dsAnimation(DSMotion.draw, value: progress)
             center()
         }
     }

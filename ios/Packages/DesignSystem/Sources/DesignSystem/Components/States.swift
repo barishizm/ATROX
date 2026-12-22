@@ -87,7 +87,7 @@ public struct LoadingState: View {
             .foregroundStyle(DSColor.textSecondary)
         }
         .opacity(isLong ? 1 : 0)
-        .animation(.easeOut(duration: 0.2), value: isLong)
+        .animation(DSMotion.state, value: isLong)
         .task {
             try? await Task.sleep(for: Self.delay)
             isLong = true

@@ -9,51 +9,74 @@ struct WorkoutKeypadView: View {
     /// The main key finishes the set instead of moving on.
     private var completes: Bool { model.keypadCompletesSet }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: 4)
-
     var body: some View {
         VStack(spacing: Spacing.sm) {
             header
-            LazyVGrid(columns: columns, spacing: Spacing.sm) {
-                ForEach([1, 2, 3], id: \.self) { digit($0) }
-                stepKey(-1)
-                ForEach([4, 5, 6], id: \.self) { digit($0) }
-                stepKey(1)
-                ForEach([7, 8, 9], id: \.self) { digit($0) }
-                key("workout.keypad.same", id: "keypad-same") { model.pressSameAsPrevious() }
-                if editing.keypad.allowsDecimal {
-                    key(Text(verbatim: model.decimalSeparator), id: "keypad-decimal") { model.pressDecimal() }
-                } else {
-                    Color.clear.frame(height: HitTarget.button)
+            // Not a lazy grid: its cells do not take part in the panel's movement and appear in place at once.
+            Grid(horizontalSpacing: Spacing.sm, verticalSpacing: Spacing.sm) {
+                GridRow {
+                    ForEach([1, 2, 3], id: \.self) { digit($0) }
+                    stepKey(-1)
                 }
-                digit(0)
-                iconKey("delete.left", label: "workout.keypad.delete", id: "keypad-delete") { model.pressBackspace() }
-                Button {
-                    Haptics.play(completes ? .success : .light)
-                    Task { await model.advance() }
-                } label: {
-                    Image(systemName: editing.keypad.field == .weight ? "arrow.right" : "checkmark")
-                        .font(DSFont.headline).contentTransition(.symbolEffect(.replace))
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                GridRow {
+                    ForEach([4, 5, 6], id: \.self) { digit($0) }
+                    stepKey(1)
                 }
-                .buttonStyle(KeypadKeyStyle(isPrimary: true))
-                .disabled(!model.keypadIsValid)
-                .accessibilityLabel(completes ? "workout.set.complete" : "workout.keypad.next")
-                .accessibilityIdentifier("keypad-next")
+                GridRow {
+                    ForEach([7, 8, 9], id: \.self) { digit($0) }
+                    key("workout.keypad.same", id: "keypad-same") { model.pressSameAsPrevious() }
+                }
+                GridRow {
+                    if editing.keypad.allowsDecimal {
+                        key(Text(verbatim: model.decimalSeparator), id: "keypad-decimal") { model.pressDecimal() }
+                    } else {
+                        Color.clear.frame(height: HitTarget.button)
+                    }
+                    digit(0)
+                    iconKey("delete.left", label: "workout.keypad.delete", id: "keypad-delete") { model.pressBackspace() }
+                    mainKey
+                }
             }
         }
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.sm)
-        .background(DSColor.surface)
+        .dockGround(DSColor.surface)
+        .geometryGroup()
+        .onAppear { Haptics.prepare(.selection) }
         .screenIdentifier("workout-keypad")
     }
 
+    /// Weight → reps → done.
+    private var mainKey: some View {
+        Button {
+            Haptics.play(completes ? .success : .selection)
+            Task { await model.advance() }
+        } label: {
+            Image(systemName: editing.keypad.field == .weight ? "arrow.right" : "checkmark")
+                .font(DSFont.headline).contentTransition(.symbolEffect(.replace))
+                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+        }
+        .buttonStyle(KeypadKeyStyle(isPrimary: true))
+        // On its way out the keypad has nothing to check any more; it leaves as it was.
+        .disabled(model.editing != nil && !model.keypadIsValid)
+        .accessibilityLabel(completes ? "workout.set.complete" : "workout.keypad.next")
+        .accessibilityIdentifier("keypad-next")
+    }
+
     private var header: some View {
-        HStack {
+        HStack(spacing: Spacing.sm) {
             Text(editing.keypad.field == .weight ? "workout.field.weight \(model.unit.symbol)" : "workout.field.reps")
                 .font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary)
+            if model.rest.isRunning {
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "timer").font(DSFont.callout).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                    RestClock(timer: model.rest, size: 20)
+                }
+                .padding(.leading, Spacing.sm)
+                .dsTransition(.opacity)
+            }
             Spacer()
             Text(verbatim: editing.keypad.displayText(decimalSeparator: model.decimalSeparator))
                 .font(DSFont.numericLarge)
@@ -85,7 +108,7 @@ struct WorkoutKeypadView: View {
 
     private func key(_ title: Text, id: String, action: @escaping () -> Void) -> some View {
         Button {
-            Haptics.play(.light)
+            Haptics.play(.selection)
             action()
         } label: {
             title.font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
@@ -97,7 +120,7 @@ struct WorkoutKeypadView: View {
 
     private func iconKey(_ systemName: String, label: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
         Button {
-            Haptics.play(.light)
+            Haptics.play(.selection)
             action()
         } label: {
             Image(systemName: systemName).frame(maxWidth: .infinity, minHeight: HitTarget.button)

@@ -31,7 +31,7 @@ struct CalorieRing: View {
                     Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            .dsAnimation(.snappy, value: consumed)
+            .dsAnimation(DSMotion.move, value: consumed)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: size, height: size)
@@ -62,7 +62,7 @@ struct MacroBar: View {
                     Capsule().fill(DSColor.separator)
                     Capsule().fill(tint).frame(width: fraction > 0 ? max(width, 6) : 0)
                 }
-                .dsAnimation(.easeOut(duration: 0.6), value: fraction)
+                .dsAnimation(DSMotion.draw, value: fraction)
             }
             .frame(height: 6)
         }

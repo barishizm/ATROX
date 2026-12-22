@@ -142,7 +142,7 @@ struct NutritionRootView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .frame(maxHeight: .infinity)
-            DiaryNextStrip(block: item) { withMotion(.snappy) { pageIndex = item.isLast ? index - 1 : index + 1 } }
+            DiaryNextStrip(block: item) { withMotion(DSMotion.move) { pageIndex = item.isLast ? index - 1 : index + 1 } }
         }
         .environment(\.diaryTint, item.tint)
     }

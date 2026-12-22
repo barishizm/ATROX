@@ -133,7 +133,7 @@ public struct CountUpText: View {
                     guard !Task.isCancelled else { return }
                     let progress = Double(step) / Double(max(steps, 1))
                     let eased = 1 - pow(1 - progress, 3)
-                    withAnimation(.snappy(duration: 0.18)) { shown = from + Int((Double(to - from) * eased).rounded()) }
+                    withAnimation(DSMotion.state) { shown = from + Int((Double(to - from) * eased).rounded()) }
                     try? await Task.sleep(for: .seconds(duration / Double(max(steps, 1))))
                 }
                 shown = to
@@ -180,10 +180,10 @@ public struct GlintMeter: View {
         .frame(height: height)
         .onChange(of: fraction, initial: true) { old, new in
             guard !reduceMotion else { shown = new; return }
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.82).delay(0.1)) { shown = new }
+            withAnimation(DSMotion.draw.delay(0.1)) { shown = new }
             if new > old || old == new {
                 glint = -0.3
-                withAnimation(.easeOut(duration: 0.9).delay(0.35)) { glint = 1.1 }
+                withAnimation(DSMotion.draw.delay(0.35)) { glint = 1.1 }
             }
         }
         .accessibilityElement()

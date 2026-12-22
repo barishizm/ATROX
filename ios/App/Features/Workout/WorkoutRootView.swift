@@ -180,7 +180,7 @@ struct WorkoutRootView: View {
         )
         let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
         WeekStrip(week: week, selected: selected?.weekday) { day in
-            withMotion(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday }
+            withMotion(DSMotion.move) { pickedWeekday = day.isToday ? nil : day.weekday }
         }
         if let selected {
             if let hero = heroDay(for: selected, week: week, routines: model.routines) {
@@ -192,7 +192,7 @@ struct WorkoutRootView: View {
                 )
                 .id(hero.day.id)
                 .transition(.opacity)
-                .dsAnimation(.easeOut(duration: 0.2), value: targets)
+                .dsAnimation(DSMotion.state, value: targets)
                 .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
                     targets = await container.nextTargets(for: hero.day)
                 }
@@ -204,7 +204,7 @@ struct WorkoutRootView: View {
             } else {
                 RestDayCard(
                     date: selected.date, next: week.nextPlanned(after: selected.weekday),
-                    onNext: { day in withMotion(.snappy) { pickedWeekday = day.isToday ? nil : day.weekday } }
+                    onNext: { day in withMotion(DSMotion.move) { pickedWeekday = day.isToday ? nil : day.weekday } }
                 )
             }
         }

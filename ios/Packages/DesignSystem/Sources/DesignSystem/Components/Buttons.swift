@@ -38,7 +38,7 @@ struct DSButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .brightness(configuration.isPressed ? -0.05 : 0)
-            .dsAnimation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .dsAnimation(DSMotion.press, value: configuration.isPressed)
             .contentShape(shape)
     }
 }

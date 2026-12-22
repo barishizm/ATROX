@@ -55,7 +55,7 @@ struct AnalysisRootView: View {
     }
 
     /// The outgoing section leaves at once and the new one fades in from the top, so the two never draw over each other.
-    private static let sectionSwap = AnyTransition.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.22)), removal: .identity)
+    private static let sectionSwap = AnyTransition.asymmetric(insertion: .opacity.animation(DSMotion.state), removal: .identity)
 
     private var content: some View {
         ScrollViewReader { proxy in
@@ -97,7 +97,7 @@ struct AnalysisRootView: View {
     /// The overall score's curve under Progress, with its pace against what is expected for the level.
     private func showProgress() {
         progressModel?.scoreScope = .overall
-        withMotion(.snappy) { section = .progress }
+        withMotion(DSMotion.move) { section = .progress }
     }
 
     @ViewBuilder private var musclesContent: some View {

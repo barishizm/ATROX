@@ -99,7 +99,7 @@ struct AddFoodView: View {
                         .padding(Spacing.md).accessibilityIdentifier("add-food-done")
                 }
             }
-            .dsAnimation(.easeOut(duration: 0.2), value: searchFocused)
+            .dsAnimation(DSMotion.state, value: searchFocused)
             .onChange(of: searchFocused) { addedWhileSearching = false }
             .background(DSColor.background.ignoresSafeArea())
             .task { logged = await model.loggedFoods(for: meal) }
@@ -339,7 +339,7 @@ struct AddFoodView: View {
                     .opacity(done ? 1 : 0).scaleEffect(done ? 1 : 0.4)
             }
             .font(.system(size: 30, weight: .regular))
-            .dsAnimation(.spring(duration: 0.35, bounce: 0.4), value: done)
+            .dsAnimation(DSMotion.celebrate, value: done)
             .frame(width: HitTarget.minimum, height: HitTarget.minimum)
         }
         .buttonStyle(.plain).allowsHitTesting(!done)
