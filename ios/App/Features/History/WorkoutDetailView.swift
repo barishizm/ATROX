@@ -375,7 +375,7 @@ private struct SetEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 HStack {
                     Text("history.set.weight \(unitSymbol)")
                     TextField("0", text: $weight).keyboardType(.decimalPad).multilineTextAlignment(.trailing)

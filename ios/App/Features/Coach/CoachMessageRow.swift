@@ -84,7 +84,7 @@ struct CoachMessageRow: View {
         }
         .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     /// The coach writes straight onto the page, like an answer, not a chat bubble.

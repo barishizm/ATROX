@@ -161,7 +161,7 @@ struct FoodEditorView: View {
             status
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .dsAnimation(DSMotion.move, value: looking)
         .dsAnimation(DSMotion.move, value: notFound)
     }

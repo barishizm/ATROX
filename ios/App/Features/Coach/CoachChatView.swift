@@ -335,7 +335,7 @@ struct CoachChatView: View {
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
         .frame(width: 280, alignment: .leading)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         .accessibilityElement(children: .contain)

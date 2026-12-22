@@ -172,11 +172,13 @@ struct AddFoodView: View {
         VStack(spacing: Spacing.xs) {
             Image(systemName: icon).font(.title2).foregroundStyle(selected ? DSColor.accent : DSColor.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 60)
-                .background(selected ? DSColor.accentFill.opacity(0.25) : DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
-                        .strokeBorder(selected ? DSColor.accent : DSColor.separator, lineWidth: selected ? 2 : 1)
-                )
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .overlay {
+                    if selected {
+                        RoundedRectangle(cornerRadius: Radius.md, style: .continuous).fill(DSColor.accentFill.opacity(0.2))
+                            .strokeBorder(DSColor.accent, lineWidth: 2)
+                    }
+                }
             Text(title).font(DSFont.caption).foregroundStyle(selected ? DSColor.textPrimary : DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
@@ -205,7 +207,7 @@ struct AddFoodView: View {
             }
         }
         .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.button)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
                 .strokeBorder(searchFocused ? DSColor.accent : DSColor.separator, lineWidth: searchFocused ? 2 : 1)

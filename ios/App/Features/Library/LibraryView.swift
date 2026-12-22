@@ -289,7 +289,7 @@ struct LibraryFilterSheet: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section("library.filter.muscles") {
                     FlowChips(
                         options: Muscle.allCases.map { ($0.rawValue, Text(verbatim: $0.localizedName(locale: locale))) },

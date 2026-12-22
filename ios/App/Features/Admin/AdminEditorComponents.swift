@@ -35,7 +35,7 @@ struct AdminMacroPreview: View {
             if isOff { mismatch }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .dsAnimation(DSMotion.move, value: isOff)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("admin-macro-preview")

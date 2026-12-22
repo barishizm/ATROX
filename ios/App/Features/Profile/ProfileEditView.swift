@@ -29,7 +29,7 @@ struct ProfileEditView: View {
 
     private func form(_ edit: ProfileEditModel) -> some View {
         @Bindable var edit = edit
-        return Form {
+        return WorkoutForm {
             Section("profile.edit.section.identity") {
                 TextField("onboarding.name.first", text: $edit.firstName)
                     .textContentType(.givenName)

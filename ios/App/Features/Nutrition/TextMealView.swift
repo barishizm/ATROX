@@ -65,7 +65,7 @@ struct TextMealView: View {
             }
         }
         .frame(height: 220)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .overlay(alignment: .bottom) {
             HStack {
                 Text("nutrition.text.left \(Self.maxLength - text.count)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)

@@ -51,7 +51,7 @@ struct ManualFoodView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section {
                     TextField("nutrition.manual.name", text: $name).accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {

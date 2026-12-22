@@ -36,7 +36,7 @@ struct RoutineExerciseSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section {
                     Stepper(value: $sets, in: 1...20) { Text("routine.field.sets \(sets)") }
                         .accessibilityIdentifier("routine-sets-stepper")

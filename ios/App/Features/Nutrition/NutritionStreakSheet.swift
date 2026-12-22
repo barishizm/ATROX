@@ -69,7 +69,7 @@ struct NutritionStreakSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -107,7 +107,7 @@ struct NutritionStreakSheet: View {
                     }
                 }
                 .padding(Spacing.md)
-                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
         }
@@ -170,7 +170,7 @@ private struct StreakMonth: View {
             }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 

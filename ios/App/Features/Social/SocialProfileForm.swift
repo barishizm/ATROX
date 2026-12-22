@@ -26,7 +26,7 @@ struct SocialProfileForm: View {
     }
 
     var body: some View {
-        Form {
+        WorkoutForm {
             Section {
                 VStack(spacing: Spacing.md) {
                     AvatarView(avatar: avatar, size: 112, localImage: pendingPhoto?.preview)

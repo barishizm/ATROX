@@ -193,7 +193,7 @@ struct MainTabView: View {
                 if showsMiniBar, let model = workoutPresenter.model {
                     MiniWorkoutBar(model: model) { workoutPresenter.resume() }
                         .frame(height: AtroxTabBar.itemHeight)
-                        .background(DSColor.surface, in: Capsule(style: .continuous))
+                        .dsSurface(Capsule(style: .continuous))
                         .padding(.horizontal, Spacing.md)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }

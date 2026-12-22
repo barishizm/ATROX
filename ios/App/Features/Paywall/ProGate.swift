@@ -20,7 +20,7 @@ struct LockedFeatureCard: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.md))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.md))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

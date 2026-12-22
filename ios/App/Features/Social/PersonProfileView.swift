@@ -218,7 +218,7 @@ struct ReportView: View {
     @State private var sent = false
 
     var body: some View {
-        Form {
+        WorkoutForm {
             Picker("social.report.reason", selection: $reason) {
                 ForEach(ReportReason.allCases, id: \.self) { Text(LocalizedStringKey.dynamic("social.report.reason.\($0.rawValue)")).tag($0) }
             }

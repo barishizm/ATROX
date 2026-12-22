@@ -38,7 +38,7 @@ struct SharingSettingsView: View {
     }
 
     private func form(_ model: SocialModel, profile: SocialProfile) -> some View {
-        Form {
+        WorkoutForm {
             Section {
                 HStack(spacing: Spacing.md) {
                     AvatarView(avatar: profile.avatar)

@@ -31,7 +31,7 @@ struct PlateCalculatorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section("plates.target") {
                     Stepper(value: $target, in: 0...1000, step: step) {
                         Text(verbatim: "\(Self.format(target)) \(unit.symbol)").font(DSFont.numericMedium).monospacedDigit()

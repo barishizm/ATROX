@@ -20,6 +20,15 @@ extension View {
     }
 }
 
+/// A form on the app's ground, its rows on the same surface as `Card`.
+struct WorkoutForm<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Form { Group { content() }.workoutListRow() }.workoutScreen()
+    }
+}
+
 extension View {
     /// Ground of a bar docked at the bottom edge. It is longer than the bar by itself: a background that asks for the safe
     /// area is a few frames late under the home indicator while the bar is moving.

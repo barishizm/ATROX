@@ -527,4 +527,28 @@ extension ScreenTourUITests {
         tap("food-promo-unlock", in: app)
         shot("paywall", after: 1.5)
     }
+
+    /// The pages that are filled in: a custom exercise, a program exercise, the name, a dish by hand, the public profile.
+    @MainActor
+    func testForms() {
+        let app = launch()
+        tap("tab-workout", in: app, scrolls: 0, wait: 20)
+        tap("workout-tab-programs", in: app)
+        tap("program-card-Upper*", in: app)
+        tap("routine-day-*", in: app)
+        if tap("routine-exercise-0", in: app, scrolls: 1) { shot("program-exercise", after: 1); app.swipeDown(velocity: .fast) }
+        app.terminate()
+        let second = launch()
+        tap("tab-workout", in: second, scrolls: 0, wait: 20)
+        tap("workout-menu", in: second)
+        second.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'exercise library' OR label CONTAINS[c] 'kütüphane'")).firstMatch.tap()
+        if tap("library-add-custom", in: second, scrolls: 0) { shot("custom-exercise", after: 1) }
+        second.terminate()
+        let third = launch()
+        tap("tab-profile", in: third, scrolls: 0, wait: 20)
+        tap("profile-settings", in: third)
+        if tap("profile-edit", in: third) { shot("profile-edit", after: 1); back(third) }
+        back(third)
+        if tap("social-join", in: third) { shot("social-form", after: 1) }
+    }
 }

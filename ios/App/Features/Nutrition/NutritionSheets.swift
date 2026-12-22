@@ -14,7 +14,7 @@ private struct InputSheet<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 content()
                 if failed { Text("nutrition.save.failed").foregroundStyle(DSColor.error) }
             }

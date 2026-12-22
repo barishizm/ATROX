@@ -125,7 +125,7 @@ struct ProgressCard: View {
                 DailyGoalsRow(goals: snapshot.goals).frame(maxWidth: .infinity)
             }
             .padding(Spacing.md)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -256,7 +256,7 @@ struct RewardsSheet: View {
                         DailyGoalsRow(goals: snapshot.goals)
                             .padding(.vertical, Spacing.md)
                             .frame(maxWidth: .infinity)
-                            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                         Text("rewards.goals.perfect \(XPRules.perfectDay)").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     }
                     earnList(snapshot)
@@ -296,7 +296,7 @@ struct RewardsSheet: View {
             }
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -314,7 +314,7 @@ struct RewardsSheet: View {
             WeekDots(week: snapshot.week.map(\.active), spread: true)
         }
         .padding(Spacing.md)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -333,7 +333,7 @@ struct RewardsSheet: View {
                     total: snapshot.ledger.bySource[.streak], last: true
                 )
             }
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             Text("rewards.earn.footnote").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         }
     }

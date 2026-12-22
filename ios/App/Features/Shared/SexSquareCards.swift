@@ -74,7 +74,7 @@ private struct SquareSurface: ViewModifier {
                 .overlay(shape.strokeBorder(isSelected ? tint : Color.clear, lineWidth: 2))
         } else {
             content
-                .background(DSColor.surface, in: shape)
+                .dsSurface(shape)
                 .overlay(shape.strokeBorder(isSelected ? DSColor.accent : DSColor.separator, lineWidth: isSelected ? 2 : 1))
         }
     }

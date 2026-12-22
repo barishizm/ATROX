@@ -14,7 +14,7 @@ struct CustomExerciseFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            WorkoutForm {
                 Section("custom.form.name") {
                     TextField("custom.form.name.placeholder", text: $model.name)
                         .accessibilityIdentifier("custom-name")
