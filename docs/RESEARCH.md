@@ -40,6 +40,20 @@ The store pages show only four to six reviews per app, so these are signals, not
 - **Bloat.** Hevy "overbuilt", social features polarising, per the
   [same synthesis](https://www.corahealth.app/blog/best-workout-tracker-reddit) (competitor).
 
+## Second look (2026-12-22, 10:50)
+
+- Hevy completes a set from its [Live Activity](https://www.hevyapp.com/features/live-activity/), has an automatic
+  [rest per exercise](https://www.hevyapp.com/features/workout-rest-timer/) and reorders exercises from the exercise menu
+  ([features](https://www.hevyapp.com/features/exercise-programming-options/)). ATROX has all three since this run.
+- Asked for on other apps' boards: a rest timer on the Lock Screen
+  ([Caliber](https://feedback.caliberstrong.com/b/7vz226vy/feature-ideas/rest-timer-on-iphone-lock-screen)) and a rest per
+  exercise ([Bevel](https://bevel.canny.io/feature-requests/p/rest-timer-between-sets)). No public board of Hevy with votes was
+  found.
+- [Hevy](https://apps.apple.com/il/app/id1458862350) logs duration exercises. ATROX cannot log a plank: a set needs repetitions
+  (BLOCKED X6).
+- Retention after the first workout: only [unsourced numbers](https://dev.to/paywallpro/fitness-app-onboarding-guide-data-motivation-completion-an0)
+  found; unknown.
+
 ## Apple rules that apply
 
 From the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (sections after 2.5.8 were read
@@ -47,7 +61,7 @@ as a summary, so check the wording before quoting):
 
 | Rule | Meaning for ATROX | State |
 |---|---|---|
-| 5.1.1(v) Account sign-in | Apps without significant account features must work without a login. Logging a workout needs no account. | **Not met**: the app opens on sign-in and has no way past it. |
+| 5.1.1(v) Account sign-in | Apps without significant account features must work without a login. Logging a workout needs no account. | Met since 2026-12-22: "Continue without an account". |
 | 5.1.1(v) Deletion | Account deletion inside the app, social credentials revocable. | In place (`delete-account`, Apple token revocation) |
 | 5.1.2 AI sharing | Name the AI vendor and get permission before any data is sent. | In place (consent screens naming DeepSeek) |
 | 5.1.3 Health | No advertising or data mining use of Health data. | In place |

@@ -450,7 +450,11 @@ final class ActiveWorkoutModel {
         return name(of: exercises[index + 1].ref)
     }
 
-    func supersetWithNext(_ exerciseId: UUID) async { await run { try await self.session.supersetWithNext(exerciseId) } }
+    func supersetWithNext(_ exerciseId: UUID) async {
+        await run { try await self.session.supersetWithNext(exerciseId) }
+        // The partner's set is up at once now; the rest that was running would only hold it back.
+        if let last = session.lastCompletedSet, order?.restsAfter(last) == false { await rest.skip() }
+    }
     func leaveSuperset(_ exerciseId: UUID) async { await run { try await self.session.leaveSuperset(exerciseId) } }
 
     func setNotes(_ exerciseId: UUID, _ notes: String) async {

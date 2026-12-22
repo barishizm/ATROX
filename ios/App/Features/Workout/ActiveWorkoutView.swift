@@ -36,10 +36,11 @@ struct ActiveWorkoutView: View {
                             if let undo = model.undo {
                                 WorkoutUndoBar(undo: undo, model: model).dsTransition(.move(edge: .bottom).combined(with: .opacity))
                             }
-                            RestTimerView(timer: model.rest)
+                            if model.rest.isRunning { RestTimerView(timer: model.rest).dsTransition(.move(edge: .bottom)) }
                             if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing) }
                         }
                         .dsAnimation(.snappy, value: model.undo?.id)
+                        .dsAnimation(.snappy, value: model.rest.isRunning)
                     }
                     // The keypad takes half the screen; the set being edited moves into what is left.
                     .onChange(of: model.editing?.setId) { _, setId in
@@ -48,6 +49,11 @@ struct ActiveWorkoutView: View {
                             try? await Task.sleep(for: .milliseconds(120))
                             withAnimation(.snappy) { proxy.scrollTo(setId, anchor: .center) }
                         }
+                    }
+                    // Back from the bar above the tabs, or after a restart: open where the workout is.
+                    .task {
+                        guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
+                        proxy.scrollTo(next, anchor: .center)
                     }
                     // The next set of a superset, or of the next exercise, can be off the screen.
                     .onChange(of: nextSetId) { old, new in
@@ -216,7 +222,7 @@ struct ActiveWorkoutView: View {
                     .pickerStyle(.menu)
                     if let next = model.supersetCandidate(for: card.id) {
                         Button { Task { await model.supersetWithNext(card.id) } } label: {
-                            Label("workout.superset.with \(next)", systemImage: "arrow.triangle.swap")
+                            Label("workout.superset.make \(next)", systemImage: "arrow.triangle.swap")
                         }
                     }
                     if model.partnerNames(of: card.id) != nil {
