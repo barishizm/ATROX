@@ -5,6 +5,92 @@
 - Higgsfield: başlangıç kredisi 74,83; üst sınır 37,4. Harcanan: 0
 - "Önce" görüntüleri: `docs/yayin/once/` (43 ekran, iPhone 14, EN, koyu)
 
+## Bitiş raporu
+
+Süre kanıtı: başlangıç `1797982217` (01:30 EET). `date` çıktısı `Wed Dec 23 13:31:08 EET 2026`; aradan 43.251 saniye, yani 720 dakika
+(12 saat) geçti.
+
+Bütün iş taslak PR'da: https://github.com/barishizm/ATROX/pull/138 (`claude/release-mission`). `main`'e birleştirilmedi, sunucuya
+ve mağazaya hiçbir şey gönderilmedi. Higgsfield harcaması: 0 kredi.
+
+### Yapılanlar
+
+Önce/sonra: [antrenman](yayin/karsilastirma-1-antrenman.jpg) · [skor, profil, ödeme](yayin/karsilastirma-2-skor-ve-profil.jpg) ·
+[beslenme, paylaşım, hareket](yayin/karsilastirma-3-diger.jpg). Bütün ekranlar: `docs/yayin/once/` ve `docs/yayin/sonra/`. "Sonra"
+görüntülerindeki örnek veri mağaza için yeniden hazırlandı; bu yüzden sayılar "önce" ile aynı değil, karşılaştırılacak olan tasarım.
+
+1. **Bozuk olanlar.** Geri alınan silmenin yeniden silinmesi, senkron sırasında biten antrenmanın takılan setleri, çıkış–girişte silinen
+   haftalık plan, sıçramadan sonra donan skor, hafif haftadan sonra düşmeyi sürdüren hedef, yanlış hesaba yazılan abonelik, engellenen
+   kişinin engeli kaldırabilmesi, yuvarlamadan doğan sahte rekorlar, gram alanında kendiliğinden beliren "1". Dört
+   bağımsız kod incelemesi yapıldı; tamamı düzeltilmeyen bulgular "Bilinen eksikler"de.
+2. **App Review.** Koç onayında DeepSeek'in adı, hesapsız satın alma, Hakkında'da destek/gizlilik/koşullar, 16 maddelik ret riski
+   denetimi (`YAYIN-KONTROL.md`, P103).
+3. **İlk gün.** Kurulum ilk Güç Skoru'yla bitiyor, Pro bir kez ve kapatılabilir biçimde öneriliyor.
+4. **Antrenman.** Çizilen onay işareti, büyük dinlenme ekranı ve plakalar, sayan toplamlı özet, skor değişimi, dört paylaşım kartı.
+   Set kaydetmek hâlâ tek dokunuş.
+5. **Geri getiren özellikler.** Hareket hedefi, ay ve yıl hikâyesi, yeni widget'lar, canlı maskot, sayfa ve düğme hareketleri
+   ("Hareketi Azalt" ayarına uyar).
+6. **Ödeme sayfası.** Düğme hep görünür, denemenin hangi gün ne yaptığı yazılı, bitmeden iki gün önce hatırlatma.
+7. **iPhone Duo.** Açık ekranda yan menü, iki sütunlu Bugün ve Kaslar.
+8. **Mağaza.** İki dilde sekizer görüntü (`docs/yayin/magaza`), iki tanıtım videosu, metinler ve inceleme notları
+   (`docs/APP-STORE-LISTING.md`). Videolar Git'te değil, yalnızca senin Mac'inde: `docs/yayin/video`.
+
+### Kararlar
+
+Hepsi gerekçesiyle `docs/DECISIONS.md` C1–C48. Senin önceki kararını değiştirenler ve en çok fark edilecekler:
+
+- **Uygulama Antrenman'da açılıyor** (Kalori'de bırakan için Kalori'de). Sekme sırası aynı. Geri almak için `AppTab.start` `.nutrition`
+  dönsün. (C19)
+- **Kurulumda bir hareketin en iyi seti soruluyor**; önceki "sorulmaz" kararının tersi, atlanabilir. (C1)
+- **Hafta her bölgede pazartesi başlıyor.** (C42)
+- **Hareket adları Türkçe uygulamada da İngilizce**; onayladığın P026 kararı uygulandı, Türkçe adla arama çalışıyor. (C23)
+- **Fotoğraf ve Gece paylaşım kartı ücretsiz, Kaslar ve Şeffaf Pro.** (C12)
+
+### CI
+
+**Son commit için CI sonucu bu rapor yazılırken belli değildi.** Son tamamlanan koşuda (`57ae01b`) 16 kontrolün 15'i yeşildi. Kırmızı olan
+erişilebilirlik denetimi tek bulgu verdi: skoru olmayan profil kartındaki "—" sayfanın altta solan kısmında silik kalıyordu. Kart
+`df7bd17` ile düzeltildi ve simülatörde ekran okuyucu metnine bakıldı, ama denetimin geçtiği görülmedi. Birleştirmeden önce PR'daki
+kontrollere bak:
+
+```bash
+gh pr checks 138
+```
+
+Testleri yerelde koşmadım. Silinen her test satırına tek tek bakıldı: hiçbir test, sınır veya bütçe gevşetilmedi. Beklentisi değişen
+testler, davranışı bilerek değiştirilen yerler (ilk skor sorusu, pazartesi haftası, tam sayı hacim, grama kadar saklanan ağırlık). Yavaş
+erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayarken yapılan sorgu düzeltildi.
+
+### Doğrulanamayanlar
+
+- **Gerçek iPhone Duo ve Duo simülatörü.** Ölçüler uygulama içindeki deneme penceresiyle bakıldı; katlama anı görülmedi. Xcode'un Duo
+  için sunduğu beceri dosyaları da senin onayını istediği için alınmadı (`xcrun agent skills export`).
+- **Gerçek satın alma, geri yükleme, bildirimler, gerçek sunucu.** Hepsi sahte servislerle veya testle denendi. `schema_38` göçü yalnızca
+  CI'daki veritabanında koştu.
+- **Gerçek telefon.** Hız ve kare akışı ölçülmedi; bakılan her şey iPhone 14 simülatörü.
+- Elle bakılmayanlar: renkli (tinted) ana ekranda widget'lar, Dynamic Island'ın açık hâli, 3B figürlü paylaşım kartı, hedefe ulaşma
+  kartı ve rekor konfetisi, orucun erken bitirme uyarısı, 16 yaş altı hesap silme sayfası, büyük yazıda ay/yıl hikâyesi.
+- Silinen günü geri almanın gün bilgisini koruması gerçek senkronla denenmedi; testi yazıldı.
+
+### Bilinen eksikler
+
+- Kişi bul sayfasında yalnızca katılma kartı var; bazı hareket fotoğraflarının kalitesi düşük; ödeme sayfasında sekme çubuğu duruyor.
+- Bir sayfa (sheet) açıkken gelen bildirim bağlantısı o sayfanın arkasında açılıyor.
+- Süreli hareketler (plank gibi) kaydedilemiyor; sunucuda yeni sütun istiyor (X6). "Hacim"in neyi saydığı senin kararın (X9).
+
+### Senin yapacakların (sırayla)
+
+1. PR'a bak, CI yeşilken `main`'e birleştir. Depoya Vercel bağlı: birleştirme siteyi ve yeni gizlilik sayfasını kendiliğinden
+   yayınlayabilir, buna hazır değilsen önce Vercel'de otomatik yayını kapat.
+2. Önce staging, sonra prod: `20261223100000_schema_38_release_audit.sql` göçü, ardından `coach-chat`, `verify-purchase`,
+   `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
+3. Hareket kataloğu v3'ü yayınla (X15).
+4. App Store Connect: uygulama kaydı, iki abonelik (yıllık $59.99 ve 7 gün deneme, aylık $9.99), bildirim adresi, demo hesabı (X3).
+5. Gerçek uygulama kimliğini `web/u/index.html`'e yaz, siteyi ve gizlilik sayfasını yayınla (X14, X4).
+6. Hukuk metinlerini bir hukukçuya göster (`YAYIN-KONTROL.md`, P101) ve kullanıcı bildirimlerinin sana ulaşacağı bir yol kur (X13).
+7. TestFlight: kendi telefonunda bir antrenmanı baştan sona yap; satın almayı, geri yüklemeyi ve deneme hatırlatmasını sandbox'ta dene.
+8. `docs/APP-STORE-LISTING.md` metinleri, görüntüler ve videolarla incelemeye gönder.
+
 ## Denetim bulguları (23 Aralık, 02:00)
 
 Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
@@ -47,7 +133,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
 - [x] R13 Widget'lar ve kilit ekranı
 - [x] R14 Mağaza görüntüleri, tanıtım videosu, inceleme notları
-- [ ] R15 Güvenlik, senkron ve çökme taraması; taslak PR, CI yeşil
+- [ ] R15 Güvenlik, senkron ve çökme taraması ve taslak PR tamam; son commit için CI sonucu bekleniyor
 
 ## Günlük
 
@@ -78,6 +164,14 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 638–648. dk 43 ekranın iki dilde bağımsız görsel incelemesi: 10 bulgunun 8'i düzeltildi, 2'si kısmen (tek hafta tanımı, Kaydet düğmesi, su kartı,
   büyük yazı altındaki boşluk, Türkçe cümleler, geçen seferin altına inmeyen hedef; C42–C44). Kısmi kalanlar: ödeme sayfasında
   sekme çubuğu duruyor, seviye halkasının içinde yalnızca sayı var.
-- 648–664. dk Dördüncü bağımsız inceleme (hız, yönlendirme, program düzenleyici, yemek girişi) 8 bulgu verdi, 8'i de düzeltildi: gram alanında
+- 648–664. dk Dördüncü bağımsız inceleme (hız, yönlendirme, program düzenleyici, yemek girişi) 8 bulgu verdi; 7'si bütünüyle, 1'i kısmen düzeltildi: gram alanında
   kendiliğinden beliren "1", geri alınan günün kaybolan günü, pazar antrenmanının grafikten düşmesi, her dönüşte baştan okunan kayıtlar,
-  antrenmanın arkasında açılan bağlantılar (C45–C48). Bağlantı simülatörde denendi; ötekiler testle ve kod okuyarak doğrulandı.
+  antrenmanın arkasında açılan bağlantılar (C45–C48). Bağlantı simülatörde denendi.
+  Ödül ve seri
+  hesabı ana iş parçacığından alındı. Kısmi kalan: açık bir sayfa (sheet) varken gelen bağlantı hâlâ onun arkasında açılıyor; sayfayı
+  kapatmak yazılanı sileceği için bilerek dokunulmadı.
+- 668–683. dk Mağaza görüntüleri yeniden çekildi: İngilizce özet, sayaç başlamadan yakalanmıştı ("0 kg"). Tanıtım videolarının boş açılan ilk
+  0,7 saniyesi kesildi. Gram alanı ve program adını geri alma simülatörde elle denendi; adın iki kez kaydedilmesi düzeltildi. Büyük
+  yazıda iki satıra taşan düğme metni ortalandı.
+- 683–720. dk Ödül hesabı ana iş parçacığından alındı. CI'da erişilebilirlik denetiminin bulduğu skorsuz profil kartı düzeltildi. Rapor
+  yazıldı.
