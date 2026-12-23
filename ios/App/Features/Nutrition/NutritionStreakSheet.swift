@@ -35,7 +35,7 @@ struct NutritionStreakSheet: View {
                     summary
                     legend
                     ForEach(months, id: \.self) { month in
-                        StreakMonth(month: month, trackedDays: trackedDays, now: now, calendar: calendar)
+                        StreakMonth(month: month, trackedDays: trackedDays, now: now, calendar: WeekPeriod.mondayCalendar(calendar))
                     }
                     if !runs.isEmpty { runList }
                     Text("nutrition.streak.rule").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)

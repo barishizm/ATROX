@@ -1,3 +1,4 @@
+import DataKit
 import DesignSystem
 import SwiftUI
 
@@ -104,6 +105,7 @@ struct NutritionCalendarSheet: View {
     var body: some View {
         NavigationStack {
             DatePicker("nutrition.calendar.open", selection: $selection, in: ...Date(), displayedComponents: .date)
+                .environment(\.calendar, WeekPeriod.mondayCalendar(.current))
                 .datePickerStyle(.graphical)
                 .padding(Spacing.md)
                 .frame(maxHeight: .infinity, alignment: .top)

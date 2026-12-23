@@ -8247,13 +8247,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General and competitor groups are Pro."
+            "value" : "The General and Athletes groups are Pro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genel ve yarışmacı grupları Pro'dur."
+            "value" : "Genel ve Yarışmacı grupları Pro'dur."
           }
         }
       }
