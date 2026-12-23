@@ -80,6 +80,8 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
 
 ### Senin yapacakların (sırayla)
 
+> Güncel tek liste: [yayin/tur3.md](yayin/tur3.md), "Senin yapacakların". Aşağıdaki eski hâlidir.
+
 1. PR'a bak, CI yeşilken `main`'e birleştir. Depoya Vercel bağlı: birleştirme siteyi ve yeni gizlilik sayfasını kendiliğinden
    yayınlayabilir, buna hazır değilsen önce Vercel'de otomatik yayını kapat.
 2. Önce staging, sonra prod: `20261223100000_schema_38_release_audit.sql` göçü, ardından `coach-chat`, `verify-purchase`,

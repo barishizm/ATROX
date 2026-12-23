@@ -44,6 +44,8 @@ altında ve BMI 18,5'in altında açık verilmez. Ekranda bunların tahmin oldu�
 
 ## Senin yapacakların
 
+> Güncel tek liste: [tur3.md](tur3.md), "Senin yapacakların". Aşağıdaki eski hâlidir.
+
 ### Sunucu (önce staging, sonra prod)
 
 1. X11: `schema_38` göçü ve üç işlev (`coach-chat`, `verify-purchase`, `appstore-notifications`).
