@@ -1,6 +1,6 @@
 #!/bin/bash
 # The app pictures behind the App Store screenshots, in both languages: tools/store/shoot.sh RAW_DIR
-# Uses the installed Debug build with made-up data (-debug-showcase). Framing and captions are not written yet (R14).
+# Uses the installed Debug build with made-up data (-debug-showcase). Then: python3 tools/store/compose.py RAW_DIR OUT_DIR
 cd "$(dirname "$0")/../.." || exit 1
 export EXTRA="-debug-showcase"
 for LANG_CODE in ${LANGS:-en tr}; do

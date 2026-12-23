@@ -72,16 +72,7 @@ struct DebugScreens {
         case "workout": await openWorkout(page)
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
-        case "recap":
-            // Once the twelve weeks are written.
-            for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
-            try? await Task.sleep(for: .seconds(1))
-            let period = RecapPeriod.containing(page == "month" ? Date(timeIntervalSinceNow: -30 * 86_400) : .now, kind: page == "month" ? .month : .year)
-            let story = RecapStoryView(period: period).environment(container).environment(\.locale, container.language.effectiveLocale())
-                .modifier(DebugWindow())
-            let cover = UIHostingController(rootView: story)
-            cover.modalPresentationStyle = .fullScreen
-            Self.root?.present(cover, animated: false)
+        case "recap": await openRecap(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
         default: break
@@ -110,15 +101,7 @@ struct DebugScreens {
         case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
-        case "goals":
-            guard let goals = await container.makeGoalsModel() else { return }
-            while goals.lifts.isEmpty {
-                try? await Task.sleep(for: .milliseconds(400))
-                await goals.load()
-            }
-            for lift in goals.lifts.prefix(2) {
-                goals.store.set(exerciseId: lift.id, targetKg: lift.currentKg * (goals.store.open.isEmpty ? 1.03 : 1.15), currentKg: lift.currentKg * 0.8)
-            }
+        case "goals": await setTwoGoals()
         case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
         case "live-play":
             guard let day else { return }
@@ -126,6 +109,7 @@ struct DebugScreens {
             for _ in 0..<4 {
                 try? await Task.sleep(for: .seconds(2))
                 if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
+                if DebugShowcase.isOn { await declinePrimer() }
             }
         case "summary", "summary-share": await finishWorkout(routine: routine)
         default: break
@@ -141,6 +125,38 @@ struct DebugScreens {
             try? await Task.sleep(for: .seconds(1))
             if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
         }
+        await declinePrimer()
+    }
+
+    @MainActor
+    private func openRecap(_ page: String?) async {
+        // Once the twelve weeks are written.
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+        try? await Task.sleep(for: .seconds(1))
+        let period = RecapPeriod.containing(page == "month" ? Date(timeIntervalSinceNow: -30 * 86_400) : .now, kind: page == "month" ? .month : .year)
+        let story = RecapStoryView(period: period).environment(container).environment(\.locale, container.language.effectiveLocale())
+            .environment(\.scenePhase, .active)  // a hosting controller of its own is told nothing, and the pages would not turn
+            .modifier(DebugWindow())
+        let cover = UIHostingController(rootView: story)
+        cover.modalPresentationStyle = .fullScreen
+        Self.root?.present(cover, animated: false)
+    }
+
+    @MainActor
+    private func setTwoGoals() async {
+        guard let goals = await container.makeGoalsModel() else { return }
+        while goals.lifts.isEmpty {
+            try? await Task.sleep(for: .milliseconds(400))
+            await goals.load()
+        }
+        for lift in goals.lifts.prefix(2) {
+            goals.store.set(exerciseId: lift.id, targetKg: lift.currentKg * (goals.store.open.isEmpty ? 1.03 : 1.15), currentKg: lift.currentKg * 0.8)
+        }
+    }
+
+    /// The question about notifications would stand in front of the picture.
+    @MainActor
+    private func declinePrimer() async {
         for _ in 0..<20 {
             if presenter.model?.rest.showsPermissionPrimer == true { presenter.model?.rest.declinePrimer() }
             try? await Task.sleep(for: .milliseconds(100))
