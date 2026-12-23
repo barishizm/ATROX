@@ -116,7 +116,7 @@ private final class Clock: @unchecked Sendable {
     }
 
     private func makeModel(
-        unit: ATROX.WeightUnit = .kilograms, previousKg: Double? = nil
+        unit: ATROX.WeightUnit = .kilograms, previousKg: Double? = nil, records: [PersonalRecordHit]? = nil
     ) async throws -> (WorkoutSummaryModel, SwiftDataWorkoutRepository) {
         let repo = SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory())
         let day = Date(timeIntervalSince1970: 1_800_000_000)
@@ -125,7 +125,7 @@ private final class Clock: @unchecked Sendable {
         let workout = try await finishedWorkout(repo: repo, start: day.addingTimeInterval(86_400), kg: 100)
         let summary = WorkoutSummary(
             workout: workout, previous: previous, muscles: [bench: ExerciseMuscles(primary: ["chest"], secondary: ["triceps"])],
-            records: [PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: UUID())]
+            records: records ?? [PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: UUID())]
         )
         let model = WorkoutSummaryModel(
             workout: workout, summary: summary, unit: unit, names: [bench: "Bench Press"], repository: repo,
@@ -140,6 +140,16 @@ private final class Clock: @unchecked Sendable {
         #expect(model.durationText == "30:00")
         #expect(model.recordRows.map(\.exercise) == ["Bench Press"])
         #expect(model.recordRows.first?.valueText == "100 kg")
+    }
+
+    /// The weight and the estimated 1RM of one set: two rows, not the first one twice.
+    @Test func oneSetCanBreakTwoRecords() async throws {
+        let set = UUID()
+        let (model, _) = try await makeModel(records: [
+            PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: set), PersonalRecordHit(ref: bench, kind: .e1rm, value: 120, setId: set),
+        ])
+        #expect(Set(model.recordRows.map(\.id)).count == 2)
+        #expect(Set(model.recordRows.map(\.valueText)) == ["100 kg", "120 kg"])
     }
 
     @Test func volumeFollowsTheDisplayUnit() async throws {

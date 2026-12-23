@@ -98,16 +98,18 @@ final class WorkoutSummaryModel {
     }
 
     struct RecordRow: Identifiable, Equatable {
-        let id: UUID
+        let setId: UUID
         let exercise: String
         let kind: RecordKind
         let valueText: String
+        /// One set can break more than one record.
+        var id: String { "\(setId)-\(kind.rawValue)" }
     }
 
     var recordRows: [RecordRow] {
         summary.records.map { hit in
             RecordRow(
-                id: hit.setId, exercise: names[hit.ref] ?? "—", kind: hit.kind, valueText: recordValue(hit)
+                setId: hit.setId, exercise: names[hit.ref] ?? "—", kind: hit.kind, valueText: recordValue(hit)
             )
         }
     }
