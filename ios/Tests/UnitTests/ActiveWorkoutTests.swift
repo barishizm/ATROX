@@ -304,6 +304,23 @@ import Testing
         #expect(model.session.set(first)?.input.weightKg == 100)
     }
 
+    /// The phone goes into the pocket in the middle of a number, and iOS ends the app there.
+    @Test func leavingTheAppKeepsTheTypedNumber() async throws {
+        let model = try await makeModel()
+        let first = try #require(model.cards.first?.rows.first)
+        await model.beginEditing(first.id, field: .weight)
+        for digit in [6, 5] { model.press(digit: digit) }
+        await model.saveTyped()
+        #expect(model.session.set(first.id)?.input.weightKg == 65)
+        #expect(model.editing != nil, "the keypad is still there to go on")
+
+        await model.beginEditing(first.id, field: .reps)
+        for digit in [9, 9, 9] { model.press(digit: digit) }
+        let reps = model.session.set(first.id)?.input.reps
+        await model.saveTyped()
+        #expect(model.keypadIsValid || model.session.set(first.id)?.input.reps == reps, "no set holds this many")
+    }
+
     @Test func sameAsPreviousCopiesTheSetAbove() async throws {
         let model = try await makeModel()
         let rows = try #require(model.cards.first?.rows)

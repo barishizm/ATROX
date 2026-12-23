@@ -164,9 +164,7 @@ struct DayHeadline: View {
     @ViewBuilder
     private var action: some View {
         if let presenter, presenter.hasActiveWorkout {
-            // One workout at a time: the large button leads back into it instead of offering another start.
-            WorkoutActionButton("workout.resume", systemImage: "play.fill") { presenter.resume() }
-                .accessibilityIdentifier("today-resume")
+            ResumeWorkoutButton(presenter: presenter)
         } else if isDone {
             WorkoutQuietButton(title: "workout.start.again", systemImage: "arrow.counterclockwise", action: onStart)
                 .disabled(day.exercises.isEmpty)
@@ -177,6 +175,16 @@ struct DayHeadline: View {
                 .opacity(day.exercises.isEmpty ? 0.45 : 1)
                 .accessibilityIdentifier("today-start")
         }
+    }
+}
+
+/// One workout at a time: the large button leads back into it instead of offering another start.
+private struct ResumeWorkoutButton: View {
+    let presenter: ActiveWorkoutPresenter
+
+    var body: some View {
+        WorkoutActionButton("workout.resume", systemImage: "play.fill") { presenter.resume() }
+            .accessibilityIdentifier("today-resume")
     }
 }
 
@@ -278,11 +286,14 @@ struct RestDayHeadline: View {
     let next: WorkoutWeek.Day?
     let onNext: (WorkoutWeek.Day) -> Void
     @Environment(\.locale) private var locale
+    @Environment(ActiveWorkoutPresenter.self) private var presenter: ActiveWorkoutPresenter?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HeroWords(title: "workout.rest.day", message: "workout.rest.message \(date.formatted(.dateTime.weekday(.wide).locale(locale)))")
-            if let next, let planned = next.planned {
+            if let presenter, presenter.hasActiveWorkout {
+                ResumeWorkoutButton(presenter: presenter)
+            } else if let next, let planned = next.planned {
                 let weekday = next.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
                 WorkoutActionButton(verbatim: Text("workout.rest.next \(planned.name) \(weekday)"), systemImage: "arrow.right") {
                     onNext(next)

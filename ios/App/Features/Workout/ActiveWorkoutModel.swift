@@ -429,6 +429,11 @@ final class ActiveWorkoutModel {
         return session.set(editing.setId)?.input.isCompleted == false
     }
 
+    /// The app is being left, perhaps for good: a number that is typed but not confirmed yet is kept. The keypad stays open.
+    func saveTyped() async {
+        if keypadIsValid { await commit() }
+    }
+
     func dismissKeypad() async {
         if keypadIsValid { await commit() }
         editing = nil
