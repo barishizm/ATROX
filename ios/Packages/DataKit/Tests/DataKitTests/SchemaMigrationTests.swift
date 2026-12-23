@@ -86,10 +86,19 @@ struct SchemaMigrationTests {
 
     @Test func everyHistoricalVersionIsCoveredByThePlan() {
         #expect(DataMigrationPlan.schemas.count == Self.versions.count + 1)
+        #expect(Self.versions.count == 12, "the number of cases below")
     }
 
-    @Test(arguments: SchemaMigrationTests.versions)
-    func oldStoreOpensWithTheCurrentSchemaAndKeepsUserData(version: MigrationVersion) throws {
+    /// Every version in a process of its own, as on a phone. SwiftData finds a class by the name of its entity, for the whole
+    /// process: a test beside this one that uses the current `BodyMeasurement` could take the place of the old class.
+    @Test(arguments: 0..<12)
+    func oldStoreOpensWithTheCurrentSchemaAndKeepsUserData(index: Int) async {
+        await #expect(processExitsWith: .success) { [index] in
+            try SchemaMigrationTests.writeWithTheOldSchemaAndOpen(SchemaMigrationTests.versions[index])
+        }
+    }
+
+    private static func writeWithTheOldSchemaAndOpen(_ version: MigrationVersion) throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
         let folder = dir.appendingPathComponent("Library/Application Support", isDirectory: true)

@@ -171,9 +171,8 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
           })
         ) {
           if (event.type === "text") {
-            yield { type: "text_delta", text: event.text };
-            // After the yield: a delta the reader never took (they stopped here) is not part of the stored answer.
             current.text += event.text;
+            yield { type: "text_delta", text: event.text };
           } else if (event.type === "tool_call") calls.push(event.call);
           else if (event.type === "usage") current.usage = event.usage;
           else finish = event.reason;
