@@ -283,6 +283,18 @@ jobs:
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl spawn "$SIM_UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool YES
 
+      # The very first launch on a cold machine can take longer than XCUITest waits ("Failed to launch"). It is made here,
+      # in the made-up account of the UI tests; a failure shows in the tests themselves.
+      - name: Warm up the app
+        if: matrix.id != 'unit'
+        run: |
+          app="$(find "$RUNNER_TEMP/Build/Products" -maxdepth 2 -name 'ATROX.app' | head -n 1)"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+          xcrun simctl install "$SIM_UDID" "$app" || true
+          xcrun simctl launch "$SIM_UDID" "$bundle" -uitest-fake-auth || true
+          sleep 15
+          xcrun simctl terminate "$SIM_UDID" "$bundle" || true
+
       - name: Run tests
         env:
           TEST_ARGS: ${{ matrix.args }}
