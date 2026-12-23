@@ -36861,6 +36861,22 @@
         }
       }
     },
+    "about.support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help and contact"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yardım ve iletişim"
+          }
+        }
+      }
+    },
     "settings.plates.owned" : {
       "localizations" : {
         "en" : {

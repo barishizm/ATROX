@@ -29,7 +29,7 @@ final class OnboardingUITests: XCTestCase {
 
         let first = app.textFields["onboarding-first-name"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         XCTAssertTrue(next.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(next.isEnabled, "A first name is required")
         XCTAssertFalse(app.buttons["Back"].isEnabled, "No back on the first question")
@@ -56,7 +56,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         // name, birth date
         for _ in 0..<2 {
             XCTAssertTrue(next.waitForExistence(timeout: 5))
@@ -153,7 +153,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         for step in 0..<4 {
             // name, birth date, [sex: a card has to be chosen first], units
             if step == 2 {
@@ -187,7 +187,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         for step in 0..<4 {
             // name, birth date, [sex: a card has to be chosen first], units
             if step == 2 {

@@ -125,7 +125,8 @@ struct RecapPageView: View {
             RecapBars(model: model)
             VStack(alignment: .leading, spacing: 0) {
                 Text(model.liftsWeight ? "recap.lifted" : "recap.reps").font(DSFont.title)
-                CountUpText(to: model.total, duration: 1.2, delay: 0.2) { model.totalText($0) }
+                // From a number as long as the last one: a shorter one is set larger and would shrink as it counts.
+                CountUpText(from: model.total / 2, to: model.total, duration: 1.2, delay: 0.2) { model.totalText($0) }
                     .dsHero(size: 110, weight: .black).foregroundStyle(DSColor.accent).lineLimit(1).minimumScaleFactor(0.4)
                     .padding(.bottom, Spacing.sm)
                 if let same = model.sameWeight { Text(same.text).font(DSFont.headline) }

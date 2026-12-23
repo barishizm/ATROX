@@ -18,6 +18,11 @@ import Testing
             title: "Upper A", total: "3,866 kg", detail: "About as heavy as 8 grand pianos",
             stats: [.init(label: "summary.duration", value: "52:10"), .init(label: "summary.sets", value: "18")], art: .push,
             muscles: [.chest: 1, .triceps: 0.5]
+        ),
+        .init(
+            kind: .recap, title: "2026", headline: "275,778 kg", level: "About as heavy as 3 locomotives",
+            stats: [.init(label: "share.stat.workouts", value: "48"), .init(label: "recap.stat.hours", value: "51")], art: .chalk,
+            muscles: [.quadriceps: 1]
         )
     ]
 

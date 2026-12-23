@@ -21,6 +21,9 @@ public struct ExerciseMatcher: Sendable {
 
     private let items: [ExerciseListItem]
     private let byName: [String: String]
+    /// Former names two exercises share, and the one people do more: certain as this app wrote it ("Barfiks"), a guess
+    /// when it was put together from another app's brackets ("Lateral Raise (Cable)").
+    private let shared: [String: String]
     private let known: Set<String>
 
     public init(items: [ExerciseListItem]) {
@@ -28,13 +31,12 @@ public struct ExerciseMatcher: Sendable {
         known = Set(items.map(\.id))
         let names = Dictionary(items.flatMap { item in item.foldedNames.map { (Self.key($0), item.id) } }, uniquingKeysWith: { first, _ in first })
         // The names an exercise used to have are among its aliases: a file this app wrote before a rename still fits.
-        // An alias two exercises share means the one people do more ("Barfiks"), or neither.
         let aliases = Dictionary(items.flatMap { item in Set(item.foldedAliases.map(Self.key)).map { ($0, [item]) } }, uniquingKeysWith: +)
-            .compactMapValues { sharing -> String? in
-                let ranked = sharing.sorted { $0.staple < $1.staple }
-                return ranked.count == 1 || ranked[0].staple < ranked[1].staple ? ranked[0].id : nil
-            }
-        byName = names.merging(aliases) { name, _ in name }
+        byName = names.merging(aliases.compactMapValues { $0.count == 1 ? $0[0].id : nil }) { name, _ in name }
+        shared = aliases.compactMapValues { sharing in
+            let ranked = sharing.sorted { $0.staple < $1.staple }
+            return ranked.count > 1 && ranked[0].staple < ranked[1].staple ? ranked[0].id : nil
+        }
     }
 
     public func match(_ name: String) -> Match {
@@ -44,7 +46,9 @@ public struct ExerciseMatcher: Sendable {
         if equipment == "assisted", Self.table["\(key)|assisted"] == nil { return .none(muscle: Self.muscle(for: key)) }
         if let equipment, let id = Self.table["\(key)|\(equipment)"], known.contains(id) { return .certain(id) }
         if equipment == nil, let id = Self.table[key], known.contains(id) { return .certain(id) }
-        if let id = byName[Self.key(name)] ?? byName[Self.key([equipment ?? "", base].joined(separator: " "))] { return .certain(id) }
+        let spoken = Self.key([equipment ?? "", base].joined(separator: " "))
+        if let id = byName[Self.key(name)] ?? byName[spoken] ?? shared[Self.key(name)] { return .certain(id) }
+        if let id = shared[spoken] { return .likely(id) }
         if let id = search(base, equipment: equipment) { return .likely(id) }
         // Known without its equipment ("Shrug (Smith Machine)"): the movement is right, the tool is not.
         if let id = Self.table[key], known.contains(id) { return .likely(id) }

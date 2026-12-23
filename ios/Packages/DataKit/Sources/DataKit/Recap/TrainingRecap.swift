@@ -125,8 +125,9 @@ public struct TrainingRecap: Sendable, Equatable {
 public enum TrainingRecapBuilder {
     /// Days a lift must have been trained on before its progress is called one.
     static let gainDays = 3
-    /// A day this far above everything before it is a typing mistake until somebody says otherwise, as for the score.
-    static let outlierFactor = RecordMath.outlierFactor
+    /// A day this far above everything before it is a typing mistake until somebody says otherwise.
+    /// Wider than the 12 % of a record: a recap looks at days weeks apart, and a beginner can add 15 % between two of them.
+    static let outlierFactor = 1.25
 
     /// The estimated max of one set; nil when it says nothing about strength.
     public typealias Estimate = (_ exerciseId: String, _ set: SetInput) -> Double?

@@ -100,9 +100,13 @@ jobs:
           # StrengthKit is tested on Linux by core.yml; no need to run it again here.
           for pkg in DataKit CoachKit; do
             echo "::group::swift test $pkg"
-            swift test --package-path "ios/Packages/$pkg"
+            swift test --package-path "ios/Packages/$pkg" --skip PerformanceBudgetTests
             echo "::endgroup::"
           done
+
+      # Alone: next to 600 other tests the same import measured anything from 1.5 to 4.1 s. Same budgets.
+      - name: Performance budgets (DataKit)
+        run: swift test --package-path ios/Packages/DataKit --filter PerformanceBudgetTests
 
       # DesignSystem ships a String Catalog (.xcstrings). `swift test` does not compile
       # catalogs on the runner's toolchain, so its localization tests fail there; xcodebuild does.
@@ -260,8 +264,11 @@ jobs:
           test -n "$xctestrun" || { echo "::error::No .xctestrun in test products"; exit 1; }
           echo "XCTESTRUN=$xctestrun" >> "$GITHUB_ENV"
 
+      # The keyboard's "slide to type" card would cover the first text field, with a "Continue" button of its own.
       - name: Wait for simulator
-        run: xcrun simctl bootstatus "$SIM_UDID" -b
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl spawn "$SIM_UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool YES
 
       - name: Run tests
         env:
