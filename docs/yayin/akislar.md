@@ -120,7 +120,7 @@ Görüntüler `docs/yayin/akislar/once/` ve `sonra/` altında aynı adla durur. 
 | 2.4 | Porsiyon değişmiyordu | Satır porsiyon cetveli açar; "+" hâlâ tek dokunuş; 8 saniye "Geri al" | `testAnotherPortionIsLoggedAndTakenBack` |
 | 2.5 | Yoktu | "Dünkü gibi" öğünü tek dokunuşla ekler | `NutritionQuickTests` |
 | 2.6 | 5 dokunuş | Aramaya sayı yazılınca "350 kcal ekle" | `testATypedNumberIsLoggedAsCalories` |
-| 2.7 | Sistem tarayıcısı, tek okuma | Yeni kamera: denetim basamağı, numarayı elle yazma, ağ hatasında yeniden deneme, ekleyip taramaya devam | `testAScannedProductIsAddedInTwoTouches`, `aTypedNumberWinsOverWhatTheCameraSaw` |
+| 2.7 | Sistem tarayıcısı, tek okuma | Yeni kamera: denetim basamağı, numarayı elle yazma, ağ hatasında yeniden deneme, ekleyip taramaya devam | `testAScannedProductIsAddedInTwoTouches`, `testATypedNumberKeepsItsAnswerWhileThePackageLiesThere` |
 | 2.8 | Kesintiden sonra donan kamera, düzeltilemeyen tahmin | Baştan yazıldı: odak, yakınlaştırma, fener, 0,9 sn geri alma, karanlık veya bulanık karede uyarı, her yiyeceğe cetvel, eksik yiyecek, not | `testAPhotoBecomesAMealThatWasCheckedFirst`, `FoodCaptureTests` |
 | 2.9 | Ayrı sonuç ekranı | Fotoğrafla aynı onay sayfası | `FoodCaptureTests` |
 | 2.10 | Silinen geri gelmiyordu | "Geri al" çubuğu | `testALoggedFoodIsDeletedFromItsForm`, `NutritionQuickTests` |

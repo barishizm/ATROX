@@ -238,7 +238,8 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         queue.async {
             guard self.wantsToRun else { return }
             if !self.session.isRunning { self.session.startRunning() }
-            self.report(.interrupted(!self.isDelivering))
+            // The notification itself says that it is over; `isInterrupted` may still say otherwise at this moment.
+            self.report(self.session.isRunning ? .interrupted(false) : .failed)
         }
     }
 
@@ -249,7 +250,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
             // The system's media service restarts now and then; starting again is enough. Not for ever, though.
             self.restarts += 1
             if self.restarts <= 3 { self.session.startRunning() }
-            if !self.session.isRunning { self.report(.failed) }
+            self.report(self.session.isRunning ? .interrupted(self.session.isInterrupted) : .failed)
         }
     }
 }

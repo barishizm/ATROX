@@ -137,11 +137,13 @@ struct FoodCaptureView: View {
         if loadsLibrary {
             ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote)
         } else if model.photoFailed {
-            Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning).accessibilityIdentifier("capture-failed")
+            Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning)
+                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("capture-failed")
         } else if model.mode == .photo, editsHint || !model.hint.isEmpty {
             HintField(text: $model.hint)
         } else if model.mode == .photo {
             Text("nutrition.capture.sends").font(DSFont.footnote).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -179,7 +181,12 @@ struct FoodCaptureView: View {
             Haptics.play(.selection)
             withFade { model.mode = mode }
         } label: {
-            Label(title, systemImage: icon).font(DSFont.callout.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
+            // Large text leaves no room for the picture beside the word.
+            ViewThatFits(in: .horizontal) {
+                Label(title, systemImage: icon)
+                Text(title)
+            }
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                 .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: DSButtonShape())
                 .contentShape(Rectangle())
@@ -257,10 +264,20 @@ struct FoodCaptureView: View {
         HStack(spacing: Spacing.lg) {
             Button("nutrition.capture.code.type") { typesCode = true }.accessibilityIdentifier("capture-type-code")
             if restsForTyped {
-                Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
+                other
             }
         }
         .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+    }
+
+    private var other: some View {
+        Button("nutrition.capture.other") { scanAgain() }.frame(minHeight: HitTarget.minimum).accessibilityIdentifier("capture-other")
+    }
+
+    private func addMore(_ entry: FoodEntryInput) -> some View {
+        Button("nutrition.capture.add.more") { Task { await save(entry, closes: false) } }
+            .lineLimit(1).minimumScaleFactor(0.75).frame(minHeight: HitTarget.minimum)
+            .accessibilityIdentifier("capture-add-more")
     }
 
     private func scanAgain() {
@@ -288,12 +305,18 @@ struct FoodCaptureView: View {
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
             PrimaryButton("nutrition.addfood.add", systemImage: "plus", isLoading: saving) { Task { await save(entry, closes: true) } }
                 .accessibilityIdentifier("capture-add")
-            HStack {
-                Button("nutrition.capture.add.more") { Task { await save(entry, closes: false) } }.accessibilityIdentifier("capture-add-more")
-                Spacer()
-                Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    addMore(entry)
+                    Spacer()
+                    other
+                }
+                VStack(spacing: 0) {
+                    addMore(entry)
+                    other
+                }
             }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
         }
         .padding(Spacing.md)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
@@ -386,7 +409,7 @@ private struct ViewfinderShape: ViewModifier {
 
     func body(content: Content) -> some View {
         if isFree {
-            content.frame(minHeight: 180, maxHeight: .infinity).layoutPriority(-1)
+            content.frame(minHeight: 130, maxHeight: .infinity).layoutPriority(-1)
         } else {
             content.aspectRatio(3 / 4, contentMode: .fit).layoutPriority(1)
         }
@@ -401,7 +424,7 @@ private struct AimFrame: View {
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width * (isBarcode ? 0.8 : 0.86)
-            let height = isBarcode ? width * 0.5 : proxy.size.height * 0.72
+            let height = isBarcode ? min(width * 0.5, proxy.size.height * 0.78) : proxy.size.height * 0.72
             Corners().stroke(isFound ? DSColor.success : .white.opacity(0.9), style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round))
                 .frame(width: width, height: height)
                 .position(x: proxy.size.width / 2, y: proxy.size.height * (isBarcode ? 0.45 : 0.46))

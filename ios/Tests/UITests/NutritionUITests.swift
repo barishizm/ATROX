@@ -201,11 +201,9 @@ final class NutritionUITests: XCTestCase {
     /// left, until the person asks for another product.
     @MainActor
     func testATypedNumberKeepsItsAnswerWhileThePackageLiesThere() {
-        let app = launch("-uitest-fake-camera")
+        let app = launch("-uitest-fake-camera", "-uitest-slow-code")
         openBreakfast(app)
         app.buttons["add-food-barcode"].tap()
-        XCTAssertTrue(app.buttons["capture-add"].waitForExistence(timeout: 10))
-        app.buttons["capture-other"].tap()
         let type = app.buttons["capture-type-code"]
         XCTAssertTrue(type.waitForExistence(timeout: 5))
         type.tap()
@@ -215,12 +213,12 @@ final class NutritionUITests: XCTestCase {
         app.alerts.buttons["Find"].tap()
         XCTAssertTrue(app.buttons["capture-manual"].waitForExistence(timeout: 5), app.debugDescription)
         // Longer than the camera needs to read the package.
-        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 10))
         type.tap()
         app.alerts.buttons["Cancel"].tap()
-        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 3), "leaving the field keeps the answer")
+        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 10), "leaving the field keeps the answer")
         app.buttons["capture-other"].tap()
-        XCTAssertTrue(app.buttons["capture-add"].waitForExistence(timeout: 10), "now the package is read again")
+        XCTAssertTrue(app.buttons["capture-add"].waitForExistence(timeout: 20), "now the package is read again")
     }
 
     /// A food typed in while yesterday is open belongs to yesterday, and yesterday stays open.

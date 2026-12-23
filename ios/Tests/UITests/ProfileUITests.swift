@@ -107,8 +107,9 @@ final class ProfileUITests: XCTestCase {
         // Asked once per simulator: a second run of this test finds the answer of the first.
         if allow.waitForExistence(timeout: 15) { allow.tap() }
         XCTAssertTrue(app.descendants(matching: .any)["training-reminder-time"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        // The switch moves before the system has answered; a refusal would take it back a moment later.
+        XCTAssertFalse(app.buttons["training-reminder-denied"].waitForExistence(timeout: 3))
         XCTAssertEqual(reminder.value as? String, "1", "it stays on once the system agreed")
-        XCTAssertFalse(app.buttons["training-reminder-denied"].exists)
     }
 
     @MainActor

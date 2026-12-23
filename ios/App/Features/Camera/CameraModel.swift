@@ -57,6 +57,8 @@ final class CameraModel {
     }
 
     func start() async {
+        // Without permission there is nothing to start, and the page keeps showing the way to the settings.
+        guard state != .denied else { return }
         isWanted = true
         guard !ScriptedCamera.isOn else {
             traits = .init(hasTorch: true, canFlip: true, zooms: [0.5, 1, 2], maxZoom: 6)
@@ -118,7 +120,7 @@ final class CameraModel {
         scripted?.cancel()
         guard on, ScriptedCamera.isOn else { return }
         scripted = Task {
-            try? await Task.sleep(for: .seconds(1.2))
+            try? await Task.sleep(for: ScriptedCamera.codeDelay)
             if !Task.isCancelled { code = (ScriptedCamera.code, 1) }
         }
     }
@@ -129,9 +131,12 @@ enum ScriptedCamera {
     static let code = "4006381333931"
     #if DEBUG
     static let isOn = ProcessInfo.processInfo.arguments.contains("-uitest-fake-camera")
+    /// How long the package lies there before it is read; longer where a test needs time to type.
+    static let codeDelay: Duration = ProcessInfo.processInfo.arguments.contains("-uitest-slow-code") ? .seconds(8) : .seconds(1.2)
     static var photo: Data? { UIImage(named: "MealLunchPhoto")?.jpegData(compressionQuality: 0.9) }
     #else
     static let isOn = false
+    static let codeDelay: Duration = .zero
     static var photo: Data? { nil }
     #endif
 }
