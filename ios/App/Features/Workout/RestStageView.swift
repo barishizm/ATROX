@@ -40,22 +40,27 @@ extension ActiveWorkoutModel {
 struct RestStageView: View {
     let timer: RestTimerController
     let next: RestNext?
-    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        RestStage(timer: timer, next: next)
+            .background { StageLight().ignoresSafeArea() }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(DSColor.background)
+            .screenIdentifier("rest-stage")
+    }
+}
+
+/// The rest and the set that follows; beside the log on wide windows, where the next set stays when nobody rests.
+struct RestStage: View {
+    let timer: RestTimerController
+    let next: RestNext?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
-                ring
-                HStack(spacing: Spacing.sm) {
-                    step(-RestTimerController.adjustStep, label: "−15", id: "rest-stage-minus")
-                    Button { Task { await timer.skip() } } label: {
-                        Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.background)
-                            .frame(maxWidth: .infinity, minHeight: HitTarget.button).background(DSColor.textPrimary, in: Capsule()).contentShape(Capsule())
-                    }
-                    .accessibilityIdentifier("rest-stage-skip")
-                    step(RestTimerController.adjustStep, label: "+15", id: "rest-stage-plus")
-                }
-                .buttonStyle(PressScaleStyle())
+                if timer.isRunning { clock.dsTransition(.opacity) }
                 if let next { upNext(next) }
             }
             .padding(.horizontal, Spacing.md)
@@ -63,13 +68,25 @@ struct RestStageView: View {
             .padding(.bottom, Spacing.lg)
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
+            .dsAnimation(DSMotion.move, value: timer.isRunning)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background { StageLight().ignoresSafeArea() }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(DSColor.background)
-        .screenIdentifier("rest-stage")
+    }
+
+    private var clock: some View {
+        VStack(spacing: Spacing.lg) {
+            ring
+            HStack(spacing: Spacing.sm) {
+                step(-RestTimerController.adjustStep, label: "−15", id: "rest-stage-minus")
+                Button { Task { await timer.skip() } } label: {
+                    Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.background)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.button).background(DSColor.textPrimary, in: Capsule()).contentShape(Capsule())
+                }
+                .accessibilityIdentifier("rest-stage-skip")
+                step(RestTimerController.adjustStep, label: "+15", id: "rest-stage-plus")
+            }
+            .buttonStyle(PressScaleStyle())
+        }
     }
 
     private var ring: some View {
@@ -116,8 +133,6 @@ struct RestStageView: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("rest-stage-next")
     }
-
-    @Environment(\.locale) private var locale
 
     private func step(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {

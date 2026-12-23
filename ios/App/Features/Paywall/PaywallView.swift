@@ -53,7 +53,7 @@ struct PaywallView: View {
         let plansScroll = typeSize.isAccessibilitySize
         return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                PhotoHero(art: feature == .foodAnalysisUnlimited ? .meal : .deadlift, topInset: topInset, opening: 150) { header }
+                PhotoHero(art: feature == .foodAnalysisUnlimited ? .meal : .deadlift, topInset: topInset, opening: 150, column: 528) { header }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     if model.isPro {
                         proState(model)

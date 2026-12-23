@@ -53,6 +53,32 @@ struct MiniWorkoutBar: View {
     }
 }
 
+/// The same under the tabs at the side of a wide window.
+struct MiniWorkoutTile: View {
+    let model: ActiveWorkoutModel
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: model.rest.isRunning ? "timer" : "figure.strengthtraining.traditional").font(.title3).accessibilityHidden(true)
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let seconds = model.rest.isRunning ? model.rest.remaining(at: context.date).rounded(.up) : model.session.elapsed(at: context.date)
+                    Text(verbatim: ActiveWorkoutFormat.clock(seconds)).font(DSFont.numericSmall).lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .foregroundStyle(DSColor.onAccent)
+            .frame(width: 76, height: 72)
+            .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel("workout.mini.title")
+        .accessibilityHint("workout.mini.open")
+        .accessibilityIdentifier("workout-mini-bar")
+    }
+}
+
 enum ActiveWorkoutFormat {
     /// "42:07" under an hour, "1:02:07" above.
     static func clock(_ seconds: TimeInterval) -> String {

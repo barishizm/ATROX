@@ -17,12 +17,13 @@ struct MuscleOverviewView: View {
     @State private var selected: Muscle?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
+        PagePair {
             if let overall = model.overall { overallRow(overall) }
             figureSection
             if let reason = model.unavailable { notice(reason) }
             legend
             focusLine
+        } second: {
             if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
             musclesSection
             howItWorksLink

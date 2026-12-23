@@ -8,6 +8,8 @@ import SwiftUI
 struct AtroxTabBar: View {
     @Binding var selection: AppTab
     var onReselect: (AppTab) -> Void = { _ in }
+    /// Beside the pages on wide windows: icons over their names.
+    var isVertical = false
     @Namespace private var pill
     /// Counts picks per tab, so only the tab being opened bounces (not the one being left).
     @State private var bounces: [AppTab: Int] = [:]
@@ -17,15 +19,16 @@ struct AtroxTabBar: View {
     static let itemHeight: CGFloat = 48
 
     var body: some View {
-        HStack(spacing: 0) {
+        let layout = isVertical ? AnyLayout(VStackLayout(spacing: Spacing.xs)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 item(tab)
             }
         }
         .padding(Spacing.sm - 2)
-        .dsSurface(Capsule(style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: isVertical ? Radius.xl + Spacing.sm : 100, style: .continuous))
         .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.1), radius: colorScheme == .dark ? 16 : 10, y: colorScheme == .dark ? 6 : 3)
-        .padding(.horizontal, Spacing.md)
+        .padding(.horizontal, isVertical ? 0 : Spacing.md)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
@@ -46,24 +49,26 @@ struct AtroxTabBar: View {
                 withMotion(animation) { selection = tab }
             }
         } label: {
-            HStack(spacing: Spacing.sm - 2) {
+            let layout = isVertical ? AnyLayout(VStackLayout(spacing: Spacing.xs)) : AnyLayout(HStackLayout(spacing: Spacing.sm - 2))
+            layout {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 19, weight: .semibold))
                     .symbolVariant(isSelected ? .fill : .none)
                     // A small bounce when a tab is picked.
                     .symbolEffect(.bounce.down.byLayer, options: .speed(1.4), value: bounces[tab, default: 0])
-                if isSelected {
-                    Text(tab.title).font(DSFont.callout.weight(.bold)).lineLimit(1).fixedSize()
+                if isSelected || isVertical {
+                    Text(tab.title).font(isVertical ? DSFont.caption.weight(.semibold) : DSFont.callout.weight(.bold)).lineLimit(1).fixedSize()
                         .transition(.opacity)
                 }
             }
             .foregroundStyle(isSelected ? DSColor.background : DSColor.textSecondary)
-            .padding(.horizontal, isSelected ? Spacing.md + 2 : 0)
-            .frame(maxWidth: isSelected ? nil : .infinity)
-            .frame(height: Self.itemHeight)
+            .padding(.horizontal, isSelected && !isVertical ? Spacing.md + 2 : 0)
+            .frame(maxWidth: isSelected && !isVertical ? nil : .infinity)
+            .frame(width: isVertical ? 76 : nil, height: isVertical ? 64 : Self.itemHeight)
             .background {
                 if isSelected {
-                    Capsule(style: .continuous).fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
+                    RoundedRectangle(cornerRadius: isVertical ? Radius.xl : 100, style: .continuous).fill(DSColor.textPrimary)
+                        .matchedGeometryEffect(id: "pill", in: pill)
                 }
             }
             .contentShape(Rectangle())

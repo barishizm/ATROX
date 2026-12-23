@@ -105,6 +105,7 @@ struct ExerciseImageCarousel: View {
 
 private struct CarouselFrame: ViewModifier {
     let heroHeight: CGFloat?
+    @Environment(\.isWide) private var isWide
 
     func body(content: Content) -> some View {
         if let heroHeight {
@@ -118,6 +119,7 @@ private struct CarouselFrame: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
+            .overlay { if isWide { ColumnEdges() } }
         } else {
             content.aspectRatio(4.0 / 3.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))

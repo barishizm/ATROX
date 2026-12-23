@@ -54,6 +54,7 @@ def test_identical_sources_dedupe(tmp_path):
 
 def test_report_and_bundle(tmp_path):
     src, out, base = _setup(tmp_path)
+    assert len(images.build(base, src, out, set(), {"a"})["bundled"]) == 2  # what a program uses is bundled too
     m = images.build(base, src, out, {"a", "c"})
     assert len(m["bundled"]) == 2  # thumbs only, core only
     r = images.make_report(m, {"a", "c"})
@@ -65,6 +66,13 @@ def test_report_and_bundle(tmp_path):
     bundle = tmp_path / "bundle"; (bundle).mkdir(); (bundle / "stale.webp").write_bytes(b"x")
     images.sync_bundle(m, out, bundle)
     assert sorted(p.name for p in bundle.iterdir()) == sorted(m["bundled"])
+
+
+def test_programs_have_their_pictures_in_the_app():
+    m = json.loads((images.ROOT / "out/image_manifest.json").read_text())
+    used = images.template_ids(images.TEMPLATES) & set(m["exercises"])
+    assert "barbell-squat" in used
+    assert {e["thumb"] for i in used for e in m["exercises"][i]} <= set(m["bundled"])
 
 
 def test_upload_only_missing(tmp_path):

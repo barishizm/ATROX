@@ -22,6 +22,7 @@ struct MainTabView: View {
     @Namespace private var zoomNamespace
     @State private var zoomLinks = ZoomLinks()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isWide) private var isWide
 
     private var zoom: ZoomContext { ZoomContext(namespace: zoomNamespace, links: zoomLinks) }
 
@@ -35,7 +36,7 @@ struct MainTabView: View {
         // `NavigationStack` ignores a SwiftUI bottom inset from outside, so the bar gets real space instead: the tabs
         // end where it begins and nothing (pushed screens included) lays out under it. Every visited tab stays alive
         // (its stack and scroll position kept); the others wait until first opened.
-        VStack(spacing: 0) {
+        ShellLayout(isWide: isWide) {
             ZStack {
                 ForEach(AppTab.allCases, id: \.self) { tab in
                     if visited.contains(tab) {
@@ -51,8 +52,8 @@ struct MainTabView: View {
                     }
                 }
             }
-            .frame(maxHeight: .infinity)
-            bottomBar
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 0) { if isWide { sideBar } else { bottomBar } }
         }
         // Measured on a layer that ignores the keyboard, so the value stays the home indicator's while the keyboard
         // comes and goes (reading it from the content picked up the keyboard's height mid-animation and pushed the
@@ -151,6 +152,9 @@ struct MainTabView: View {
                     .barsOnPhoto(false)
                     .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: true))
                     .environment(container)
+                    #if DEBUG
+                    .modifier(DebugWindow())
+                    #endif
             }
         }
         .screenIdentifier("main-tabs")
@@ -166,12 +170,12 @@ struct MainTabView: View {
     private func tabContent(_ tab: AppTab) -> some View {
         switch tab {
         case .nutrition:
-            NavigationStack { NutritionRootView() }
+            NavigationStack { NutritionRootView().readableWidth(760) }
                 .id(locale.identifier)
         case .workout:
             NavigationStack(path: $workout.path) {
                 WorkoutRootView(router: workout)
-                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0).zoomDestination($0, in: zoom) }
+                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0).readableWidth().zoomDestination($0, in: zoom) }
             }
             .environment(\.zoom, zoom)
             .environment(\.finishCreation) { [workout] in workout.popToRoot() }
@@ -179,20 +183,22 @@ struct MainTabView: View {
         case .analysis:
             NavigationStack(path: $analysis.path) {
                 AnalysisRootView(router: analysis)
+                    .readableWidth(980)
                     .navigationDestination(for: AnalysisRoute.self) { route in
-                        switch route {
+                        Group { switch route {
                         case .muscle(let name): MuscleDetailView(muscleName: name)
                         case .exerciseScore(let id): ExerciseScoreView(exerciseID: id)
                         case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
                         case .measurements: AnalysisMeasurementsView()
                         case .addMeasurement: AnalysisMeasurementsView(adding: true)
-                        }
+                        } }
+                        .readableWidth()
                     }
             }
             .id(locale.identifier)
         case .coach:
             NavigationStack(path: $coach.path) {
-                CoachRootView()
+                CoachRootView().readableWidth()
             }
             .id(locale.identifier)
         case .profile:
@@ -249,6 +255,24 @@ struct MainTabView: View {
             .dsAnimation(DSMotion.move, value: showsMiniBar)
             .transition(.opacity)
         }
+    }
+
+    /// The tabs on wide windows, with the running workout under them.
+    private var sideBar: some View {
+        VStack(spacing: Spacing.md) {
+            Spacer(minLength: 0)
+            AtroxTabBar(selection: $selection, onReselect: popToRoot, isVertical: true)
+            Spacer(minLength: 0)
+        }
+        .overlay(alignment: .bottom) {
+            if showsMiniBar, let model = workoutPresenter.model {
+                MiniWorkoutTile(model: model) { workoutPresenter.resume() }.transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+        }
+        .padding(.horizontal, Spacing.sm)
+        .padding(.vertical, Spacing.sm)
+        .background(DSColor.background.ignoresSafeArea())
+        .dsAnimation(DSMotion.move, value: showsMiniBar)
     }
 
     /// The whole home-indicator inset under the icons leaves an oversized gap; on phones with a home indicator the bar

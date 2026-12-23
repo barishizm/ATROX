@@ -7,6 +7,7 @@ import SwiftUI
 struct WorkoutRootView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isWide) private var isWide
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -161,9 +162,9 @@ struct WorkoutRootView: View {
                     Image(systemName: "calendar")
                 }
             }
-                .padding(.horizontal, Spacing.sm)
-                .frame(minHeight: HitTarget.minimum)
-                .contentShape(Rectangle())
+            .padding(.horizontal, Spacing.sm)
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
@@ -172,8 +173,8 @@ struct WorkoutRootView: View {
         Button { router.push(.history) } label: {
             Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
         }
-            .accessibilityLabel(Text("history.title"))
-            .accessibilityIdentifier("workout-history")
+        .accessibilityLabel(Text("history.title"))
+        .accessibilityIdentifier("workout-history")
         Menu {
             Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
             Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
@@ -202,10 +203,13 @@ struct WorkoutRootView: View {
         let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
         let art = TrainingArt.assign(model.routines, items: items)
         let routines = weekOrdered(model.routines, plan: model.plan)
-        if let selected {
-            let hero = heroDay(for: selected, week: week, routines: model.routines)
-            let isUnplanned = week.plannedCount == 0
-            PhotoHero(art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, hasPinnedHeader: true) {
+        let hero = selected.flatMap { heroDay(for: $0, week: week, routines: model.routines) }
+        let isUnplanned = week.plannedCount == 0
+        PagePair { if let selected {
+            PhotoHero(
+                art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, opening: isWide ? 200 : 184,
+                hasPinnedHeader: true
+            ) {
                 Group {
                     if let hero {
                         DayHeadline(
@@ -222,22 +226,25 @@ struct WorkoutRootView: View {
                 .id(hero?.day.id)
                 .transition(.opacity)
             }
-            WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
-            if let hero, !hero.day.exercises.isEmpty {
-                DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
-                    .padding(.horizontal, Spacing.md)
-                    .id(hero.day.id)
-                    .transition(.opacity)
-                    .dsAnimation(DSMotion.state, value: targets)
-                    .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
-                        targets = await container.nextTargets(for: hero.day)
-                    }
+        } } second: {
+            if let selected {
+                WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+                if let hero, !hero.day.exercises.isEmpty {
+                    DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
+                        .padding(.horizontal, Spacing.md)
+                        .id(hero.day.id)
+                        .transition(.opacity)
+                        .dsAnimation(DSMotion.state, value: targets)
+                        .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
+                            targets = await container.nextTargets(for: hero.day)
+                        }
+                }
+                if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
             }
-            if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
+            RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
+            GoalsSection().padding(.horizontal, Spacing.md)
+            scoreCard
         }
-        RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
-        GoalsSection().padding(.horizontal, Spacing.md)
-        scoreCard
     }
 
     private func pick(_ day: WorkoutWeek.Day) {
