@@ -235,6 +235,7 @@ struct WorkoutRootView: View {
             }
             if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
         }
+        RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
         GoalsSection().padding(.horizontal, Spacing.md)
         scoreCard
     }

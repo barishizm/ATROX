@@ -142,6 +142,7 @@ extension ShareCardContent {
         case .record: "share.kind.record"
         case .weekly: "share.kind.weekly"
         case .workout: "share.kind.workout"
+        case .recap: "share.kind.recap"
         }
     }
 }

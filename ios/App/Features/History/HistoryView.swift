@@ -35,7 +35,7 @@ struct HistoryView: View {
             return
         }
         unavailable = false
-        let created = HistoryModel(context: context, events: container.historyEvents)
+        let created = HistoryModel(context: context, events: container.historyEvents, stats: container.modelContainer.map { TrainingStats(modelContainer: $0) })
         model = created
         items = await container.exerciseItems()
         dayPictures = await container.dayPictures(items: items)
@@ -100,6 +100,7 @@ struct HistoryView: View {
                 MonthCalendarView(month: model.month, trainedDays: model.monthSummary.trainedDays, calendar: model.calendar)
                 Divider().overlay(DSColor.separator)
                 monthTotals(model)
+                RecapButtons(month: model.month, trainedDays: model.trainedDays).padding(.top, Spacing.xs)
             }
         }
         // The list already supplies the side margin the rows below use.
@@ -114,7 +115,7 @@ struct HistoryView: View {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
             if summary.totalVolumeKg > 0 || summary.totalRepetitions == 0 {
-                totalCell("history.month.volume", value: model.context.weightText(summary.totalVolumeKg))
+                totalCell("history.month.volume", value: model.context.totalText(summary.totalVolumeKg))
             } else {
                 totalCell("summary.reps", value: "\(summary.totalRepetitions)")
             }

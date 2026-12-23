@@ -38,6 +38,11 @@ enum WeightFormat {
         return "\(number) \(unit.symbol)"
     }
 
+    /// The weight moved in many sets, "76.696 kg": nobody reads tenths of a kilogram in a total.
+    static func total(kilograms: Double, unit: WeightUnit, locale: Locale) -> String {
+        "\(unit.value(fromKilograms: kilograms).formatted(.number.precision(.fractionLength(0)).locale(locale))) \(unit.symbol)"
+    }
+
     /// Parses user input in `unit` into stored kilograms. Returns nil for non-numeric or negative input.
     static func kilograms(from text: String, unit: WeightUnit) -> Double? {
         number(from: text).map(unit.kilograms(from:))

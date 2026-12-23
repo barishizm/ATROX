@@ -3,9 +3,10 @@ import SwiftUI
 /// What the lifted total weighs about as much as. A number of kilograms says little; eight pianos do.
 struct LiftedWeight: Equatable {
     enum Thing: String, CaseIterable {
-        case motorcycle, piano, car, elephant, bus
+        case motorcycle, piano, car, elephant, bus, locomotive, airliner
 
-        /// Typical weights, rounded: a mid-size motorcycle, a concert grand, a small car, an African elephant, a city bus.
+        /// Typical weights, rounded: a mid-size motorcycle, a concert grand, a small car, an African elephant, a city bus, an
+        /// electric locomotive, a fully loaded long-haul airliner.
         var kilograms: Double {
             switch self {
             case .motorcycle: 200
@@ -13,6 +14,8 @@ struct LiftedWeight: Equatable {
             case .car: 1_200
             case .elephant: 5_000
             case .bus: 12_000
+            case .locomotive: 85_000
+            case .airliner: 350_000
             }
         }
     }
@@ -40,6 +43,8 @@ struct LiftedWeight: Equatable {
         case .car: "lifted.car \(count)"
         case .elephant: "lifted.elephant \(count)"
         case .bus: "lifted.bus \(count)"
+        case .locomotive: "lifted.locomotive \(count)"
+        case .airliner: "lifted.airliner \(count)"
         }
     }
 

@@ -39,7 +39,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
 - [x] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
 - [x] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
-- [ ] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
+- [x] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
 - [ ] R8 Canlı antrenman: hareket, dinlenme halkası, set bitişi
 - [ ] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
 - [ ] R10 iPhone Duo: açık ve kapalı ekran
@@ -59,3 +59,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 02:22 (52. dk) Antrenman özeti yeniden yazıldı (sayan toplam, skor değişimi, alt düğmeler) ve dört stilli paylaşım kartı.
 - 02:31 (60. dk) Hareket hedefi: Bugün sayfasında kart, skor sayfasından kurma, özetten kutlama, Pro tahmin tarihi. Yolda bulunan iki hata düzeltildi: Bugün'deki skor eski kalıyordu; ilk açılışta her gün aynı fotoğrafı alıyordu.
 - 02:39 (68. dk) Bağımsız inceleme 13 bulgu verdi, 13'ü de düzeltildi: silinen deneme hatırlatması, yanıltıcı ilk skor ve skor değişimi, görünmeyen maskotun çizmeyi sürdürmesi, büyük yazıda bozulan ödeme tablosu, paylaşımda takılma, Türkçe metinler.
+- 02:48 (77. dk) Yıl ve ay özeti: kendi ilerleyen 8 sayfalık hikâye, paylaşım kartı, Bugün'de davet, Geçmiş'te düğmeler. Hacim toplamları artık tam sayı.

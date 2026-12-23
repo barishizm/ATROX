@@ -17,6 +17,8 @@ struct ShareCardContent: Equatable, Sendable {
         case weekly
         /// One finished workout.
         case workout
+        /// A month or a year.
+        case recap
     }
 
     struct Stat: Equatable, Sendable, Identifiable {

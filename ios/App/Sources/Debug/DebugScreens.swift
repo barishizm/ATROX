@@ -67,14 +67,26 @@ struct DebugScreens {
         case "workout": await openWorkout(page)
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
+        case "recap":
+            // Once the twelve weeks are written.
+            for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+            try? await Task.sleep(for: .seconds(1))
+            let period = RecapPeriod.containing(page == "month" ? Date(timeIntervalSinceNow: -30 * 86_400) : .now, kind: page == "month" ? .month : .year)
+            let story = RecapStoryView(period: period).environment(container).environment(\.locale, container.language.effectiveLocale())
+            let cover = UIHostingController(rootView: story)
+            cover.modalPresentationStyle = .fullScreen
+            Self.root?.present(cover, animated: false)
         case "mascots":
-            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-            scene?.keyWindow?.rootViewController?.present(UIHostingController(rootView: MascotGallery()), animated: false)
+            Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
         default: break
         }
         guard Self.scroll > 0 else { return }
         try? await Task.sleep(for: .seconds(2.5))
         Self.scrollDown(Self.scroll)
+    }
+
+    @MainActor private static var root: UIViewController? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.keyWindow?.rootViewController
     }
 
     @MainActor

@@ -18,13 +18,18 @@ final class HistoryModel {
     private(set) var names: [String: String] = [:]
     private(set) var month: Date
     private(set) var monthSummary = HistoryMath.MonthSummary(workoutCount: 0, trainedDays: [], totalDuration: 0, totalVolumeKg: 0)
+    /// Every day with a workout, for the recaps on offer.
+    private(set) var trainedDays: Set<Int> = []
     var calendar: Calendar
 
     @ObservationIgnored private let events: HistoryEvents
 
-    init(context: HistoryContext, events: HistoryEvents, calendar: Calendar = .current, now: Date = Date()) {
+    @ObservationIgnored private let stats: TrainingStats?
+
+    init(context: HistoryContext, events: HistoryEvents, stats: TrainingStats? = nil, calendar: Calendar = .current, now: Date = Date()) {
         self.context = context
         self.events = events
+        self.stats = stats
         self.calendar = calendar
         month = now
     }
@@ -49,6 +54,7 @@ final class HistoryModel {
             workouts = try await context.workouts.finishedWorkouts(userId: context.userId, before: nil, limit: count)
             hasMore = workouts.count == count
             try await loadMonth()
+            if let stats { trainedDays = Set(await stats.workoutCalendar(userId: context.userId).keys) }
             failed = false
         } catch {
             failed = true
