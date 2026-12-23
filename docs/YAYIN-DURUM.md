@@ -38,7 +38,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R3 Ödeme duvarı: düğme hep görünür, deneme zaman çizelgesi, deneme bitmeden hatırlatma, ücretsiz/Pro karşılaştırması
 - [x] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
 - [x] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
-- [ ] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
+- [x] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
 - [ ] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
 - [ ] R8 Canlı antrenman: hareket, dinlenme halkası, set bitişi
 - [ ] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
@@ -57,3 +57,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 02:04 (34. dk) Güvenlik/senkron denetiminin 9 bulgusu düzeltildi (sunucu kısmı göç olarak yazıldı, dağıtılmadı: BLOCKED X11).
 - 02:15 (45. dk) Canlı maskot: 12 pozun hepsi katmanlara ayrıldı, saat tabanlı hareket (kırpma, bakış, tekrar, ısırık, horlama, alev).
 - 02:22 (52. dk) Antrenman özeti yeniden yazıldı (sayan toplam, skor değişimi, alt düğmeler) ve dört stilli paylaşım kartı.
+- 02:31 (60. dk) Hareket hedefi: Bugün sayfasında kart, skor sayfasından kurma, özetten kutlama, Pro tahmin tarihi. Yolda bulunan iki hata düzeltildi: Bugün'deki skor eski kalıyordu; ilk açılışta her gün aynı fotoğrafı alıyordu.

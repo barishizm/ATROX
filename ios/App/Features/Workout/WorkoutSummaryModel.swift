@@ -29,6 +29,14 @@ final class WorkoutSummaryModel {
     /// What it did to the Strength Score; nil until the new score has been worked out, or without a profile to score.
     var scoreChange: ScoreChange?
 
+    struct ReachedGoal: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let targetKg: Double
+    }
+    /// Goals this workout reached.
+    var reachedGoals: [ReachedGoal] = []
+
     enum CommentState: Equatable {
         case hidden
         case loading

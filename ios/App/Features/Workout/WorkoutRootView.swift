@@ -43,7 +43,11 @@ struct WorkoutRootView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
-        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature)) { await today?.load() }
+        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature, score: today?.latestScore)) {
+            // Empty when the page opened before the catalog was in place.
+            if items.isEmpty { items = await container.exerciseItems() }
+            await today?.load()
+        }
         // Programs that came with a sync or from the coach.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
@@ -231,6 +235,7 @@ struct WorkoutRootView: View {
             }
             if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
         }
+        GoalsSection().padding(.horizontal, Spacing.md)
         scoreCard
     }
 

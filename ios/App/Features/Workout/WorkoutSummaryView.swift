@@ -23,6 +23,10 @@ struct WorkoutSummaryView: View {
                     PhotoHero(art: model.art, topInset: topInset, opening: 190) { header }
                     Group {
                         lifted
+                        ForEach(model.reachedGoals) { goal in
+                            GoalReachedCard(name: goal.name, target: WeightFormat.string(kilograms: goal.targetKg, unit: model.unit, locale: locale))
+                                .dsTransition(.scale(scale: 0.9).combined(with: .opacity))
+                        }
                         if !model.recordRows.isEmpty { recordsSection }
                         if let change = model.scoreChange, !change.isEmpty { WorkoutScoreSection(change: change) }
                         if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
@@ -38,6 +42,8 @@ struct WorkoutSummaryView: View {
                 }
                 .padding(.bottom, Spacing.xl)
             }
+            .dsAnimation(DSMotion.celebrate, value: model.reachedGoals)
+            .onChange(of: model.reachedGoals) { burst += 1 }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }

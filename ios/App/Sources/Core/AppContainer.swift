@@ -104,6 +104,7 @@ final class AppContainer {
     /// The user's food-photo AI decision, shared by the nutrition screen and its menu.
     @ObservationIgnored var foodConsentState: FoodConsentModel?
     @ObservationIgnored private var planStores: [UUID: RoutinePlanStore] = [:]
+    @ObservationIgnored var goalStores: [UUID: LiftGoalStore] = [:]
     @ObservationIgnored var workoutSession: WorkoutSession?
     @ObservationIgnored var isRefreshingWidgets = false
     /// A refresh was requested while one was running: run once more when it ends.

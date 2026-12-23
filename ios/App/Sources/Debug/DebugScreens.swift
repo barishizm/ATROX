@@ -90,6 +90,15 @@ struct DebugScreens {
         switch page {
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
+        case "goals":
+            guard let goals = await container.makeGoalsModel() else { return }
+            while goals.lifts.isEmpty {
+                try? await Task.sleep(for: .milliseconds(400))
+                await goals.load()
+            }
+            for lift in goals.lifts.prefix(2) {
+                goals.store.set(exerciseId: lift.id, targetKg: lift.currentKg * (goals.store.open.isEmpty ? 1.03 : 1.15), currentKg: lift.currentKg * 0.8)
+            }
         case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
         case "summary", "summary-share":
             guard let day else { return }

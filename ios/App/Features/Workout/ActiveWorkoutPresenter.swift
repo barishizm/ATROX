@@ -129,10 +129,20 @@ final class ActiveWorkoutPresenter {
         of summary: WorkoutSummaryModel, workout: WorkoutSnapshot, names: [ExerciseRef: String], container: AppContainer
     ) {
         let before = container.scoreCenterState?.center.overview
+        let goals = container.goalStore(for: workout.userId)
+        let open = goals.open
         Task {
             await container.refreshScores()
             guard let after = container.scoreCenterState?.center.overview else { return }
             summary.scoreChange = ScoreChange(before: before, after: after, workout: workout, names: names)
+            let estimates = after.exercises.compactMapValues(\.strength.e1rmKg)
+            goals.settle(estimates: estimates)
+            // Asked of the goals as they stood, since the Today page may have settled them a moment earlier.
+            let reached = open.filter { goal in estimates[goal.exerciseId].map { $0 >= goal.targetKg } ?? false }
+            if !reached.isEmpty {
+                let all = await container.makeHistoryContext()?.loadNames() ?? [:]
+                summary.reachedGoals = reached.map { .init(id: $0.id, name: all[$0.exerciseId] ?? "—", targetKg: $0.targetKg) }
+            }
         }
     }
 
