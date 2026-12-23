@@ -79,6 +79,66 @@ struct SyncConflictTests {
         #expect(try await deviceB.measurements.all(userId: testUser).isEmpty)
     }
 
+    /// Delete, sync, Undo: the deletion this device sent comes back with the next pull and must not win.
+    @Test func undoOfADeletionThatWasAlreadySentSurvives() async throws {
+        let server = InMemoryRemoteStore(userId: testUser, clock: clock.closure)
+        let device = try SyncDevice(server: server, clock: clock)
+        let other = try SyncDevice(server: server, clock: clock)
+        let workout = try await device.workouts.start(WorkoutDraft(startedAt: clock.now, exercises: [
+            WorkoutExerciseDraft(ref: .catalog("bench_press"), sets: [SetInput(weightKg: 60, reps: 8, isCompleted: true)])
+        ]), userId: testUser)
+        clock.advance(by: 1_800)
+        _ = try await device.workouts.finish(id: workout.id, at: clock.now)
+        try await device.engine.sync()
+        clock.advance(by: 10)
+        try await device.workouts.delete(id: workout.id)
+        try await device.engine.sync()
+        #expect(await server.row(.workouts, id: workout.id)?["deleted_at"]?.isNull == false)
+
+        clock.advance(by: 3)
+        try await device.workouts.restore(id: workout.id)
+        try await device.engine.sync()
+        try await device.engine.sync()
+        try await other.engine.sync()
+
+        #expect(await server.row(.workouts, id: workout.id)?["deleted_at"]?.isNull == true)
+        for side in [device, other] {
+            let back = try await side.workouts.finishedWorkouts(userId: testUser, before: nil, limit: 5)
+            #expect(back.map(\.id) == [workout.id])
+            #expect(back.first?.exercises.first?.sets.count == 1)
+        }
+    }
+
+    /// Undo does not protect a row from a later deletion on another device.
+    @Test func aDeletionElsewhereStillBeatsAnUndoneRow() async throws {
+        let pair = try await setUp()
+        let (deviceA, deviceB, row) = (pair.deviceA, pair.deviceB, pair.row)
+        clock.advance(by: 10)
+        try deviceA.edit(BodyMeasurement.self, id: row.id) { $0.deletedAt = clock.now }
+        try await deviceA.engine.sync()
+        clock.advance(by: 5)
+        try deviceA.edit(BodyMeasurement.self, id: row.id) { $0.deletedAt = nil }
+        try await deviceA.engine.sync()
+        clock.advance(by: 5)
+        try await deviceB.engine.sync()
+        try deviceB.edit(BodyMeasurement.self, id: row.id) { $0.deletedAt = clock.now }
+        try await deviceB.engine.sync()
+        clock.advance(by: 5)
+        try deviceA.edit(BodyMeasurement.self, id: row.id) { $0.weightKg = 81 }
+
+        try await deviceA.engine.sync()
+
+        #expect(try deviceA.fetch(BodyMeasurement.self, id: row.id)?.deletedAt != nil)
+    }
+
+    /// Files written by earlier versions have no `sentDeletions`; they must not be thrown away.
+    @Test func olderSyncMetadataStillDecodes() throws {
+        let old = #"{"cursors":{},"failures":[],"clockOffset":0,"restoreCompleted":true}"#
+        let state = try JSONDecoder().decode(SyncMetadataStore.State.self, from: Data(old.utf8))
+        #expect(state.restoreCompleted)
+        #expect(state.sentDeletions == nil)
+    }
+
     @Test func localTombstoneIsNotUndoneByAnOlderRemoteEdit() async throws {
         let pair = try await setUp()
         let (server, deviceA, deviceB, row) = (pair.server, pair.deviceA, pair.deviceB, pair.row)
@@ -129,6 +189,24 @@ struct SyncConflictTests {
         #expect(report.pushed == 1)
         #expect(report.failed == 2)
         #expect(await device.metadata.failureReason(id: day.id)?.contains("foreign key") == true)
+    }
+
+    /// A workout that ends in the middle of a pass: its parent row was held back, so its sets are refused for now.
+    @Test func childOfAPendingParentWaitsForTheNextPass() async throws {
+        let server = InMemoryRemoteStore(userId: testUser, clock: clock.closure)
+        let device = try SyncDevice(server: server, clock: clock)
+        let routine = Routine(userId: testUser, name: "R", now: clock.now)
+        let day = RoutineDay(userId: testUser, routineId: routine.id, position: 0, name: "A", now: clock.now)
+        try device.insert([routine, day])
+        let store = SyncLocalStore(modelContainer: device.container)
+        let row = try SyncCoding.encode(day.makeDTO())
+        #expect(try await store.hasPendingParent(.routineDays, row: row))
+        #expect(SupabaseRemoteStore.error(status: 409, body: Data(#"{"code":"23503","message":"fk"}"#.utf8)) == .missingParent("23503 fk"))
+
+        try await device.engine.sync()
+
+        #expect(try await device.engine.failedCount() == 0)
+        #expect(try await store.hasPendingParent(.routineDays, row: row) == false)
     }
 
     @Test func clockSkewIsCorrectedWhenComparingEdits() async throws {

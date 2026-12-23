@@ -105,6 +105,7 @@ public struct SupabaseRemoteStore: RemoteStore {
         let message = payload["message"]?.stringValue ?? "HTTP \(status)"
         if status == 401 || code == "PGRST301" || code == "PGRST302" { return .unauthorized }
         if status == 408 || status == 429 || status >= 500 { return .transient("\(code) \(message)") }
+        if code == "23503" { return .missingParent("\(code) \(message)") }
         return .permanent([code, message].filter { !$0.isEmpty }.joined(separator: " "))
     }
 

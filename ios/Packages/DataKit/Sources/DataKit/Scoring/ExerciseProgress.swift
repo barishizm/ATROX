@@ -30,6 +30,28 @@ extension ScoreService {
         return best.keys.sorted().map { ProgressAnalyzer.Session(day: Double($0), e1rmKg: best[$0] ?? 0) }
     }
 
+    /// How much of the estimate is the body itself, per exercise that lifts it (pull-ups, dips), at today's weight. What is
+    /// left of the estimate is the added load: the part training moves and a weigh-in hardly does.
+    public func bodyweightShares(userId: UUID) async -> [String: Double] {
+        guard let scoring = await currentScoringModel(), case .success(let user) = currentUser(userId: userId) else { return [:] }
+        return scoring.model.exercises.filter { $0.value.scoringType == "bodyweight_loaded" }
+            .compactMapValues { exercise in exercise.bwFraction.map { $0 * user.bodyweightKg } }
+    }
+
+    /// The estimate of a single set exactly as the score sees it; the plain formula for exercises the model does not know.
+    public func setEstimate(userId: UUID) async -> @Sendable (String, SetInput) -> Double? {
+        guard let model = await currentScoringModel()?.model, case .success(let user) = currentUser(userId: userId) else {
+            return { TrainingRecapBuilder.plainEstimate($0, $1) }
+        }
+        let minimum = model.params.currentStrength.minSetConfidence
+        return { id, set in
+            guard let exercise = model.exercises[ScoreCalculator.scoringId(id)] else { return TrainingRecapBuilder.plainEstimate(id, set) }
+            let scored = ScoringSet(day: 0, weightKg: set.weightKg, reps: set.reps, rir: set.rir.map(Double.init), isWarmup: false)
+            guard let estimate = try? model.scoreSet(exercise, scored, user: user), estimate.confidence >= minimum else { return nil }
+            return estimate.valueKg
+        }
+    }
+
     /// e1RM history, trend, forecast, plateau zones and progress score of one exercise; nil when it cannot be scored.
     public func exerciseProgress(userId: UUID, exerciseId: String, population: ReferencePopulation) async -> ExerciseProgress? {
         guard let scoring = await currentScoringModel(), case .success(let user) = currentUser(userId: userId) else { return nil }

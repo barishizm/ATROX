@@ -18,13 +18,18 @@ final class HistoryModel {
     private(set) var names: [String: String] = [:]
     private(set) var month: Date
     private(set) var monthSummary = HistoryMath.MonthSummary(workoutCount: 0, trainedDays: [], totalDuration: 0, totalVolumeKg: 0)
+    /// Every day with a workout, for the recaps on offer.
+    private(set) var trainedDays: Set<Int> = []
     var calendar: Calendar
 
     @ObservationIgnored private let events: HistoryEvents
 
-    init(context: HistoryContext, events: HistoryEvents, calendar: Calendar = .current, now: Date = Date()) {
+    @ObservationIgnored private let stats: TrainingStats?
+
+    init(context: HistoryContext, events: HistoryEvents, stats: TrainingStats? = nil, calendar: Calendar = .current, now: Date = Date()) {
         self.context = context
         self.events = events
+        self.stats = stats
         self.calendar = calendar
         month = now
     }
@@ -49,6 +54,7 @@ final class HistoryModel {
             workouts = try await context.workouts.finishedWorkouts(userId: context.userId, before: nil, limit: count)
             hasMore = workouts.count == count
             try await loadMonth()
+            if let stats { trainedDays = Set(await stats.workoutCalendar(userId: context.userId).keys) }
             failed = false
         } catch {
             failed = true
@@ -81,7 +87,7 @@ final class HistoryModel {
     private func loadMonth() async throws {
         let range = HistoryMath.monthRange(containing: month, calendar: calendar)
         let inMonth = try await context.workouts.workouts(userId: context.userId, from: range.lowerBound, to: range.upperBound)
-        monthSummary = HistoryMath.monthSummary(of: inMonth, month: month, calendar: calendar)
+        monthSummary = HistoryMath.monthSummary(of: inMonth.filter { !$0.isTold }, month: month, calendar: calendar)
     }
 
     // MARK: Delete and undo
@@ -110,8 +116,6 @@ final class HistoryModel {
     }
 
     // MARK: Display
-
-    func title(of workout: WorkoutSnapshot, fallback: String) -> String { workout.name ?? fallback }
 
     /// The first exercise and how many follow it: a list of names never fits the row.
     func exerciseNames(of workout: WorkoutSnapshot) -> String {

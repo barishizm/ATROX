@@ -6,12 +6,13 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppContainer.self) private var container
     @State private var handledEpoch = 0
+    @State private var gate = LaunchGate()
 
     var body: some View {
         let root = container.root
         Group {
             switch root.state {
-            case .loading: LoadingState()
+            case .loading: DSColor.background.ignoresSafeArea()
             case .signedOut: AuthFlowView(model: container.authFlow)
             case .needsOnboarding: OnboardingFlowView()
             case .ready:
@@ -20,6 +21,8 @@ struct RootView: View {
         }
         .id(root.epoch)
         .dsAnimation(DSMotion.move, value: root.state)
+        .environment(gate)
+        .overlay { LaunchCurtain(hasRoot: root.state != .loading, waitsForPage: root.state == .ready, gate: gate) }
         .task { await root.start() }
         // Sync follows the session (P045): sign-in starts it (with the first restore).
         .task(id: SessionKey(state: root.state, epoch: root.epoch)) {

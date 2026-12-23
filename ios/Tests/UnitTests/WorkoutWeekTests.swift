@@ -35,7 +35,17 @@ import Testing
         #expect(entries.map(\.id) == [push.id])
     }
 
-    @Test func weekStartsOnTheCalendarsFirstWeekdayAndMarksToday() throws {
+    /// The goal, the streak, the Sunday summary and the server count Monday to Sunday; the strip shows the same week.
+    @Test func aRegionThatStartsOnSundayStillGetsTheWeekThatIsCounted() {
+        var american = calendar
+        american.firstWeekday = 1
+        let sunday = wednesday.addingTimeInterval(-3 * 86_400)
+        let week = WorkoutWeek.make(today: wednesday, calendar: american, routines: [], dayByWeekday: [:], trainedDays: [])
+        #expect(week.days.map(\.weekday) == [2, 3, 4, 5, 6, 7, 1])
+        #expect(WeeklyActivity.counts([sunday], now: wednesday, weeks: 2, calendar: american) == [1, 0])
+    }
+
+    @Test func weekStartsOnMondayAndMarksToday() throws {
         let week = WorkoutWeek.make(today: wednesday, calendar: calendar, routines: [], dayByWeekday: [:], trainedDays: [])
         #expect(week.days.map(\.weekday) == [2, 3, 4, 5, 6, 7, 1])
         #expect(week.today?.weekday == 4)

@@ -17,6 +17,7 @@ public struct AnatomyFigureView: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     public init(intensities: [Muscle: Double], selected: Muscle? = nil, onSelect: ((Muscle) -> Void)? = nil) {
         self.intensities = intensities
@@ -74,7 +75,7 @@ public struct AnatomyFigureView: View {
                 }
             }
             if let selected, let mask = art.masks[selected] {
-                Color.black.opacity(0.45).mask { picture(art.base) }
+                (colorScheme == .dark ? Color.black.opacity(0.45) : Color.white.opacity(0.5)).mask { picture(art.base) }
                 picture(art.base).mask { picture(mask).luminanceToAlpha() }
                 tint(selected, mask: mask, highlight: highlight)
             }

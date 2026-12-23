@@ -19,15 +19,7 @@ enum TrainingArt: String {
     var image: Image { Image(self == .meal ? "MealLunchPhoto" : "Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
     /// How far down the picture its subject sits, so a wide card can show that part of it.
-    var focus: CGFloat {
-        switch self {
-        case .shoulders: 0.25
-        case .pull, .full, .shoulders2, .arms2: 0.3
-        case .push, .push2, .legs, .pull2, .clap: 0.36
-        case .deadlift: 0.5
-        default: 0.42
-        }
-    }
+    var focus: CGFloat { PhotoFocus.of(rawValue) }
 
     private static let groups: [(art: TrainingArt, muscles: Set<String>)] = [
         (.push, ["chest"]),
@@ -109,22 +101,28 @@ struct PhotoHero<Content: View>: View {
     var opening: CGFloat = 184
     /// The page has its own header, which gets a ground as soon as the page moves; the bars then leave the picture early.
     var hasPinnedHeader = false
+    /// The width of the words, where the page below keeps to a column.
+    var column: CGFloat = .infinity
     @ViewBuilder let content: () -> Content
+    @Environment(\.isWide) private var isWide
     /// The bars at the top stand on the picture, so they are written in white in the light appearance too.
     @State private var isUnderBars = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) { content() }
+            .frame(maxWidth: column, alignment: .leading)
             .padding(.top, opening)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: column == .infinity ? .leading : .center)
             .background {
                 GeometryReader { proxy in
                     HeroPicture(art: art, height: proxy.size.height + topInset)
-                        .visualEffect { view, proxy in
+                        .visualEffect { [isWide] view, proxy in
                             let frame = proxy.frame(in: .global), pull = max(0, frame.minY)
-                            return view.scaleEffect(1 + pull / max(frame.height, 1), anchor: .bottom)
+                            let stretch = 1 + pull / max(frame.height, 1)
+                            // Beside another column it only grows upwards.
+                            return view.scaleEffect(x: isWide ? 1 : stretch, y: stretch, anchor: .bottom)
                         }
                         .offset(y: -topInset)
                 }
@@ -153,17 +151,21 @@ struct HeroPicture: View {
     let art: TrainingArt
     let height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isWide) private var isWide
     @State private var hasSettled = false
 
     var body: some View {
         let moves = !reduceMotion
         GeometryReader { proxy in
             let imageHeight = proxy.size.width * 1.25
+            // Across a wide window the picture is far taller than the hero, so it is moved up to its subject.
+            let lift = isWide ? min(0, max(height - imageHeight, height * 0.42 - imageHeight * art.focus)) : 0
             ZStack(alignment: .top) {
                 Color.black
                 art.image.resizable().scaledToFill()
                     .frame(width: proxy.size.width, height: imageHeight)
                     .clipped()
+                    .offset(y: lift)
                     .id(art)
                     .transition(.opacity)
                     .scaleEffect(hasSettled || reduceMotion ? 1 : 1.1)
@@ -184,6 +186,8 @@ struct HeroPicture: View {
                 .frame(height: min(imageHeight, height) + 1)
             }
             .frame(width: proxy.size.width, height: height, alignment: .top)
+            // In a column of a wide window the picture has no screen edge to end at.
+            .overlay { if isWide { ColumnEdges() } }
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
         }
         .frame(height: height)

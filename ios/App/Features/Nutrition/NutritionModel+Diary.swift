@@ -113,7 +113,7 @@ extension NutritionModel {
     @discardableResult
     func logWeight(kg: Double) async -> Bool {
         guard let measurementRepository else { return false }
-        let next = min(max((kg * 10).rounded() / 10, 20), 400)
+        let next = min(max((kg * 100).rounded() / 100, 20), 400)
         let input = MeasurementInput(date: now(), weightKg: next, bodyFatPct: weights.first?.input.bodyFatPct)
         do {
             if let latest = weights.first, calendar.isDate(latest.input.date, inSameDayAs: now()) {

@@ -40,7 +40,7 @@ extension WidgetSnapshot {
         score: Score(value: 72, isProvisional: false, change: 3, levelName: String(localized: "widget.sample.level"), level: 3),
         next: PlannedDay(
             routineId: UUID(), dayId: UUID(), routineName: "Upper / Lower", dayName: "Upper A", exerciseCount: 4,
-            exercises: ["Bench Press", "Barbell Row", "Shoulder Press"]
+            exercises: ["Bench Press", "Barbell Row", "Shoulder Press", "Barbell Curl"], art: "push"
         ),
         weeklyDone: 2, weeklyGoal: 4, streakWeeks: 5, trainedToday: false,
         weekEndsAt: Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.end ?? .now.addingTimeInterval(86_400)

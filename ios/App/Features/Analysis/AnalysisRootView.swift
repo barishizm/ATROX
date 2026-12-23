@@ -21,7 +21,13 @@ struct AnalysisRootView: View {
 
     let router: TabRouter<AnalysisRoute>
     @Environment(AppContainer.self) private var container
-    @State private var section: Section = .muscles
+    @State private var section: Section = {
+        #if DEBUG
+        // `-debug-open analysis/progress`
+        if let page = DebugScreens.requested?.split(separator: "/").last, let section = Section(rawValue: String(page)) { return section }
+        #endif
+        return .muscles
+    }()
     @State private var model: MuscleAnalysisModel?
     @State private var progressModel: ProgressModel?
     @State private var insightsModel: InsightsModel?

@@ -174,16 +174,11 @@ struct AddMeasurementView: View {
                 Text("measurements.add.invalid.all").font(DSFont.footnote).foregroundStyle(DSColor.error)
                     .multilineTextAlignment(.center)
             }
-            Button(action: save) {
-                Text("profile.edit.save").font(DSFont.headline).frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            }
-            .buttonStyle(.borderedProminent)
+            PrimaryButton("profile.edit.save", isLoading: isSaving, action: save)
             .disabled(weightText.isEmpty || isSaving)
             .accessibilityIdentifier("measurement-save")
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
-        .background(DSColor.background.opacity(0.92))
+        .pinnedAction()
     }
 
     private func number(_ text: String) -> Double?? {

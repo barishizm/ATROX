@@ -54,9 +54,7 @@ struct PlateCalculatorView: View {
                     }
                 }
                 Section {
-                    BarDiagram(plates: solution.best.platesPerSide)
-                        .frame(height: 120)
-                        .accessibilityHidden(true)
+                    LoadedBar(plates: solution.best.platesPerSide).id(solution.best.platesPerSide)
                     result
                 } header: {
                     Text("plates.perSide")
@@ -147,30 +145,5 @@ struct PlateCalculatorView: View {
     static func format(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100
         return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
-    }
-}
-
-/// One half-bar drawing mirrored around the middle: plate height grows with weight.
-private struct BarDiagram: View {
-    let plates: [Double]
-
-    var body: some View {
-        let maxPlate = max(plates.max() ?? 1, 1)
-        HStack(spacing: 2) {
-            side(Array(plates.reversed()), maxPlate: maxPlate)
-            Capsule().fill(DSColor.textTertiary).frame(width: 36, height: 8)
-            side(plates, maxPlate: maxPlate)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func side(_ list: [Double], maxPlate: Double) -> some View {
-        HStack(spacing: 2) {
-            ForEach(Array(list.enumerated()), id: \.offset) { _, weight in
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(DSColor.accent.opacity(0.45 + 0.55 * weight / maxPlate))
-                    .frame(width: 12, height: 36 + 76 * weight / maxPlate)
-            }
-        }
     }
 }

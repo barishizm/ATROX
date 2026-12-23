@@ -53,7 +53,8 @@ public struct WorkoutHistoryEditor: Sendable {
     }
 
     /// Logs one finished set for an exercise on a given day without an active workout (the "Add Set" of the exercise
-    /// screen). It joins a finished workout of that day that already has the exercise; otherwise it records a new,
+    /// screen). It joins a finished workout of that day that already has the exercise (never the sets told during setup, which
+    /// are no workout); otherwise it records a new,
     /// already finished workout holding just this set. Never creates or touches an active workout.
     @discardableResult
     public func logSet(ref: ExerciseRef, input: SetInput, on date: Date, calendar: Calendar = .current) async throws -> UUID {
@@ -62,7 +63,7 @@ public struct WorkoutHistoryEditor: Sendable {
         let start = calendar.startOfDay(for: date)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
         let sameDay = try await workouts.workouts(userId: userId, from: start, to: end)
-            .first { $0.endedAt != nil && $0.exercises.contains { $0.ref == ref } }
+            .first { $0.endedAt != nil && !$0.isTold && $0.exercises.contains { $0.ref == ref } }
         let workoutId: UUID
         if let sameDay, let row = sameDay.exercises.first(where: { $0.ref == ref }) {
             try await workouts.addSet(workoutExerciseId: row.id, input: set)

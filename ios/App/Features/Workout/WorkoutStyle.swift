@@ -155,7 +155,7 @@ struct WorkoutActionButton: View {
                 } else if let systemImage {
                     Image(systemName: systemImage).accessibilityHidden(true)
                 }
-                title.lineLimit(1).minimumScaleFactor(0.8)
+                title.lineLimit(1).minimumScaleFactor(0.6)
             }
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
             .padding(.horizontal, Spacing.lg)
@@ -192,7 +192,7 @@ struct WorkoutQuietLabel: View {
     var body: some View {
         HStack(spacing: Spacing.sm) {
             if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
-            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).lineLimit(1).minimumScaleFactor(0.6)
         }
         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.lg)
@@ -253,10 +253,15 @@ struct WorkoutSectionTitle<Trailing: View>: View {
         self.trailing = trailing
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Spacing.sm)
+            if !isLarge { Spacer(minLength: Spacing.sm) }
             trailing()
         }
     }

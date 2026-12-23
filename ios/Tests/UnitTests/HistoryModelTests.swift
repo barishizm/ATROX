@@ -169,6 +169,9 @@ import Testing
         await model.load()
         #expect(model.editableWeight(100) == "220.46")
         let setId = try #require(model.workout?.exercises.first?.sets.first?.id)
+        // Only the repetitions change: 220.46 lb is not written back as another number of kilograms.
+        #expect(await model.saveSet(setId, weightText: "220.46", repsText: "6", type: .working))
+        #expect(model.workout?.exercises.first?.sets.first?.input.weightKg == 100)
         #expect(await model.saveSet(setId, weightText: "225", repsText: "5", type: .warmup))
         let stored = try #require(model.workout?.exercises.first?.sets.first?.input)
         #expect(abs(stored.weightKg - 102.058) < 0.001)

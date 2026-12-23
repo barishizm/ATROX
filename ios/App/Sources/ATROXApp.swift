@@ -49,7 +49,6 @@ struct ATROXApp: App {
                 }
                 .task { await container.checkModelUpdate() }
                 .task(id: container.root.state) {
-                    await container.syncPurchases()
                     await container.sendContributionIfDue()
                 }
                 // Midnight with the app open.

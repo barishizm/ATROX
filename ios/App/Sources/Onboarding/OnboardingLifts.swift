@@ -28,6 +28,18 @@ enum OnboardingLifts {
 
     static let defaultReps = 5
 
+    /// Where the ruler waits before it is touched, as a share of body weight: near what most people start to move, so a
+    /// short turn reaches the answer. Never counted as one.
+    static func startingWeightKg(_ lift: BasicLift, implement: LiftImplement, bodyweightKg: Double) -> Double {
+        let share = switch lift {
+        case .benchPress: 0.6
+        case .squat: 0.8
+        case .deadlift: 1.0
+        case .overheadPress: 0.4
+        }
+        return bodyweightKg * share * (implement == .dumbbell ? 0.4 : 1)
+    }
+
     static func blank() -> [LiftEntry] { order.map { LiftEntry(lift: $0, reps: defaultReps) } }
 }
 

@@ -6,12 +6,13 @@ import StrengthKit
 extension TodayModel {
     /// What the widgets and Shortcuts show (P096), derived from the numbers the dashboard just loaded. nil until
     /// the training facts exist.
-    func widgetSnapshot(now: Date = Date(), calendar: Calendar = .current) -> WidgetSnapshot? {
+    func widgetSnapshot(pictures: [UUID: TrainingArt] = [:], now: Date = Date(), calendar: Calendar = .current) -> WidgetSnapshot? {
         guard let facts else { return nil }
         func widgetDay(_ day: PlannedDay) -> WidgetSnapshot.PlannedDay {
             WidgetSnapshot.PlannedDay(
                 routineId: day.routineId, dayId: day.dayId, routineName: day.routineName, dayName: day.dayName,
-                exerciseCount: day.exerciseCount, exercises: day.exercises.prefix(4).compactMap { names[HistoryContext.id(of: $0)] }
+                exerciseCount: day.exerciseCount, exercises: day.exercises.prefix(4).compactMap { names[HistoryContext.id(of: $0)] },
+                art: pictures[day.dayId]?.rawValue
             )
         }
         var next: WidgetSnapshot.PlannedDay?
@@ -32,7 +33,7 @@ extension TodayModel {
             weeklyGoal: facts.goal,
             streakWeeks: facts.streakWeeks,
             trainedToday: facts.trainedToday,
-            weekEndsAt: calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? now.addingTimeInterval(7 * 86_400)
+            weekEndsAt: WeekPeriod.containing(now, calendar: calendar).end
         )
     }
 }

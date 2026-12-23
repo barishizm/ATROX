@@ -184,6 +184,7 @@ struct DayExercises: View {
     var targets: [UUID: String] = [:]
 
     private static let previewLimit = 6
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let shown = day.exercises.prefix(Self.previewLimit)
@@ -219,23 +220,30 @@ struct DayExercises: View {
 
     private func row(_ exercise: RoutineExerciseSnapshot) -> some View {
         let id = HistoryContext.id(of: exercise.ref)
+        // At the largest text the target goes under the name instead of squeezing it out.
+        let isLarge = typeSize.isAccessibilitySize
         return HStack(spacing: Spacing.sm + 4) {
             ExerciseThumbnail(fileName: items[id]?.thumbnailName, size: 60)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: names[id] ?? "—")
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(isLarge ? nil : 2)
                 Text(verbatim: RoutineDayView.setsAndReps(exercise.input))
                     .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                if isLarge { target(of: exercise) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let target = targets[exercise.id] {
-                Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).fixedSize()
-                    .accessibilityLabel(Text("workout.target.value \(target)"))
-            }
+            if !isLarge { target(of: exercise) }
         }
         .padding(.leading, Spacing.sm + 4).padding(.trailing, Spacing.md)
         .padding(.vertical, Spacing.sm + 2)
+    }
+
+    @ViewBuilder private func target(of exercise: RoutineExerciseSnapshot) -> some View {
+        if let target = targets[exercise.id] {
+            Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(1).fixedSize()
+                .accessibilityLabel(Text("workout.target.value \(target)"))
+        }
     }
 }
 
@@ -313,8 +321,9 @@ struct DayPickerList: View {
                                 )
                                 .frame(width: 172, height: 216)
                             }
-                            .carouselCard()
                             .buttonStyle(PressScaleStyle())
+                            .zoomSource(WorkoutRoute.routineDay(routineId: entry.routine.id, dayId: entry.day.id), art: art[entry.day.id] ?? .full)
+                            .carouselCard()
                             .accessibilityIdentifier("today-pick-day")
                         }
                     }

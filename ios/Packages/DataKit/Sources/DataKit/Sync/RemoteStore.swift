@@ -17,12 +17,22 @@ public enum RemoteStoreError: Error, Equatable, Sendable {
     case transient(String)
     /// The server refused the rows (constraint, RLS, bad value): retrying the same data will fail again.
     case permanent(String)
+    /// A row the refused one points at is not on the server (foreign key). It may simply not have been sent yet.
+    case missingParent(String)
     /// No signed-in session (or it expired and could not be refreshed).
     case unauthorized
 
+    /// The server looked at the rows and said no (as opposed to not answering).
+    var isRefusal: Bool {
+        switch self {
+        case .permanent, .missingParent: true
+        case .transient, .unauthorized: false
+        }
+    }
+
     public var reason: String {
         switch self {
-        case .transient(let text), .permanent(let text): text
+        case .transient(let text), .permanent(let text), .missingParent(let text): text
         case .unauthorized: "unauthorized"
         }
     }

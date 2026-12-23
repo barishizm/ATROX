@@ -30,52 +30,61 @@ struct ActiveWorkoutView: View {
     @State private var history: ActiveWorkoutModel.ExerciseCard?
     @State var plateTarget: PlateTarget?
     @State private var reordering = false
+    @State private var showsRest = false
+    @Environment(\.isWide) private var isWide
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                list
-                    .allowsHitTesting(model.isActive)
-                    .safeAreaInset(edge: .top, spacing: 0) { progressLine }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        VStack(spacing: 0) {
-                            if let undo = model.undo {
-                                WorkoutUndoBar(undo: undo, model: model).dsTransition(.dsDock)
+            HStack(spacing: 0) {
+                ScrollViewReader { proxy in
+                    list
+                        .allowsHitTesting(model.isActive)
+                        .safeAreaInset(edge: .top, spacing: 0) { progressLine }
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            VStack(spacing: 0) {
+                                if let undo = model.undo {
+                                    WorkoutUndoBar(undo: undo, model: model).dsTransition(.dsDock)
+                                }
+                                // With the keypad open the rest is a clock in its header; two bars would bury the list.
+                                if model.rest.isRunning, model.editing == nil, !isWide {
+                                    RestTimerView(timer: model.rest, next: model.upNextText) { showsRest = true }.dsTransition(.dsDock)
+                                }
+                                if showsFinishBar { finishBar.dsTransition(.dsDock) }
+                                if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing).dsTransition(.dsDock) }
                             }
-                            // With the keypad open the rest is a clock in its header; two bars would bury the list.
-                            if model.rest.isRunning, model.editing == nil {
-                                RestTimerView(timer: model.rest, next: model.upNextText).dsTransition(.dsDock)
+                        }
+                        // Outside the inset, so the list makes room in the same movement the bar arrives with.
+                        .dsAnimation(DSMotion.move, value: model.undo?.id)
+                        .dsAnimation(DSMotion.move, value: model.rest.isRunning)
+                        .dsAnimation(DSMotion.move, value: model.editing != nil)
+                        .dsAnimation(DSMotion.move, value: showsFinishBar)
+                        .dsAnimation(DSMotion.move, value: model.cards.map { $0.rows.map(\.id) })
+                        // The keypad takes half the screen; the set being edited moves into what is left.
+                        .onChange(of: model.editing?.setId) { _, setId in
+                            guard let setId else { return }
+                            Task {
+                                try? await Task.sleep(for: .milliseconds(120))
+                                withMotion(DSMotion.move) { proxy.scrollTo(setId, anchor: .center) }
                             }
-                            if showsFinishBar { finishBar.dsTransition(.dsDock) }
-                            if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing).dsTransition(.dsDock) }
                         }
-                    }
-                    // Outside the inset, so the list makes room in the same movement the bar arrives with.
-                    .dsAnimation(DSMotion.move, value: model.undo?.id)
-                    .dsAnimation(DSMotion.move, value: model.rest.isRunning)
-                    .dsAnimation(DSMotion.move, value: model.editing != nil)
-                    .dsAnimation(DSMotion.move, value: showsFinishBar)
-                    .dsAnimation(DSMotion.move, value: model.cards.map { $0.rows.map(\.id) })
-                    // The keypad takes half the screen; the set being edited moves into what is left.
-                    .onChange(of: model.editing?.setId) { _, setId in
-                        guard let setId else { return }
-                        Task {
-                            try? await Task.sleep(for: .milliseconds(120))
-                            withMotion(DSMotion.move) { proxy.scrollTo(setId, anchor: .center) }
+                        // Back from the bar above the tabs, or after a restart: open where the workout is.
+                        .task {
+                            guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
+                            proxy.scrollTo(next, anchor: .center)
                         }
-                    }
-                    // Back from the bar above the tabs, or after a restart: open where the workout is.
-                    .task {
-                        guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
-                        proxy.scrollTo(next, anchor: .center)
-                    }
-                    // The next set of a superset, or of the next exercise, can be off the screen.
-                    .onChange(of: nextSetId) { old, new in
-                        guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
-                        withMotion(DSMotion.move) { proxy.scrollTo(new, anchor: .center) }
-                    }
-                    .opacity(isClosing ? 0 : 1)
-                    .dsAnimation(DSMotion.state, value: isClosing)
+                        // The next set of a superset, or of the next exercise, can be off the screen.
+                        .onChange(of: nextSetId) { old, new in
+                            guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
+                            withMotion(DSMotion.move) { proxy.scrollTo(new, anchor: .center) }
+                        }
+                        .opacity(isClosing ? 0 : 1)
+                        .dsAnimation(DSMotion.state, value: isClosing)
+                }
+                // The phone lies open on the bench: the rest and the next set stand beside the log.
+                if isWide, model.isActive, model.rest.isRunning || model.restNext != nil {
+                    RestStage(timer: model.rest, next: model.restNext, unit: model.unit, counts: model.editing == nil)
+                        .frame(width: 380).background { StageLight().ignoresSafeArea() }
+                }
             }
             .workoutScreen()
             .navigationBarTitleDisplayMode(.inline)
@@ -93,6 +102,9 @@ struct ActiveWorkoutView: View {
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
+        .sheet(isPresented: $showsRest) { RestStageView(timer: model.rest, next: model.restNext, unit: model.unit) }
+        .onChange(of: model.rest.isRunning) { _, isRunning in if !isRunning { showsRest = false } }
+        .onChange(of: isWide) { if isWide { showsRest = false } }
         .onAppear { applyKeepAwake() }
         .onChange(of: keepAwake) { applyKeepAwake() }
         .onDisappear { WorkoutPreferences.setIdleTimerDisabled(false) }
@@ -179,11 +191,11 @@ struct ActiveWorkoutView: View {
                         Image(systemName: "plus").accessibilityHidden(true)
                         Text("workout.exercise.add")
                     }
-                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
-                        .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
-                        .contentShape(Capsule())
+                    .font(DSFont.headline).foregroundStyle(model.cards.isEmpty ? DSColor.onAccent : DSColor.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                    .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
+                    .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .liveRow()
@@ -205,7 +217,9 @@ struct ActiveWorkoutView: View {
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Spacing.sm + 4) {
-                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52) }
+                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52)
+                    .overlay(alignment: .bottomTrailing) { doneMark(card) }
+                }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2).textCase(nil).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -241,6 +255,23 @@ struct ActiveWorkoutView: View {
         }
         .overlay(alignment: .leading) { supersetBar(card, top: followsPartner(card.id) ? 0 : Radius.lg) }
         .listRowInsets(EdgeInsets())
+    }
+
+    /// Every set of the exercise is behind.
+    @ViewBuilder
+    private func doneMark(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        let isDone = !card.rows.isEmpty && card.rows.allSatisfy(\.isCompleted)
+        ZStack {
+            if isDone {
+                Image(systemName: "checkmark.circle.fill").font(.title3).symbolRenderingMode(.palette)
+                    .foregroundStyle(DSColor.background, DSColor.success)
+                    .background(DSColor.surface, in: Circle())
+                    .offset(x: 6, y: 6)
+                    .dsTransition(.scale.combined(with: .opacity))
+            }
+        }
+        .dsAnimation(DSMotion.celebrate, value: isDone)
+        .accessibilityHidden(true)
     }
 
     /// What is needed in a full gym first, then what is set up once, then what takes something away.
@@ -349,7 +380,7 @@ extension ActiveWorkoutView {
             .navigationTitle("workout.exercise.replace")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } }
-            .sharedBackgroundVisibility(.hidden) }
+                .sharedBackgroundVisibility(.hidden) }
         }
     }
 
@@ -374,7 +405,7 @@ extension ActiveWorkoutView {
             .navigationTitle(Text(verbatim: card.name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } }
-            .sharedBackgroundVisibility(.hidden) }
+                .sharedBackgroundVisibility(.hidden) }
         }
         .flatSheet([.medium])
     }

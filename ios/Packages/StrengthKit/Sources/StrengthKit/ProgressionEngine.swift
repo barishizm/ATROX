@@ -82,6 +82,14 @@ public enum ProgressionRationale: Sendable, Equatable {
     case deload
     /// Bodyweight: one more rep than last time.
     case addRepBodyweight
+
+    /// The weight stays and the repetitions grow from the weakest set up.
+    public var addsReps: Bool {
+        switch self {
+        case .addRep, .addRepsFast, .addRepBodyweight: true
+        default: false
+        }
+    }
 }
 
 /// The next session's target for one exercise: every working set is `weightKg × reps`.
@@ -119,11 +127,10 @@ public enum ProgressionEngine {
 
         if top <= 0 { return bodyweight(latest, input: input) }
 
-        let trends = trends(of: sessions)
+        let trends = trends(of: sinceDeload(sessions, step: step))
         // Three sessions in a row without progress: deload. Needs four sessions to see three comparisons.
         if trends.count >= 3, trends.prefix(3).allSatisfy({ $0 != .progress }) {
-            let weight = max(snap(top * deloadFactor, step: step, rule: .toNearestOrAwayFromZero), step)
-            return ProgressionSuggestion(weightKg: weight, reps: input.repMax, rationale: .deload)
+            return ProgressionSuggestion(weightKg: deloadWeight(from: top, step: step), reps: input.repMax, rationale: .deload)
         }
         // Two sessions in a row got worse: hold the load.
         if trends.count >= 2, trends.prefix(2).allSatisfy({ $0 == .regression }) {
@@ -171,6 +178,22 @@ public enum ProgressionEngine {
         if average >= Double(targetRir + rirMargin) { return .easier }
         if average <= Double(targetRir - 1) { return .harder }
         return .onTarget
+    }
+
+    /// 90 % on the plates, always at least one step lighter than before (12.5 kg would round back to 12.5).
+    private static func deloadWeight(from top: Double, step: Double) -> Double {
+        max(min(snap(top * deloadFactor, step: step, rule: .toNearestOrAwayFromZero), top - step), step)
+    }
+
+    /// The sessions from the latest deload on (newest first). The lighter session is where progress starts again:
+    /// counted as a setback, it would ask for the next deload at once and the weight would only ever go down.
+    private static func sinceDeload(_ sessions: [[ProgressionSet]], step: Double) -> [[ProgressionSet]] {
+        let tops = sessions.map { $0.map(\.weightKg).max() ?? 0 }
+        let deload = sessions.indices.dropLast().first { index in
+            tops[index] > 0 && tops[index] < tops[index + 1]
+                && tops[index] <= deloadWeight(from: tops[index + 1], step: step) + 1e-6
+        }
+        return deload.map { Array(sessions[...$0]) } ?? sessions
     }
 
     /// Trend of each session against the one before it, newest comparison first.

@@ -66,7 +66,9 @@ import Testing
     private let user = UUID()
     private let bench = ExerciseRef.catalog("bench")
     private let items = [
-        ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"]),
+        ExerciseListItem(
+            id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"], equipment: "barbell", loadConvention: "total"
+        ),
         ExerciseListItem(id: "fly", nameEn: "Cable Fly", nameTr: "Kablo Fly", primaryMuscles: ["chest"]),
     ]
 
@@ -76,7 +78,7 @@ import Testing
         try await session.startEmpty()
         let exercise = try await session.addExercise(bench)
         for set in session.exercise(exercise)?.sets ?? [] where reps > 0 {
-            try await session.editSet(set.id) { $0.reps = reps }
+            try await session.editSet(set.id) { $0.weightKg = 60; $0.reps = reps }
         }
         let entries = items.map { ActiveWorkoutModel.CatalogEntry(item: $0, pattern: "push") }
         let model = ActiveWorkoutModel(session: session, unit: unit, itemsProvider: { entries })
@@ -219,10 +221,35 @@ import Testing
         try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
         await model.toggleComplete(ids[0])
         #expect(model.upNextText == "Next: 60 kg × 8 · Bench Press")
+        // The large rest says what goes on the bar: 20 on each side of the 20 kg bar.
+        let defaults = try #require(UserDefaults(suiteName: "plates-\(UUID().uuidString)"))
+        #expect(model.restNext(defaults: defaults)?.target == "60 kg × 8")
+        #expect(model.restNext(defaults: defaults)?.load == .init(bar: 20, perSide: [20], total: 60, isExact: true))
+        // The curl bar chosen for curls stays with them.
+        defaults.set(BarType.ez.rawValue, forKey: PlatePreferences.barTypeKey)
+        #expect(model.restNext(defaults: defaults)?.load?.bar == 20)
+        // A weight the plates cannot make says what they do make.
+        try await model.session.editSet(ids[1]) { $0.weightKg = 61 }
+        #expect(model.restNext(defaults: defaults)?.load?.isExact == false)
+        try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
         #expect(!model.allSetsAreDone)
         for id in ids.dropFirst() { await model.toggleComplete(id) }
         #expect(model.allSetsAreDone)
         #expect(model.upNextText == nil)
+    }
+
+    @Test func onlyBarsWithTwoSidesAreLoadedOnBoth() throws {
+        let defaults = try #require(UserDefaults(suiteName: "bars-\(UUID().uuidString)"))
+        func bar(_ id: String, _ equipment: String?, _ convention: String? = "total") -> BarType? {
+            PlatePreferences.bar(for: id, equipment: equipment, loadConvention: convention, defaults: defaults)
+        }
+        #expect(bar("barbell-full-squat", "barbell") == .olympic20)
+        #expect(bar("ez-bar-curl", "ez_bar") == .ez)
+        #expect(bar("close-grip-ez-bar-curl", "barbell") == .ez)
+        #expect(bar("t-bar-row-with-handle", "barbell") == nil)
+        #expect(bar("leg-press", "machine", "per_side") == nil)
+        defaults.set(BarType.olympic15.rawValue, forKey: PlatePreferences.barTypeKey)
+        #expect(bar("barbell-full-squat", "barbell") == .olympic15)
     }
 
     @Test func partnersOfASupersetAreDrawnAsOneBlock() async throws {
@@ -284,7 +311,7 @@ import Testing
         await model.replaceExercise(try #require(model.cards.first).id, with: .catalog("fly"))
         #expect(model.undo != nil)
         let set = try #require(model.cards.first?.rows.first).id
-        try await model.session.editSet(set) { $0.reps = 8 }
+        try await model.session.editSet(set) { $0.weightKg = 60; $0.reps = 8 }
         await model.toggleComplete(set)
         #expect(model.undo == nil)
     }
@@ -337,7 +364,7 @@ import Testing
             session: session, unit: .kilograms, autoStartsRest: autoStart, rest: rest, itemsProvider: { [entry] }
         )
         await model.load()
-        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.reps = 8 } }
+        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.weightKg = 60; $0.reps = 8 } }
         return (model, service)
     }
 
@@ -345,8 +372,15 @@ import Testing
     @Test func anExerciseWithoutAWeightIsNotOfferedOnTheLockScreen() async throws {
         let (model, _) = try await makeModel(mechanic: "compound")
         let set = try #require(model.cards.first?.rows.first).id
-        try await model.session.editSet(set) { $0.reps = 8 }
+        try await model.session.editSet(set) { $0.weightKg = 0; $0.reps = 8 }
         #expect(model.lockScreenTarget(try #require(model.session.set(set))) == nil)
+        // In the app the tap asks for it; a zero that was looked at is taken at its word.
+        #expect(!model.willComplete(set))
+        await model.toggleComplete(set)
+        #expect(model.completedSetCount == 0 && model.editing?.setId == set && model.editing?.keypad.field == .weight)
+        await model.toggleComplete(set)
+        #expect(model.completedSetCount == 1)
+        await model.toggleComplete(set)
         try await model.session.editSet(set) { $0.weightKg = 60 }
         #expect(model.lockScreenTarget(try #require(model.session.set(set))) == "60 kg × 8")
     }

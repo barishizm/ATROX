@@ -163,8 +163,10 @@ public enum ScoreTrend {
 // MARK: - Weekly activity
 
 public enum WeeklyActivity {
-    /// Finished workouts per calendar week over the last `weeks` weeks; the last element is the current week.
+    /// Finished workouts per week over the last `weeks` weeks; the last element is the current week. Weeks run Monday to
+    /// Sunday in every region, as in the weekly summary and on the server.
     public static func counts(_ dates: [Date], now: Date, weeks: Int, calendar: Calendar = .current) -> [Int] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         guard weeks > 0, let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
         let starts = (0..<weeks).compactMap { calendar.date(byAdding: .weekOfYear, value: -(weeks - 1 - $0), to: current) }
         guard starts.count == weeks, let end = calendar.date(byAdding: .weekOfYear, value: 1, to: current) else { return [] }

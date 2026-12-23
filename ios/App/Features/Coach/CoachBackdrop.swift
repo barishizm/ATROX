@@ -13,13 +13,16 @@ struct CoachBackdrop: View {
     var body: some View {
         GeometryReader { proxy in
             if scheme == .dark {
-                HeroPicture(art: .chalk, height: proxy.size.width * 1.25).offset(y: -lift)
+                // Across a wide window the picture ends with the page, not far below it.
+                let wide = proxy.size.width > proxy.size.height
+                HeroPicture(art: .chalk, height: wide ? proxy.size.height * 0.8 : proxy.size.width * 1.25).offset(y: wide ? 0 : -lift)
                     // On a short screen the words reach up over the weights.
                     .opacity(proxy.size.height < 700 ? 0.4 : 1)
             } else {
+                let share = proxy.size.width > proxy.size.height ? 0.28 : 1
                 Color.black
                     .overlay { TrainingArt.chalk.image.resizable().scaledToFill() }
-                    .frame(width: proxy.size.width, height: proxy.size.width * lightHeight)
+                    .frame(width: proxy.size.width, height: min(proxy.size.width * lightHeight, proxy.size.height * share))
                     .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
             }
         }

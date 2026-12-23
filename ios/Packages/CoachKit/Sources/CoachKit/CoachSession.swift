@@ -86,8 +86,12 @@ public final class CoachSession {
 
     public func send(_ text: String, attachments: [CoachAttachment] = [], thinking: Bool = false) {
         guard canSend, let message = Self.sendable(text) else { return }
+        // Named here, not by the server: a first answer that is stopped or fails still belongs to this conversation, so
+        // the retry and the next message continue it instead of opening a second one.
+        let thread = threadId ?? makeID()
+        threadId = thread
         let request = CoachChatRequest(
-            threadId: threadId, clientMessageId: makeID(), message: message, locale: locale(), timeZone: timeZone(),
+            threadId: thread, clientMessageId: makeID(), message: message, locale: locale(), timeZone: timeZone(),
             attachments: attachments, thinking: thinking
         )
         messages.append(CoachMessage(id: request.clientMessageId, role: .user, text: message, attachments: attachments.map(\.summary)))

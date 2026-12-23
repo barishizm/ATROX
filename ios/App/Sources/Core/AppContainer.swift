@@ -103,7 +103,8 @@ final class AppContainer {
     @ObservationIgnored var coachConsentState: CoachConsentModel?
     /// The user's food-photo AI decision, shared by the nutrition screen and its menu.
     @ObservationIgnored var foodConsentState: FoodConsentModel?
-    @ObservationIgnored private var planStores: [UUID: RoutinePlanStore] = [:]
+    @ObservationIgnored var planStores: [UUID: RoutinePlanStore] = [:]
+    @ObservationIgnored var goalStores: [UUID: LiftGoalStore] = [:]
     @ObservationIgnored var workoutSession: WorkoutSession?
     @ObservationIgnored var isRefreshingWidgets = false
     /// A refresh was requested while one was running: run once more when it ends.
@@ -116,14 +117,14 @@ final class AppContainer {
     /// Moves when the display unit changes; screens that captured the unit when they were built rebuild their models.
     var unitRevision = 0
     /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
-    /// and completed sync passes (a restore on a new device, a workout pulled from another device), and data Apple
+    /// and sync passes that brought something (a restore on a new device, a workout from another device), and data Apple
     /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
     /// it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
-        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision, day: today, programs: programRevision)
+        DataRevision(history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, day: today, programs: programRevision)
     }
 
-    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int; let day: Date; let programs: Int }
+    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let day: Date; let programs: Int }
 
     /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
     var programRevision = 0
@@ -247,6 +248,7 @@ final class AppContainer {
         workoutEventsTask?.cancel()
         workoutEventsTask = nil
         workoutSession = nil
+        RecapSeen.forget()
         #if DEBUG
         debugUser = nil
         #endif
@@ -263,6 +265,7 @@ final class AppContainer {
         UserDefaultsOnboardingDraftStore().clearAll()
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
+        // The trial reminder stays: the subscription belongs to the Apple Account and charges after a sign-out too.
         purchases.stop()
         // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
         if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
@@ -354,6 +357,9 @@ final class AppContainer {
     /// Builds the onboarding model for the signed-in user; nil when there is no user or no local store.
     func makeOnboardingModel() async -> OnboardingViewModel? {
         guard let modelContainer, let user = await currentUser() else { return nil }
+        #if DEBUG
+        if let draft = DebugScreens.onboardingDraft { UserDefaultsOnboardingDraftStore().save(draft, userId: user.id) }
+        #endif
         return OnboardingViewModel(
             userId: user.id,
             store: UserDefaultsOnboardingDraftStore(),
@@ -362,6 +368,7 @@ final class AppContainer {
             consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),
             health: health,
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
+            asksBestSets: true,
             localeCode: language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
     }
@@ -395,7 +402,11 @@ final class AppContainer {
         guard let modelContainer, let user = await currentUser() else { return nil }
         return RoutineListModel(
             userId: user.id, repository: SwiftDataRoutineRepository(modelContainer: modelContainer),
-            plan: planStore(for: user.id)
+            plan: planStore(for: user.id), hasEverything: { [weak self] in
+                // A guest has no server to wait for.
+                guard let self, !self.isGuest, let sync = self.sync else { return true }
+                return await sync.hasEverything
+            }
         )
     }
 
@@ -547,6 +558,7 @@ final class AppContainer {
             return entries
         }
         model.restTimes = RestTimes(userId: userId)
+        model.confirmed = { ConfirmedSets.insert($0, weightKg: $1.weightKg, reps: $1.reps, userId: userId, defaults: .device) }
         let coordinator = LiveActivityCoordinator(
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
             fallbackName: LocalizedText.text("liveactivity.workout.fallback", locale: locale),
@@ -669,16 +681,6 @@ final class AppContainer {
         let store = RoutinePlanStore(userId: userId)
         planStores[userId] = store
         return store
-    }
-
-    func makeAccountModel(userId: UUID) -> AccountModel {
-        AccountModel(
-            userId: userId,
-            service: accountService,
-            confirmationWord: DeleteConfirmation.word(for: language.effectiveLocale()),
-            beforeDeletion: { [contribution] in try? await contribution?.withdraw(userId: userId) },
-            onDeleted: { [weak self] in await self?.signOut() }
-        )
     }
 }
 

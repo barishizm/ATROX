@@ -201,8 +201,22 @@ final class ScriptedService: CoachChatService, @unchecked Sendable {
         await session.settle()
         session.send("İki")
         await session.settle()
-        #expect(service.requests[0].threadId == nil && service.requests[1].threadId == thread)
+        #expect(service.requests[0].threadId != nil && service.requests[1].threadId == thread)
         #expect(service.requests[1].locale == "tr" && service.requests[1].timeZone == "Europe/Istanbul")
+    }
+
+    /// Stopped before the server could answer with an id: the next message must not open a second conversation.
+    @Test func aStoppedFirstAnswerStaysInOneConversation() async {
+        let (session, service) = session([.init(hang: true), .init(events: [.textDelta("x")], failure: .timeout), .init(events: plainAnswer)])
+        session.send("Bir")
+        session.cancel()
+        session.send("İki")
+        await session.settle()
+        session.retry()
+        await session.settle()
+        #expect(service.requests.count == 3)
+        #expect(service.requests[0].threadId != nil)
+        #expect(Set(service.requests.map(\.threadId)).count == 1)
     }
 
     @Test func openingAHistoryWithPendingCardsAwaitsADecision() {

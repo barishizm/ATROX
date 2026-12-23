@@ -59,9 +59,10 @@ struct SocialRankingView: View {
         if !podium.isEmpty {
             Podium(entries: podium, period: model.period)
         } else {
-            Text("social.ranking.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            MascotState(pose: .trophy, title: "social.ranking.empty.title", message: "social.ranking.empty") {
+                NavigationLink(value: ProfileRoute.findPeople) { WorkoutQuietLabel(title: "social.find", systemImage: "person.badge.plus") }
+                    .buttonStyle(PressScaleStyle())
+            }
                 .accessibilityIdentifier("ranking-empty")
         }
         if !rest.isEmpty {

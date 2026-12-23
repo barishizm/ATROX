@@ -7,6 +7,7 @@ import SwiftUI
 struct WorkoutRootView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isWide) private var isWide
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -43,7 +44,11 @@ struct WorkoutRootView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
-        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature)) { await today?.load() }
+        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature, score: today?.latestScore)) {
+            // Empty when the page opened before the catalog was in place.
+            if items.isEmpty { items = await container.exerciseItems() }
+            await today?.load()
+        }
         // Programs that came with a sync or from the coach.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
@@ -86,7 +91,7 @@ struct WorkoutRootView: View {
         switch model.loadState {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
-        case .loaded: if waitsForToday { LoadingState() } else { page(model) }
+        case .loaded: if waitsForToday { LoadingState() } else { page(model).opensLaunchGate() }
         }
     }
 
@@ -126,13 +131,20 @@ struct WorkoutRootView: View {
     }
 
     private func pinnedHeader(_ model: RoutineListModel) -> some View {
-        VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) { headerControls }
+        // White on the photograph in the light appearance too. On wide windows only the title stands on it.
+        let onPhoto: ColorScheme = showsPhoto(model) && !isScrolled ? .dark : colorScheme
+        let besidePhoto = isWide && !model.routines.isEmpty ? colorScheme : onPhoto
+        return VStack(spacing: Spacing.sm) {
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) {
+                Group { headerControls }.environment(\.colorScheme, besidePhoto)
+            }
+            .environment(\.colorScheme, onPhoto)
             if !model.routines.isEmpty {
                 HStack(spacing: Spacing.sm) {
                     CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
                     RankChip(size: HitTarget.minimum + 8)
                 }
+                .environment(\.colorScheme, besidePhoto)
             }
         }
         .padding(.horizontal, Spacing.md)
@@ -140,8 +152,6 @@ struct WorkoutRootView: View {
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.
         .padding(.bottom, Spacing.sm)
         .background { WorkoutHeaderFade().opacity(showsPhoto(model) && !isScrolled ? 0 : 1) }
-        // White on the photograph in the light appearance too.
-        .environment(\.colorScheme, showsPhoto(model) && !isScrolled ? .dark : colorScheme)
     }
 
     @ViewBuilder
@@ -151,15 +161,20 @@ struct WorkoutRootView: View {
         Button { router.push(.weeklySummary) } label: {
             Group {
                 if streak > 0 {
-                    Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.highlight)
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "calendar").font(DSFont.footnote.weight(.bold))
+                        Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
+                    }
+                    .foregroundStyle(DSColor.highlight)
+                    .lineLimit(1).fixedSize()
                 } else {
                     // "0 weeks" says nothing; the button still opens the week.
                     Image(systemName: "calendar")
                 }
             }
-                .padding(.horizontal, Spacing.sm)
-                .frame(minHeight: HitTarget.minimum)
-                .contentShape(Rectangle())
+            .padding(.horizontal, Spacing.sm)
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
@@ -168,8 +183,8 @@ struct WorkoutRootView: View {
         Button { router.push(.history) } label: {
             Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
         }
-            .accessibilityLabel(Text("history.title"))
-            .accessibilityIdentifier("workout-history")
+        .accessibilityLabel(Text("history.title"))
+        .accessibilityIdentifier("workout-history")
         Menu {
             Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
             Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
@@ -198,10 +213,13 @@ struct WorkoutRootView: View {
         let selected = week.days.first { $0.weekday == pickedWeekday } ?? week.today
         let art = TrainingArt.assign(model.routines, items: items)
         let routines = weekOrdered(model.routines, plan: model.plan)
-        if let selected {
-            let hero = heroDay(for: selected, week: week, routines: model.routines)
-            let isUnplanned = week.plannedCount == 0
-            PhotoHero(art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, hasPinnedHeader: true) {
+        let hero = selected.flatMap { heroDay(for: $0, week: week, routines: model.routines) }
+        let isUnplanned = week.plannedCount == 0
+        PagePair { if let selected {
+            PhotoHero(
+                art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, opening: isWide ? 200 : 184,
+                hasPinnedHeader: true
+            ) {
                 Group {
                     if let hero {
                         DayHeadline(
@@ -218,20 +236,25 @@ struct WorkoutRootView: View {
                 .id(hero?.day.id)
                 .transition(.opacity)
             }
-            WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
-            if let hero, !hero.day.exercises.isEmpty {
-                DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
-                    .padding(.horizontal, Spacing.md)
-                    .id(hero.day.id)
-                    .transition(.opacity)
-                    .dsAnimation(DSMotion.state, value: targets)
-                    .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
-                        targets = await container.nextTargets(for: hero.day)
-                    }
+        } } second: {
+            if let selected {
+                WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+                if let hero, !hero.day.exercises.isEmpty {
+                    DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
+                        .padding(.horizontal, Spacing.md)
+                        .id(hero.day.id)
+                        .transition(.opacity)
+                        .dsAnimation(DSMotion.state, value: targets)
+                        .task(id: TargetReload(day: hero.day, data: container.dataRevision, unit: container.unitRevision)) {
+                            targets = await container.nextTargets(for: hero.day)
+                        }
+                }
+                if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
             }
-            if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
+            RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
+            GoalsSection().padding(.horizontal, Spacing.md)
+            scoreCard
         }
-        scoreCard
     }
 
     private func pick(_ day: WorkoutWeek.Day) {
@@ -319,6 +342,7 @@ struct WorkoutRootView: View {
             .frame(height: typeSize.isAccessibilitySize ? 280 : 208)
         }
         .buttonStyle(PressScaleStyle())
+        .zoomSource(Self.destination(of: routine), art: art)
         .accessibilityIdentifier("program-card-\(routine.name)")
         .overlay(alignment: .topTrailing) { programMenu(routine, model: model).padding(Spacing.sm) }
     }
@@ -353,7 +377,7 @@ struct WorkoutRootView: View {
         var calendar = Calendar.current
         calendar.locale = locale
         let weekdays = Set(routine.days.flatMap { plan.weekdays(of: $0.id) })
-        let ordered = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }.filter(weekdays.contains)
+        let ordered = (0..<7).map { ($0 + 1) % 7 + 1 }.filter(weekdays.contains)
         let names = ordered.map { calendar.shortWeekdaySymbols[$0 - 1] }
         // Template programs are already named "Push · Mon"; don't repeat the day underneath.
         guard !names.isEmpty, !names.allSatisfy({ routine.name.localizedCaseInsensitiveContains($0) }) else { return count }
@@ -362,11 +386,10 @@ struct WorkoutRootView: View {
 
     /// Programs in the order the week meets them (first planned weekday); unplanned ones keep their order at the end.
     private func weekOrdered(_ routines: [RoutineSnapshot], plan: RoutinePlanStore) -> [RoutineSnapshot] {
-        var calendar = Calendar.current
-        calendar.locale = locale
+        // Monday first, like the strip of the week.
         func position(_ routine: RoutineSnapshot) -> Int {
             let weekdays = routine.days.flatMap { plan.weekdays(of: $0.id) }
-            return weekdays.map { ($0 - calendar.firstWeekday + 7) % 7 }.min() ?? 7
+            return weekdays.map { ($0 + 5) % 7 }.min() ?? 7
         }
         return routines.enumerated()
             .sorted { (position($0.element), $0.offset) < (position($1.element), $1.offset) }

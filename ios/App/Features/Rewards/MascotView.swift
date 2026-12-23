@@ -45,9 +45,7 @@ struct MascotView: View {
     @State private var appeared = false
 
     var body: some View {
-        Image(pose.assetName)
-            .resizable()
-            .scaledToFit()
+        LivingMascot(pose: pose)
             .frame(width: size, height: size)
             // Breathing: a slow inhale stretches the plush up and a touch narrower.
             .scaleEffect(x: breathing ? 0.985 : 1, y: breathing ? 1.025 : 1, anchor: .bottom)

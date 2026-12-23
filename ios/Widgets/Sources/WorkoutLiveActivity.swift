@@ -22,8 +22,11 @@ struct WorkoutLiveActivity: Widget {
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if rest != nil {
-                        RestRow(setId: context.state.setId)
+                    if let rest {
+                        VStack(spacing: 10) {
+                            RestBar(rest: rest)
+                            RestRow(setId: context.state.setId)
+                        }
                     } else if let setId = context.state.setId {
                         CompleteButton(setId: setId)
                     } else if context.state.isFinished {
@@ -186,6 +189,36 @@ private struct RestRow: View {
     }
 }
 
+/// The rest running out, drawn by the system.
+private struct RestBar: View {
+    let rest: RestWindow
+
+    var body: some View {
+        ProgressView(timerInterval: rest.range, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+            .progressViewStyle(.linear).tint(LiveStyle.accent)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The whole workout, one bar per set, as at the top of the live workout.
+private struct SetSegments: View {
+    let done: Int
+    let total: Int
+
+    var body: some View {
+        if total > 0 {
+            // More sets than bars fit: each bar stands for its share of them.
+            let bars = min(total, 40), lit = done >= total ? bars : done * bars / total
+            HStack(spacing: total > 20 ? 2 : 3) {
+                ForEach(0..<bars, id: \.self) { index in
+                    Capsule().fill(index < lit ? LiveStyle.accent : .white.opacity(0.18)).frame(height: 4)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 private struct LockScreenView: View {
     let attributes: WorkoutActivityAttributes
     let state: WorkoutActivityAttributes.ContentState
@@ -218,6 +251,7 @@ private struct LockScreenView: View {
                     }
                 }
             }
+            if let rest { RestBar(rest: rest) } else { SetSegments(done: state.completedSets, total: state.totalSets) }
             if rest != nil {
                 RestRow(setId: state.setId)
             } else if let setId = state.setId {

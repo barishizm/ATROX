@@ -25,6 +25,16 @@ import Testing
         #expect(metrics == [.weight, .e1rm, .volume])
     }
 
+    /// 315 lb is 142.882 kg; the server gave it back as 142.88.
+    @Test func roundingIsNotARecordButTheSmallestPlateIs() throws {
+        let stored = set(0, 142.88, 5)
+        let same = set(1, 142.882, 5)
+        let more = set(2, 143.13, 5)
+        let replay = RecordMath.replay([stored, same, more])
+        #expect(replay.breaks[same.id] == nil)
+        #expect(try #require(replay.breaks[more.id]).map(\.metric) == [.weight, .e1rm, .volume])
+    }
+
     @Test func tieIsNotARecord() {
         let a = set(0, 100, 5)
         let b = set(1, 100, 5)

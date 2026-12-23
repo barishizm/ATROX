@@ -77,26 +77,29 @@ struct ProposalCardView: View {
                 Button { showsPreview = true } label: { Label("coach.proposal.preview", systemImage: "list.bullet.rectangle") }
                     .font(DSFont.callout).accessibilityIdentifier("proposal-preview")
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.sm) { buttons }
-                VStack(spacing: Spacing.sm) { buttons }
-            }
+            buttons
         }
     }
 
     @ViewBuilder
     private var buttons: some View {
-        PrimaryButton("coach.proposal.apply") { run { await model.apply(proposal) } }
-            .disabled(isWorking)
-            .accessibilityIdentifier("proposal-apply")
-        if proposal.kind != .goalUpdate {
-            SecondaryButton("coach.proposal.edit") { run { await model.apply(proposal, thenEdit: true) } }
+        // The answer the card asks for gets the width; the other two share a row, in every language.
+        VStack(spacing: Spacing.sm) {
+            PrimaryButton("coach.proposal.apply") { run { await model.apply(proposal) } }
                 .disabled(isWorking)
-                .accessibilityIdentifier("proposal-edit")
+                .accessibilityIdentifier("proposal-apply")
+            HStack(spacing: Spacing.sm) {
+                if proposal.kind != .goalUpdate {
+                    SecondaryButton("coach.proposal.edit") { run { await model.apply(proposal, thenEdit: true) } }
+                        .disabled(isWorking)
+                        .accessibilityIdentifier("proposal-edit")
+                }
+                SecondaryButton("coach.proposal.reject") { model.reject(proposal) }
+                    .disabled(isWorking)
+                    .accessibilityIdentifier("proposal-reject")
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
         }
-        SecondaryButton("coach.proposal.reject") { model.reject(proposal) }
-            .disabled(isWorking)
-            .accessibilityIdentifier("proposal-reject")
     }
 
     private func run(_ work: @escaping @MainActor () async -> Void) {

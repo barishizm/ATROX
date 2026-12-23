@@ -1,5 +1,13 @@
 # Backlog: UI and motion
 
+## After the release mission (23 December 2026)
+
+- [ ] Goals and confirmed sets on every device of an account: they live in `UserDefaults`; syncing needs a table with RLS and a
+  local schema version.
+- [ ] Settings pages mix the grey system headers with the app's cards.
+- [ ] iPhone Duo on a real device or its simulator: hinge, folding during a workout, keyboard on the closed screen.
+- [ ] Tinted and clear home screen for the widgets.
+
 From the visual audit of 22 December (F numbers; read it with `git show 18dc082:docs/AUDIT.md`), the first recordings
 (M numbers) and own findings. Worst first; the live workout leads. A box is ticked when the change is built, tested, looked at in the picture matrix, reviewed and
 committed. When the list is empty: new audit, new round.

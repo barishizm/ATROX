@@ -41,6 +41,33 @@ Taslak belgeler: `docs/VERI-ENVANTERI.md`, `docs/HUKUK-TASLAKLARI.md`, `docs/APP
 | 13 | TelemetryDeck SDK gizlilik manifestinin doğrulanması: arşivde *Generate Privacy Report* `[MANUEL]` | VERI-ENVANTERI §6 |
 | 14 | Alan adı kesinleşince `LEGAL_PRIVACY_URL`, `LEGAL_TERMS_URL`, `APP_LINK_HOST` ve web sayfalarındaki `[…]` alanları doldurulur `[MANUEL]` | xcconfig, web/ |
 
+## P103 — App Review öz denetimi (2026-12-23)
+
+Kurallar aynı gün [Apple'ın sitesinden](https://developer.apple.com/app-store/review/guidelines/) okundu. "Senin işin" sütunu boşsa uygulama tarafı tamamdır.
+
+| Kural | Uygulamadaki karşılığı | Senin işin |
+|---|---|---|
+| 1.2 Kullanıcı içeriği | Uygunsuz kelime süzgeci (cihazda ve sunucuda), profilden bildir ve engelle, engellenenler listesi, Hakkında'da destek bağlantısı | Bildirimlere 24 saat içinde bakmak (BLOCKED X13) |
+| 1.4.1 Sağlık | Skorun nasıl hesaplandığı ve kaynakları uygulamada; "tıbbi ölçüm değildir"; kalori ve oruç uyarıları | |
+| 1.5 İletişim | Hakkında › Destek; `web/support` | Destek adresindeki e-postanın çalıştığını denemek |
+| 2.1 Tamlık | Yer tutucu metin ve ölü düğme taraması temiz; satın almalar inceleme notunda | Demo hesabı (X3); abonelikler App Store Connect'te "gönderime hazır" |
+| 2.3 Doğru tanıtım | Görüntüler ve video çalışan uygulamadan; adda, görselde fiyat yok; Pro isteyenler metinde yazılı | |
+| 3.1.1 / 3.1.2 Abonelik | Fiyat, süre, yenileme, Koşullar, Gizlilik ve Geri Yükle ödeme ekranında; deneme gün gün anlatılır; hesapsız alınır | App Store Connect'te açıklama ve Koşullar bağlantısı |
+| 4.8 Giriş | Google yanında Apple ile giriş | |
+| 5.1.1 Veri | Hesapsız kullanım; uygulama içinden hesap silme; izinler ilgili özellik açılınca istenir; gizlilik bağlantısı uygulamada | Güncel gizlilik sayfasını yayınlamak (X4) |
+| 5.1.2(i) Üçüncü taraf AI | Onay ekranı DeepSeek'in adını ve giden alanları istekten önce gösterir; geri alınabilir; ATT gerekmez (izleme yok) | Onay sürümünü sunucuyla birlikte artırmak (X12) |
+| 5.1.3 Sağlık verisi | Reklamda kullanılmaz; HealthKit'e yalnızca kullanıcının kaydı yazılır; Health'ten gelen kilo koça ancak onayla gider | |
+
+## P104 — yayın sırası (hepsi `[MANUEL]`)
+
+1. PR'ı incele ve `main`'e birleştir (CI yeşilken).
+2. Önce staging, sonra prod: `schema_38` göçü, ardından `coach-chat`, `verify-purchase`, `appstore-notifications` (BLOCKED X11, X12).
+3. Katalog v3'ü yayınla (X15).
+4. App Store Connect'te uygulama kaydı, iki abonelik, bildirim adresi, demo hesabı (X3).
+5. Gerçek uygulama kimliğini `web/u/index.html`'e yaz, web sitesini yayınla (X14, X4).
+6. TestFlight: kendi iPhone'unda bir antrenmanı baştan sona yap; satın alma, geri yükleme ve deneme hatırlatmasını sandbox'ta dene.
+7. `docs/APP-STORE-LISTING.md` metinleri, `docs/yayin/magaza` görüntüleri ve `docs/yayin/video` videolarıyla gönder.
+
 ## Koç değerlendirme kapısı (P082)
 
 - `supabase/functions/coach-chat/evals/run.ts` her sistem istemi veya sağlayıcı değişikliğinden sonra tam set için koşulur.

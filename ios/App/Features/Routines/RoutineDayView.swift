@@ -24,7 +24,7 @@ struct RoutineDayView: View {
     @State private var isStarting = false
     @State private var shift = ScrollShift()
     /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
-    @State private var heroHeight: CGFloat = 520
+    @State private var heroHeight: CGFloat = 340
 
     var body: some View {
         Group {
@@ -33,7 +33,7 @@ struct RoutineDayView: View {
             } else if failed {
                 ErrorState(message: "routine.error.load") { Task { await prepare() } }
             } else {
-                LoadingState()
+                OpeningState()
             }
         }
         .workoutScreen()
@@ -59,7 +59,7 @@ struct RoutineDayView: View {
     @ViewBuilder
     private func content(_ model: RoutineEditorModel) -> some View {
         switch model.loadState {
-        case .loading: LoadingState()
+        case .loading: OpeningState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
         case .missing:
             EmptyState(systemImage: "questionmark.circle", title: "routine.missing.title", message: "routine.missing.message")
@@ -83,8 +83,8 @@ struct RoutineDayView: View {
             .selectionDisabled()
             Section {
                 if day.exercises.isEmpty {
-                    EmptyState(
-                        systemImage: "dumbbell", title: "routine.day.empty.title", message: "routine.day.empty.message"
+                    MascotState(
+                        pose: .lift, title: "routine.day.empty.title", message: "routine.day.empty.message"
                     )
                     .listRowBackground(Color.clear)
                     .selectionDisabled()
@@ -170,9 +170,9 @@ struct RoutineDayView: View {
     private func muscleSection(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
         let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
         return Section {
-            MuscleMapView(intensities: MuscleIntensities.heatmap(muscles), style: .default)
+            AnatomyFigureView(intensities: MuscleIntensities.heatmap(muscles))
                 .background { StageLight() }
-                .frame(height: 240)
+                .frame(height: 280)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.sm)
                 .accessibilityElement(children: .combine)

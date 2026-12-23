@@ -117,4 +117,5 @@ struct StrengthScoreCard: View {
 struct TodayReload: Hashable {
     let data: AppContainer.DataRevision
     let plan: String?
+    var score: Double?
 }

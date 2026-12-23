@@ -17,6 +17,12 @@ struct PurchaseProduct: Identifiable, Equatable, Sendable {
     var isTrialEligible: Bool
     /// ISO code of the storefront currency, to format derived amounts (the monthly equivalent of the yearly plan).
     var currencyCode: String = "USD"
+    /// How the store writes its prices, so an amount worked out from one looks the same beside it ("$59.99", "$5.00").
+    var priceStyle: Decimal.FormatStyle.Currency?
+
+    func text(for amount: Decimal, locale: Locale) -> String {
+        amount.formatted(priceStyle ?? .currency(code: currencyCode).locale(locale))
+    }
 }
 
 enum PurchaseResult: Equatable, Sendable {
@@ -63,7 +69,8 @@ struct StoreKitClient: StoreClient {
             result.append(PurchaseProduct(
                 id: product.id, displayName: product.displayName, displayPrice: product.displayPrice, price: product.price,
                 period: info.subscriptionPeriod.unit == .year ? .year : .month,
-                trialDays: trial, isTrialEligible: eligible && trial != nil, currencyCode: product.priceFormatStyle.currencyCode
+                trialDays: trial, isTrialEligible: eligible && trial != nil, currencyCode: product.priceFormatStyle.currencyCode,
+                priceStyle: product.priceFormatStyle
             ))
         }
         // Yearly first: it is the plan the paywall highlights.
@@ -93,7 +100,13 @@ struct StoreKitClient: StoreClient {
         var records: [SubscriptionRecord] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let tx) = result, ProProduct.all.contains(tx.productID) else { continue }
-            records.append(Self.record(from: tx, state: tx.revocationDate == nil ? .subscribed : .revoked, willRenew: false, grace: nil))
+            // Apple lists a paid period that is over only while its grace period runs. When that ends is not known here, so it
+            // is asked again within a day.
+            let isInGrace = tx.revocationDate == nil && (tx.expirationDate.map { $0 <= .now } ?? false)
+            records.append(Self.record(
+                from: tx, state: tx.revocationDate != nil ? .revoked : isInGrace ? .inGracePeriod : .subscribed, willRenew: false,
+                grace: isInGrace ? .now.addingTimeInterval(86_400) : nil, renewalIsKnown: false
+            ))
         }
         return records
     }
@@ -132,10 +145,10 @@ struct StoreKitClient: StoreClient {
 
     private static func record(from status: Product.SubscriptionInfo.Status) -> SubscriptionRecord? {
         guard case .verified(let transaction) = status.transaction, ProProduct.all.contains(transaction.productID) else { return nil }
-        var willRenew = false
+        var willRenew = false, renewalIsKnown = false
         var grace: Date?
         if case .verified(let renewal) = status.renewalInfo {
-            willRenew = renewal.willAutoRenew
+            (willRenew, renewalIsKnown) = (renewal.willAutoRenew, true)
             grace = renewal.gracePeriodExpirationDate
         }
         let state: SubscriptionRecord.State
@@ -146,17 +159,17 @@ struct StoreKitClient: StoreClient {
         case .revoked: state = .revoked
         default: state = .expired
         }
-        return record(from: transaction, state: state, willRenew: willRenew, grace: grace)
+        return record(from: transaction, state: state, willRenew: willRenew, grace: grace, renewalIsKnown: renewalIsKnown)
     }
 
     private static func record(
-        from transaction: Transaction, state: SubscriptionRecord.State, willRenew: Bool, grace: Date?
+        from transaction: Transaction, state: SubscriptionRecord.State, willRenew: Bool, grace: Date?, renewalIsKnown: Bool = true
     ) -> SubscriptionRecord {
         SubscriptionRecord(
             productID: transaction.productID, state: state, expirationDate: transaction.expirationDate,
             gracePeriodExpirationDate: grace,
             isTrial: transaction.offer?.type == .introductory && transaction.offer?.paymentMode == .freeTrial,
-            willRenew: willRenew, appAccountToken: transaction.appAccountToken
+            willRenew: willRenew, appAccountToken: transaction.appAccountToken, renewalIsKnown: renewalIsKnown
         )
     }
 

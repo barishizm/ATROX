@@ -10,12 +10,7 @@ struct AboutView: View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 VStack(spacing: Spacing.sm) {
-                    Image("MascotCool")
-                        .resizable().scaledToFill()
-                        .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
-                        .accessibilityHidden(true)
+                    MascotView(pose: .cool, size: 132, popsIn: true)
                     Text(verbatim: "ATROX").font(.system(.title, weight: .heavy).width(.condensed)).foregroundStyle(DSColor.textPrimary)
                         .tracking(2)
                     Text("about.tagline").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -41,6 +36,7 @@ struct AboutView: View {
                         identifier: "about-licenses"
                     )
                 }
+                links
             }
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.xl)
@@ -51,6 +47,26 @@ struct AboutView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { modelVersion = await container.scoringModelInfo()?.version }
         .screenIdentifier("about-screen")
+    }
+
+    /// Help and the legal texts, on the site. A link that is not configured is left out.
+    @ViewBuilder private var links: some View {
+        let legal = LegalLinks.current
+        let rows: [(title: LocalizedStringKey, symbol: String, url: URL?, id: String)] = [
+            ("about.support", "envelope", legal.support, "about-support"),
+            ("auth.legal.privacy", "lock.shield", legal.privacy, "about-privacy"),
+            ("auth.legal.terms", "doc.plaintext", legal.terms, "about-terms"),
+        ]
+        ProfileGroup {
+            ForEach(rows.filter { $0.url != nil }, id: \.id) { row in
+                if row.id != "about-support" { ProfileDivider() }
+                Link(destination: row.url!) {
+                    ProfileRowLabel(row.title, systemImage: row.symbol, tint: DSColor.textSecondary, subtitle: nil) { EmptyView() }
+                }
+                .buttonStyle(RowPressStyle())
+                .accessibilityIdentifier(row.id)
+            }
+        }
     }
 
     private func infoRow(_ title: LocalizedStringKey, systemImage: String, value: Text) -> some View {

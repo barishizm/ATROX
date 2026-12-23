@@ -60,7 +60,7 @@ public actor InMemoryRemoteStore: RemoteStore {
                 guard let value = row[column]?.stringValue else { continue }
                 let parentId = UUID(uuidString: value)
                 let exists = parentId.map { tables[parent]?[$0]?.rowUserId == user } ?? false
-                if !exists { throw RemoteStoreError.permanent("\(table.rawValue).\(column) violates foreign key") }
+                if !exists { throw RemoteStoreError.missingParent("\(table.rawValue).\(column) violates foreign key") }
             }
         }
         return rows.map { store(table, row: $0) }

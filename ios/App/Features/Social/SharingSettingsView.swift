@@ -31,11 +31,44 @@ struct SharingSettingsView: View {
         switch model.phase {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "social.error.generic") { Task { await model.load(); await model.loadBlocked() } }
-        case .off: VStack { SocialJoinCard(model: model).padding(Spacing.md); Spacer() }
+        case .off: preview(model)
         case .on:
             if let profile = model.profile { form(model, profile: profile) }
         }
     }
+
+    /// No profile yet: nothing is shared, and this is what there will be to decide. A new profile starts exactly like this.
+    private func preview(_ model: SocialModel) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                SocialJoinCard(model: model)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("social.setting.visible").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 0) {
+                        ForEach(Self.previewed, id: \.self) { key in
+                            LabeledContent {
+                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            } label: {
+                                Text(LocalizedStringKey.dynamic(key)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                            }
+                            .frame(minHeight: HitTarget.minimum + Spacing.xs)
+                            .accessibilityElement(children: .combine)
+                            if key != Self.previewed.last { Divider().overlay(DSColor.separator) }
+                        }
+                    }
+                    .padding(.horizontal, Spacing.md)
+                    .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                    Text("social.setting.preview").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(Spacing.md)
+        }
+    }
+
+    private static let previewed = [
+        "social.setting.score", "social.section.activity", "social.section.programs", "social.section.records", "social.section.bodyweight",
+    ]
 
     private func form(_ model: SocialModel, profile: SocialProfile) -> some View {
         WorkoutForm {

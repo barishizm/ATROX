@@ -131,6 +131,16 @@ struct RewardCenterTests {
         }
     }
 
+    @Test func numbersThatArriveAfterTheSignOutAreDropped() async {
+        let center = RewardCenter(calendar: calendar, now: { now })
+        await center.configure(userId: UUID()) {
+            await center.reset()
+            return (ActivityHistory(foods: [hoursAgo(1)]), 2000)
+        }
+        #expect(!center.isLoaded)
+        #expect(center.snapshot == .empty)
+    }
+
     @Test func turnedOffCelebrationsStillCount() async {
         let box = HistoryBox()
         let center = await makeCenter(box, enabled: false)

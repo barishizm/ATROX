@@ -101,11 +101,13 @@
 	<key>NSCameraUsageDescription</key>
 	<string>ATROX uses the camera to photograph meals for calorie estimates, to scan product barcodes, to take photos you send to the AI Coach, and to take progress photos. A meal or Coach photo is only sent when you tap to analyze or send it; progress photos stay on your device.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile and import weigh-ins, and the active calories you burned each day to show next to your food. Burned calories stay on your device. They are saved to your ATROX account only to calculate your strength scores, and are never used for advertising or sold.</string>
+	<string>ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile, and your weigh-ins to keep your weight up to date. With an account they are saved there like entries you type, to calculate your strength scores and, if you turn it on, to inform the AI Coach. The active calories shown next to your food stay on your device. Nothing is used for advertising or sold.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>ATROX saves your weigh-ins, workouts and the water you log to Apple Health.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>ATROX uses the microphone only while you dictate a meal or a message to the coach. Nothing is recorded or stored.</string>
+	<string>ATROX uses the microphone only while you dictate a meal or a message to the coach. ATROX stores no audio; Apple may process your speech on its servers to turn it into text.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ATROX saves your share card to your photo library when you choose Save Image.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>ATROX turns your voice into text when you dictate a meal or a message to the coach.</string>
 	<key>NSSupportsLiveActivities</key>

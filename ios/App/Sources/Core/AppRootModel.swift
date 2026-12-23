@@ -58,6 +58,7 @@ final class AppRootModel {
         }
         state = .ready
         AppAnalytics.shared.send(.onboardingCompleted)
+        AppTab.forgetStart()
         completionTask = Task { [service] in await service.markOnboardingComplete() }
     }
 

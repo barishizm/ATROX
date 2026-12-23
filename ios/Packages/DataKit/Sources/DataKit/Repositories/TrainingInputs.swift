@@ -172,6 +172,8 @@ public struct WorkoutSnapshot: Sendable, Equatable, Identifiable {
     public let exercises: [WorkoutExerciseSnapshot]
 
     public var isActive: Bool { endedAt == nil }
+    /// The sets told in the first questions: a starting point for the score, not something done in the gym.
+    public var isTold: Bool { source == .onboarding }
     /// Same rule as `Workout.isSyncLocked`: an active workout is never overwritten by a sync pull.
     public var isSyncLocked: Bool { isActive }
     public var duration: TimeInterval? { endedAt.map { $0.timeIntervalSince(startedAt) } }

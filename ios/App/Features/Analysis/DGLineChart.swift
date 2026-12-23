@@ -62,6 +62,8 @@ struct DGLineChart: UIViewRepresentable {
         let hadContent = context.coordinator.content != nil
         context.coordinator.content = content
         Self.load(content, into: chart)
+        // Drawn from its first day to today, for every range and exercise anew.
+        if !context.environment.accessibilityReduceMotion { chart.animate(xAxisDuration: 0.7, easingOption: .easeOutQuad) }
         // A new range or exercise starts without a pick, like the readout above it.
         if hadContent, selection != nil {
             let binding = $selection
@@ -144,6 +146,13 @@ struct DGLineChart: UIViewRepresentable {
         points.circleHoleRadius = 3
         points.circleHoleColor = UIColor(DSColor.surface)
         points.setCircleColor(ink)
+        points.drawFilledEnabled = true
+        if let glow = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.3).cgColor] as CFArray,
+            locations: [0, 1]
+        ) {
+            points.fill = LinearGradientFill(gradient: glow, angle: 90)
+        }
         sets.append(points)
 
         let values = content.points.map(\.value) + (content.lead.map { [$0.value] } ?? [])
@@ -166,7 +175,7 @@ struct DGLineChart: UIViewRepresentable {
         let set = LineChartDataSet(entries: entries, label: "")
         set.axisDependency = .right
         set.setColor(color)
-        set.lineWidth = 2
+        set.lineWidth = 2.5
         set.lineCapType = .round
         set.mode = .linear
         set.drawCirclesEnabled = false

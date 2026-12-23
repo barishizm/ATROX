@@ -8,6 +8,7 @@ struct TemplateListView: View {
     @Environment(\.locale) private var locale
     @State private var model: TemplateListModel?
     @State private var failed = false
+    @Environment(\.zoom) private var zoom
     @State private var opened: String?
 
     var body: some View {
@@ -52,7 +53,7 @@ struct TemplateListView: View {
         .scrollIndicators(.hidden)
         .navigationDestination(item: $opened) { id in
             if let template = model.template(id: id) {
-                TemplateDetailView(model: model, template: template)
+                TemplateDetailView(model: model, template: template).zoomDestination(template.id, in: zoom)
             }
         }
     }
@@ -74,6 +75,7 @@ struct TemplateListView: View {
             .frame(minHeight: highlighted ? 236 : 168)
         }
         .buttonStyle(PressScaleStyle())
+        .zoomSource(template.id, art: template.art)
         .accessibilityIdentifier("template-row-\(template.id)")
     }
 }

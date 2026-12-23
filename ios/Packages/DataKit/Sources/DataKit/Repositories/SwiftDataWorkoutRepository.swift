@@ -106,10 +106,12 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try snapshots(of: modelContext.fetch(descriptor))
     }
 
+    /// Without the sets told in the first questions: those are no day of training.
     public func finishedDates(userId: UUID) throws -> [Date] {
-        try modelContext.fetch(
+        let told = WorkoutSource.onboarding.rawValue
+        return try modelContext.fetch(
             FetchDescriptor<Workout>(
-                predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil },
+                predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.sourceRaw != told },
                 sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
             )
         ).map(\.startedAt)
@@ -266,11 +268,18 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             )
         )
         var sessions: [ExerciseSession] = []
-        for workout in finished {
-            let ids = rows.filter { $0.workoutId == workout.id }.map(\.id)
-            let done = try sets(of: ids).filter(\.isCompleted).sorted { $0.position < $1.position }.map(Self.snapshot(of:))
-            if !done.isEmpty { sessions.append(ExerciseSession(workoutId: workout.id, date: workout.startedAt, sets: done)) }
-            if sessions.count == limit { break }
+        let rowIds = Dictionary(grouping: rows, by: \.workoutId).mapValues { $0.map(\.id) }
+        // One fetch for many workouts; a workout without a finished set does not count, so there may be a next round.
+        var rest = finished[...]
+        while sessions.count < limit, !rest.isEmpty {
+            let round = rest.prefix(min(limit - sessions.count, 200))
+            rest = rest.dropFirst(round.count)
+            let entries = try sets(of: round.flatMap { rowIds[$0.id] ?? [] })
+            let byRow = Dictionary(grouping: entries.filter(\.isCompleted), by: \.workoutExerciseId)
+            for workout in round {
+                let done = (rowIds[workout.id] ?? []).flatMap { byRow[$0] ?? [] }.sorted { $0.position < $1.position }.map(Self.snapshot(of:))
+                if !done.isEmpty { sessions.append(ExerciseSession(workoutId: workout.id, date: workout.startedAt, sets: done)) }
+            }
         }
         return sessions
     }

@@ -1,6 +1,6 @@
 # 00 — Kararlar ve Araştırma Bulguları
 
-Son güncelleme: 2026-11-11. Bu dosya projenin "anayasası"dır; buradaki bir kararı değiştirmek tüm prompt listesini etkiler.
+Son güncelleme: 2026-12-23. Bu dosya projenin "anayasası"dır; buradaki bir kararı değiştirmek tüm prompt listesini etkiler.
 
 ## 1. Ürün tanımı
 
@@ -40,6 +40,8 @@ Son güncelleme: 2026-11-11. Bu dosya projenin "anayasası"dır; buradaki bir ka
 | 16c | Tasarım (ilerleme grafiği) | Analiz'deki Tahmini 1RM grafiği Apple Health'in ağırlık grafiğinin yapısını ve rengini birebir alır (2026-12-21, kullanıcı kararı): Health moru (`DSColor.chartLine`, `#C843E9`) çizgi ve içi boş halka noktalar, kesikli dikey ızgara, sağda dört kademeli eksen; aralıklar H/A/3A/6A/Y (gün, gün, haftalık ortalama, haftalık ortalama, aylık ortalama). Rekorlar ayrı renkle işaretlenmez (2026-12-21). Üç marka rengi kuralına yalnızca bu grafik için istisnadır. |
 | 16d | Tasarım (uygulama yenilemesi) | 2026-12-22, kullanıcı "baştan sona yenile" dedi, ayrıntılar tasarımcı kararı ([spec](superpowers/specs/2026-12-22-app-redesign-design.md)): 16b tamamlandı, cam ve arka plan parıltısı uygulama genelinde kalktı (yalnızca fotoğraf/çizim üstündeki karşılama ve ilk kurulum ekranlarında cam kalır; 16a renkleri aynen, Kalori'nin zemin parıltısı kalktı). Başlık ve rakamlar SF Pro sıkışık (condensed). Güç Skoru halka yerine 100 nokta = 100 kişi (`PopulationField`). Program günü sayfasında Set Ekle akışı aynı kalır, altına ikinci eylem olarak "Canlı antrenman başlat" gelir. Haftalık seri alevsiz yazılır ("12 hf"); alev yalnızca günlük seridir. |
 | 16e | Tasarım (yeni görünüm) | 2026-12-22, kullanıcı "istiyorsan sıfırdan yap, yeter ki güzel bir şey çıksın" dedi: 16b ve 16d'nin düz siyah, çizgili görünümü kalktı. Antrenman günleri fotoğrafla açılır (kaslara göre seçilir), kartlar üstten ışık alan koyu gri yüzeydir, ana düğme mavi ve ışıklıdır, alt menü yüzen bir kapsüldür ve seçili sekmenin adını gösterir. Bugün sayfasında Güç Skoru yeniden kadranla gösterilir; 100 noktalı gösterim hareket skoru sayfasında kalır. Fotoğraflar Higgsfield ile üretildi. Ayrıntı: [DESIGN.md](DESIGN.md), DECISIONS B11–B16. |
+| 16f | Tasarım (yayın çalışması) | 2026-12-23, kullanıcı ürün ve tasarım kararlarını yayın çalışmasına bıraktı (`GOREV-YAYIN.md`): kurulum ilk Güç Skoru ile biter (tek set, atlanabilir) ve Pro bir kez önerilir; uygulama Antrenman'da ya da en son bırakılan sekmede açılır (sekme sırası aynı); maskot hareketlidir; hareket hedefi, ay/yıl özeti, dört stilli paylaşım kartı ve yeni widget'lar eklendi; iPhone Duo'nun açık ekranında menü yanda, sayfalar iki sütun. Hareket adları Türkçe uygulamada da İngilizcedir (P026 kararı); arama Türkçe adları da bulur. Gerekçeler: DECISIONS C1–C37. |
+| 16g | Tasarım (alt menü) | 2026-12-23, kullanıcı kararı: 16e'nin yüzen kapsül alt menüsü kalktı, önceki düz menü geri geldi: kart, çizgi ve gölge yok, yalnızca ikonlar doğrudan zeminde durur, seçili ikonun arkasında hafif bir kare olur. Geniş ekrandaki yan menü (16f) değişmedi. |
 | 17 | Skorlanan türler | Ağırlıklı + vücut ağırlığı hareketleri; kardiyo yalnızca kaydedilir |
 | 18 | Veri katkısı | İsteğe bağlı, anonim, güven veren dille (uygulama biçimi için §4'e bak) |
 | 19 | Sosyal | Paylaşılabilir skor kartı + takip grafiği (2026-12-02, kullanıcı onayı: tek yönlü takip, arkadaşlığın yerini aldı; eski kabul edilmiş arkadaşlıklar karşılıklı takibe dönüşür). Hesap varsayılan **gizli** (takip isteği onay ister), "açık hesap" seçeneği var. Antrenman, program, rekor ve vücut ağırlığı her biri için kapalı / takipçiler / herkes düzeyinde paylaşılır (varsayılan kapalı). Sıralama takip edilenler arasında. |
@@ -47,7 +49,7 @@ Son güncelleme: 2026-11-11. Bu dosya projenin "anayasası"dır; buradaki bir ka
 
 ### 2.1 Pro kapsamı (P091) — kullanıcı onayına sunuldu
 
-Antrenman kaydı asla ücretli olmaz. Kapılar tek yerde (`FeatureGate`, `ios/App/Sources/Purchases/FeatureGate.swift`) tutulur.
+Antrenman kaydı asla ücretli olmaz. Pro, hesap açmadan da alınabilir; sonradan açılan hesap satın almayı üstlenir (5.1.1(v)). Kapılar tek yerde (`FeatureGate`, `ios/App/Sources/Purchases/FeatureGate.swift`) tutulur.
 
 | Özellik | Ücretsiz | Pro |
 |---|---|---|
@@ -59,7 +61,9 @@ Antrenman kaydı asla ücretli olmaz. Kapılar tek yerde (`FeatureGate`, `ios/Ap
 | Gelişim tahmini ve plato analizi | Kilitli (çizgi ve eğilim açık) | Açık |
 | İçgörü geçmişi | Son 14 gün | Tamamı |
 | Referans grupları | Salon | Salon + genel nüfus + yarışmacı |
-| Paylaşım kartları | Temel | Gelişmiş |
+| Hareket hedefi | En çok 3 hedef ve ilerleme | Ayrıca tahmini tarih |
+| Ay ve yıl özeti | Tam | Tam |
+| Paylaşım kartları | Fotoğraf ve Gece stilleri | Ayrıca Kaslar ve Saydam |
 | Yemek fotoğrafı analizi (kamera ve fotoğraf kitaplığı) | Kilitli (Pro tanıtım ekranı) | Açık |
 | Yemek metin/ses analizi | Günlük kotalı | Daha yüksek kota |
 | Hızlı ekleme (25 yaygın yiyecek), barkod, elle giriş | Tam | Tam |
@@ -181,7 +185,7 @@ herkese açık küresel sıralama · Android · Core AI'a geçiş · antrenör�
 |---|---|---|
 | Salon kullanıcısı kalibrasyonu ilk sürümde yaklaşık | Skor ±10 yüzdelik puan sapabilir | Güven aralığı göster; uygulama verisiyle yeniden kalibre et (P094) |
 | Makine/kablo hareketlerinde yük markaya göre değişir | Skor yanıltıcı olabilir | "Düşük güven" etiketi; genel skorda düşük ağırlık |
-| Kullanıcı yanlış veri girer (yazım hatası, yarım tekrar) | Skor şişer | Aykırı değer onayı; sağlam (robust) güç tahmini |
+| Kullanıcı yanlış veri girer (yazım hatası, yarım tekrar) | Skor şişer | %12 üstü sıçrama, onaylanana ya da ikinci bir günde tekrarlanana dek skora girmez (DECISIONS C30) |
 | Ucuz LLM sağlayıcısında araç çağırma hataları | Koç yanlış işlem önerir | Sağlayıcı izin listesi + değerlendirme seti + kullanıcı onayı |
 | Sağlık benzeri verinin yurt dışına aktarımı | KVKK/GDPR yükümlülüğü | Modele yalnızca anonim özet; açık onay; hukukçu incelemesi |
 | App Store incelemesi (AI + abonelik + sağlık) | Yayın gecikmesi | P101–P103 kontrol listesi; inceleme notları ve demo hesabı |

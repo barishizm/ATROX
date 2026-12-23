@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "../_shared/testing.ts";
 import { type CoachEvent } from "../_shared/sse.ts";
-import { type AgentLimits, type AgentOutcome, type CallRecord, runAgent } from "./agent.ts";
+import { type AgentLimits, type AgentOutcome, type CallRecord, estimatePrompt, runAgent } from "./agent.ts";
 import { FakeDb, lookup, say, ScriptedLLM, type Script, toolCall, usage } from "./fakes.ts";
 import { COACH_TOOLS } from "./handler.ts";
 
@@ -129,4 +129,16 @@ Deno.test("agent: unknown tools and broken JSON arguments come back to the model
   ]);
   const results = llm.calls[1].messages.slice(-2);
   assert(results.every((message) => message.role === "tool" && message.content.includes("invalid_arguments")));
+});
+
+Deno.test("a photo counts as a fixed number of tokens, not as its base64 text", () => {
+  const photo = (length: number) => [{
+    role: "user" as const,
+    content: [
+      { type: "text" as const, text: "What is this?" },
+      { type: "image_url" as const, image_url: { url: `data:image/jpeg;base64,${"A".repeat(length)}`, detail: "auto" as const } },
+    ],
+  }];
+  assertEquals(estimatePrompt(photo(2_000_000)), estimatePrompt(photo(100)));
+  assert(estimatePrompt(photo(100)) > estimatePrompt([{ role: "user", content: "What is this?" }]) + 1_000);
 });

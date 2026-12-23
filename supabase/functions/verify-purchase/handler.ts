@@ -81,8 +81,10 @@ export function createVerifyPurchaseHandler(deps: VerifyPurchaseDeps) {
         });
         return errorResponse("account_mismatch", "This purchase belongs to another account.", { reason: result.reason });
       }
-      const isPro = PRO_STATUSES.has(state.status) && (state.expires_at === null || Date.parse(state.expires_at) > nowMs);
-      return json({ is_pro: isPro, status: state.status, expires_at: state.expires_at, product_id: state.product_id, applied: result.applied });
+      const status = result.kept_status ?? state.status;
+      const expiresAt = result.kept_status ? result.kept_expires_at ?? null : state.expires_at;
+      const isPro = PRO_STATUSES.has(status) && (expiresAt === null || Date.parse(expiresAt) > nowMs);
+      return json({ is_pro: isPro, status, expires_at: expiresAt, product_id: state.product_id, applied: result.applied });
     } catch (error) {
       console.error("verify-purchase failed", error instanceof Error ? error.message : error);
       return errorResponse("internal", "Could not record the purchase.");

@@ -17,12 +17,13 @@ struct MuscleOverviewView: View {
     @State private var selected: Muscle?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
+        PagePair {
             if let overall = model.overall { overallRow(overall) }
             figureSection
             if let reason = model.unavailable { notice(reason) }
             legend
             focusLine
+        } second: {
             if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
             musclesSection
             howItWorksLink
@@ -257,10 +258,11 @@ private struct MuscleGroupBlock: View {
             Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1)
             if row.isWeak {
-                Circle().fill(DSColor.warning).frame(width: 6, height: 6).accessibilityHidden(true)
+                Text("muscles.weak").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).accessibilityHidden(true)
             }
             Spacer(minLength: Spacing.sm)
-            MeterBar(fraction: (row.score ?? 0) / 100, tint: row.isWeak ? DSColor.warning : DSColor.accent, height: 4).frame(width: 72)
+            MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
+                .frame(width: 72)
                 .accessibilityHidden(true)
             Text(verbatim: row.score.map { "\(Int($0.rounded()))" } ?? "—")
                 .font(DSFont.numericSmall).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)

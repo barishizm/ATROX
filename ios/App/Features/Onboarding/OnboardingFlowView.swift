@@ -30,6 +30,8 @@ struct OnboardingFlowView: View {
 private struct OnboardingContent: View {
     @Environment(AppContainer.self) private var container
     @Bindable var model: OnboardingViewModel
+    @State private var account: AccountModel?
+    @State private var isDeleting = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,7 +40,10 @@ private struct OnboardingContent: View {
             }
             ZStack {
                 if model.isBlocked {
-                    UnderAgeView(changeDate: { model.back() }, signOut: { Task { await container.signOut() } })
+                    UnderAgeView(
+                        changeDate: { model.back() }, signOut: { Task { await container.signOut() } },
+                        deleteAccount: deleteAccount
+                    )
                 } else {
                     page
                 }
@@ -53,6 +58,7 @@ private struct OnboardingContent: View {
         .background { OnboardingBackdrop(step: model.step) }
         .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
+        .sheet(isPresented: $isDeleting) { deletion }
         // The name field's keyboard would otherwise stay up over the following (non-text) steps.
         .onAppear(perform: finishIfDone)
         .onChange(of: model.step) {
@@ -61,9 +67,30 @@ private struct OnboardingContent: View {
         }
     }
 
-    /// The flow ends right after the consents (the "first scores" screen is gone); sets can be logged later.
+    /// nil for a guest: there is no account, and nothing has been saved.
+    private var deleteAccount: (@MainActor () -> Void)? {
+        guard !container.isGuest else { return nil }
+        return {
+            account = container.makeAccountModel(userId: model.userId)
+            isDeleting = true
+        }
+    }
+
+    @ViewBuilder private var deletion: some View {
+        if let account {
+            NavigationStack {
+                DeleteAccountView(account: account)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { isDeleting = false } } }
+            }
+        }
+    }
+
+    /// Without a set to score there is nothing to reveal: the app opens at once.
     private func finishIfDone() {
-        guard model.step == .result else { return }
+        if model.step == .result, model.results.isEmpty { finish() }
+    }
+
+    private func finish() {
         model.finish()
         container.root.didCompleteOnboarding()
     }
@@ -117,8 +144,8 @@ private struct OnboardingContent: View {
         case .limitations: LimitationsStepView(model: model)
         case .terms: TermsStepView(model: model)
         case .contribution: ContributionStepView(model: model)
-        case .lifts: LiftsStepView(model: model)
-        case .result: Color.clear  // Onboarding ends after the consents; see `onChange` below.
+        case .lifts: FirstSetStepView(model: model)
+        case .result: FirstScoreRevealView(model: model, finish: finish)
         }
     }
 
@@ -171,7 +198,16 @@ struct OnboardingBackdrop: View {
     }
 
     init(step: OnboardingStep) {
-        self.init(index: Self.index(for: step), extraDim: step == .terms || step == .contribution ? 0.3 : 0)
+        self.init(index: Self.index(for: step), extraDim: Self.dim(for: step))
+    }
+
+    /// Pages to read or to work on, with a quieter photograph behind them.
+    private static func dim(for step: OnboardingStep) -> Double {
+        switch step {
+        case .terms, .contribution: 0.3
+        case .lifts, .result: 0.55
+        default: 0
+        }
     }
 
     private static func index(for step: OnboardingStep) -> Int {

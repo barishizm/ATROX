@@ -16,12 +16,37 @@ glows: the next thing to do.
 - **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
   one for the single main action. No glass, no card in a card.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
-- **Tab bar**: a floating capsule; the selected tab opens into a white pill with its name.
+- **Tab bar**: icons only, straight on the background, no card or shadow; a soft square stands behind the selected one
+  (16g). On wide windows it is a raised column with names beside the pages.
 
 The scene: a phone on a bench or in one sweaty hand, under gym light, looked at for two seconds between sets. So: large
 numbers, one obvious next action, targets a thumb hits without aiming, nothing to wait for.
 
 Test for every element: does it help someone log, compare or decide? If not, it goes.
+
+- **Mascot** (`MascotView`, `MascotState`): one character in layers, alive by the clock (blink, look, a rep, a snore). It stands on
+  empty pages, at the first score, on the streak and in the weekly widget; never beside a number that has to be read, never on an
+  error. It rests when it is not on screen and under Reduce Motion.
+- **One picture grows into the next** (`ZoomLinks`): a photo card opens into the page that begins with the same photograph.
+
+## The pages that carry the app
+
+- **First score** (`FirstScoreSteps`): one ruler for the weight, 100 dots that fill while it turns, then the reveal: number, level,
+  how many of 100 are behind. What the button stored is what the reveal shows.
+- **Live workout**: the next set is the only filled row. A check is drawn, a light runs over the line once, gold for a record. A
+  lift that needs a weight and has none shows a dash and asks for it. The rest opens large on request (`RestStageView`): sixty
+  marks, the next set, the plates.
+- **Summary**: one large total that counts up, records, what the session did to the score, then details. Done and Share at the thumb.
+- **Goal**: where I am, where I want to be, a bar between them. One sentence about the date, only when there is one.
+- **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
+  Reduce Motion and VoiceOver.
+- **Widgets**: the photograph of the day or the mascot, one number, nothing to press but the widget itself.
+
+## Wide windows (open iPhone Duo)
+
+By size class and container, never by device. Tabs stand at the side, a page keeps a readable column (`readableWidth`), pages
+that have two halves show them side by side (`PagePair`), the live workout keeps the rest beside the log. One `ShellLayout` for
+both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` and `466x678`.
 
 ## Tokens (`DesignSystem/Tokens`)
 

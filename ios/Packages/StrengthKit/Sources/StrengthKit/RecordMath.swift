@@ -82,6 +82,19 @@ public enum RecordMath {
     /// A new e1RM more than 12% above the previous best asks "Did you enter this set correctly?" first.
     public static let outlierFactor = 1.12
 
+    /// Less than this is no difference: the server keeps two decimals of a kilogram, and pounds never come out even. The
+    /// smallest plates anyone adds make 0.25 kg.
+    public static let weightTolerance = 0.05
+
+    /// How much a value has to be above the best one to beat it.
+    private static func margin(_ metric: RecordMetric, reps: Int) -> Double {
+        switch metric {
+        case .reps: 0
+        case .weight, .e1rm: weightTolerance
+        case .volume: weightTolerance * Double(reps)
+        }
+    }
+
     /// Numeric value of a set for one metric; nil when the set cannot take part (e.g. bodyweight sets have no weight).
     public static func value(_ metric: RecordMetric, of set: RecordSet) -> Double? {
         guard set.reps >= 1, set.weightKg >= 0, set.weightKg.isFinite else { return nil }
@@ -103,14 +116,15 @@ public enum RecordMath {
             let marks = board.filter { $0.metric == metric }
             guard !marks.isEmpty else { continue }
             if metric == .reps {
-                let dominated = marks.contains { $0.weightKg >= set.weightKg && $0.value >= value }
+                let atLeast = set.weightKg - weightTolerance
+                let dominated = marks.contains { $0.weightKg >= atLeast && $0.value >= value }
                 if dominated { continue }
                 // Nothing at this weight or heavier to compare with: a new heavier weight, not a reps record.
-                guard let beaten = marks.filter({ $0.weightKg >= set.weightKg }).map(\.value).max() else { continue }
+                guard let beaten = marks.filter({ $0.weightKg >= atLeast }).map(\.value).max() else { continue }
                 result.append(RecordBreak(metric: .reps, value: value, previousValue: beaten, isOutlier: false))
             } else {
                 let best = marks.map(\.value).max() ?? 0
-                guard value > best else { continue }
+                guard value > best + margin(metric, reps: set.reps) else { continue }
                 let outlier = metric == .e1rm && value > best * outlierFactor
                 result.append(RecordBreak(metric: metric, value: value, previousValue: best, isOutlier: outlier))
             }
@@ -125,7 +139,7 @@ public enum RecordMath {
             guard let value = value(metric, of: set) else { continue }
             let mark = RecordMark(metric: metric, value: value, setId: set.id, date: set.date, weightKg: set.weightKg)
             if metric == .reps {
-                if board.contains(where: { $0.metric == .reps && $0.weightKg >= set.weightKg && $0.value >= value }) { continue }
+                if board.contains(where: { $0.metric == .reps && $0.weightKg >= set.weightKg - weightTolerance && $0.value >= value }) { continue }
                 board.removeAll { $0.metric == .reps && $0.weightKg <= set.weightKg && $0.value <= value }
                 board.append(mark)
             } else if let index = board.firstIndex(where: { $0.metric == metric }) {

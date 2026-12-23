@@ -14,7 +14,7 @@ struct CoachThreadsView: View {
     var body: some View {
         Group {
             if model.threads.isEmpty {
-                EmptyState(systemImage: "tray", title: "coach.threads.empty")
+                MascotState(pose: .cool, title: "coach.threads.empty")
             } else {
                 List {
                     ForEach(model.threads) { thread in

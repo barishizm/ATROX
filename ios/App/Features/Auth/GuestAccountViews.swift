@@ -86,13 +86,13 @@ struct GuestLinkDialogs: ViewModifier {
 
 /// In place of a feature that runs on the server: what it is for and the way to an account.
 struct AccountNeededView: View {
-    let systemImage: String
+    let pose: MascotPose
     let title: LocalizedStringKey
     let message: LocalizedStringKey
     @State private var showsSheet = false
 
     var body: some View {
-        EmptyState(systemImage: systemImage, title: title, message: message, actionTitle: "guest.create") { showsSheet = true }
+        MascotState(pose: pose, title: title, message: message, actionTitle: "guest.create") { showsSheet = true }
             .frame(maxHeight: .infinity)
             .sheet(isPresented: $showsSheet) { AccountSheet() }
             .accessibilityElement(children: .contain)

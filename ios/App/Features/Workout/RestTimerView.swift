@@ -8,6 +8,8 @@ struct RestTimerView: View {
     let timer: RestTimerController
     /// "Next: 62.5 kg × 6 · Bent Over Barbell Row"
     let next: String?
+    /// Opens the rest large (`RestStageView`).
+    let open: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,7 +24,8 @@ struct RestTimerView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
-                    RestClock(timer: timer, size: 56)
+                    RestClock(timer: timer, size: 56, counts: true)
+                        .contentShape(Rectangle()).onTapGesture(perform: open)
                     Spacer(minLength: Spacing.sm)
                     stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus").padding(.trailing, Spacing.sm)
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
@@ -40,18 +43,29 @@ struct RestTimerView: View {
                     .accessibilityIdentifier("rest-skip")
                 }
                 if let next {
-                    Text(verbatim: next).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                        .lineLimit(1).truncationMode(.tail)
-                        .padding(.top, Spacing.xs)
-                        .accessibilityIdentifier("rest-next")
+                    Button(action: open) {
+                        HStack(spacing: Spacing.sm) {
+                            Text(verbatim: next).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                                .lineLimit(1).truncationMode(.tail)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.up").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.textSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: HitTarget.minimum)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("workout.rest.open")
+                    .accessibilityIdentifier("rest-next")
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Spacing.md + 4)
             .padding(.top, Spacing.xs)
-            .padding(.bottom, Spacing.sm)
+            .padding(.bottom, next == nil ? Spacing.sm : 0)
         }
         .dockPanel()
+        .gesture(DragGesture(minimumDistance: 24).onEnded { if $0.translation.height < -24 { open() } })
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("rest-timer")
     }
@@ -73,6 +87,8 @@ struct RestTimerView: View {
 struct RestClock: View {
     let timer: RestTimerController
     let size: CGFloat
+    /// Taps out the last three seconds; for one clock at a time.
+    var counts = false
     /// The time at which the bar leaves: the last picture stays instead of jumping to zero.
     @State private var last = ""
 
@@ -80,9 +96,12 @@ struct RestClock: View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let text = timer.isRunning ? ActiveWorkoutFormat.clock(timer.remaining(at: context.date).rounded(.up)) : last
             Text(verbatim: text)
-                .dsHero(size: size).foregroundStyle(DSColor.textPrimary)
+                .dsHero(size: size).foregroundStyle(isEnding(at: context.date) ? DSColor.accent : DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
-                .onChange(of: text, initial: true) { last = text }
+                .onChange(of: text, initial: true) {
+                    last = text
+                    if counts, isEnding(at: .now) { Haptics.play(.light) }
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("workout.rest.title")
                 .accessibilityValue(text)
@@ -90,6 +109,8 @@ struct RestClock: View {
         }
         .task(id: timer.run?.endsAt) { await tickUntilDue() }
     }
+
+    private func isEnding(at date: Date) -> Bool { timer.isRunning && timer.remaining(at: date).rounded(.up) <= 3 }
 
     /// Backup for the controller's own waiter: makes sure the clock settles when the time is up.
     private func tickUntilDue() async {

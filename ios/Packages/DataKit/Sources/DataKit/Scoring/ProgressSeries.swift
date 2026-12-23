@@ -46,6 +46,7 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
     /// The span the chart shows, in whole buckets ending with the one holding `now`: the last 7 or 30 days, the last
     /// 13 or 26 weeks, the last 12 months.
     public func window(endingAt now: Date, calendar: Calendar = .current) -> DateInterval {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let (count, component): (Int, Calendar.Component) = switch self {
         case .week: (7, .day)
         case .month: (30, .day)
@@ -61,6 +62,7 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
     /// Where the vertical grid lines and their labels go: every day over a week, every week start over a month,
     /// every month start over three months and longer.
     public func ticks(in window: DateInterval, calendar: Calendar = .current) -> [Date] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let component: Calendar.Component = switch self {
         case .week: .day
         case .month: .weekOfYear
@@ -101,6 +103,7 @@ public enum SeriesTools {
     public static func bucketMax<T>(
         _ items: [T], by bucket: ChartBucket, date: (T) -> Date, value: (T) -> Double, calendar: Calendar = .current
     ) -> [T] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         var out: [T] = []
         var currentStart: Date?
         for item in items {
@@ -204,6 +207,7 @@ public enum ProgressSeries {
     public static func chart(
         _ points: [ProgressPoint], range: ChartRange, now: Date, calendar: Calendar = .current
     ) -> ProgressChartSeries {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let window = range.window(endingAt: now, calendar: calendar)
         let daily = SeriesTools.bucketMax(points.sorted { $0.day < $1.day }, by: .day, date: \.date, value: \.e1rmKg, calendar: calendar)
         var spans: [(interval: DateInterval, items: [ProgressPoint])] = []
@@ -333,7 +337,7 @@ public struct CalendarCell: Sendable, Equatable, Identifiable {
     public var date: Date
     /// Column: week index counted from the first week shown.
     public var week: Int
-    /// Row: 0 = the calendar's first weekday.
+    /// Row: 0 = Monday.
     public var weekday: Int
     public var workouts: Int
     public var id: Int { day }
@@ -343,6 +347,7 @@ public enum FrequencyCalendar {
     /// Cells from the start of the week that holds `today − months` to `today`; `workouts` maps day number → finished
     /// workouts of that day.
     public static func cells(workouts: [Int: Int], today: Int, months: Int = 6, calendar: Calendar = .current) -> [CalendarCell] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let todayDate = ScoreCalculator.date(ofDay: today, calendar: calendar)
         guard let startDate = calendar.date(byAdding: .month, value: -months, to: todayDate) else { return [] }
         let startDay = ScoreCalculator.dayNumber(startDate, calendar: calendar)

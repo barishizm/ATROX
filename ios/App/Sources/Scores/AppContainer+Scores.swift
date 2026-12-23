@@ -82,6 +82,8 @@ extension AppContainer {
     ) -> ScoreService? {
         guard let store else { return nil }
         let provider = ScoringModelProvider(updater: updater, appVersion: appVersion)
-        return ScoreService(modelContainer: store, scoringModel: { await provider.current() })
+        return ScoreService(
+            modelContainer: store, scoringModel: { await provider.current() }, confirmedSets: { ConfirmedSets(userId: $0, defaults: .device) }
+        )
     }
 }

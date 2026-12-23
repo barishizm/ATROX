@@ -127,6 +127,9 @@ final class TodayModel {
         if await publishScore(publication) { lastPublished = publication }
     }
 
+    /// The newest overall score. It is worked out a moment after a change is saved, so the page reloads for it as well.
+    var latestScore: Double? { center.overview?.overall?.score }
+
     /// Changes with the active program and the weekly plan, so the view can reload when either is edited.
     var planSignature: String {
         let week = planStore.dayByWeekday.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value.uuidString)" }.joined(separator: ",")

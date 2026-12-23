@@ -14,6 +14,8 @@ struct ExerciseScoreView: View {
     @State private var unavailable = false
     @State private var showsReasons = false
     @State private var lockedFeature: ProFeature?
+    @State private var goals: GoalsModel?
+    @State private var editsGoal = false
 
     var body: some View {
         Group {
@@ -61,7 +63,9 @@ struct ExerciseScoreView: View {
                     hero(model, score: score)
                     if !model.ladder.isEmpty { levelsSection(model) }
                     confidenceSection(model)
-                    if let target = model.target { targetSection(target) } else if model.percentile != nil { topLevelNote }
+                    if let target = model.target { targetSection(target) }
+                    if let goals, goals.isScored(exerciseID) { goalButton(goals) }
+                    if model.target == nil, model.percentile != nil { topLevelNote }
                     if let basis = model.basisText { basisSection(basis) }
                     if center?.showsBodyweightReminder == true { bodyweightCard }
                 } else {
@@ -244,6 +248,15 @@ struct ExerciseScoreView: View {
         }
     }
 
+    private func goalButton(_ goals: GoalsModel) -> some View {
+        let id = ScoreCalculator.scoringId(exerciseID)
+        let isSet = goals.store.goal(for: id) != nil
+        return WorkoutQuietButton(title: isSet ? "goal.change" : "goal.set", systemImage: "flag.checkered") { editsGoal = true }
+            .disabled(!goals.store.canAdd(id))
+            .sheet(isPresented: $editsGoal) { LiftGoalSheet(model: goals, exerciseId: id) }
+            .accessibilityIdentifier("score-goal")
+    }
+
     private var topLevelNote: some View {
         Card { Text("scorescreen.next.top").font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
     }
@@ -288,8 +301,8 @@ struct ExerciseScoreView: View {
         case .noStrength: "noStrength"
         default: "noData"
         }
-        return EmptyState(
-            systemImage: "chart.bar.xaxis", title: LocalizedStringKey.dynamic("scorescreen.empty.\(key).title"),
+        return MascotState(
+            pose: insight.notScorable == .noData ? .flex : .cool, title: LocalizedStringKey.dynamic("scorescreen.empty.\(key).title"),
             message: LocalizedStringKey.dynamic("scorescreen.empty.\(key).message")
         )
         .accessibilityIdentifier("score-empty")
@@ -325,6 +338,7 @@ struct ExerciseScoreView: View {
         center = await container.scoreCenter()
         model = created
         await created.load()
+        goals = await container.makeGoalsModel()
     }
 }
 

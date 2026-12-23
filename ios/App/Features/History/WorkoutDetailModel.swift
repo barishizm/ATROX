@@ -84,7 +84,7 @@ final class WorkoutDetailModel {
 
     /// Editable text of a weight in the display unit, e.g. "82.5".
     func editableWeight(_ kg: Double) -> String {
-        context.unit.value(fromKilograms: kg).formatted(.number.precision(.fractionLength(0...2)).locale(context.locale).grouping(.never))
+        context.unit.loadValue(fromKilograms: kg).formatted(.number.precision(.fractionLength(0...2)).locale(context.locale).grouping(.never))
     }
 
     // MARK: Editing
@@ -107,8 +107,10 @@ final class WorkoutDetailModel {
             return false
         }
         let kg = (weight * 1000).rounded() / 1000
+        let unit = context.unit, shown = unit.loadValue(fromKilograms: kg)
         return await run { try await self.context.editor.editSet(workoutId: self.id, setId: setId) { input in
-            input.weightKg = kg
+            // Only the repetitions were corrected: the weight stays as it was stored.
+            if !unit.shows(shown, forKilograms: input.weightKg) { input.weightKg = kg }
             input.reps = reps
             input.setType = type
             input.isCompleted = true

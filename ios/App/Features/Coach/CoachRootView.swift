@@ -11,7 +11,7 @@ struct CoachRootView: View {
     var body: some View {
         Group {
             if container.isGuest {
-                AccountNeededView(systemImage: "bubble.left.and.text.bubble.right", title: "guest.coach.title", message: "guest.coach.message")
+                AccountNeededView(pose: .cool, title: "guest.coach.title", message: "guest.coach.message")
             } else if let consent, !consent.isGranted {
                 // Nothing is built or requested before the user agrees (P081).
                 if consent.state == .declined {
@@ -53,6 +53,12 @@ struct CoachRootView: View {
             }
             model = made
             await made.start()
+            #if DEBUG
+            if DebugShowcase.isOn, DebugScreens.requested == "coach" {
+                made.draft = DebugShowcase.question
+                made.send()
+            }
+            #endif
         }
     }
 }

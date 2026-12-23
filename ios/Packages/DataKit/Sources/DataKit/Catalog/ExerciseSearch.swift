@@ -19,6 +19,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     /// Folded names + aliases of both languages.
     let searchText: String
     let foldedNames: [String]
+    let foldedAliases: [String]
     let words: [String]
     /// Words of each folded name, split once instead of on every keystroke.
     let nameWords: [[String]]
@@ -47,6 +48,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.loadConvention = loadConvention
         let names = [SearchFolding.fold(nameEn), SearchFolding.fold(nameTr)]
         foldedNames = names
+        foldedAliases = aliases.map(SearchFolding.fold)
         nameWords = names.map(ExerciseSearch.words(of:))
         joinedNames = nameWords.map(ExerciseSearch.joined)
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")
@@ -157,9 +159,10 @@ public enum ExerciseSearch {
         guard !folded.isEmpty else { return items }
         let tokens = words(of: folded)
         let whole = joined(tokens)
+        let typed = tokens.map { Array($0.utf8) }
         var scored: [Scored] = []
         for item in items {
-            guard let tier = tier(of: item, query: folded, tokens: tokens, whole: whole) else { continue }
+            guard let tier = tier(of: item, query: folded, tokens: tokens, whole: whole, typed: typed) else { continue }
             scored.append(Scored(
                 item: item, tier: tier, used: used.contains(item.id), length: item.foldedNames.map(\.count).min() ?? 0
             ))
@@ -175,7 +178,7 @@ public enum ExerciseSearch {
         return scored.map(\.item)
     }
 
-    static func tier(of item: ExerciseListItem, query: String, tokens: [String], whole: String) -> Tier? {
+    static func tier(of item: ExerciseListItem, query: String, tokens: [String], whole: String, typed: [[UInt8]]) -> Tier? {
         if item.foldedNames.contains(query) || item.joinedNames.contains(whole) { return .exactName }
         if item.foldedNames.contains(where: { $0.hasPrefix(query) }) { return .namePrefix }
         if item.nameWords.contains(where: { $0.contains { $0.hasPrefix(query) } }) { return .nameWord }
@@ -186,7 +189,7 @@ public enum ExerciseSearch {
         if item.words.contains(where: { $0.hasPrefix(query) }) || allTokensPrefix(tokens, in: item.words) { return .aliasWord }
         if item.searchText.contains(query) { return .aliasContains }
         if query.count >= 3, item.muscleWords.contains(where: { $0.hasPrefix(query) }) { return .muscle }
-        if tokens.allSatisfy({ token in item.words.contains { fuzzyPrefix(token, of: $0) } }) { return .typo }
+        if typed.allSatisfy({ token in item.words.contains { fuzzyPrefix(token, of: $0) } }) { return .typo }
         return nil
     }
 
@@ -206,25 +209,31 @@ public enum ExerciseSearch {
 
     /// True when `token` is within one edit (insert/delete/substitute/transposition) of the start of `word`.
     /// Only for tokens of 4+ characters, otherwise short queries would match everything.
-    static func fuzzyPrefix(_ token: String, of word: String) -> Bool {
-        let wanted = Array(token), candidate = Array(word)
-        guard wanted.count >= 4, candidate.count >= wanted.count - 1 else { return false }
-        return (max(1, wanted.count - 1)...min(candidate.count, wanted.count + 1)).contains {
-            editDistanceAtMostOne(wanted, Array(candidate.prefix($0)))
-        }
+    static func fuzzyPrefix(_ token: String, of word: String) -> Bool { fuzzyPrefix(Array(token.utf8), of: word) }
+
+    /// Runs over every word of the catalog on each keystroke, so it walks the bytes in place instead of copying words.
+    /// Folded text is plain ASCII, where a byte is a character.
+    private static func fuzzyPrefix(_ token: [UInt8], of word: String) -> Bool {
+        guard token.count >= 4, word.utf8.count >= token.count - 1 else { return false }
+        return word.utf8.withContiguousStorageIfAvailable { withinOneEdit(token, ofPrefix: $0) }
+            ?? Array(word.utf8).withUnsafeBufferPointer { withinOneEdit(token, ofPrefix: $0) }
     }
 
-    static func editDistanceAtMostOne(_ lhs: [Character], _ rhs: [Character]) -> Bool {
-        if lhs == rhs { return true }
-        if abs(lhs.count - rhs.count) > 1 { return false }
+    /// At the first difference the one allowed edit has to be spent; the rest must match as it stands.
+    private static func withinOneEdit(_ token: [UInt8], ofPrefix word: UnsafeBufferPointer<UInt8>) -> Bool {
         var index = 0
-        while index < lhs.count, index < rhs.count, lhs[index] == rhs[index] { index += 1 }
-        if lhs.count == rhs.count {
-            if Array(lhs[(index + 1)...]) == Array(rhs[(index + 1)...]) { return true }
-            let swapped = index + 1 < lhs.count && lhs[index] == rhs[index + 1] && lhs[index + 1] == rhs[index]
-            return swapped && Array(lhs[(index + 2)...]) == Array(rhs[(index + 2)...])
+        while index < token.count, index < word.count, token[index] == word[index] { index += 1 }
+        guard index < token.count else { return true }
+        func rest(from start: Int, at offset: Int) -> Bool {
+            let length = max(0, token.count - start)
+            guard length > 0 else { return true }
+            guard offset + length <= word.count else { return false }
+            for step in 0..<length where token[start + step] != word[offset + step] { return false }
+            return true
         }
-        let (long, short) = lhs.count > rhs.count ? (lhs, rhs) : (rhs, lhs)
-        return Array(long[(index + 1)...]) == Array(short[index...])
+        if rest(from: index + 1, at: index + 1) || rest(from: index + 1, at: index) || rest(from: index, at: index + 1) { return true }
+        let isSwapped = index + 1 < token.count && index + 1 < word.count
+            && token[index] == word[index + 1] && token[index + 1] == word[index]
+        return isSwapped && rest(from: index + 2, at: index + 2)
     }
 }

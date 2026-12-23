@@ -11,6 +11,7 @@ struct DSButtonStyle: ButtonStyle {
         if glass {
             configuration.label
                 .font(DSFont.headline)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 .padding(.horizontal, Spacing.lg)
                 .foregroundStyle(kind == .primary ? DSColor.onAccent : Color.white)
@@ -28,6 +29,7 @@ struct DSButtonStyle: ButtonStyle {
     private func plain(_ configuration: Configuration, shape: Capsule) -> some View {
         configuration.label
             .font(DSFont.headline)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
             .padding(.horizontal, Spacing.lg)
             .foregroundStyle(kind == .primary ? DSColor.onAccent : DSColor.textPrimary)

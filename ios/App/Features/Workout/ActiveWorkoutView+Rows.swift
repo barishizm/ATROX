@@ -101,6 +101,7 @@ extension ActiveWorkoutView {
         .dsAnimation(DSMotion.celebrate, value: row.record)
         .liveRow(leading: Self.cardInset) {
             Self.cardGround()
+                .overlay { SetDoneSweep(isDone: row.isCompleted, isRecord: row.record != nil).padding(.horizontal, Self.cardInset) }
                 .overlay { currentBand.opacity(isNext ? 1 : 0).dsAnimation(DSMotion.state, value: isNext) }
                 .overlay(alignment: .leading) { supersetBar(card) }
         }
@@ -184,11 +185,11 @@ extension ActiveWorkoutView {
 
     private func showPlates(_ row: ActiveWorkoutModel.SetRow) {
         Haptics.play(.medium)
-        plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+        plateTarget = PlateTarget(setId: row.id, weight: model.unit.loadValue(fromKilograms: model.currentWeightKg(row.id)))
     }
 
     private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
-        let shown = isEditing ? liveText(model.editing) : (row.isBlank && row.weightText == "0" ? "–" : row.weightText)
+        let shown = isEditing ? liveText(model.editing) : ((row.isBlank && row.weightText == "0") || row.lacksWeight ? "–" : row.weightText)
         return field(shown, active: isEditing, ink: ink, width: Column.weight)
             .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
             .onLongPressGesture(minimumDuration: 0.4) { showPlates(row) }
@@ -269,17 +270,12 @@ extension ActiveWorkoutView {
             if model.willComplete(row.id) { Haptics.play(.success) } else if row.isCompleted { Haptics.play(.light) }
             Task { await model.toggleComplete(row.id) }
         } label: {
-            Image(systemName: row.isCompleted ? "checkmark.circle.fill" : "circle")
-                .font(.system(.title, weight: isNext ? .semibold : .regular))
+            SetCheck(isDone: row.isCompleted, isNext: isNext, isReady: !row.isBlank && !row.lacksWeight)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                // Without repetitions the ring cannot be ticked yet; it does not shine as if it could.
-                .foregroundStyle(row.isCompleted ? DSColor.success : (isNext && !row.isBlank ? DSColor.accent : DSColor.textTertiary))
-                .contentTransition(.symbolEffect(.replace))
-                .symbolEffect(.bounce, value: row.isCompleted)
                 .frame(width: Column.check, height: HitTarget.button)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(row.isCompleted ? "workout.set.undo" : "workout.set.complete")
         .accessibilityIdentifier("set-complete-\(index)")
     }

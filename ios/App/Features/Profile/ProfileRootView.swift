@@ -29,7 +29,8 @@ struct ProfileRootView: View {
             .workoutScreen()
             .toolbar(.hidden, for: .navigationBar)
             .task { await prepare() }
-            .task(id: container.dataRevision) { await loadStats() }
+            // The score is worked out a moment after the page first asks for it, and after every change.
+            .task(id: StatsReload(data: container.dataRevision, score: stats?.latestScore)) { await loadStats() }
             .onAppear { if let social { Task { await social.load() } } }
             .sheet(isPresented: $showsForm) {
                 if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
@@ -249,7 +250,15 @@ struct ProfileRootView: View {
                         )
                     }
                     .accessibilityIdentifier("profile-stat-streak")
-                    tileButton(open: { container.requestedTab = .analysis }) { scoreTile }
+                    tileButton(open: { container.requestedTab = .analysis }) {
+                        // Read out as "no score yet" instead of a dash.
+                        if stats?.overall == nil {
+                            scoreTile
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("profile.stat.score")
+                                .accessibilityValue("muscles.noScore")
+                        } else { scoreTile }
+                    }
                         .accessibilityIdentifier("profile-stat-score")
                 }
                 GridRow {
@@ -379,4 +388,9 @@ struct RankingDestination: View {
     var body: some View {
         if let service = container.social { SocialRankingView(service: service) } else { ErrorState(message: "social.unavailable") }
     }
+}
+
+private struct StatsReload: Equatable {
+    let data: AppContainer.DataRevision
+    let score: Double?
 }

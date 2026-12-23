@@ -5,6 +5,7 @@ import SwiftUI
 /// Exercise library: sections (recent / favorites / all), instant search, filters, favorites and, when `onAdd` is
 /// given, a multi-select mode with an "Add (n)" button.
 struct LibraryView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
@@ -118,7 +119,7 @@ struct LibraryView: View {
                 }
             }
             if model.resultCount == 0 {
-                EmptyState(systemImage: "magnifyingglass", title: "library.empty.title", message: "library.empty.message")
+                MascotState(pose: .worried, title: "library.empty.title", message: "library.empty.message")
                     .listRowBackground(Color.clear)
             }
             ForEach(model.sections) { section in
@@ -191,7 +192,7 @@ struct LibraryView: View {
             ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name(languageCode: model.languageCode))
-                    .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                    .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 HStack(spacing: Spacing.xs) {
                     let equipment = Text(equipmentKey(item.equipment)).foregroundStyle(DSColor.textTertiary)
                     if let muscle = item.primaryMuscle.flatMap(Muscle.init(rawValue:)) {

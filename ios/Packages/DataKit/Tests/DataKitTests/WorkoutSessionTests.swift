@@ -44,6 +44,17 @@ private func done(_ kg: Double, _ reps: Int, type: SetType = .working) -> SetInp
         #expect(planned == Array(repeating: SetInput(weightKg: 82.5, reps: 6, rir: 2), count: 4))
     }
 
+    /// 72.5 × 7, 6, 5 last time and "+1 on your weakest set": the first set is not asked for less than it did.
+    @Test func moreRepsNeverAskASetForLessThanLastTime() {
+        let last = [done(72.5, 7), done(72.5, 6), done(72.5, 5)]
+        func reps(_ rationale: ProgressionRationale, kg: Double = 72.5) -> [Int] {
+            WorkoutPrefill.sets(target: nil, last: last, suggestion: ProgressionSuggestion(weightKg: kg, reps: 6, rationale: rationale)).map(\.reps)
+        }
+        #expect(reps(.addRep) == [7, 6, 6])
+        #expect(reps(.recovery) == [6, 6, 6])
+        #expect(reps(.addRep, kg: 75) == [6, 6, 6])
+    }
+
     @Test func suggestionWithoutTargetKeepsWarmupsAndLastWorkingSetCount() {
         let suggestion = ProgressionSuggestion(weightKg: 62.5, reps: 8, rationale: .addWeight(incrementKg: 2.5))
         let last = [done(30, 10, type: .warmup), done(60, 12), done(60, 12), done(60, 12)]

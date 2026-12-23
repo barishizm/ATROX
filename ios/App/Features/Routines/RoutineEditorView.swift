@@ -25,7 +25,7 @@ struct RoutineEditorView: View {
             } else if failed {
                 ErrorState(message: "routine.error.load") { Task { await prepare() } }
             } else {
-                LoadingState()
+                OpeningState()
             }
         }
         .workoutScreen()
@@ -52,7 +52,7 @@ struct RoutineEditorView: View {
     @ViewBuilder
     private func content(_ model: RoutineEditorModel) -> some View {
         switch model.loadState {
-        case .loading: LoadingState()
+        case .loading: OpeningState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
         case .missing:
             EmptyState(systemImage: "questionmark.circle", title: "routine.missing.title", message: "routine.missing.message")
@@ -99,7 +99,13 @@ struct RoutineEditorView: View {
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await model.undo() } } label: { Image(systemName: "arrow.uturn.backward") }
+                Button {
+                    Task {
+                        await model.undo()
+                        // The field keeps its own text; left as it was, it would save the undone name again.
+                        name = model.routine?.name ?? name
+                    }
+                } label: { Image(systemName: "arrow.uturn.backward") }
                     .disabled(!model.canUndo)
                     .accessibilityLabel("routine.action.undo")
                     .accessibilityIdentifier("routine-undo")
@@ -121,6 +127,7 @@ struct RoutineEditorView: View {
         .alert("routine.error.save", isPresented: Bindable(model).errorOccurred) {
             Button("routine.action.ok", role: .cancel) {}
         }
+        // Return ends the editing too; saving there as well took two steps of Undo.
         .onChange(of: nameFocused) { _, focused in if !focused { commitName(model) } }
         .onDisappear { commitName(model) }
         .task { await model.load() }
@@ -137,7 +144,6 @@ struct RoutineEditorView: View {
                     .lineLimit(1...2)
                     .focused($nameFocused)
                     .submitLabel(.done)
-                    .onSubmit { commitName(model) }
                     // Return in a field of several lines breaks the line instead of ending the entry.
                     .onChange(of: name) { _, new in
                         guard new.contains(where: \.isNewline) else { return }
@@ -341,8 +347,8 @@ struct RoutineEditorView: View {
     // MARK: Helpers
 
     private var weekdayOrder: [Int] {
-        let first = Calendar.current.firstWeekday
-        return (0..<7).map { (first - 1 + $0) % 7 + 1 }
+        // Monday first, like the strip of the week the days land in.
+        (0..<7).map { ($0 + 1) % 7 + 1 }
     }
 
     private func weekdayName(_ weekday: Int, short: Bool = false) -> String {

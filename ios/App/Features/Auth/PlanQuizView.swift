@@ -104,54 +104,54 @@ struct PlanQuizView: View {
     @ViewBuilder private var page: some View {
         switch model.step {
         case .name:
-            MascotSpeech(image: "MascotHappy", message: "quiz.name.question", mascotWidth: 96)
+            MascotSpeech(pose: .happy, message: "quiz.name.question", mascotWidth: 96)
             note("quiz.name.why")
             nameField
         case .sex:
-            MascotSpeech(image: "MascotCool", message: "quiz.sex.question \(model.answers.firstName)", mascotWidth: 140)
+            MascotSpeech(pose: .cool, message: "quiz.sex.question \(model.answers.firstName)", mascotWidth: 140)
             note("quiz.sex.why")
             sexCards
         case .weight:
-            MascotSpeech(image: "MascotHappy", message: "quiz.weight.question", mascotWidth: 140)
+            MascotSpeech(pose: .happy, message: "quiz.weight.question", mascotWidth: 140)
             note("quiz.weight.why")
             unitPicker
             weightWheel
         case .height:
-            MascotSpeech(image: "MascotExcited", message: "quiz.height.question", mascotWidth: 140)
+            MascotSpeech(pose: .excited, message: "quiz.height.question", mascotWidth: 140)
             unitPicker
             heightWheel
         case .birthDate:
-            MascotSpeech(image: "MascotHappy", message: "quiz.birth.question", mascotWidth: 140)
+            MascotSpeech(pose: .happy, message: "quiz.birth.question", mascotWidth: 140)
             note("quiz.birth.why")
             birthDatePicker
         case .goals:
-            MascotSpeech(image: "MascotExcited", message: "quiz.goals.question", mascotWidth: 140)
+            MascotSpeech(pose: .excited, message: "quiz.goals.question", mascotWidth: 140)
             note("quiz.goals.why")
             goalCards
         case .muscles:
-            MascotSpeech(image: "MascotCool", message: "quiz.muscles.question", mascotWidth: 90)
+            MascotSpeech(pose: .cool, message: "quiz.muscles.question", mascotWidth: 90)
             note("quiz.muscles.why")
             muscleCards
         case .experience:
-            MascotSpeech(image: "MascotHappy", message: "quiz.experience.question", mascotWidth: 140)
+            MascotSpeech(pose: .happy, message: "quiz.experience.question", mascotWidth: 140)
             note("quiz.experience.why")
             experienceCards
         case .equipment:
-            MascotSpeech(image: "MascotCool", message: "quiz.equipment.question", mascotWidth: 140)
+            MascotSpeech(pose: .cool, message: "quiz.equipment.question", mascotWidth: 140)
             equipmentCards
         case .frequency:
-            MascotSpeech(image: "MascotExcited", message: "quiz.frequency.question", mascotWidth: 140)
+            MascotSpeech(pose: .excited, message: "quiz.frequency.question", mascotWidth: 140)
             frequencyPicker
         case .limitations:
-            MascotSpeech(image: "MascotHappy", message: "quiz.limitations.question", mascotWidth: 90)
+            MascotSpeech(pose: .happy, message: "quiz.limitations.question", mascotWidth: 90)
             note("quiz.limitations.why")
             limitationCards
         case .terms:
-            MascotSpeech(image: "MascotCool", message: "quiz.terms.question", mascotWidth: 90)
+            MascotSpeech(pose: .cool, message: "quiz.terms.question", mascotWidth: 90)
             note("quiz.terms.why")
             termsLinks
         case .contribution:
-            MascotSpeech(image: "MascotExcited", message: "quiz.contribution.question", mascotWidth: 90)
+            MascotSpeech(pose: .excited, message: "quiz.contribution.question", mascotWidth: 90)
             note("quiz.contribution.why")
             contributionInfo
         case .building:
@@ -556,7 +556,7 @@ private struct BuildingPlanView: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             MascotSpeech(
-                image: "MascotExcited",
+                pose: .excited,
                 message: isFinished ? "quiz.building.ready" : "quiz.building.title",
                 mascotWidth: 140
             )

@@ -6,6 +6,7 @@ import Foundation
 /// "make me a 3-day program" — a tool step, a routine proposal, text — with no network.
 struct ScriptedCoachService: CoachChatService {
     func stream(_ request: CoachChatRequest) -> AsyncThrowingStream<CoachEvent, any Error> {
+        if DebugShowcase.isOn { return Self.play(DebugShowcase.answer(threadId: request.threadId)) }
         let proposal = CoachProposal(
             id: "uitest-proposal",
             kind: .routine,
@@ -30,7 +31,11 @@ struct ScriptedCoachService: CoachChatService {
             .textDelta("- Day C: push-ups\n\nApply it if it suits you."),
             .done(threadId: request.threadId ?? UUID())
         ]
-        return AsyncThrowingStream { continuation in
+        return Self.play(events)
+    }
+
+    private static func play(_ events: [CoachEvent]) -> AsyncThrowingStream<CoachEvent, any Error> {
+        AsyncThrowingStream { continuation in
             let task = Task {
                 for event in events {
                     try? await Task.sleep(for: .milliseconds(150))

@@ -57,13 +57,29 @@ struct SyncCoordinatorTests {
         let metadata = SyncMetadataStore()
         let coordinator = make(server: server, container: container, metadata: metadata)
 
+        #expect(await coordinator.hasEverything == false)
         await coordinator.activate(userId: testUser)
         await coordinator.waitUntilIdle()
 
         #expect(coordinator.phase == .idle)
         #expect(coordinator.lastSyncedAt != nil)
         #expect(await metadata.snapshot.restoreCompleted)
+        #expect(await coordinator.hasEverything)
         #expect(try await SwiftDataMeasurementRepository(modelContainer: container).all(userId: testUser).count == 3)
+
+        // A pass that brings nothing moves the time and not the revision the screens reload on.
+        let revision = coordinator.pulledRevision
+        #expect(revision > 0)
+        clock.advance(by: 3_600)
+        coordinator.request(.foreground)
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.pulledRevision == revision)
+        clock.advance(by: 60)
+        try other.insert([measurement(90, on: clock.now, now: clock.now)])
+        try await other.engine.push()
+        coordinator.request(.foreground)
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.pulledRevision == revision + 1)
     }
 
     @Test func onlyTheOtherAccountsRowsAreWipedBeforeSigningIn() async throws {

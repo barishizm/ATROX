@@ -23,6 +23,8 @@ final class ActiveWorkoutModel {
         let isCompleted: Bool
         /// The most important record this completed set broke (weight > e1RM > volume > reps); nil if none.
         var record: RecordKind?
+        /// Done with a weight, and nobody has said which yet.
+        var lacksWeight = false
         /// Nothing entered yet; zero repetitions are not a set.
         var isBlank: Bool { !isCompleted && repsText == "0" }
     }
@@ -67,6 +69,8 @@ final class ActiveWorkoutModel {
     /// Rest times picked for exercises outside a program.
     var restTimes: RestTimes?
     private(set) var editing: Editing?
+    /// Sets whose weight field has been open: a zero left there is meant.
+    @ObservationIgnored private var seenWeight: Set<UUID> = []
     /// An e1RM record that jumped more than 12% above the previous best, waiting for "Did you enter this set correctly?".
     var recordToConfirm: PersonalRecordHit?
     /// Counts the celebrated records of this session.
@@ -79,6 +83,8 @@ final class ActiveWorkoutModel {
     /// Localization key of the last failed action, shown once.
     var errorKey: String?
 
+    /// "Yes, it's right" about a set far above everything before it: the score takes it from here on.
+    @ObservationIgnored var confirmed: (UUID, SetInput) -> Void = { _, _ in }
     @ObservationIgnored private let itemsProvider: @Sendable () async -> [CatalogEntry]
     @ObservationIgnored private var items: [String: ExerciseListItem] = [:]
     @ObservationIgnored private var patterns: [String: String] = [:]
@@ -139,7 +145,8 @@ final class ActiveWorkoutModel {
                     badge: Self.badge(entry.input.setType, workingNumber: working),
                     weightText: weightText(kg: entry.input.weightKg), repsText: String(entry.input.reps),
                     previousText: Self.lastTimeSet(types: exercise.sets.map(\.input.setType), at: index, in: last).map(previousText),
-                    rir: entry.input.rir, isCompleted: entry.input.isCompleted, record: recordBadge(for: entry)
+                    rir: entry.input.rir, isCompleted: entry.input.isCompleted, record: recordBadge(for: entry),
+                    lacksWeight: !entry.input.isCompleted && lacksWeight(entry.id)
                 )
             }
             return ExerciseCard(
@@ -196,7 +203,7 @@ final class ActiveWorkoutModel {
 
     /// Stored kg → text in the display unit, without the unit symbol ("82.5").
     func weightText(kg: Double) -> String {
-        WorkoutKeypad.format(unit.value(fromKilograms: kg), field: .weight)
+        WorkoutKeypad.format(unit.loadValue(fromKilograms: kg), field: .weight)
             .replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
@@ -220,9 +227,9 @@ final class ActiveWorkoutModel {
     /// Whether a tap on the check completes this set: it takes a done one back, and asks an empty one for its numbers.
     func willComplete(_ setId: UUID) -> Bool {
         guard let input = session.set(setId)?.input, !input.isCompleted else { return false }
-        guard let editing, editing.setId == setId else { return input.reps > 0 }
+        guard let editing, editing.setId == setId else { return input.reps > 0 && !lacksWeight(setId) }
         guard keypadIsValid else { return false }
-        return editing.keypad.field == .reps || input.reps > 0
+        return editing.keypad.field == .reps ? !lacksWeight(setId) : input.reps > 0
     }
 
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
@@ -231,8 +238,9 @@ final class ActiveWorkoutModel {
         if editing?.setId == setId, !keypadIsValid, session.set(setId)?.input.isCompleted == false { return Haptics.play(.warning) }
         guard await commit() else { return }
         editing = nil
-        // Nothing was entered yet: zero repetitions are not a set. The tap asks for the numbers instead.
-        if let input = session.set(setId)?.input, !input.isCompleted, input.reps == 0 {
+        // Nothing was entered yet: zero repetitions are not a set, and a barbell nobody gave a weight is not 0 kg.
+        // The tap asks for the number instead.
+        if let input = session.set(setId)?.input, !input.isCompleted, input.reps == 0 || lacksWeight(setId) {
             return await beginEditing(setId, field: input.weightKg == 0 && isLoaded(setId) ? .weight : .reps)
         }
         if undoneBy(completing: setId) { undo = nil }
@@ -333,12 +341,17 @@ final class ActiveWorkoutModel {
         return exercise.flatMap { item(of: $0.ref)?.loadConvention }.map { $0 != "bodyweight_plus" } ?? false
     }
 
+    private func lacksWeight(_ setId: UUID) -> Bool {
+        session.set(setId)?.input.weightKg == 0 && isLoaded(setId) && !seenWeight.contains(setId)
+    }
+
     // MARK: Keypad
 
     func beginEditing(_ setId: UUID, field: WorkoutKeypad.Field) async {
         await commit()
         guard let input = session.set(setId)?.input else { return }
-        let value = field == .weight ? unit.value(fromKilograms: input.weightKg) : Double(input.reps)
+        if field == .weight { seenWeight.insert(setId) }
+        let value = field == .weight ? unit.loadValue(fromKilograms: input.weightKg) : Double(input.reps)
         editing = Editing(setId: setId, keypad: WorkoutKeypad(field: field, value: value))
     }
 
@@ -354,7 +367,7 @@ final class ActiveWorkoutModel {
     /// "Same as before": fills the field with this set's value from last time (or the previous set of this workout).
     func pressSameAsPrevious() {
         guard let editing, let reference = reference(for: editing.setId) else { return }
-        let value = editing.keypad.field == .weight ? unit.value(fromKilograms: reference.weightKg) : Double(reference.reps)
+        let value = editing.keypad.field == .weight ? unit.loadValue(fromKilograms: reference.weightKg) : Double(reference.reps)
         self.editing?.keypad.replace(with: value)
     }
 
@@ -418,6 +431,7 @@ final class ActiveWorkoutModel {
         errorKey = nil
         switch editing.keypad.field {
         case .weight:
+            if let stored = session.set(setId)?.input.weightKg, stored > 0, unit.shows(typed, forKilograms: stored) { return true }
             let kg = (unit.kilograms(from: typed) * 1000).rounded() / 1000
             await run { try await self.session.setWeight(setId, kg: kg) }
         case .reps:
@@ -552,7 +566,7 @@ final class ActiveWorkoutModel {
         else { return [] }
         let isBarbell = session.exercise(exerciseId).map { items[Self.id(of: $0.ref)]?.equipment == "barbell" } ?? false
         return WarmupGenerator.sets(
-            workingWeight: unit.value(fromKilograms: working.input.weightKg),
+            workingWeight: unit.loadValue(fromKilograms: working.input.weightKg),
             bar: isBarbell ? PlatePreferences.barWeight(unit: unit, defaults: defaults) : 0, increment: plateStep
         )
     }

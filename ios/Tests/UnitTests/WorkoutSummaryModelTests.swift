@@ -125,8 +125,32 @@ private final class Clock: @unchecked Sendable {
 
     @Test func volumeFollowsTheDisplayUnit() async throws {
         let (model, _) = try await makeModel(unit: .pounds)
-        #expect(model.volumeText == "2.204,6")
+        #expect(model.volumeText == "2.205")
         #expect(model.recordRows.first?.valueText.hasSuffix("lb") == true)
+    }
+
+    @Test func theTotalAndItsCardAreWholeNumbers() async throws {
+        let (model, _) = try await makeModel()
+        #expect(model.totalText(model.total) == "1.000 kg")
+        model.name = "  "
+        let card = model.shareContent(locale: Locale(identifier: "en"))
+        #expect(card.headline == "1.000 kg")
+        #expect(card.title == "Workout complete")
+        #expect(card.stats.last?.label == "share.stat.records")
+        #expect(card.styles == ShareCardStyle.allCases)
+    }
+
+    @Test func theLiftedTotalIsComparedOnlyWhenItIsClose() {
+        #expect(LiftedWeight(kilograms: 3_866)?.thing == .piano)
+        #expect(LiftedWeight(kilograms: 3_866)?.count == 8)
+        #expect(LiftedWeight(kilograms: 12_100)?.thing == .bus)
+        #expect(LiftedWeight(kilograms: 60) == nil)
+        #expect(LiftedWeight(kilograms: 0) == nil)
+        for kilograms in stride(from: 100.0, through: 120_000, by: 130) {
+            guard let same = LiftedWeight(kilograms: kilograms) else { continue }
+            #expect(abs(Double(same.count) * same.thing.kilograms - kilograms) <= kilograms * 0.1 + 0.001)
+            #expect((1...9).contains(same.count))
+        }
     }
 
     @Test func aWorkoutWithoutWeightIsComparedInRepetitions() async throws {

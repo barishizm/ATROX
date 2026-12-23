@@ -14,6 +14,9 @@ public actor SyncMetadataStore {
         public var clockOffset: TimeInterval = 0
         /// The first full pull after sign-in completed (an interrupted one resumes from the cursors).
         public var restoreCompleted = false
+        /// Row id → the `deleted_at` this device sent. A row that is alive again here although the server returns that
+        /// very deletion was brought back with Undo. Optional, so files written before it existed still decode.
+        public var sentDeletions: [UUID: Date]?
     }
 
     private var state: State
@@ -57,6 +60,22 @@ public actor SyncMetadataStore {
     }
 
     public func failureReason(id: UUID) -> String? { state.failures[id] }
+
+    /// Undo happens within seconds; the newest deletions are plenty.
+    static let keptDeletions = 500
+
+    public func recordDeletions(_ deletions: [UUID: Date]) {
+        guard !deletions.isEmpty else { return }
+        var all = (state.sentDeletions ?? [:]).merging(deletions) { $1 }
+        if all.count > Self.keptDeletions {
+            let newest = all.sorted { $0.value > $1.value }.prefix(Self.keptDeletions)
+            all = Dictionary(uniqueKeysWithValues: newest.map { ($0.key, $0.value) })
+        }
+        state.sentDeletions = all
+        save()
+    }
+
+    public var sentDeletions: [UUID: Date] { state.sentDeletions ?? [:] }
 
     public func didSync(at date: Date, clockOffset: TimeInterval) {
         state.lastSyncedAt = date

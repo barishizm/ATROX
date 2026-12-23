@@ -70,6 +70,33 @@ struct OnboardingLiftsTests {
         #expect(env.model.results.isEmpty)
     }
 
+    @Test func notKnowingDropsWhatTheRulerShowed() async throws {
+        let env = try Base.harness(asksBestSets: true)
+        await Self.atLifts(env)
+        env.model.setLiftWeight(.benchPress, value: 80)
+        await env.model.skipLifts()
+        #expect(env.model.step == .result)
+        #expect(env.model.results.isEmpty)
+        #expect(try await env.workouts.workouts(userId: env.userId, from: .distantPast, to: .distantFuture).isEmpty)
+    }
+
+    @Test func rulerTicksRoundTripInBothUnits() {
+        let metric = LiftScale(unit: .kilograms), imperial = LiftScale(unit: .pounds)
+        #expect(metric.value(metric.tick(kilograms: 82.5)) == 82.5)
+        #expect(imperial.value(imperial.tick(kilograms: WeightUnit.pounds.kilograms(from: 185))) == 185)
+        #expect(metric.tick(kilograms: 0) == metric.ticks.lowerBound)
+        #expect(metric.tick(kilograms: 9_999) == metric.ticks.upperBound)
+    }
+
+    @Test func theRulerRestsOnAPlausibleWeightForEveryone() {
+        for lift in OnboardingLifts.order {
+            for implement in LiftImplement.allCases {
+                let kg = OnboardingLifts.startingWeightKg(lift, implement: implement, bodyweightKg: 60)
+                #expect(kg >= 5 && kg <= 60, "\(lift) \(implement)")
+            }
+        }
+    }
+
     @Test func aSetGivesAScoreAndIsStored() async throws {
         let env = try Base.harness(asksBestSets: true)
         await Self.atLifts(env)
@@ -86,6 +113,16 @@ struct OnboardingLiftsTests {
         #expect(stored.count == 1 && workout.source == .onboarding && !workout.isActive)
         #expect(workout.exercises.map(\.ref) == [.catalog("barbell-bench-press-medium-grip")])
         #expect(workout.scoringSets.map(\.input.weightKg) == [80] && workout.scoringSets.map(\.input.reps) == [1])
+    }
+
+    /// The ruler goes on rolling for a moment after the button was pressed.
+    @Test func aRulerStillRollingDoesNotChangeTheStoredSet() async throws {
+        let env = try Base.harness(asksBestSets: true)
+        await Self.atLifts(env)
+        env.model.setLiftWeight(.benchPress, value: 70)
+        await env.model.advance()
+        env.model.setLiftWeight(.benchPress, value: 95)
+        #expect(env.model.entry(for: .benchPress).weightKg == 70)
     }
 
     @Test func unfinishedCardsAreIgnored() async throws {

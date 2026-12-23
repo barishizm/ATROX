@@ -22,7 +22,7 @@ final class ScreenTourUITests: XCTestCase {
         let environment = ProcessInfo.processInfo.environment
         let language = environment["TOUR_LANG"] ?? "en"
         let app = XCUIApplication()
-        app.launchArguments = ["-uitest-fake-auth", "-uitest-fake-coach", "-uitest-fake-social", "-uitest-fake-health"]
+        app.launchArguments = ["-uitest-fake-auth", "-uitest-fake-coach", "-uitest-fake-social", "-uitest-fake-health", "-shell.tab", "nutrition"]
         if onboarded { app.launchArguments += ["-uitest-onboarded", "-uitest-demo-history"] }
         app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
         app.launchArguments += ["-settings.theme", environment["TOUR_THEME"] ?? "dark"]
@@ -355,6 +355,8 @@ final class ScreenTourUITests: XCTestCase {
         tap("onboarding-terms-accept", in: app)
         shot("contribution", after: 1.5)
         tap("onboarding-contribution-skip", in: app)
+        shot("first-set", after: 1.5)
+        tap("onboarding-lifts-skip", in: app)
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
         shot("first-screen", after: 2)
         tap("tab-workout", in: app)
@@ -432,6 +434,7 @@ final class ScreenTourUITests: XCTestCase {
         }
         tap("onboarding-terms-accept", in: app, wait: 10)
         tap("onboarding-contribution-skip", in: app, wait: 10)
+        tap("onboarding-lifts-skip", in: app, wait: 10)
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
     }
 

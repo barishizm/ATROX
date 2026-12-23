@@ -13,7 +13,7 @@ private struct ScoreEnv {
     let version = LockedBox("1.0.0")
     let service: ScoreService
 
-    init(seedHistory: Bool = true) async throws {
+    init(seedHistory: Bool = true, confirmedIn suite: String? = nil) async throws {
         container = try DataStore.inMemory()
         let now = clock.now
         let box = version
@@ -21,7 +21,8 @@ private struct ScoreEnv {
         workouts = SwiftDataWorkoutRepository(modelContainer: container, clock: clock.closure)
         service = ScoreService(
             modelContainer: container, scoringModel: { ScoringModel(model: model, version: box.value) }, clock: clock.closure,
-            calendar: Calendar(identifier: .gregorian)
+            calendar: Calendar(identifier: .gregorian),
+            confirmedSets: { user in suite.flatMap(UserDefaults.init(suiteName:)).map { ConfirmedSets(userId: user, defaults: $0) } ?? ConfirmedSets() }
         )
         try await MainActor.run { try DataFixtures.seed(container, userId: testUser, now: now) }
         if seedHistory {
@@ -29,11 +30,17 @@ private struct ScoreEnv {
         }
     }
 
-    func addWorkout(_ id: String, weight: Double, reps: Int, daysAgo: Int = 0) async throws {
+    @discardableResult
+    func addWorkout(
+        _ id: String, weight: Double, reps: Int, daysAgo: Int = 0, source: WorkoutSource = .manual
+    ) async throws -> WorkoutSnapshot {
         let start = clock.now.addingTimeInterval(-Double(daysAgo) * 86_400 - 3_600)
         let sets = [SetInput(weightKg: weight, reps: reps, rir: 1, setType: .working, isCompleted: true)]
-        _ = try await workouts.start(
-            WorkoutDraft(startedAt: start, endedAt: start.addingTimeInterval(1_800), exercises: [WorkoutExerciseDraft(ref: .catalog(id), sets: sets)]),
+        return try await workouts.start(
+            WorkoutDraft(
+                startedAt: start, endedAt: start.addingTimeInterval(1_800), source: source,
+                exercises: [WorkoutExerciseDraft(ref: .catalog(id), sets: sets)]
+            ),
             userId: testUser
         )
     }
@@ -208,6 +215,55 @@ private enum Failure: Error { case notReady(ScoreOutcome) }
         let overview = try ready(await env.service.overview(userId: testUser))
         #expect(overview.exercises["barbell-full-squat"]?.basis?.weightKg == 100)
         #expect(overview.exercises["barbell-squat"] == nil)
+    }
+
+    /// What somebody told from memory is no measure for what they lift.
+    @Test func theFirstLiftedDayCountsHoweverFarItIsFromTheToldOne() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: 7, source: .onboarding)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 60)
+        try await env.addWorkout(bench, weight: 80, reps: 5)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 80)
+    }
+
+    @Test func aJumpWaitsForASecondDayAndATypingMistakeStaysOut() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: 20)
+        try await env.addWorkout(bench, weight: 80, reps: 5, daysAgo: 10)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 60)
+        try await env.addWorkout(bench, weight: 82.5, reps: 5, daysAgo: 5)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 82.5)
+        try await env.addWorkout(bench, weight: 200, reps: 5)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 82.5)
+    }
+
+    @Test func aConfirmedJumpCountsAtOnceButNotAfterTheSetIsChanged() async throws {
+        let suite = "confirmed-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let env = try await ScoreEnv(seedHistory: false, confirmedIn: suite)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: 20)
+        let jump = try await env.addWorkout(bench, weight: 80, reps: 5)
+        let set = try #require(jump.exercises.first?.sets.first)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 60)
+        ConfirmedSets.insert(set.id, weightKg: 80, reps: 5, userId: testUser, defaults: defaults)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 80)
+        var changed = set.input
+        changed.weightKg = 180
+        try await env.workouts.updateSet(id: set.id, with: changed)
+        #expect(try ready(await env.service.overview(userId: testUser)).exercises[bench]?.basis?.weightKg == 60)
+    }
+
+    /// Strength, but no training: no day in the week, no volume, no workout in the year.
+    @Test func whatWasToldInTheFirstQuestionsIsNoWorkout() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        try await env.addWorkout(bench, weight: 60, reps: 5, source: .onboarding)
+        let stats = TrainingStats(modelContainer: env.container, clock: env.clock.closure, calendar: Calendar(identifier: .gregorian))
+        let facts = await stats.dashboard(userId: testUser, population: .gym, overallScore: nil)
+        #expect(facts.finishedWorkouts == 0 && facts.workoutsThisWeek == 0 && !facts.trainedToday)
+        #expect(await stats.workoutCalendar(userId: testUser).isEmpty)
+        #expect(await stats.weeklyVolume(userId: testUser, weeks: 1).allSatisfy { $0.totalSets == 0 })
+        #expect(try await env.workouts.finishedDates(userId: testUser).isEmpty)
     }
 
     @Test func unavailableWithoutProfileOrWeight() async throws {

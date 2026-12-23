@@ -131,6 +131,26 @@ import Testing
         #expect(suggest([flat, flat, flat])?.rationale != .deload)
     }
 
+    /// The lifter does what the app says after a deload: the weight has to climb again, not fall further.
+    @Test func followingTheSuggestionsAfterADeloadBuildsBackUp() throws {
+        let flat = sets(60, [10, 10, 10])
+        var history = [flat, flat, flat, flat]
+        var weights: [Double] = []
+        for _ in 0..<5 {
+            let next = try #require(suggest(history))
+            weights.append(next.weightKg)
+            history.insert(sets(next.weightKg, [next.reps, next.reps, next.reps]), at: 0)
+        }
+        #expect(weights[0] == 55)
+        #expect(weights[1] == 57.5)
+        #expect(zip(weights.dropFirst(), weights).allSatisfy { $0 >= $1 })
+    }
+
+    @Test func aSmallWeightIsReallyReduced() {
+        let flat = sets(12.5, [10, 10, 10])
+        #expect(suggest([flat, flat, flat, flat])?.weightKg == 10)
+    }
+
     @Test func deloadNeverDropsBelowOnePlateStep() {
         let flat = sets(2.5, [10, 10, 10])
         #expect(suggest([flat, flat, flat, flat])?.weightKg == 2.5)

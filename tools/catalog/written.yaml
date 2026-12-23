@@ -1,0 +1,154 @@
+# Written by us, on top of the public-domain source and its translation (P026). Applied by `catalog/build.py`.
+#
+# names: what the app calls the exercises people meet most. The source's names ("Dips - Chest Version", "Pullups") stay
+# as search aliases. Names are English in the Turkish catalog too (glossary.tr.yaml, keep_english_names).
+names:
+  barbell-bench-press-medium-grip: Barbell Bench Press
+  barbell-incline-bench-press-medium-grip: Incline Barbell Bench Press
+  barbell-step-ups: Barbell Step-Up
+  bench-dips: Bench Dip
+  bent-over-barbell-row: Bent-Over Barbell Row
+  bent-over-low-pulley-side-lateral: Bent-Over Cable Lateral Raise
+  bent-over-two-dumbbell-row: Bent-Over Dumbbell Row
+  butt-lift-bridge: Glute Bridge
+  cable-one-arm-tricep-extension: One-Arm Cable Triceps Extension
+  cable-rope-overhead-triceps-extension: Cable Overhead Triceps Extension
+  cable-seated-lateral-raise: Seated Cable Lateral Raise
+  calf-press-on-the-leg-press-machine: Leg Press Calf Raise
+  close-grip-front-lat-pulldown: Close-Grip Lat Pulldown
+  concentration-curls: Concentration Curl
+  cross-body-hammer-curl: Cross-Body Hammer Curl
+  crunches: Crunch
+  dips-chest-version: Chest Dip
+  dips-triceps-version: Triceps Dip
+  donkey-calf-raises: Donkey Calf Raise
+  dumbbell-alternate-bicep-curl: Alternating Dumbbell Curl
+  dumbbell-bicep-curl: Dumbbell Curl
+  dumbbell-flyes: Dumbbell Fly
+  dumbbell-lunges: Dumbbell Lunge
+  dumbbell-one-arm-shoulder-press: One-Arm Dumbbell Shoulder Press
+  dumbbell-one-arm-triceps-extension: One-Arm Dumbbell Triceps Extension
+  flat-bench-lying-leg-raise: Lying Leg Raise
+  freehand-jump-squat: Jump Squat
+  front-barbell-squat: Front Squat
+  front-two-dumbbell-raise: Dumbbell Front Raise
+  hammer-curls: Hammer Curl
+  high-cable-curls: High Cable Curl
+  hyperextensions-back-extensions: Back Extension
+  hyperextensions-with-no-hyperextension-bench: Flat Bench Back Extension
+  incline-cable-flye: Incline Cable Fly
+  incline-dumbbell-flyes: Incline Dumbbell Fly
+  leg-extensions: Leg Extension
+  leverage-chest-press: Plate-Loaded Chest Press
+  leverage-high-row: Plate-Loaded High Row
+  leverage-iso-row: Plate-Loaded Row
+  leverage-shoulder-press: Plate-Loaded Shoulder Press
+  lying-dumbbell-tricep-extension: Lying Dumbbell Triceps Extension
+  lying-leg-curls: Lying Leg Curl
+  machine-bicep-curl: Machine Biceps Curl
+  machine-preacher-curls: Machine Preacher Curl
+  machine-shoulder-military-press: Machine Shoulder Press
+  oblique-crunches: Oblique Crunch
+  one-arm-kettlebell-swings: One-Arm Kettlebell Swing
+  one-arm-lat-pulldown: One-Arm Lat Pulldown
+  palms-down-wrist-curl-over-a-bench: Reverse Barbell Wrist Curl
+  palms-up-barbell-wrist-curl-over-a-bench: Barbell Wrist Curl
+  pullups: Pull-Up
+  push-ups-with-feet-elevated: Feet-Elevated Push-Up
+  pushups: Push-Up
+  rack-pulls: Rack Pull
+  reverse-flyes: Reverse Dumbbell Fly
+  reverse-grip-bent-over-rows: Reverse-Grip Barbell Row
+  reverse-grip-triceps-pushdown: Reverse-Grip Triceps Pushdown
+  reverse-machine-flyes: Reverse Machine Fly
+  seated-barbell-military-press: Seated Barbell Overhead Press
+  seated-cable-rows: Seated Cable Row
+  seated-dumbbell-palms-up-wrist-curl: Seated Dumbbell Wrist Curl
+  seated-side-lateral-raise: Seated Dumbbell Lateral Raise
+  side-lateral-raise: Dumbbell Lateral Raise
+  single-leg-glute-bridge: Single-Leg Glute Bridge
+  split-squat-with-dumbbells: Dumbbell Split Squat
+  standing-biceps-cable-curl: Cable Curl
+  standing-calf-raises: Standing Calf Raise
+  standing-military-press: Standing Overhead Press
+  standing-overhead-barbell-triceps-extension: Overhead Barbell Triceps Extension
+  t-bar-row-with-handle: T-Bar Row
+  thigh-abductor: Hip Abduction Machine
+  thigh-adductor: Hip Adduction Machine
+  tricep-dumbbell-kickback: Dumbbell Triceps Kickback
+  triceps-overhead-extension-with-rope: Rope Overhead Triceps Extension
+  triceps-pushdown-rope-attachment: Rope Triceps Pushdown
+  triceps-pushdown-v-bar-attachment: V-Bar Triceps Pushdown
+  underhand-cable-pulldowns: Underhand Lat Pulldown
+  wide-grip-lat-pulldown: Lat Pulldown
+  wide-grip-rear-pull-up: Behind-the-Neck Pull-Up
+
+# instructions: exercises the source has pictures but no text for, written from those pictures.
+instructions:
+  iron-cross:
+    en:
+      - Stand with your feet shoulder-width apart and hold a light dumbbell in each hand.
+      - Push your hips back and squat down while you bring the dumbbells together in front of you at shoulder height, arms almost straight.
+      - Drive through your whole foot to stand up. As you rise, open your arms to the sides until your body makes a cross.
+      - Pause at the top with your shoulders down and your ribs in.
+      - Bring your arms back to the front as you squat into the next repetition.
+    tr:
+      - Ayaklarını omuz genişliğinde aç ve her eline hafif bir dambıl al.
+      - Kalçanı geriye iterek squat'a in. İnerken dambılları, kolların neredeyse düz, omuz hizasında önünde birleştir.
+      - Tüm ayak tabanından iterek kalk. Kalkarken kollarını, vücudun haç şeklini alana kadar yanlara aç.
+      - Tepede omuzların aşağıda, kaburgaların toplu şekilde kısa bir an bekle.
+      - Kollarını yeniden öne getirirken squat'a inerek sonraki tekrara geç.
+  one-arm-kettlebell-swings:
+    en:
+      - Stand with your feet a little wider than your shoulders and hold a kettlebell in one hand between your legs.
+      - Push your hips back, keep your back flat and let the kettlebell swing back between your thighs.
+      - Snap your hips forward and stand tall. The hips throw the weight; the arm only guides it.
+      - Let the kettlebell float up to about chest height, with your free arm out for balance.
+      - Let it fall back between your legs, fold at the hips and go into the next repetition. Then do the other arm.
+    tr:
+      - Ayaklarını omuzlarından biraz geniş aç ve kettlebell'i tek elinle bacaklarının arasında tut.
+      - Kalçanı geriye it, sırtını düz tut ve kettlebell'in uyluklarının arasından geriye salınmasına izin ver.
+      - Kalçanı sertçe öne getirip dik dur. Ağırlığı kalçan fırlatır, kolun yalnızca yön verir.
+      - Kettlebell yaklaşık göğüs hizasına kadar yükselsin. Boştaki kolunla dengeni koru.
+      - Bacaklarının arasına geri düşmesine izin ver, kalçadan katlan ve sonraki tekrara geç. Ardından diğer kolla yap.
+  push-press:
+    en:
+      - Take the bar from the rack onto the front of your shoulders, hands just outside them and elbows slightly in front of the bar.
+      - Stand with your feet hip-width apart, brace your stomach and keep your chest up.
+      - Dip straight down by bending your knees a little. Do not lean forward.
+      - Drive up hard with your legs and use that speed to press the bar overhead.
+      - Finish with your arms straight and the bar over the middle of your feet.
+      - Lower the bar to your shoulders under control, with soft knees, and set yourself before the next repetition.
+    tr:
+      - Barı sehpadan omuzlarının önüne al. Ellerin omuzlarının hemen dışında, dirseklerin barın biraz önünde olsun.
+      - Ayaklarını kalça genişliğinde aç, karnını sık ve göğsünü dik tut.
+      - Dizlerini az bükerek dümdüz aşağı in. Öne eğilme.
+      - Bacaklarınla sertçe yukarı it ve bu hızla barı baş üstüne kaldır.
+      - Kolların düz, bar ayaklarının ortasının üzerinde bitir.
+      - Barı kontrollü şekilde, dizlerin yumuşak, omuzlarına indir ve sonraki tekrardan önce yerleş.
+  side-bridge:
+    en:
+      - Lie on your side with your legs straight and your feet stacked. Put your elbow under your shoulder and your forearm on the floor.
+      - Rest your other hand on your hip.
+      - Brace your stomach and lift your hips until your body makes a straight line from head to feet.
+      - Hold the position and keep breathing. Do not let your hips drop or turn.
+      - Lower yourself under control and do the other side.
+    tr:
+      - Bacakların düz, ayakların üst üste olacak şekilde yan yat. Dirseğini omzunun altına, ön kolunu yere koy.
+      - Diğer elini kalçana koy.
+      - Karnını sık ve vücudun baştan ayağa düz bir çizgi olana kadar kalçanı kaldır.
+      - Pozisyonu koru ve nefes almaya devam et. Kalçanın düşmesine veya dönmesine izin verme.
+      - Kontrollü şekilde in ve diğer tarafı yap.
+  side-jackknife:
+    en:
+      - Lie on your side with your legs straight and stacked. Put your top hand behind your head and your lower arm across your stomach.
+      - Tighten the side of your waist and lift your top leg while you bring your top elbow towards it.
+      - Squeeze for a moment at the top without pulling on your neck.
+      - Lower your leg and upper body slowly to the start.
+      - Finish the repetitions and change sides.
+    tr:
+      - Bacakların düz ve üst üste olacak şekilde yan yat. Üstteki elini başının arkasına, alttaki kolunu karnının üzerine koy.
+      - Belinin yanını sık. Üstteki bacağını kaldırırken üstteki dirseğini ona doğru yaklaştır.
+      - Tepede boynunu çekmeden kısa bir an sık.
+      - Bacağını ve üst gövdeni yavaşça başlangıca indir.
+      - Tekrarları bitirince taraf değiştir.

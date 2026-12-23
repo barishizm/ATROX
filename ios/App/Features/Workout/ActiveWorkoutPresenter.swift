@@ -97,6 +97,8 @@ final class ActiveWorkoutPresenter {
     /// discarded one just closes the screen.
     func finished(_ result: WorkoutSession.FinishResult, model: ActiveWorkoutModel, container: AppContainer) async {
         guard case .finished(let workout) = result else { return ended() }
+        // Read first: the scores are worked out again soon after the last save.
+        let before = container.scoreCenterState?.center.overview
         AppAnalytics.shared.send(.firstWorkoutFinished)
         let records = model.summaryRecords(for: workout)
         let names = model.exerciseNames(of: workout)
@@ -116,10 +118,36 @@ final class ActiveWorkoutPresenter {
         made?.reward = container.rewards.lastChange
         made?.rank = container.rewards.snapshot.rank
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
+        if let made { followScore(of: made, workout: workout, names: names, before: before, container: container) }
         summary = made
         if summary == nil {
             container.rewards.release(droppingXP: false)
             ended()
+        }
+    }
+
+    /// The score is worked out while the page opens; the summary shows how far this workout moved it.
+    private func followScore(
+        of summary: WorkoutSummaryModel, workout: WorkoutSnapshot, names: [ExerciseRef: String], before: ScoreOverview?, container: AppContainer
+    ) {
+        let goals = container.goalStore(for: workout.userId)
+        let open = goals.open
+        Task {
+            await container.refreshScores()
+            guard let after = container.scoreCenterState?.center.overview else { return }
+            summary.scoreChange = ScoreChange(before: before, after: after, workout: workout, names: names)
+            // As the goals count: without the body's own weight.
+            let shares = await container.scoreService?.bodyweightShares(userId: workout.userId) ?? [:]
+            let estimates = Dictionary(uniqueKeysWithValues: after.exercises.compactMap { id, value in
+                value.strength.e1rmKg.map { (id, $0 - (shares[id] ?? 0)) }
+            })
+            goals.settle(estimates: estimates)
+            // Asked of the goals as they stood, since the Today page may have settled them a moment earlier.
+            let reached = open.filter { goal in estimates[goal.exerciseId].map { $0 >= goal.targetKg } ?? false }
+            if !reached.isEmpty {
+                let all = await container.makeHistoryContext()?.loadNames() ?? [:]
+                summary.reachedGoals = reached.map { .init(id: $0.id, name: all[$0.exerciseId] ?? "—", targetKg: $0.targetKg) }
+            }
         }
     }
 

@@ -95,6 +95,19 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(daily.average == 105)
     }
 
+    /// Where the week starts on Sunday, a Sunday session was put in a span that ends after the chart does and went missing.
+    @Test func aSundaySessionIsOnTheChartInEveryRegion() {
+        var american = utc
+        american.firstWeekday = 1
+        let sunday = utc.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 14))!
+        let day = ScoreCalculator.dayNumber(sunday, calendar: utc)
+        let points = [ProgressPoint(day: day, date: ScoreCalculator.date(ofDay: day, calendar: utc), e1rmKg: 100, isRecord: false)]
+        let european = ProgressSeries.chart(points, range: .halfYear, now: sunday, calendar: utc)
+        #expect(european.points.count == 1)
+        #expect(ProgressSeries.chart(points, range: .halfYear, now: sunday, calendar: american).points == european.points)
+        #expect(FrequencyCalendar.cells(workouts: [day: 1], today: day, calendar: american).last?.weekday == 6)
+    }
+
     @Test func bucketMaxKeepsTheBestOfEachSpanAtItsOwnDate() {
         // Days 0...58 (1 Jan to 28 Feb 2026; 1 Jan is a Thursday), rising, with a dip and a tie.
         let start = utc.date(from: DateComponents(year: 2026, month: 1, day: 1))!

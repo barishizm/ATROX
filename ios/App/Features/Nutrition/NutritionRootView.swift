@@ -22,7 +22,7 @@ struct NutritionRootView: View {
     var body: some View {
         Group {
             if let model {
-                content(model)
+                content(model).opensLaunchGate()
             } else if unavailable {
                 EmptyState(systemImage: "fork.knife", title: "nutrition.unavailable.title", message: "nutrition.unavailable.message")
             } else {

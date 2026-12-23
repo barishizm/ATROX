@@ -29,7 +29,7 @@ final class OnboardingUITests: XCTestCase {
 
         let first = app.textFields["onboarding-first-name"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         XCTAssertTrue(next.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(next.isEnabled, "A first name is required")
         XCTAssertFalse(app.buttons["Back"].isEnabled, "No back on the first question")
@@ -56,7 +56,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         // name, birth date
         for _ in 0..<2 {
             XCTAssertTrue(next.waitForExistence(timeout: 5))
@@ -115,10 +115,33 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Never shared"].waitForExistence(timeout: 5), app.debugDescription)
         contribute.tap()
 
-        // The best-sets question is not asked for now, and there is no result screen: onboarding ends after the
-        // consents and the app opens on the diary.
-        XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.staticTexts["Your best sets"].exists)
+        // One set, never required. "See my score" waits until the ruler has been turned.
+        let skip = app.buttons["I don't know yet"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["See my score"].isEnabled)
+        skip.tap()
+
+        // Without a set there is no score to reveal and nothing to sell: the app opens on the workout.
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+    }
+
+    /// A set was turned on the ruler: the score is revealed, Pro is offered once and closes into the app.
+    @MainActor
+    func testFirstScoreIsRevealedAndTheOfferCloses() throws {
+        let app = launchIntoOnboarding(extra: ["-debug-open", "onboarding/lifts-set"])
+        let see = app.buttons["See my score"]
+        XCTAssertTrue(see.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(see.isEnabled)
+        see.tap()
+        let next = app.buttons["Continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15), app.debugDescription)
+        let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
+        wait(for: [enabled], timeout: 10)
+        next.tap()
+        let close = app.buttons["paywall-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
+        close.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// P023: the Health shortcut proposes sample values; nothing changes until the user says yes.
@@ -130,7 +153,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         for step in 0..<4 {
             // name, birth date, [sex: a card has to be chosen first], units
             if step == 2 {
@@ -164,7 +187,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
         first.tap()
         first.typeText("Ada")
-        let next = app.buttons["Continue"]
+        let next = app.buttons["onboarding-continue"]
         for step in 0..<4 {
             // name, birth date, [sex: a card has to be chosen first], units
             if step == 2 {

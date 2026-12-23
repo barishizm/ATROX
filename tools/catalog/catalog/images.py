@@ -32,6 +32,7 @@ WEBP_QUALITY = 75
 RECIPE = f"webp-q{WEBP_QUALITY}-t{THUMB_WIDTH}-f{FULL_WIDTH}-m6"  # change => all file names change
 CACHE_CONTROL = "max-age=31536000"  # Supabase Storage sets the header from this value
 BUNDLE_BUDGET_BYTES = 15 * 1024 * 1024
+TEMPLATES = REPO_ROOT / "ios/Packages/DataKit/Sources/DataKit/Resources/templates.v1.json"
 DEFAULT_BUNDLE_DIR = REPO_ROOT / "ios/App/Resources/ExerciseThumbs"
 
 
@@ -80,7 +81,25 @@ def core_ids(taxonomy_path: Path) -> set[str]:
     return {e["id"] for e in doc["exercises"] if e["is_core"]}
 
 
-def build(base: list[dict], src_dir: Path, out_dir: Path, core: set[str]) -> dict:
+def template_ids(templates_path: Path) -> set[str]:
+    """Every exercise the ready-made programs use: their pictures have to be there on the first day, offline too."""
+    found: set[str] = set()
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+        elif isinstance(node, str):
+            found.add(node)
+
+    walk(json.loads(templates_path.read_text(encoding="utf-8")))
+    return found
+
+
+def build(base: list[dict], src_dir: Path, out_dir: Path, core: set[str], also: set[str] = frozenset()) -> dict:
     """Process every referenced image; returns the manifest dict."""
     exercises: dict[str, list[dict]] = {}
     missing_files: list[str] = []
@@ -100,7 +119,7 @@ def build(base: list[dict], src_dir: Path, out_dir: Path, core: set[str]) -> dic
             files[r["full"].name] = r["full"]
             entries.append({"thumb": r["thumb"].name, "full": r["full"].name, "source": rel})
         exercises[ex["id"]] = entries
-    bundled = sorted({e["thumb"] for i in core for e in exercises.get(i, [])})
+    bundled = sorted({e["thumb"] for i in core | also for e in exercises.get(i, [])})
     return {
         "recipe": RECIPE,
         "bucket": BUCKET,
@@ -143,7 +162,7 @@ def render_report(r: dict) -> str:
         "# Image processing report (P027)", "",
         f"- Exercises: {r['exercise_count']}; unique files: {r['unique_files']}",
         f"- Thumbnails: {mb(r['thumb_total_bytes'])}; full images: {mb(r['full_total_bytes'])}; total: {mb(r['total_bytes'])}",
-        f"- App bundle (core thumbnails): {r['bundle_files']} files, {mb(r['bundle_bytes'])} "
+        f"- App bundle (core and program thumbnails): {r['bundle_files']} files, {mb(r['bundle_bytes'])} "
         f"(budget {mb(r['bundle_budget_bytes'])}, {'OK' if r['bundle_within_budget'] else 'OVER BUDGET'})",
         "- Images per exercise: " + ", ".join(f"{k}→{v}" for k, v in r["images_per_exercise"].items()),
         f"- Exercises without images: {len(r['exercises_without_images'])}",
@@ -246,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "build":
         base = json.loads((ROOT / "out/exercises.base.json").read_text(encoding="utf-8"))
         core = core_ids(ROOT / "scoring_taxonomy.yaml")
-        manifest = build(base, a.src, a.out, core)
+        manifest = build(base, a.src, a.out, core, template_ids(TEMPLATES))
         manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
         rep = make_report(manifest, core)
         (ROOT / "out/image_report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

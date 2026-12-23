@@ -2,18 +2,17 @@
   "sourceLanguage" : "en",
   "strings" : {
     "NSHealthShareUsageDescription" : {
-      "comment" : "Privacy - Health Share Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile and import weigh-ins, and the active calories you burned each day to show next to your food. Burned calories stay on your device. They are saved to your ATROX account only to calculate your strength scores, and are never used for advertising or sold."
+            "value" : "ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile, and your weigh-ins to keep your weight up to date. With an account they are saved there like entries you type, to calculate your strength scores and, if you turn it on, to inform the AI Coach. The active calories shown next to your food stay on your device. Nothing is used for advertising or sold."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX, profilini doldurmak ve tartı ölçümlerini almak için Apple Sağlık'tan boy, kilo, doğum tarihi ve cinsiyetini, yemeklerinin yanında göstermek için de her gün yaktığın aktif kaloriyi okur. Yakılan kalori cihazında kalır. Bunlar ATROX hesabına yalnızca güç skorlarını hesaplamak için kaydedilir; reklam için kullanılmaz ve satılmaz."
+            "value" : "ATROX, profilini doldurmak için Apple Sağlık'tan boy, kilo, doğum tarihi ve cinsiyetini, kilonu güncel tutmak için de tartı ölçümlerini okur. Hesabın varsa bunlar elle girdiklerin gibi hesabına kaydedilir; güç skorlarını hesaplamak ve açtıysan AI Koç'a bilgi vermek için kullanılır. Yemeklerinin yanında gösterilen aktif kalori cihazında kalır. Hiçbiri reklam için kullanılmaz ve satılmaz."
           }
         }
       }
@@ -53,18 +52,17 @@
       }
     },
     "NSMicrophoneUsageDescription" : {
-      "comment" : "Privacy - Microphone Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX uses the microphone only while you dictate a meal or a message to the coach. Nothing is recorded or stored."
+            "value" : "ATROX uses the microphone only while you dictate a meal or a message to the coach. ATROX stores no audio; Apple may process your speech on its servers to turn it into text."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX mikrofonu yalnızca bir öğünü ya da koça mesajını sesle yazarken kullanır. Hiçbir şey kaydedilmez veya saklanmaz."
+            "value" : "ATROX mikrofonu yalnızca bir öğünü ya da koça mesajını sesle yazarken kullanır. ATROX ses saklamaz; konuşmanı metne çevirmek için Apple kendi sunucularını kullanabilir."
           }
         }
       }
@@ -82,6 +80,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ATROX, bir öğünü ya da koça mesajını sesle yazdığında konuşmanı metne çevirir."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX saves your share card to your photo library when you choose Save Image."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX, Görüntüyü Kaydet'i seçtiğinde paylaşım kartını fotoğraf arşivine kaydeder."
           }
         }
       }

@@ -17,10 +17,16 @@ final class PurchaseService {
     /// The last purchase is waiting for approval (Ask to Buy); cleared when the entitlement changes.
     private(set) var hasPendingPurchase = false
     let entitlements: Entitlements
+    /// Hears after every read how the trial stands (`TrialReminder`).
+    @ObservationIgnored var onTrialState: ((TrialState) async -> Void)?
 
     @ObservationIgnored private let store: any StoreClient
     @ObservationIgnored private let server: any EntitlementServerSource
+    /// Whose purchases these are: an account, or somebody using the app without one.
+    @ObservationIgnored private var userId: UUID?
+    /// nil for a guest: their purchase carries no account, so the one they open later can claim it.
     @ObservationIgnored private var accountToken: UUID?
+    @ObservationIgnored private var serverSaysPro = false
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
     init(store: any StoreClient, server: any EntitlementServerSource = NoEntitlementServer(), entitlements: Entitlements = Entitlements()) {
@@ -31,12 +37,15 @@ final class PurchaseService {
 
     var isPro: Bool { entitlements.isPro }
 
-    /// Signed in: starts listening for transactions and reads the current state. Safe to call again for the same user.
-    func start(userId: UUID) async {
-        let token = AppAccountToken.make(for: userId)
-        if accountToken != token {
+    /// Starts listening for transactions and reads the current state. Safe to call again for the same user.
+    /// A guest buys and restores like everybody else (App Review 5.1.1(v)); only the server is left out.
+    func start(userId: UUID, isGuest: Bool = false) async {
+        if self.userId != userId {
             stopListening()
-            accountToken = token
+            entitlements.end()
+            self.userId = userId
+            serverSaysPro = false
+            accountToken = isGuest ? nil : AppAccountToken.make(for: userId)
             entitlements.begin(userId: userId)
         }
         if updatesTask == nil {
@@ -48,13 +57,28 @@ final class PurchaseService {
             }
         }
         await refresh()
+        await claimGuestPurchase()
         await loadProducts()
+    }
+
+    /// Bought before there was an account: the server learns whose it is as soon as there is one.
+    private func claimGuestPurchase() async {
+        guard accountToken != nil, !serverSaysPro else { return }
+        let now = entitlements.now
+        let unclaimed = await store.records().contains { record in
+            record.appAccountToken == nil && ProEntitlement.derive(from: [record], accountToken: nil, now: now).isPro(at: now)
+        }
+        guard unclaimed else { return }
+        await submitToServer()
+        await refresh()
     }
 
     /// Sign-out.
     func stop() {
         stopListening()
+        userId = nil
         accountToken = nil
+        serverSaysPro = false
         hasPendingPurchase = false
         entitlements.end()
     }
@@ -73,17 +97,21 @@ final class PurchaseService {
 
     /// Re-reads StoreKit and the server. A failed server call keeps the previous server answer.
     func refresh() async {
-        guard accountToken != nil else { return }
+        guard let userId else { return }
         let records = await store.records()
+        guard self.userId == userId else { return }
         let local = ProEntitlement.derive(from: records, accountToken: accountToken, now: entitlements.now)
         entitlements.update(local: local)
+        await onTrialState?(TrialState(records: records, accountToken: accountToken))
         if local.isPro(at: entitlements.now) { hasPendingPurchase = false }
-        if let row = try? await server.fetch() { entitlements.update(server: row) }
+        guard accountToken != nil, let row = try? await server.fetch(), self.userId == userId else { return }
+        serverSaysPro = row.isPro(at: entitlements.now)
+        entitlements.update(server: row)
     }
 
     @discardableResult
     func purchase(_ product: PurchaseProduct) async throws -> PurchaseResult {
-        guard let accountToken else { throw Failure.notSignedIn }
+        guard userId != nil else { throw Failure.notSignedIn }
         isPurchasing = true
         defer { isPurchasing = false }
         let result = try await store.purchase(productID: product.id, accountToken: accountToken)
@@ -101,7 +129,7 @@ final class PurchaseService {
     /// "Restore purchases": asks the App Store to sync, then re-reads. Returns whether the user is Pro afterwards.
     @discardableResult
     func restore() async throws -> Bool {
-        guard accountToken != nil else { throw Failure.notSignedIn }
+        guard userId != nil else { throw Failure.notSignedIn }
         try await store.sync()
         await submitToServer()
         await refresh()
@@ -110,6 +138,7 @@ final class PurchaseService {
 
     /// Best effort: the server learns the purchase now (`verify-purchase`); Apple's notification would follow anyway.
     private func submitToServer() async {
+        guard accountToken != nil else { return }
         for jws in await store.signedTransactions() {
             try? await server.verify(signedTransaction: jws)
         }
@@ -132,7 +161,7 @@ final class FakeStoreClient: StoreClient, @unchecked Sendable {
 
     static let defaultCatalog = [
         PurchaseProduct(id: ProProduct.yearly, displayName: "Pro Yearly", displayPrice: "$59.99", price: 59.99, period: .year, trialDays: 7,
-            isTrialEligible: true),
+            isTrialEligible: true, priceStyle: .currency(code: "USD").locale(Locale(identifier: "en_US"))),
         PurchaseProduct(id: ProProduct.monthly, displayName: "Pro Monthly", displayPrice: "$9.99", price: 9.99, period: .month, trialDays: nil,
             isTrialEligible: false)
     ]

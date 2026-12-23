@@ -24,6 +24,9 @@ struct ProgressChartsView: View {
                 VolumeCard(model: model)
                 FrequencyCard(model: model)
                 BodyweightCard(model: model)
+            } else if model.isLoading {
+                // Not "log a few workouts" to someone whose workouts are still being read.
+                LoadingState().frame(minHeight: 240)
             } else {
                 Card {
                     HStack(alignment: .top, spacing: Spacing.sm) {
@@ -161,7 +164,7 @@ private struct E1RMCard: View {
         switch model.range.bucket {
         case .day: return model.dateText(date)
         case .week:
-            guard let week = model.calendar.dateInterval(of: .weekOfYear, for: date) else { return model.dateText(date) }
+            guard let week = WeekPeriod.mondayCalendar(model.calendar).dateInterval(of: .weekOfYear, for: date) else { return model.dateText(date) }
             return intervalText(week.start, week.end)
         case .month: return date.formatted(.dateTime.month(.wide).year().locale(model.locale))
         }
@@ -269,6 +272,7 @@ private struct ScoreSeriesCard: View {
         }
         .chartYScale(domain: 0...100)
         .chartXSelection(value: $selection)
+        .chartDrawsIn([model.range.rawValue, "\(model.scoreScope)", model.muscle ?? ""])
         .scrubFeedback(selectedPoint?.date)
         .analysisAxes()
         .frame(height: 180)
@@ -350,6 +354,7 @@ private struct VolumeCard: View {
             }
         }
         .chartXSelection(value: $selection)
+        .chartDrawsIn(model.range)
         .scrubFeedback(selectedWeek?.date)
         .analysisAxes()
         .frame(height: 180)
@@ -377,6 +382,9 @@ private struct VolumeCard: View {
 /// Six months of training days as a grid of rounded cells, one column per week.
 private struct FrequencyCard: View {
     let model: ProgressModel
+    /// The day that was tapped; its cell is looked up, so a workout finished later counts.
+    @State private var pickedDay: Int?
+    private var picked: CalendarCell? { pickedDay.flatMap { day in model.calendarCells.first { $0.day == day } } }
 
     var body: some View {
         AnalysisCard("progress.frequency.title", identifier: "progress-frequency") {
@@ -388,6 +396,7 @@ private struct FrequencyCard: View {
                         WorkoutFigure(value: perWeek, label: "analysis.frequency.perWeek")
                     }
                     grid
+                    if let picked { detail(picked) }
                     HStack(spacing: Spacing.xxs) {
                         Text("analysis.legend.less").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
                         ForEach([0, 1, 2], id: \.self) { count in
@@ -397,8 +406,6 @@ private struct FrequencyCard: View {
                     }
                     .accessibilityHidden(true)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
             } else {
                 AnalysisEmptyText(key: "progress.frequency.empty")
             }
@@ -415,10 +422,51 @@ private struct FrequencyCard: View {
             for cell in model.calendarCells {
                 let rect = CGRect(x: CGFloat(cell.week) * (side + gap), y: CGFloat(cell.weekday) * (side + gap), width: side, height: side)
                 context.fill(Path(roundedRect: rect, cornerRadius: side * 0.28), with: .color(color(cell.workouts)))
+                if cell.day == picked?.day {
+                    context.stroke(
+                        Path(roundedRect: rect.insetBy(dx: -1.5, dy: -1.5), cornerRadius: side * 0.36), with: .color(DSColor.textPrimary), lineWidth: 1.5
+                    )
+                }
             }
         }
+        .overlay {
+            GeometryReader { proxy in
+                Color.clear.contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { tap in
+                        let step = proxy.size.width / (weeks + (weeks - 1) * gapRatio) * (1 + gapRatio)
+                        let week = Int(tap.location.x / step), weekday = Int(tap.location.y / step)
+                        let cell = model.calendarCells.first { $0.week == week && $0.weekday == weekday }
+                        withMotion(DSMotion.state) { pickedDay = cell?.day == pickedDay ? nil : cell?.day }
+                    })
+            }
+        }
+        .sensoryFeedback(.selection, trigger: pickedDay)
         .aspectRatio((weeks + (weeks - 1) * gapRatio) / (7 + 6 * gapRatio), contentMode: .fit)
-        .accessibilityHidden(true)
+        .accessibilityElement()
+        .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
+        .accessibilityValue(picked.map { Text($0.date, format: .dateTime.weekday(.wide).day().month(.wide)) } ?? Text(verbatim: ""))
+        .accessibilityAdjustableAction { step($0) }
+    }
+
+    /// Day by day for who cannot tap a cell; begins at the last one.
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        let days = model.calendarCells.map(\.day).sorted()
+        guard let last = days.last else { return }
+        guard let pickedDay, let index = days.firstIndex(of: pickedDay) else { return self.pickedDay = last }
+        self.pickedDay = days[min(max(index + (direction == .increment ? 1 : -1), 0), days.count - 1)]
+    }
+
+    private func detail(_ cell: CalendarCell) -> some View {
+        HStack(spacing: Spacing.sm) {
+            Text(cell.date, format: .dateTime.weekday(.wide).day().month(.wide)).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+            Spacer(minLength: 0)
+            Text(cell.workouts == 0 ? "progress.day.rest" : "progress.day.workouts \(cell.workouts)").font(DSFont.callout)
+                .foregroundStyle(cell.workouts == 0 ? DSColor.textSecondary : DSColor.accent)
+        }
+        .padding(.horizontal, Spacing.sm + 4)
+        .frame(minHeight: HitTarget.minimum)
+        .background(DSColor.surfaceOverlay, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+        .dsTransition(.opacity)
     }
 
     private var workoutCount: Int { model.calendarCells.reduce(0) { $0 + $1.workouts } }
@@ -475,6 +523,7 @@ private struct BodyweightCard: View {
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXSelection(value: $selection)
+        .chartDrawsIn(0)
         .scrubFeedback(selectedWeight?.date)
         .analysisAxes()
         .frame(height: 150)
@@ -499,6 +548,7 @@ private struct BodyweightCard: View {
                         .interpolationMethod(.monotone)
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
+                .chartDrawsIn([model.range.rawValue, model.exerciseName])
                 .analysisAxes()
                 .frame(height: 110)
                 .accessibilityLabel(Text("progress.body.relative \(model.exerciseName)"))

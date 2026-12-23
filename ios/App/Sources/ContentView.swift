@@ -10,6 +10,9 @@ struct ContentView: View {
         Group {
             if container.storeFailed { StoreUnavailableView(retry: reopenStore) } else { RootView() }
         }
+        #if DEBUG
+        .modifier(DebugWindow())
+        #endif
             .environment(\.locale, container.language.effectiveLocale(system: systemLocale))
             .dsRootTheme(container.appearance.preference)
     }

@@ -19,7 +19,9 @@ extension AppContainer {
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
             let asGuest = ProcessInfo.processInfo.arguments.contains("-uitest-guest")
-            let fake = FakeAuthService(initial: onboarded && !asGuest ? .signedIn(user) : .signedOut)
+            let fake = FakeAuthService(
+                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest ? .signedIn(user) : .signedOut
+            )
             if asGuest { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: true)) }
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }
@@ -119,6 +121,7 @@ extension AppContainer {
     /// `-uitest-demo-history`: the twelve-week demo training behind the seeded profile, for the screen tour.
     private func seedUITestHistory(in store: ModelContainer, userId: UUID) async {
         do {
+            if DebugShowcase.isOn { try await DebugShowcase.seed(store, userId: userId) }
             try await TrainingFixtures.seed(store, userId: userId)
             let routines = SwiftDataRoutineRepository(modelContainer: store)
             let arms = try await routines.create(name: "Arms", notes: nil, userId: userId)

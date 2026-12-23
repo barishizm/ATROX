@@ -16,8 +16,8 @@ struct MeasurementsView: View {
         List {
             if model.trendPoints.isEmpty {
                 Section {
-                    EmptyState(
-                        systemImage: "chart.xyaxis.line", title: "measurements.empty.title",
+                    MascotState(
+                        pose: .flex, title: "measurements.empty.title",
                         message: "measurements.empty.message", actionTitle: "measurements.add"
                     ) { showingAdd = true }
                     .accessibilityIdentifier("measurements-empty")
@@ -255,7 +255,10 @@ struct WeightChart: View {
             }
         }
         .chartYScale(domain: yDomain)
+        // Room for the last dot: without it the dot sits on the numbers of the axis.
+        .chartXScale(range: .plotDimension(startPadding: 6, endPadding: 10))
         .chartXSelection(value: $selection)
+        .chartDrawsIn(0)
         .scrubFeedback(selected?.date)
         .analysisAxes()
         .frame(height: height)

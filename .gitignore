@@ -84,3 +84,6 @@ __pycache__/
 ios/Config/Personal.xcconfig
 **/Personal.xcconfig
 !**/Personal.example.xcconfig
+
+# App previews are made again with tools/store/preview.py
+docs/yayin/video/

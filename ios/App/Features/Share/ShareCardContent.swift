@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import StrengthKit
 
@@ -14,6 +15,10 @@ struct ShareCardContent: Equatable, Sendable {
         case record
         /// The weekly summary.
         case weekly
+        /// One finished workout.
+        case workout
+        /// A month or a year.
+        case recap
     }
 
     struct Stat: Equatable, Sendable, Identifiable {
@@ -39,6 +44,27 @@ struct ShareCardContent: Equatable, Sendable {
     var displayName: String?
     /// Shown only when the user turns it on (off by default).
     var bodyweightText: String?
+    /// The photograph behind the words of the photo style.
+    var art: TrainingArt = .chalk
+    /// What was trained, 0…1 per muscle; the figure style exists only with it.
+    var muscles: [Muscle: Double] = [:]
+
+    var styles: [ShareCardStyle] { ShareCardStyle.allCases.filter { $0 != .figure || !muscles.isEmpty } }
+}
+
+/// How a card looks. The two free ones carry everything there is to say; Pro adds two more ways to say it.
+enum ShareCardStyle: String, CaseIterable, Identifiable, Sendable {
+    /// Words on the photograph.
+    case photo
+    /// The dark card with the ring.
+    case night
+    /// The body with the trained muscles lit.
+    case figure
+    /// Only the words, to lay over one's own photo or video.
+    case clear
+
+    var id: String { rawValue }
+    var isPro: Bool { self == .figure || self == .clear }
 }
 
 /// What the user chose to put on the card.
@@ -50,6 +76,7 @@ struct ShareCardOptions: Equatable, Sendable {
         var size: CGSize { self == .story ? CGSize(width: 1080, height: 1920) : CGSize(width: 1080, height: 1080) }
     }
 
+    var style: ShareCardStyle = .photo
     var format: Format = .story
     var showsName = true
     /// Default off: body weight is private unless the user opts in.
@@ -80,7 +107,7 @@ extension ShareCardContent {
     static func record(exercise: String, kindLabel: String, value: String, name: String?) -> ShareCardContent {
         ShareCardContent(
             kind: .record, title: exercise, headline: value,
-            stats: [Stat(label: kindLabel, value: "", isVerbatim: true)], displayName: name
+            stats: [Stat(label: kindLabel, value: "", isVerbatim: true)], displayName: name, art: .clap
         )
     }
 
@@ -93,8 +120,14 @@ extension ShareCardContent {
         ]
         if records > 0 { stats.append(Stat(label: "share.stat.records", value: "\(records)")) }
         return ShareCardContent(
-            kind: .weekly, title: period, score: score.map(clamp), level: level, stats: stats, displayName: name
+            kind: .weekly, title: period, score: score.map(clamp), level: level, stats: stats, displayName: name, art: .rack
         )
+    }
+
+    static func workout(
+        title: String, total: String, detail: String?, stats: [Stat], art: TrainingArt, muscles: [Muscle: Double]
+    ) -> ShareCardContent {
+        ShareCardContent(kind: .workout, title: title, headline: total, level: detail, stats: stats, art: art, muscles: muscles)
     }
 
     private static func clamp(_ score: Double) -> Int { min(max(Int(score.rounded()), 1), 99) }
