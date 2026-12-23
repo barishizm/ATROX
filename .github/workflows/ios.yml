@@ -216,13 +216,19 @@ jobs:
             args: >-
               -only-testing:ATROXUITests/OnboardingUITests
               -retry-tests-on-failure -test-iterations 2
+          # The accessibility audits are slow (minutes a page), so they have a machine of their own.
+          - id: ui-audit
+            name: UI tests (accessibility)
+            args: >-
+              -only-testing:ATROXUITests/AccessibilityAuditUITests
+              -retry-tests-on-failure -test-iterations 2
           # Catch-all: every UI test class not listed above (Profile today, any new class later).
           - id: ui-rest
             name: UI tests (profile, other)
             args: >-
               -only-testing:ATROXUITests
               -skip-testing:ATROXUITests/AuthFlowUITests -skip-testing:ATROXUITests/LaunchTests
-              -skip-testing:ATROXUITests/OnboardingUITests
+              -skip-testing:ATROXUITests/OnboardingUITests -skip-testing:ATROXUITests/AccessibilityAuditUITests
               -retry-tests-on-failure -test-iterations 2
     steps:
       # Boot first so the simulator comes up while the products download.

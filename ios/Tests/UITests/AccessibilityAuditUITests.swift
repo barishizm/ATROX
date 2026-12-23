@@ -87,15 +87,24 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     @MainActor
-    func testCriticalTabsPassAudit() throws { try auditTabs(launch()) }
+    func testLoggingTabsPassAudit() throws { try auditTabs(Self.logging, launch()) }
 
     @MainActor
-    func testCriticalTabsPassAuditInLight() throws { try auditTabs(launch(light: true)) }
+    func testLoggingTabsPassAuditInLight() throws { try auditTabs(Self.logging, launch(light: true)) }
 
     @MainActor
-    private func auditTabs(_ app: XCUIApplication) throws {
+    func testReadingTabsPassAudit() throws { try auditTabs(Self.reading, launch()) }
+
+    @MainActor
+    func testReadingTabsPassAuditInLight() throws { try auditTabs(Self.reading, launch(light: true)) }
+
+    /// Every tab, in two tests: five pages in one take longer than a test may on a slow runner.
+    private static let logging = ["nutrition", "workout"], reading = ["analysis", "coach", "profile"]
+
+    @MainActor
+    private func auditTabs(_ tabs: [String], _ app: XCUIApplication) throws {
         var issues: [String] = []
-        for tab in ["nutrition", "workout", "analysis", "coach", "profile"] {
+        for tab in tabs {
             select(tab, in: app)
             issues += try audit(app, on: tab)
         }
