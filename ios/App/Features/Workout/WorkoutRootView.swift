@@ -304,7 +304,7 @@ struct WorkoutRootView: View {
                 WorkoutQuietButton(title: "workout.suggested.own", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             } else {
-                HeroWords(title: "workout.empty.title", message: "workout.empty.message")
+                HeroWords(title: "workout.empty.title")
                 WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             }

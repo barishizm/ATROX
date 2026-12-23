@@ -7082,22 +7082,6 @@
         }
       }
     },
-    "custom.form.steps.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown on the exercise page."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hareket sayfasında gösterilir."
-          }
-        }
-      }
-    },
     "custom.form.steps.placeholder" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -24239,23 +24223,6 @@
         }
       }
     },
-    "workout.empty.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan it once, follow it every session."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir kez planla, her seansta uygula."
-          }
-        }
-      }
-    },
     "workout.empty.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26652,23 +26619,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şu an kaç kilosun?"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.weight.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your plan is calculated from it."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın buna göre hesaplanır."
           }
         }
       }

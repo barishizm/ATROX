@@ -305,14 +305,14 @@ struct RestDayHeadline: View {
 /// A large title and a sentence on a picture.
 struct HeroWords: View {
     let title: LocalizedStringKey
-    let message: LocalizedStringKey
+    var message: LocalizedStringKey?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(title).dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+            if let message { Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

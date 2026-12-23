@@ -67,7 +67,7 @@ struct NutritionPlanView: View {
     @ViewBuilder private var page: some View {
         switch flow.step {
         case .weight:
-            OnboardingPage(title: "nutrition.quiz.weight.title", subtitle: "nutrition.quiz.weight.detail") {
+            OnboardingPage(title: "nutrition.quiz.weight.title") {
                 WeightRuler(
                     title: "nutrition.weight.field", tick: flow.scale.weightTick(kg: flow.weightKg), ticks: flow.scale.weightTicks,
                     scale: flow.scale, id: "plan-weight"

@@ -72,8 +72,6 @@ struct CustomExerciseFormView: View {
                         .lineLimit(3...8)
                 } header: {
                     Text("custom.form.steps")
-                } footer: {
-                    Text("custom.form.steps.footer")
                 }
                 scoringSection
                 if model.saveFailed {
