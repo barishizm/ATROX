@@ -96,6 +96,7 @@ struct DayHeadline: View {
     /// Opens the day's page, where an exercise is picked and its sets are logged.
     let onStart: () -> Void
     @Environment(\.locale) private var locale
+    @Environment(ActiveWorkoutPresenter.self) private var presenter: ActiveWorkoutPresenter?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -142,7 +143,11 @@ struct DayHeadline: View {
 
     @ViewBuilder
     private var action: some View {
-        if isDone {
+        if let presenter, presenter.hasActiveWorkout {
+            // One workout at a time: the large button leads back into it instead of offering another start.
+            WorkoutActionButton("workout.resume", systemImage: "play.fill") { presenter.resume() }
+                .accessibilityIdentifier("today-resume")
+        } else if isDone {
             WorkoutQuietButton(title: "workout.start.again", systemImage: "arrow.counterclockwise", action: onStart)
                 .disabled(day.exercises.isEmpty)
                 .accessibilityIdentifier("today-start")

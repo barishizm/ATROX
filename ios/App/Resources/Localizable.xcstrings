@@ -28598,7 +28598,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyze Meal"
+            "value" : "Analyze meal"
           }
         },
         "tr" : {
@@ -28876,13 +28876,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Set"
+            "value" : "Add set"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set Ekle"
+            "value" : "Set ekle"
           }
         }
       }
@@ -29052,13 +29052,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Exercises"
+            "value" : "Add exercises"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hareket Ekle"
+            "value" : "Hareket ekle"
           }
         }
       }
@@ -43830,6 +43830,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time (s)"
+          }
+        }
+      }
+    },
+    "workout.resume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmana dön"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the workout"
           }
         }
       }

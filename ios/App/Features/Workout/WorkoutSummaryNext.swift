@@ -104,7 +104,7 @@ struct WorkoutNextSection: View {
         .padding(Spacing.md)
         .background {
             if let art = next.art {
-                art.image.resizable().scaledToFill()
+                FocusedPicture(art: art)
                     .overlay { LinearGradient(colors: [.black.opacity(0.85), .black.opacity(0.15)], startPoint: .bottomLeading, endPoint: .topTrailing) }
             } else {
                 Color.black
