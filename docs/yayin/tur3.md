@@ -34,3 +34,10 @@ Süreler, işin commit edildiği anda başlangıçtan bu yana geçen dakikadır.
 - **166 dk, yemek araması:** Listede olmayan yemekte yazılan ad kayboluyordu. Artık "Yazdığımdan tahmin et" ya da "Elle gir" o adla açılıyor.
 - **172 dk, ilk kayıt (senin isteğin):** Yeni hesapta "Verilerin geri yükleniyor" yerine "Hesabın hazırlanıyor" ekranı var, en çok 6 saniye.
   Geri yükleme yazısı yalnızca sunucuda gerçekten veri bulununca çıkıyor.
+- **176 dk, takvim ve saat dilimi:** Bütün ay takvimleri pazartesi başlıyor. +14 ve −10 saat dilimlerinde gün, hafta ve geçmiş tutarlı.
+- **180 dk, kurulum:** Deneyim sorusundaki boş çubuk artık halter barı gibi görünüyor. İlk puan sayfasında son cümle düğmenin altında kalmıyor.
+- **190 dk, başlamayan antrenman (ciddi):** Bir sette 100 tekrar yazan kişiye 101 öneriliyordu; bir set 100'den fazlasını tutamadığı için o günün
+  antrenmanı bir daha hiç başlamıyordu. Öneri artık sınırı aşmıyor.
+- **190 dk, yarıda kapatma:** Antrenmanın ortasında öldürülen uygulama setleri, süreyi ve dinlenme sayacını geri getiriyor. Yazılıp onaylanmamış sayı
+  kayboluyordu, artık uygulamadan çıkarken kaydediliyor. Sıradaki harekete geçince sayfa o hareketin adından başlıyor.
+- **190 dk, takılma:** Kas figürünün resimleri açılıştan birkaç saniye sonra ekranı yaklaşık çeyrek saniye tutuyordu; arka planda okunuyor.
