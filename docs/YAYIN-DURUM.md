@@ -43,7 +43,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R8 Canlı antrenman: hareket, dinlenme halkası, set bitişi
 - [x] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
 - [x] R10 iPhone Duo: açık ve kapalı ekran
-- [ ] R11 P026 eksikleri
+- [x] R11 P026 eksikleri
 - [ ] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
 - [ ] R13 Widget'lar ve kilit ekranı
 - [ ] R14 Mağaza görüntüleri, tanıtım videosu, inceleme notları
@@ -63,3 +63,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 02:52 (82. dk) Canlı antrenman: çizilen onay işareti, satırdan geçen ışık, biten harekette tik, büyük dinlenme ekranı (halka, sıradaki set, takılacak plakalar), son üç saniyede dokunuş.
 - 03:03 (93. dk) Geçişler: açılış maskotu ilk sayfaya bağlanıyor, fotoğraflı kartlar sayfaya büyüyor, sekmeler yandan geliyor, grafikler çizilerek açılıyor, takvimde güne dokunulabiliyor. Uygulama Antrenman'da açılıyor.
 - 03:27 (116. dk) iPhone Duo: açık ekranda yan menü, iki sütunlu Bugün ve Kaslar, setlerin yanında duran dinlenme sayacı. Duo simülatörü izin penceresi cevapsız kaldığı için ölçüler uygulama içi deneme penceresiyle bakıldı; gerçek Duo'da ve katlama anında doğrulanmadı. Hazır programlardaki 12 hareketin (Squat dahil) eksik resmi pakete eklendi; geniş ekranda takvimin eksik çizilen haftaları düzeltildi.
+- 03:30 (119. dk) Hareket kataloğu v3: beş eksik talimat yazıldı, en çok görülen adlar sadeleşti, Türkçe uygulamadaki karışık adlar onaylı karara uygun olarak İngilizceye döndü (Türkçe adlarla arama sürüyor).

@@ -210,5 +210,23 @@ def test_real_catalog_builds_and_validates():
     load = lambda n: json.loads((out / n).read_text(encoding="utf-8"))  # noqa: E731
     tax = yaml.safe_load((cb.ROOT / "scoring_taxonomy.yaml").read_text(encoding="utf-8"))["exercises"]
     ex = cb.merge(load("exercises.base.json"), tax, {l: load(f"exercises.{l}.json") for l in cb.LOCALES},
-                  load("image_manifest.json"))
+                  load("image_manifest.json"), cb.load_written())
     assert len(ex) == 876 and cb.validate(ex) == []
+    by_id = {e["id"]: e["translations"] for e in ex}
+    assert not [i for i, t in by_id.items() if not t["en"]["instructions"] or not t["tr"]["instructions"]]
+    assert all(len(t["en"]["instructions"]) == len(t["tr"]["instructions"]) for t in by_id.values())
+    assert all(t["en"]["name"] == t["tr"]["name"] for t in by_id.values())
+    names = [t["en"]["name"].lower() for t in by_id.values()]
+    assert len(names) == len(set(names))
+
+
+def test_our_own_names_and_instructions_go_on_top():
+    rows = {"en": {"name": "Pullups", "aliases": ["Barfiks"], "instructions": []},
+            "tr": {"name": "Barfiks", "aliases": ["Pullups"], "instructions": []}}
+    written = {"names": {"a": "Pull-Up"}, "instructions": {"a": {"en": ["Hang."], "tr": ["Asıl."]}}, "english_names": True}
+    out = cb._texts("a", rows, written)
+    assert out["tr"]["name"] == out["en"]["name"] == "Pull-Up"
+    assert {"Pullups", "Barfiks"} <= set(out["tr"]["aliases"]) and "Pullups" in out["en"]["aliases"]
+    assert out["en"]["instructions"] == ["Hang."] and out["tr"]["instructions"] == ["Asıl."]
+    kept = cb._texts("b", rows, {})
+    assert kept["tr"]["name"] == "Barfiks" and kept["tr"]["aliases"] == ["Pullups"]

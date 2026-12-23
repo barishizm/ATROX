@@ -1,4 +1,4 @@
-"""catalog-build (P028): base + taxonomy + translations + image manifest -> versioned out/catalog.v{N}.json.
+"""catalog-build (P028): base + taxonomy + translations + written.yaml + image manifest -> versioned out/catalog.v{N}.json.
 
 The version number is tracked in `catalog_version.json` (committed): it is bumped only when the content checksum
 changes, so rebuilding unchanged inputs is a no-op. The same file is bundled into the app and seeded to Supabase.
@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
+from .translate import aliases_for
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent.parent
@@ -60,8 +62,29 @@ def _image_names(manifest: dict[str, Any], exercise_id: str) -> list[str]:
     return [v["full"] for v in manifest["exercises"].get(exercise_id, [])]
 
 
+def load_written(root: Path = ROOT) -> dict[str, Any]:
+    """Our own names and instructions, and whether the Turkish catalog keeps the English names."""
+    doc = yaml.safe_load((root / "written.yaml").read_text(encoding="utf-8"))
+    doc["english_names"] = yaml.safe_load((root / "glossary.tr.yaml").read_text(encoding="utf-8"))["keep_english_names"]
+    return doc
+
+
+def _texts(id_: str, rows: dict[str, dict[str, Any]], written: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """One exercise's names, aliases and instructions per language, with what we wrote ourselves on top."""
+    own_name = (written.get("names") or {}).get(id_)
+    own_steps = (written.get("instructions") or {}).get(id_) or {}
+    out = {}
+    for loc, row in rows.items():
+        name = own_name or (rows["en"]["name"] if written.get("english_names") else row["name"])
+        aliases = row["aliases"]
+        if name != row["name"]:  # every name it had stays findable
+            aliases = aliases_for(rows["en"]["name"], {"name_tr": row["name"], "aliases_tr": row["aliases"], "aliases_en": []}, name)
+        out[loc] = {"name": name, "aliases": aliases, "instructions": row["instructions"] or own_steps.get(loc, [])}
+    return out
+
+
 def merge(base: list[dict[str, Any]], taxonomy: list[dict[str, Any]],
-          translations: dict[str, list[dict[str, Any]]], manifest: dict[str, Any]) -> list[dict[str, Any]]:
+          translations: dict[str, list[dict[str, Any]]], manifest: dict[str, Any], written: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     tax = {e["id"]: e for e in taxonomy}
     tr = {loc: {t["id"]: t for t in rows} for loc, rows in translations.items()}
     out: list[dict[str, Any]] = []
@@ -87,9 +110,7 @@ def merge(base: list[dict[str, Any]], taxonomy: list[dict[str, Any]],
             "is_core": t["is_core"],
             "is_unilateral": t["is_unilateral"],
             "images": _image_names(manifest, b["id"]),
-            "translations": {
-                loc: {k: tr[loc][b["id"]][k] for k in ("name", "aliases", "instructions")} for loc in LOCALES
-            },
+            "translations": _texts(b["id"], {loc: tr[loc][b["id"]] for loc in LOCALES}, written or {}),
         })
     return out
 
@@ -150,7 +171,7 @@ def build(out_dir: Path = OUT, version_file: Path = VERSION_FILE, app_dir: Path 
     load = lambda name: json.loads((out_dir / name).read_text(encoding="utf-8"))  # noqa: E731
     taxonomy = yaml.safe_load((ROOT / "scoring_taxonomy.yaml").read_text(encoding="utf-8"))["exercises"]
     exercises = merge(load("exercises.base.json"), taxonomy,
-                      {loc: load(f"exercises.{loc}.json") for loc in LOCALES}, load("image_manifest.json"))
+                      {loc: load(f"exercises.{loc}.json") for loc in LOCALES}, load("image_manifest.json"), load_written())
     errors = validate(exercises)
     if errors:
         print("\n".join(errors[:50]), file=sys.stderr)
