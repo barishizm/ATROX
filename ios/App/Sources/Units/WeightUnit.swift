@@ -10,12 +10,22 @@ enum WeightUnit: String, CaseIterable, Codable, Sendable {
 
     /// Stored kg -> value in this unit.
     func value(fromKilograms kg: Double) -> Double {
-        Measurement(value: kg, unit: UnitMass.kilograms).converted(to: unit).value
+        let value = Measurement(value: kg, unit: UnitMass.kilograms).converted(to: unit).value
+        guard self == .pounds else { return value }
+        // 135 lb kept as 61.24 kg comes back as 135.01: within that rounding it is the plate that was typed.
+        let plate = (value * 4).rounded() / 4
+        return abs(value - plate) < 0.0115 ? plate : value
     }
 
     /// Value in this unit -> stored kg.
     func kilograms(from value: Double) -> Double {
         Measurement(value: value, unit: unit).converted(to: .kilograms).value
+    }
+
+    /// Whether a number in this unit is what `kg` shows, to the two decimals of a field: nothing was changed then, and writing
+    /// it back would only round the stored weight.
+    func shows(_ value: Double, forKilograms kg: Double) -> Bool {
+        abs(self.value(fromKilograms: kg) - value) < 0.00501
     }
 
     /// Default for a region: pounds in the US, Liberia and Myanmar, kilograms elsewhere.

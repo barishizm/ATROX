@@ -228,7 +228,7 @@ struct TodayWorkoutView: View {
             HStack {
                 Spacer(minLength: 0)
                 Image(systemName: "play.fill").font(.footnote.weight(.bold))
-                    .frame(width: 32, height: 32).background(LiveStyle.accentFill, in: Circle())
+                    .frame(width: 32, height: 32).buttonGround(Circle())
                     .accessibilityLabel(Text("widget.today.start"))
             }
             Spacer(minLength: 0)
@@ -281,12 +281,27 @@ struct TodayWorkoutView: View {
     }
 }
 
+private extension View {
+    func buttonGround(_ shape: some Shape) -> some View { modifier(ButtonGround(shape: shape)) }
+}
+
+/// The blue of a button. A tinted or clear Home Screen turns every full colour into white, and the white word on it would be
+/// gone; there the ground is only a veil.
+private struct ButtonGround<S: Shape>: ViewModifier {
+    let shape: S
+    @Environment(\.widgetRenderingMode) private var mode
+
+    func body(content: Content) -> some View {
+        content.background(mode == .fullColor ? LiveStyle.accentFill : .white.opacity(0.22), in: shape)
+    }
+}
+
 private struct StartPill: View {
     var body: some View {
         Label("widget.today.start", systemImage: "play.fill")
             .font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 16).padding(.vertical, 9)
-            .background(LiveStyle.accentFill, in: Capsule())
+            .buttonGround(Capsule())
     }
 }
 

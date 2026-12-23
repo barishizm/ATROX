@@ -57,12 +57,14 @@ struct SyncCoordinatorTests {
         let metadata = SyncMetadataStore()
         let coordinator = make(server: server, container: container, metadata: metadata)
 
+        #expect(await coordinator.hasEverything == false)
         await coordinator.activate(userId: testUser)
         await coordinator.waitUntilIdle()
 
         #expect(coordinator.phase == .idle)
         #expect(coordinator.lastSyncedAt != nil)
         #expect(await metadata.snapshot.restoreCompleted)
+        #expect(await coordinator.hasEverything)
         #expect(try await SwiftDataMeasurementRepository(modelContainer: container).all(userId: testUser).count == 3)
     }
 

@@ -67,7 +67,9 @@ public struct PlateSolution: Equatable, Sendable {
     /// Best load at or above the target; `nil` when the owned plates cannot reach it.
     public let upper: PlateLoad?
 
-    public var isExact: Bool { !isBelowBar && abs(lower.total - target) < 0.005 }
+    public var isExact: Bool { !isBelowBar && abs(lower.total - target) < Self.tolerance }
+    /// A weight that came back from the server or was converted is off by a hundredth.
+    static let tolerance = 0.02
     /// The exact load when there is one, else the closer of lower/upper (ties go down).
     public var best: PlateLoad {
         if isExact { return lower }
@@ -92,7 +94,7 @@ public enum PlateCalculator {
         let plates = expand(stock)
         let reachable = Reachability(plates: plates, limit: wantedUnits + (plates.map(\.units).max() ?? 0))
 
-        let belowBar = target < bar - 0.005
+        let belowBar = target < bar - PlateSolution.tolerance
         let lowerUnits = belowBar ? 0 : (reachable.largest(atMost: wantedUnits) ?? 0)
         let upperUnits = belowBar && wantedUnits == 0 ? reachable.smallest(atLeast: 1) : reachable.smallest(atLeast: wantedUnits)
         let lower = PlateLoad(platesPerSide: reachable.plates(for: lowerUnits), barWeight: bar)

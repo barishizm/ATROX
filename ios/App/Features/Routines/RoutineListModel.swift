@@ -19,8 +19,13 @@ final class RoutineListModel {
     var errorOccurred = false
 
     private let repository: any RoutineRepository
+    /// False while the account's programs are still coming from the server.
+    private let hasEverything: @MainActor () async -> Bool
 
-    init(userId: UUID, repository: any RoutineRepository, plan: RoutinePlanStore) {
+    init(
+        userId: UUID, repository: any RoutineRepository, plan: RoutinePlanStore, hasEverything: @escaping @MainActor () async -> Bool = { true }
+    ) {
+        self.hasEverything = hasEverything
         self.userId = userId
         self.repository = repository
         self.plan = plan
@@ -28,10 +33,15 @@ final class RoutineListModel {
 
     func load() async {
         do {
+            // Asked before the read: programs that arrive in between must not look deleted.
+            let isComplete = await hasEverything()
             routines = try await repository.all(userId: userId)
-            plan.prune(
-                validDayIds: Set(routines.flatMap(\.days).map(\.id)), validRoutineIds: Set(routines.map(\.id))
-            )
+            // Right after signing in the list is empty or half there; the weekly plan waits for the rest.
+            if isComplete {
+                plan.prune(
+                    validDayIds: Set(routines.flatMap(\.days).map(\.id)), validRoutineIds: Set(routines.map(\.id))
+                )
+            }
             loadState = .loaded
         } catch {
             if routines.isEmpty { loadState = .failed } else { errorOccurred = true }

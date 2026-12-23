@@ -106,6 +106,16 @@ public final class SyncCoordinator {
         request(.signIn)
     }
 
+    /// Whether what the server has of this account is on the device: false from signing in until the first restore is through.
+    /// Something missing before that is not deleted, only not here yet.
+    public var hasEverything: Bool {
+        get async {
+            guard userId != nil else { return false }
+            guard engine != nil else { return true }
+            return await metadata.snapshot.restoreCompleted
+        }
+    }
+
     /// Rows not yet on the server, shown in the sign-out warning.
     public func unsyncedCount() async -> Int {
         await refreshCounts()

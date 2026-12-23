@@ -93,7 +93,13 @@ struct StoreKitClient: StoreClient {
         var records: [SubscriptionRecord] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let tx) = result, ProProduct.all.contains(tx.productID) else { continue }
-            records.append(Self.record(from: tx, state: tx.revocationDate == nil ? .subscribed : .revoked, willRenew: false, grace: nil, renewalIsKnown: false))
+            // Apple lists a paid period that is over only while its grace period runs. When that ends is not known here, so it
+            // is asked again within a day.
+            let isInGrace = tx.revocationDate == nil && (tx.expirationDate.map { $0 <= .now } ?? false)
+            records.append(Self.record(
+                from: tx, state: tx.revocationDate != nil ? .revoked : isInGrace ? .inGracePeriod : .subscribed, willRenew: false,
+                grace: isInGrace ? .now.addingTimeInterval(86_400) : nil, renewalIsKnown: false
+            ))
         }
         return records
     }

@@ -402,7 +402,11 @@ final class AppContainer {
         guard let modelContainer, let user = await currentUser() else { return nil }
         return RoutineListModel(
             userId: user.id, repository: SwiftDataRoutineRepository(modelContainer: modelContainer),
-            plan: planStore(for: user.id)
+            plan: planStore(for: user.id), hasEverything: { [weak self] in
+                // A guest has no server to wait for.
+                guard let self, !self.isGuest, let sync = self.sync else { return true }
+                return await sync.hasEverything
+            }
         )
     }
 

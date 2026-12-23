@@ -431,6 +431,7 @@ final class ActiveWorkoutModel {
         errorKey = nil
         switch editing.keypad.field {
         case .weight:
+            if let stored = session.set(setId)?.input.weightKg, stored > 0, unit.shows(typed, forKilograms: stored) { return true }
             let kg = (unit.kilograms(from: typed) * 1000).rounded() / 1000
             await run { try await self.session.setWeight(setId, kg: kg) }
         case .reps:

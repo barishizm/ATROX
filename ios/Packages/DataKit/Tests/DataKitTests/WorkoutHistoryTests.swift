@@ -141,6 +141,18 @@ private struct Env {
         #expect(sessions.count == 2)
     }
 
+    @Test func aLoggedSetDoesNotJoinTheSetsToldDuringSetup() async throws {
+        let env = try Env()
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let told = try await env.workouts.start(
+            WorkoutDraft(startedAt: day, endedAt: day, source: .onboarding, exercises: [WorkoutExerciseDraft(ref: bench, sets: [done(80, 5)])]),
+            userId: testUser
+        )
+        let logged = try await env.editor.logSet(ref: bench, input: done(85, 5), on: day.addingTimeInterval(600))
+        #expect(logged != told.id)
+        #expect(try await env.workouts.workout(id: logged)?.isTold == false)
+    }
+
     @Test func loggedHalfStepRirFeedsTheEstimateBetweenItsNeighbours() async throws {
         func e1rm(_ rir: Double) -> Double {
             let input = SetInput.logged(weightKg: 100, reps: 5, rir: rir)

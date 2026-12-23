@@ -107,8 +107,10 @@ final class WorkoutDetailModel {
             return false
         }
         let kg = (weight * 1000).rounded() / 1000
+        let unit = context.unit, shown = unit.value(fromKilograms: kg)
         return await run { try await self.context.editor.editSet(workoutId: self.id, setId: setId) { input in
-            input.weightKg = kg
+            // Only the repetitions were corrected: the weight stays as it was stored.
+            if !unit.shows(shown, forKilograms: input.weightKg) { input.weightKg = kg }
             input.reps = reps
             input.setType = type
             input.isCompleted = true

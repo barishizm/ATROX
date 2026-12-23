@@ -29,7 +29,7 @@ select is((select count(*)::int from pg_class
 select has_index('public', 'workouts', 'workouts_user_id_started_at_idx', 'workouts: (user_id, started_at desc) index');
 select has_index('public', 'sets', 'sets_workout_exercise_id_position_idx', 'sets: (workout_exercise_id, position) index');
 select has_index('public', 'sets', 'sets_user_id_updated_at_idx', 'sets: (user_id, updated_at) index');
-select col_type_is('public', 'sets', 'weight_kg', 'numeric(6,2)', 'sets.weight_kg is numeric(6,2)');
+select col_type_is('public', 'sets', 'weight_kg', 'numeric(7,3)', 'sets.weight_kg keeps grams, so pounds come back as they were typed');
 
 -- A full tree as user A.
 set local role authenticated;

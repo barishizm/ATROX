@@ -24,6 +24,23 @@ import Testing
         return (model, routine.id)
     }
 
+    /// Right after signing in the programs are not on the device yet; the weekly plan must still be there when they are.
+    @Test func theWeeklyPlanWaitsForTheRestore() async throws {
+        let plan = RoutinePlanStore(userId: user, defaults: UserDefaults(suiteName: "routine-\(UUID().uuidString)")!)
+        let day = UUID(), program = UUID()
+        plan.assign(dayId: day, toWeekday: 2)
+        plan.setActive(program)
+        final class Restore { var isDone = false }
+        let restore = Restore()
+        let repo = SwiftDataRoutineRepository(modelContainer: try DataStore.inMemory(), clock: { Date() })
+        let model = RoutineListModel(userId: user, repository: repo, plan: plan) { restore.isDone }
+        await model.load()
+        #expect(plan.dayByWeekday == [2: day] && plan.activeRoutineId == program)
+        restore.isDone = true
+        await model.load()
+        #expect(plan.dayByWeekday.isEmpty && plan.activeRoutineId == nil)
+    }
+
     @Test func threeDayProgramIsBuiltAndPersisted() async throws {
         let (model, _) = try await makeModel()
         for name in ["Push", "Pull", "Legs"] { _ = await model.addDay(name: name) }

@@ -4,6 +4,7 @@
 --   3. A person who is blocked cannot remove the block by turning social off or by blocking back.
 --   4. The shared weekly workout count is counted from the workouts instead of a number that was only sent together
 --      with a shared score.
+--   5. Weights keep three decimals of a kilogram. With two, 135 lb came back from a restore as 135.01 lb.
 -- Not deployed by the run that wrote it; see docs/BLOCKED.md.
 
 -- ================================================================= 1 + 2 · App Store entitlements
@@ -395,3 +396,9 @@ begin
     order by f.status, p.username;
 end
 $function$;
+
+-- ================================================================= 5 · weights to the gram
+-- Rewrites both tables once; give up instead of queueing behind a long transaction, the migration can be run again.
+set local lock_timeout = '10s';
+alter table public.sets alter column weight_kg type numeric(7, 3);
+alter table public.personal_records alter column value type numeric(11, 3);
