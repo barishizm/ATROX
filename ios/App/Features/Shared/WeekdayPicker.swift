@@ -38,6 +38,8 @@ struct WeekdayPicker: View {
                 .accessibilityIdentifier("\(idPrefix)-\(day)")
             }
         }
+        // Seven in a row: beyond this the names would be cut off.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 

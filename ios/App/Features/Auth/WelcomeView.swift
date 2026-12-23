@@ -109,7 +109,8 @@ struct WelcomeExample {
     }
 
     func bodyweight(locale: Locale) -> String {
-        WeightFormat.string(kilograms: Self.athlete.bodyweightKg, unit: scale.unit, locale: locale)
+        let weight = scale.unit.value(fromKilograms: Self.athlete.bodyweightKg)
+        return "\(weight.formatted(.number.precision(.fractionLength(0)).locale(locale))) \(scale.unit.symbol)"
     }
 
     func label(tick: Int, locale: Locale) -> String {
@@ -219,7 +220,7 @@ struct ProviderButtons: View {
             }
             .disabled(model.isBusy)
             .accessibilityIdentifier("welcome-google")
-            SecondaryButton(emailTitle, systemImage: "envelope.fill", action: email)
+            SecondaryButton(emailTitle, systemImage: "envelope.fill") { email() }
                 .disabled(model.isBusy)
                 .accessibilityIdentifier("welcome-email")
             if let error = model.error { AuthErrorBanner(error: error) }

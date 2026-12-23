@@ -123,6 +123,19 @@ import UIKit
         #expect(fixture.container.root.state == .needsOnboarding)
         #expect(drafts.load(userId: account.id)?.step == .account)
         #expect(drafts.load(userId: id) == nil)
+        await fixture.follow()
+        #expect(drafts.load(userId: account.id)?.step == .account, "ending the guest's session leaves the new owner's answers")
+        await fixture.container.signOut()
+        #expect(drafts.load(userId: account.id) == nil, "a real sign-out does not")
+    }
+
+    /// The birth date can be corrected after the terms were accepted: someone under 16 leaves nothing behind.
+    @Test func aBlockedGuestLeavesNoRows() async throws {
+        let (fixture, id) = try await started()
+        #expect(try await fixture.workouts(id) == 1)
+        await fixture.container.eraseBlockedGuest()
+        #expect(try await fixture.workouts(id) == 0)
+        #expect(fixture.container.isGuest, "the date can still be corrected")
     }
 
     @Test func anAccountInUseAsksFirst() async throws {

@@ -34,6 +34,27 @@ public enum LoggedFoods {
 }
 
 extension FoodEntryInput {
+    /// Another amount of the same food; 1 is what was logged.
+    public func scaled(by factor: Double) -> FoodEntryInput {
+        guard factor > 0, factor != 1 else { return self }
+        var copy = self
+        copy.calories *= factor
+        copy.proteinG *= factor
+        copy.carbsG *= factor
+        copy.fatG *= factor
+        copy.grams = grams.map { $0 * factor }
+        copy.items = items.map { item in
+            var item = item
+            item.grams *= factor
+            item.calories *= factor
+            item.proteinG *= factor
+            item.carbsG *= factor
+            item.fatG *= factor
+            return item
+        }
+        return copy
+    }
+
     /// The same food eaten now: new item ids, everything else as it was logged.
     public func again(meal: MealType, eatenAt: Date) -> FoodEntryInput {
         var copy = self

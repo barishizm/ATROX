@@ -22,9 +22,14 @@ enum DebugShowcase {
     static func seed(_ store: ModelContainer, userId: UUID) async throws {
         try await ConsentService(repository: SwiftDataConsentRepository(modelContainer: store)).setAISharing(true, userId: userId)
         let food = SwiftDataNutritionRepository(modelContainer: store)
-        _ = try await food.setTarget(NutritionTargetInput(
-            mode: .auto, values: NutritionTargetValues(calories: 2_150, proteinG: 125, carbsG: 255, fatG: 70), activity: .moderate
-        ), userId: userId)
+        if let profile = await AppContainer.nutritionProfile(userId: userId, in: store), let input = profile.input(everyday: .sedentary) {
+            let plan = WeightPlan(direction: .lose, goalWeightKg: EnergyPlanner.suggestedGoalWeight(for: input, direction: .lose))
+            let values = EnergyPlanner.plan(for: input, wanting: plan).values
+            _ = try await food.setTarget(NutritionTargetInput(mode: .auto, values: values, activity: .sedentary), userId: userId)
+            let basis = TargetRecord.Basis(input: input, values: values, goal: profile.goal)
+            let record = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: .now, basis: basis)
+            _ = try await SwiftDataDiaryRepository(modelContainer: store).add(record.log, userId: userId)
+        }
         let morning = Calendar.current.startOfDay(for: .now)
         let turkish = isTurkish
         let meals = [
@@ -43,6 +48,12 @@ enum DebugShowcase {
         for day in 1...8 {
             _ = try await food.add(FoodEntryInput(
                 eatenAt: morning.addingTimeInterval(-86_400 * Double(day) + 43_200), meal: .lunch, name: meals[1].name, calories: 1_980, proteinG: 118,
+                source: .manual
+            ), userId: userId)
+        }
+        for name in turkish ? ["Izgara somon", "Fırın patates", "Yoğurt"] : ["Grilled salmon", "Baked potatoes", "Yogurt"] {
+            _ = try await food.add(FoodEntryInput(
+                eatenAt: morning.addingTimeInterval(-86_400 + 68_400), meal: .dinner, name: name, calories: 190, proteinG: 14, carbsG: 12, fatG: 8,
                 source: .manual
             ), userId: userId)
         }

@@ -22,6 +22,18 @@ public enum TrainingWeek {
         }
     }
 
+    /// The same week with more or fewer days: the known ones stay as far as they fit. Someone who was never asked for the
+    /// days (none) stays that way.
+    public static func resized(_ days: [Int], to count: Int) -> [Int] {
+        let known = sorted(days)
+        guard !known.isEmpty, count > 0, known.count != count else { return known }
+        guard known.count < count else { return Self.days(for: count, chosen: known) }
+        let more = (suggested(count) + order).filter { !known.contains($0) }
+        var result = known
+        for day in more where result.count < count && !result.contains(day) { result.append(day) }
+        return sorted(result)
+    }
+
     /// The days of a program laid on the week: the chosen weekdays when the count fits, a spread of them when the
     /// program has fewer days, and all of them (the rest of the program stays without a weekday) when it has more.
     public static func days(for count: Int, chosen: [Int]) -> [Int] {

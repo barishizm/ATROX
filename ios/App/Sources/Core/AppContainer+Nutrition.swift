@@ -1,6 +1,7 @@
 import CoachKit
 import DataKit
 import Foundation
+import SwiftData
 
 /// Food tracking wiring of the composition root.
 extension AppContainer {
@@ -22,26 +23,50 @@ extension AppContainer {
     /// The nutrition screen's model; nil without a user or a local store.
     func makeNutritionModel() async -> NutritionModel? {
         guard let modelContainer, let user = await currentUser() else { return nil }
-        let profiles = SwiftDataProfileRepository(modelContainer: modelContainer)
         let measurements = SwiftDataMeasurementRepository(modelContainer: modelContainer)
         let userId = user.id
         let model = NutritionModel(
             userId: userId, repository: SwiftDataNutritionRepository(modelContainer: modelContainer),
             diary: SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() }), measurements: measurements,
             health: health
-        ) {
-            guard let profile = try? await profiles.profile(userId: userId)?.input else { return nil }
-            let weight = try? await measurements.latest(userId: userId)?.input.weightKg
-            let age = Calendar.current.dateComponents([.year], from: profile.birthDate, to: Date()).year ?? 30
-            return NutritionProfile(
-                sex: profile.sex, ageYears: max(age, 10), heightCm: profile.heightCm, weightKg: weight, goal: profile.goal,
-                weeklyFrequency: profile.weeklyFrequency, weightUnit: profile.unitSystem == .imperial ? .pounds : .kilograms
-            )
-        }
+        ) { await Self.nutritionProfile(userId: userId, in: modelContainer) }
         model.onLogged = { [weak self] in self?.rewardsDidLog() }
         model.onHealthConnected = { [weak self] in await self?.healthConnected() }
         return model
     }
+
+    /// What the daily target is calculated from: the profile, the latest weigh-in and four weeks of training.
+    nonisolated static func nutritionProfile(userId: UUID, in store: ModelContainer, now: Date = Date()) async -> NutritionProfile? {
+        guard let profile = try? await SwiftDataProfileRepository(modelContainer: store).profile(userId: userId)?.input else { return nil }
+        let weight = try? await SwiftDataMeasurementRepository(modelContainer: store).latest(userId: userId)?.input.weightKg
+        let calendar = Calendar.current
+        let age = calendar.dateComponents([.year], from: profile.birthDate, to: now).year ?? 30
+        let log = SwiftDataWorkoutRepository(modelContainer: store)
+        let recent = ((try? await log.workouts(userId: userId, from: now.addingTimeInterval(-28 * 86_400), to: now)) ?? []).filter { !$0.isTold }
+        let done = recent.compactMap { workout -> (start: Date, end: Date)? in
+            guard let end = workout.endedAt else { return nil }
+            // Files from other apps often carry no length: such a workout counts as an ordinary hour.
+            let isUntimed = workout.source == .imported && end.timeIntervalSince(workout.startedAt) < 300
+            return (workout.startedAt, isUntimed ? workout.startedAt.addingTimeInterval(3600) : end)
+        }
+        let first = try? await log.finishedDates(userId: userId).last
+        return NutritionProfile(
+            sex: profile.sex, ageYears: max(age, 10), heightCm: profile.heightCm, weightKg: weight, goal: profile.goal,
+            weeklyFrequency: profile.weeklyFrequency, weightUnit: profile.unitSystem == .imperial ? .pounds : .kilograms,
+            training: .from(workouts: done, firstWorkout: first, weeklyFrequency: profile.weeklyFrequency, now: now),
+            trainedDays: Set(done.map { calendar.startOfDay(for: $0.start) })
+        )
+    }
+
+    /// The weight, the profile or the training changed: a calculated target goes along even when nobody opens the diary,
+    /// because the coach and the server read it too.
+    func followNutritionTarget() async {
+        guard let model = await makeNutritionModel() else { return }
+        await model.follow()
+    }
+
+    /// The person changed the profile or weighed in; screens that calculate with it reload.
+    func bodyChanged() { bodyRevision += 1 }
 
     /// The user's food-photo consent; one per user.
     func foodConsent() async -> FoodConsentModel? {

@@ -207,7 +207,10 @@ final class ScreenTourUITests: XCTestCase {
         let app = launch()
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 30)
         shot("diary", after: 1.5)
-        if element("nutrition-quiz", in: app).exists { shot("nutrition-quiz") }
+        if tap("nutrition-target-set", in: app) {
+            shot("nutrition-plan-movement", after: 1.5)
+            if tap("plan-movement-light", in: app) { pages("nutrition-plan", in: app, 2); tap("plan-use", in: app) }
+        }
         app.swipeUp()
         shot("diary-water")
         app.swipeDown()

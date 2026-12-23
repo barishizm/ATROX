@@ -73,6 +73,7 @@ private struct OnboardingContent: View {
         .sheet(isPresented: $showsPaywall, onDismiss: { model.leave(.program) }, content: { PaywallSheet(feature: nil) })
         .onAppear(perform: finishIfDone)
         .onChange(of: model.isFinished) { finishIfDone() }
+        .onChange(of: model.isBlocked, initial: true) { _, blocked in if blocked { Task { await container.eraseBlockedGuest() } } }
         .onChange(of: model.step) { _, step in
             turning?.cancel()
             arrivedAnswered = model.draft.isAnswered(step)
@@ -106,10 +107,10 @@ private struct OnboardingContent: View {
     }
 
     /// The answer stays on the screen for a moment, then the next question comes by itself. VoiceOver keeps the button.
-    private func answered() {
-        guard !voiceOver else { return }
+    /// A page that is fading out may still take a touch: only the one in front counts.
+    private func answered(_ step: OnboardingStep) {
+        guard !voiceOver, model.step == step else { return }
         turning?.cancel()
-        let step = model.step
         turning = Task {
             try? await Task.sleep(for: .milliseconds(420))
             guard !Task.isCancelled, model.step == step else { return }
@@ -169,12 +170,12 @@ private struct OnboardingContent: View {
         switch model.step {
         case .name: NameStepView(model: model)
         case .birthDate: BirthDateStepView(model: model)
-        case .sex: SexStepView(model: model, answered: answered)
+        case .sex: SexStepView(model: model) { answered(.sex) }
         case .units, .body: BodyStepView(model: model)
-        case .experience: ExperienceStepView(model: model, answered: answered)
-        case .goal: GoalStepView(model: model, answered: answered)
+        case .experience: ExperienceStepView(model: model) { answered(.experience) }
+        case .goal: GoalStepView(model: model) { answered(.goal) }
         case .frequency: TrainingDaysStepView(model: model)
-        case .equipment: EquipmentStepView(model: model, answered: answered)
+        case .equipment: EquipmentStepView(model: model) { answered(.equipment) }
         case .focus: FocusStepView(model: model)
         case .limitations: LimitationsStepView(model: model)
         case .terms: TermsStepView(model: model)

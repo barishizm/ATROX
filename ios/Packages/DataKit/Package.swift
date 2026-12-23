@@ -28,6 +28,7 @@ let package = Package(
         .testTarget(
             name: "DataKitTests",
             dependencies: ["DataKit"],
+            resources: [.copy("Fixtures")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )
     ]

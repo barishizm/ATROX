@@ -6,8 +6,8 @@ import SwiftUI
 struct RecipesView: View {
     @Bindable var model: RecipesModel
     let nutrition: NutritionModel
-    /// Opens the nutrition quiz, offered when its kitchen questions were skipped.
-    let onQuiz: (() -> Void)?
+    /// Opens the kitchen questions.
+    let onKitchen: () -> Void
     @State private var openID: String?
     @Environment(AppContainer.self) private var container
     @State private var editing = false
@@ -20,7 +20,7 @@ struct RecipesView: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if container.isAdmin, container.contentRemote != nil { adminBar }
                 if model.preferences == nil {
-                    if let onQuiz { quizCard(onQuiz) }
+                    kitchenCard
                 } else if !model.forYou.isEmpty {
                     forYou
                 }
@@ -98,13 +98,14 @@ struct RecipesView: View {
         .accessibilityIdentifier("recipes-for-you")
     }
 
-    private func quizCard(_ onQuiz: @escaping () -> Void) -> some View {
+    private var kitchenCard: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Label("nutrition.recipes.quiz.title", systemImage: "sparkles")
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text("nutrition.recipes.quiz.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                SecondaryButton("nutrition.recipes.quiz.action", systemImage: "list.bullet.clipboard") { onQuiz() }
+                SecondaryButton("nutrition.recipes.quiz.action", systemImage: "frying.pan") { onKitchen() }
+                    .accessibilityIdentifier("recipes-kitchen")
             }
         }
         .padding(.horizontal, Spacing.md)

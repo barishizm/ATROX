@@ -356,11 +356,15 @@ import Testing
 
     @Test func aGoalUpdateChangesOnlyGoalAndFrequency() async throws {
         let birth = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
-        try await profiles.upsert(ProfileInput(firstName: "Ada", birthDate: birth, heightCm: 170, goal: .generalHealth, weeklyFrequency: 2), userId: user)
+        let before = ProfileInput(
+            firstName: "Ada", birthDate: birth, heightCm: 170, goal: .generalHealth, weeklyFrequency: 2, trainingDays: [3, 6]
+        )
+        try await profiles.upsert(before, userId: user)
         let update = CoachProposal(id: "g", kind: .goalUpdate, data: .object(["goal": .string("muscle_gain"), "weekly_frequency": .number(4)]))
         #expect(try await applier.apply(update) == .goalUpdated)
         let saved = try #require(try await profiles.profile(userId: user)).input
         #expect(saved.goal == .muscleGain && saved.weeklyFrequency == 4 && saved.firstName == "Ada" && saved.heightCm == 170)
+        #expect(saved.trainingDays.count == 4 && Set(saved.trainingDays).isSuperset(of: [3, 6]), "the week grows with the number")
     }
 
     @Test func aGoalUpdateWithoutAProfileFailsCleanly() async throws {

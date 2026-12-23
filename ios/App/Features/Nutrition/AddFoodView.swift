@@ -27,6 +27,8 @@ struct AddFoodView: View {
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var logged: [FoodEntryInput] = []
+    /// This meal on the last day it was logged, to repeat as a whole.
+    @State private var previous: (day: Date, foods: [FoodEntryInput])?
     @State private var isSearching = false
     @State private var searchFailed = false
     @FocusState private var searchFocused: Bool
@@ -46,7 +48,7 @@ struct AddFoodView: View {
     private enum AIAction { case camera, library, text }
     private enum Cover: String, Identifiable { case camera, scanner; var id: String { rawValue } }
     private enum Sheet: Identifiable {
-        case promo, consent, manual, account, analyze(AnalyzeLaunch)
+        case promo, consent, manual, account, analyze(AnalyzeLaunch), portion(FoodEntryInput)
         var id: String {
             switch self {
             case .promo: "promo"
@@ -54,6 +56,7 @@ struct AddFoodView: View {
             case .account: "account"
             case .manual: "manual"
             case .analyze(let launch): "analyze-\(launch.id)"
+            case .portion(let food): "portion-\(food.name)"
             }
         }
     }
@@ -94,15 +97,19 @@ struct AddFoodView: View {
                     .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.md)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                if let undo = model.undo, undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
                 if !searchFocused {
                     PrimaryButton("nutrition.addfood.done") { onClose() }
                         .padding(Spacing.md).accessibilityIdentifier("add-food-done")
                 }
             }
             .dsAnimation(DSMotion.state, value: searchFocused)
+            .dsAnimation(DSMotion.move, value: model.undo?.id)
             .onChange(of: searchFocused) { addedWhileSearching = false }
             .background(DSColor.background.ignoresSafeArea())
             .task { logged = await model.loggedFoods(for: meal) }
+            // Looked up again when the meal is empty again: an undone repeat can be repeated.
+            .task(id: model.entries(for: meal).isEmpty) { previous = await model.previousMeal(meal) }
             .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsText) {
@@ -218,6 +225,8 @@ struct AddFoodView: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let calories = typedCalories { typedRow(calories) }
+            if let previous, searchTerms.isEmpty { repeatCard(previous.day, previous.foods).padding(.bottom, Spacing.md).dsTransition(.opacity) }
             if !shownLogged.isEmpty {
                 section("nutrition.addfood.logged")
                 ForEach(shownLogged, id: \.name) { food in
@@ -241,7 +250,7 @@ struct AddFoodView: View {
             }
             if isSearching {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, Spacing.md)
-            } else if searchFailed || (shownLogged.isEmpty && foods.isEmpty && packaged.isEmpty && searchTerms.count >= 2) {
+            } else if searchFailed || (shownLogged.isEmpty && foods.isEmpty && packaged.isEmpty && searchTerms.count >= 2 && typedCalories == nil) {
                 nothingFound
             }
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error).padding(.top, Spacing.sm) }
@@ -275,14 +284,12 @@ struct AddFoodView: View {
     private func loggedRow(_ food: FoodEntryInput) -> some View {
         let id = "logged-\(food.name)"
         return HStack(spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
+            portionButton(food.name, food: { food.again(meal: meal, eatenAt: model.moment()) }, calories: food.calories) {
                 Text(verbatim: food.name).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                 if let grams = food.grams, grams > 0 {
                     Text(verbatim: "\(Int(grams.rounded())) g").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            Spacer(minLength: Spacing.sm)
-            Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             addButton(food.name, done: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
                 .accessibilityIdentifier("add-food-\(id)")
         }
@@ -293,15 +300,12 @@ struct AddFoodView: View {
     private func commonRow(_ food: CommonFood) -> some View {
         let done = added.contains(food.id)
         return HStack(spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
+            let entry = { food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment()) }
+            portionButton(food.id, food: entry, calories: food.calories) {
                 Text(LocalizedStringKey(food.nameKey)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 Text(LocalizedStringKey(food.servingKey)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
-            Spacer(minLength: Spacing.sm)
-            Text("nutrition.addfood.kcal \(Int(food.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(food.name(in: locale), done: done) {
-                quickAdd(food.id) { food.entryInput(name: food.name(in: locale), meal: meal, eatenAt: model.moment()) }
-            }
+            addButton(food.name(in: locale), done: done) { quickAdd(food.id, input: entry) }
                 .accessibilityIdentifier("add-food-\(food.id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -348,13 +352,87 @@ struct AddFoodView: View {
         .accessibilityLabel(Text(verbatim: "\(LocalizedText.string(done ? "nutrition.addfood.added" : "nutrition.addfood.add", locale: locale)), \(name)"))
     }
 
+    /// The whole row but the "+" opens the amount.
+    private func portionButton(
+        _ id: String, food: @escaping () -> FoodEntryInput, calories: Double, @ViewBuilder title: () -> some View
+    ) -> some View {
+        Button { sheet = .portion(food()) } label: {
+            HStack(spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.xxs, content: title)
+                Spacer(minLength: Spacing.sm)
+                Text("nutrition.addfood.kcal \(Int(calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            }
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("nutrition.portion.hint")
+        .accessibilityIdentifier("add-food-portion-\(id)")
+    }
+
+    private var typedCalories: Int? { TypedCalories.parse(query) }
+
+    private func typedRow(_ calories: Int) -> some View {
+        Button {
+            let name = LocalizedText.string("nutrition.typed.name", locale: locale)
+            quickAdd("typed") { FoodEntryInput(eatenAt: model.moment(), meal: meal, name: name, calories: Double(calories), source: .manual) }
+            query = ""
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "bolt.fill").foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                Text("nutrition.typed.add \(calories)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: 0)
+                Image(systemName: "plus.circle").font(.system(size: 30)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.md).frame(minHeight: 60)
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityIdentifier("add-food-typed")
+    }
+
+    private func repeatCard(_ day: Date, _ foods: [FoodEntryInput]) -> some View {
+        let isYesterday = model.calendar.date(byAdding: .day, value: 1, to: day) == model.calendar.startOfDay(for: model.day)
+        let weekday = WeekdayNames.full(model.calendar.component(.weekday, from: day), locale: locale)
+        let calories = Int(foods.reduce(0) { $0 + $1.calories }.rounded())
+        return Button {
+            guard !added.contains("repeat") else { return }
+            quickAdd("repeat", named: LocalizedText.string("nutrition.repeat.name", locale: locale)) {
+                foods.map { $0.again(meal: meal, eatenAt: model.moment()) }
+            }
+        } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: "arrow.trianglehead.2.clockwise").font(DSFont.title).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(isYesterday ? "nutrition.repeat.yesterday" : "nutrition.repeat.day \(weekday)")
+                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: foods.map(\.name).formatted(.list(type: .and, width: .narrow).locale(locale)))
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(2).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: Spacing.sm)
+                Text("nutrition.addfood.kcal \(calories)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+            }
+            .padding(Spacing.md)
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("add-food-repeat")
+    }
+
     private func quickAdd(_ id: String, input: @escaping () -> FoodEntryInput) {
+        quickAdd(id) { [input()] }
+    }
+
+    private func quickAdd(_ id: String, named name: String? = nil, inputs: @escaping () -> [FoodEntryInput]) {
         guard !added.contains(id) else { return }
         saveFailed = false
         // The check shows at once; it is taken back if the save fails.
         added.insert(id)
         Task {
-            guard await model.save(input()) else {
+            let foods = inputs()
+            guard await model.log(foods, named: name ?? foods.first?.name ?? "") else {
                 added.remove(id)
                 saveFailed = true
                 Haptics.play(.error)
@@ -370,7 +448,7 @@ struct AddFoodView: View {
     private func searchPackaged() async {
         let terms = query.trimmingCharacters(in: .whitespacesAndNewlines)
         searchFailed = false
-        guard terms.count >= 2 else {
+        guard terms.count >= 2, typedCalories == nil else {
             packaged = []
             isSearching = false
             return
@@ -504,6 +582,8 @@ extension AddFoodView {
         switch sheet {
         case .promo:
             FoodProPromoView()
+        case .portion(let food):
+            PortionSheet(food: food) { portion in quickAdd("portion-\(food.name)") { portion } }
         case .account:
             AccountNeededView(pose: .eat, title: "guest.food.title", message: "guest.food.message")
         case .consent:

@@ -13,7 +13,10 @@ final class ProfileEditModel {
     var heightCm: Double
     var experience: Experience
     var goal: Goal
-    var weeklyFrequency: Int
+    /// The weekdays, Monday first. Someone who only ever gave a number sees a spread of that many, and keeps the number until
+    /// they touch a day.
+    private(set) var trainingDays: [Int]
+    private(set) var focusMuscles: [String]
     var equipment: EquipmentAccess
     var limitations: [BodyLimitation]
     var limitationNote: String
@@ -35,7 +38,8 @@ final class ProfileEditModel {
         heightCm = profile.heightCm
         experience = profile.experience
         goal = profile.goal
-        weeklyFrequency = profile.weeklyFrequency
+        trainingDays = profile.trainingDays.isEmpty ? TrainingWeek.suggested(profile.weeklyFrequency) : TrainingWeek.sorted(profile.trainingDays)
+        focusMuscles = profile.focusMuscles
         equipment = profile.equipmentAccess
         let decoded = LimitationCodec.decode(profile.limitations)
         limitations = decoded.areas
@@ -55,7 +59,7 @@ final class ProfileEditModel {
     var canSave: Bool {
         OnboardingRules.isValidFirstName(firstName) && OnboardingRules.isValidLastName(lastName)
             && birthDateCheck == .valid && OnboardingRules.isValidHeight(cm: heightCm)
-            && OnboardingRules.weeklyFrequencyRange.contains(weeklyFrequency)
+            && OnboardingRules.weeklyFrequencyRange.contains(trainingDays.count)
     }
 
     var hasChanges: Bool { input() != base }
@@ -66,6 +70,23 @@ final class ProfileEditModel {
         } else {
             limitations.append(area)
         }
+    }
+
+    func setTrainingDay(_ weekday: Int, _ on: Bool) {
+        var days = Set(trainingDays)
+        if on { days.insert(weekday) } else { days.remove(weekday) }
+        trainingDays = TrainingWeek.sorted(days)
+    }
+
+    /// Adds or removes a muscle; `false` when there is no room for another.
+    func toggleFocus(_ muscle: String) -> Bool {
+        if let index = focusMuscles.firstIndex(of: muscle) {
+            focusMuscles.remove(at: index)
+        } else {
+            guard focusMuscles.count < FocusRules.maximumMuscles else { return false }
+            focusMuscles.append(muscle)
+        }
+        return true
     }
 
     func setNote(_ text: String) { limitationNote = String(text.prefix(OnboardingRules.limitationNoteLimit)) }
@@ -82,7 +103,11 @@ final class ProfileEditModel {
         result.heightCm = heightCm
         result.experience = experience
         result.goal = goal
-        result.weeklyFrequency = weeklyFrequency
+        result.focusMuscles = focusMuscles
+        if !base.trainingDays.isEmpty || trainingDays != TrainingWeek.suggested(base.weeklyFrequency) {
+            result.trainingDays = trainingDays
+            result.weeklyFrequency = trainingDays.count
+        }
         result.equipmentAccess = equipment
         result.limitations = LimitationCodec.encode(limitations, note: limitationNote)
         return result

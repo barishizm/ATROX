@@ -65,12 +65,13 @@ final class TemplateListModel {
         guard !isInstalling else { return nil }
         isInstalling = true
         defer { isInstalling = false }
+        var ids: [UUID] = []
         do {
             let hadPrograms = try await !repository.all(userId: userId).isEmpty
             let installed = try await repository.install(
                 personalized(template), languageCode: languageCode, useAlternatives: useAlternatives, userId: userId)
+            ids.append(installed.id)
             let full = try await repository.routine(id: installed.id) ?? installed
-            var ids = [full.id]
             var names = [full.name]
             if full.days.count > 1 {
                 // Copy first, trim afterwards: trimming the original early would leave the copies without days.
@@ -95,6 +96,8 @@ final class TemplateListModel {
             if !hadPrograms { plan.setActive(ids[0]) }
             return names
         } catch {
+            // Half a program is worse than none: the next touch starts from nothing.
+            for id in ids { try? await repository.delete(id: id) }
             errorOccurred = true
             return nil
         }

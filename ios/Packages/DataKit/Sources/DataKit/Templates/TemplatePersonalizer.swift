@@ -200,24 +200,29 @@ public struct TemplatePersonalizer: Sendable {
         return PersonalizedTemplate(template: template, days: days)
     }
 
-    /// One more set on the exercises that train `muscle` first (up to two a day); a program without any gets one
-    /// exercise for it on up to two days. A muscle the user has to spare is left alone.
+    /// One more set on the exercises that train `muscle` first (up to two a day); a program without any, or
+    /// one whose exercises for it are full already, gets one more exercise for it on up to two days. A muscle the user has to
+    /// spare is left alone.
     private func addSets(
         for muscle: String, to days: inout [PersonalizedDay], equipment: EquipmentAccess, limitations: [BodyLimitation]
     ) {
-        var isTrained = false
+        var isServed = false
         for day in days.indices {
             var added = 0
             for row in days[day].exercises.indices where added < FocusRules.exercisesPerDay {
                 let current = days[day].exercises[row]
                 guard catalog[current.exerciseId]?.primaryMuscles.first == muscle, !current.isUnavailable else { continue }
-                isTrained = true
-                guard !current.isFlagged, current.target.sets < FocusRules.maximumSets else { continue }
+                guard !current.isFlagged else {
+                    isServed = true
+                    continue
+                }
+                guard current.target.sets < FocusRules.maximumSets else { continue }
+                isServed = true
                 days[day].exercises[row] = current.withOneMoreSet()
                 added += 1
             }
         }
-        guard !isTrained, let last = days.indices.last else { return }
+        guard !isServed, let last = days.indices.last else { return }
         for day in Set([days.startIndex, last]).sorted() {
             let used = Set(days[day].exercises.map(\.exerciseId))
             guard let extra = isolation(for: muscle, equipment: equipment, avoiding: Set(limitations), excluding: used) else { return }

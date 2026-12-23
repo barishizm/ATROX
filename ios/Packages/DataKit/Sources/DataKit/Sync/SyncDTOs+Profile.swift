@@ -20,10 +20,11 @@ public struct ProfileDTO: SyncDTO {
     public var equipmentAccess: String
     public var limitations: [String]
     public var locale: String
-    /// `nil` is left out of what is sent and means "the server has no such column yet" when it comes back
-    /// (`ServerSchema.hasTrainingPlanColumns`).
+    /// Neither sent nor read until the server has the columns.
     public var focusMuscles: [String]?
     public var trainingDays: [Int]?
+
+    public static var missingColumns: Set<String> { ServerSchema.hasTrainingPlanColumns ? [] : ["focus_muscles", "training_days"] }
 }
 
 extension UserProfile: SyncableModel {
@@ -35,8 +36,7 @@ extension UserProfile: SyncableModel {
             firstName: firstName, lastName: lastName, birthDate: SyncTime.day(birthDate), sex: sexRaw,
             heightCm: heightCm, unitSystem: unitSystemRaw, experience: experienceRaw, goal: goalRaw,
             weeklyFrequency: weeklyFrequency, equipmentAccess: equipmentAccessRaw, limitations: limitations, locale: locale,
-            focusMuscles: ServerSchema.hasTrainingPlanColumns ? focusMuscles : nil,
-            trainingDays: ServerSchema.hasTrainingPlanColumns ? trainingDays : nil
+            focusMuscles: focusMuscles, trainingDays: trainingDays
         )
     }
 
@@ -54,9 +54,12 @@ extension UserProfile: SyncableModel {
         equipmentAccessRaw = dto.equipmentAccess
         limitations = dto.limitations
         locale = dto.locale
-        // Without the columns the answers live on this device only: a row from the server must not empty them.
-        if let muscles = dto.focusMuscles { focusMuscles = muscles }
-        if let days = dto.trainingDays { trainingDays = days }
+        // Until the app sends them, the answers live on this device only: a server that already has the (empty) columns must
+        // not clear them.
+        // No days means "never sent" too (one is the least anybody can pick).
+        guard ServerSchema.hasTrainingPlanColumns, let days = dto.trainingDays, !days.isEmpty else { return }
+        trainingDays = days
+        focusMuscles = dto.focusMuscles ?? []
     }
 
     public convenience init(syncDTO dto: ProfileDTO) {

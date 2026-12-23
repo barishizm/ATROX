@@ -70,13 +70,22 @@ struct FirstProgramView: View {
         let weekdays = TrainingWeek.days(for: personalized.days.count, chosen: chosen)
         return VStack(alignment: .leading, spacing: Spacing.sm + 4) {
             ForEach(Array(personalized.days.enumerated()), id: \.offset) { index, day in
-                HStack(spacing: Spacing.md) {
-                    Text(verbatim: index < weekdays.count ? WeekdayNames.short(weekdays[index], locale: locale) : "–")
-                        .font(DSFont.headline).foregroundStyle(DSColor.accent)
-                        .frame(minWidth: 40, alignment: .leading)
-                    Text(verbatim: day.name.resolve(languageCode: languageCode)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Spacer(minLength: Spacing.sm)
-                    Text("onboarding.program.exercises \(day.exercises.count)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                let weekday = Text(verbatim: index < weekdays.count ? WeekdayNames.short(weekdays[index], locale: locale) : "–")
+                    .font(DSFont.headline).foregroundStyle(DSColor.accent)
+                let name = Text(verbatim: day.name.resolve(languageCode: languageCode)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                let count = Text("onboarding.program.exercises \(day.exercises.count)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.md) {
+                        weekday.frame(minWidth: 40, alignment: .leading)
+                        name.lineLimit(1)
+                        Spacer(minLength: Spacing.sm)
+                        count.lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        HStack(spacing: Spacing.sm) { weekday; name }
+                        count
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -169,7 +178,7 @@ struct KeepProgressView: View {
                 Text("onboarding.account.skip").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .disabled(auth.isBusy)
+            .disabled(auth.isBusy || container.isLinkingGuest)
             .accessibilityIdentifier("onboarding-account-skip")
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, Spacing.sm)

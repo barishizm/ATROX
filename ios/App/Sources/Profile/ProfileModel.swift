@@ -42,6 +42,8 @@ final class ProfileModel {
     let photos: ProgressPhotoStore
     /// Called after the user added a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
+    /// Called after the profile or a weigh-in changed: calorie target and score are worked out from them.
+    @ObservationIgnored var onBodyChanged: (@MainActor () -> Void)?
     /// Called once the user connected Health, so the first import runs at once.
     @ObservationIgnored var onHealthConnected: (@MainActor () async -> Void)?
     private let now: () -> Date
@@ -123,7 +125,9 @@ final class ProfileModel {
 
     @discardableResult
     func saveProfile(_ input: ProfileInput) async -> Bool {
-        await perform { [self] in profile = try await profiles.upsert(input, userId: userId) }
+        let didSave = await perform { [self] in profile = try await profiles.upsert(input, userId: userId) }
+        if didSave { onBodyChanged?() }
+        return didSave
     }
 
     /// One switch for everything: profile unit system plus the weight and length units in settings.
@@ -169,7 +173,10 @@ final class ProfileModel {
         }
         // Mirror into Health when the user allowed it; a failure there never blocks the local save.
         if didSave, await health.canWriteWeight() { await health.saveWeight(kilograms: weightKg, date: date) }
-        if didSave { onLogged?() }
+        if didSave {
+            onLogged?()
+            onBodyChanged?()
+        }
         return didSave
     }
 
@@ -194,12 +201,13 @@ final class ProfileModel {
     }
 
     func deleteMeasurement(id: UUID) async {
-        await perform { [self] in
+        let didDelete = await perform { [self] in
             try await measurementRepository.delete(id: id)
             photos.delete(userId: userId, measurementId: id)
             photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
+        if didDelete { onBodyChanged?() }
     }
 
     // MARK: Settings

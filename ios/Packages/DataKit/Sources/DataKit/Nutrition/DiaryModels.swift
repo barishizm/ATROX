@@ -9,7 +9,7 @@ import Foundation
 /// | steps       | kcal burned     | steps           |              |           |
 /// | note        |                 |                 | mood         | the note  |
 /// | fast        |                 | planned hours   | plan name    | (`endedAt` is when it ended)  |
-/// | goalWeight  | kilograms       |                 |              |           |
+/// | goalWeight  | goal, kilograms | start, kg       | plan         | basis, see `TargetRecord` |
 public enum DiaryLogKind: String, Sendable, Codable, CaseIterable {
     case water, activity, steps, note, fast
     case goalWeight = "goal_weight"

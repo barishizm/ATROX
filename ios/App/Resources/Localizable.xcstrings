@@ -1545,70 +1545,6 @@
         }
       }
     },
-    "nutrition.goal.fatLoss" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal: lose fat, a moderate deficit with extra protein"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef: yağ kaybı, ılımlı bir açık ve ekstra protein"
-          }
-        }
-      }
-    },
-    "nutrition.goal.generalHealth" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal: general health, calories to maintain your weight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef: genel sağlık, kilonu koruyacak kalori"
-          }
-        }
-      }
-    },
-    "nutrition.goal.muscleGain" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal: build muscle, a moderate calorie surplus"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef: kas kazanımı, ılımlı bir kalori fazlası"
-          }
-        }
-      }
-    },
-    "nutrition.goal.strength" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal: strength, a small surplus to fuel your training"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef: güç, antrenmanı desteklemek için küçük bir fazla"
-          }
-        }
-      }
-    },
     "nutrition.item.grams" : {
       "localizations" : {
         "en" : {
@@ -3079,54 +3015,6 @@
         }
       }
     },
-    "nutrition.target.auto.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on your goal, weight, height, age and how active you are."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefine, kilona, boyuna, yaşına ve ne kadar hareketli olduğuna göre."
-          }
-        }
-      }
-    },
-    "nutrition.target.auto.intro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is your suggested daily target."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önerilen günlük hedefin bu."
-          }
-        }
-      }
-    },
-    "nutrition.target.auto.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculate it for me"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benim için hesapla"
-          }
-        }
-      }
-    },
     "nutrition.target.fromprofile" : {
       "localizations" : {
         "en" : {
@@ -3159,38 +3047,6 @@
         }
       }
     },
-    "nutrition.target.intro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How should ATROX set your daily calories and macros?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX günlük kalori ve makro hedefini nasıl belirlesin?"
-          }
-        }
-      }
-    },
-    "nutrition.target.low" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is a very low target. Talk to a doctor or dietitian before eating this little."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu çok düşük bir hedef. Bu kadar az yemeden önce bir doktora veya diyetisyene danış."
-          }
-        }
-      }
-    },
     "nutrition.target.macrosum" : {
       "localizations" : {
         "en" : {
@@ -3203,22 +3059,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "makrolarından"
-          }
-        }
-      }
-    },
-    "nutrition.target.manual.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type your own calories and macros, for example from a dietitian."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi kalori ve makrolarını gir; örneğin diyetisyenin verdiği değerler."
           }
         }
       }
@@ -3239,54 +3079,6 @@
         }
       }
     },
-    "nutrition.target.minor" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Under 18 the target never includes a calorie deficit."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "18 yaşın altında hedef hiçbir zaman kalori açığı içermez."
-          }
-        }
-      }
-    },
-    "nutrition.target.noweight.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The automatic target needs your weight. Add it under Profile, or enter your target yourself."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otomatik hedef için kilon gerekir. Profil bölümünden ekleyebilir veya hedefi kendin girebilirsin."
-          }
-        }
-      }
-    },
-    "nutrition.target.noweight.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add your weight first"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önce kilonu ekle"
-          }
-        }
-      }
-    },
     "nutrition.target.set" : {
       "localizations" : {
         "en" : {
@@ -3299,70 +3091,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlük hedefi belirle"
-          }
-        }
-      }
-    },
-    "nutrition.target.step1" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily calories"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlük kalori"
-          }
-        }
-      }
-    },
-    "nutrition.target.step1.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many calories should you eat per day?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günde kaç kalori yemeyi hedefliyorsun?"
-          }
-        }
-      }
-    },
-    "nutrition.target.step2" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macros"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Makrolar"
-          }
-        }
-      }
-    },
-    "nutrition.target.step2.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set your protein, carbs and fat in grams."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protein, karbonhidrat ve yağ hedefini gram olarak belirle."
           }
         }
       }
@@ -14449,38 +14177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barkod taramak için Ayarlar'dan kamera erişimine izin ver ya da numarayı aşağıya yaz."
-          }
-        }
-      }
-    },
-    "nutrition.target.activity" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günün"
-          }
-        }
-      }
-    },
-    "nutrition.target.activity.athlete" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Training every day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her gün antrenman"
           }
         }
       }
@@ -27308,23 +27004,6 @@
         }
       }
     },
-    "nutrition.weight.goal.field" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef"
-          }
-        }
-      }
-    },
     "nutrition.weight.field" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27568,13 +27247,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calories: the basal rate from the Mifflin-St Jeor equation (Mifflin et al., Am J Clin Nutr, 1990), multiplied by an activity factor from your weekly training and adjusted for your goal."
+            "value" : "Energy at rest: the Mifflin–St Jeor equation from age 19. For ages 16–18 the Schofield equation (FAO/WHO/UNU, 2004)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalori: Mifflin-St Jeor denkleminden bazal metabolizma hızı (Mifflin ve ark., Am J Clin Nutr, 1990); haftalık antrenmanından gelen aktivite katsayısıyla çarpılır ve hedefine göre ayarlanır."
+            "value" : "Dinlenme enerjisi: Mifflin–St Jeor denklemi, 19 yaş ve üstü. 16–18 yaş için Schofield denklemi (FAO/WHO/UNU, 2004)."
           }
         }
       }
@@ -27585,13 +27264,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein: 1.8 g per kg of body weight (2.0 g when losing fat), in line with sports nutrition guidance (ISSN, 2017). Calories from fat: 25%, and carbs fill the rest."
+            "value" : "Protein: 1.6 g per kg of body weight, 2.0 g while losing weight. Fat gives 25%, carbs fill the rest of the calories."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protein: vücut ağırlığının kg başına 1,8 g'ı (yağ kaybında 2,0 g); spor beslenmesi önerileriyle uyumlu (ISSN, 2017). Yağ kalorinin %25'i, kalanı karbonhidrattır."
+            "value" : "Protein: kilo başına 1,6 g; kilo verirken 2,0 g. Yağ kalorinin %25'i, kalanı karbonhidrat."
           }
         }
       }
@@ -27602,29 +27281,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily calorie split across meals: breakfast 30%, lunch 40%, dinner 25%, snacks 5%."
+            "value" : "The meal shares (breakfast 30%, lunch 40%, dinner 25%, snacks 5%) are only a convenience; what counts is the day's total."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öğün bütçeleri: günlük kalorinin %30'u kahvaltı, %40'ı öğle, %25'i akşam, %5'i ara öğün."
+            "value" : "Öğün payları (kahvaltı %30, öğle %40, akşam %25, ara öğün %5) yalnızca bir kolaylıktır; günün toplamı önemlidir."
           }
         }
       }
     },
     "nutrition.sources.water" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Water goal: 35 ml per kg of body weight in whole glasses (2 L without a weight), a common rule of thumb in line with the European reference values. Burned calories: 0.04 kcal per step, a rough average for walking."
+            "value" : "Water: 1.75 L of drinks for women, 2 L for everyone else. The rest comes from food. Drink more on days you sweat."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su hedefi: kg başına 35 ml, tam bardaklara yuvarlanır (kilo yoksa 2 L); Avrupa referans değerleriyle uyumlu, yaygın bir pratik kural. Yakılan kalori: adım başına 0,04 kcal, yürüyüş için kaba bir ortalama."
+            "value" : "Su: içecek olarak kadınlarda 1,75 L, diğer herkeste 2 L. Kalan su yiyeceklerden gelir. Terlediğin günlerde fazlasını iç."
           }
         }
       }
@@ -27635,13 +27315,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Targets never go below 1500 kcal (men) or 1200 kcal (others) and include no calorie deficit under 18. Ask a doctor or dietitian if you have a medical condition."
+            "value" : "Under 18 and at a low weight the target includes no deficit. Ask a doctor or dietitian if you have a medical condition."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedefler erkeklerde 1500, diğerlerinde 1200 kcal'in altına inmez ve 18 yaş altında kalori açığı içermez. Sağlık sorunun varsa doktora veya diyetisyene danış."
+            "value" : "18 yaş altında ve düşük kiloda hedef kalori açığı içermez. Bir sağlık sorunun varsa doktora veya diyetisyene danış."
           }
         }
       }
@@ -27663,17 +27343,18 @@
       }
     },
     "nutrition.sources.open.protein" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISSN position stand, 2017"
+            "value" : "Morton et al., 2018"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISSN görüş bildirisi, 2017"
+            "value" : "Morton ve ark., 2018"
           }
         }
       }
@@ -27690,40 +27371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EFSA su referans değerleri, 2010"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.skip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip for now"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdilik atla"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.restart" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redo the quiz"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testi yeniden yap"
           }
         }
       }
@@ -27813,40 +27460,6 @@
         }
       }
     },
-    "nutrition.quiz.goalweight.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's your goal weight?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedef kilon kaç?"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.pace.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How fast do you want to go?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne kadar hızlı ilerlemek istersin?"
-          }
-        }
-      }
-    },
     "nutrition.quiz.pace.gentle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27860,23 +27473,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rahat"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.pace.gentle.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smaller change, easier to keep up"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük fark, sürdürmesi kolay"
           }
         }
       }
@@ -27898,23 +27494,6 @@
         }
       }
     },
-    "nutrition.quiz.pace.steady.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right for most people"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çoğu kişi için uygun"
-          }
-        }
-      }
-    },
     "nutrition.quiz.pace.fast" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27928,176 +27507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İddialı"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.pace.fast.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faster results, needs more discipline"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha hızlı sonuç, daha fazla disiplin ister"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How active is your day?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günün ne kadar hareketli geçiyor?"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.sedentary" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostly sitting"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çoğunlukla oturarak"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.sedentary.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desk job, little walking"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masa başı, az yürüyüş"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.light" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lightly active"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Biraz hareketli"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.light.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some walking around"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ara sıra yürüyüş"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.moderate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On my feet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayaktayım"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.moderate.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standing or walking much of the day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günün çoğunda ayakta ya da yürüyorum"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.active" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Very active"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çok hareketli"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.activity.active.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Physical work or a lot of sport"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fiziksel iş ya da bol spor"
           }
         }
       }
@@ -28136,23 +27545,6 @@
         }
       }
     },
-    "nutrition.quiz.cooking.beginner.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simple recipes, please"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basit tarifler olsun"
-          }
-        }
-      }
-    },
     "nutrition.quiz.cooking.comfortable" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28170,23 +27562,6 @@
         }
       }
     },
-    "nutrition.quiz.cooking.comfortable.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Most recipes are fine"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çoğu tarif olur"
-          }
-        }
-      }
-    },
     "nutrition.quiz.cooking.expert" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28200,23 +27575,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yemek yapmayı severim"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.cooking.expert.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bring on the challenge"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zorlu tariflere hazırım"
           }
         }
       }
@@ -28353,74 +27711,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vegan"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.plan.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your daily plan"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlük planın"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.plan.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculated for you. Change any value you like."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senin için hesaplandı. İstediğin değeri değiştirebilirsin."
-          }
-        }
-      }
-    },
-    "nutrition.quiz.plan.note" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can change this any time from the ⋯ menu."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu istediğin zaman ⋯ menüsünden değiştirebilirsin."
-          }
-        }
-      }
-    },
-    "nutrition.quiz.plan.start" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start tracking"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takibe başla"
           }
         }
       }
@@ -41763,6 +41053,1247 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Örnek kişi: 30 yaşında, %1$@. Bu setle benzer 100 salon kullanıcısından %2$lld kişiyi geçer. Cetveli çevir."
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do you spend the day outside training?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman dışında günün nasıl geçiyor?"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workouts are counted separately, so leave them out here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlarını ayrıca sayıyoruz, burada düşünme."
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.sedentary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly sitting"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çoğunlukla oturarak"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.sedentary.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desk, school, driving"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa başı, okul, direksiyon"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly on my feet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz ayakta"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.light.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short walks, things around the house"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa yürüyüşler, ev işleri"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.moderate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly on my feet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çoğunlukla ayakta"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.moderate.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shop floor, waiting tables, teaching"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mağaza, servis, öğretmenlik"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Physical work"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedensel iş"
+          }
+        }
+      }
+    },
+    "nutrition.plan.movement.active.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Construction, moving, farm work"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnşaat, taşıma, tarla"
+          }
+        }
+      }
+    },
+    "nutrition.quiz.goalweight.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef kilo"
+          }
+        }
+      }
+    },
+    "nutrition.plan.dial.lose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lose"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo ver"
+          }
+        }
+      }
+    },
+    "nutrition.plan.dial.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koru"
+          }
+        }
+      }
+    },
+    "nutrition.plan.dial.gain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo al"
+          }
+        }
+      }
+    },
+    "nutrition.plan.dial.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should your weight do?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon ne yapsın?"
+          }
+        }
+      }
+    },
+    "nutrition.plan.pace.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weight stays where it is."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon olduğu yerde kalır."
+          }
+        }
+      }
+    },
+    "nutrition.plan.pace.lose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You lose about %@ a week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftada yaklaşık %@ verirsin."
+          }
+        }
+      }
+    },
+    "nutrition.plan.pace.gain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You gain about %@ a week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftada yaklaşık %@ alırsın."
+          }
+        }
+      }
+    },
+    "nutrition.plan.weeks %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$lld–%2$lld weeks. Weight does not change in a straight line, so this is a range."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık %1$lld–%2$lld hafta. Kilo düz bir çizgide değişmez, bu yüzden bir aralık veriyoruz."
+          }
+        }
+      }
+    },
+    "nutrition.plan.guard.minor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 18 we set no weight-loss target: eating enough matters while you grow."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18 yaşın altında kilo verme hedefi vermiyoruz: büyürken yeterince yemen önemli."
+          }
+        }
+      }
+    },
+    "nutrition.plan.guard.underweight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weight is already low for your height, so we set no weight-loss target."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon boyuna göre zaten düşük, bu yüzden kilo verme hedefi vermiyoruz."
+          }
+        }
+      }
+    },
+    "nutrition.plan.guard.floor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We kept the number at the safe minimum. For anything lower, talk to a doctor or dietitian."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayıyı güvenli alt sınırda tuttuk. Daha azı için doktora veya diyetisyene danış."
+          }
+        }
+      }
+    },
+    "nutrition.plan.guard.deficit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We suggest nothing faster: the deficit stays within 750 kcal a day, the loss within one percent of your weight a week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha hızlısını önermiyoruz: açık günde 750 kcal'i, kayıp haftada kilonun yüzde birini geçmez."
+          }
+        }
+      }
+    },
+    "nutrition.plan.why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where does this number come from?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayı nereden geliyor?"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.resting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your body at rest"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenirken bedenin"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.everyday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your everyday movement"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündelik hareketin"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workouts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanların"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For your goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin için"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.resting.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your heart, brain and muscles use this even if you lie down all day. Worked out from your weight, height, age and sex (Mifflin–St Jeor, 1990)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalbin, beynin ve kasların bütün gün yatsan da bunu kullanır. Kilon, boyun, yaşın ve cinsiyetinden hesaplanır (Mifflin–St Jeor, 1990)."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.resting.young" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your heart, brain and muscles use this even if you lie down all day. Worked out from your weight with the formula for people up to 18 (Schofield, FAO 2004)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalbin, beynin ve kasların bütün gün yatsan da bunu kullanır. 18 yaşına kadar geçerli formülle, kilondan hesaplanır (Schofield, FAO 2004)."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.everyday.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking, standing, working. Training is not part of it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yürümek, ayakta durmak, iş yapmak. Antrenman bunun içinde değil."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.training.measured %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the last four weeks you trained %lld minutes a week on average. We spread it over all days and put it in your target, so there is nothing to add on training days."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dört haftada haftada ortalama %lld dakika antrenman yaptın. Günlere eşit dağıtıp hedefine ekledik; antrenman günü ayrıca eklemene gerek yok."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.training.planned %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes a week from your plan. Once you have four weeks of workouts we use the real ones. It is in your target already, so there is nothing to add on training days."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planına göre haftada %lld dakika. Dört haftalık kaydın olunca gerçek antrenmanlarını kullanacağız. Hedefinin içinde; antrenman günü ayrıca eklemene gerek yok."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.goal.less" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To lose weight you eat a little less than you use."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo vermek için kullandığından biraz az yersin."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.goal.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To gain weight you eat a little more than you use."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo almak için kullandığından biraz fazla yersin."
+          }
+        }
+      }
+    },
+    "nutrition.plan.disclaimer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an estimate, not medical advice. If you are pregnant or breastfeeding, or have an eating disorder or a medical condition, set your target with your doctor."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bir tahmindir, tıbbi tavsiye değildir. Hamileysen, emziriyorsan, yeme bozukluğun ya da bir hastalığın varsa hedefini doktorunla belirle."
+          }
+        }
+      }
+    },
+    "nutrition.target.floor %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We don't save anything under %lld kcal. That is what your body uses at rest and the lower limit in health guidelines. If you need less, follow it with your doctor or dietitian."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal'in altını kaydetmiyoruz. Bu, vücudunun dinlenirken kullandığı miktar ve sağlık kılavuzlarının alt sınırı. Daha azı gerekiyorsa doktorunla ya da diyetisyeninle takip et."
+          }
+        }
+      }
+    },
+    "nutrition.target.floor.minor %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 18 we don't save anything under %lld kcal: that is what it takes to keep your weight."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18 yaşın altında %lld kcal'in altını kaydetmiyoruz: kilonu korumak için gereken miktar bu."
+          }
+        }
+      }
+    },
+    "nutrition.target.moved %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your target moved: %1$lld → %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin değişti: %1$lld → %2$lld"
+          }
+        }
+      }
+    },
+    "nutrition.target.newgoal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal changed, check your target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amacın değişti, hedefine bak"
+          }
+        }
+      }
+    },
+    "nutrition.target.outdated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Our calculation is new, check your target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabımız yenilendi, hedefine bak"
+          }
+        }
+      }
+    },
+    "nutrition.target.trained" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout is in your target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü antrenman hedefine dahil"
+          }
+        }
+      }
+    },
+    "nutrition.change.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your target moved with you"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin seninle birlikte değişti"
+          }
+        }
+      }
+    },
+    "nutrition.change.reached.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You reached your goal weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef kilona vardın"
+          }
+        }
+      }
+    },
+    "nutrition.change.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
+    "nutrition.change.undo %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to %lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal'e geri dön"
+          }
+        }
+      }
+    },
+    "nutrition.change.reason.goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Because you reached your goal weight, the target now keeps it there."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef kilona vardığın için artık kilonu koruyan miktarı gösteriyoruz."
+          }
+        }
+      }
+    },
+    "nutrition.change.reason.weight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weight went from %@ to %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon %@ yerine %@."
+          }
+        }
+      }
+    },
+    "nutrition.change.reason.training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You train %2$lld minutes a week, before it was %1$lld."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftada %lld dakika yerine %lld dakika antrenman yapıyorsun."
+          }
+        }
+      }
+    },
+    "nutrition.change.reason.profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height, age or sex changed in your profile."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilindeki boy, yaş veya cinsiyet değişti."
+          }
+        }
+      }
+    },
+    "nutrition.kitchen.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your kitchen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutfak tercihlerin"
+          }
+        }
+      }
+    },
+    "nutrition.sources.training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts: resistance training counts 3.5 MET. We take off the resting share and multiply by your minutes and weight."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman: direnç antrenmanı 3,5 MET. Dinlenme payını çıkarıp dakikalarınla ve kilonla çarparız."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compendium of Physical Activities, 2011"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiziksel Aktivite Kompendiyumu, 2011"
+          }
+        }
+      }
+    },
+    "nutrition.sources.limits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits: the target never goes below 1200 kcal for women, 1500 kcal for everyone else, or your energy at rest; the deficit is at most 750 kcal a day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınırlar: hedef kadınlarda 1200, diğer herkeste 1500 kcal'in ve dinlenme enerjinin altına inmez; açık günde 750 kcal'i geçmez."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.limits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AHA/ACC/TOS guideline, 2013"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AHA/ACC/TOS kılavuzu, 2013"
+          }
+        }
+      }
+    },
+    "nutrition.sources.forecast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time to your goal is a range, because weight change slows down over time."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre tahmini bir aralıktır, çünkü kilo değişimi zamanla yavaşlar."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.forecast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hall et al., 2011"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hall ve ark., 2011"
+          }
+        }
+      }
+    },
+    "profile.edit.focus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus muscles"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odak kaslar"
+          }
+        }
+      }
+    },
+    "profile.edit.focus.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanced"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengeli"
+          }
+        }
+      }
+    },
+    "profile.edit.focus.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick up to three muscles. Programs you set up from now on give them more sets; the ones you have stay as they are."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla üç kas seç. Yeni kuracağın programlar bu kaslara daha çok set verir; var olan programların değişmez."
+          }
+        }
+      }
+    },
+    "nutrition.portion.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porsiyon"
+          }
+        }
+      }
+    },
+    "nutrition.portion.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to change the amount"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porsiyonu değiştirmek için dokun"
+          }
+        }
+      }
+    },
+    "nutrition.undo.added %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ added"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eklendi"
+          }
+        }
+      }
+    },
+    "nutrition.undo.deleted %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ deleted"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ silindi"
+          }
+        }
+      }
+    },
+    "nutrition.typed.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick calories"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı kalori"
+          }
+        }
+      }
+    },
+    "nutrition.typed.add %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal ekle"
+          }
+        }
+      }
+    },
+    "nutrition.repeat.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğün"
+          }
+        }
+      }
+    },
+    "nutrition.repeat.yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as yesterday"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünkü gibi"
+          }
+        }
+      }
+    },
+    "nutrition.repeat.day %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ günkü gibi"
+          }
+        }
+      }
+    },
+    "nutrition.summary.burned.why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The movement Apple Health measured today. Your target already includes your everyday movement and your workouts, so there is no need to eat this number on top."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık'ın bugün için ölçtüğü hareket. Hedefin gündelik hareketini ve antrenmanlarını zaten içeriyor; bu sayıyı ayrıca yemene gerek yok."
+          }
+        }
+      }
+    },
+    "nutrition.target.togo %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to your goal weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef kilona %@ kaldı"
+          }
+        }
+      }
+    },
+    "nutrition.plan.journey.start %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç %@"
+          }
+        }
+      }
+    },
+    "nutrition.plan.journey.now %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi %@"
           }
         }
       }

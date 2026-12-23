@@ -42,6 +42,9 @@ final class AppContainer {
     var guestLinkFailed = false
     /// What was logged without an account is in the account now.
     var guestLinkDone = false
+    /// Rows are on their way from the guest to an account: nothing else may end or finish the setup meanwhile.
+    var isLinkingGuest: Bool { guestLinks > 0 }
+    var guestLinks = 0
     var guestEraseFailed = false
     var isAccountSheetOpen = false
     /// Opens the import of another app's log, with the file when the app was opened with one.
@@ -58,6 +61,8 @@ final class AppContainer {
     @ObservationIgnored var healthImporter: HealthAutoImporter?
     /// Goes up when weigh-ins were imported from Health; part of `dataRevision`, so open screens reload.
     private(set) var healthRevision = 0
+    /// Goes up with every weigh-in and profile edit made in the app; part of `dataRevision`.
+    var bodyRevision = 0
     /// Goes up when Health's burned energy changed; only the Calories figure follows it (it changes every few minutes
     /// with a watch, too often to reload every screen).
     private(set) var healthEnergyRevision = 0
@@ -121,10 +126,12 @@ final class AppContainer {
     /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
     /// it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
-        DataRevision(history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, day: today, programs: programRevision)
+        DataRevision(
+            history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, body: bodyRevision, day: today, programs: programRevision
+        )
     }
 
-    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let day: Date; let programs: Int }
+    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let body: Int; let day: Date; let programs: Int }
 
     /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
     var programRevision = 0
@@ -232,16 +239,17 @@ final class AppContainer {
 
     /// The session ended without the user asking (expired, revoked, cancelled password reset): the same cleanup as a
     /// sign-out, except that rows the server has not received stay on the device. Runs once per open session.
-    func sessionEndedExternally() async {
+    /// `keepsDraft`: a guest becomes the owner of an account in the middle of the setup, and goes on where they are.
+    func sessionEndedExternally(keepsDraft: Bool = false) async {
         cachedUser = nil
         adminAccess = .none
         guard sessionIsOpen else { return }
         sessionIsOpen = false
-        await endSession(wipesUnsyncedData: false)
+        await endSession(wipesUnsyncedData: false, keepsDraft: keepsDraft)
     }
 
     /// Everything that belongs to the signed-in user and must not outlive the session.
-    private func endSession(wipesUnsyncedData: Bool) async {
+    private func endSession(wipesUnsyncedData: Bool, keepsDraft: Bool = false) async {
         cachedUser = nil
         analysisProfileModel = nil
         adminAccess = .none
@@ -262,7 +270,7 @@ final class AppContainer {
         coachConsentState = nil
         foodConsentState = nil
         rewards.reset()
-        UserDefaultsOnboardingDraftStore().clearAll()
+        if !keepsDraft { guestStore.drafts.clearAll() }
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
         // The trial reminder stays: the subscription belongs to the Apple Account and charges after a sign-out too.
@@ -358,11 +366,11 @@ final class AppContainer {
     func makeOnboardingModel() async -> OnboardingViewModel? {
         guard let modelContainer, let user = await currentUser() else { return nil }
         #if DEBUG
-        if let draft = DebugScreens.onboardingDraft { UserDefaultsOnboardingDraftStore().save(draft, userId: user.id) }
+        if let draft = DebugScreens.onboardingDraft { guestStore.drafts.save(draft, userId: user.id) }
         #endif
         let model = OnboardingViewModel(
             userId: user.id,
-            store: UserDefaultsOnboardingDraftStore(),
+            store: guestStore.drafts,
             profiles: SwiftDataProfileRepository(modelContainer: modelContainer),
             measurements: SwiftDataMeasurementRepository(modelContainer: modelContainer),
             consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),

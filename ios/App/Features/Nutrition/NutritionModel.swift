@@ -2,7 +2,7 @@ import DataKit
 import Foundation
 import Observation
 
-/// What the automatic target needs from the profile and the latest weigh-in.
+/// What the target needs from the profile, the latest weigh-in and the training log.
 struct NutritionProfile: Sendable, Equatable {
     var sex: Sex
     var ageYears: Int
@@ -11,19 +11,22 @@ struct NutritionProfile: Sendable, Equatable {
     var goal: Goal
     var weeklyFrequency: Int
     var weightUnit: WeightUnit = .kilograms
+    /// Nil: only the plan is known, no training yet.
+    var training: TrainingLoad?
+    /// Start-of-day of the days with a workout in the last four weeks.
+    var trainedDays: Set<Date> = []
 
-    /// The automatic target; nil until there is a weight.
-    var autoTarget: NutritionTargetValues? { autoTarget(activity: activity) }
+    var isMinor: Bool { ageYears < EnergyPlanner.adultAge }
 
-    func autoTarget(activity: ActivityLevel) -> NutritionTargetValues? {
-        guard let weightKg else { return nil }
-        return NutritionTargetCalculator.target(for: .init(
-            sex: sex, ageYears: ageYears, heightCm: heightCm, weightKg: weightKg, goal: goal,
-            activity: activity
-        ))
+    /// Nil until there is a weight.
+    func input(everyday: ActivityLevel) -> EnergyPlanner.Input? { weightKg.map { input(weightKg: $0, everyday: everyday) } }
+
+    func input(weightKg: Double, everyday: ActivityLevel) -> EnergyPlanner.Input {
+        .init(
+            sex: sex, ageYears: ageYears, heightCm: heightCm, weightKg: weightKg, everyday: everyday,
+            training: training ?? .from(workouts: [], firstWorkout: nil, weeklyFrequency: weeklyFrequency, now: .distantPast)
+        )
     }
-
-    var activity: ActivityLevel { ActivityLevel.from(weeklyFrequency: weeklyFrequency) }
 }
 
 /// The nutrition screen: one day's entries against the user's target.
@@ -35,7 +38,10 @@ final class NutritionModel {
     /// The diary was left open on what was today at the time, not on a day somebody picked: after midnight it moves on.
     @ObservationIgnored private var followsToday = true
     private(set) var summary: NutritionDay = .empty
-    private(set) var target: NutritionTargetInput?
+    var target: NutritionTargetInput?
+    /// The plan behind the target, and the diary row it is kept in.
+    var record: TargetRecord?
+    @ObservationIgnored var recordId: UUID?
     var profile: NutritionProfile?
     /// The shown day's water and note logs, oldest first.
     var dayLogs: [DiaryLogSnapshot] = []
@@ -45,6 +51,8 @@ final class NutritionModel {
     var weights: [MeasurementSnapshot] = []
     /// Start-of-day of every day with food logged, for the streak.
     private(set) var trackedDays: Set<Date> = []
+    /// The last food added or deleted, while it can be taken back.
+    var undo: FoodUndo?
     private(set) var isLoading = true
     private(set) var failed = false
     /// AI analyses left today, known after the first analysis (the server counts).
@@ -54,7 +62,7 @@ final class NutritionModel {
     /// Whether the user was already shown the Health permission sheet for energy.
     private(set) var askedHealthEnergy = false
 
-    @ObservationIgnored private let repository: any NutritionRepository
+    @ObservationIgnored let repository: any NutritionRepository
     @ObservationIgnored let diary: (any DiaryRepository)?
     @ObservationIgnored let health: (any HealthService)?
     @ObservationIgnored let healthConnection: HealthConnection
@@ -108,7 +116,7 @@ final class NutritionModel {
         await reloadDiary()
         await reloadBurned()
         do {
-            target = try await repository.target(userId: userId)
+            try await reloadTarget()
             try await reloadDay()
             try await reloadTrackedDays()
         } catch {
@@ -133,18 +141,32 @@ final class NutritionModel {
         try? await reloadDay()
     }
 
-    func save(_ input: FoodEntryInput) async -> Bool {
+    func save(_ input: FoodEntryInput) async -> Bool { await add(input) != nil }
+
+    /// Saves a food and says which entry it became, so it can be taken back.
+    func add(_ input: FoodEntryInput) async -> FoodEntrySnapshot? {
         do {
-            _ = try await repository.add(input, userId: userId)
+            let saved = try await repository.add(input, userId: userId)
             // Show the day the food was eaten on.
             if !calendar.isDate(input.eatenAt, inSameDayAs: day) { day = input.eatenAt }
             try await reloadDay()
             try await reloadTrackedDays()
             onLogged?()
-            return true
+            return saved
         } catch {
-            return false
+            return nil
         }
+    }
+
+    /// The same meal of the last day it was logged on, up to a week back; empty when the shown day has it already.
+    func previousMeal(_ meal: MealType) async -> (day: Date, foods: [FoodEntryInput])? {
+        guard entries(for: meal).isEmpty else { return nil }
+        let end = calendar.startOfDay(for: day)
+        guard let start = calendar.date(byAdding: .day, value: -7, to: end),
+              let found = try? await repository.entries(userId: userId, from: start, to: end).filter({ $0.input.meal == meal }),
+              let last = found.last else { return nil }
+        let foods = found.filter { calendar.isDate($0.input.eatenAt, inSameDayAs: last.input.eatenAt) }.map(\.input)
+        return (calendar.startOfDay(for: last.input.eatenAt), foods)
     }
 
     /// What was logged before, best guess for `meal` first.
@@ -169,16 +191,6 @@ final class NutritionModel {
             try await repository.delete(id: id)
             try await reloadDay()
             try await reloadTrackedDays()
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    @discardableResult
-    func setTarget(_ input: NutritionTargetInput) async -> Bool {
-        do {
-            target = try await repository.setTarget(input, userId: userId)
             return true
         } catch {
             return false

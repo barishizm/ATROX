@@ -127,12 +127,11 @@ struct NutritionModelTests {
         let model = try make(now: now)
         await model.load()
         #expect(model.target == nil && model.caloriesLeft == nil)
-        let auto = try #require(model.profile?.autoTarget)
-        await model.setTarget(NutritionTargetInput(mode: .auto, values: auto, activity: .moderate))
+        #expect(await model.useTyped(NutritionTargetValues(calories: 2600, proteinG: 150, carbsG: 300, fatG: 80)))
         #expect(await model.save(entry("Oats", kcal: 400, at: now)))
         #expect(await model.save(entry("Chicken", kcal: 600, at: now.addingTimeInterval(-600))))
         #expect(model.summary.calories == 1000)
-        #expect(model.caloriesLeft == Double(auto.calories) - 1000)
+        #expect(model.caloriesLeft == 1600)
         #expect(model.entries(for: .lunch).count == 2)
     }
 
@@ -211,18 +210,6 @@ struct NutritionModelTests {
         #expect(await model.save(entry("", kcal: 100, at: Date())) == false)
     }
 
-    @Test func profileWithoutWeightHasNoAutoTarget() {
-        let profile = NutritionProfile(sex: .female, ageYears: 25, heightCm: 165, weightKg: nil, goal: .fatLoss, weeklyFrequency: 3)
-        #expect(profile.autoTarget == nil)
-        #expect(profile.activity == .moderate)
-    }
-
-    @Test func theTargetFollowsTheAnsweredActivity() throws {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
-        let sitting = try #require(profile.autoTarget(activity: .sedentary)), guessed = try #require(profile.autoTarget)
-        #expect(sitting.calories < guessed.calories && profile.autoTarget(activity: .moderate) == guessed)
-    }
-
     @Test func numbersAreWrittenForTheAppsLanguage() {
         #expect(NumberField.format(12.5, locale: Locale(identifier: "tr_TR")) == "12,5")
         #expect(NumberField.format(1234, locale: Locale(identifier: "en_US")) == "1234")
@@ -236,27 +223,5 @@ struct FoodConsentStateTests {
         #expect(FoodConsentModel.state(for: .declined) == .declined)
         #expect(FoodConsentModel.state(for: .notAsked) == .needed)
         #expect(FoodConsentModel.state(for: .outdated(previous: true)) == .needed)
-    }
-}
-
-@MainActor
-struct NutritionQuizStepsTests {
-    @Test func startsWithTheFirstUnansweredQuestion() {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.goalWeight, .pace, .activity, .cooking, .time, .diet, .plan])
-    }
-
-    @Test func asksWeightOnlyWhenSignUpHasNone() {
-        let profile = NutritionProfile(sex: .female, ageYears: 25, heightCm: 165, weightKg: nil, goal: .generalHealth, weeklyFrequency: 3)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.weight, .activity, .cooking, .time, .diet, .plan])
-    }
-
-    @Test func goalWeightDefaultsToAWheelStep() {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 83, goal: .fatLoss, weeklyFrequency: 4)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.step == .goalWeight && flow.goalWeight == 74.5)
-        #expect(flow.goalWeight * 2 == (flow.goalWeight * 2).rounded())
     }
 }

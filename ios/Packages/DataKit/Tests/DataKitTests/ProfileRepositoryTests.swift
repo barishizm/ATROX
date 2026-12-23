@@ -118,24 +118,35 @@ import Testing
         #expect(saved.input.trainingDays == [2, 4, 7])
     }
 
-    @Test func aServerWithoutTheColumnsGetsNoneAndEmptiesNothing() throws {
-        let row = UserProfile(userId: testUser, input: input())
-        let sent = try SyncCoding.encode(row.makeDTO())
+    @Test func onlyColumnsTheServerHasAreSent() throws {
+        let sent = try SyncCoding.encode(UserProfile(userId: testUser, input: input()).makeDTO())
         #expect(sent.keys.contains("focus_muscles") == ServerSchema.hasTrainingPlanColumns)
         #expect(sent.keys.contains("training_days") == ServerSchema.hasTrainingPlanColumns)
+        #expect(sent["last_name"] == .null, "a known column that is empty is still cleared")
+    }
+
+    /// Between the migration and the release that sends the answers, the server answers with empty columns.
+    @Test func aServerRowDoesNotEmptyAnswersThatWereNeverSent() {
+        let row = UserProfile(userId: testUser, input: input())
         var answer = row.makeDTO()
+        answer.focusMuscles = []
+        answer.trainingDays = []
+        answer.weeklyFrequency = 5
+        row.apply(answer)
+        #expect(row.weeklyFrequency == 5)
+        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7])
         answer.focusMuscles = nil
         answer.trainingDays = nil
         row.apply(answer)
-        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7])
+        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7], "a server without the columns")
     }
 
-    @Test func aServerWithTheColumnsWins() {
-        let row = UserProfile(userId: testUser, input: input())
-        var answer = row.makeDTO()
-        answer.focusMuscles = ["chest"]
-        answer.trainingDays = []
-        row.apply(answer)
-        #expect(row.focusMuscles == ["chest"] && row.trainingDays.isEmpty)
+    @Test func aWeekGrowsAndShrinksAroundTheKnownDays() {
+        #expect(TrainingWeek.resized([2, 4, 7], to: 3) == [2, 4, 7])
+        #expect(TrainingWeek.resized([2, 4, 7], to: 5).count == 5)
+        #expect(Set(TrainingWeek.resized([2, 4, 7], to: 5)).isSuperset(of: [2, 4, 7]))
+        #expect(Set([2, 4, 7]).isSuperset(of: TrainingWeek.resized([2, 4, 7], to: 2)))
+        #expect(TrainingWeek.resized([2, 4, 7], to: 7) == TrainingWeek.order)
+        #expect(TrainingWeek.resized([], to: 4).isEmpty, "never asked")
     }
 }

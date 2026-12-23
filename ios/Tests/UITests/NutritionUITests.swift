@@ -44,6 +44,58 @@ final class NutritionUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    /// Two questions at most stand between the diary and a target, and the dial changes it before it is used.
+    @MainActor
+    func testATargetIsWorkedOutFromTheProfileAndMovedWithTheDial() {
+        let app = launch()
+        let start = app.buttons["nutrition-target-set"]
+        XCTAssertTrue(start.waitForExistence(timeout: 30))
+        start.tap()
+        let movement = app.buttons["plan-movement-light"]
+        if !movement.waitForExistence(timeout: 5) { app.buttons["plan-next"].tap() }
+        XCTAssertTrue(movement.waitForExistence(timeout: 5))
+        movement.tap()
+        let calories = app.descendants(matching: .any)["plan-calories"]
+        XCTAssertTrue(calories.waitForExistence(timeout: 5))
+        let before = calories.label
+        app.descendants(matching: .any)["plan-dial"].coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.3)).tap()
+        expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: calories)
+        waitForExpectations(timeout: 5)
+        app.buttons["plan-use"].tap()
+        XCTAssertTrue(app.buttons["nutrition-target-edit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(start.exists)
+    }
+
+    @MainActor
+    func testAnotherPortionIsLoggedAndTakenBack() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-portion-banana"].tap()
+        let double = app.buttons["portion-2.0"]
+        XCTAssertTrue(double.waitForExistence(timeout: 5))
+        double.tap()
+        app.buttons["portion-add"].tap()
+        let ring = app.descendants(matching: .any)["add-food-ring"]
+        expectation(for: NSPredicate(format: "label CONTAINS '210'"), evaluatedWith: ring)
+        waitForExpectations(timeout: 5)
+        app.buttons["food-undo"].tap()
+        expectation(for: NSPredicate(format: "NOT label CONTAINS '210'"), evaluatedWith: ring)
+        waitForExpectations(timeout: 5)
+    }
+
+    @MainActor
+    func testATypedNumberIsLoggedAsCalories() {
+        let app = launch()
+        openBreakfast(app)
+        app.buttons["add-food-search"].tap()
+        app.textFields["add-food-query"].typeText("350")
+        let row = app.buttons["add-food-typed"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        expectation(for: NSPredicate(format: "label CONTAINS '350'"), evaluatedWith: app.descendants(matching: .any)["add-food-ring"])
+        waitForExpectations(timeout: 5)
+    }
+
     @MainActor
     func testTheSearchTileOpensTheKeyboardAndAnEmptyResultOffersManualEntry() {
         let app = launch()
@@ -129,6 +181,10 @@ final class NutritionUITests: XCTestCase {
         delete.tap()
         XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
         XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
+        let undo = app.buttons["food-undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
     }
 
     /// A stray tap does not end a running fast.

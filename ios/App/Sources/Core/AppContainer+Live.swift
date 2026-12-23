@@ -34,7 +34,6 @@ extension AppContainer {
                 purchases: PurchaseService(store: FakeStoreClient()), guestStore: GuestStore(defaults: .device)
             )
             if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
-                NutritionPreferences.markQuizFinished(userId: user.id)
                 Task { await container.seedUITestHistory(in: store, userId: user.id) }
             }
             // `-uitest-import-file PATH`: as if another app had handed over its export.
@@ -44,6 +43,8 @@ extension AppContainer {
             return container
         }
         #endif
+        // The answers of a questionnaire that is gone (name, birth date, body data): nothing reads them any more.
+        UserDefaults.device.removeObject(forKey: "preSignup.answers")
         let info = bundle.infoDictionary ?? [:]
         let store = LocalStore.open(appGroupID: info["AppGroupID"] as? String)
         guard let config = SupabaseConfiguration(

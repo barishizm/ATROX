@@ -11,14 +11,8 @@ extension NutritionModel {
 
     var waterMl: Double { logs(.water).reduce(0) { $0 + $1.input.amount } }
 
-    /// 35 ml per kg of body weight in whole glasses, 2 L without a weight.
-    var waterGoalMl: Double { Self.waterGoal(weightKg: weightKg) }
-
-    /// The water goal for a body weight; also what the XP for "water goal reached" is measured against.
-    nonisolated static func waterGoal(weightKg: Double?) -> Double {
-        guard let kg = weightKg else { return 2000 }
-        return max((kg * 35 / glassMl).rounded() * glassMl, 1500)
-    }
+    /// Also what the XP for "water goal reached" is measured against.
+    var waterGoalMl: Double { WaterNeed.drinksMl(sex: profile?.sex) }
 
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
 
@@ -97,16 +91,6 @@ extension NutritionModel {
         input.endedAt = max(now(), input.at)
         _ = try? await diary.update(id: active.id, with: input)
         await reloadDiary()
-    }
-
-    func setGoalWeight(kg: Double) async -> Bool {
-        guard let diary else { return false }
-        do {
-            _ = try await diary.add(DiaryLogInput(kind: .goalWeight, at: now(), amount: kg), userId: userId)
-            return true
-        } catch {
-            return false
-        }
     }
 
     /// Sets today's weigh-in (one per day: an existing one is updated).
