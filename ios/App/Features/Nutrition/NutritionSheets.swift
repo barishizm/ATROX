@@ -10,20 +10,13 @@ struct FastPlanSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(plans, id: \.label) { plan in
-                Button {
-                    Task { if await onStart(plan.hours, plan.label) { dismiss() } }
-                } label: {
-                    HStack {
-                        Text(verbatim: plan.label).font(DSFont.headline)
-                        Spacer()
-                        Text("nutrition.fasting.hours \(Int(plan.hours))").foregroundStyle(DSColor.textSecondary)
-                    }
-                    .frame(minHeight: HitTarget.minimum)
+            List {
+                Section {
+                    ForEach(plans, id: \.label) { plan in row(plan) }
+                } footer: {
+                    Text("nutrition.fasting.warning").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .accessibilityIdentifier("fast-warning")
                 }
-                .foregroundStyle(DSColor.textPrimary)
-                .accessibilityIdentifier("fast-plan-\(plan.label)")
-                .listRowBackground(DSColor.surface)
             }
             .scrollContentBackground(.hidden)
             .background(DSColor.background.ignoresSafeArea())
@@ -32,7 +25,23 @@ struct FastPlanSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             .sharedBackgroundVisibility(.hidden) }
         }
-        .flatSheet([.medium])
+        .flatSheet([.medium, .large])
+    }
+
+    private func row(_ plan: (hours: Double, label: String)) -> some View {
+        Button {
+            Task { if await onStart(plan.hours, plan.label) { dismiss() } }
+        } label: {
+            HStack {
+                Text(verbatim: plan.label).font(DSFont.headline)
+                Spacer()
+                Text("nutrition.fasting.hours \(Int(plan.hours))").foregroundStyle(DSColor.textSecondary)
+            }
+            .frame(minHeight: HitTarget.minimum)
+        }
+        .foregroundStyle(DSColor.textPrimary)
+        .accessibilityIdentifier("fast-plan-\(plan.label)")
+        .listRowBackground(DSColor.surface)
     }
 }
 
@@ -45,10 +54,10 @@ struct NutritionSourcesSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     Text("nutrition.sources.intro")
-                    Text("nutrition.sources.bmr")
-                    Text("nutrition.sources.protein")
+                    source("nutrition.sources.bmr", "nutrition.sources.open.bmr", "https://doi.org/10.1093/ajcn/51.2.241")
+                    source("nutrition.sources.protein", "nutrition.sources.open.protein", "https://doi.org/10.1186/s12970-017-0177-8")
                     Text("nutrition.sources.meals")
-                    Text("nutrition.sources.water")
+                    source("nutrition.sources.water", "nutrition.sources.open.water", "https://doi.org/10.2903/j.efsa.2010.1459")
                     Text("nutrition.sources.disclaimer").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
@@ -59,6 +68,18 @@ struct NutritionSourcesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
             .sharedBackgroundVisibility(.hidden) }
+        }
+    }
+
+    /// What is calculated, and the publication behind it one tap away (App Review 1.4.1).
+    private func source(_ text: LocalizedStringKey, _ title: LocalizedStringKey, _ link: String) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(text)
+            if let url = URL(string: link) {
+                Link(destination: url) { Label(title, systemImage: "arrow.up.right.square") }
+                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    .frame(minHeight: HitTarget.minimum)
+            }
         }
     }
 }

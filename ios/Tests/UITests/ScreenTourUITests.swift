@@ -355,6 +355,8 @@ final class ScreenTourUITests: XCTestCase {
         tap("onboarding-terms-accept", in: app)
         shot("contribution", after: 1.5)
         tap("onboarding-contribution-skip", in: app)
+        shot("first-set", after: 1.5)
+        tap("onboarding-lifts-skip", in: app)
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
         shot("first-screen", after: 2)
         tap("tab-workout", in: app)
@@ -432,6 +434,7 @@ final class ScreenTourUITests: XCTestCase {
         }
         tap("onboarding-terms-accept", in: app, wait: 10)
         tap("onboarding-contribution-skip", in: app, wait: 10)
+        tap("onboarding-lifts-skip", in: app, wait: 10)
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
     }
 

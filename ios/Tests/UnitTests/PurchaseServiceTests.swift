@@ -76,6 +76,55 @@ struct PurchaseServiceTests {
         #expect(!service.isPro)
     }
 
+    @Test func aGuestBuysWithoutAnAccountAndTheServerHearsNothing() async throws {
+        let (service, store, server, _) = make()
+        await service.start(userId: user, isGuest: true)
+        #expect(try await service.purchase(service.products[0]) == .success)
+        #expect(service.isPro)
+        #expect(store.purchasedTokens == [nil])
+        #expect(server.verified.isEmpty)
+    }
+
+    @Test func aGuestRestores() async throws {
+        let (service, store, _, _) = make()
+        await service.start(userId: user, isGuest: true)
+        #expect(try await service.restore() == false)
+        store.setRecords([record(token: AppAccountToken.make(for: UUID()))])
+        #expect(try await service.restore())
+    }
+
+    @Test func theAccountOpenedLaterClaimsAGuestPurchaseOnce() async throws {
+        let (service, _, server, _) = make()
+        await service.start(userId: user, isGuest: true)
+        try await service.purchase(service.products[0])
+        service.stop()
+        await service.start(userId: UUID())
+        #expect(service.isPro)
+        #expect(server.verified == ["fake-jws.\(ProProduct.yearly)"])
+        // The server knows now: starting again sends nothing.
+        server.result = .success(ProEntitlement(
+            status: .active, productID: ProProduct.yearly, expiresAt: Date().addingTimeInterval(86400), willRenew: true
+        ))
+        service.stop()
+        await service.start(userId: UUID())
+        #expect(server.verified.count == 1)
+    }
+
+    @Test func aPurchaseOfAnotherAccountIsNotClaimed() async throws {
+        let (service, store, server, _) = make()
+        store.setRecords([record(token: AppAccountToken.make(for: UUID()))])
+        await service.start(userId: user)
+        #expect(!service.isPro)
+        #expect(server.verified.isEmpty)
+    }
+
+    private func record(token: UUID?) -> SubscriptionRecord {
+        SubscriptionRecord(
+            productID: ProProduct.yearly, state: .subscribed, expirationDate: Date().addingTimeInterval(86400),
+            gracePeriodExpirationDate: nil, isTrial: false, willRenew: true, appAccountToken: token
+        )
+    }
+
     @Test func purchaseNeedsASignedInUser() async {
         let (service, _, _, _) = make()
         await #expect(throws: PurchaseService.Failure.notSignedIn) { try await service.purchase(FakeStoreClient.defaultCatalog[0]) }

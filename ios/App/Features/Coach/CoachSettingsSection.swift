@@ -10,6 +10,7 @@ struct CoachSettingsSection: View {
     @State private var consent: CoachConsentModel?
     @State private var confirmsWithdraw = false
     @State private var confirmsDelete = false
+    @State private var reviewsConsent = false
     @State private var deleted = false
     @State private var deleteFailed = false
     @State private var quota: CoachQuota?
@@ -31,8 +32,12 @@ struct CoachSettingsSection: View {
                     Button("settings.coach.withdraw", role: .destructive) { Task { await consent.decline() } }
                 } message: { Text("settings.coach.withdraw.message") }
                     } else {
-                        Button("settings.coach.grant") { Task { await consent.accept() } }
+                        // The same page as on the Coach tab: nobody agrees here without seeing what is sent to whom.
+                        Button("settings.coach.grant") { reviewsConsent = true }
                             .accessibilityIdentifier("settings-coach-grant")
+                            .fullScreenCover(isPresented: $reviewsConsent) {
+                                NavigationStack { CoachConsentView(model: consent, onDecision: { reviewsConsent = false }) }
+                            }
                     }
                 }
                 Toggle("settings.coach.proactive", isOn: $proactive).accessibilityIdentifier("settings-coach-proactive")

@@ -115,10 +115,33 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Never shared"].waitForExistence(timeout: 5), app.debugDescription)
         contribute.tap()
 
-        // The best-sets question is not asked for now, and there is no result screen: onboarding ends after the
-        // consents and the app opens on the diary.
+        // One set, never required. "See my score" waits until the ruler has been turned.
+        let skip = app.buttons["I don't know yet"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["See my score"].isEnabled)
+        skip.tap()
+
+        // Without a set there is no score to reveal and nothing to sell: the app opens on the diary.
         XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.staticTexts["Your best sets"].exists)
+    }
+
+    /// A set was turned on the ruler: the score is revealed, Pro is offered once and closes into the app.
+    @MainActor
+    func testFirstScoreIsRevealedAndTheOfferCloses() throws {
+        let app = launchIntoOnboarding(extra: ["-debug-open", "onboarding/lifts-set"])
+        let see = app.buttons["See my score"]
+        XCTAssertTrue(see.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(see.isEnabled)
+        see.tap()
+        let next = app.buttons["Continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15), app.debugDescription)
+        let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
+        wait(for: [enabled], timeout: 10)
+        next.tap()
+        let close = app.buttons["paywall-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
+        close.tap()
+        XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// P023: the Health shortcut proposes sample values; nothing changes until the user says yes.

@@ -25,6 +25,36 @@ struct DebugScreens {
         return AppTab(rawValue: head)
     }
 
+    /// `-debug-open onboarding/STEP`: the questions answered up to that step (`lifts`, `result`, `terms` …).
+    static var onboardingDraft: OnboardingDraft? {
+        guard let name = requested, name.hasPrefix("onboarding/") else { return nil }
+        let steps: [String: OnboardingStep] = [
+            "name": .name, "birth": .birthDate, "sex": .sex, "units": .units, "body": .body, "experience": .experience, "goal": .goal,
+            "frequency": .frequency, "equipment": .equipment, "limits": .limitations, "terms": .terms, "contribution": .contribution,
+            "lifts": .lifts, "lifts-set": .lifts, "result": .result,
+        ]
+        guard let step = steps[String(name.dropFirst("onboarding/".count))] else { return nil }
+        var draft = OnboardingDraft()
+        draft.step = step
+        draft.firstName = "Ada"
+        draft.birthDate = Calendar.current.date(byAdding: .year, value: -27, to: .now)
+        draft.sex = .male
+        draft.experience = .sixMonthsToTwoYears
+        draft.goals = [.strength]
+        draft.goal = .strength
+        draft.equipment = .fullGym
+        draft.noLimitations = true
+        if name.hasSuffix("result") || name.hasSuffix("lifts-set") {
+            draft.lifts = OnboardingLifts.blank().map { entry in
+                var entry = entry
+                if entry.lift == .benchPress { entry.weightKg = 80 }
+                if entry.lift == .squat { entry.weightKg = 100 }
+                return entry
+            }
+        }
+        return draft
+    }
+
     private static let bench = "barbell-bench-press-medium-grip"
 
     @MainActor

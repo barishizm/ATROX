@@ -9,6 +9,8 @@ import SwiftUI
 /// the same value on the server and a legal review (docs/YAYIN-KONTROL.md).
 struct CoachConsentView: View {
     let model: CoachConsentModel
+    /// Where the page was opened on top of another one: called when a choice has been saved.
+    var onDecision: (() -> Void)?
 
     /// Apple 5.1.2(i) and GDPR Art. 7(3)/13 ask, before consent, for: what is shared, with which third-party AI, why,
     /// and that it can be withdrawn. Those four stay here; everything else lives behind "Read the details".
@@ -54,6 +56,13 @@ struct CoachConsentView: View {
         .screenIdentifier("coach-consent")
     }
 
+    private func decide(_ save: @escaping () async -> Void) {
+        Task {
+            await save()
+            if !model.failed { onDecision?() }
+        }
+    }
+
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
             Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
@@ -69,7 +78,7 @@ struct CoachConsentView: View {
             if model.failed {
                 Text("coach.consent.failed").font(DSFont.footnote).foregroundStyle(DSColor.error)
             }
-            Button { Task { await model.accept() } } label: {
+            Button { decide { await model.accept() } } label: {
                 ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving)
                     .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
@@ -78,7 +87,7 @@ struct CoachConsentView: View {
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityIdentifier("coach-consent-accept")
-            Button { Task { await model.decline() } } label: {
+            Button { decide { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
             }
             .buttonStyle(.plain).foregroundStyle(DSColor.textSecondary)

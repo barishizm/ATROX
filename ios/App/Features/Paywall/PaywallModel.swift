@@ -15,6 +15,8 @@ final class PaywallModel {
 
     private(set) var message: Message?
     private(set) var isRestoring = false
+    /// The free trial that has just begun: the page then arranges the reminder it promised.
+    private(set) var startedTrial: TrialPlan?
     var selectedID: String?
 
     private let purchases: PurchaseService
@@ -74,6 +76,7 @@ final class PaywallModel {
             case .success:
                 let plan: AnalyticsEvent.SubscriptionPlan = product.period == .year ? .yearly : .monthly
                 let isTrial = product.trialDays != nil && product.isTrialEligible
+                startedTrial = TrialPlan(product: product, now: .now)
                 AppAnalytics.shared.send(isTrial ? .trialStarted(plan: plan) : .subscriptionStarted(plan: plan))
             case .cancelled: break
             case .pending: message = .pending

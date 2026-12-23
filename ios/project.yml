@@ -132,14 +132,15 @@ targets:
             LSItemContentTypes: [public.comma-separated-values-text]
         LSSupportsOpeningDocumentsInPlace: false
         # HealthKit (P023). English defaults; TR/EN translations live in App/Resources/InfoPlist.xcstrings.
-        NSHealthShareUsageDescription: ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile and import weigh-ins, and the active calories you burned each day to show next to your food. Burned calories stay on your device. They are saved to your ATROX account only to calculate your strength scores, and are never used for advertising or sold.
+        NSHealthShareUsageDescription: ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile, and your weigh-ins to keep your weight up to date. With an account they are saved there like entries you type, to calculate your strength scores and, if you turn it on, to inform the AI Coach. The active calories shown next to your food stay on your device. Nothing is used for advertising or sold.
         NSHealthUpdateUsageDescription: ATROX saves your weigh-ins, workouts and the water you log to Apple Health.
         # Meal photos and barcode scanning (food tracking). English default; TR/EN in App/Resources/InfoPlist.xcstrings.
         NSCameraUsageDescription: ATROX uses the camera to photograph meals for calorie estimates, to scan product barcodes, to take photos you send to the AI Coach, and to take progress photos. A meal or Coach photo is only sent when you tap to analyze or send it; progress photos stay on your device.
         # Dictating a meal description. English defaults; TR/EN in App/Resources/InfoPlist.xcstrings.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSMicrophoneUsageDescription: ATROX uses the microphone only while you dictate a meal or a message to the coach. Nothing is recorded or stored.
+        NSMicrophoneUsageDescription: "ATROX uses the microphone only while you dictate a meal or a message to the coach. ATROX stores no audio; Apple may process your speech on its servers to turn it into text."
+        NSPhotoLibraryAddUsageDescription: ATROX saves your share card to your photo library when you choose Save Image.
         NSSpeechRecognitionUsageDescription: ATROX turns your voice into text when you dictate a meal or a message to the coach.
         # Google Sign-In (GoogleSignIn-iOS reads these two keys). Values come from xcconfig.
         GIDClientID: $(GOOGLE_IOS_CLIENT_ID)

@@ -38,6 +38,8 @@ struct NutritionTargetSetupView: View {
         _fat = State(initialValue: Double(seed?.fatG ?? 0))
     }
 
+    @State private var showsSources = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -133,6 +135,10 @@ struct NutritionTargetSetupView: View {
                 }
             }
             Label(goalKey(profile.goal), systemImage: "target").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            Button("nutrition.sources.link") { showsSources = true }
+                .font(DSFont.footnote).frame(minHeight: HitTarget.minimum)
+                .accessibilityIdentifier("target-sources")
+                .sheet(isPresented: $showsSources) { NutritionSourcesSheet() }
             if profile.ageYears < 18 { Text("nutrition.target.minor").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
             if failed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
             PrimaryButton("nutrition.target.use", systemImage: "checkmark", isLoading: saving) {

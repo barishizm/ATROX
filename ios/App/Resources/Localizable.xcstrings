@@ -894,13 +894,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlimited meal analysis"
+            "value" : "60 meal analyses a day"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınırsız yemek analizi"
+            "value" : "Günde 60 yemek analizi"
           }
         }
       }
@@ -1454,13 +1454,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You used today's free analyses. Enter the meal manually or get Pro for unlimited analyses."
+            "value" : "You used today's free analyses. Enter the meal manually, or get Pro for 60 a day."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünkü ücretsiz analizlerini kullandın. Yemeği elle girebilir veya sınırsız analiz için Pro'ya geçebilirsin."
+            "value" : "Bugünkü ücretsiz analizlerini kullandın. Yemeği elle girebilir veya günde 60 analiz için Pro'ya geçebilirsin."
           }
         }
       }
@@ -3463,22 +3463,6 @@
         }
       }
     },
-    "paywall.benefit.food" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60 AI meal photo analyses a day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günde 60 yapay zekâ yemek fotoğrafı analizi"
-          }
-        }
-      }
-    },
     "paywall.headline.food" : {
       "localizations" : {
         "en" : {
@@ -5257,18 +5241,17 @@
       }
     },
     "coach.consent.notsent.body" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your name, email address, account identifiers and raw Apple Health data."
+            "value" : "Your name, email address, account identifiers, progress photos and anything else from Apple Health, such as burned calories."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adın, e-posta adresin, hesap kimliklerin ve Apple Sağlık'tan ham veriler."
+            "value" : "Adın, e-posta adresin, hesap kimliklerin, gelişim fotoğrafların ve Apple Sağlık'taki diğer veriler (yakılan kalori gibi)."
           }
         }
       }
@@ -5393,18 +5376,17 @@
       }
     },
     "coach.consent.sent.profile" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A profile summary: age, sex, body weight, goal, experience, weekly frequency and equipment"
+            "value" : "A profile summary: age, sex, height, body weight (including weigh-ins imported from Apple Health), goal, experience, weekly frequency, equipment, and the injuries or limits and the note you entered"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil özeti: yaş, cinsiyet, vücut ağırlığı, hedef, deneyim, haftalık sıklık ve ekipman"
+            "value" : "Profil özeti: yaş, cinsiyet, boy, vücut ağırlığı (Apple Sağlık'tan alınan tartılar dahil), hedef, deneyim, haftalık sıklık, ekipman ve girdiğin sakatlık, kısıt ve not"
           }
         }
       }
@@ -9176,13 +9158,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro belongs to an account, so it works on every iPhone you sign in to. Create one first; your training moves with you."
+            "value" : "Pro works on this iPhone right away. The AI coach and meal photos also need a free account; your Pro moves to it when you create one."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro bir hesaba bağlıdır, giriş yaptığın her iPhone'da çalışır. Önce hesap oluştur; antrenmanların da taşınır."
+            "value" : "Pro bu iPhone'da hemen çalışır. AI koç ve yemek fotoğrafı için ayrıca ücretsiz bir hesap gerekir; açtığında Pro'n hesabına taşınır."
           }
         }
       }
@@ -15783,6 +15765,22 @@
         }
       }
     },
+    "onboarding.lift.benchPress.short" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench"
+          }
+        }
+      }
+    },
     "onboarding.lift.deadlift.barbell" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15813,6 +15811,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dumbbell deadlift"
+          }
+        }
+      }
+    },
+    "onboarding.lift.deadlift.short" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlift"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlift"
           }
         }
       }
@@ -15851,6 +15865,22 @@
         }
       }
     },
+    "onboarding.lift.overheadPress.short" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overhead"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omuz"
+          }
+        }
+      }
+    },
     "onboarding.lift.squat.barbell" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15885,35 +15915,18 @@
         }
       }
     },
-    "onboarding.lifts.dumbbellHint" : {
+    "onboarding.lift.squat.short" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the weight of one dumbbell; the score assumes you use a pair."
+            "value" : "Squat"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tek dumbbell'ın ağırlığını gir; skor çift kullandığını varsayar."
-          }
-        }
-      }
-    },
-    "onboarding.lifts.enter" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a set"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set gir"
+            "value" : "Squat"
           }
         }
       }
@@ -15930,6 +15943,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar"
+          }
+        }
+      }
+    },
+    "onboarding.lifts.reps.less" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One rep less"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir tekrar az"
+          }
+        }
+      }
+    },
+    "onboarding.lifts.reps.more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One rep more"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir tekrar çok"
           }
         }
       }
@@ -15951,86 +15996,50 @@
         }
       }
     },
-    "onboarding.lifts.skip" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I don't know / I don't do this"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bilmiyorum / yapmıyorum"
-          }
-        }
-      }
-    },
     "onboarding.lifts.skipAll" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skip for now"
+            "value" : "I don't know yet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şimdilik atla"
-          }
-        }
-      }
-    },
-    "onboarding.lifts.skipped" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skipped. You can add this later."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atlandı. Bunu sonra ekleyebilirsin."
+            "value" : "Henüz bilmiyorum"
           }
         }
       }
     },
     "onboarding.lifts.subtitle" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter what you know and see your score right away. Skip anything you don't know or don't do."
+            "value" : "One set you remember is enough. Turn the ruler to see where you stand."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildiklerini gir, skorunu hemen gör. Bilmediğin ya da yapmadığın hareketi atlayabilirsin."
+            "value" : "Hatırladığın tek bir set yeter. Cetveli çevir, yerini gör."
           }
         }
       }
     },
     "onboarding.lifts.title" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your best sets"
+            "value" : "What do you lift?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En iyi setlerin"
+            "value" : "Ne kaldırıyorsun?"
           }
         }
       }
@@ -16051,19 +16060,50 @@
         }
       }
     },
-    "onboarding.lifts.weightEach" : {
-      "extractionState" : "stale",
+    "onboarding.lifts.crowd" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weight (each)"
+            "value" : "100 people of your sex, age and weight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ağırlık (her biri)"
+            "value" : "Cinsiyeti, yaşı ve kilosu seninle aynı 100 kişi"
+          }
+        }
+      }
+    },
+    "onboarding.lifts.stronger %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stronger than %lld in 100 like you"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senin gibi 100 kişiden %lld kişiyi geçiyorsun"
+          }
+        }
+      }
+    },
+    "onboarding.lifts.each" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "each"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tek el"
           }
         }
       }
@@ -16603,70 +16643,50 @@
         }
       }
     },
-    "paywall.benefit.coach" : {
-      "extractionState" : "stale",
+    "onboarding.result.title" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100 AI coach messages a day, with deeper reasoning for programs"
+            "value" : "Your Strength Score"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günde 100 AI koç mesajı; programlarda daha derin düşünme"
+            "value" : "Güç Skorun"
           }
         }
       }
     },
-    "paywall.benefit.forecast" : {
-      "extractionState" : "stale",
+    "onboarding.result.note" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Progress forecast, plateau analysis and coach comments after workouts"
+            "value" : "A first estimate. Every workout you log makes it sharper."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gelişim tahmini, plato analizi ve antrenman sonrası koç yorumları"
+            "value" : "Bu ilk tahmin. Kaydettiğin her antrenmanla netleşir."
           }
         }
       }
     },
-    "paywall.benefit.groups" : {
-      "extractionState" : "stale",
+    "onboarding.result.continue" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every reference group and your full insight history"
+            "value" : "Continue"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm referans grupları ve tam içgörü geçmişin"
-          }
-        }
-      }
-    },
-    "paywall.benefit.share" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Advanced share cards"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelişmiş paylaşım kartları"
+            "value" : "Devam et"
           }
         }
       }
@@ -16688,19 +16708,50 @@
         }
       }
     },
-    "paywall.cta.trial" : {
-      "extractionState" : "stale",
+    "paywall.cta.trial %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start free trial"
+            "value" : "Start %lld-day free trial"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz denemeyi başlat"
+            "value" : "%lld gün ücretsiz dene"
+          }
+        }
+      }
+    },
+    "paywall.cta.then %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then %@ per %@. Cancel any time."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonra %@ / %@. İstediğin zaman iptal et."
+          }
+        }
+      }
+    },
+    "paywall.cta.cancel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel any time in Settings."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğin zaman Ayarlar'dan iptal et."
           }
         }
       }
@@ -16992,23 +17043,6 @@
         }
       }
     },
-    "paywall.plan.trial %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld-day free trial"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld gün ücretsiz deneme"
-          }
-        }
-      }
-    },
     "paywall.plan.yearly" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17022,6 +17056,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıllık"
+          }
+        }
+      }
+    },
+    "paywall.plan.everyMonth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billed every month"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ay ödenir"
           }
         }
       }
@@ -17252,6 +17302,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld gün ücretsiz, sonra %@ / %@. Deneme bitmeden iptal etmezsen ücretlendirilirsin."
+          }
+        }
+      }
+    },
+    "paywall.compare.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you get"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neler var?"
+          }
+        }
+      }
+    },
+    "paywall.compare.free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz"
+          }
+        }
+      }
+    },
+    "paywall.compare.a11y.free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in the free version"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ücretsiz sürümde var"
+          }
+        }
+      }
+    },
+    "paywall.compare.a11y.pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro'da var"
+          }
+        }
+      }
+    },
+    "paywall.compare.a11y.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not in the free version"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ücretsiz sürümde yok"
+          }
+        }
+      }
+    },
+    "paywall.line.coach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI coach messages a day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük AI koç mesajı"
+          }
+        }
+      }
+    },
+    "paywall.line.comments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach comments after workouts and every week"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman sonrası ve haftalık koç yorumları"
+          }
+        }
+      }
+    },
+    "paywall.line.forecast" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress forecast and plateau analysis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelişim tahmini ve plato analizi"
+          }
+        }
+      }
+    },
+    "paywall.line.groups" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups to compare your score with"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skorunu karşılaştırabileceğin gruplar"
+          }
+        }
+      }
+    },
+    "paywall.line.photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories from a photo of your meal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemeğinin fotoğrafından kalori"
+          }
+        }
+      }
+    },
+    "paywall.line.insights" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights older than two weeks"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki haftadan eski içgörüler"
+          }
+        }
+      }
+    },
+    "paywall.line.logging" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited workouts, programs and history"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınırsız antrenman, program ve geçmiş"
+          }
+        }
+      }
+    },
+    "paywall.line.score" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength Score and records"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç Skoru ve rekorlar"
           }
         }
       }
@@ -27012,13 +27270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See how training, nutrition and sleep move your progress."
+            "value" : "See how your training and nutrition move your progress."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antrenman, beslenme ve uykunun ilerlemeni nasıl etkilediğini gör."
+            "value" : "Antrenmanın ve beslenmenin ilerlemeni nasıl etkilediğini gör."
           }
         }
       }
@@ -27737,6 +27995,22 @@
         }
       }
     },
+    "nutrition.fasting.warning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting is not for everyone. Don't fast if you are under 18, pregnant or breastfeeding, or have diabetes or an eating disorder, and ask a doctor first if you take medication or have a medical condition."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oruç herkese uygun değildir. 18 yaşından küçüksen, hamileysen veya emziriyorsan, diyabetin ya da yeme bozukluğun varsa oruç tutma; ilaç kullanıyorsan veya bir sağlık sorunun varsa önce doktoruna danış."
+          }
+        }
+      }
+    },
     "nutrition.sources.link" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27840,18 +28114,17 @@
       }
     },
     "nutrition.sources.water" : {
-      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Water goal: 35 ml per kg of body weight in whole glasses (2 L without a weight). Burned calories: 0.04 kcal per step."
+            "value" : "Water goal: 35 ml per kg of body weight in whole glasses (2 L without a weight), a common rule of thumb in line with the European reference values. Burned calories: 0.04 kcal per step, a rough average for walking."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su hedefi: kg başına 35 ml, tam bardaklara yuvarlanır (kilo yoksa 2 L). Yakılan kalori: adım başına 0,04 kcal."
+            "value" : "Su hedefi: kg başına 35 ml, tam bardaklara yuvarlanır (kilo yoksa 2 L); Avrupa referans değerleriyle uyumlu, yaygın bir pratik kural. Yakılan kalori: adım başına 0,04 kcal, yürüyüş için kaba bir ortalama."
           }
         }
       }
@@ -27869,6 +28142,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedefler erkeklerde 1500, diğerlerinde 1200 kcal'in altına inmez ve 18 yaş altında kalori açığı içermez. Sağlık sorunun varsa doktora veya diyetisyene danış."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.bmr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mifflin et al., 1990"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mifflin ve ark., 1990"
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.protein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISSN position stand, 2017"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISSN görüş bildirisi, 2017"
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.water" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFSA reference values for water, 2010"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFSA su referans değerleri, 2010"
           }
         }
       }
@@ -30712,18 +31033,17 @@
       }
     },
     "coach.consent.short.sent" : {
-      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile, scores, workouts and what you send the coach"
+            "value" : "Your profile, body weight and injuries, scores, workouts and what you send the coach"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profilin, skorların, antrenmanların ve koça gönderdiklerin"
+            "value" : "Profilin, kilon ve sakatlıkların, skorların, antrenmanların ve koça gönderdiklerin"
           }
         }
       }
@@ -31917,6 +32237,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kişi bulunamadı"
+          }
+        }
+      }
+    },
+    "social.invite.text %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train with me on ATROX! My username is @%@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX'ta benimle antrenman yap! Kullanıcı adım @%@."
           }
         }
       }
@@ -40016,6 +40352,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antrenmanı bitir"
+          }
+        }
+      }
+    },
+    "trial.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How your free trial works"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme nasıl işler?"
+          }
+        }
+      }
+    },
+    "trial.today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        }
+      }
+    },
+    "trial.today.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of Pro opens. You pay nothing."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro'nun tamamı açılır. Hiçbir şey ödemezsin."
+          }
+        }
+      }
+    },
+    "trial.day %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. gün"
+          }
+        }
+      }
+    },
+    "trial.reminder.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We remind you that the trial is ending, if you allow notifications."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimlere izin verirsen denemenin bitmek üzere olduğunu hatırlatırız."
+          }
+        }
+      }
+    },
+    "trial.reminder.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free trial ends in 2 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemen 2 gün sonra bitiyor"
+          }
+        }
+      }
+    },
+    "trial.reminder.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Pro by doing nothing. To stop, cancel in Settings > your name > Subscriptions."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro sürsün istiyorsan bir şey yapma. Bırakmak için Ayarlar > adın > Abonelikler bölümünden iptal et."
+          }
+        }
+      }
+    },
+    "trial.end.detail %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is charged on %@, unless you cancelled at least a day before."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az bir gün önce iptal etmediysen %@ ödemesi %@ günü alınır."
           }
         }
       }

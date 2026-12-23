@@ -78,6 +78,8 @@ struct UnderAgeView: View {
     let changeDate: @MainActor () -> Void
     /// The way out for someone under 16 who does not want to correct the date (D036).
     var signOut: (@MainActor () -> Void)?
+    /// The account was made before the question about age: it can be deleted right here (App Review 5.1.1(v)).
+    var deleteAccount: (@MainActor () -> Void)?
 
     var body: some View {
         VStack(spacing: Spacing.lg) {
@@ -101,7 +103,15 @@ struct UnderAgeView: View {
                 Button("account.signOut", action: signOut)
                     .font(DSFont.callout)
                     .foregroundStyle(DSColor.textSecondary)
+                    .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("onboarding-blocked-signout")
+            }
+            if let deleteAccount {
+                Button("account.delete.title", role: .destructive, action: deleteAccount)
+                    .font(DSFont.callout)
+                    .foregroundStyle(DSColor.error)
+                    .frame(minHeight: HitTarget.minimum)
+                    .accessibilityIdentifier("onboarding-blocked-delete")
             }
         }
         .padding(Spacing.lg)

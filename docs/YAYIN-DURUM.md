@@ -22,9 +22,20 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 
 ## Yol haritası (öncelik sırasıyla)
 
-- [ ] R1 Koç ve yemek onayında alıcının adı; P101 metinleriyle uyum
-- [ ] R2 Kurulum sonu: ilk Güç Skoru (tek hareket, atlanabilir) → skor açılışı → Pro teklifi (kapatılabilir)
-- [ ] R3 Ödeme duvarı: düğme hep görünür, deneme zaman çizelgesi, deneme bitmeden hatırlatma, ücretsiz/Pro karşılaştırması
+- [ ] S1 Senkron: geri alınan silme bir sonraki senkronda yeniden siliniyor (veri kaybı)
+- [ ] S2 İkinci hesaptan yenilenen abonelik eski hesaba yazılıyor (göç)
+- [ ] S3 Koç cevabını erken durdurmak kotayı iade ediyor, maliyeti gizliyor
+- [ ] S4 Engellenen kişi engeli kaldırabiliyor (göç)
+- [ ] S5 İlerleme motoru hafif haftadan sonra ağırlığı düşürmeyi sürdürüyor
+- [ ] S6 İlk koç mesajını durdurmak/yeniden denemek konuşmayı bölüyor
+- [ ] S7 Senkron sürerken biten antrenmanın setleri "başarısız" kalabiliyor
+- [ ] S8 Paylaşılan haftalık antrenman sayısı yanlış (göç)
+- [ ] S9 Ödeme ek süresinde "Geri yükle" sunucudaki Pro'yu düşürebiliyor
+- [x] A1–A15 App Store ret riski denetimi (16 bulgu; 13'ü düzeltildi, kalanı kullanıcı işi)
+
+- [x] R1 Koç ve yemek onayında alıcının adı; P101 metinleriyle uyum
+- [x] R2 Kurulum sonu: ilk Güç Skoru (tek hareket, atlanabilir) → skor açılışı → Pro teklifi (kapatılabilir)
+- [x] R3 Ödeme duvarı: düğme hep görünür, deneme zaman çizelgesi, deneme bitmeden hatırlatma, ücretsiz/Pro karşılaştırması
 - [ ] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
 - [ ] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
 - [ ] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
@@ -40,3 +51,6 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 
 ## Günlük
 
+- 02:20 İlk skor adımı, skor açılışı, yeni ödeme ekranı, hesapsız satın alma, deneme hatırlatması. Ret riski denetimi
+  (ayrı ajan) 16 bulgu verdi: ayarlardan onaysız izin, eksik onay metinleri, bozuk davet metni, eksik fotoğraf izni,
+  "sınırsız" iddiası, uyku vaadi, kaynak bağlantıları, oruç uyarısı düzeltildi.

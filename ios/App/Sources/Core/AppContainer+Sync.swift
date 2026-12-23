@@ -41,6 +41,7 @@ extension AppContainer {
         switch state {
         case .ready, .needsOnboarding:
             sessionIsOpen = true
+            Task { [weak self] in await self?.syncPurchases() }
             // A sign-in that was cut short finishes here, before anything can take the guest's rows for a stranger's.
             if isGuest { Task { [weak self] in await self?.resolveGuestLink() } }
             if case .ready = state {

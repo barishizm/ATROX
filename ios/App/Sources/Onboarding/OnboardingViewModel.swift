@@ -29,7 +29,7 @@ final class OnboardingViewModel {
     private let health: any HealthService
     private let healthConnection: HealthConnection
     private let workouts: any WorkoutRepository
-    /// The "best sets" question is not asked for now; the flow goes from the consents straight to the result.
+    /// Asks for a set to score after the consents; without it the flow goes straight to the (empty) result.
     private let asksBestSets: Bool
     private let now: () -> Date
     private let calendar: Calendar
@@ -117,7 +117,7 @@ final class OnboardingViewModel {
             return
         }
         guard canGoBack, var previous = OnboardingStep(rawValue: draft.step.rawValue - 1) else { return }
-        // The best-sets step is not part of the flow right now: stepping back from the result must not land on it.
+        // Where the best set is not asked for, stepping back from the result must not land on it.
         if previous == .lifts, !asksBestSets { previous = .contribution }
         draft.step = previous
         persist()
@@ -393,6 +393,13 @@ final class OnboardingViewModel {
         if !saveFailed { go(to: .result) }
     }
 
+    /// "I don't know yet": nothing is stored, whatever the ruler showed, and there is no score to reveal.
+    func skipLifts() async {
+        guard draft.step == .lifts, !isSaving else { return }
+        draft.lifts = nil
+        await saveLifts()
+    }
+
     /// Onboarding is over: the resume draft is no longer needed.
     func finish() { store.clear(userId: userId) }
 
@@ -445,7 +452,7 @@ final class OnboardingViewModel {
                         next = .contribution
                         if let granted = answers.contribution {
                             try await consents.setContribution(granted, userId: userId)
-                            next = .result
+                            next = asksBestSets ? .lifts : .result
                         }
                     }
                     preSignup.clear()

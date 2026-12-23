@@ -19,7 +19,9 @@ extension AppContainer {
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
             let asGuest = ProcessInfo.processInfo.arguments.contains("-uitest-guest")
-            let fake = FakeAuthService(initial: onboarded && !asGuest ? .signedIn(user) : .signedOut)
+            let fake = FakeAuthService(
+                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest ? .signedIn(user) : .signedOut
+            )
             if asGuest { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: true)) }
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }

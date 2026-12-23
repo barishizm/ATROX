@@ -264,6 +264,7 @@ final class AppContainer {
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
         purchases.stop()
+        await TrialReminder.cancel()
         // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
         if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
         // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.
@@ -354,6 +355,9 @@ final class AppContainer {
     /// Builds the onboarding model for the signed-in user; nil when there is no user or no local store.
     func makeOnboardingModel() async -> OnboardingViewModel? {
         guard let modelContainer, let user = await currentUser() else { return nil }
+        #if DEBUG
+        if let draft = DebugScreens.onboardingDraft { UserDefaultsOnboardingDraftStore().save(draft, userId: user.id) }
+        #endif
         return OnboardingViewModel(
             userId: user.id,
             store: UserDefaultsOnboardingDraftStore(),
@@ -362,6 +366,7 @@ final class AppContainer {
             consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),
             health: health,
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
+            asksBestSets: true,
             localeCode: language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
     }
