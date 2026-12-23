@@ -13,6 +13,7 @@ struct CameraPicker: View {
     @State private var failed = false
     @State private var timer = 0
     @State private var countdown: Int?
+    @State private var shot: Task<Void, Never>?
     @State private var libraryItem: PhotosPickerItem?
     @State private var loadsLibrary = false
 
@@ -47,7 +48,10 @@ struct CameraPicker: View {
         .environment(\.colorScheme, .dark)
         .task { await camera.run() }
         .onChange(of: libraryItem) { _, item in load(item) }
-        .onDisappear { camera.stop() }
+        .onDisappear {
+            shot?.cancel()
+            camera.stop()
+        }
         .screenIdentifier("camera")
     }
 
@@ -77,7 +81,7 @@ struct CameraPicker: View {
             .buttonStyle(PressScaleStyle()).disabled(isBusy)
             .accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("camera-library")
             Spacer()
-            CameraShutter(isBusy: isBusy, label: "nutrition.camera.shutter") { Task { await take() } }
+            CameraShutter(isBusy: isBusy, label: "nutrition.camera.shutter") { shot = Task { await take() } }
                 .disabled(camera.state != .running).opacity(camera.state == .running ? 1 : 0.4)
                 .accessibilityIdentifier("camera-shutter")
             Spacer()
@@ -125,6 +129,8 @@ struct CameraPicker: View {
                 withMotion(DSMotion.state) { countdown = left }
                 Haptics.play(.selection)
                 try? await Task.sleep(for: .seconds(1))
+                // Closed while it counted.
+                guard !Task.isCancelled else { return countdown = nil }
             }
             countdown = nil
         }

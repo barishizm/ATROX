@@ -161,7 +161,7 @@ struct DebugScreens {
             locale: container.language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
         let view = FoodCaptureView(
-            model: model, suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
+            model: model, camera: CameraModel(), suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
             onClose: { _ in Self.root?.dismiss(animated: false) }
         )
         .environment(container).environment(\.locale, container.language.effectiveLocale()).modifier(DebugWindow())

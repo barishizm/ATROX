@@ -45,7 +45,7 @@ struct AddFoodView: View {
 
     private enum AIAction { case camera, library, text }
     private enum AfterCamera { case close, askForPhotos }
-    private struct Cover: Identifiable { let id = UUID(); let capture: FoodCaptureModel }
+    private struct Cover: Identifiable { let id = UUID(); let capture: FoodCaptureModel; let camera: CameraModel }
     private enum Sheet: Identifiable {
         case promo, consent, manual, account, analyze(AnalyzeLaunch), portion(FoodEntryInput)
         var id: String {
@@ -108,6 +108,7 @@ struct AddFoodView: View {
             .onChange(of: searchFocused) { addedWhileSearching = false }
             .background(DSColor.background.ignoresSafeArea())
             .task { logged = await model.loggedFoods(for: meal) }
+            .task { await CameraEngine.warmUp() }
             // Looked up again when the meal is empty again: an undone repeat can be repeated.
             .task(id: model.entries(for: meal).isEmpty) { previous = await model.previousMeal(meal) }
             .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
@@ -530,11 +531,16 @@ extension AddFoodView {
             }
             // The picker may still be leaving; a cover presented in the same moment would be dropped.
             try? await Task.sleep(for: .milliseconds(450))
-            cover = Cover(capture: capture)
+            cover = Cover(capture: capture, camera: CameraModel())
         }
     }
 
-    private func openCamera(_ mode: FoodCaptureModel.Mode) { cover = Cover(capture: makeCapture(mode)) }
+    private func openCamera(_ mode: FoodCaptureModel.Mode) {
+        let camera = CameraModel()
+        // Gets ready while the page slides in.
+        camera.prepare()
+        cover = Cover(capture: makeCapture(mode), camera: camera)
+    }
 
     private func makeCapture(_ mode: FoodCaptureModel.Mode) -> FoodCaptureModel {
         FoodCaptureModel(
@@ -589,7 +595,7 @@ extension AddFoodView {
 
     private func coverContent(_ cover: Cover) -> some View {
         FoodCaptureView(
-            model: cover.capture, suggestions: logged, onSave: { await model.save($0) }, onAgreeAgain: { await consent.accept() },
+            model: cover.capture, camera: cover.camera, suggestions: logged, onSave: { await model.save($0) }, onAgreeAgain: { await consent.accept() },
             onPhotoLocked: canTakePhotos ? nil : {
                 afterCamera = .askForPhotos
                 self.cover = nil
