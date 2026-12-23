@@ -61,6 +61,9 @@ Tek bir setin e1RM'i gürültülüdür (yazım hatası, yarım tekrar, iyi/köt�
 1. Her antrenman için güven ağırlıklı en iyi e1RM alınır.
 2. Son 42 gündeki oturum değerlerinin en yükseği, **aykırı değer kontrolünden** geçerek güncel güç olur:
    bir değer önceki sağlam tahminin %12 üzerindeyse kullanıcıdan onay istenir ("Bu seti doğru mu girdin?").
+   Onaylanan sıçrama hemen, onaylanmayan ise ikinci bir günde aynı düzeye (±%12) ulaşılınca sayılır; önceki değer yalnızca
+   kurulumda söylenmişse ilk kaldırılan gün doğrudan geçerlidir. Bu adım uygulamada `currentStrength`'ten **önce** çalışır
+   (`confirmingRepeatedJumps`, `ScoreCalculator.trusted`); Python hattı ve golden dosyaları değişmedi (DECISIONS C30).
 3. 42 günden eski veri haftada %0.5 "form kaybı" indirimiyle kullanılır ve `bayat` olarak işaretlenir.
 4. Güven: oturum sayısı, güncellik ve tekrar aralığına göre `düşük / orta / yüksek`.
 

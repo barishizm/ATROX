@@ -46,7 +46,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R11 P026 eksikleri
 - [x] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
 - [x] R13 Widget'lar ve kilit ekranı
-- [ ] R14 Mağaza görüntüleri, tanıtım videosu, inceleme notları
+- [x] R14 Mağaza görüntüleri, tanıtım videosu, inceleme notları
 - [ ] R15 Güvenlik, senkron ve çökme taraması; taslak PR, CI yeşil
 
 ## Günlük
@@ -67,3 +67,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 03:49 (138. dk) Boş sayfalar maskotla ve bir sonraki adımla açılıyor; hareket, gün, özet ve paylaşım kartında düz çizim yerine 3B figür. Profil'deki Güç Skoru ilk açılışta boş kalıyordu, düzeltildi. Çok büyük yazıda bölünen satırlar (Bugün, Ayarlar, kütüphane, özet düğmeleri) düzeltildi. 44 ekran Türkçe ve açık görünümde gezildi.
 - 03:54 (143. dk) Widget'lar: günün fotoğrafıyla üç boy "Bugünkü antrenman", haftaya göre değişen maskot, orta boy ve kilit ekranı için Güç Skoru; canlı etkinlikte akan dinlenme çubuğu ve set çizgileri. Ana ekranda ve kilit ekranında bakıldı; renkli (tinted) ana ekran görünümü denenmedi.
 - 04:06 (155. dk) Mağaza görüntüleri (R14) yarım: `-debug-showcase` örnek verisi ve ham kareleri iki dilde çeken `tools/store/shoot.sh` hazır. Koçun öneri kartında "Uygula" artık tek başına geniş, "Düzenle" ve "Reddet" altında yan yana. Kullanım sınırı dolduğu için burada duruldu. R14'ten kalan: başlıklı çerçeveler (1320×2868, TR/EN), tanıtım videosu, `docs/APP-STORE-LISTING.md` güncellemesi, P103 öz denetimi. İki bağımsız inceleme (hedefler/özet/widget'lar ve canlı antrenman/geçişler/yerleşim) rapor vermeden durduruldu; yeniden başlatılmalı. R15, taslak PR ve bitiş raporu yapılmadı; testler hiç koşmadı.
+- Bağımsız incelemeler (hedef, özet, widget'lar; canlı antrenman, geçişler, yerleşim) yeniden çalıştırıldı ve bulguları düzeltildi; ayrıntı DECISIONS C26–C28 ve commit geçmişinde.
+- 535–562. dk Mağaza: iki dilde 8'er görüntü (1320×2868), iki tanıtım videosu (21 sn), yenilenen metinler ve inceleme notları. Taslak PR açıldı: https://github.com/barishizm/ATROX/pull/138. İlk CI koşusunda çıkan paket, uygulama ve kurulum testleri düzeltildi.
+- 562–586. dk İkinci bağımsız incelemenin 9 bulgusu düzeltildi: bir sıçramadan sonra donan skor, antrenman sayılan kurulum setleri, koçta şişen fotoğraf maliyeti, hesap silme ve çıkışta kalan ayarlar. Ağırlığı olmayan sete dokunmak artık 0 kg yazmıyor, kiloyu soruyor.
+- 587. dk CI'da 25 dakikayı aşan arayüz işi ikiye bölündü (test sayısı aynı). İlk kurulum baştan sona simülatörde yürünüp doğrulandı: gösterilen skor kaydedilen setle aynı, Geçmiş'te "Where you started".

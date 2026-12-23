@@ -73,6 +73,7 @@ Tüm modellerde ortak alanlar: `id: UUID`, `createdAt`, `updatedAt`, `deletedAt?
 - **Çekme (pull):** Tablo başına `(updated_at, id) > imleç` keyset sayfalama; imleç sunucunun `updated_at` metnidir.
 - **Çakışma:** Kayıt bazında son-yazan-kazanır (`updated_at`); yerel saat, `server_time()` ile ölçülen farkla sunucu saatine çevrilerek karşılaştırılır. Mezar taşı düzenlemeyi yener. Aktif antrenman ağacı cihazda kilitlidir: bitene kadar gönderilmez ve çekme onu ezmez.
 - **Silme:** Yumuşak silme (`deleted_at`). 90 günden eski mezar taşları sunucuda zamanlanmış işle temizlenir.
+- **Geri alma:** Cihaz, kendi gönderdiği son 500 silmeyi hatırlar; "Geri al" yalnızca bu silmeleri yener, başka cihazda yapılan silme yine kazanır.
 - **Tetikleyiciler:** uygulama öne gelince, antrenman bitince, ağ geri gelince, 15 dakikada bir; üstel geri çekilme.
 - **İlk giriş:** Tüm veriyi sayfalı çeker; ilerleme çubuğu gösterir. Başka hesabın yerel verisi varsa önce silinir; çıkışta yerel veri silinir.
 - **Tek geçiş:** `SyncCoordinator` aynı anda bir geçiş çalıştırır; yerel yazmalardan birkaç saniye sonra (debounce) ve `BGAppRefreshTask` ile de tetiklenir.
@@ -104,7 +105,8 @@ takip durumunu uygular, bölümleri `visible|locked|hidden` olarak döndürür; 
 `public_profiles` tablosu da yalnızca sahibine okunur (schema_36); başkalarının profili yalnızca RPC'lerden gelir. Antrenman sayıları
 (profil istatistikleri, haftalık sıralama) etkinlik paylaşımına bağlıdır. Engellenen taraf engeli öğrenmez: takip/istek
 denemesi "profil yok" ile aynı yanıtı alır. İlişki yardımcıları (`social_is_blocked`, `social_are_friends`, `social_follows`)
-istemciye kapalıdır; avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
+istemciye kapalıdır. Paylaşılan haftalık sayı pazartesi 00:00 UTC'de başlar; kurulumda söylenen setler (`source = 'onboarding'`)
+antrenman sayılmaz (schema_38, dağıtılmadı: BLOCKED X11). Avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
 
 **Anonim (kullanıcı kimliği YOK)**
 
@@ -117,7 +119,7 @@ Senkronize edilen her tabloda `(user_id, updated_at)` indeksi bulunur.
 
 | Fonksiyon | Görev |
 |---|---|
-| `coach-chat` | Kimlik doğrula → kota/yetki → bağlam kur → LLM ajan döngüsü → SSE akışı → kullanım kaydı |
+| `coach-chat` | Kimlik doğrula → kota/yetki → bağlam kur → LLM ajan döngüsü → SSE akışı → kullanım kaydı. Konuşma kimliğini istemci verir; yarıda kesilen cevabın maliyeti tahmin edilir (fotoğraf 1.500 token) |
 | `appstore-notifications` | App Store Server Notifications V2 imzasını Apple kök zinciriyle doğrula → `entitlements` güncelle (bildirim UUID'siyle idempotent; JWT'siz, `verify_jwt = false`) |
 | `verify-purchase` | İstemciden gelen imzalı işlemi doğrula (ilk satın almada anında yetki) |
 | `delete-account` | Kullanıcının tüm verisini ve Auth kaydını sil; Apple token'ını iptal et |
