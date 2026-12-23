@@ -47,7 +47,7 @@ struct NutritionHeader<Options: View>: View {
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
-                Button(action: onCalendar) { Image(systemName: "calendar").font(.title3.weight(.semibold)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
+                Button(action: onCalendar) { Image(systemName: "calendar").font(DSFont.icon(.large)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
                     .accessibilityLabel(Text("nutrition.calendar.open"))
                     .accessibilityIdentifier("nutrition-calendar")
                 options()

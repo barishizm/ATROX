@@ -73,7 +73,7 @@ struct NutritionMealsGrid: View {
 
     private func addButton(_ meal: MealType) -> some View {
         Button { onAdd(meal) } label: {
-            Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(.black)
+            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold)).foregroundStyle(.black)
                 .frame(width: 34, height: 34).background(.white, in: Circle())
                 .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
                 .contentShape(Rectangle())
@@ -108,13 +108,13 @@ struct FoodEntryRow: View {
                 HStack(spacing: Spacing.sm) {
                     thumbnail(input)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(input.name).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                        Text(input.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                         MacroLine(protein: input.proteinG, carbs: input.carbsG, fat: input.fatG)
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer()
                     Text(verbatim: "\(Int(input.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                    Text("nutrition.unit.kcal").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("nutrition.unit.kcal").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

@@ -285,12 +285,12 @@ struct OnboardingPage<Content: View>: View {
                 QuestionLayout(height: max(0, proxy.size.height - 2 * Spacing.lg), column: 520 - 2 * Spacing.lg) {
                     VStack(alignment: .leading, spacing: Spacing.sm + 4) {
                         Text(title)
-                            .dsHero(size: 44, weight: .black)
+                            .dsHero(.title)
                             .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(DSColor.textPrimary)
                             .accessibilityAddTraits(.isHeader)
                         if let subtitle {
-                            Text(subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            Text(subtitle).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }

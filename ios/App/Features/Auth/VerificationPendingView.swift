@@ -15,7 +15,7 @@ struct VerificationPendingView: View {
         AuthScreen(title: "auth.verify.title", subtitle: nil) {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 Image(systemName: "envelope.badge")
-                    .font(.system(size: 40, weight: .semibold))
+                    .font(DSFont.icon(.huge))
                     .foregroundStyle(DSColor.accent)
                     .accessibilityHidden(true)
                 Text("auth.verify.message \(email)")
@@ -27,7 +27,7 @@ struct VerificationPendingView: View {
             if let error = model.error { AuthErrorBanner(error: error) }
             if model.didResend && model.error == nil {
                 Label("auth.verify.resent", systemImage: "checkmark.circle.fill")
-                    .font(DSFont.callout)
+                    .font(DSFont.subheadline)
                     .foregroundStyle(DSColor.success)
                     .accessibilityIdentifier("verify-resent")
             }
@@ -45,7 +45,7 @@ struct VerificationPendingView: View {
                 }
                 resendButton
                 Button("auth.verify.changeEmail") { model.path.removeLast() }
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("verify-change-email")
             }

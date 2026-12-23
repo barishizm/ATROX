@@ -53,7 +53,7 @@ extension ActiveWorkoutView {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
         }
-        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary).textCase(nil)
+        .dsLabel()
     }
 
     /// Two exercises done in turns share one line down the side, as on the program's page.
@@ -148,7 +148,7 @@ extension ActiveWorkoutView {
                 Image(systemName: "plus").accessibilityHidden(true)
                 Text("workout.set.add")
             }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
             .contentShape(Rectangle())
         }

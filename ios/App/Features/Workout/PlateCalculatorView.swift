@@ -117,7 +117,7 @@ struct PlateCalculatorView: View {
                 VStack(alignment: .trailing) {
                     Text(verbatim: "\(Self.format(load.total, locale: locale)) \(unit.symbol)").monospacedDigit()
                     Text(verbatim: load.platesPerSide.isEmpty ? "—" : Self.summary(load.platesPerSide, locale: locale))
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

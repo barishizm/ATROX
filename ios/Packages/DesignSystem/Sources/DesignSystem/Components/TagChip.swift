@@ -34,7 +34,7 @@ public struct TagChip: View {
             if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
             Text(text)
         }
-        .font(DSFont.caption.weight(.semibold))
+        .font(DSFont.footnote.weight(.semibold))
         .foregroundStyle(tint)
         .padding(.horizontal, Spacing.sm + 2)
         .padding(.vertical, Spacing.xs + 1)

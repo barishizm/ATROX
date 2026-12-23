@@ -67,19 +67,19 @@ struct WorkoutKeypadView: View {
     private var header: some View {
         HStack(spacing: Spacing.sm) {
             Text(fieldName)
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textSecondary)
             if model.rest.isRunning {
                 HStack(spacing: Spacing.xs) {
-                    Image(systemName: "timer").font(DSFont.callout).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                    RestClock(timer: model.rest, size: 20, counts: true)
+                    Image(systemName: "timer").font(DSFont.subheadline).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                    RestClock(timer: model.rest, hero: nil, counts: true)
                 }
                 .padding(.leading, Spacing.sm)
                 .dsTransition(.opacity)
             }
             Spacer()
             Text(verbatim: editing.keypad.displayText(decimalSeparator: model.decimalSeparator))
-                .dsHero(size: 40)
+                .dsHero(.number)
                 .monospacedDigit()
                 .accessibilityIdentifier("keypad-value")
             Button { Task { await model.dismissKeypad() } } label: {

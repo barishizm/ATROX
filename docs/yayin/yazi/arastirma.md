@@ -15,9 +15,10 @@ okundu; NN/g'nin [Typography for Glanceable Reading](https://www.nngroup.com/art
 - Yazarların sınırları: laboratuvar, tek görev. NN/g ekler: cümle değil tek kelime ölçüldü, ilk harfi büyük yazım ve kalınlık
   ölçülmedi, uzun metinde büyük harf önerilmez.
 
-**Çıkarım.** 17 pt SF'de büyük harf yüksekliği telefonda yaklaşık 2 mm'dir; 35 cm'den, deneydeki 4 mm harfin 70 cm'den kapladığı
-açıyı kaplar. 13 pt ise 3 mm koşuluna yakındır. Yani uygulamanın 11–15 pt'lik sıkışık rakam ve etiketleri tam cezanın büyük
-göründüğü yerde. Sıkışık genişlik küçük yazıdan kalkmalı.
+**Çıkarım.** Dayanak ana etkidir: sıkışık yazı ortalamada %11,2 daha uzun süre istedi. Bunun küçük yazıda daha ağır olduğu
+kanıtlanmadı. Ölçek için kabaca: 17 pt SF'de büyük harf telefonda 2 mm kadardır; 35 cm'den bakınca deneydeki 4 mm harfin
+70 cm'den kapladığı açıyı kaplar. Salonda telefon çoğu zaman bankta durur ve daha uzaktan okunur (`docs/DESIGN.md`), yani harfler
+deneydekinden de küçük görünür. Sıkışık genişliğin okumaya bir yararı gösterilmedi; tek kazancı yerdir.
 
 ## 2. Boy ve satır aralığı
 
@@ -75,7 +76,9 @@ App Store görüntülerine bakıldı (24 Aralık 2026). Tanıtım görselidir, u
 **Çıkarım.** Üçü de normal genişlik kullanıyor ve başlık altına cümle yazmıyor. ATROX'un 34–52 pt sıkışık siyah başlıkları mağaza
 görselindeki reklam başlığına benziyor, uygulama ekranına değil: "web sitesi gibi" hissi buradan geliyor.
 
-## 6. Uygulamaya çevrilen kurallar
+## 6. Denenecek kurallar
+
+Bunlar kaynaklardan çıkan varsayımlardır. Yazı genişliği ve kalınlığı `secenekler.md`'deki karşılaştırmada karara bağlanır.
 
 1. Tek aile: SF Pro, normal genişlik. Sıkışık genişlik kullanılmaz (paylaşım kartı gibi resim olarak çizilenler ayrı).
 2. Kalınlık en çok Bold; Heavy ve Black yok.

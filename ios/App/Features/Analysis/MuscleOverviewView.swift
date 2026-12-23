@@ -38,9 +38,9 @@ struct MuscleOverviewView: View {
         return Button(action: onOverall) {
             HStack(alignment: .center, spacing: Spacing.md) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("analysis.overall.title").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    Text("analysis.overall.title").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm + 4) {
-                        Text(verbatim: "\(value)").dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                        Text(verbatim: "\(value)").dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                             .contentTransition(.numericText())
                         Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
                     }
@@ -97,7 +97,7 @@ struct MuscleOverviewView: View {
                         .font(DSFont.numericLarge).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)
                         .contentTransition(.numericText())
                     if row.score == nil {
-                        Text("muscles.noScore").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        Text("muscles.noScore").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     } else {
                         ChangeLabel(change: row.change)
                     }
@@ -114,12 +114,14 @@ struct MuscleOverviewView: View {
         .accessibilityIdentifier("muscle-selection")
     }
 
-    /// What the colours mean: the level key, and that the figure can be tapped.
+    /// What the colours mean, and why they are missing without a score.
     private var legend: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             levelKey
-            Text(model.hasScores ? "analysis.map.hint" : "muscles.empty.score").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if !model.hasScores {
+                Text("muscles.empty.score").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .screenIdentifier("muscle-legend")
@@ -181,8 +183,8 @@ struct MuscleOverviewView: View {
 
     private func focus(icon: String, tint: Color, text: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: icon).font(DSFont.callout.weight(.semibold)).foregroundStyle(tint).accessibilityHidden(true)
-            text.font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: icon).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(tint).accessibilityHidden(true)
+            text.font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("muscle-focus")
@@ -238,7 +240,7 @@ private struct MuscleGroupBlock: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Spacing.sm)
                     Text("analysis.group.scored \(group.scoredCount) \(group.members.count)")
-                        .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                 }
             }
             ForEach(group.members) { row in
@@ -255,10 +257,10 @@ private struct MuscleGroupBlock: View {
 
     private func line(_ row: MuscleAnalysisModel.Row) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1)
             if row.isWeak {
-                Text("muscles.weak").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).accessibilityHidden(true)
+                Text("muscles.weak").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).accessibilityHidden(true)
             }
             Spacer(minLength: Spacing.sm)
             MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
@@ -268,7 +270,7 @@ private struct MuscleGroupBlock: View {
                 .font(DSFont.numericSmall).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)
                 .contentTransition(.numericText())
                 .frame(minWidth: 32, alignment: .trailing)
-            Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+            Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
                 .accessibilityHidden(true)
         }
         .frame(minHeight: HitTarget.minimum)

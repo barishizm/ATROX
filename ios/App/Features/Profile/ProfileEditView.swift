@@ -151,7 +151,7 @@ private struct FocusMusclesPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text("profile.edit.focus.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("profile.edit.focus.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 FocusMusclePicker(selection: edit.focusMuscles) { edit.toggleFocus($0) }
             }
             .padding(Spacing.md)

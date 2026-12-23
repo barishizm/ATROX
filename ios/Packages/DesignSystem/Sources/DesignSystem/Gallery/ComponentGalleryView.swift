@@ -56,9 +56,9 @@ public struct ComponentGalleryView: View {
                             ) { tappedMuscle = $0 }
                             .frame(maxHeight: 360)
                             Text(verbatim: "Bench Press · birincil: göğüs, triseps · ikincil: omuz, karın")
-                                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                             Text(verbatim: tappedMuscle.map { "Dokunulan: \($0.localizedName)" } ?? "Bir kasa dokun")
-                                .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                                .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -115,13 +115,13 @@ public struct ComponentGalleryView: View {
 
                 section("Tipografi") {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text(verbatim: "128,5").font(DSFont.display)
+                        Text(verbatim: "128,5").font(DSFont.numericLarge)
                         Text(verbatim: "Başlık").font(DSFont.title)
                         Text(verbatim: "Headline").font(DSFont.headline)
                         Text(verbatim: "Body metni").font(DSFont.body)
-                        Text(verbatim: "Callout").font(DSFont.callout)
-                        Text(verbatim: "Caption").font(DSFont.caption)
-                        Text(verbatim: "Overline").dsOverline()
+                        Text(verbatim: "Callout").font(DSFont.subheadline)
+                        Text(verbatim: "Caption").font(DSFont.footnote)
+                        Text(verbatim: "Overline").dsLabel()
                     }
                     .foregroundStyle(DSColor.textPrimary)
                 }
@@ -153,7 +153,7 @@ public struct ComponentGalleryView: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text(verbatim: title).dsOverline()
+            Text(verbatim: title).dsLabel()
             content()
         }
     }
@@ -181,7 +181,7 @@ public struct ComponentGalleryView: View {
                         .fill(color)
                         .frame(height: 44)
                         .overlay(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).strokeBorder(DSColor.separator))
-                    Text(verbatim: name).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(verbatim: name).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

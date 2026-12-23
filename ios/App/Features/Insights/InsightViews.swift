@@ -19,14 +19,14 @@ struct InsightCardView: View {
                     }
                     // Room for the dismiss button, which sits over the corner.
                     .padding(.trailing, onDismiss == nil ? 0 : HitTarget.minimum - Spacing.sm)
-                    Text(verbatim: item.body).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(verbatim: item.body).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .topTrailing) {
                     if let onDismiss {
                         Button(action: onDismiss) {
-                            Image(systemName: "xmark").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                            Image(systemName: "xmark").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
                                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                                 .contentShape(Rectangle())
                         }
@@ -41,7 +41,7 @@ struct InsightCardView: View {
                         Text(verbatim: item.actionTitle).lineLimit(1).minimumScaleFactor(0.8)
                         Image(systemName: "arrow.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
                     }
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     .padding(.horizontal, Spacing.md)
                     .frame(minHeight: HitTarget.minimum)
                     .dsChromeSurface(DSButtonShape(), interactive: true)
@@ -67,11 +67,11 @@ struct InsightsSection: View {
                 Card {
                     HStack(alignment: .top, spacing: Spacing.md) {
                         Image(systemName: model.isLoading ? "sparkle.magnifyingglass" : "checkmark")
-                            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.success)
+                            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.success)
                             .frame(width: 36, height: 36)
                             .background(DSColor.success.opacity(0.14), in: Circle())
                             .accessibilityHidden(true)
-                        Text(model.isLoading ? "insight.loading" : "insight.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text(model.isLoading ? "insight.loading" : "insight.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -99,10 +99,10 @@ struct InsightsSection: View {
                         HStack(alignment: .top, spacing: Spacing.sm) {
                             Image(systemName: item.icon).foregroundStyle(DSColor.textTertiary).frame(width: 28).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                                Text(verbatim: item.title).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                Text(verbatim: item.title).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(item.insight.dismissedAt == nil ? "insight.history.resolved" : "insight.history.dismissed")
-                                    .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                                    .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                             }
                             Spacer(minLength: 0)
                         }
@@ -137,7 +137,7 @@ struct InsightSuggestionsSheet: View {
             .navigationTitle("insight.suggestions.title")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .top) {
-                Text(verbatim: sheet.title).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text(verbatim: sheet.title).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .padding(.horizontal, Spacing.md).frame(maxWidth: .infinity, alignment: .leading)
             }
         }

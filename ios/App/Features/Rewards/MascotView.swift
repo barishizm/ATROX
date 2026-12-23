@@ -133,7 +133,7 @@ struct MascotBubble: View {
 
     var body: some View {
         text
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             .foregroundStyle(DSColor.textPrimary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

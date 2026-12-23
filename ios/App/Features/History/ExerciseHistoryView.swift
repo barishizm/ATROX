@@ -127,7 +127,7 @@ struct ExerciseHistoryView: View {
                         Text("\(dates.from.formatted(.dateTime.day().month(.abbreviated))) – \(dates.to.formatted(.dateTime.day().month(.abbreviated).year()))")
                     }
                 }
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -135,10 +135,10 @@ struct ExerciseHistoryView: View {
 
     private func figure(_ title: LocalizedStringKey, value: Double?, unit: String, signed: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(verbatim: value.map { Self.number($0, signed: signed, locale: locale) } ?? "—")
-                    .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                 if value != nil, !unit.isEmpty {
                     Text(verbatim: unit).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
                 }
@@ -188,7 +188,7 @@ struct ExerciseHistoryView: View {
                             Text(verbatim: Self.number(picked.value, signed: false, locale: locale) + unit)
                                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                             Text(picked.date, format: .dateTime.day().month(.abbreviated).year())
-                                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
                         .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                         .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
@@ -209,12 +209,12 @@ struct ExerciseHistoryView: View {
                 AxisValueLabel {
                     if let value = mark.as(Double.self) { Text(verbatim: Self.number(value, signed: false, locale: locale)) }
                 }
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         .frame(height: 230)

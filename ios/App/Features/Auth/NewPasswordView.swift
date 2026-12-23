@@ -11,7 +11,7 @@ struct NewPasswordView: View {
 
     var body: some View {
         NavigationStack {
-            AuthScreen(title: "auth.newPassword.title", subtitle: "auth.newPassword.subtitle") {
+            AuthScreen(title: "auth.newPassword.title", subtitle: nil) {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     AuthTextField(
                         title: "auth.field.newPassword", text: $password, field: .password, focus: $focus,

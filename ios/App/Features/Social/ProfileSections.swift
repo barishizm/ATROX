@@ -77,7 +77,7 @@ struct ProfileSections: View {
                         Image(systemName: Self.symbol(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                         Text(Self.audience(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                     }
-                    .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .padding(.horizontal, Spacing.sm)
                     .frame(minHeight: 28)
                     .dsChromeSurface(DSButtonShape(), interactive: true)
@@ -135,7 +135,7 @@ private struct GroupedRows<Content: View>: View {
 
 private struct EmptySection: View {
     var body: some View {
-        Text("social.section.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        Text("social.section.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
             .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
@@ -144,7 +144,7 @@ private struct EmptySection: View {
 private struct LockedRow: View {
     var body: some View {
         Label("social.section.locked", systemImage: "lock.fill")
-            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
             .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .screenIdentifier("section-locked")
@@ -180,8 +180,8 @@ private struct StatsStrip: View {
     private func cell(_ title: LocalizedStringKey, value: String, footnote: String? = nil) -> some View {
         VStack(spacing: 2) {
             Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-            if let footnote { Text(verbatim: footnote).font(Font.caption2).foregroundStyle(DSColor.textTertiary) }
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            if let footnote { Text(verbatim: footnote).font(DSFont.axis).foregroundStyle(DSColor.textTertiary) }
         }
         .frame(maxWidth: .infinity)
     }
@@ -202,10 +202,10 @@ private struct ActivityList: View {
                             .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                         Spacer(minLength: Spacing.sm)
                         Text(workout.startedAt, format: .dateTime.day().month(.abbreviated).locale(locale))
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Text("social.activity.summary \(workout.exerciseCount) \(workout.setCount) \(Self.volume(workout.volumeKg, unit: unit, locale: locale))")
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                 .accessibilityElement(children: .combine)
@@ -230,10 +230,10 @@ private struct ProgramList: View {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         ForEach(program.days) { day in
                             VStack(alignment: .leading, spacing: Spacing.xs) {
-                                Text(verbatim: day.name).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                                Text(verbatim: day.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                                 ForEach(Array(day.exercises.enumerated()), id: \.offset) { _, exercise in
                                     HStack(alignment: .firstTextBaseline) {
-                                        Text(verbatim: exercise.name).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                        Text(verbatim: exercise.name).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                                         Spacer(minLength: Spacing.sm)
                                         Text(verbatim: Self.target(exercise)).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                                     }
@@ -246,7 +246,7 @@ private struct ProgramList: View {
                     HStack {
                         Text(verbatim: program.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                         Spacer(minLength: Spacing.sm)
-                        Text("social.program.days \(program.days.count)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text("social.program.days \(program.days.count)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     .frame(minHeight: HitTarget.minimum)
                 }
@@ -284,7 +284,7 @@ private struct RecordList: View {
                             Text(verbatim: "·")
                             Text(record.date, format: .dateTime.day().month(.abbreviated).year().locale(locale))
                         }
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer(minLength: Spacing.sm)
                     Text(verbatim: unit.value(fromKilograms: record.valueKg)
@@ -313,7 +313,7 @@ private struct BodyWeightBlock: View {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 if let kg = weight.latestKg {
                     Text(verbatim: unit.value(fromKilograms: kg).formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
-                        .font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                        .font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                     Text(verbatim: unit.symbol).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer()

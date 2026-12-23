@@ -43,7 +43,7 @@ struct TrialTimeline: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 step.title.font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                step.detail.font(DSFont.callout).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+                step.detail.font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, Spacing.xs)
             .padding(.bottom, isLast ? 0 : Spacing.lg)
@@ -108,7 +108,7 @@ struct PlanComparison: View {
                     Text(verbatim: "Pro").foregroundStyle(DSColor.accent).frame(width: column)
                 }
             }
-            .font(DSFont.callout.weight(.bold))
+            .font(DSFont.subheadline.weight(.bold))
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.bottom, Spacing.sm)
             ForEach(sorted) { line in
@@ -132,7 +132,7 @@ struct PlanComparison: View {
 
     private func row(_ line: Line) -> some View {
         HStack(spacing: 0) {
-            Text(line.title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            Text(line.title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Spacing.sm)
             cell(line.free, isPro: false).frame(width: column)
             cell(line.pro, isPro: true).frame(width: column)
@@ -141,7 +141,7 @@ struct PlanComparison: View {
 
     private func stacked(_ line: Line) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(line.title).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            Text(line.title).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Spacing.sm) {
                 Text("paywall.compare.free").foregroundStyle(DSColor.textSecondary)
                 cell(line.free, isPro: false)
@@ -151,7 +151,7 @@ struct PlanComparison: View {
                 cell(line.pro, isPro: true)
             }
         }
-        .font(DSFont.callout)
+        .font(DSFont.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -160,10 +160,10 @@ struct PlanComparison: View {
         Group {
             switch value {
             case .yes:
-                Image(systemName: "checkmark").font(DSFont.callout.weight(.bold)).foregroundStyle(isPro ? DSColor.accent : DSColor.textSecondary)
+                Image(systemName: "checkmark").font(DSFont.subheadline.weight(.bold)).foregroundStyle(isPro ? DSColor.accent : DSColor.textSecondary)
                     .accessibilityLabel(isPro ? "paywall.compare.a11y.pro" : "paywall.compare.a11y.free")
             case .no:
-                Image(systemName: "minus").font(DSFont.callout).foregroundStyle(DSColor.textTertiary).accessibilityLabel("paywall.compare.a11y.none")
+                Image(systemName: "minus").font(DSFont.subheadline).foregroundStyle(DSColor.textTertiary).accessibilityLabel("paywall.compare.a11y.none")
             case .count(let count):
                 Text(verbatim: "\(count)").font(DSFont.numericMedium).foregroundStyle(isPro ? DSColor.accent : DSColor.textSecondary)
             }

@@ -138,7 +138,7 @@ struct RecipeEditorView: View {
         } else {
             ZStack {
                 LinearGradient(colors: [DSColor.surfaceRaised, DSColor.accent.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Image(systemName: "fork.knife").font(.system(size: 48, weight: .semibold)).foregroundStyle(.white.opacity(0.25))
+                Image(systemName: "fork.knife").font(DSFont.icon(.huge)).foregroundStyle(.white.opacity(0.25))
             }
         }
     }
@@ -170,7 +170,7 @@ struct RecipeEditorView: View {
     }
 
     private func chip(_ text: Text) -> some View {
-        text.font(DSFont.caption.weight(.semibold))
+        text.font(DSFont.footnote.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xxs + 1)

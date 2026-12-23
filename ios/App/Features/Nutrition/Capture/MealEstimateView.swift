@@ -95,7 +95,7 @@ struct MealEstimateView: View {
                 ProgressView()
                 Text("nutrition.analyzing").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
-            Text("nutrition.analyzing.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            Text("nutrition.analyzing.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             SecondaryButton(photo == nil ? "nutrition.error.edit" : "camera.retake", systemImage: "arrow.counterclockwise") { onAgain() }
                 .accessibilityIdentifier("estimate-again")
         }
@@ -127,7 +127,7 @@ struct MealEstimateView: View {
             }
             if let removed = model.removed {
                 HStack {
-                    Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                    Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).lineLimit(1)
                     Spacer()
                     Button("workout.undo") { withMotion(DSMotion.move) { model.putBack() } }
                         .font(DSFont.headline).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
@@ -145,7 +145,7 @@ struct MealEstimateView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if let notes = model.notes { Label(notes, systemImage: "info.circle") }
             if photo != nil, model.remaining != 0 {
-                Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("estimate-correct")
             }
             if let error = model.correctionError {
@@ -153,7 +153,7 @@ struct MealEstimateView: View {
                     .foregroundStyle(DSColor.warning).accessibilityIdentifier("estimate-correct-failed")
                 if error == .consentRequired {
                     Button("nutrition.error.consent.again") { Task { await onAgreeAgain(); retry() } }
-                        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
                 }
             }
             if let remaining = model.remaining, let limit = model.limit { Text("nutrition.estimate.left \(remaining) \(limit)") }
@@ -169,9 +169,9 @@ struct MealEstimateView: View {
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text(Int(totals.calories.rounded()), format: .number).dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    Text(Int(totals.calories.rounded()), format: .number).dsHero(.number).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: totals.calories)).dsAnimation(DSMotion.state, value: totals.calories)
-                    Text("nutrition.unit.kcal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer()
                 MacroLine(protein: totals.proteinG, carbs: totals.carbsG, fat: totals.fatG).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
@@ -295,9 +295,9 @@ private struct EstimateFailure: View {
     var body: some View {
         let texts = Self.texts(for: error)
         VStack(spacing: Spacing.md) {
-            Image(systemName: texts.icon).font(.largeTitle).foregroundStyle(DSColor.warning).accessibilityHidden(true)
+            Image(systemName: texts.icon).font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.warning).accessibilityHidden(true)
             Text(LocalizedStringKey(texts.title)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            Text(LocalizedStringKey(texts.message)).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(LocalizedStringKey(texts.message)).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             VStack(spacing: Spacing.sm) {
                 switch error {
                 case .quotaExceeded(let limit): if (limit ?? 0) <= 3 { PrimaryButton("paywall.seePro") { onPro() } }

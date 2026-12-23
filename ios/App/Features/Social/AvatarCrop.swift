@@ -88,7 +88,7 @@ struct AvatarCropView: View {
                 VStack(spacing: Spacing.xs) {
                     Slider(value: Binding(get: { state.zoom }, set: { state.setZoom($0) }), in: 1...AvatarCropState.maxZoom)
                         .accessibilityLabel(Text("social.avatar.zoom"))
-                    Text("social.avatar.crop.hint").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("social.avatar.crop.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .frame(width: Self.side)
                 Spacer(minLength: 0)

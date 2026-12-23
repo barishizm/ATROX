@@ -45,7 +45,7 @@ struct WorkoutUndoBar: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            message.font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+            message.font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
             Spacer(minLength: 0)
             Button { Task { await model.undoRemoval() } } label: {
                 Text("workout.undo").font(DSFont.headline).foregroundStyle(DSColor.accent)

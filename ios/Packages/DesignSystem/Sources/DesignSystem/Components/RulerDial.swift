@@ -115,7 +115,7 @@ private struct RulerDialDemo: View {
     @State private var tick = 32
     var body: some View {
         VStack(spacing: Spacing.md) {
-            Text(verbatim: "\(Double(tick) * 2.5)").dsHero()
+            Text(verbatim: "\(Double(tick) * 2.5)").dsHero(.stage)
             RulerDial(tick: $tick, in: 0...120, majorEvery: 4, value: "\(tick)") { "\(Int(Double($0) * 2.5))" }
         }
     }

@@ -148,7 +148,7 @@ struct RoutineDayView: View {
     private func header(_ day: RoutineDaySnapshot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text(verbatim: Self.title(of: day, routine: model?.routine))
-                .dsHero(size: 64, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(2).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
             DayFigures(day: day).accessibilityElement(children: .combine)
@@ -195,7 +195,7 @@ struct RoutineDayView: View {
             if !typeSize.isAccessibilitySize { Spacer() }
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
                     .frame(minHeight: HitTarget.minimum)
             }
             .foregroundStyle(DSColor.accent)
@@ -306,7 +306,7 @@ struct RoutineDayView: View {
             Spacer(minLength: 0)
             if !editMode.isEditing {
                 Button { editing = exercise } label: {
-                    Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "square.and.pencil").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textPrimary)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                         .contentShape(Rectangle())
                 }

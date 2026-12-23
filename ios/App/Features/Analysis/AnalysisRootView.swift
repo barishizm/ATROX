@@ -203,7 +203,7 @@ struct ChangeLabel: View {
             } icon: {
                 Image(systemName: rounded > 0 ? "arrow.up.right" : "arrow.down.right")
             }
-            .font(DSFont.caption)
+            .font(DSFont.footnote)
             .foregroundStyle(rounded > 0 ? DSColor.success : DSColor.textSecondary)
             .labelStyle(.titleAndIcon)
         }

@@ -25,7 +25,7 @@ public struct ScoreGauge<Caption: View>: View {
             VStack(spacing: 0) {
                 if score != nil {
                     CountingNumber(value: shown)
-                        .font(.system(size: min(numberSize, 104), weight: .black).width(.condensed).monospacedDigit())
+                        .font(DSFont.fitted(min(numberSize, 88)))
                         .foregroundStyle(DSColor.textPrimary)
                 }
                 caption

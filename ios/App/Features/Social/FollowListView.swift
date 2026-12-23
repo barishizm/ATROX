@@ -62,7 +62,7 @@ struct FollowListView: View {
             ScrollView {
                 VStack(spacing: Spacing.sm) {
                     if let key = model.errorKey {
-                        Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
+                        Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error)
                     }
                     ProfileGroup {
                         LazyVStack(spacing: 0) {

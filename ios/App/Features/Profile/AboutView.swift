@@ -11,9 +11,8 @@ struct AboutView: View {
             VStack(spacing: Spacing.lg) {
                 VStack(spacing: Spacing.sm) {
                     MascotView(pose: .cool, size: 132, popsIn: true)
-                    Text(verbatim: "ATROX").font(.system(.title, weight: .heavy).width(.condensed)).foregroundStyle(DSColor.textPrimary)
-                        .tracking(2)
-                    Text("about.tagline").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(verbatim: "ATROX").dsHero(.title).foregroundStyle(DSColor.textPrimary)
+                    Text("about.tagline").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -121,8 +120,6 @@ struct LicensesView: View {
                         }
                     }
                 }
-            } footer: {
-                Text("about.licenses.footer")
             }
             .workoutListRow()
         }

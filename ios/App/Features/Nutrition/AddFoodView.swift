@@ -178,7 +178,7 @@ struct AddFoodView: View {
 
     private func tileLabel(_ icon: String, _ title: LocalizedStringKey, selected: Bool) -> some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: icon).font(.title2).foregroundStyle(selected ? DSColor.accent : DSColor.textPrimary)
+            Image(systemName: icon).font(DSFont.icon(.large, weight: .regular)).foregroundStyle(selected ? DSColor.accent : DSColor.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 60)
                 .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .overlay {
@@ -187,7 +187,7 @@ struct AddFoodView: View {
                             .strokeBorder(DSColor.accent, lineWidth: 2)
                     }
                 }
-            Text(title).font(DSFont.caption).foregroundStyle(selected ? DSColor.textPrimary : DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).font(DSFont.footnote).foregroundStyle(selected ? DSColor.textPrimary : DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
@@ -259,7 +259,7 @@ struct AddFoodView: View {
     }
 
     private func section(_ title: LocalizedStringKey) -> some View {
-        Text(title).font(DSFont.overline).foregroundStyle(DSColor.textSecondary).padding(.vertical, Spacing.xs)
+        Text(title).dsLabel().padding(.vertical, Spacing.xs)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -274,7 +274,7 @@ struct AddFoodView: View {
 
     private var nothingFound: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(searchFailed ? "nutrition.addfood.offline" : "nutrition.addfood.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(searchFailed ? "nutrition.addfood.offline" : "nutrition.addfood.none").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 .accessibilityIdentifier("add-food-none")
             if searchFailed { SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await searchPackaged() } } }
             // A home-made dish is in no list: the words already typed are enough for an estimate.
@@ -352,7 +352,7 @@ struct AddFoodView: View {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(DSColor.success)
                     .opacity(done ? 1 : 0).scaleEffect(done ? 1 : 0.4)
             }
-            .font(.system(size: 30, weight: .regular))
+            .font(DSFont.icon(.huge, weight: .regular))
             .dsAnimation(DSMotion.celebrate, value: done)
             .frame(width: HitTarget.minimum, height: HitTarget.minimum)
         }
@@ -391,7 +391,7 @@ struct AddFoodView: View {
                 Image(systemName: "bolt.fill").foregroundStyle(DSColor.accent).accessibilityHidden(true)
                 Text("nutrition.typed.add \(calories)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: 0)
-                Image(systemName: "plus.circle").font(.system(size: 30)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                Image(systemName: "plus.circle").font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.md).frame(minHeight: 60)
             .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))

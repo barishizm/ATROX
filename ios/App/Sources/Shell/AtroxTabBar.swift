@@ -70,7 +70,7 @@ struct AtroxTabBar: View {
 
     private func bottomLabel(_ tab: AppTab, isSelected: Bool) -> some View {
         icon(tab, isSelected: isSelected)
-            .font(.system(size: 21, weight: isSelected ? .semibold : .regular))
+            .font(DSFont.icon(.large, weight: isSelected ? .semibold : .regular))
             .foregroundStyle(isSelected ? DSColor.textPrimary : DSColor.textSecondary)
             // Just around the icon: a soft-cornered square a little wider than the glyph.
             .frame(width: Self.highlightSize.width, height: Self.highlightSize.height)
@@ -89,8 +89,8 @@ struct AtroxTabBar: View {
     private func sideLabel(_ tab: AppTab, isSelected: Bool) -> some View {
         VStack(spacing: Spacing.xs) {
             icon(tab, isSelected: isSelected)
-                .font(.system(size: 19, weight: .semibold))
-            Text(tab.title).font(DSFont.caption.weight(.semibold)).lineLimit(1).fixedSize()
+                .font(DSFont.icon(.regular))
+            Text(tab.title).font(DSFont.footnote.weight(.semibold)).lineLimit(1).fixedSize()
         }
         .foregroundStyle(isSelected ? DSColor.background : DSColor.textSecondary)
         .frame(width: 76, height: 64)

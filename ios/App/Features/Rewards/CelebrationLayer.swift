@@ -71,7 +71,7 @@ private struct XPToast: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if gained > 0 {
                         CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0) XP" }
-                            .font(DSFont.numericMedium.weight(.heavy))
+                            .font(DSFont.numericMedium)
                             .foregroundStyle(DSColor.accent)
                             .overlay(alignment: .topTrailing) { Sparks(trigger: sparkle).offset(x: 14, y: -6) }
                     }
@@ -84,7 +84,7 @@ private struct XPToast: View {
                     ForEach(goals, id: \.self) { goal in GoalChip(goal: goal) }
                     if perfectDay {
                         Label("rewards.perfectDay", systemImage: "star.fill")
-                            .font(DSFont.caption.weight(.bold))
+                            .font(DSFont.footnote.weight(.bold))
                             .foregroundStyle(DSColor.onHighlight)
                             .padding(.horizontal, Spacing.sm)
                             .padding(.vertical, 4)
@@ -132,7 +132,7 @@ struct GoalChip: View {
 
     var body: some View {
         Label(DailyGoalKind(goal).title, systemImage: "checkmark.circle.fill")
-            .font(DSFont.caption.weight(.bold))
+            .font(DSFont.footnote.weight(.bold))
             .foregroundStyle(DailyGoalKind(goal).tint)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, 4)
@@ -149,7 +149,7 @@ private struct Sparks: View {
         ZStack {
             ForEach(0..<4, id: \.self) { index in
                 Image(systemName: "sparkle")
-                    .font(.system(size: index.isMultiple(of: 2) ? 9 : 6, weight: .bold))
+                    .font(DSFont.icon(index.isMultiple(of: 2) ? .tiny : .dot, weight: .bold))
                     .foregroundStyle(index == 1 ? DSColor.highlight : DSColor.accent)
                     .keyframeAnimator(initialValue: Spark(), trigger: trigger) { content, spark in
                         content
@@ -202,7 +202,7 @@ private struct StreakCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     FlickerFlame(size: 22)
                     CountUpText(from: max(days - 1, 0), to: days, duration: 0.35, delay: 0.55)
-                        .font(DSFont.numericLarge.weight(.heavy))
+                        .font(DSFont.numericLarge)
                         .foregroundStyle(DSColor.highlight)
                     Text("rewards.streak.unit")
                         .font(DSFont.headline)
@@ -239,7 +239,7 @@ struct FlickerFlame: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             let sway = reduceMotion || !lit ? 0 : sin(t * 7.1) * 0.5 + sin(t * 11.3) * 0.5
             Image(systemName: "flame.fill")
-                .font(.system(size: size, weight: .bold))
+                .font(DSFont.fitted(size))
                 .foregroundStyle(
                     lit
                         ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 0.8, blue: 0.45), DSColor.highlight], startPoint: .top, endPoint: .bottom))
@@ -282,13 +282,13 @@ struct WeekDots: View {
                     ZStack {
                         Circle().fill(filled ? DSColor.highlight : DSColor.textPrimary.opacity(0.1))
                         if filled {
-                            Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(DSColor.onHighlight)
+                            Image(systemName: "checkmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.onHighlight)
                                 .transition(.scale.combined(with: .opacity))
                         }
                     }
                     .frame(width: 20, height: 20)
                     .scaleEffect(isLast && animateLast && lastFilled ? 1 : (isLast && animateLast ? 0.8 : 1))
-                    Text(verbatim: letters[index]).font(.system(size: 10, weight: isLast ? .bold : .medium)).foregroundStyle(
+                    Text(verbatim: letters[index]).font(DSFont.axis.weight(isLast ? .bold : .medium)).foregroundStyle(
                         isLast ? DSColor.textPrimary : DSColor.textTertiary
                     )
                     .lineLimit(1)
@@ -338,9 +338,9 @@ private struct RankUpMoment: View {
                         .stroke(DSColor.accent, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
-                        Text("rewards.rank.label").font(DSFont.overline).foregroundStyle(.white.opacity(0.7)).textCase(.uppercase)
+                        Text("rewards.rank.label").font(DSFont.footnote).foregroundStyle(.white.opacity(0.7))
                         CountUpText(from: rank - 1, to: rank, duration: 0.3, delay: 0.75)
-                            .font(.system(size: 64, weight: .heavy).width(.condensed).monospacedDigit())
+                            .dsHero(.stage)
                             .foregroundStyle(.white)
                     }
                 }
@@ -351,9 +351,9 @@ private struct RankUpMoment: View {
                 MascotView(pose: .trophy, size: 170, breathes: false, reactsToTap: false, keepsCelebrating: shown, popsIn: true)
                     .padding(.top, Spacing.lg)
                 VStack(spacing: Spacing.xs) {
-                    Text("rewards.rank.title").font(DSFont.display).foregroundStyle(.white)
+                    Text("rewards.rank.title").font(DSFont.numericLarge).foregroundStyle(.white)
                     Text("rewards.rank.next \(next.remaining)")
-                        .font(DSFont.callout)
+                        .font(DSFont.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .multilineTextAlignment(.center)

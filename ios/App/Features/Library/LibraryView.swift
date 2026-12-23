@@ -88,7 +88,7 @@ struct LibraryView: View {
                         }
                     } label: {
                         Text(verbatim: muscle.localizedName(locale: locale))
-                            .font(DSFont.callout.weight(.semibold))
+                            .font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
@@ -111,9 +111,9 @@ struct LibraryView: View {
             if model.isEquipmentSuggestion {
                 Section {
                     HStack {
-                        Label("library.filter.suggestion", systemImage: "dumbbell").font(DSFont.callout)
+                        Label("library.filter.suggestion", systemImage: "dumbbell").font(DSFont.subheadline)
                         Spacer()
-                        Button("library.filter.showAll") { model.clearFilters() }.font(DSFont.callout.weight(.semibold))
+                        Button("library.filter.showAll") { model.clearFilters() }.font(DSFont.subheadline.weight(.semibold))
                     }
                     .accessibilityIdentifier("library-suggestion")
                 }
@@ -186,7 +186,7 @@ struct LibraryView: View {
             if selecting {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? DSColor.accent : DSColor.textTertiary)
-                    .font(.title3)
+                    .font(DSFont.icon(.large, weight: .regular))
                     .accessibilityHidden(true)
             }
             ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
@@ -202,7 +202,7 @@ struct LibraryView: View {
                     }
                     if item.isCustom { TagChip("library.badge.custom", style: .accent) }
                 }
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             // Picking: name and muscle are one button that says whether it is picked; the star stays its own.
             .accessibilityElement(children: .combine)
@@ -315,7 +315,7 @@ struct LibraryFilterSheet: View {
                     Toggle(isOn: $model.filter.scorableOnly) {
                         VStack(alignment: .leading) {
                             Text("library.filter.scorableOnly")
-                            Text("library.filter.scorableOnly.detail").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            Text("library.filter.scorableOnly.detail").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
                     }
                     .flatFilterRow()
@@ -358,7 +358,7 @@ struct FlowChips: View {
                     if on { selection.remove(option.id) } else { selection.insert(option.id) }
                 } label: {
                     option.label
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: HitTarget.minimum)
                         .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)

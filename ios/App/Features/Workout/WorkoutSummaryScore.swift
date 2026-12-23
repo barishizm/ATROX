@@ -73,7 +73,7 @@ struct WorkoutScoreSection: View {
         return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 CountUpText(from: Int((change.before ?? 0).rounded()), to: Int((shown ?? 0).rounded()), duration: 0.7)
-                    .dsHero(size: 76, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    .dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
                     .contentTransition(.opacity)
                 Spacer(minLength: Spacing.sm)
@@ -86,7 +86,7 @@ struct WorkoutScoreSection: View {
                     .foregroundStyle(DSColor.level(reached))
             } else {
                 Text(change.population == .gym ? "onboarding.lifts.stronger \(PopulationField.passed(after))" : "today.score.crowd")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if change.isProvisional {
                 Label("today.score.provisional", systemImage: "hourglass").font(DSFont.footnote).foregroundStyle(DSColor.warning)
@@ -98,7 +98,7 @@ struct WorkoutScoreSection: View {
 
     private func row(_ lift: ScoreChange.Lift) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(verbatim: lift.name).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+            Text(verbatim: lift.name).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
             Spacer(minLength: Spacing.sm)
             if let change = lift.delta { delta(change, font: DSFont.footnote.weight(.semibold)) }
             Text(verbatim: "\(Int(lift.after.rounded()))").font(DSFont.numericMedium)

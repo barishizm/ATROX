@@ -86,7 +86,7 @@ struct ContributionStepView: View {
                     Task { await model.decideContribution(false) }
                 } label: {
                     Text("onboarding.contribution.skip")
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                 }
@@ -143,7 +143,7 @@ struct ContributionDetailsView: View {
 
     private func bullet(_ text: LocalizedStringKey, systemImage: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: systemImage).font(DSFont.caption).frame(width: 16).accessibilityHidden(true)
+            Image(systemName: systemImage).font(DSFont.footnote).frame(width: 16).accessibilityHidden(true)
             Text(text).font(DSFont.footnote)
         }
     }

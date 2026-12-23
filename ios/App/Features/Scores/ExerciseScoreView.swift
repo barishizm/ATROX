@@ -83,7 +83,7 @@ struct ExerciseScoreView: View {
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             groupPickerControl(model, isPro: isPro)
             if !isPro {
-                Label("gate.groups.hint", systemImage: "lock.fill").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Label("gate.groups.hint", systemImage: "lock.fill").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
     }
@@ -105,7 +105,7 @@ struct ExerciseScoreView: View {
         let level = ScoreLevel(score: score)
         return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
-                Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 128, weight: .black).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: "\(Int(score.rounded()))").dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText())
                 Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
             }
@@ -113,13 +113,13 @@ struct ExerciseScoreView: View {
             PopulationField(score: score).background { StageLight() }
             if let percentile = model.percentile {
                 sentence(model, percentile: percentile)
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("score-sentence")
             }
             if let tenths = model.generalTenths {
                 Label("scorescreen.general.tenths \(tenths)", systemImage: "person.3.fill")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("score-general")
             }
@@ -172,7 +172,7 @@ struct ExerciseScoreView: View {
 
     private func youRow(_ weight: String) -> some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: "arrowtriangle.right.fill").font(.caption2).foregroundStyle(DSColor.textPrimary)
+            Image(systemName: "arrowtriangle.right.fill").font(DSFont.icon(.tiny, weight: .regular)).foregroundStyle(DSColor.textPrimary)
                 .frame(width: 8).accessibilityHidden(true)
             Text("scorescreen.distribution.you").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)
@@ -199,7 +199,7 @@ struct ExerciseScoreView: View {
                         Image(systemName: showsReasons ? "chevron.up" : "chevron.down").accessibilityHidden(true)
                     }
                 }
-                .font(DSFont.callout.weight(.semibold))
+                .font(DSFont.subheadline.weight(.semibold))
                 .foregroundStyle(confidenceColor(model.confidence))
                 .padding(Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -213,7 +213,7 @@ struct ExerciseScoreView: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     ForEach(model.reasons, id: \.self) { reason in
                         Label(LocalizedStringKey.dynamic("scorescreen.reason.\(reason.rawValue)"), systemImage: "info.circle")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
                 }
                 .accessibilityIdentifier("score-confidence-reasons")
@@ -237,10 +237,10 @@ struct ExerciseScoreView: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text("scorescreen.next.level \(target.level.localizedName(locale: locale)) \(target.minScore)")
-                        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     Text("scorescreen.next.e1rm \(target.e1rmText) \(target.gapText)")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    Text("scorescreen.next.loads").dsOverline()
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                    Text("scorescreen.next.loads").dsLabel()
                     HStack(spacing: Spacing.sm) {
                         ForEach(target.loads, id: \.self) { load in
                             Text(verbatim: load).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
@@ -266,13 +266,13 @@ struct ExerciseScoreView: View {
     }
 
     private var topLevelNote: some View {
-        Card { Text("scorescreen.next.top").font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+        Card { Text("scorescreen.next.top").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
     }
 
     private func basisSection(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("scorescreen.basis")
-            Card { Text(verbatim: text).font(DSFont.callout).foregroundStyle(DSColor.textPrimary) }
+            Card { Text(verbatim: text).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary) }
                 .accessibilityIdentifier("score-basis")
         }
     }
@@ -283,11 +283,11 @@ struct ExerciseScoreView: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Label("scorescreen.modelchange.title", systemImage: "arrow.triangle.2.circlepath")
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                 Text("scorescreen.modelchange.message \(change.from) \(change.to)")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 Button("scorescreen.modelchange.ok") { center?.acknowledgeModelChange() }
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
             }
         }
         .accessibilityIdentifier("score-model-change")
@@ -296,7 +296,7 @@ struct ExerciseScoreView: View {
     private var bodyweightCard: some View {
         Card {
             Label("scorescreen.bodyweight.reminder", systemImage: "scalemass")
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityIdentifier("score-bodyweight-reminder")
     }

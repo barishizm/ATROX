@@ -55,11 +55,10 @@ struct RecipeCard: View {
                         Text(verbatim: "·")
                         Text(recipe.difficulty.titleKey)
                     }
-                    .font(DSFont.overline)
-                    .textCase(.uppercase)
+                    .font(DSFont.footnote)
                     .foregroundStyle(.white.opacity(0.75))
                     Text(verbatim: name)
-                        .font(.system(.title3, weight: .bold).width(.condensed))
+                        .font(DSFont.headline)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -73,7 +72,7 @@ struct RecipeCard: View {
     /// Cooking time on a dark pill, readable on any photo.
     private var timeBadge: some View {
         Label("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock.fill")
-            .font(DSFont.caption.weight(.semibold))
+            .font(DSFont.footnote.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
@@ -87,7 +86,7 @@ struct RecipeCard: View {
             Label("nutrition.recipes.protein \(Int(recipe.perServing.proteinG.rounded()))", systemImage: "bolt.fill")
                 .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
         }
-        .font(DSFont.caption.weight(.semibold))
+        .font(DSFont.footnote.weight(.semibold))
         .foregroundStyle(color)
         .lineLimit(1)
         .minimumScaleFactor(0.75)

@@ -126,7 +126,7 @@ struct HistoryView: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                 .minimumScaleFactor(0.6).lineLimit(1)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -150,7 +150,7 @@ struct HistoryView: View {
                 Text(workout.startedAt, format: .dateTime.day().month(.abbreviated))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
-            Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
+            Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textSecondary).lineLimit(1)
             Group {
                 if workout.isTold {
@@ -167,7 +167,7 @@ struct HistoryView: View {
     private func undoBanner(_ model: HistoryModel) -> some View {
         if let pending = container.historyEvents.undo {
             HStack {
-                Text("history.deleted \(pending.title)").font(DSFont.callout).lineLimit(1)
+                Text("history.deleted \(pending.title)").font(DSFont.subheadline).lineLimit(1)
                 Spacer()
                 Button("history.undo") { Task { await model.undoDelete() } }
                     .fontWeight(.semibold)

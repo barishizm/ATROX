@@ -98,7 +98,7 @@ struct AddSetSheet: View {
             .accessibilityLabel("addset.close")
             .accessibilityIdentifier("add-set-close")
         }
-        .font(.title3.weight(.medium))
+        .font(DSFont.numericMedium)
         .padding(.leading, Spacing.lg).padding(.trailing, Spacing.md).padding(.top, Spacing.md)
     }
 
@@ -132,7 +132,7 @@ struct AddSetSheet: View {
                 Text("addset.rir").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 Spacer()
                 Button { showsRirInfo = true } label: {
-                    Image(systemName: "info.circle").font(.title3)
+                    Image(systemName: "info.circle").font(DSFont.icon(.large, weight: .regular))
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 }
                 .foregroundStyle(DSColor.textPrimary)
@@ -140,7 +140,7 @@ struct AddSetSheet: View {
                 .popover(isPresented: $showsRirInfo) {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("addset.rir.info").font(DSFont.headline)
-                        Text("addset.rir.info.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text("addset.rir.info.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
                     .padding(Spacing.md)
                     .frame(width: 300)
@@ -180,7 +180,7 @@ struct AddSetSheet: View {
                     Circle().fill(value.color)
                 } else {
                     Circle().stroke(DSColor.textSecondary, lineWidth: 2)
-                    Image(systemName: "nosign").font(.title3).foregroundStyle(DSColor.textSecondary)
+                    Image(systemName: "nosign").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textSecondary)
                 }
                 if tag == value { Circle().stroke(DSColor.textPrimary, lineWidth: 3).padding(-4) }
             }
@@ -245,7 +245,7 @@ private struct RirSlider: View {
             ZStack(alignment: .topLeading) {
                 ForEach(Array(stride(from: 0, to: stops.count, by: 2)) + [stops.count - 1], id: \.self) { i in
                     Text(verbatim: Self.label(stops[i]))
-                        .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                         .fixedSize()
                         .position(x: x(i), y: 10)
                 }

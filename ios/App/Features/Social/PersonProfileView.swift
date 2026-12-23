@@ -63,17 +63,17 @@ struct PersonProfileView: View {
                 if !person.isMe {
                     VStack(spacing: Spacing.xs) {
                         followAction(person, model: model)
-                        if person.followsMe { Text("social.followsyou").font(DSFont.caption).foregroundStyle(DSColor.textSecondary) }
+                        if person.followsMe { Text("social.followsyou").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
                     }
                     .frame(maxWidth: .infinity)
                 }
-                if let key = model.errorKey { Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error) }
+                if let key = model.errorKey { Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error) }
                 if view.showsAnything {
                     ProfileSections(view: view, unit: unit)
                 } else if person.isPrivate, person.iFollow != .following {
                     PrivateNotice(requested: person.iFollow == .requested)
                 } else {
-                    Text("social.person.nothing").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("social.person.nothing").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .frame(maxWidth: .infinity).padding(Spacing.lg).accessibilityIdentifier("person-nothing")
                 }
             }
@@ -168,10 +168,10 @@ struct ProfileHeader: View {
                     Text(verbatim: "@\(person.username)")
                     if person.isPrivate { Image(systemName: "lock.fill").imageScale(.small).accessibilityLabel(Text("social.private")) }
                 }
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if !person.bio.isEmpty {
-                Text(verbatim: person.bio).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: person.bio).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: Spacing.lg) {
@@ -199,10 +199,10 @@ private struct PrivateNotice: View {
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: "lock").font(.title2).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
+            Image(systemName: "lock").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
             Text("social.private.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             Text(requested ? "social.private.requested" : "social.private.body")
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(Spacing.lg)
         .accessibilityElement(children: .combine)

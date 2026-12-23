@@ -9,7 +9,7 @@ struct CalorieRing: View {
     let target: Int?
     var size: CGFloat = 150
 
-    private var numberFont: Font { .system(size: size * 0.26, weight: .black).width(.condensed).monospacedDigit() }
+    private var numberFont: Font { DSFont.fitted(size * 0.23) }
 
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
@@ -26,11 +26,11 @@ struct CalorieRing: View {
                     let left = Int((allowance - consumed).rounded())
                     Text(abs(left), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: Double(left)))
-                    Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 } else {
                     Text(Int(consumed.rounded()), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: consumed))
-                    Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("nutrition.ring.eaten").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
             .dsAnimation(DSMotion.move, value: consumed)
@@ -54,7 +54,7 @@ struct MacroBar: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.xxs + 2) {
                 Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)

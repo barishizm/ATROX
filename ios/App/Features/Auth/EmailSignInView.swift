@@ -29,7 +29,7 @@ struct EmailSignInView: View {
                     identifier: "auth-password-field", onSubmit: submit
                 )
                 Button("auth.signin.forgot") { model.path.append(.reset(email: email)) }
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("auth-forgot")
             }

@@ -19,7 +19,7 @@ struct SyncStatusCard: View {
                     Spacer(minLength: Spacing.sm)
                     if SyncStatusPresenter.canSyncNow(phase: sync.phase) {
                         Button("sync.action.now") { sync.request(.manual) }
-                            .font(DSFont.callout)
+                            .font(DSFont.subheadline)
                             .accessibilityIdentifier("profile-sync-now")
                     } else {
                         ProgressView()
@@ -144,7 +144,6 @@ struct NewAccountView: View {
         VStack(spacing: Spacing.md) {
             LogoSpinner(size: 72).padding(.bottom, Spacing.sm)
             Text("account.new.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            Text("account.new.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
         }
         .multilineTextAlignment(.center)
         .padding(Spacing.lg)
@@ -171,7 +170,7 @@ struct RestoreProgressView: View {
                 ProgressView()
             }
             Button("sync.restore.continue", action: onContinue)
-                .font(DSFont.callout).frame(minHeight: HitTarget.minimum).padding(.top, Spacing.md)
+                .font(DSFont.subheadline).frame(minHeight: HitTarget.minimum).padding(.top, Spacing.md)
                 .accessibilityIdentifier("sync-restore-continue")
         }
         .padding(Spacing.lg)

@@ -59,9 +59,9 @@ struct CameraViewfinder: View {
 
     private func message(_ icon: String, title: LocalizedStringKey, text: LocalizedStringKey, opensSettings: Bool = false) -> some View {
         VStack(spacing: Spacing.md) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
+            Image(systemName: icon).font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
             Text(title).font(DSFont.headline).foregroundStyle(.white)
-            Text(text).font(DSFont.callout).foregroundStyle(.white.opacity(0.75))
+            Text(text).font(DSFont.subheadline).foregroundStyle(.white.opacity(0.75))
             if opensSettings, let url = URL(string: UIApplication.openSettingsURLString) {
                 Link("nutrition.camera.settings", destination: url).font(DSFont.headline).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum)
@@ -121,7 +121,7 @@ struct CameraButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemImage).font(.title3.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
+            Image(systemName: systemImage).font(DSFont.icon(.large)).foregroundStyle(isOn ? .black : .white)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 48, height: 48).background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(DSColor.surfaceRaised), in: DSButtonShape())
         }

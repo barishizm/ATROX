@@ -2,19 +2,16 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// One selectable answer: the stored value plus its card texts.
+/// One selectable answer: the stored value plus its title.
 private struct Option<Value: Hashable>: Identifiable {
     let value: Value
     let title: LocalizedStringKey
-    let detail: LocalizedStringKey
     var picture = ""
     var id: Value { value }
 
-    /// `key` is the title's string key; the description lives under `<key>.detail`.
     init(_ value: Value, _ key: String, picture: String = "") {
         self.value = value
         title = LocalizedStringKey(key)
-        detail = LocalizedStringKey(key + ".detail")
         self.picture = picture
     }
 }
@@ -38,7 +35,7 @@ private struct PictureChoice<Value: Hashable & RawRepresentable>: View where Val
                     withMotion(DSMotion.state) { onSelect(option.value) }
                 } label: {
                     PictureTile(
-                        picture: option.picture, title: option.title, detail: option.detail, isSelected: selection == option.value,
+                        picture: option.picture, title: option.title, isSelected: selection == option.value,
                         stepsBack: selection != nil && selection != option.value
                     )
                 }
@@ -53,7 +50,6 @@ private struct PictureChoice<Value: Hashable & RawRepresentable>: View where Val
 private struct PictureTile: View {
     let picture: String
     let title: LocalizedStringKey
-    let detail: LocalizedStringKey
     let isSelected: Bool
     let stepsBack: Bool
 
@@ -62,7 +58,6 @@ private struct PictureTile: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Spacer(minLength: 72)
             Text(title).font(DSFont.headline).foregroundStyle(.white)
-            Text(detail).font(DSFont.footnote).foregroundStyle(.white.opacity(0.8)).lineLimit(3)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -123,7 +118,7 @@ struct EquipmentStepView: View {
     ]
 
     var body: some View {
-        OnboardingPage(title: "onboarding.equipment.title", subtitle: "onboarding.equipment.subtitle") {
+        OnboardingPage(title: "onboarding.equipment.title") {
             PictureChoice(options: Self.options, selection: model.draft.equipment, idPrefix: "onboarding-equipment") {
                 model.setEquipment($0)
                 answered()
@@ -154,7 +149,7 @@ struct ExperienceStepView: View {
             ExperienceBar(plates: plates).frame(height: 84).padding(.horizontal, -Spacing.lg)
             VStack(spacing: Spacing.sm) {
                 ForEach(Self.options) { option in
-                    SelectableCard(option.title, subtitle: option.detail, isSelected: model.draft.experience == option.value) {
+                    SelectableCard(option.title, isSelected: model.draft.experience == option.value) {
                         withMotion(DSMotion.celebrate) { model.setExperience(option.value) }
                         answered()
                     }
@@ -220,9 +215,9 @@ struct TrainingDaysStepView: View {
 
     var body: some View {
         let days = model.trainingDays
-        OnboardingPage(title: "onboarding.frequency.title", subtitle: "onboarding.frequency.subtitle") {
+        OnboardingPage(title: "onboarding.frequency.title") {
             Text("onboarding.frequency.days \(days.count)")
-                .dsHero(size: 88, weight: .black)
+                .dsHero(.stage)
                 .foregroundStyle(DSColor.textPrimary)
                 .contentTransition(.numericText(value: Double(days.count)))
                 .dsAnimation(DSMotion.move, value: days.count)
@@ -260,7 +255,7 @@ struct FocusMusclePicker: View {
                 .frame(maxWidth: 380)
                 .frame(maxWidth: .infinity)
             if muscles.isEmpty {
-                Text("onboarding.focus.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.focus.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .frame(minHeight: HitTarget.minimum, alignment: .leading)
             } else {
                 FlowLayout(spacing: Spacing.sm) {
@@ -286,9 +281,9 @@ struct FocusMusclePicker: View {
         Button { pick(muscle) } label: {
             HStack(spacing: Spacing.xs) {
                 Text(verbatim: muscle.localizedName(locale: locale))
-                Image(systemName: "xmark").font(DSFont.caption.weight(.bold)).accessibilityHidden(true)
+                Image(systemName: "xmark").font(DSFont.footnote.weight(.bold)).accessibilityHidden(true)
             }
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             .foregroundStyle(DSColor.onAccent)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: HitTarget.minimum)
@@ -337,7 +332,7 @@ struct LimitationsStepView: View {
             Haptics.play(.selection)
             withMotion(DSMotion.state, action)
         } label: {
-            Text(title).font(DSFont.callout.weight(.semibold))
+            Text(title).font(DSFont.subheadline.weight(.semibold))
                 .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)

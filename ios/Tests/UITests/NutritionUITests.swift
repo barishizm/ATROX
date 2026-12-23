@@ -71,7 +71,7 @@ final class NutritionUITests: XCTestCase {
     @MainActor
     func testTheWeeklyLookBackMovesTheTargetOnlyWhenAskedTo() {
         let app = launch("-uitest-demo-history", "-debug-showcase", "-debug-checkin")
-        let news = app.buttons["Your weekly look back is ready"]
+        let news = app.buttons["Weekly look back is ready"]
         XCTAssertTrue(news.waitForExistence(timeout: 40))
         news.tap()
         let used = app.descendants(matching: .any)["check-in-used"]

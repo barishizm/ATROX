@@ -27,7 +27,7 @@ public struct SectionHeader: View {
                     .foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(subtitle).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
             Spacer(minLength: Spacing.md)
@@ -36,7 +36,7 @@ public struct SectionHeader: View {
                     Haptics.play(.selection)
                     action()
                 } label: {
-                    Text(actionTitle).font(DSFont.callout.weight(.semibold))
+                    Text(actionTitle).font(DSFont.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(DSColor.accent)
                 .frame(minHeight: HitTarget.minimum)

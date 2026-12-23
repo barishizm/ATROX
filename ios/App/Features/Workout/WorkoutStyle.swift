@@ -82,7 +82,7 @@ struct WorkoutHeader<Controls: View>: View {
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
             HStack(spacing: Spacing.xs) { controls() }
-                .font(.title3.weight(.semibold))
+                .font(DSFont.icon(.large))
                 .foregroundStyle(DSColor.textPrimary)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
@@ -230,7 +230,7 @@ struct WorkoutFigure: View {
         VStack(alignment: alignment, spacing: Spacing.xxs) {
             Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                 .contentTransition(.numericText())
-            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }

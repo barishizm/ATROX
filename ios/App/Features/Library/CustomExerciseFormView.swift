@@ -114,7 +114,7 @@ struct CustomExerciseFormView: View {
             if let similar = model.similar {
                 HStack {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text("custom.form.similar.current").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text("custom.form.similar.current").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         Text(verbatim: similar.name(languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en"))
                     }
                     Spacer()

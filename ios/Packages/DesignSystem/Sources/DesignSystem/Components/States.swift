@@ -12,7 +12,7 @@ private struct StateLayout: View {
     var body: some View {
         VStack(spacing: Spacing.md) {
             Image(systemName: systemImage)
-                .font(.system(.largeTitle, weight: .semibold))
+                .font(DSFont.icon(.huge))
                 .foregroundStyle(tint)
                 .frame(width: 72, height: 72)
                 .background(tint.opacity(0.14), in: Circle())
@@ -23,7 +23,7 @@ private struct StateLayout: View {
                     .foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let message {
-                    Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
             .multilineTextAlignment(.center)
@@ -83,7 +83,7 @@ public struct LoadingState: View {
             Group {
                 if let message { Text(message) } else { Text("ds.state.loading", bundle: .module) }
             }
-            .font(DSFont.callout)
+            .font(DSFont.subheadline)
             .foregroundStyle(DSColor.textSecondary)
         }
         .opacity(isLong ? 1 : 0)
@@ -115,7 +115,7 @@ public struct ErrorState: View {
     public var body: some View {
         VStack(spacing: Spacing.md) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(.largeTitle, weight: .semibold))
+                .font(DSFont.icon(.huge))
                 .foregroundStyle(DSColor.error)
                 .frame(width: 72, height: 72)
                 .background(DSColor.error.opacity(0.14), in: Circle())
@@ -127,7 +127,7 @@ public struct ErrorState: View {
                 .font(DSFont.headline)
                 .foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-                Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             .multilineTextAlignment(.center)
             if let retry {

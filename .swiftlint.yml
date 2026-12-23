@@ -79,3 +79,18 @@ custom_rules:
     excluded_match_kinds: [comment, doccomment, string]
     message: "Use one of the DSMotion curves (docs/DESIGN.md)."
     severity: error
+  free_font:
+    name: "Font outside DSFont"
+    included: 'ios/(App|Shared|Widgets|Packages/DesignSystem/Sources)/.*\.swift'
+    excluded: '.*/Tokens/DSFont\.swift'
+    regex: '\.system\(size:|\.system\(\.\w+, (design|weight):|\bFont\.(system|custom|largeTitle|title|headline|body|callout|subheadline|footnote|caption)|\.font\(\.|\.custom\("|\.fontWidth\(|\.width\(\.(condensed|compressed|expanded)|UIFont\b|\.weight\(\.(heavy|black)\)|weight: \.(heavy|black)|\.textCase\(\.uppercase\)'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Text takes its font from DSFont or dsHero (docs/DESIGN.md, Type)."
+    severity: error
+  fitted_font_literal:
+    name: "Point size typed by hand"
+    included: 'ios/(App|Shared|Widgets|Packages/DesignSystem/Sources)/.*\.swift'
+    regex: 'DSFont\.fitted\(\s*[0-9]'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "DSFont.fitted takes a size worked out from the shape around it, not a number (docs/DESIGN.md, Type)."
+    severity: error

@@ -10,7 +10,7 @@ struct ContributionPreviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 Text("contribution.preview.intro")
-                    .font(DSFont.callout)
+                    .font(DSFont.subheadline)
                     .foregroundStyle(DSColor.textSecondary)
                 if let preview = model.contributionPreview {
                     Text(preview.wasSent ? "contribution.preview.sent" : "contribution.preview.next")
@@ -19,7 +19,7 @@ struct ContributionPreviewView: View {
                         .accessibilityAddTraits(.isHeader)
                     Card {
                         Text(verbatim: preview.payload.readableJSON())
-                            .font(.system(.footnote, design: .monospaced))
+                            .font(DSFont.code)
                             .foregroundStyle(DSColor.textPrimary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .textSelection(.enabled)
@@ -30,7 +30,7 @@ struct ContributionPreviewView: View {
                         .foregroundStyle(DSColor.textSecondary)
                 } else if model.contributionPreviewLoaded {
                     Text("contribution.preview.empty")
-                        .font(DSFont.callout)
+                        .font(DSFont.subheadline)
                         .foregroundStyle(DSColor.textSecondary)
                         .accessibilityIdentifier("contribution-preview-empty")
                 } else {

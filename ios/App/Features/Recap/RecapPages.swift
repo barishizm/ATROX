@@ -97,8 +97,7 @@ struct RecapPageView: View {
     private var cover: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(recap.period.kind == .year ? "recap.cover.year" : "recap.cover.month").font(DSFont.title)
-            figure(model.title, size: recap.period.kind == .year ? 190 : 120)
-            Text("recap.cover.message").font(DSFont.headline).foregroundStyle(.white.opacity(0.75))
+            figure(model.title)
         }
         .accessibilityElement(children: .combine)
     }
@@ -107,7 +106,7 @@ struct RecapPageView: View {
         Group {
             RecapDays(model: model)
             VStack(alignment: .leading, spacing: 0) {
-                counted(recap.workouts, size: recap.period.kind == .year ? 110 : 150)
+                counted(recap.workouts)
                 Text(recap.workouts == 1 ? "recap.workouts.one" : "recap.workouts.other").font(DSFont.title)
                 if recap.bestWeekRun > 1 {
                     Text("recap.run \(recap.bestWeekRun)").font(DSFont.headline).foregroundStyle(DSColor.highlight).padding(.top, Spacing.sm)
@@ -127,7 +126,7 @@ struct RecapPageView: View {
                 Text(model.liftsWeight ? "recap.lifted" : "recap.reps").font(DSFont.title)
                 // From a number as long as the last one: a shorter one is set larger and would shrink as it counts.
                 CountUpText(from: model.total / 2, to: model.total, duration: 1.2, delay: 0.2) { model.totalText($0) }
-                    .dsHero(size: 110, weight: .black).foregroundStyle(DSColor.accent).lineLimit(1).minimumScaleFactor(0.4)
+                    .dsHero(.clock).foregroundStyle(DSColor.accent).lineLimit(1).minimumScaleFactor(0.4)
                     .padding(.bottom, Spacing.sm)
                 if let same = model.sameWeight { Text(same.text).font(DSFont.headline) }
                 if let best = recap.bestPart {
@@ -141,7 +140,7 @@ struct RecapPageView: View {
 
     private var favourites: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text("recap.favourites").dsHero(size: 52, weight: .black).fixedSize(horizontal: false, vertical: true)
+            Text("recap.favourites").dsHero(.title).fixedSize(horizontal: false, vertical: true)
             ForEach(Array(model.favourites.enumerated()), id: \.element.id) { index, item in
                 RecapRank(place: index + 1, item: item)
             }
@@ -153,7 +152,7 @@ struct RecapPageView: View {
             if let gain = recap.gain {
                 Text("recap.gain").font(DSFont.title)
                 Text(verbatim: model.gainName).font(DSFont.headline).foregroundStyle(.white.opacity(0.75))
-                Text(verbatim: "+" + model.weightText(gain.addedKg)).dsHero(size: 120, weight: .black).foregroundStyle(DSColor.highlight)
+                Text(verbatim: "+" + model.weightText(gain.addedKg)).dsHero(.clock).foregroundStyle(DSColor.highlight)
                     .lineLimit(1).minimumScaleFactor(0.4)
                     .padding(.bottom, Spacing.sm)
                 GoalRuler(fraction: 1).frame(height: 44)
@@ -163,7 +162,7 @@ struct RecapPageView: View {
                     Text(verbatim: model.weightText(gain.toKg))
                 }
                 .font(DSFont.numericLarge)
-                Text("recap.gain.note").font(DSFont.callout).foregroundStyle(.white.opacity(0.75))
+                Text("recap.gain.note").font(DSFont.subheadline).foregroundStyle(.white.opacity(0.75))
             }
         }
         .accessibilityElement(children: .combine)
@@ -175,7 +174,7 @@ struct RecapPageView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("recap.muscles").font(DSFont.title)
                 ForEach(Array(model.topMuscles.enumerated()), id: \.offset) { index, name in
-                    Text(verbatim: name).dsHero(size: 46, weight: .black)
+                    Text(verbatim: name).dsHero(.title)
                         .foregroundStyle(index == 0 ? DSColor.accent : .white.opacity(index == 1 ? 0.9 : 0.6))
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
@@ -193,8 +192,8 @@ struct RecapPageView: View {
                     Text("today.score.title").font(DSFont.title)
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
                         CountUpText(from: Int((recap.scoreFrom ?? 0).rounded()), to: Int(to.rounded()), duration: 1.2, delay: 0.4)
-                            .dsHero(size: 160, weight: .black)
-                        Text(verbatim: level.localizedName(locale: model.locale)).font(DSFont.display).foregroundStyle(DSColor.level(level))
+                            .dsHero(.clock)
+                        Text(verbatim: level.localizedName(locale: model.locale)).font(DSFont.numericLarge).foregroundStyle(DSColor.level(level))
                             .minimumScaleFactor(0.5)
                     }
                     .lineLimit(1)
@@ -214,13 +213,13 @@ struct RecapPageView: View {
             MascotView(pose: .trophy, size: 150, popsIn: true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: model.title).font(DSFont.title)
-                figure(model.totalText(model.total), size: 104).foregroundStyle(DSColor.accent)
+                figure(model.totalText(model.total)).foregroundStyle(DSColor.accent)
             }
             HStack(alignment: .top, spacing: Spacing.md) {
                 ForEach(model.shareContent.stats) { stat in
                     VStack(alignment: .leading, spacing: 0) {
                         Rectangle().fill(.white.opacity(0.35)).frame(height: 1).padding(.bottom, Spacing.sm)
-                        Text(verbatim: stat.value).dsHero(size: 40, weight: .black)
+                        Text(verbatim: stat.value).dsHero(.number)
                         Text(LocalizedStringKey(stat.label)).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75))
                     }
                     .lineLimit(1).minimumScaleFactor(0.6)
@@ -236,13 +235,13 @@ struct RecapPageView: View {
         }
     }
 
-    private func figure(_ text: String, size: CGFloat) -> some View {
-        Text(verbatim: text).dsHero(size: size, weight: .black).lineLimit(1).minimumScaleFactor(0.3)
+    private func figure(_ text: String) -> some View {
+        Text(verbatim: text).dsHero(.clock).lineLimit(1).minimumScaleFactor(0.3)
     }
 
-    private func counted(_ value: Int, size: CGFloat) -> some View {
+    private func counted(_ value: Int) -> some View {
         CountUpText(to: value, duration: 1.2, delay: 0.2) { $0.formatted(.number.locale(model.locale)) }
-            .dsHero(size: size, weight: .black).foregroundStyle(DSColor.accent).lineLimit(1).minimumScaleFactor(0.4)
+            .dsHero(.clock).foregroundStyle(DSColor.accent).lineLimit(1).minimumScaleFactor(0.4)
     }
 }
 
@@ -273,7 +272,7 @@ private struct RecapDays: View {
             ForEach(months, id: \.self) { month in
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     if isYear {
-                        Text(verbatim: month.formatted(.dateTime.month(.abbreviated).locale(model.locale))).font(DSFont.caption.weight(.semibold))
+                        Text(verbatim: month.formatted(.dateTime.month(.abbreviated).locale(model.locale))).font(DSFont.footnote.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.75))
                     }
                     RecapMonth(
@@ -334,7 +333,7 @@ private struct RecapBars: View {
                             .frame(height: max(proxy.size.height * (isShown ? value(part) / peak : 0), 4))
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
-                    Text(verbatim: model.partInitial(part)).font(DSFont.caption.weight(.semibold))
+                    Text(verbatim: model.partInitial(part)).font(DSFont.footnote.weight(.semibold))
                         .foregroundStyle(isBest ? DSColor.highlight : .white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.5)
                 }
                 .dsAnimation(DSMotion.draw.delay(Double(index) * 0.06), value: isShown)
@@ -353,11 +352,11 @@ private struct RecapRank: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.md) {
-            Text(verbatim: "\(place)").dsHero(size: 54, weight: .black).foregroundStyle(place == 1 ? DSColor.accent : .white.opacity(0.6))
+            Text(verbatim: "\(place)").dsHero(.number).foregroundStyle(place == 1 ? DSColor.accent : .white.opacity(0.6))
                 .frame(minWidth: 34, alignment: .leading)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name).font(DSFont.title).lineLimit(2)
-                Text("recap.sets \(item.sets)").font(DSFont.callout).foregroundStyle(.white.opacity(0.75))
+                Text("recap.sets \(item.sets)").font(DSFont.subheadline).foregroundStyle(.white.opacity(0.75))
                 GeometryReader { proxy in
                     Capsule().fill(place == 1 ? DSColor.accent : .white.opacity(0.6)).frame(width: proxy.size.width * (isShown ? item.share : 0))
                 }

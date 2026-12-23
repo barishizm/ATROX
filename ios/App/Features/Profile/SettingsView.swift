@@ -93,7 +93,7 @@ struct SettingsView: View {
             HStack(spacing: Spacing.md) {
                 ProfileIcon(systemImage: "person.crop.circle.fill")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     if container.isGuest {
                         Text("guest.settings.none").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                     } else if let email = model.email {
@@ -184,7 +184,7 @@ struct SettingsView: View {
             ProfileRowLabel(title, systemImage: systemImage, showsChevron: false) {
                 HStack(spacing: Spacing.xxs) {
                     value
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                    Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
                 }
             }
         }
@@ -646,7 +646,7 @@ struct SettingsInfoHeader<Info: View>: View {
             .accessibilityLabel("settings.info.label")
             .popover(isPresented: $isShown) {
                 VStack(alignment: .leading, spacing: 8) { info }
-                    .font(.subheadline)
+                    .font(DSFont.subheadline)
                     .textCase(nil)
                     .padding()
                     .frame(idealWidth: 280)

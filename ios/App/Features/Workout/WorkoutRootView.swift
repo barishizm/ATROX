@@ -296,7 +296,7 @@ struct WorkoutRootView: View {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: program.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     Text("template.summary \(program.daysPerWeek) \(program.minutes)")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 WorkoutActionButton("workout.suggested.open") { router.push(.template(id: program.templateId)) }
@@ -361,7 +361,7 @@ struct WorkoutRootView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(.body, weight: .semibold)).foregroundStyle(.white)
+                .font(DSFont.icon(.regular)).foregroundStyle(.white)
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .background(.black.opacity(0.35), in: Circle())
         }
@@ -407,10 +407,10 @@ struct WorkoutRootView: View {
 
     private func undoBar(_ model: RoutineListModel) -> some View {
         HStack {
-            Text("routine.deleted.message").font(DSFont.callout)
+            Text("routine.deleted.message").font(DSFont.subheadline)
             Spacer()
             Button("routine.action.undo") { Task { await model.undoDelete() } }
-                .font(DSFont.callout.weight(.semibold))
+                .font(DSFont.subheadline.weight(.semibold))
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)

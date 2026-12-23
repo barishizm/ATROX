@@ -39,7 +39,7 @@ struct ProposalCardView: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: summary.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 if let subtitle = summary.subtitle {
-                    Text(verbatim: subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(verbatim: subtitle).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }
@@ -48,7 +48,7 @@ struct ProposalCardView: View {
     private var lines: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(Array(summary.lines.prefix(6).enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: line).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
             }
             if summary.lines.count > 6 {
                 Text("coach.proposal.more \(summary.lines.count - 6)").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
@@ -75,7 +75,7 @@ struct ProposalCardView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if proposal.kind == .routine {
                 Button { showsPreview = true } label: { Label("coach.proposal.preview", systemImage: "list.bullet.rectangle") }
-                    .font(DSFont.callout).accessibilityIdentifier("proposal-preview")
+                    .font(DSFont.subheadline).accessibilityIdentifier("proposal-preview")
             }
             buttons
         }

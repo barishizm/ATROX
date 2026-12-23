@@ -186,13 +186,13 @@ struct WorkoutDetailView: View {
             Section {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(verbatim: model.context.title(of: workout))
-                        .dsHero(size: 60, weight: .black).foregroundStyle(DSColor.textPrimary)
+                        .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(2).minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     if workout.isTold {
-                        Text("history.told.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text("history.told.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         HStack(alignment: .top, spacing: Spacing.xl) {
@@ -225,7 +225,7 @@ struct WorkoutDetailView: View {
                     .textLimit(TextLimit.workoutNotes, $notesText)
                     .accessibilityIdentifier("history-notes")
             } else if let notes = workout.notes {
-                Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text(verbatim: notes).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if !workout.isTold { feelingRow(workout, model: model) }
         }
@@ -303,12 +303,12 @@ struct WorkoutDetailView: View {
                 Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium)
                     .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
                 if let rir = set.input.rir {
-                    Text("history.rir \(rir)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("history.rir \(rir)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer()
                 if let kind = model.recordKinds[set.id]?.first {
                     Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill")
-                        .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.highlight)
+                        .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
                         .accessibilityIdentifier("history-set-record")
                 }
             }

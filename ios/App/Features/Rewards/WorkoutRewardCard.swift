@@ -16,15 +16,15 @@ struct WorkoutRewardCard: View {
             MascotView(pose: hasRecords ? .flex : .lift, size: 96, breathes: true, hopTrigger: hop, popsIn: true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CountUpText(to: isRevealed ? change.gainedXP : 0, duration: 0.9) { "+\($0) XP" }
-                    .font(.system(.largeTitle, weight: .heavy).width(.condensed).monospacedDigit())
+                    .font(DSFont.numericLarge)
                     .foregroundStyle(DSColor.accent)
                 Text("rewards.rank \(rank.rank)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 GlintMeter(fraction: isRevealed ? rank.fraction : 0, tint: DSColor.accent, height: 9)
                 HStack(spacing: Spacing.sm) {
-                    Text("rewards.rank.next \(rank.remaining)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("rewards.rank.next \(rank.remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     if let days = change.streakExtendedTo {
                         Label { Text(verbatim: "\(days)") } icon: { FlickerFlame(size: 11) }
-                            .font(DSFont.caption.weight(.bold))
+                            .font(DSFont.footnote.weight(.bold))
                             .foregroundStyle(DSColor.highlight)
                     }
                 }

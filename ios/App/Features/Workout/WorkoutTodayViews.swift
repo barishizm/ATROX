@@ -28,7 +28,7 @@ struct WeekStrip: View {
         return Button { onSelect(day) } label: {
             VStack(spacing: Spacing.xs) {
                 Text(verbatim: day.date.formatted(.dateTime.weekday(.narrow).locale(locale)))
-                    .font(DSFont.caption.weight(.semibold))
+                    .font(DSFont.footnote.weight(.semibold))
                     .foregroundStyle(isSelected ? DSColor.background.opacity(0.65) : DSColor.textSecondary)
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
                     .font(DSFont.numericMedium)
@@ -55,7 +55,7 @@ struct WeekStrip: View {
     @ViewBuilder
     private func mark(_ day: WorkoutWeek.Day, isSelected: Bool) -> some View {
         if day.trained {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 14, weight: .bold))
+            Image(systemName: "checkmark.circle.fill").font(DSFont.icon(.small, weight: .bold))
                 .foregroundStyle(DSColor.onHighlight, DSColor.highlightFill)
         } else {
             Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.accentFill : DSColor.accent)).frame(width: 6, height: 6)
@@ -71,15 +71,11 @@ struct WeekStrip: View {
 
     @ViewBuilder
     private var progress: some View {
-        Group {
-            if week.plannedCount > 0 {
-                Text("workout.week.progress \(week.trainedCount) \(week.plannedCount)")
-            } else {
-                Text("workout.week.count \(week.trainedCount)")
-            }
+        if week.plannedCount > 0 {
+            Text("workout.week.progress \(week.trainedCount) \(week.plannedCount)")
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .accessibilityIdentifier("workout-week-progress")
         }
-        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-        .accessibilityIdentifier("workout-week-progress")
     }
 }
 
@@ -93,7 +89,7 @@ struct RestWeekNote: View {
         } icon: {
             Image(systemName: "moon.fill").foregroundStyle(DSColor.highlight)
         }
-        .font(DSFont.callout)
+        .font(DSFont.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
@@ -142,9 +138,9 @@ struct DayHeadline: View {
                 }
                 Text(verbatim: subtitle).foregroundStyle(DSColor.textSecondary)
             }
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             Text(verbatim: day.name.isEmpty ? title : day.name)
-                .dsHero(size: 64, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(2).minimumScaleFactor(0.5)
                 .multilineTextAlignment(.leading)
                 .accessibilityAddTraits(.isHeader)
@@ -240,7 +236,7 @@ struct DayExercises: View {
                         WorkoutHairline()
                         NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) {
                             Text("workout.day.more \(hidden)")
-                                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                                .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                                 .contentShape(Rectangle())
                         }
@@ -313,10 +309,10 @@ struct HeroWords: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).dsHero(size: 56, weight: .black).foregroundStyle(DSColor.textPrimary)
+            Text(title).dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

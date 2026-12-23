@@ -93,9 +93,12 @@ struct StrengthScoreCard: View {
                 Text("today.score.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                ScoreGauge(score: nil) { Image(systemName: "lock.fill").font(.title).foregroundStyle(DSColor.textTertiary).padding(.bottom, Spacing.lg) }
+                ScoreGauge(score: nil) {
+                    Image(systemName: "lock.fill").font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.textTertiary)
+                        .padding(.bottom, Spacing.lg)
+                }
                     .frame(maxWidth: 260)
-                Text(noScoreMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text(noScoreMessage).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -26,10 +26,10 @@ struct FirstSetStepView: View {
                 ScrollView {
                     QuestionLayout(height: max(0, proxy.size.height - Spacing.sm - Spacing.lg), spacing: Spacing.md) {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
-                            Text("onboarding.lifts.title").dsHero(size: 44, weight: .black).foregroundStyle(DSColor.textPrimary)
+                            Text("onboarding.lifts.title").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityAddTraits(.isHeader)
-                            Text("onboarding.lifts.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            Text("onboarding.lifts.subtitle").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         }
                         .padding(.horizontal, Spacing.lg)
                         crowd.padding(.horizontal, Spacing.lg)
@@ -83,9 +83,9 @@ struct FirstSetStepView: View {
         } label: {
             HStack(spacing: Spacing.xs) {
                 if model.entry(for: item).isComplete {
-                    Image(systemName: "checkmark").font(DSFont.caption.weight(.bold)).accessibilityHidden(true)
+                    Image(systemName: "checkmark").font(DSFont.footnote.weight(.bold)).accessibilityHidden(true)
                 }
-                Text(LiftNames.short(item)).font(DSFont.callout.weight(.semibold))
+                Text(LiftNames.short(item)).font(DSFont.subheadline.weight(.semibold))
             }
             .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
             .padding(.horizontal, Spacing.md)
@@ -143,12 +143,12 @@ struct FirstSetStepView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text(verbatim: weight.formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
-                    .dsHero(size: 64, weight: .black)
+                    .dsHero(.stage)
                     .contentTransition(.numericText(value: weight))
                     .dsAnimation(DSMotion.press, value: weight)
                 Text(verbatim: model.weightUnit.symbol).font(DSFont.title).foregroundStyle(DSColor.textSecondary)
                 if model.liftImplement == .dumbbell {
-                    Text("onboarding.lifts.each").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("onboarding.lifts.each").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
             .lineLimit(1)
@@ -171,7 +171,7 @@ struct FirstSetStepView: View {
                 Text(verbatim: "\(reps)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(reps)))
                     .dsAnimation(DSMotion.state, value: reps)
-                Text("onboarding.lifts.reps").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.lifts.reps").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             .frame(minWidth: 52)
             .accessibilityElement(children: .combine)
@@ -208,7 +208,7 @@ struct FirstSetStepView: View {
             Button {
                 Task { await model.skipLifts() }
             } label: {
-                Text("onboarding.lifts.skipAll").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.lifts.skipAll").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
             .disabled(model.isSaving)
@@ -322,7 +322,7 @@ struct FirstScoreRevealView: View {
                 Text("onboarding.lifts.stronger \(PopulationField.passed(score))").font(DSFont.headline)
                     .foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
                 ForEach(results) { result in row(result) }
-                Text("onboarding.result.note").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.result.note").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Spacing.xs)
             }
@@ -339,12 +339,12 @@ struct FirstScoreRevealView: View {
                 CountUpText(to: Int(score.rounded()), duration: 1.1)
             }
         }
-        .dsHero(size: 120, weight: .black)
+        .dsHero(.clock)
         .foregroundStyle(DSColor.textPrimary)
         .lineLimit(1)
         .accessibilityIdentifier("onboarding-result-score")
         Text(verbatim: level.localizedName(locale: locale))
-            .font(DSFont.display).foregroundStyle(DSColor.level(level))
+            .font(DSFont.numericLarge).foregroundStyle(DSColor.level(level))
             .lineLimit(1).minimumScaleFactor(0.5)
             .opacity(stage == .named ? 1 : 0)
             .scaleEffect(stage == .named ? 1 : 1.5, anchor: .leading)
@@ -352,7 +352,7 @@ struct FirstScoreRevealView: View {
 
     private func row(_ result: LiftResult) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(LiftNames.title(result.lift, implement: model.liftImplement)).font(DSFont.callout)
+            Text(LiftNames.title(result.lift, implement: model.liftImplement)).font(DSFont.subheadline)
             Spacer(minLength: Spacing.sm)
             if let kg = model.entry(for: result.lift).weightKg, let reps = model.entry(for: result.lift).reps {
                 Text(verbatim: "\(WeightFormat.string(kilograms: kg, unit: model.weightUnit, locale: locale)) × \(reps)")

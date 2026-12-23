@@ -34,7 +34,7 @@ struct ProfileIcon: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 15, weight: .semibold))
+            .font(DSFont.icon(.small))
             .foregroundStyle(tint)
             .frame(width: 30, height: 30)
             .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
@@ -86,7 +86,7 @@ struct ProfileRowLabel<Trailing: View>: View {
     }
 
     private var value: some View {
-        trailing().font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        trailing().font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
     }
 }
 
@@ -124,7 +124,7 @@ struct ProfileNavRow<Trailing: View>: View {
 
 struct ProfileChevron: View {
     var body: some View {
-        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+        Image(systemName: "chevron.right").font(DSFont.icon(.small)).foregroundStyle(DSColor.textTertiary)
             .accessibilityHidden(true)
     }
 }
@@ -148,7 +148,7 @@ struct ProfileStatTile: View {
                 .accessibilityHidden(true)
                 .padding(.bottom, Spacing.sm)
             Text(verbatim: value)
-                .dsHero(size: 40).foregroundStyle(tint)
+                .dsHero(.number).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
             label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
@@ -205,7 +205,7 @@ struct LevelAvatar<Picture: View>: View {
             .frame(width: size + ring * 2 + 10, height: size + ring * 2 + 10)
             if let progress {
                 Text(verbatim: progress.level.localizedName(locale: locale))
-                    .font(DSFont.caption.weight(.bold))
+                    .font(DSFont.footnote.weight(.bold))
                     .foregroundStyle(DSColor.background)
                     .lineLimit(1)
                     .padding(.horizontal, Spacing.sm)
@@ -237,7 +237,7 @@ struct InitialAvatar: View {
         ZStack {
             DSColor.surfaceOverlay
             Text(verbatim: String((name ?? "A").prefix(1)).uppercased())
-                .font(.system(size: 38, weight: .bold).width(.condensed))
+                .font(DSFont.numericLarge)
                 .foregroundStyle(DSColor.textPrimary)
         }
         .accessibilityHidden(true)
@@ -253,7 +253,7 @@ struct ProfileCount: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(verbatim: value.formatted(.number.locale(locale))).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .frame(minWidth: 72, minHeight: HitTarget.minimum)
         .contentShape(Rectangle())

@@ -21,14 +21,14 @@ struct TargetChangeSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
                         Text(change.old.calories, format: .number.locale(locale)).font(DSFont.numericLarge).foregroundStyle(DSColor.textTertiary)
                         Image(systemName: "arrow.right").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
-                        Text(record.basis.values.calories, format: .number.locale(locale)).dsHero(size: 56, weight: .black).foregroundStyle(DSColor.textPrimary)
-                        Text("nutrition.unit.kcal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text(record.basis.values.calories, format: .number.locale(locale)).dsHero(.stage).foregroundStyle(DSColor.textPrimary)
+                        Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         ForEach(TargetKeeper.reasons(for: record).map(sentence), id: \.self) { reason in
-                            Label { Text(verbatim: reason) } icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(DSColor.accent) }
-                                .font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+                            Label { Text(verbatim: reason) } icon: { Image(systemName: "circle.fill").font(DSFont.icon(.dot)).foregroundStyle(DSColor.accent) }
+                                .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     EnergyBreakdown(plan: record.energy, input: record.basis.input)
@@ -38,7 +38,7 @@ struct TargetChangeSheet: View {
                             takesBack = true
                             dismiss()
                         }
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .accessibilityIdentifier("target-change-undo")
                     }

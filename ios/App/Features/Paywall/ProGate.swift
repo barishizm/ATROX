@@ -16,7 +16,7 @@ struct LockedFeatureCard: View {
                     Text(Self.detail(feature)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer(minLength: Spacing.sm)
-                Text("paywall.seePro").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                Text("paywall.seePro").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)

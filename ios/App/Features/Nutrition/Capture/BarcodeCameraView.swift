@@ -26,7 +26,7 @@ struct BarcodeCameraView: View {
                 }
             }
             CameraViewfinder(camera: camera).clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)).aspectRatio(3 / 4, contentMode: .fit)
-            Text(message).font(DSFont.callout).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
+            Text(message).font(DSFont.subheadline).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
             HStack(spacing: Spacing.sm) {
                 TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("barcode-number")

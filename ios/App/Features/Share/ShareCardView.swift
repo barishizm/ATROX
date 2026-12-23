@@ -23,6 +23,30 @@ struct ShareCardView: View {
     }
 }
 
+/// The type of the card, in points of its 1080-point canvas.
+private enum CardType {
+    case mark, label, note, stat, title, figure
+
+    func font(isStory: Bool) -> Font {
+        switch self {
+        case .mark: DSFont.fitted(size(isStory), weight: .bold)
+        case .label, .note: DSFont.fitted(size(isStory), weight: .medium)
+        case .stat, .title, .figure: DSFont.fitted(size(isStory), weight: .bold)
+        }
+    }
+
+    private func size(_ isStory: Bool) -> CGFloat {
+        switch self {
+        case .mark: 44
+        case .label: 36
+        case .note: 30
+        case .stat: 60
+        case .title: isStory ? 60 : 48
+        case .figure: isStory ? 210 : 160
+        }
+    }
+}
+
 /// Dark, one accent, brand mark, an "estimated score" note that stays readable at story size.
 private struct NightShareCard: View {
     let content: ShareCardContent
@@ -59,9 +83,9 @@ private struct NightShareCard: View {
 
     private var header: some View {
         HStack {
-            Text(verbatim: "ATROX").font(.system(size: 44, weight: .black).width(.condensed)).tracking(6).foregroundStyle(ink)
+            Text(verbatim: "ATROX").font(CardType.mark.font(isStory: isStory)).foregroundStyle(ink)
             Spacer()
-            Text(content.kindKey).font(.system(size: 32, weight: .semibold)).tracking(2).foregroundStyle(DSColor.accent)
+            Text(content.kindKey).font(CardType.label.font(isStory: isStory)).foregroundStyle(DSColor.accent)
         }
     }
 
@@ -71,22 +95,22 @@ private struct NightShareCard: View {
                 ring(score)
             } else if let headline = content.headline {
                 Image(systemName: content.kind == .record ? "trophy.fill" : "dumbbell.fill")
-                    .font(.system(size: isStory ? 120 : 80)).foregroundStyle(DSColor.highlight)
-                Text(verbatim: headline).font(.system(size: isStory ? 150 : 110, weight: .heavy).width(.condensed))
+                    .font(CardType.title.font(isStory: isStory)).imageScale(.large).foregroundStyle(DSColor.highlight)
+                Text(verbatim: headline).font(CardType.figure.font(isStory: isStory))
                     .foregroundStyle(ink).minimumScaleFactor(0.4).lineLimit(1)
             }
             if !content.title.isEmpty {
-                Text(verbatim: content.title).font(.system(size: isStory ? 64 : 52, weight: .bold)).foregroundStyle(ink)
+                Text(verbatim: content.title).font(CardType.title.font(isStory: isStory)).foregroundStyle(ink)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5).lineLimit(2)
             }
             if let level = content.level {
-                Text(verbatim: level).font(.system(size: 40, weight: .semibold)).foregroundStyle(muted)
+                Text(verbatim: level).font(CardType.label.font(isStory: isStory)).foregroundStyle(muted)
             }
             if options.showsReference, let reference = content.referenceLabel {
-                Text(verbatim: reference).font(.system(size: 32)).foregroundStyle(muted).multilineTextAlignment(.center)
+                Text(verbatim: reference).font(CardType.label.font(isStory: isStory)).foregroundStyle(muted).multilineTextAlignment(.center)
             }
             if options.showsBodyweight, let bodyweight = content.bodyweightText {
-                Text(verbatim: bodyweight).font(.system(size: 32, weight: .medium)).foregroundStyle(muted)
+                Text(verbatim: bodyweight).font(CardType.label.font(isStory: isStory)).foregroundStyle(muted)
             }
         }
     }
@@ -98,7 +122,7 @@ private struct NightShareCard: View {
             Circle().stroke(Color.white.opacity(0.12), lineWidth: 36)
             Circle().trim(from: 0, to: Double(score) / 100)
                 .stroke(color, style: StrokeStyle(lineWidth: 36, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text(verbatim: "\(score)").font(.system(size: diameter * 0.46, weight: .heavy).width(.condensed)).foregroundStyle(ink)
+            Text(verbatim: "\(score)").font(DSFont.fitted(diameter * 0.4)).foregroundStyle(ink)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -108,10 +132,10 @@ private struct NightShareCard: View {
             ForEach(content.stats) { stat in
                 VStack(spacing: 6) {
                     if stat.isVerbatim {
-                        Text(verbatim: stat.label).font(.system(size: 40, weight: .bold)).foregroundStyle(ink)
+                        Text(verbatim: stat.label).font(CardType.mark.font(isStory: isStory)).foregroundStyle(ink)
                     } else {
-                        Text(verbatim: stat.value).font(.system(size: 52, weight: .heavy).width(.condensed)).foregroundStyle(ink)
-                        Text(LocalizedStringKey(stat.label)).font(.system(size: 28, weight: .medium)).foregroundStyle(muted)
+                        Text(verbatim: stat.value).font(CardType.stat.font(isStory: isStory)).foregroundStyle(ink)
+                        Text(LocalizedStringKey(stat.label)).font(CardType.note.font(isStory: isStory)).foregroundStyle(muted)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -124,11 +148,11 @@ private struct NightShareCard: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if options.showsName, let name = content.displayName, !name.isEmpty {
-                Text(verbatim: name).font(.system(size: 40, weight: .semibold)).foregroundStyle(ink)
+                Text(verbatim: name).font(CardType.label.font(isStory: isStory)).foregroundStyle(ink)
             }
             if content.score != nil {
                 // Small but readable: the number is an estimate, not a measurement.
-                Text("share.estimated").font(.system(size: 30, weight: .medium)).foregroundStyle(muted)
+                Text("share.estimated").font(CardType.note.font(isStory: isStory)).foregroundStyle(muted)
             }
         }
     }
@@ -162,9 +186,9 @@ private struct PosterShareCard: View {
             ground
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(verbatim: "ATROX").font(.system(size: 52, weight: .black).width(.condensed)).tracking(8)
+                    Text(verbatim: "ATROX").font(CardType.mark.font(isStory: isStory))
                     Spacer()
-                    Text(content.kindKey).font(.system(size: 34, weight: .semibold))
+                    Text(content.kindKey).font(CardType.label.font(isStory: isStory))
                 }
                 Spacer(minLength: 0)
                 words
@@ -215,26 +239,25 @@ private struct PosterShareCard: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: isStory ? 28 : 14) {
             if !content.title.isEmpty {
-                Text(verbatim: content.title).font(.system(size: isStory ? 62 : 50, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
+                Text(verbatim: content.title).font(CardType.title.font(isStory: isStory)).lineLimit(2).minimumScaleFactor(0.6)
             }
             if let figure = content.headline ?? content.score.map({ "\($0)" }) {
-                Text(verbatim: figure).font(.system(size: isStory ? 290 : 220, weight: .black).width(.condensed))
+                Text(verbatim: figure).font(CardType.figure.font(isStory: isStory))
                     .lineLimit(1).minimumScaleFactor(0.3)
                     .foregroundStyle(content.score == nil ? DSColor.accent : DSColor.level(ScoreLevel(score: Double(content.score ?? 0))))
-                    .padding(.vertical, isStory ? -30 : -24)
             }
             VStack(alignment: .leading, spacing: 8) {
-                if let level = content.level { Text(verbatim: level).font(.system(size: 46, weight: .semibold)) }
+                if let level = content.level { Text(verbatim: level).font(CardType.mark.font(isStory: isStory)) }
                 Group {
                     if options.showsReference, let reference = content.referenceLabel { Text(verbatim: reference) }
                     if options.showsBodyweight, let bodyweight = content.bodyweightText { Text(verbatim: bodyweight) }
                     if options.showsName, let name = content.displayName, !name.isEmpty { Text(verbatim: name) }
                 }
-                .font(.system(size: 36, weight: .medium)).opacity(0.75)
+                .font(CardType.label.font(isStory: isStory)).opacity(0.75)
             }
             if !content.stats.isEmpty { stats.padding(.top, isStory ? 30 : 12) }
             if content.score != nil {
-                Text("share.estimated").font(.system(size: 30, weight: .medium)).opacity(0.75)
+                Text("share.estimated").font(CardType.note.font(isStory: isStory)).opacity(0.75)
             }
         }
     }
@@ -245,10 +268,10 @@ private struct PosterShareCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Rectangle().fill(.white.opacity(0.35)).frame(height: 3).padding(.bottom, 14)
                     if stat.isVerbatim {
-                        Text(verbatim: stat.label).font(.system(size: 44, weight: .bold))
+                        Text(verbatim: stat.label).font(CardType.mark.font(isStory: isStory))
                     } else {
-                        Text(verbatim: stat.value).font(.system(size: 76, weight: .heavy).width(.condensed))
-                        Text(LocalizedStringKey(stat.label)).font(.system(size: 34, weight: .medium)).opacity(0.75)
+                        Text(verbatim: stat.value).font(CardType.stat.font(isStory: isStory))
+                        Text(LocalizedStringKey(stat.label)).font(CardType.note.font(isStory: isStory)).opacity(0.75)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)

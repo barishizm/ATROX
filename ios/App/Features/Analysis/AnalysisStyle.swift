@@ -53,7 +53,7 @@ struct ChipMenu<Items: View>: View {
         Menu { items() } label: {
             HStack(spacing: Spacing.xxs) {
                 label.lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
             }
             .font(DSFont.footnote.weight(.semibold))
             .foregroundStyle(DSColor.textPrimary)
@@ -80,10 +80,10 @@ struct AnalysisReadout: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             if let eyebrow {
-                Text(eyebrow).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary).textCase(.uppercase)
+                Text(eyebrow).dsLabel()
             }
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                Text(verbatim: value).font(DSFont.display).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText())
                 if let unit, !unit.isEmpty {
                     Text(verbatim: unit).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
@@ -106,7 +106,7 @@ struct AnalysisEmptyText: View {
     let key: LocalizedStringKey
 
     var body: some View {
-        Text(key).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        Text(key).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
     }
@@ -154,13 +154,13 @@ extension View {
             .chartYAxis {
                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(DSColor.separator)
-                    AxisValueLabel().font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    AxisValueLabel().font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
             .chartXAxis {
                 if dates {
                     AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                        AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                 }
             }
@@ -175,7 +175,7 @@ struct ScrubTag: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: value).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-            Text(date, format: .dateTime.day().month(.abbreviated).year()).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text(date, format: .dateTime.day().month(.abbreviated).year()).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
         .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
@@ -254,7 +254,7 @@ struct DashedNotice: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if title != nil {
-                Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -88,7 +88,7 @@ struct CoachThreadsView: View {
             } else {
                 Text("coach.threads.untitled").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             }
-            Text(thread.updatedAt, style: .relative).font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+            Text(thread.updatedAt, style: .relative).font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         }
         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
     }

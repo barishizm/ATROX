@@ -44,7 +44,7 @@ struct RecipeDetailView: View {
                     steps
                     if let tip = text.tip { tipCard(tip) }
                     Text("nutrition.recipes.sources")
-                        .font(DSFont.caption)
+                        .font(DSFont.footnote)
                         .foregroundStyle(DSColor.textTertiary)
                 }
                 .padding(.horizontal, Spacing.md)
@@ -115,7 +115,7 @@ struct RecipeDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: text.name)
-                .dsHero(size: 44, weight: .black)
+                .dsHero(.title)
                 .foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -124,10 +124,10 @@ struct RecipeDetailView: View {
                 Text(verbatim: "·").accessibilityHidden(true)
                 Text(recipe.course.titleKey)
             }
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             .foregroundStyle(DSColor.textPrimary)
             Text(verbatim: text.summary)
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if recipe.diet != .anything || recipe.wait != nil {
@@ -164,9 +164,9 @@ struct RecipeDetailView: View {
 
     private func fact(_ systemImage: String, value: Text, label: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: systemImage).font(.callout).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+            Image(systemName: systemImage).font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
             value.font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -185,7 +185,7 @@ struct RecipeDetailView: View {
         return Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("nutrition.recipes.perServing").dsOverline()
+                    Text("nutrition.recipes.perServing").dsLabel()
                     Spacer()
                     Text("nutrition.recipes.kcal \(serving.kcal)")
                         .font(DSFont.numericSmall)
@@ -214,11 +214,11 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xs) {
                 Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
             }
             Text("nutrition.recipes.grams \(Int(grams.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
             Text(verbatim: share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
-                .font(DSFont.caption)
+                .font(DSFont.footnote)
                 .foregroundStyle(DSColor.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -233,7 +233,7 @@ struct RecipeDetailView: View {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     sectionTitle("nutrition.recipes.ingredients")
                     Text("nutrition.recipes.ingredients.count \(recipe.ingredients.count)")
-                        .font(DSFont.caption)
+                        .font(DSFont.footnote)
                         .foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer()
@@ -262,7 +262,7 @@ struct RecipeDetailView: View {
         HStack(spacing: 0) {
             servingsButton("minus", label: "nutrition.recipes.servings.fewer", enabled: servings > 1) { servings -= 1 }
             Text("nutrition.recipes.servings \(servings)")
-                .font(DSFont.callout.weight(.semibold))
+                .font(DSFont.subheadline.weight(.semibold))
                 .foregroundStyle(DSColor.textPrimary)
                 .contentTransition(.numericText(value: Double(servings)))
                 .frame(minWidth: 84)
@@ -280,7 +280,7 @@ struct RecipeDetailView: View {
             withMotion(DSMotion.move) { action() }
         } label: {
             Image(systemName: systemImage)
-                .font(.callout.weight(.bold))
+                .font(DSFont.icon(.regular, weight: .bold))
                 .foregroundStyle(enabled ? DSColor.accent : DSColor.textTertiary)
                 .frame(width: 36, height: 36)
                 .contentShape(Circle())
@@ -302,7 +302,7 @@ struct RecipeDetailView: View {
                     cooking = true
                 } label: {
                     Label("nutrition.recipes.cook.start", systemImage: "play.fill")
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.onAccent)
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: 36)
@@ -333,7 +333,7 @@ struct RecipeDetailView: View {
                     ZStack {
                         Circle().fill(done ? DSColor.success : DSColor.accentFill)
                         if done {
-                            Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(DSColor.onAccent)
+                            Image(systemName: "checkmark").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.onAccent)
                         } else {
                             Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.onAccent)
                         }
@@ -363,14 +363,14 @@ struct RecipeDetailView: View {
     private func tipCard(_ tip: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: "lightbulb.max.fill")
-                .font(.title3)
+                .font(DSFont.icon(.large, weight: .regular))
                 .foregroundStyle(DSColor.highlight)
                 .frame(width: 40, height: 40)
                 .background(DSColor.highlight.opacity(0.15), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.highlight)
-                Text(verbatim: tip).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: tip).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.md)

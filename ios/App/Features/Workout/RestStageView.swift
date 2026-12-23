@@ -119,9 +119,9 @@ struct RestStage: View {
         .overlay {
             VStack(spacing: 0) {
                 Text("workout.rest.title").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                RestClock(timer: timer, size: 104, counts: counts)
+                RestClock(timer: timer, hero: .clock, counts: counts)
                 if let total = timer.run?.total {
-                    Text("workout.rest.of \(RoutineDayView.clock(Int(total)))").font(DSFont.callout).monospacedDigit()
+                    Text("workout.rest.of \(RoutineDayView.clock(Int(total)))").font(DSFont.subheadline).monospacedDigit()
                         .foregroundStyle(DSColor.textSecondary)
                 }
             }
@@ -142,15 +142,15 @@ struct RestStage: View {
                     Spacer(minLength: 0)
                 }
                 if let target = next.target {
-                    Text(verbatim: target).dsHero(size: 46).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(verbatim: target).dsHero(.number).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
                 }
                 if let load = next.load {
                     LoadedBar(plates: load.perSide)
                     // The bar is said, since the plates are only right for that one.
                     Text("workout.rest.plates.bar \(weight(load.bar)) \(PlateCalculatorView.summary(load.perSide, locale: locale))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
                     if !load.isExact {
-                        Text("workout.rest.plates.closest \(weight(load.total))").font(DSFont.callout).foregroundStyle(DSColor.warning)
+                        Text("workout.rest.plates.closest \(weight(load.total))").font(DSFont.subheadline).foregroundStyle(DSColor.warning)
                     }
                 }
             }

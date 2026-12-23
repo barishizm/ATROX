@@ -31,7 +31,7 @@ struct SocialProfileForm: View {
         WorkoutForm {
             if isEmbedded {
                 Section {
-                    Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).listRowBackground(Color.clear)
+                    Text("social.off.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).listRowBackground(Color.clear)
                 }
             }
             Section {
@@ -49,8 +49,8 @@ struct SocialProfileForm: View {
                             } label: { Label("social.avatar.remove", systemImage: "trash") }
                         }
                     }
-                    .font(DSFont.callout)
-                    if photoFailed { Text("social.avatar.error").font(DSFont.caption).foregroundStyle(DSColor.error) }
+                    .font(DSFont.subheadline)
+                    if photoFailed { Text("social.avatar.error").font(DSFont.footnote).foregroundStyle(DSColor.error) }
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
@@ -82,7 +82,7 @@ struct SocialProfileForm: View {
                 usernameHint
                 TextField("social.form.displayname", text: $displayName).accessibilityIdentifier("social-displayname")
                 if !displayName.isEmpty, !SocialTextPolicy.isDisplayNameValid(displayName) {
-                    Text("social.error.displayname").font(DSFont.caption).foregroundStyle(DSColor.error)
+                    Text("social.error.displayname").font(DSFont.footnote).foregroundStyle(DSColor.error)
                 }
                 TextField("social.form.bio", text: $bio, axis: .vertical).lineLimit(1...3)
                     .onChange(of: bio) { _, text in if text.count > 120 { bio = String(text.prefix(120)) } }
@@ -91,7 +91,7 @@ struct SocialProfileForm: View {
                 if isNew { Text("social.form.footer.new") }
             }
             if let key = model.errorKey {
-                Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
+                Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error)
             }
         }
         .tint(DSColor.accent)
@@ -157,18 +157,18 @@ struct SocialProfileForm: View {
 
     @ViewBuilder private var usernameHint: some View {
         switch model.usernameStatus {
-        case .idle: Text("social.username.hint").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
-        case .checking: Text("social.username.checking").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        case .idle: Text("social.username.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        case .checking: Text("social.username.checking").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         case .available: Label("social.username.available", systemImage: "checkmark.circle.fill")
-            .font(DSFont.caption).foregroundStyle(DSColor.success)
-        case .taken: Label("social.error.taken", systemImage: "xmark.circle.fill").font(DSFont.caption).foregroundStyle(DSColor.error)
+            .font(DSFont.footnote).foregroundStyle(DSColor.success)
+        case .taken: Label("social.error.taken", systemImage: "xmark.circle.fill").font(DSFont.footnote).foregroundStyle(DSColor.error)
         case .unchecked:
             HStack {
-                Text("social.username.unchecked").font(DSFont.caption).foregroundStyle(DSColor.error)
+                Text("social.username.unchecked").font(DSFont.footnote).foregroundStyle(DSColor.error)
                 Spacer(minLength: Spacing.sm)
-                Button("common.retry") { Task { await model.checkUsername(username) } }.font(DSFont.caption.weight(.semibold))
+                Button("common.retry") { Task { await model.checkUsername(username) } }.font(DSFont.footnote.weight(.semibold))
             }
-        case .invalid(let issue): Text(LocalizedStringKey(Self.key(issue))).font(DSFont.caption).foregroundStyle(DSColor.error)
+        case .invalid(let issue): Text(LocalizedStringKey(Self.key(issue))).font(DSFont.footnote).foregroundStyle(DSColor.error)
         }
     }
 

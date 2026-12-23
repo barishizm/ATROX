@@ -126,10 +126,10 @@ struct WeeklySummaryView: View {
                                 }
                                 if card.isLoading {
                                     Text(verbatim: "Placeholder comment text that stands in while the coach writes.")
-                                        .font(DSFont.callout).redacted(reason: .placeholder)
+                                        .font(DSFont.subheadline).redacted(reason: .placeholder)
                                 }
                                 ForEach(card.lines, id: \.self) { line in
-                                    Text(verbatim: line).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                    Text(verbatim: line).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                                 }
                             }
                         }
@@ -178,7 +178,7 @@ private struct StoryCardView: View {
             Label { Text(verbatim: card.title) } icon: { Image(systemName: card.icon).foregroundStyle(DSColor.highlight) }
                 .font(DSFont.headline).foregroundStyle(.white)
             if !card.value.isEmpty {
-                Text(verbatim: card.value).dsHero(size: 120, weight: .black).foregroundStyle(.white)
+                Text(verbatim: card.value).dsHero(.clock).foregroundStyle(.white)
                     .minimumScaleFactor(0.35).lineLimit(1)
                     // The stroke of "4/4" hangs below the line.
                     .padding(.bottom, Spacing.sm)

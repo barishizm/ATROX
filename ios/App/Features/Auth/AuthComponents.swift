@@ -19,7 +19,7 @@ struct AuthScreen<Content: View>: View {
                         .foregroundStyle(DSColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     if let subtitle {
-                        Text(subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text(subtitle).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
                 }
                 content
@@ -96,7 +96,7 @@ struct AuthErrorBanner: View {
         let message = error.errorDescription ?? ""
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             Image(systemName: "exclamationmark.circle.fill").accessibilityHidden(true)
-            Text(message).font(DSFont.callout).fixedSize(horizontal: false, vertical: true)
+            Text(message).font(DSFont.subheadline).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(DSColor.error)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@ struct PasswordStrengthView: View {
                 }
                 .accessibilityHidden(true)
                 if strength != .empty {
-                    Text(Self.label(for: strength)).font(DSFont.caption).foregroundStyle(Self.color(for: strength))
+                    Text(Self.label(for: strength)).font(DSFont.footnote).foregroundStyle(Self.color(for: strength))
                 }
             }
             .accessibilityElement(children: .combine)
@@ -216,7 +216,7 @@ struct AppleSignInButton: View {
                 Image(systemName: "apple.logo").accessibilityHidden(true)
                 Text("auth.apple.continue")
             }
-            .font(.system(size: 19, weight: .semibold))
+            .font(DSFont.icon(.regular))
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(background, in: DSButtonShape())
@@ -232,7 +232,7 @@ struct LegalLinksView: View {
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
-            Text("auth.legal.intro").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text("auth.legal.intro").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             HStack(spacing: Spacing.md) {
                 if let terms = links.terms {
                     Link("auth.legal.terms", destination: terms).accessibilityIdentifier("auth-legal-terms")
@@ -241,7 +241,7 @@ struct LegalLinksView: View {
                     Link("auth.legal.privacy", destination: privacy).accessibilityIdentifier("auth-legal-privacy")
                 }
             }
-            .font(DSFont.caption.weight(.semibold))
+            .font(DSFont.footnote.weight(.semibold))
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

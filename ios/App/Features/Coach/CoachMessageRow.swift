@@ -63,7 +63,7 @@ struct CoachMessageRow: View {
                     } else {
                         ZStack {
                             DSColor.surface
-                            Image(systemName: "photo").font(.title2).foregroundStyle(DSColor.textTertiary)
+                            Image(systemName: "photo").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textTertiary)
                         }
                     }
                 }
@@ -82,7 +82,7 @@ struct CoachMessageRow: View {
         } icon: {
             Image(systemName: "doc.text").foregroundStyle(DSColor.accent)
         }
-        .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.md).padding(.vertical, 10)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
@@ -124,7 +124,7 @@ struct CoachMessageRow: View {
     private func activityLine(_ key: String) -> some View {
         HStack(spacing: Spacing.sm) {
             ProgressView().controlSize(.small)
-            Text(verbatim: Self.activityText(key, locale: locale)).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(verbatim: Self.activityText(key, locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("coach-activity")
@@ -169,7 +169,7 @@ struct CoachMessageRow: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .regular))
+                .font(DSFont.icon(.small, weight: .regular))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .contentShape(Rectangle())

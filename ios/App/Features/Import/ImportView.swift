@@ -74,10 +74,10 @@ struct ImportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("import.start.title").dsHero(size: 40).foregroundStyle(DSColor.textPrimary)
+                    Text("import.start.title").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text("import.start.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("import.start.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -98,7 +98,7 @@ struct ImportView: View {
     private func steps(_ app: String, _ text: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: app).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            Text(text).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, Spacing.md)
         .accessibilityElement(children: .combine)
@@ -107,7 +107,7 @@ struct ImportView: View {
     private func lastImport(_ receipt: ImportReceipt, model: ImportModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("import.last \(receipt.workoutIds.count) \(receipt.date.formatted(.dateTime.day().month().year().locale(locale)))")
-                .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
             undoButton(model)
         }
         .padding(.top, Spacing.sm)
@@ -170,17 +170,17 @@ struct ImportView: View {
 
     private func summary(_ model: ImportModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("import.found \(model.history?.workouts.count ?? 0)").dsHero(size: 40).foregroundStyle(DSColor.textPrimary)
+            Text("import.found \(model.history?.workouts.count ?? 0)").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let first = model.history?.workouts.first?.start, let last = model.history?.workouts.last?.start {
                 Text(verbatim: "\(month(first)) – \(month(last))").font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
             }
             if model.alreadyHere > 0 {
-                Text("import.alreadyHere \(model.alreadyHere)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("import.alreadyHere \(model.alreadyHere)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if let skipped = model.history?.skippedRows, skipped > 0 {
-                Text("import.skipped \(skipped)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("import.skipped \(skipped)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
         }
         .padding(.vertical, Spacing.sm)
@@ -191,7 +191,7 @@ struct ImportView: View {
     private func unitQuestion(_ model: ImportModel) -> some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("import.unit.question").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+            Text("import.unit.question").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
             Picker("import.unit.question", selection: $model.unit) {
                 ForEach(WeightUnit.allCases, id: \.self) { Text(verbatim: $0.symbol).tag($0) }
             }
@@ -233,10 +233,10 @@ struct ImportView: View {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: row.name).font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .multilineTextAlignment(.leading)
-                    result(row, model: model).font(DSFont.callout).multilineTextAlignment(.leading)
+                    result(row, model: model).font(DSFont.subheadline).multilineTextAlignment(.leading)
                     if model.countsOneSide(row) {
                         Text(row.isBothSides ? "import.sides.both.result" : "import.sides.one.result")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.leading)
+                            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.leading)
                     }
                 }
                 Spacer(minLength: 0)
@@ -267,10 +267,10 @@ struct ImportView: View {
     private func done(_ receipt: ImportReceipt, model: ImportModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("import.done \(receipt.workoutIds.count)").dsHero(size: 44).foregroundStyle(DSColor.textPrimary)
+                Text("import.done \(receipt.workoutIds.count)").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text("import.done.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("import.done.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             WorkoutActionButton("import.done.analysis") {

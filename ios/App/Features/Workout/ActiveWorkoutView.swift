@@ -164,9 +164,9 @@ struct ActiveWorkoutView: View {
         return List {
             if model.cards.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("workout.empty.live.title").dsHero(size: 40).foregroundStyle(DSColor.textPrimary)
+                    Text("workout.empty.live.title").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("workout.empty.live.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("workout.empty.live.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, Spacing.lg)
@@ -275,7 +275,7 @@ struct ActiveWorkoutView: View {
         let isDone = !card.rows.isEmpty && card.rows.allSatisfy(\.isCompleted)
         ZStack {
             if isDone {
-                Image(systemName: "checkmark.circle.fill").font(.title3).symbolRenderingMode(.palette)
+                Image(systemName: "checkmark.circle.fill").font(DSFont.icon(.large, weight: .regular)).symbolRenderingMode(.palette)
                     .foregroundStyle(DSColor.background, DSColor.success)
                     .background(DSColor.surface, in: Circle())
                     .offset(x: 6, y: 6)
@@ -507,7 +507,7 @@ extension ActiveWorkoutView {
                             .dsAnimation(DSMotion.state, value: model.completedSetCount)
                     }
                 }
-                .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary)
             }
             .fixedSize()
         }

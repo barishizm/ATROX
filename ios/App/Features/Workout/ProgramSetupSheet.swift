@@ -112,9 +112,9 @@ struct ProgramSetupSheet: View {
                     Text("workout.setup.days.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     if let mostDays {
                         Text("workout.setup.days.hint.exact \(mostDays)")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     } else {
-                        Text("workout.setup.days.hint.any").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text("workout.setup.days.hint.any").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
                     WeekdayPicker(selection: selected, idPrefix: "setup-day") { day, isOn in
                         if isOn { selected.append(day) } else { selected.removeAll { $0 == day } }
@@ -165,7 +165,7 @@ struct ProgramSetupSheet: View {
                         ForEach(Array(sortedDays.enumerated()), id: \.element) { index, day in
                             HStack(spacing: Spacing.md) {
                                 Text(verbatim: WeekdayNames.short(day, locale: locale))
-                                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                                     .frame(width: 44, alignment: .leading)
                                 TextField(
                                     defaultName(index),
@@ -223,13 +223,13 @@ struct ProgramSetupSheet: View {
                 Circle().fill(DSColor.accent.opacity(0.13)).frame(width: 138, height: 138)
                 Circle().fill(DSColor.accentFill).frame(width: 92, height: 92)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 38, weight: .bold)).foregroundStyle(DSColor.onAccent)
+                    .font(DSFont.icon(.huge, weight: .bold)).foregroundStyle(DSColor.onAccent)
             }
             .accessibilityHidden(true)
             VStack(spacing: Spacing.sm) {
                 Text("workout.setup.done.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 Text("workout.setup.done.message")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             }
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {

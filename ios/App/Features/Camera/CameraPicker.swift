@@ -65,7 +65,7 @@ struct CameraPicker: View {
                 CameraZoomBar(camera: camera).padding(.bottom, Spacing.sm)
             }
             if let countdown {
-                Text(verbatim: "\(countdown)").dsHero(size: 140, weight: .black).foregroundStyle(.white).shadow(radius: 20)
+                Text(verbatim: "\(countdown)").dsHero(.clock).foregroundStyle(.white).shadow(radius: 20)
                     .contentTransition(.numericText(countsDown: true)).frame(maxHeight: .infinity)
             }
         }
@@ -75,7 +75,7 @@ struct CameraPicker: View {
         HStack {
             // Works without the camera too: when it is not allowed or somebody is calling.
             PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
-                Image(systemName: "photo.on.rectangle").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large)).foregroundStyle(.white)
                     .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
             }
             .buttonStyle(PressScaleStyle()).disabled(isBusy)

@@ -51,7 +51,7 @@ struct FirstProgramView: View {
                     PhotoCard(
                         art: choice.art, title: choice.name.resolve(languageCode: languageCode),
                         subtitle: LocalizedText.text("template.summary \(choice.daysPerWeek) \(choice.estimatedMinutes)", locale: locale),
-                        titleFont: DSFont.display
+                        titleFont: DSFont.numericLarge
                     )
                     .containerRelativeFrame(.horizontal) { length, _ in choices.count > 1 ? length * 0.86 : length }
                     // Room for a name of two lines.
@@ -78,7 +78,7 @@ struct FirstProgramView: View {
                 let weekday = Text(verbatim: index < weekdays.count ? WeekdayNames.short(weekdays[index], locale: locale) : "–")
                     .font(DSFont.headline).foregroundStyle(DSColor.accent)
                 let name = Text(verbatim: day.name.resolve(languageCode: languageCode)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                let count = Text("onboarding.program.exercises \(day.exercises.count)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                let count = Text("onboarding.program.exercises \(day.exercises.count)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Spacing.md) {
                         weekday.frame(minWidth: 40, alignment: .leading)
@@ -106,7 +106,7 @@ struct FirstProgramView: View {
             Image(systemName: symbol).foregroundStyle(DSColor.accent).accessibilityHidden(true)
             text.fixedSize(horizontal: false, vertical: true)
         }
-        .font(DSFont.callout)
+        .font(DSFont.subheadline)
         .foregroundStyle(DSColor.textSecondary)
     }
 
@@ -130,7 +130,7 @@ struct FirstProgramView: View {
                 PrimaryButton("onboarding.program.start", isLoading: templates.isInstalling) { Task { await install(templates, template) } }
                     .accessibilityIdentifier("onboarding-program-start")
                 Button(action: done) {
-                    Text("onboarding.program.skip").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                    Text("onboarding.program.skip").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                 }
                 .disabled(templates.isInstalling)
@@ -179,7 +179,7 @@ struct KeepProgressView: View {
                 }
             }
             Button(action: skip) {
-                Text("onboarding.account.skip").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.account.skip").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
             .disabled(auth.isBusy || container.isLinkingGuest)

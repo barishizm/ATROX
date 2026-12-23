@@ -47,9 +47,9 @@ struct SharingSettingsView: View {
                     VStack(spacing: 0) {
                         ForEach(Self.previewed, id: \.self) { key in
                             LabeledContent {
-                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             } label: {
-                                Text(LocalizedStringKey.dynamic(key)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                                Text(LocalizedStringKey.dynamic(key)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                             }
                             .frame(minHeight: HitTarget.minimum + Spacing.xs)
                             .accessibilityElement(children: .combine)
@@ -77,7 +77,7 @@ struct SharingSettingsView: View {
                     AvatarView(avatar: profile.avatar)
                     VStack(alignment: .leading) {
                         Text(verbatim: profile.displayName).font(DSFont.headline)
-                        Text(verbatim: "@\(profile.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text(verbatim: "@\(profile.username)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer()
                     Button("social.edit") { editing = true }.accessibilityIdentifier("social-edit")
@@ -106,7 +106,7 @@ struct SharingSettingsView: View {
             }
             .workoutListRow()
             if let key = model.errorKey {
-                Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
+                Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error)
             }
             Section("social.blocked.title") {
                 if model.blockedFailed {

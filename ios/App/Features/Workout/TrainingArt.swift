@@ -262,23 +262,18 @@ struct PhotoCard: View {
     let art: TrainingArt
     let title: String
     let subtitle: String
-    /// A sentence between the title and the subtitle.
-    var detail: String?
     var badge: LocalizedStringKey?
     var titleFont = DSFont.title
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             if let badge {
-                Text(badge).font(DSFont.caption.weight(.bold)).foregroundStyle(DSColor.onAccent)
+                Text(badge).font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.onAccent)
                     .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                     .background(DSColor.accentFill, in: Capsule())
             }
             Spacer(minLength: 0)
             Text(verbatim: title).font(titleFont).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
-            if let detail {
-                Text(verbatim: detail).font(DSFont.callout).foregroundStyle(.white.opacity(0.85)).lineLimit(2).multilineTextAlignment(.leading)
-            }
             if !subtitle.isEmpty {
                 Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
             }

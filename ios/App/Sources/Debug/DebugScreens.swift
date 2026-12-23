@@ -216,7 +216,8 @@ struct DebugScreens {
         default: nil
         }
         guard let view else { return }
-        Self.root?.present(UIHostingController(rootView: view.environment(container).environment(\.locale, container.language.effectiveLocale())), animated: false)
+        let localized = view.environment(container).environment(\.locale, container.language.effectiveLocale())
+        Self.root?.present(UIHostingController(rootView: localized), animated: false)
     }
 
     @MainActor
