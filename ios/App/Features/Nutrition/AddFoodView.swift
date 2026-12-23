@@ -277,6 +277,14 @@ struct AddFoodView: View {
             Text(searchFailed ? "nutrition.addfood.offline" : "nutrition.addfood.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 .accessibilityIdentifier("add-food-none")
             if searchFailed { SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await searchPackaged() } } }
+            // A home-made dish is in no list: the words already typed are enough for an estimate.
+            if !searchFailed {
+                SecondaryButton("nutrition.addfood.estimate", systemImage: "sparkles") {
+                    description = searchTerms
+                    request(.text)
+                }
+                .accessibilityIdentifier("add-food-estimate")
+            }
             SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { sheet = .manual }
         }
         .padding(.vertical, Spacing.md)
@@ -581,7 +589,11 @@ extension AddFoodView {
         case .consent:
             FoodConsentView(model: consent) { if !consent.isGranted, !consent.failed { pending = nil; self.sheet = nil } }
         case .manual:
-            ManualFoodView(editing: nil, meal: meal, eatenAt: model.moment(), onSave: { await model.save($0) }, onClose: { self.sheet = nil })
+            // The name was typed once already, in the search or the description.
+            ManualFoodView(
+                editing: nil, name: showsText ? description : searchTerms, meal: meal, eatenAt: model.moment(),
+                onSave: { await model.save($0) }, onClose: { self.sheet = nil }
+            )
         case .analyze(let launch):
             FoodAnalyzeView(
                 model: launch.model, suggestions: logged, onSave: { await model.save($0) },

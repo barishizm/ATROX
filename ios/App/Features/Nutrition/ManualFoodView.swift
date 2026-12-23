@@ -24,11 +24,13 @@ struct ManualFoodView: View {
     /// One serving as it stands now: the entry's, with what was typed over it.
     @State private var base: FoodEntryInput?
     private let scale: PortionScale?
+    /// What a new food was called before this page opened.
+    private let initialName: String
     @State private var saving = false
     @State private var failure: LocalizedStringKey?
 
     init(
-        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
+        editing: FoodEntrySnapshot? = nil, name initialName: String = "", meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
         onDelete: (() async -> Bool)? = nil, onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
     ) {
         self.editing = editing
@@ -39,7 +41,8 @@ struct ManualFoodView: View {
         let scale = input?.grams.flatMap { $0 > 0 ? PortionScale(grams: $0) : nil }
         self.scale = scale
         _portion = State(initialValue: scale?.start)
-        _name = State(initialValue: input?.name ?? "")
+        self.initialName = String(initialName.prefix(TextLimit.food))
+        _name = State(initialValue: input?.name ?? self.initialName)
         _meal = State(initialValue: input?.meal ?? initialMeal ?? MealType.suggested(for: Date()))
         _eatenAt = State(initialValue: input?.eatenAt ?? initialTime)
         _calories = State(initialValue: input?.calories ?? 0)
@@ -51,7 +54,7 @@ struct ManualFoodView: View {
 
     /// Something was typed that a stray swipe would throw away.
     private var isDirty: Bool {
-        guard let input = editing?.input else { return !name.isEmpty || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
+        guard let input = editing?.input else { return name != initialName || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
         return name != input.name || calories != input.calories || protein != input.proteinG || carbs != input.carbsG || fat != input.fatG
             || grams != (input.grams ?? 0) || meal != input.meal || eatenAt != input.eatenAt
     }

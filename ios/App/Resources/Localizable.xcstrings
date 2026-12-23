@@ -44005,6 +44005,23 @@
           }
         }
       }
+    },
+    "nutrition.addfood.estimate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığımdan tahmin et"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate from my words"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
