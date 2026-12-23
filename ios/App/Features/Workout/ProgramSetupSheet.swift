@@ -37,61 +37,36 @@ struct ProgramSetupSheet: View {
     }
 
     @State private var phase: Phase = .questions
-    @State private var selected: Set<Int>
+    /// `Calendar` weekdays (1 = Sunday … 7 = Saturday).
+    @State private var selected: [Int]
     @State private var names: [Int: String] = [:]
     @State private var failed = false
 
     init(source: ProgramSetupSource) {
         self.source = source
         switch source {
-        case .scratch: _selected = State(initialValue: [1, 3, 5])
-        case .template(_, let template, _): _selected = State(initialValue: Self.defaultDays(template.daysPerWeek))
+        case .scratch: _selected = State(initialValue: TrainingWeek.suggested(OnboardingRules.defaultWeeklyFrequency))
+        case .template(let model, let template, _):
+            _selected = State(initialValue: TrainingWeek.days(for: template.days.count, chosen: model.trainingDays))
         }
     }
 
     private var languageCode: String { locale.language.languageCode?.identifier == "tr" ? "tr" : "en" }
 
-    /// Weekday numbers follow `Calendar` (0 = Sunday … 6 = Saturday); the picker shows Monday first.
-    private static let order = [1, 2, 3, 4, 5, 6, 0]
-
-    private static func defaultDays(_ count: Int) -> Set<Int> {
-        switch count {
-        case ...1: [1]
-        case 2: [1, 4]
-        case 3: [1, 3, 5]
-        case 4: [1, 2, 4, 5]
-        case 5: [1, 2, 3, 4, 5]
-        case 6: [1, 2, 3, 4, 5, 6]
-        default: Set(0...6)
-        }
+    /// "Workout A", "Workout B" …: the weekday stands beside the name, and it can change.
+    private func defaultName(_ index: Int) -> String {
+        LocalizedText.text("workout.setup.names.default \(String(UnicodeScalar(UInt8(65 + index % 26))))", locale: locale)
     }
 
-    private var symbols: [String] {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        return calendar.shortWeekdaySymbols
-    }
+    private var sortedDays: [Int] { TrainingWeek.sorted(selected) }
 
-    /// "Friday workout": named after the weekday, because the n-th chosen day is not the n-th day of the week.
-    private func defaultName(_ day: Int) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        let weekday = calendar.weekdaySymbols[day]
-        return languageCode == "tr" ? "\(weekday) antrenmanı" : "\(weekday) workout"
-    }
-
-    private var sortedDays: [Int] { Self.order.filter(selected.contains) }
-
-    /// How many days the user has to pick: exactly the template's days, or any number for a program from scratch.
-    private var requiredCount: Int? {
-        if case .template(_, let template, _) = source { return template.daysPerWeek }
+    /// A template has only so many days to give; one that finds no weekday waits without one.
+    private var mostDays: Int? {
+        if case .template(_, let template, _) = source { return template.days.count }
         return nil
     }
 
-    private var isReady: Bool {
-        if let requiredCount { return selected.count == requiredCount }
-        return !selected.isEmpty
-    }
+    private var isReady: Bool { !selected.isEmpty && selected.count <= mostDays ?? 7 }
 
     var body: some View {
         NavigationStack {
@@ -120,6 +95,11 @@ struct ProgramSetupSheet: View {
         .alert("routine.error.save", isPresented: $failed) {
             Button("routine.action.ok", role: .cancel) {}
         }
+        .task {
+            // A program from scratch starts from the days the person trains on, too.
+            guard case .scratch = source, let days = await container.trainingDays(), !days.isEmpty, phase == .questions else { return }
+            selected = days
+        }
         .screenIdentifier("program-setup-root")
     }
 
@@ -130,13 +110,15 @@ struct ProgramSetupSheet: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text("workout.setup.days.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    if let requiredCount {
-                        Text("workout.setup.days.hint.exact \(requiredCount)")
+                    if let mostDays {
+                        Text("workout.setup.days.hint.exact \(mostDays)")
                             .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     } else {
                         Text("workout.setup.days.hint.any").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     }
-                    weekdayPicker
+                    WeekdayPicker(selection: selected, idPrefix: "setup-day") { day, isOn in
+                        if isOn { selected.append(day) } else { selected.removeAll { $0 == day } }
+                    }
                 }
                 switch source {
                 case .template(let model, let template, _): weekPlan(model.personalized(template))
@@ -152,30 +134,6 @@ struct ProgramSetupSheet: View {
         }
     }
 
-    private var weekdayPicker: some View {
-        HStack(spacing: Spacing.xs) {
-            ForEach(Self.order, id: \.self) { day in
-                let on = selected.contains(day)
-                Button {
-                    Haptics.play(.light)
-                    if on { selected.remove(day) } else { selected.insert(day) }
-                } label: {
-                    Text(verbatim: symbols[day])
-                        .font(DSFont.callout.weight(.semibold))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(on ? DSColor.onAccent : DSColor.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(
-                            on ? DSColor.accentFill : DSColor.surface,
-                            in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("setup-day-\(day)")
-            }
-        }
-    }
-
     /// Template: which training day lands on which weekday.
     private func weekPlan(_ personalized: PersonalizedTemplate) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -187,7 +145,7 @@ struct ProgramSetupSheet: View {
                             Text(verbatim: day.name.resolve(languageCode: languageCode))
                                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                             Spacer(minLength: Spacing.sm)
-                            Text(verbatim: index < sortedDays.count ? symbols[sortedDays[index]] : "–")
+                            Text(verbatim: index < sortedDays.count ? WeekdayNames.short(sortedDays[index], locale: locale) : "–")
                                 .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.accent)
                         }
                     }
@@ -204,13 +162,13 @@ struct ProgramSetupSheet: View {
                 Text("workout.setup.names.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        ForEach(Array(sortedDays.enumerated()), id: \.element) { _, day in
+                        ForEach(Array(sortedDays.enumerated()), id: \.element) { index, day in
                             HStack(spacing: Spacing.md) {
-                                Text(verbatim: symbols[day])
+                                Text(verbatim: WeekdayNames.short(day, locale: locale))
                                     .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
                                     .frame(width: 44, alignment: .leading)
                                 TextField(
-                                    defaultName(day),
+                                    defaultName(index),
                                     text: Binding(get: { names[day] ?? "" }, set: { names[day] = $0 })
                                 )
                                 .textInputAutocapitalization(.words)
@@ -228,26 +186,21 @@ struct ProgramSetupSheet: View {
     private func create() async {
         guard isReady, phase == .questions else { return }
         phase = .working
-        let labels = sortedDays.map { symbols[$0] }
-        // `Calendar` weekdays run 1 (Sunday) … 7 (Saturday); the picker's numbers run 0 … 6.
-        let weekdays = sortedDays.map { $0 + 1 }
+        let weekdays = sortedDays
         var created: [String]?
         switch source {
         case .template(let model, let template, let useAlternatives):
-            created = await model.use(
-                template, languageCode: languageCode, useAlternatives: useAlternatives, weekdayLabels: labels,
-                weekdays: weekdays)
+            created = await model.use(template, languageCode: languageCode, useAlternatives: useAlternatives, weekdays: weekdays)
         case .scratch:
             var made: [String] = []
             let model = await container.makeRoutineListModel()
-            for (index, day) in sortedDays.enumerated() {
+            for (index, day) in weekdays.enumerated() {
                 let typed = (names[day] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                let base = typed.isEmpty ? (languageCode == "tr" ? "Antrenman" : "Workout") : typed
-                let name = typed.isEmpty ? defaultName(day) : "\(typed) · \(labels[index])"
-                if let id = await model?.create(name: name, firstDayName: base) {
+                let name = typed.isEmpty ? defaultName(index) : typed
+                if let id = await model?.create(name: name, firstDayName: name) {
                     made.append(name)
-                    if let day = model?.routines.first(where: { $0.id == id })?.days.first {
-                        model?.plan.assign(dayId: day.id, toWeekday: weekdays[index])
+                    if let created = model?.routines.first(where: { $0.id == id })?.days.first {
+                        model?.plan.assign(dayId: created.id, toWeekday: day)
                     }
                 }
             }

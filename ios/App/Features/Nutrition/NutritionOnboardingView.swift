@@ -23,7 +23,7 @@ struct NutritionOnboardingView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             if showsContinue { footer }
         }
-        .background { OnboardingBackdrop(index: backdropIndex) }
+        .background { OnboardingBackdrop(picture: .rack, extraDim: 0.35) }
         .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .interactiveDismissDisabled()

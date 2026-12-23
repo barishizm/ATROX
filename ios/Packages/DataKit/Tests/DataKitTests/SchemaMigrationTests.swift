@@ -59,6 +59,11 @@ struct SchemaMigrationTests {
         static var stages: [MigrationStage] { [] }
     }
 
+    private enum Only11: SchemaMigrationPlan {
+        static var schemas: [any VersionedSchema.Type] { [SchemaV11.self] }
+        static var stages: [MigrationStage] { [] }
+    }
+
     private static let versions: [MigrationVersion] = [
         MigrationVersion(name: "V1", schema: SchemaV1.self, plan: Only1.self),
         MigrationVersion(name: "V2", schema: SchemaV2.self, plan: Only2.self),
@@ -70,6 +75,7 @@ struct SchemaMigrationTests {
         MigrationVersion(name: "V8", schema: SchemaV8.self, plan: Only8.self),
         MigrationVersion(name: "V9", schema: SchemaV9.self, plan: Only9.self),
         MigrationVersion(name: "V10", schema: SchemaV10.self, plan: Only10.self),
+        MigrationVersion(name: "V11", schema: SchemaV11.self, plan: Only11.self),
     ]
 
     @Test func everyHistoricalVersionIsCoveredByThePlan() {
@@ -93,6 +99,7 @@ struct SchemaMigrationTests {
                 now: Date(timeIntervalSince1970: 1_700_000_000))
             rowId = row.id
             context.insert(row)
+            context.insert(SchemaV1.UserProfile(userId: testUser, input: DataFixtures.profileInput()))
             try context.save()
         }
 
@@ -102,5 +109,10 @@ struct SchemaMigrationTests {
         #expect(rows.first?.id == rowId)
         #expect(rows.first?.weightKg == 82.5)
         #expect(rows.first?.circumferences.isEmpty == true)
+        // V12: the answers that did not exist yet come up as "never asked", the others as they were.
+        let profile = try #require(try ModelContext(current).fetch(FetchDescriptor<UserProfile>()).first)
+        #expect(profile.focusMuscles.isEmpty && profile.trainingDays.isEmpty)
+        #expect(profile.limitations == DataFixtures.profileInput().limitations)
+        #expect(profile.weeklyFrequency == DataFixtures.profileInput().weeklyFrequency)
     }
 }

@@ -14,6 +14,9 @@ final class TemplateListModel {
     private(set) var recommended: [ProgramTemplate] = []
     let equipment: EquipmentAccess
     let limitations: [BodyLimitation]
+    /// The muscles that get more sets, and the weekdays the person trains on (`Calendar` numbers).
+    let focus: [String]
+    let trainingDays: [Int]
     private(set) var isInstalling = false
     var errorOccurred = false
 
@@ -31,6 +34,8 @@ final class TemplateListModel {
         self.plan = plan
         equipment = profile?.equipmentAccess ?? .fullGym
         limitations = LimitationCodec.decode(profile?.limitations ?? []).areas
+        focus = profile?.focusMuscles ?? []
+        trainingDays = profile?.trainingDays ?? []
         if let profile {
             recommended = TemplateRecommender.recommend(templates, for: TemplateProfile(profile)).map(\.template)
         }
@@ -44,7 +49,7 @@ final class TemplateListModel {
     func template(id: String) -> ProgramTemplate? { templates.first { $0.id == id } }
 
     func personalized(_ template: ProgramTemplate) -> PersonalizedTemplate {
-        personalizer.personalize(template, equipment: equipment, limitations: limitations)
+        personalizer.personalize(template, equipment: equipment, limitations: limitations, focus: focus)
     }
 
     func exerciseName(_ id: String, languageCode: String) -> String {
@@ -52,25 +57,21 @@ final class TemplateListModel {
     }
 
     /// Creates the programs of a template and returns their names. Every training day becomes its own program
-    /// ("Push", "Pull", "Legs"), so nobody has to carry three days in one place; `weekdayLabels` (one per day, in
-    /// order) are appended to the names. The first program the user owns becomes the active one.
+    /// ("Push", "Pull", "Legs"), so nobody has to carry three days in one place. `weekdays` puts them on the week in
+    /// order; the name stays free of the day, which can change. The first program the user owns becomes the active one.
     func use(
-        _ template: ProgramTemplate, languageCode: String, useAlternatives: Bool, weekdayLabels: [String] = [],
-        weekdays: [Int] = []
+        _ template: ProgramTemplate, languageCode: String, useAlternatives: Bool, weekdays: [Int] = []
     ) async -> [String]? {
         guard !isInstalling else { return nil }
         isInstalling = true
         defer { isInstalling = false }
-        func label(_ name: String, _ index: Int) -> String {
-            index < weekdayLabels.count ? "\(name) · \(weekdayLabels[index])" : name
-        }
         do {
             let hadPrograms = try await !repository.all(userId: userId).isEmpty
             let installed = try await repository.install(
                 personalized(template), languageCode: languageCode, useAlternatives: useAlternatives, userId: userId)
             let full = try await repository.routine(id: installed.id) ?? installed
             var ids = [full.id]
-            var names = [label(full.name, 0)]
+            var names = [full.name]
             if full.days.count > 1 {
                 // Copy first, trim afterwards: trimming the original early would leave the copies without days.
                 for day in full.days.dropFirst() {
@@ -82,17 +83,13 @@ final class TemplateListModel {
                     for (position, other) in target.days.enumerated() where position != index {
                         try await repository.deleteDay(id: other.id)
                     }
-                    let name = label(day.name, index)
-                    try await repository.update(id: ids[index], name: name, notes: full.notes)
-                    names.append(name)
+                    try await repository.update(id: ids[index], name: day.name, notes: full.notes)
+                    names.append(day.name)
                     if index < weekdays.count, let kept = try await repository.routine(id: ids[index])?.days.first {
                         plan.assign(dayId: kept.id, toWeekday: weekdays[index])
                     }
                 }
-            } else if !weekdayLabels.isEmpty {
-                try await repository.update(id: full.id, name: names[0], notes: full.notes)
-            }
-            if full.days.count == 1, let first = weekdays.first, let day = full.days.first {
+            } else if let first = weekdays.first, let day = full.days.first {
                 plan.assign(dayId: day.id, toWeekday: first)
             }
             if !hadPrograms { plan.setActive(ids[0]) }

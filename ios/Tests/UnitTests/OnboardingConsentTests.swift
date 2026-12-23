@@ -9,30 +9,13 @@ import Testing
 struct OnboardingConsentTests {
     private typealias Base = OnboardingViewModelTests
 
-    /// Walks a fresh model through every question to the terms screen.
-    private static func atTerms(_ env: Base.Harness) async {
-        env.model.firstName = "Ada"
-        await env.model.advance()
-        env.model.setBirthDate(Base.date(1995, 3, 2))
-        env.model.setSex(.male)  // the sex step is mandatory
-        for _ in 0..<4 { await env.model.advance() }
-        env.model.setExperience(.twoToFiveYears)
-        await env.model.advance()
-        env.model.setGoal(.strength)
-        await env.model.advance()
-        await env.model.advance()
-        env.model.setEquipment(.fullGym)
-        await env.model.advance()
-        await env.model.advance()
-    }
-
     private func current(_ env: Base.Harness, _ kind: ConsentKind) async throws -> ConsentSnapshot? {
         try await env.consentRepository.current(kind: kind, userId: env.userId)
     }
 
     @Test func termsComeAfterTheQuestionsAndHaveNoNextButton() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         #expect(env.model.step == .terms)
         #expect(!env.model.canAdvance)  // only "I agree and continue" moves on
         #expect(env.model.progress == 1)
@@ -42,7 +25,7 @@ struct OnboardingConsentTests {
 
     @Test func acceptingRecordsTermsAndPrivacyWithVersions() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         await env.model.acceptLegal()
         #expect(env.model.step == .contribution)
         let terms = try #require(try await current(env, .terms))
@@ -55,27 +38,27 @@ struct OnboardingConsentTests {
 
     @Test func contributingStoresAGrantAndFinishes() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         await env.model.acceptLegal()
         await env.model.decideContribution(true)
-        #expect(env.model.step == .result)
+        #expect(env.model.isFinished, "nothing else is asked in this run")
         let row = try #require(try await current(env, .mlContribution))
         #expect(row.granted && row.version == ConsentVersions.current.mlContribution)
     }
 
     @Test func notNowStoresAnExplicitNoAndFinishes() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         await env.model.acceptLegal()
         await env.model.decideContribution(false)
-        #expect(env.model.step == .result)
+        #expect(env.model.isFinished, "nothing else is asked in this run")
         let row = try #require(try await current(env, .mlContribution))
         #expect(!row.granted)
     }
 
     @Test func consentAnswersAreIgnoredOnTheWrongStep() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         await env.model.decideContribution(true)  // still on terms
         #expect(env.model.step == .terms)
         #expect(try await current(env, .mlContribution) == nil)
@@ -83,7 +66,7 @@ struct OnboardingConsentTests {
 
     @Test func goingBackAndAcceptingAgainDoesNotDuplicateRows() async throws {
         let env = try Base.harness()
-        await Self.atTerms(env)
+        await env.walk(to: .terms)
         await env.model.acceptLegal()
         env.model.back()
         #expect(env.model.step == .terms)
@@ -95,7 +78,7 @@ struct OnboardingConsentTests {
         let userId = UUID()
         let defaults = UserDefaults(suiteName: "onboarding-consent-\(UUID().uuidString)")!
         let first = try Base.harness(userId: userId, defaults: defaults)
-        await Self.atTerms(first)
+        await first.walk(to: .terms)
         await first.model.acceptLegal()
         let second = try Base.harness(userId: userId, defaults: defaults)
         #expect(second.model.step == .contribution)
@@ -106,6 +89,12 @@ struct OnboardingConsentTests {
         let userId = UUID()
         let defaults = UserDefaults(suiteName: "onboarding-legacy-\(UUID().uuidString)")!
         var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.birthDate = Base.date(1995, 3, 2)
+        draft.sex = .male
+        draft.goal = .strength
+        draft.experience = .noExperience
+        draft.equipment = .fullGym
         draft.step = try #require(OnboardingStep(rawValue: 10))
         UserDefaultsOnboardingDraftStore(defaults: defaults).save(draft, userId: userId)
         let env = try Base.harness(userId: userId, defaults: defaults)

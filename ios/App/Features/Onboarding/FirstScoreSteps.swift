@@ -116,11 +116,12 @@ struct FirstSetStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, Spacing.lg)
-            if !entry.isComplete {
-                Text("onboarding.lifts.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Spacing.lg)
-            }
+            // Keeps its place when it goes: the ruler must not move away under the finger.
+            Text("onboarding.lifts.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.lg)
+                .opacity(entry.isComplete ? 0 : 1)
+                .accessibilityHidden(entry.isComplete)
             RulerDial(
                 tick: Binding(get: { tick }, set: { model.setLiftWeight(lift, value: scale.value($0)) }),
                 in: scale.ticks, majorEvery: scale.majorEvery,
@@ -256,13 +257,10 @@ enum LiftNames {
 /// its name. Touching the page jumps to the end.
 struct FirstScoreRevealView: View {
     @Bindable var model: OnboardingViewModel
-    /// Ends onboarding.
-    let finish: () -> Void
-    @Environment(AppContainer.self) private var container
+    let proceed: () -> Void
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stage = Stage.waiting
-    @State private var showsPaywall = false
 
     private enum Stage: Int { case waiting, counting, named }
 
@@ -295,7 +293,6 @@ struct FirstScoreRevealView: View {
         .overlay {
             if stage == .named { ConfettiBurst(trigger: 1, origin: UnitPoint(x: 0.5, y: 0.3)).ignoresSafeArea() }
         }
-        .sheet(isPresented: $showsPaywall, onDismiss: finish) { PaywallSheet(feature: nil) }
     }
 
     private func reveal(_ score: Double) -> some View {
@@ -375,10 +372,5 @@ struct FirstScoreRevealView: View {
         guard next.rawValue > stage.rawValue else { return }
         withMotion(next == .named ? DSMotion.celebrate : DSMotion.state) { stage = next }
         if next == .named { Haptics.play(.success) }
-    }
-
-    /// Pro is shown once, right after the score it builds on, and closes with one touch. Never without plans to show.
-    private func proceed() {
-        if container.purchases.isPro || container.purchases.products.isEmpty { finish() } else { showsPaywall = true }
     }
 }

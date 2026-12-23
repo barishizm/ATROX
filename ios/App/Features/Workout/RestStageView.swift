@@ -101,7 +101,8 @@ struct RestStage: View {
                 step(-RestTimerController.adjustStep, label: "−15", id: "rest-stage-minus")
                 Button { Task { await timer.skip() } } label: {
                     Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.background)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button).background(DSColor.textPrimary, in: DSButtonShape()).contentShape(DSButtonShape())
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                        .background(DSColor.textPrimary, in: DSButtonShape()).contentShape(DSButtonShape())
                 }
                 .accessibilityIdentifier("rest-stage-skip")
                 step(RestTimerController.adjustStep, label: "+15", id: "rest-stage-plus")

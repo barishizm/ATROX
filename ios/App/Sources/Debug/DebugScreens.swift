@@ -29,9 +29,10 @@ struct DebugScreens {
     static var onboardingDraft: OnboardingDraft? {
         guard let name = requested, name.hasPrefix("onboarding/") else { return nil }
         let steps: [String: OnboardingStep] = [
-            "name": .name, "birth": .birthDate, "sex": .sex, "units": .units, "body": .body, "experience": .experience, "goal": .goal,
-            "frequency": .frequency, "equipment": .equipment, "limits": .limitations, "terms": .terms, "contribution": .contribution,
-            "lifts": .lifts, "lifts-set": .lifts, "result": .result,
+            "name": .name, "birth": .birthDate, "sex": .sex, "body": .body, "experience": .experience, "goal": .goal,
+            "frequency": .frequency, "equipment": .equipment,
+            "focus": .focus, "limits": .limitations, "terms": .terms, "contribution": .contribution,
+            "lifts": .lifts, "lifts-set": .lifts, "result": .result, "program": .program, "account": .account,
         ]
         guard let step = steps[String(name.dropFirst("onboarding/".count))] else { return nil }
         var draft = OnboardingDraft()
@@ -40,7 +41,6 @@ struct DebugScreens {
         draft.birthDate = Calendar.current.date(byAdding: .year, value: -27, to: .now)
         draft.sex = .male
         draft.experience = .sixMonthsToTwoYears
-        draft.goals = [.strength]
         draft.goal = .strength
         draft.equipment = .fullGym
         draft.noLimitations = true

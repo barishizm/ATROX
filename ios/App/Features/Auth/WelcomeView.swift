@@ -1,79 +1,68 @@
 import DesignSystem
+import StrengthKit
 import SwiftUI
 
-/// First screen: a full-bleed, swipeable three-page product intro (workouts, meals, analysis).
-/// The bottom of each image melts into a dark glass blur that carries a two-line caption. Tapping anywhere
-/// (or swiping) moves on, "Skip" jumps to the last page, and the last page's "Get started" opens the
-/// register / log-in screen.
+/// First screen: the question the app answers, and the answer moving under the finger. The ruler scores a set of an example
+/// person with the real model, so nothing on it is made up. "Start" opens the questions right away; an account comes later.
 struct WelcomeView: View {
     let model: AuthFlowModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = 0
+    @Environment(AppContainer.self) private var container
+    @Environment(\.locale) private var locale
+    @State private var tick: Int
+    private let example = WelcomeExample()
 
-    private struct IntroPage: Identifiable {
-        let image: String
-        let caption: LocalizedStringKey
-        var id: String { image }
+    init(model: AuthFlowModel) {
+        self.model = model
+        _tick = State(initialValue: WelcomeExample().startTick)
     }
 
-    private static let pages = [
-        IntroPage(image: "IntroTracking", caption: "auth.intro.page.tracking"),
-        IntroPage(image: "IntroNutrition", caption: "auth.intro.page.nutrition"),
-        IntroPage(image: "IntroAnalysis", caption: "auth.intro.page.analysis")
-    ]
-
-    private var isLast: Bool { page == Self.pages.count - 1 }
-
     var body: some View {
+        let score = example.score(tick: tick)
         GeometryReader { proxy in
-            ZStack {
-                ZStack {
-                    ForEach(Array(Self.pages.enumerated()), id: \.element.id) { index, item in
-                        // The art is drawn for ~9:19.5 with a dark filler strip at the bottom (under the caption
-                        // panel), so pin it to the top: squatter screens drop filler instead of the subject.
-                        Color.black
-                            .overlay(alignment: .top) {
-                                Image(item.image).resizable().scaledToFill()
-                            }
-                            .clipped()
-                            .opacity(index == page ? 1 : 0)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { advance() }
-                .gesture(
-                    DragGesture(minimumDistance: 24).onEnded { value in
-                        if value.translation.width < -40 {
-                            advance()
-                        } else if value.translation.width > 40 {
-                            jump(to: max(page - 1, 0))
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    Text("auth.welcome.title")
+                        .dsHero(size: 52, weight: .black)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    PopulationField(score: score)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: "Bench press").font(DSFont.headline).foregroundStyle(.white)
+                            Spacer(minLength: Spacing.sm)
+                            Text(verbatim: "\(example.label(tick: tick, locale: locale)) × \(WelcomeExample.reps)")
+                                .font(DSFont.numericLarge).foregroundStyle(.white)
+                                .contentTransition(.numericText(value: Double(tick)))
+                                .dsAnimation(DSMotion.press, value: tick)
                         }
+                        Text("auth.welcome.example \(example.bodyweight(locale: locale)) \(PopulationField.passed(score))")
+                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .contentTransition(.numericText(value: score))
+                            .dsAnimation(DSMotion.state, value: score)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("welcome-example")
                     }
-                )
-
-                VStack(spacing: 0) {
-                    HStack {
-                        Spacer()
-                        if !isLast {
-                            Button("auth.intro.skip") { jump(to: Self.pages.count - 1) }
-                                .font(DSFont.headline)
-                                .foregroundStyle(.white)
-                                .frame(minHeight: HitTarget.minimum)
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("welcome-skip")
-                                .transition(.opacity)
-                        }
-                    }
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.top, Spacing.sm)
-                    Spacer()
-                    bottomPanel(height: proxy.size.height)
+                    RulerDial(
+                        tick: $tick, in: example.scale.ticks, majorEvery: example.scale.majorEvery,
+                        value: example.label(tick: tick, locale: locale)
+                    ) { Int(example.scale.value($0)).formatted(.number.grouping(.never)) }
+                    .padding(.horizontal, -Spacing.lg)
+                    .accessibilityLabel(Text("onboarding.lifts.weight"))
+                    .accessibilityIdentifier("welcome-ruler")
+                    actions
                 }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, proxy.size.height * 0.22)
+                .padding(.bottom, Spacing.sm)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
-        .background(Color.black)
+        .background { OnboardingBackdrop(picture: .welcome) }
+        .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.clearError() }
         // A container: without it the identifier would replace the ones on the buttons inside.
@@ -81,70 +70,55 @@ struct WelcomeView: View {
         .accessibilityIdentifier("auth-welcome")
     }
 
-    /// Dark progressive blur from the lower half of the screen down, with caption, dots and the action on top.
-    private func bottomPanel(height: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text(Self.pages[page].caption)
-                // On a short screen the words would cover the picture.
-                .dsHero(size: height < 700 ? 34 : 44, weight: .black)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.leading)
-                .lineLimit(4)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .id(page)
-                .transition(.opacity)
-            pageDots
-            action
+    private var actions: some View {
+        VStack(spacing: Spacing.xs) {
+            PrimaryButton("auth.intro.getStarted") { container.startGuest() }
+                .accessibilityIdentifier("welcome-start")
+            Button { model.path.append(.methods(.signIn)) } label: {
+                Text("auth.welcome.haveAccount").font(DSFont.callout.weight(.semibold)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("welcome-signin")
             #if DEBUG
-            AuthDebugTools().environment(\.colorScheme, .dark)
+            AuthDebugTools()
             #endif
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.top, 72)
-        .padding(.bottom, Spacing.lg)
-        .frame(maxWidth: .infinity)
-        .background(alignment: .bottom) {
-            LinearGradient(
-                stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.85), location: 0.4), .init(color: .black, location: 1)],
-                startPoint: .top, endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
-        }
-        .dsAnimation(DSMotion.state, value: page)
+    }
+}
+
+/// Who the ruler on the first screen is about: 30 years old, 75 kg, sex left open.
+struct WelcomeExample {
+    static let reps = 5
+    static let athlete = AthleteProfile(sex: .unspecified, bodyweightKg: 75, ageYears: 30)
+
+    let scale: LiftScale
+    private let engine: any ScoreEngine
+
+    init(locale: Locale = .current, engine: any ScoreEngine = ModelScoreEngine()) {
+        scale = LiftScale(unit: OnboardingRules.defaultUnitSystem(for: locale) == .metric ? .kilograms : .pounds)
+        self.engine = engine
     }
 
-    private var pageDots: some View {
-        HStack(spacing: Spacing.xs) {
-            ForEach(0..<Self.pages.count, id: \.self) { index in
-                Capsule()
-                    .fill(index == page ? Color.white : Color.white.opacity(0.35))
-                    .frame(width: index == page ? 20 : 8, height: 8)
-            }
-        }
-        .accessibilityHidden(true)
+    var startTick: Int { scale.tick(kilograms: 60) }
+
+    func score(tick: Int) -> Double {
+        let kilograms = scale.unit.kilograms(from: scale.value(tick))
+        let set = LiftSet(lift: .benchPress, implement: .barbell, weightKg: kilograms, reps: Self.reps)
+        return engine.estimate(set, for: Self.athlete)?.score ?? 0
     }
 
-    @ViewBuilder private var action: some View {
-        if isLast {
-            PrimaryButton("auth.intro.getStarted") { model.path.append(.account(.signUp)) }
-            .accessibilityIdentifier("welcome-continue")
-        } else {
-            PrimaryButton("onboarding.continue") { advance() }
-            .accessibilityIdentifier("welcome-next")
-        }
+    func bodyweight(locale: Locale) -> String {
+        WeightFormat.string(kilograms: Self.athlete.bodyweightKg, unit: scale.unit, locale: locale)
     }
 
-    private func advance() { jump(to: min(page + 1, Self.pages.count - 1)) }
-
-    private func jump(to target: Int) {
-        guard target != page else { return }
-        if reduceMotion { page = target } else { withMotion(DSMotion.move) { page = target } }
+    func label(tick: Int, locale: Locale) -> String {
+        "\(scale.value(tick).formatted(.number.precision(.fractionLength(0...1)).locale(locale))) \(scale.unit.symbol)"
     }
 }
 
 /// How to get in: Apple first (per Apple's guidelines), then Google, then e-mail. Same screen for
-/// sign-up and sign-in; only the mascot's line and the e-mail destination differ.
+/// sign-up and sign-in; only the words and the e-mail destination differ.
 struct AuthMethodsView: View {
     let model: AuthFlowModel
     let mode: AuthMode
@@ -177,7 +151,7 @@ struct AuthMethodsView: View {
         .scrollIndicators(.hidden)
         .background(alignment: .top) {
             Color.black.overlay(alignment: .top) {
-                (mode == .signUp ? TrainingArt.push : .pull2).image.resizable().scaledToFill().frame(maxHeight: 520, alignment: .top)
+                Image((mode == .signUp ? SetupPicture.phone : .wraps).rawValue).resizable().scaledToFill().frame(maxHeight: 620, alignment: .top)
             }
             .overlay {
                 LinearGradient(
@@ -208,6 +182,33 @@ struct AuthMethodsView: View {
 
     private var actions: some View {
         VStack(spacing: Spacing.md) {
+            ProviderButtons(model: model, emailTitle: mode == .signUp ? "auth.welcome.email" : "auth.methods.emailSignIn") {
+                model.path.append(mode == .signUp ? .signUp : .signIn(email: ""))
+            }
+            VStack(spacing: Spacing.xs) {
+                Text(mode == .signUp ? "auth.methods.haveAccount" : "auth.account.noAccount").foregroundStyle(DSColor.textSecondary)
+                Button(mode == .signUp ? "auth.welcome.signIn" : "auth.account.register") {
+                    // From sign-up straight to the form: Apple and Google are the same buttons for both.
+                    model.path.append(mode == .signUp ? .signIn(email: "") : .methods(.signUp))
+                }
+                .fontWeight(.semibold)
+                .disabled(model.isBusy)
+                .accessibilityIdentifier(mode == .signUp ? "welcome-signin" : "welcome-signup")
+            }
+            .font(DSFont.callout)
+            .frame(minHeight: HitTarget.minimum)
+        }
+    }
+}
+
+/// Apple, Google and e-mail, with the error of the last try under them.
+struct ProviderButtons: View {
+    let model: AuthFlowModel
+    let emailTitle: LocalizedStringKey
+    let email: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.md) {
             AppleSignInButton { Task { await model.signInWithApple() } }
                 .frame(height: HitTarget.button)
                 .disabled(model.isBusy)
@@ -218,27 +219,10 @@ struct AuthMethodsView: View {
             }
             .disabled(model.isBusy)
             .accessibilityIdentifier("welcome-google")
-            SecondaryButton(mode == .signUp ? "auth.welcome.email" : "auth.methods.emailSignIn", systemImage: "envelope.fill") {
-                model.path.append(mode == .signUp ? .signUp : .signIn(email: ""))
-            }
-            .disabled(model.isBusy)
-            .accessibilityIdentifier("welcome-email")
+            SecondaryButton(emailTitle, systemImage: "envelope.fill", action: email)
+                .disabled(model.isBusy)
+                .accessibilityIdentifier("welcome-email")
             if let error = model.error { AuthErrorBanner(error: error) }
-            if mode == .signUp {
-                // Sign-up is the last step of the questions; people who already have an account must not have to
-                // backtrack through them, so the way over to sign-in is offered right here.
-                VStack(spacing: Spacing.xs) {
-                    Text("auth.methods.haveAccount").foregroundStyle(DSColor.textSecondary)
-                    Button("auth.welcome.signIn") {
-                        model.path.append(isRoot ? .signIn(email: "") : .methods(.signIn))
-                    }
-                    .fontWeight(.semibold)
-                    .disabled(model.isBusy)
-                    .accessibilityIdentifier("welcome-signin")
-                }
-                .font(DSFont.callout)
-                .frame(minHeight: HitTarget.minimum)
-            }
         }
     }
 }

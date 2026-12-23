@@ -2,7 +2,8 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Onboarding parts 1–4 (identity, training profile, consents, first strength profile): one question per screen, progress bar on top, back button, resumable.
+/// The first setup: one question per page, then the consents, the first score, a program made from the answers and, for
+/// someone without an account, the offer to keep it all. It can be left at any point and goes on there.
 struct OnboardingFlowView: View {
     @Environment(AppContainer.self) private var container
     @State private var model: OnboardingViewModel?
@@ -29,15 +30,23 @@ struct OnboardingFlowView: View {
 
 private struct OnboardingContent: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Bindable var model: OnboardingViewModel
     @State private var account: AccountModel?
     @State private var isDeleting = false
+    @State private var showsPaywall = false
+    /// The question had its answer when the page opened: there has to be a button to leave it as it is.
+    @State private var arrivedAnswered: Bool
+    @State private var turning: Task<Void, Never>?
+
+    init(model: OnboardingViewModel) {
+        self.model = model
+        _arrivedAnswered = State(initialValue: model.draft.isAnswered(model.step))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.step != .result, model.step != .lifts {
-                header
-            }
+            header
             ZStack {
                 if model.isBlocked {
                     UnderAgeView(
@@ -46,23 +55,28 @@ private struct OnboardingContent: View {
                     )
                 } else {
                     page
+                        .id(model.step)
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .offset(x: model.isMovingForward ? 48 : -48)), removal: .opacity
+                        ))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .dsAnimation(DSMotion.move, value: model.step)
-            .dsAnimation(DSMotion.move, value: model.isBlocked)
-            if showsFooter {
-                footer
-            }
+            if showsFooter { footer }
         }
+        .dsAnimation(DSMotion.move, value: model.step)
+        .dsAnimation(DSMotion.move, value: model.isBlocked)
         .background { OnboardingBackdrop(step: model.step) }
         .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $isDeleting) { deletion }
-        // The name field's keyboard would otherwise stay up over the following (non-text) steps.
+        .sheet(isPresented: $showsPaywall, onDismiss: { model.leave(.program) }, content: { PaywallSheet(feature: nil) })
         .onAppear(perform: finishIfDone)
-        .onChange(of: model.step) {
-            finishIfDone()
+        .onChange(of: model.isFinished) { finishIfDone() }
+        .onChange(of: model.step) { _, step in
+            turning?.cancel()
+            arrivedAnswered = model.draft.isAnswered(step)
+            // The name field's keyboard would otherwise stay up over the following (non-text) steps.
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
     }
@@ -85,31 +99,52 @@ private struct OnboardingContent: View {
         }
     }
 
-    /// Without a set to score there is nothing to reveal: the app opens at once.
     private func finishIfDone() {
-        if model.step == .result, model.results.isEmpty { finish() }
-    }
-
-    private func finish() {
+        guard model.isFinished else { return }
         model.finish()
         container.root.didCompleteOnboarding()
     }
 
-    /// The consent screens bring their own buttons.
-    private var showsFooter: Bool {
-        !model.isBlocked && ![.lifts, .result, .terms, .contribution].contains(model.step)
+    /// The answer stays on the screen for a moment, then the next question comes by itself. VoiceOver keeps the button.
+    private func answered() {
+        guard !voiceOver else { return }
+        turning?.cancel()
+        let step = model.step
+        turning = Task {
+            try? await Task.sleep(for: .milliseconds(420))
+            guard !Task.isCancelled, model.step == step else { return }
+            await model.advance()
+        }
     }
 
-    /// Glass progress bar centered on the screen; the back button floats at the leading edge.
+    /// Pro is shown once, after the program, and closes with one touch: only to someone who has a score, and never without
+    /// plans to show.
+    private func leaveProgram() {
+        if model.overallScore == nil || container.purchases.isPro || container.purchases.products.isEmpty {
+            model.leave(.program)
+        } else {
+            showsPaywall = true
+        }
+    }
+
+    /// The other pages bring their own buttons.
+    private var showsFooter: Bool {
+        guard !model.isBlocked, OnboardingStep.questions.contains(model.step) else { return false }
+        return !model.step.isSingleChoice || arrivedAnswered || voiceOver
+    }
+
     private var header: some View {
         ZStack {
-            GlassProgressBar(value: model.progress)
-                .frame(width: 190)
-                .accessibilityElement()
-                .accessibilityLabel("onboarding.progress")
-                .accessibilityValue(Text(model.progress, format: .percent.precision(.fractionLength(0))))
+            if OnboardingStep.questions.contains(model.step) {
+                GlassProgressBar(value: model.progress)
+                    .frame(width: 190)
+                    .accessibilityElement()
+                    .accessibilityLabel("onboarding.progress")
+                    .accessibilityValue(Text(model.progress, format: .percent.precision(.fractionLength(0))))
+            }
             HStack {
                 Button {
+                    turning?.cancel()
                     model.back()
                 } label: {
                     Image(systemName: "chevron.left")
@@ -134,37 +169,29 @@ private struct OnboardingContent: View {
         switch model.step {
         case .name: NameStepView(model: model)
         case .birthDate: BirthDateStepView(model: model)
-        case .sex: SexStepView(model: model)
-        case .units: UnitsStepView(model: model)
-        case .body: BodyStepView(model: model)
-        case .experience: ExperienceStepView(model: model)
-        case .goal: GoalStepView(model: model)
-        case .frequency: FrequencyStepView(model: model)
-        case .equipment: EquipmentStepView(model: model)
+        case .sex: SexStepView(model: model, answered: answered)
+        case .units, .body: BodyStepView(model: model)
+        case .experience: ExperienceStepView(model: model, answered: answered)
+        case .goal: GoalStepView(model: model, answered: answered)
+        case .frequency: TrainingDaysStepView(model: model)
+        case .equipment: EquipmentStepView(model: model, answered: answered)
+        case .focus: FocusStepView(model: model)
         case .limitations: LimitationsStepView(model: model)
         case .terms: TermsStepView(model: model)
         case .contribution: ContributionStepView(model: model)
         case .lifts: FirstSetStepView(model: model)
-        case .result: FirstScoreRevealView(model: model, finish: finish)
+        case .result: FirstScoreRevealView(model: model) { model.leave(.result) }
+        case .program: FirstProgramView(model: model, done: leaveProgram)
+        case .account: KeepProgressView { model.leave(.account) }
         }
     }
 
     private var footer: some View {
-        VStack(spacing: Spacing.sm) {
-            if model.saveFailed {
-                Text("onboarding.saveError")
-                    .font(DSFont.footnote)
-                    .foregroundStyle(DSColor.error)
-                    .accessibilityIdentifier("onboarding-save-error")
-            }
-            PrimaryButton("onboarding.continue", isLoading: model.isSaving) {
-                Task { await model.advance() }
-            }
+        PrimaryButton("onboarding.continue") { Task { await model.advance() } }
             .disabled(!model.canAdvance)
             .accessibilityIdentifier("onboarding-continue")
-        }
-        .padding(Spacing.lg)
-        .frame(maxWidth: 520)
+            .padding(Spacing.lg)
+            .frame(maxWidth: 520)
     }
 }
 
@@ -185,88 +212,62 @@ struct GlassProgressBar: View {
     }
 }
 
-/// The photographs behind the questions, one at a time; they cross-fade between steps and sink into black under the cards.
-struct OnboardingBackdrop: View {
-    /// Which of the photographs to show (0...5).
-    let index: Int
-    var extraDim: Double = 0
-    private static let pictures: [TrainingArt] = [.full, .locker, .deadlift, .clap, .legs2, .pull]
+/// The photographs of the first setup (Higgsfield, 23 December 2026). The subject stands in the upper half, the lower half is
+/// black for the words.
+enum SetupPicture: String {
+    case welcome = "SetupWelcome", wraps = "SetupWraps", rack = "SetupRack", phone = "SetupPhone"
+}
 
-    init(index: Int, extraDim: Double = 0) {
-        self.index = index
+/// The photograph behind a question; it cross-fades between steps and sinks into black under the answers.
+struct OnboardingBackdrop: View {
+    let picture: SetupPicture
+    /// Pages to read or to work on have a quieter photograph behind them.
+    var extraDim: Double = 0
+
+    init(picture: SetupPicture, extraDim: Double = 0) {
+        self.picture = picture
         self.extraDim = extraDim
     }
 
     init(step: OnboardingStep) {
-        self.init(index: Self.index(for: step), extraDim: Self.dim(for: step))
-    }
-
-    /// Pages to read or to work on, with a quieter photograph behind them.
-    private static func dim(for step: OnboardingStep) -> Double {
         switch step {
-        case .terms, .contribution: 0.3
-        case .lifts, .result: 0.55
-        default: 0
-        }
-    }
-
-    private static func index(for step: OnboardingStep) -> Int {
-        switch step {
-        case .name, .frequency: 0
-        case .birthDate, .terms: 1
-        case .sex, .limitations: 2
-        case .units, .equipment: 3
-        case .body, .goal: 4
-        case .experience, .contribution: 5
-        default: 0
+        case .name, .sex: self.init(picture: .welcome)
+        case .birthDate, .experience: self.init(picture: .wraps)
+        case .frequency: self.init(picture: .rack)
+        case .units, .body: self.init(picture: .rack, extraDim: 0.4)
+        case .goal, .equipment: self.init(picture: .rack, extraDim: 0.55)
+        case .focus, .limitations: self.init(picture: .rack, extraDim: 0.8)
+        case .terms, .contribution: self.init(picture: .wraps, extraDim: 0.35)
+        case .lifts, .result: self.init(picture: .rack, extraDim: 0.5)
+        case .program: self.init(picture: .rack, extraDim: 0.65)
+        case .account: self.init(picture: .phone)
         }
     }
 
     var body: some View {
         GeometryReader { proxy in
-            let height = proxy.size.width * 1.4
             ZStack(alignment: .top) {
                 Color.black
-                ForEach(Self.pictures.indices, id: \.self) { position in
-                    Self.pictures[position].image.resizable().scaledToFill()
-                        .frame(width: proxy.size.width, height: height)
-                        .clipped()
-                        // The new picture settles while it fades in.
-                        .scaleEffect(position == index ? 1 : 1.06)
-                        .opacity(position == index ? 1 : 0)
-                }
+                Image(picture.rawValue).resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: min(proxy.size.height, proxy.size.width * 1.78), alignment: .top)
+                    .clipped()
+                    .id(picture)
+                    // The new picture settles while it fades in.
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 1.06)), removal: .opacity))
                 LinearGradient(
                     stops: [
-                        .init(color: .black.opacity(0.45), location: 0), .init(color: .black.opacity(0.25), location: 0.25),
-                        .init(color: .black.opacity(0.7), location: 0.65), .init(color: .black, location: 1),
+                        .init(color: .black.opacity(0.4), location: 0), .init(color: .black.opacity(0.1), location: 0.2),
+                        .init(color: .black.opacity(0.65), location: 0.55), .init(color: .black, location: 0.85),
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
-                .frame(height: height + 1)
                 Color.black.opacity(extraDim)
             }
         }
-        .dsAnimation(DSMotion.draw, value: index)
+        .dsAnimation(DSMotion.draw, value: picture)
         .dsAnimation(DSMotion.draw, value: extraDim)
         .ignoresSafeArea()
         .accessibilityHidden(true)
-    }
-}
-
-/// Slim determinate bar in the accent color.
-struct ProgressBar: View {
-    let value: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(DSColor.surfaceRaised)
-                Capsule().fill(DSColor.accentFill)
-                    .frame(width: proxy.size.width * min(max(value, 0), 1))
-            }
-        }
-        .frame(height: 6)
-        .dsAnimation(DSMotion.move, value: value)
     }
 }
 
@@ -289,18 +290,20 @@ struct OnboardingPage<Content: View>: View {
                             .accessibilityAddTraits(.isHeader)
                         if let subtitle {
                             Text(subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     content
                 }
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.lg)
+                .padding(.vertical, Spacing.lg)
                 .frame(maxWidth: 520, alignment: .leading)
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
     }
 }

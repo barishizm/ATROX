@@ -9,6 +9,5 @@ public enum SchemaV1: VersionedSchema {
     }
 }
 
-public typealias UserProfile = SchemaV1.UserProfile
 public typealias UserSettings = SchemaV1.UserSettings
 public typealias ConsentRecord = SchemaV1.ConsentRecord

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 extension SchemaV1 {
-    /// One row per user. Mirrors `public.profiles`.
+    /// One row per user, as it was up to V11. Frozen: the current class is `SchemaV12.UserProfile`.
     @Model
     public final class UserProfile: SyncableRecord {
         @Attribute(.unique) public var id: UUID

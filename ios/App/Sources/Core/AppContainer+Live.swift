@@ -19,10 +19,12 @@ extension AppContainer {
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
             let asGuest = ProcessInfo.processInfo.arguments.contains("-uitest-guest")
+            // The offer of an account is only there for someone without one.
+            let isAtTheOffer = DebugScreens.onboardingDraft?.step == .account
             let fake = FakeAuthService(
-                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest ? .signedIn(user) : .signedOut
+                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest && !isAtTheOffer ? .signedIn(user) : .signedOut
             )
-            if asGuest { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: true)) }
+            if asGuest || isAtTheOffer { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: asGuest)) }
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }
             let container = AppContainer(

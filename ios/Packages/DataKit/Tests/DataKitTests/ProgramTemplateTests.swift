@@ -317,3 +317,53 @@ extension RoutineSnapshot {
             })
     }
 }
+
+@Suite struct TemplateFocusTests {
+    private func sets(_ muscle: String, in result: PersonalizedTemplate, _ fixture: Fixture) -> Int {
+        result.days.flatMap(\.exercises).filter { fixture.byId[$0.exerciseId]?.primaryMuscles.first == muscle }.reduce(0) { $0 + $1.target.sets }
+    }
+
+    @Test func aFocusMuscleGetsMoreSetsInEveryTemplate() throws {
+        let fixture = try Fixture()
+        for template in fixture.library.templates {
+            for muscle in ["chest", "quadriceps", "biceps", "calves", "glutes"] {
+                let plain = fixture.personalizer.personalize(template, equipment: .fullGym)
+                let focused = fixture.personalizer.personalize(template, equipment: .fullGym, focus: [muscle])
+                #expect(sets(muscle, in: focused, fixture) > sets(muscle, in: plain, fixture), "\(template.id): \(muscle)")
+                #expect(focused.extraSetCount == sets(muscle, in: focused, fixture) - sets(muscle, in: plain, fixture))
+                for row in focused.days.flatMap(\.exercises) { #expect(row.target.sets <= 5, "\(template.id): \(row.exerciseId)") }
+                for day in focused.days { #expect(Set(day.exercises.map(\.exerciseId)).count == day.exercises.count) }
+            }
+        }
+    }
+
+    @Test func anAddedExerciseRespectsEquipmentAndLimitations() throws {
+        let fixture = try Fixture()
+        for template in fixture.library.templates {
+            let result = fixture.personalizer.personalize(
+                template, equipment: .homeDumbbell, limitations: [.wrist, .elbow], focus: ["forearms", "calves", "neck"])
+            for row in result.days.flatMap(\.exercises) where row.extraSets > 0 {
+                let used = try #require(fixture.byId[row.exerciseId])
+                #expect(EquipmentRules.allows(.homeDumbbell, equipment: used.equipment))
+                #expect(LimitationRules.areas(for: TemplateExerciseInfo(used)).isDisjoint(with: [.wrist, .elbow]))
+            }
+        }
+    }
+
+    @Test func noFocusLeavesTheTemplateAlone() throws {
+        let fixture = try Fixture()
+        let template = try #require(fixture.library.template(id: "upper-lower-4"))
+        let result = fixture.personalizer.personalize(template, equipment: .fullGym, focus: [])
+        #expect(result.extraSetCount == 0)
+        #expect(result.days.flatMap(\.exercises).map(\.target) == template.days.flatMap(\.exercises))
+    }
+
+    @Test func theWeekFollowsTheChosenDays() {
+        #expect(TrainingWeek.days(for: 3, chosen: [6, 2, 4]) == [2, 4, 6])
+        #expect(TrainingWeek.days(for: 3, chosen: [1, 2, 3, 4, 5, 6]) == [2, 4, 6])
+        #expect(TrainingWeek.days(for: 3, chosen: [7, 1]) == [7, 1], "one day of the program stays without a weekday")
+        #expect(TrainingWeek.days(for: 4, chosen: []) == [2, 3, 5, 6])
+        #expect(TrainingWeek.sorted([1, 2, 2, 9, 0]) == [2, 1])
+        for count in 1...7 { #expect(TrainingWeek.suggested(count).count == count) }
+    }
+}

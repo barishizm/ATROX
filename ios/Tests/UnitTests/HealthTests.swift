@@ -295,6 +295,16 @@ struct HealthTests {
         #expect(env.model.healthSuggestion == nil)
     }
 
+    /// "I'd rather not say" was the answer; what Health knows does not replace it.
+    @Test func healthDoesNotOverruleAnOpenSex() async throws {
+        let health = FakeHealthService(profile: HealthBodyProfile(heightCm: 181, sex: .male))
+        let env = try OnboardingViewModelTests.harness(health: health)
+        env.model.setSex(.unspecified)
+        await env.model.requestHealthSuggestion()
+        env.model.applyHealthSuggestion()
+        #expect(env.model.draft.heightCm == 181 && env.model.draft.sex == .unspecified)
+    }
+
     @Test func decliningTheSuggestionChangesNothing() async throws {
         let health = FakeHealthService(profile: HealthBodyProfile(heightCm: 190, weightKg: 90))
         let env = try OnboardingViewModelTests.harness(health: health)

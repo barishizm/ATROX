@@ -106,22 +106,45 @@ public struct PersonalizedExercise: Sendable, Equatable {
     public let alternativeId: String?
     /// Nothing the user's equipment allows does the same job; the template's exercise stays.
     public let isUnavailable: Bool
+    /// Sets on top of the template's because the user wants to train this muscle more (already part of `target.sets`).
+    public var extraSets = 0
 
     public var isFlagged: Bool { !flaggedAreas.isEmpty }
 }
 
 public struct PersonalizedDay: Sendable, Equatable {
     public let name: TemplateText
-    public let exercises: [PersonalizedExercise]
+    public var exercises: [PersonalizedExercise]
 }
 
 public struct PersonalizedTemplate: Sendable, Equatable {
     public let template: ProgramTemplate
-    public let days: [PersonalizedDay]
+    public var days: [PersonalizedDay]
 
+    public var extraSetCount: Int { days.flatMap(\.exercises).reduce(0) { $0 + $1.extraSets } }
     public var replacedCount: Int { days.flatMap(\.exercises).filter { $0.replacedId != nil }.count }
     public var flaggedCount: Int { days.flatMap(\.exercises).filter(\.isFlagged).count }
     public var unavailableCount: Int { days.flatMap(\.exercises).filter(\.isUnavailable).count }
+}
+
+/// How far a program bends towards the muscles the user wants to train more: enough to notice, not enough to turn a
+/// balanced program into another one.
+public enum FocusRules {
+    public static let maximumMuscles = 3
+    static let exercisesPerDay = 2
+    static let maximumSets = 5
+    static let addedSets = 3
+}
+
+private extension PersonalizedExercise {
+    func withOneMoreSet() -> PersonalizedExercise {
+        let more = ProgramTemplate.Exercise(
+            id: target.id, sets: target.sets + 1, repsMin: target.repsMin, repsMax: target.repsMax, rir: target.rir,
+            restSeconds: target.restSeconds)
+        return PersonalizedExercise(
+            target: more, exerciseId: exerciseId, replacedId: replacedId, flaggedAreas: flaggedAreas,
+            alternativeId: alternativeId, isUnavailable: isUnavailable, extraSets: extraSets + 1)
+    }
 }
 
 /// Adapts a template to the user's equipment and limitations (P034): an exercise the equipment does not allow is
@@ -138,9 +161,9 @@ public struct TemplatePersonalizer: Sendable {
     public func info(for id: String) -> TemplateExerciseInfo? { catalog[id] }
 
     public func personalize(
-        _ template: ProgramTemplate, equipment: EquipmentAccess, limitations: [BodyLimitation] = []
+        _ template: ProgramTemplate, equipment: EquipmentAccess, limitations: [BodyLimitation] = [], focus: [String] = []
     ) -> PersonalizedTemplate {
-        let days = template.days.map { day -> PersonalizedDay in
+        var days = template.days.map { day -> PersonalizedDay in
             var used = Set(day.exercises.map(\.id))
             let rows = day.exercises.map { row -> PersonalizedExercise in
                 var chosen = row.id
@@ -171,7 +194,50 @@ public struct TemplatePersonalizer: Sendable {
             }
             return PersonalizedDay(name: day.name, exercises: rows)
         }
+        for muscle in focus.prefix(FocusRules.maximumMuscles) {
+            addSets(for: muscle, to: &days, equipment: equipment, limitations: limitations)
+        }
         return PersonalizedTemplate(template: template, days: days)
+    }
+
+    /// One more set on the exercises that train `muscle` first (up to two a day); a program without any gets one
+    /// exercise for it on up to two days. A muscle the user has to spare is left alone.
+    private func addSets(
+        for muscle: String, to days: inout [PersonalizedDay], equipment: EquipmentAccess, limitations: [BodyLimitation]
+    ) {
+        var isTrained = false
+        for day in days.indices {
+            var added = 0
+            for row in days[day].exercises.indices where added < FocusRules.exercisesPerDay {
+                let current = days[day].exercises[row]
+                guard catalog[current.exerciseId]?.primaryMuscles.first == muscle, !current.isUnavailable else { continue }
+                isTrained = true
+                guard !current.isFlagged, current.target.sets < FocusRules.maximumSets else { continue }
+                days[day].exercises[row] = current.withOneMoreSet()
+                added += 1
+            }
+        }
+        guard !isTrained, let last = days.indices.last else { return }
+        for day in Set([days.startIndex, last]).sorted() {
+            let used = Set(days[day].exercises.map(\.exerciseId))
+            guard let extra = isolation(for: muscle, equipment: equipment, avoiding: Set(limitations), excluding: used) else { return }
+            days[day].exercises.append(PersonalizedExercise(
+                target: ProgramTemplate.Exercise(id: extra.id, sets: FocusRules.addedSets, repsMin: 10, repsMax: 15, rir: 2, restSeconds: 60),
+                exerciseId: extra.id, replacedId: nil, flaggedAreas: [], alternativeId: nil, isUnavailable: false,
+                extraSets: FocusRules.addedSets))
+        }
+    }
+
+    /// The plainest exercise for one muscle that the equipment allows.
+    private func isolation(
+        for muscle: String, equipment: EquipmentAccess, avoiding: Set<BodyLimitation>, excluding: Set<String>
+    ) -> TemplateExerciseInfo? {
+        ordered.filter { candidate in
+            candidate.primaryMuscles.first == muscle && candidate.category == "strength" && !excluding.contains(candidate.id)
+                && EquipmentRules.allows(equipment, equipment: candidate.equipment)
+                && LimitationRules.areas(for: candidate).isDisjoint(with: avoiding)
+        }
+        .min { (levelRank($0.level), $0.id.count, $0.id) < (levelRank($1.level), $1.id.count, $1.id) }
     }
 
     /// The best stand-in for `original`: allowed by the equipment, same movement pattern, same main muscle, no harder

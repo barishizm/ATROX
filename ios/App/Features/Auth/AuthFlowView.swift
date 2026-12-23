@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Signed-out flow: mascot welcome → methods (sign up | sign in) → e-mail form → verification / password reset.
+/// Signed-out flow: welcome → the first questions as a guest, or methods (sign in | sign up) → e-mail form → verification /
+/// password reset.
 struct AuthFlowView: View {
     @Bindable var model: AuthFlowModel
     /// Set when a guest opens the flow from inside the app: it starts at the sign-up methods, without the introduction
@@ -13,8 +14,6 @@ struct AuthFlowView: View {
             root
                 .navigationDestination(for: AuthRoute.self) { route in
                     switch route {
-                    case .quiz: PlanQuizView(authModel: model)
-                    case .account(let mode): AuthAccountView(model: model, mode: mode)
                     case .methods(let mode): AuthMethodsView(model: model, mode: mode)
                     case .signUp: EmailSignUpView(model: model)
                     case .signIn(let email): EmailSignInView(model: model, email: email)
@@ -26,7 +25,7 @@ struct AuthFlowView: View {
         .tint(DSColor.accent)
     }
 
-    /// UI tests start on the sign-up methods (no mascot intro) unless they ask for the intro.
+    /// UI tests start on the sign-up methods (no welcome) unless they ask for the intro.
     @ViewBuilder private var root: some View {
         let args = ProcessInfo.processInfo.arguments
         if let onCancel {

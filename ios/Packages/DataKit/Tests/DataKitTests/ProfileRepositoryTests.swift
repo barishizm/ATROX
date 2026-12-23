@@ -101,3 +101,41 @@ import Testing
         await #expect(throws: DataError.invalidValue("weeklyFrequency")) { try await repo.upsert(input, userId: testUser) }
     }
 }
+
+/// Focus muscles and training weekdays (V12): on the device now, on the server once its columns exist.
+@Suite struct TrainingPlanAnswerTests {
+    private func input() -> ProfileInput {
+        var input = DataFixtures.profileInput()
+        input.focusMuscles = ["glutes", "lats"]
+        input.trainingDays = [2, 4, 7]
+        return input
+    }
+
+    @Test func bothAnswersAreStoredAndReadBack() async throws {
+        let repo = SwiftDataProfileRepository(modelContainer: try DataStore.inMemory())
+        let saved = try await repo.upsert(input(), userId: testUser)
+        #expect(saved.input.focusMuscles == ["glutes", "lats"])
+        #expect(saved.input.trainingDays == [2, 4, 7])
+    }
+
+    @Test func aServerWithoutTheColumnsGetsNoneAndEmptiesNothing() throws {
+        let row = UserProfile(userId: testUser, input: input())
+        let sent = try SyncCoding.encode(row.makeDTO())
+        #expect(sent.keys.contains("focus_muscles") == ServerSchema.hasTrainingPlanColumns)
+        #expect(sent.keys.contains("training_days") == ServerSchema.hasTrainingPlanColumns)
+        var answer = row.makeDTO()
+        answer.focusMuscles = nil
+        answer.trainingDays = nil
+        row.apply(answer)
+        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7])
+    }
+
+    @Test func aServerWithTheColumnsWins() {
+        let row = UserProfile(userId: testUser, input: input())
+        var answer = row.makeDTO()
+        answer.focusMuscles = ["chest"]
+        answer.trainingDays = []
+        row.apply(answer)
+        #expect(row.focusMuscles == ["chest"] && row.trainingDays.isEmpty)
+    }
+}

@@ -4107,13 +4107,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hey, welcome back! How do you wanna get in?"
+            "value" : "Welcome back"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hey, tekrar hoş geldin! Nasıl giriş yapmak istersin?"
+            "value" : "Tekrar hoş geldin"
           }
         }
       }
@@ -4124,13 +4124,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Register so I'll remember you!"
+            "value" : "Create your account"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydol ki seni hatırlayayım!"
+            "value" : "Hesabını oluştur"
           }
         }
       }
@@ -15455,36 +15455,19 @@
         }
       }
     },
-    "onboarding.experience.subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Be honest: it helps us read your scores fairly."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dürüst ol; skorlarını adil yorumlamamıza yardım eder."
-          }
-        }
-      }
-    },
     "onboarding.experience.title" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How long have you been training?"
+            "value" : "How experienced are you?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne zamandır antrenman yapıyorsun?"
+            "value" : "Ne kadar deneyimlisin?"
           }
         }
       }
@@ -15568,13 +15551,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The number you can realistically keep up."
+            "value" : "Pick the days you can really make."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerçekçi şekilde sürdürebileceğin sayı."
+            "value" : "Gerçekten gidebileceğin günleri seç."
           }
         }
       }
@@ -15585,13 +15568,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How many days a week do you train?"
+            "value" : "Which days do you train?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haftada kaç gün antrenman yapıyorsun?"
+            "value" : "Hangi günler antrenman yaparsın?"
           }
         }
       }
@@ -15734,29 +15717,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick everything that matters to you right now."
+            "value" : "Your program and calorie target follow from it. You can change it later."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an senin için önemli olanların hepsini seç."
+            "value" : "Programın ve kalori hedefin buna göre kurulur. Sonra değiştirebilirsin."
           }
         }
       }
     },
     "onboarding.goal.title" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What are your goals?"
+            "value" : "What is your main goal?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedeflerin neler?"
+            "value" : "Asıl amacın ne?"
           }
         }
       }
@@ -16240,17 +16224,18 @@
       }
     },
     "onboarding.limits.note" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anything else? (optional)"
+            "value" : "Add a note (optional)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eklemek istediğin bir şey var mı? (isteğe bağlı)"
+            "value" : "Not ekle (isteğe bağlı)"
           }
         }
       }
@@ -16278,13 +16263,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select all that apply. We'll take them into account."
+            "value" : "We swap the exercises that load what you touch. See a professional if the pain lasts."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geçerli olanların hepsini seç. Bunları hesaba katacağız."
+            "value" : "Dokunduğun yeri zorlayan hareketlerin yerine başkasını koyarız. Ağrın sürüyorsa bir uzmana danış."
           }
         }
       }
@@ -16295,13 +16280,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Any areas we should protect?"
+            "value" : "Any pain?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dikkat etmemiz gereken bölgeler var mı?"
+            "value" : "Ağrın var mı?"
           }
         }
       }
@@ -16490,17 +16475,18 @@
       }
     },
     "onboarding.sex.why" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We ask because strength is compared with people of the same sex. If you'd rather not say, we use a mixed reference group instead."
+            "value" : "Your strength and calorie needs are worked out for people of the same sex. If you'd rather not say, we use a mix of both."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gücün aynı cinsiyetteki kişilerle karşılaştırıldığı için soruyoruz. Belirtmezsen karma bir referans grubu kullanırız."
+            "value" : "Gücünü ve kalori ihtiyacını aynı cinsiyetteki kişilere göre hesaplarız. Belirtmezsen ikisinin ortalamasını kullanırız."
           }
         }
       }
@@ -16651,40 +16637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Metrik (kg, cm)"
-          }
-        }
-      }
-    },
-    "onboarding.units.subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can change this later in Settings."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu sonra Ayarlar'dan değiştirebilirsin."
-          }
-        }
-      }
-    },
-    "onboarding.units.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Which units do you use?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangi birimleri kullanıyorsun?"
           }
         }
       }
@@ -19232,618 +19184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedef %1$@. %2$@"
-          }
-        }
-      }
-    },
-    "quiz.birth.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is your date of birth?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğum tarihin ne?"
-          }
-        }
-      }
-    },
-    "quiz.birth.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX uses this to design a plan that's more effective for your age."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX bunu, yaşına göre daha etkili bir plan tasarlamak için kullanır."
-          }
-        }
-      }
-    },
-    "quiz.building.ready" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your plan is ready!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın hazır!"
-          }
-        }
-      }
-    },
-    "quiz.building.step.goals" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Matching your goals"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedeflerin eşleştiriliyor"
-          }
-        }
-      }
-    },
-    "quiz.building.step.profile" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyzing your body profile"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vücut profilin analiz ediliyor"
-          }
-        }
-      }
-    },
-    "quiz.building.step.progression" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planning your progression"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlerleme planın hazırlanıyor"
-          }
-        }
-      }
-    },
-    "quiz.building.step.split" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Building your weekly split"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık programın kuruluyor"
-          }
-        }
-      }
-    },
-    "quiz.building.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX is designing your plan..."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ATROX planını tasarlıyor..."
-          }
-        }
-      }
-    },
-    "quiz.contribution.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Want to help me get smarter?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha akıllı olmama yardım eder misin?"
-          }
-        }
-      }
-    },
-    "quiz.contribution.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entirely optional. Only anonymous numbers are shared, and you can turn it off anytime."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamen isteğe bağlı. Sadece anonim sayılar paylaşılır, istediğin zaman kapatabilirsin."
-          }
-        }
-      }
-    },
-    "quiz.equipment.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where will you train?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nerede antrenman yapacaksın?"
-          }
-        }
-      }
-    },
-    "quiz.experience.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is your fitness level?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fitness seviyen ne?"
-          }
-        }
-      }
-    },
-    "quiz.experience.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on how long you've been training."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne kadar süredir antrenman yaptığına göre."
-          }
-        }
-      }
-    },
-    "quiz.frequency.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many days a week can you train?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftada kaç gün antrenman yapabilirsin?"
-          }
-        }
-      }
-    },
-    "quiz.goals.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What are your main goals?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana hedeflerin neler?"
-          }
-        }
-      }
-    },
-    "quiz.goals.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick up to 3."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En fazla 3 tane seç."
-          }
-        }
-      }
-    },
-    "quiz.height.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is your height?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boyun kaç?"
-          }
-        }
-      }
-    },
-    "quiz.limitations.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Any areas we should protect?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dikkat etmemiz gereken bölgeler var mı?"
-          }
-        }
-      }
-    },
-    "quiz.limitations.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select all that apply. ATROX will pick exercises that go easy on them."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçerli olanların hepsini seç. ATROX o bölgeleri yormayan hareketler seçecek."
-          }
-        }
-      }
-    },
-    "quiz.muscle.abs" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abs"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karın"
-          }
-        }
-      }
-    },
-    "quiz.muscle.arms" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arms"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kollar"
-          }
-        }
-      }
-    },
-    "quiz.muscle.chest" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chest"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Göğüs"
-          }
-        }
-      }
-    },
-    "quiz.muscle.legs" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legs"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bacaklar"
-          }
-        }
-      }
-    },
-    "quiz.muscles.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What muscles do you want to focus on?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangi kaslarına odaklanmak istiyorsun?"
-          }
-        }
-      }
-    },
-    "quiz.muscles.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose as many as you like."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstediğin kadar seçebilirsin."
-          }
-        }
-      }
-    },
-    "quiz.name.placeholder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your first name"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adın"
-          }
-        }
-      }
-    },
-    "quiz.name.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First things first: what should I call you?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk iş: sana nasıl hitap edeyim?"
-          }
-        }
-      }
-    },
-    "quiz.name.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I'll use it to cheer you on."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seni tezahüratla desteklemek için kullanacağım."
-          }
-        }
-      }
-    },
-    "quiz.next" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İleri"
-          }
-        }
-      }
-    },
-    "quiz.sex.question %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nice to meet you, %@! Which describes you best?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tanıştığımıza memnun oldum, %@! Seni en iyi hangisi anlatıyor?"
-          }
-        }
-      }
-    },
-    "quiz.sex.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This will allow ATROX to design the most effective training program for you."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu, ATROX'un senin için en etkili antrenman programını tasarlamasını sağlar."
-          }
-        }
-      }
-    },
-    "quiz.terms.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almost done! Shall we agree on the rules?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neredeyse bitti! Kurallarda anlaşalım mı?"
-          }
-        }
-      }
-    },
-    "quiz.terms.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take a look at the terms and privacy policy. Accepting lets us create your account."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanım koşullarına ve gizlilik politikasına göz at. Kabul edince hesabını oluşturabiliriz."
-          }
-        }
-      }
-    },
-    "quiz.unit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Units"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birimler"
-          }
-        }
-      }
-    },
-    "quiz.weight.question" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is your current weight?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu anki kilon kaç?"
-          }
-        }
-      }
-    },
-    "quiz.weight.why" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A rough number is fine. You can update it any time."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaklaşık bir değer yeter. İstediğin zaman güncelleyebilirsin."
           }
         }
       }
@@ -27124,6 +26464,7 @@
       }
     },
     "workout.setup.days.hint.exact %lld" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -27131,13 +26472,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pick %lld day to match this template."
+                  "value" : "Pick up to %lld day. A workout without a day waits in your programs."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pick %lld days to match this template."
+                  "value" : "Pick up to %lld days. A workout without a day waits in your programs."
                 }
               }
             }
@@ -27149,13 +26490,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bu şablona uygun %lld gün seç."
+                  "value" : "En fazla %lld gün seç. Günü olmayan antrenman programında bekler."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bu şablona uygun %lld gün seç."
+                  "value" : "En fazla %lld gün seç. Günü olmayan antrenman programında bekler."
                 }
               }
             }
@@ -27488,86 +26829,6 @@
         }
       }
     },
-    "auth.intro.page.tracking" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Understand your training and improve every day."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenmanını anla, her gün daha iyi ol."
-          }
-        }
-      }
-    },
-    "auth.intro.page.nutrition" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snap your meal and Atrox estimates the calories."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öğününün fotoğrafını çek, Atrox kaloriyi tahmin etsin."
-          }
-        }
-      }
-    },
-    "auth.intro.page.analysis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See how your training and nutrition move your progress."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenmanın ve beslenmenin ilerlemeni nasıl etkilediğini gör."
-          }
-        }
-      }
-    },
-    "auth.intro.skip" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atla"
-          }
-        }
-      }
-    },
-    "auth.account.or" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "or"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "veya"
-          }
-        }
-      }
-    },
     "auth.account.noAccount" : {
       "localizations" : {
         "en" : {
@@ -27596,22 +26857,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıt ol"
-          }
-        }
-      }
-    },
-    "auth.account.logIn" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giriş yap"
           }
         }
       }
@@ -42079,6 +41324,445 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "antrenman"
+          }
+        }
+      }
+    },
+    "auth.welcome.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How strong are you?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kadar güçlüsün?"
+          }
+        }
+      }
+    },
+    "auth.welcome.haveAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have an account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabım var"
+          }
+        }
+      }
+    },
+    "onboarding.birth.age %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld years"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld yaş"
+          }
+        }
+      }
+    },
+    "onboarding.focus.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should stand out?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neyi öne çıkaralım?"
+          }
+        }
+      }
+    },
+    "onboarding.focus.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch up to three muscles. Your program gives them extra sets."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla üç kasa dokun. Programın onlara fazladan set verir."
+          }
+        }
+      }
+    },
+    "onboarding.focus.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it empty and we train everything evenly."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçmezsen her yeri dengeli çalıştırırız."
+          }
+        }
+      }
+    },
+    "onboarding.focus.full %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can pick up to %lld muscles. Take one out first."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla %lld kas seçebilirsin. Önce birini çıkar."
+          }
+        }
+      }
+    },
+    "onboarding.focus.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes it from the selection"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçimden çıkarır"
+          }
+        }
+      }
+    },
+    "onboarding.program.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first week is ready"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk haftan hazır"
+          }
+        }
+      }
+    },
+    "onboarding.program.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picked from your answers. You can change all of it later."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtlarına göre seçtik. Her şeyini sonra değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "onboarding.program.exercises %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hareket"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hareket"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "onboarding.program.focus %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld more sets a week for %1$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ için haftada %2$lld set daha"
+          }
+        }
+      }
+    },
+    "onboarding.program.limits %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise that loads your sore spots was swapped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises that load your sore spots were swapped"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ağrıyan yerlerini zorlayan %lld hareketin yerine başkası kondu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ağrıyan yerlerini zorlayan %lld hareketin yerine başkası kondu"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "onboarding.program.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this program"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu programı kullan"
+          }
+        }
+      }
+    },
+    "onboarding.program.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'll build my own"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendim kurarım"
+          }
+        }
+      }
+    },
+    "onboarding.account.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your progress"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydını koru"
+          }
+        }
+      }
+    },
+    "onboarding.account.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right now everything is only on this iPhone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an her şey yalnızca bu iPhone'da duruyor."
+          }
+        }
+      }
+    },
+    "onboarding.account.phone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your training follows you to a new phone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonunu değiştirsen de antrenmanların gelir"
+          }
+        }
+      }
+    },
+    "onboarding.account.coach" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI coach answers from your own training"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI koç antrenmanlarını okuyup cevap verir"
+          }
+        }
+      }
+    },
+    "onboarding.account.photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a calorie estimate from a photo of your meal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemeğinin fotoğrafından kalori tahmini alırsın"
+          }
+        }
+      }
+    },
+    "onboarding.account.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi değil"
+          }
+        }
+      }
+    },
+    "workout.setup.names.default %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman %@"
+          }
+        }
+      }
+    },
+    "auth.welcome.example %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: 30 years old, %1$@. This set beats %2$lld of 100 similar gym-goers. Turn the ruler."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnek kişi: 30 yaşında, %1$@. Bu setle benzer 100 salon kullanıcısından %2$lld kişiyi geçer. Cetveli çevir."
           }
         }
       }

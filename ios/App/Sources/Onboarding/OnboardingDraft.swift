@@ -2,23 +2,34 @@ import DataKit
 import Foundation
 import StrengthKit
 
-/// Steps of onboarding parts 1–3 (P018–P021). One question per step. Raw values are persisted in the draft,
-/// so never reorder: new steps go before `result`. (Raw value 5 was P018's interim "part one done"
-/// screen; a draft saved there now resumes at the experience question. Raw value 10 was `trainingDone` before
-/// the consent steps existed; such a draft now resumes at `terms`, which is where that user has to continue.
-/// Raw value 12 was `trainingDone` before the lifts existed; such a draft now resumes at `lifts`.)
+/// The first setup, one question per step. Raw values are persisted in the draft, so they are never reused or
+/// reordered; the order people see is `order`. `units` is only read from old drafts: the unit is chosen on the body
+/// step now. (Raw values 5, 10 and 12 were interim "done" screens of earlier versions; such a draft resumes at the step
+/// that took the number over, which is where that person has to go on.)
 enum OnboardingStep: Int, CaseIterable, Codable, Sendable {
     case name, birthDate, sex, units, body
     case experience, goal, frequency, equipment, limitations
     /// Consent screens (P020): terms + privacy, then the optional model-contribution question.
     case terms, contribution
-    /// First strength profile (P021): best sets of the four basic lifts, then the first scores.
+    /// First strength profile (P021): a set the person remembers, then the first score.
     case lifts, result
+    /// Muscles to train more, on the body.
+    case focus
+    /// The week that follows from the answers, ready to be used.
+    case program
+    /// Keeping it all in an account; only for someone who has none.
+    case account
+
+    static let order: [OnboardingStep] = [
+        .name, .birthDate, .sex, .body, .goal, .experience, .frequency, .equipment, .focus, .limitations,
+        .terms, .contribution, .lifts, .result, .program, .account,
+    ]
 
     /// Question steps only (the progress bar counts these).
-    static let questions: [OnboardingStep] = [
-        .name, .birthDate, .sex, .units, .body, .experience, .goal, .frequency, .equipment, .limitations,
-    ]
+    static let questions: [OnboardingStep] = Array(order.prefix { $0 != .terms })
+
+    /// One tap answers these, and the answer turns the page.
+    var isSingleChoice: Bool { [.sex, .goal, .experience, .equipment].contains(self) }
 }
 
 /// What the user has entered so far. Saved after every step so a killed app resumes where it stopped.
@@ -35,9 +46,12 @@ struct OnboardingDraft: Codable, Equatable, Sendable {
     // Part 2 (training profile). `nil` = not answered yet.
     var experience: Experience?
     var goal: Goal?
-    /// Every goal picked, in order (`goal` is the first). `nil` for drafts saved before several goals were allowed.
-    var goals: [Goal]?
     var weeklyFrequency: Int = OnboardingRules.defaultWeeklyFrequency
+    /// The weekdays picked (`Calendar` numbers); `weeklyFrequency` is their count. `nil` in drafts saved before the
+    /// days themselves were asked.
+    var trainingDays: [Int]?
+    /// Muscles to train more, in the order picked. `nil` = the step has not been seen yet.
+    var focusMuscles: [String]?
     var equipment: EquipmentAccess?
     var limitations: [BodyLimitation] = []
     /// "No limitations" was chosen explicitly (mutually exclusive with `limitations`).
@@ -45,6 +59,33 @@ struct OnboardingDraft: Codable, Equatable, Sendable {
     var limitationNote = ""
     // Part 3 (first strength profile). `nil` = the step has not been opened yet (also: drafts saved before P021).
     var lifts: [LiftEntry]?
+    /// "I'd rather not say": an answer, unlike a question nobody has touched.
+    var declinesSex: Bool?
+    /// The program offered at the end was created: going back must not create it twice.
+    var hasProgram: Bool?
+}
+
+extension OnboardingDraft {
+    /// Whether the question of a step has its answer. Steps without one (or with a sensible default) always have it.
+    func isAnswered(_ step: OnboardingStep) -> Bool {
+        switch step {
+        case .name: OnboardingRules.isValidFirstName(firstName)
+        case .birthDate: birthDate != nil
+        case .sex: sex != .unspecified || declinesSex == true
+        case .goal: goal != nil
+        case .experience: experience != nil
+        case .equipment: equipment != nil
+        default: true
+        }
+    }
+
+    /// Where a saved draft goes on: at its step, or at the first question before it that is still open. Needed for drafts
+    /// of versions that asked in another order.
+    var resumeStep: OnboardingStep {
+        let saved = step == .units ? .body : step
+        guard let index = OnboardingStep.order.firstIndex(of: saved) else { return .name }
+        return OnboardingStep.order[..<index].first { !isAnswered($0) } ?? saved
+    }
 }
 
 /// Persistence for the draft, keyed by user so two accounts on one device never mix.

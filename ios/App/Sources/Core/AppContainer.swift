@@ -360,7 +360,7 @@ final class AppContainer {
         #if DEBUG
         if let draft = DebugScreens.onboardingDraft { UserDefaultsOnboardingDraftStore().save(draft, userId: user.id) }
         #endif
-        return OnboardingViewModel(
+        let model = OnboardingViewModel(
             userId: user.id,
             store: UserDefaultsOnboardingDraftStore(),
             profiles: SwiftDataProfileRepository(modelContainer: modelContainer),
@@ -368,9 +368,13 @@ final class AppContainer {
             consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),
             health: health,
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
-            asksBestSets: true,
+            asksBestSets: true, offersProgram: true, offersAccount: isGuest,
             localeCode: language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
+        #if DEBUG
+        if DebugScreens.onboardingDraft != nil { await model.saveForDebugging() }
+        #endif
+        return model
     }
 
     /// Builds the exercise library's model; nil when there is no local store. The default equipment filter comes from
@@ -444,20 +448,6 @@ final class AppContainer {
             items += ((try? context.fetch(own)) ?? []).map(ExerciseListItem.init)
             return items
         }
-    }
-
-    /// Program templates (P034): the bundled templates, the exercise catalog for personalizing them and the user's
-    /// profile for the recommendation; nil when there is no user, no local store or the template file is unreadable.
-    func makeTemplateListModel() async -> TemplateListModel? {
-        guard let modelContainer, let user = await currentUser(),
-              let library = try? TemplateLibrary.bundled() else { return nil }
-        let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: user.id)
-        let catalog = ((try? ModelContext(modelContainer).fetch(FetchDescriptor<Exercise>())) ?? [])
-            .map(TemplateExerciseInfo.init)
-        return TemplateListModel(
-            userId: user.id, templates: library.templates, catalog: catalog, profile: profile?.input,
-            repository: SwiftDataRoutineRepository(modelContainer: modelContainer), plan: planStore(for: user.id)
-        )
     }
 
     /// The active workout engine (P035), shared by every screen. On first use it restores the user's active workout

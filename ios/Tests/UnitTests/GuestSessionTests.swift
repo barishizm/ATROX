@@ -107,6 +107,24 @@ import UIKit
         #expect(fixture.container.sync?.userId == account.id)
     }
 
+    /// The offer on the last page of the setup: the answers move along, and the account goes on where the guest stood.
+    @Test func anAccountMadeOnTheLastPageTakesTheDraftAlong() async throws {
+        let fixture = try Fixture()
+        await fixture.container.root.start()
+        fixture.container.startGuest()
+        let id = try #require(fixture.container.guest?.userId)
+        let drafts = UserDefaultsOnboardingDraftStore(defaults: fixture.defaults)
+        var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.step = .account
+        drafts.save(draft, userId: id)
+        let account = try await fixture.auth.signInWithApple()
+        await fixture.container.resolveGuestLink()
+        #expect(fixture.container.root.state == .needsOnboarding)
+        #expect(drafts.load(userId: account.id)?.step == .account)
+        #expect(drafts.load(userId: id) == nil)
+    }
+
     @Test func anAccountInUseAsksFirst() async throws {
         let (fixture, id) = try await started()
         let account = AuthUser(id: UUID(), email: "a@b.co", isEmailConfirmed: true, onboardingComplete: true)

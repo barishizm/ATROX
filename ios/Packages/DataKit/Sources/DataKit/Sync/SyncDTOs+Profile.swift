@@ -20,6 +20,10 @@ public struct ProfileDTO: SyncDTO {
     public var equipmentAccess: String
     public var limitations: [String]
     public var locale: String
+    /// `nil` is left out of what is sent and means "the server has no such column yet" when it comes back
+    /// (`ServerSchema.hasTrainingPlanColumns`).
+    public var focusMuscles: [String]?
+    public var trainingDays: [Int]?
 }
 
 extension UserProfile: SyncableModel {
@@ -30,7 +34,9 @@ extension UserProfile: SyncableModel {
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             firstName: firstName, lastName: lastName, birthDate: SyncTime.day(birthDate), sex: sexRaw,
             heightCm: heightCm, unitSystem: unitSystemRaw, experience: experienceRaw, goal: goalRaw,
-            weeklyFrequency: weeklyFrequency, equipmentAccess: equipmentAccessRaw, limitations: limitations, locale: locale
+            weeklyFrequency: weeklyFrequency, equipmentAccess: equipmentAccessRaw, limitations: limitations, locale: locale,
+            focusMuscles: ServerSchema.hasTrainingPlanColumns ? focusMuscles : nil,
+            trainingDays: ServerSchema.hasTrainingPlanColumns ? trainingDays : nil
         )
     }
 
@@ -48,6 +54,9 @@ extension UserProfile: SyncableModel {
         equipmentAccessRaw = dto.equipmentAccess
         limitations = dto.limitations
         locale = dto.locale
+        // Without the columns the answers live on this device only: a row from the server must not empty them.
+        if let muscles = dto.focusMuscles { focusMuscles = muscles }
+        if let days = dto.trainingDays { trainingDays = days }
     }
 
     public convenience init(syncDTO dto: ProfileDTO) {

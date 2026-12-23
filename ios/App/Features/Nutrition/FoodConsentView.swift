@@ -28,7 +28,8 @@ struct FoodConsentView: View {
                     Button { Task { await model.accept(); onFinish() } } label: {
                         ConsentButtonLabel(title: "food.consent.accept", isSaving: model.isSaving)
                     }
-                        .buttonStyle(.borderedProminent).buttonBorderShape(.roundedRectangle(radius: Radius.button)).tint(DSColor.accentFill).controlSize(.large)
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.roundedRectangle(radius: Radius.button)).tint(DSColor.accentFill).controlSize(.large)
                         .accessibilityIdentifier("food-consent-accept")
                     Button { Task { await model.decline(); onFinish() } } label: { Text("food.consent.decline").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).buttonBorderShape(.roundedRectangle(radius: Radius.button)).controlSize(.large)

@@ -3,7 +3,6 @@ import DesignSystem
 import SwiftUI
 
 /// Two square cards with outlined (line) icons for choosing male or female.
-/// Shared by the onboarding step and the plan quiz.
 struct SexSquareCards: View {
     @Environment(\.dsGlassSurfaces) private var glass
     let selection: Sex?
@@ -18,14 +17,9 @@ struct SexSquareCards: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Male stays brand blue, female is pink.
-    private static func tint(for sex: Sex) -> Color {
-        sex == .female ? Color(red: 0.96, green: 0.36, blue: 0.64) : DSColor.accent
-    }
-
     private func square(_ value: Sex, title: LocalizedStringKey) -> some View {
         let isSelected = selection == value
-        let tint = Self.tint(for: value)
+        let tint = DSColor.accentFill
         let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         return Button {
             Haptics.play(.selection)
