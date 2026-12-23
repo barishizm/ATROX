@@ -97,7 +97,7 @@ extension AppContainer {
         await sessionEndedExternally(keepsDraft: true)
         let isReady = account.onboardingComplete || guest.onboardingComplete
         if isReady, !account.onboardingComplete { await sessionService.markOnboardingComplete() }
-        root.sessionWasReplaced(onboardingComplete: isReady)
+        root.sessionWasReplaced(onboardingComplete: isReady, isNewAccount: !account.onboardingComplete)
         guestLinkDone = keepingRows && guest.onboardingComplete
     }
 

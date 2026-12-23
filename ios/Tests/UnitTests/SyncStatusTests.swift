@@ -46,6 +46,13 @@ struct SyncStatusTests {
         #expect(RestoreOverlay.progress(phase: .syncing, attempts: 1) == nil)
     }
 
+    @Test func aNewAccountIsSetUpOnceTheFirstContactIsOver() {
+        #expect(!NewAccountOverlay.isSetUp(phase: .idle, attempts: 0), "nothing has been tried yet")
+        #expect(!NewAccountOverlay.isSetUp(phase: .restoring(SyncProgress(done: 0, total: 1)), attempts: 1))
+        #expect(NewAccountOverlay.isSetUp(phase: .syncing, attempts: 1))
+        #expect(NewAccountOverlay.isSetUp(phase: .waitingToRetry, attempts: 1), "without a connection the app opens all the same")
+    }
+
     /// Sign-out from the container wipes the device copy before the session ends.
     @Test func containerSignOutWipesLocalRows() async throws {
         let store = try DataStore.inMemory()

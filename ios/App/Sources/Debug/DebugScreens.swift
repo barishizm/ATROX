@@ -77,6 +77,8 @@ struct DebugScreens {
         case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
+        case "account-new":
+            Self.root?.present(UIHostingController(rootView: NewAccountView().modifier(DebugWindow())), animated: false)
         case "loading":
             Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.logo).modifier(DebugWindow())), animated: false)
         default: break

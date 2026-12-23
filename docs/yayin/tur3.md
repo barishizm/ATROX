@@ -31,3 +31,6 @@ Süreler, işin commit edildiği anda başlangıçtan bu yana geçen dakikadır.
 - **155 dk, çökme:** Süreli set değişikliği sayı tuş takımının ± düğmesini çökertiyordu. Yayına çıkmadan CI yakaladı, düzeltildi.
 - **163 dk, dinlenme haftası (yeni özellik):** Hedefi tutan her 4 hafta bir dinlenme hakkı kazandırır, en çok 2 birikir. Hastalıkta ya da
   tatilde kaçan hafta haftalık seriyi bozmaz, bir hak harcar. Geçmişten hesaplanır; sunucu ve ayar istemez (gerekçe ve araştırma: D42).
+- **166 dk, yemek araması:** Listede olmayan yemekte yazılan ad kayboluyordu. Artık "Yazdığımdan tahmin et" ya da "Elle gir" o adla açılıyor.
+- **172 dk, ilk kayıt (senin isteğin):** Yeni hesapta "Verilerin geri yükleniyor" yerine "Hesabın hazırlanıyor" ekranı var, en çok 6 saniye.
+  Geri yükleme yazısı yalnızca sunucuda gerçekten veri bulununca çıkıyor.

@@ -101,13 +101,68 @@ struct RestoreOverlay: View {
     }
 }
 
+/// The first moments of an account that was made just now. Nothing can be restored to it, so nothing says so: it is being
+/// set up, and never for longer than a few seconds.
+struct NewAccountOverlay: View {
+    static let shortest = Duration.seconds(1.2)
+    static let longest = Duration.seconds(6)
+
+    let sync: SyncCoordinator
+    @State private var isDone: Bool
+
+    init(sync: SyncCoordinator) {
+        self.sync = sync
+        // Signed up before the questions: the account was set up while they were answered.
+        _isDone = State(initialValue: Self.isSetUp(phase: sync.phase, attempts: sync.restoreAttempts))
+    }
+
+    var body: some View {
+        ZStack {
+            if !isDone { NewAccountView().transition(.opacity) }
+        }
+        .dsAnimation(DSMotion.state, value: isDone)
+        .task {
+            guard !isDone else { return }
+            let start = ContinuousClock.now
+            try? await Task.sleep(for: Self.shortest)
+            while !Task.isCancelled, !Self.isSetUp(phase: sync.phase, attempts: sync.restoreAttempts), start.duration(to: .now) < Self.longest {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            isDone = true
+        }
+    }
+
+    /// The first contact with the server is over, well or not; whatever is left goes on behind the app.
+    static func isSetUp(phase: SyncCoordinator.Phase, attempts: Int) -> Bool {
+        if case .restoring = phase { return false }
+        return attempts > 0
+    }
+}
+
+struct NewAccountView: View {
+    var body: some View {
+        VStack(spacing: Spacing.md) {
+            LogoSpinner(size: 72).padding(.bottom, Spacing.sm)
+            Text("account.new.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text("account.new.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        }
+        .multilineTextAlignment(.center)
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.background.ignoresSafeArea())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("account-new")
+    }
+}
+
 struct RestoreProgressView: View {
     let progress: SyncProgress
     let onContinue: () -> Void
 
     var body: some View {
         VStack(spacing: Spacing.md) {
-            Text("sync.restore.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            // Whether there is anything to bring back is only known once the server has counted it.
+            Text(progress.total > 0 ? "sync.restore.title" : "account.open.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             if progress.total > 0 {
                 ProgressView(value: progress.fraction).frame(maxWidth: 280)
                 Text("sync.restore.detail \(progress.done) \(progress.total)")
