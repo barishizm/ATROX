@@ -67,17 +67,36 @@ private final class Clock: @unchecked Sendable {
         #expect(model.finishPrompt() == .confirm)
     }
 
-    @Test func summaryRecordsKeepOnlyHitsOfSetsStillCompleted() async throws {
+    /// A jump far above everything before it counts only once the person said "yes", and only for the values they saw.
+    @Test func aConfirmedJumpIsARecordOnlyWithTheValuesItWasConfirmedWith() async throws {
         let clock = Clock()
-        let model = try await makeModel(clock: clock)
-        try await completeFirstSet(model)
-        let workout = try #require(model.session.workout)
-        let kept = try #require(workout.exercises.first?.sets.first?.id)
-        model.recordHits = [
-            PersonalRecordHit(ref: bench, kind: .weight, value: 60, setId: kept),
-            PersonalRecordHit(ref: bench, kind: .weight, value: 99, setId: UUID()),
-        ]
-        #expect(model.summaryRecords(for: workout).map(\.setId) == [kept])
+        let container = try DataStore.inMemory()
+        let repo = SwiftDataWorkoutRepository(modelContainer: container)
+        let records = SwiftDataPersonalRecordService(modelContainer: container)
+        let user = UUID()
+        try await repo.start(WorkoutDraft(startedAt: clock.now.addingTimeInterval(-90_000), endedAt: clock.now.addingTimeInterval(-86_400), exercises: [
+            WorkoutExerciseDraft(ref: bench, sets: [SetInput(weightKg: 60, reps: 5, isCompleted: true)]),
+        ]), userId: user)
+        try await records.exerciseChanged(ref: bench, userId: user)
+        let session = WorkoutSession(userId: user, workouts: repo, records: records, clock: { clock.now })
+        try await session.startEmpty()
+        _ = try await session.addExercise(bench)
+        let model = ActiveWorkoutModel(session: session, unit: .kilograms, itemsProvider: { [] })
+        await model.load()
+        let setId = try #require(session.workout?.exercises.first?.sets.first?.id)
+        try await session.setReps(setId, reps: 5)
+        try await session.setWeight(setId, kg: 100)
+        try await session.completeSet(setId)
+        let workout = try #require(session.workout)
+        func strength() async -> PersonalRecordHit? { await model.summaryRecords(for: workout).first { $0.kind == .e1rm } }
+        #expect(await strength()?.needsConfirmation == true)
+        let input = try #require(workout.exercises.first?.sets.first?.input)
+        model.confirmedSets[setId] = input
+        #expect(await strength()?.needsConfirmation == false)
+        var other = input
+        other.weightKg = 140
+        model.confirmedSets[setId] = other
+        #expect(await strength()?.needsConfirmation == true)
     }
 }
 

@@ -418,6 +418,7 @@ extension ActiveWorkoutView {
     // MARK: Finishing
 
     private func finish() {
+        guard !isClosing else { return }
         isClosing = true
         Task {
             // As long as `DSMotion.state`: the log is dark by the time the open sets go.
@@ -471,6 +472,7 @@ extension ActiveWorkoutView {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
+                .disabled(isClosing)
                 .accessibilityLabel("workout.minimize")
                 .accessibilityIdentifier("workout-minimize")
         }
@@ -505,12 +507,7 @@ extension ActiveWorkoutView {
                 Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
             } label: { Image(systemName: "ellipsis.circle") }
                 .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
-                    Button("workout.cancel.action", role: .destructive) {
-                        Task {
-                            await model.cancel()
-                            presenter.ended()
-                        }
-                    }
+                    Button("workout.cancel.action", role: .destructive) { discard() }
                 }
                 .accessibilityLabel("workout.more")
                 .accessibilityIdentifier("workout-more")

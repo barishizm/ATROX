@@ -443,6 +443,11 @@ public final class WorkoutSession {
 
     // MARK: End
 
+    /// What `workout` broke, read from the stored history. Nil without a record service.
+    public func recordsBroken(in workout: WorkoutSnapshot) async -> [PersonalRecordHit]? {
+        try? await records?.records(in: workout)
+    }
+
     /// Ends the workout. With `dropIncomplete` (default) sets that were never completed are removed first, and so are
     /// exercises left without sets. A workout without any completed set is discarded (soft-deleted) instead.
     @discardableResult

@@ -42,12 +42,28 @@ public actor SwiftDataPersonalRecordService: PersonalRecordDetecting {
             try reconcile(rows, with: RecordMath.updated(board, with: candidate), userId: userId, ref: ref)
             try modelContext.save()
         }
-        return found.map { hit in
-            PersonalRecordHit(
-                ref: ref, kind: RecordKind(rawValue: hit.metric.rawValue) ?? .weight, value: hit.value, setId: set.id,
-                previousValue: hit.previousValue, needsConfirmation: hit.isOutlier
-            )
+        return found.map { Self.hit($0, ref: ref, setId: set.id) }
+    }
+
+    public func records(in workout: WorkoutSnapshot) async throws -> [PersonalRecordHit]? {
+        modelContext = ModelContext(modelContainer)
+        var replays: [ExerciseRef: RecordReplay] = [:]
+        var hits: [PersonalRecordHit] = []
+        for exercise in workout.exercises {
+            let replay = try replays[exercise.ref] ?? replay(userId: workout.userId, ref: exercise.ref)
+            replays[exercise.ref] = replay
+            for set in exercise.sets {
+                hits += (replay.breaks[set.id] ?? []).map { Self.hit($0, ref: exercise.ref, setId: set.id) }
+            }
         }
+        return hits
+    }
+
+    private static func hit(_ found: RecordBreak, ref: ExerciseRef, setId: UUID) -> PersonalRecordHit {
+        PersonalRecordHit(
+            ref: ref, kind: RecordKind(rawValue: found.metric.rawValue) ?? .weight, value: found.value, setId: setId,
+            previousValue: found.previousValue, needsConfirmation: found.isOutlier
+        )
     }
 
     // `async` on purpose: with a sync signature callers would resolve to the protocol's no-op default instead.

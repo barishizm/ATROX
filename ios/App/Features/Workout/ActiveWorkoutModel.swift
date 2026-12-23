@@ -77,8 +77,8 @@ final class ActiveWorkoutModel {
     /// Counts the celebrated records of this session.
     var recordCelebrations = 0
     @ObservationIgnored var recordBadges: [UUID: RecordBadge] = [:]
-    /// Every record hit of this workout, for the summary screen (unconfirmed ones are dropped there).
-    @ObservationIgnored var recordHits: [PersonalRecordHit] = []
+    /// Sets far above everything before them that the person said "yes" to, with the values they said it about.
+    @ObservationIgnored var confirmedSets: [UUID: SetInput] = [:]
     /// The last removal, offered back for a few seconds.
     var undo: Undo?
     /// Localization key of the last failed action, shown once.
@@ -353,7 +353,8 @@ final class ActiveWorkoutModel {
     // MARK: Keypad
 
     func beginEditing(_ setId: UUID, field: WorkoutKeypad.Field) async {
-        await commit()
+        // A number no set can have is dropped, as it is when the keypad closes.
+        if keypadIsValid { await commit() }
         guard let input = session.set(setId)?.input else { return }
         if field == .weight { seenWeight.insert(setId) }
         let value = field == .weight ? unit.loadValue(fromKilograms: input.weightKg) : Double(input.reps)
@@ -542,9 +543,8 @@ final class ActiveWorkoutModel {
     // MARK: End
 
     func finish() async -> WorkoutSession.FinishResult? {
-        await commit()
+        await dismissKeypad()
         undo = nil
-        editing = nil
         await rest.skip()
         do {
             return try await session.finish()
