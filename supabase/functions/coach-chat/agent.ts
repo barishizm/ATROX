@@ -87,6 +87,11 @@ function parseArguments(raw: string): unknown {
   }
 }
 
+/** Rough token count for a call the provider never billed us a number for (stopped or cut off before the end). */
+function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 3);
+}
+
 async function runTool(call: ToolCall, tools: Map<string, CoachTool>, context: ToolContext): Promise<ToolResult> {
   const tool = tools.get(call.function.name);
   if (!tool) return { ok: false, error: { code: "invalid_arguments", message: `Unknown tool ${call.function.name}.` } };
@@ -112,6 +117,16 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
   const deadline = new AbortController();
   const timer = setTimeout(() => deadline.abort(), deps.limits.turnTimeoutMs);
 
+  // The model call that is streaming right now. Still set when the generator is closed from outside (the user stopped
+  // the answer): what was already sent is kept, counted and stored like a finished answer.
+  let open: { text: string; usage: Usage; started: number; step: number } | null = null;
+  const estimated = (call: { text: string; usage: Usage }): Usage =>
+    call.usage.prompt_tokens > 0 ? call.usage : {
+      ...call.usage,
+      prompt_tokens: estimateTokens(JSON.stringify(conversation.map((message) => message.content))),
+      completion_tokens: estimateTokens(call.text),
+    };
+
   const finishWith = function* (kind: "steps" | "tokens" | "timeout", partialText = ""): Generator<CoachEvent> {
     const text = closing(kind, deps.locale);
     const joined = partialText ? `${partialText}\n\n${text}` : text;
@@ -130,9 +145,9 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
       }
       outcome.steps = step;
       const started = now();
-      let text = "";
+      const current = { text: "", usage: { prompt_tokens: 0, cached_tokens: 0, completion_tokens: 0, reasoning_tokens: 0 } as Usage, started, step };
+      open = current;
       const calls: ToolCall[] = [];
-      let usage: Usage = { prompt_tokens: 0, cached_tokens: 0, completion_tokens: 0, reasoning_tokens: 0 };
       let finish = "stop";
       try {
         for await (
@@ -143,14 +158,17 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
           })
         ) {
           if (event.type === "text") {
-            text += event.text;
+            current.text += event.text;
             yield { type: "text_delta", text: event.text };
           } else if (event.type === "tool_call") calls.push(event.call);
-          else if (event.type === "usage") usage = event.usage;
+          else if (event.type === "usage") current.usage = event.usage;
           else finish = event.reason;
         }
       } catch (error) {
+        open = null;
         const timedOut = deadline.signal.aborted;
+        const text = current.text;
+        const usage = timedOut || text ? estimated(current) : current.usage;
         deps.onCall({ provider: deps.provider.name, model: deps.provider.model, usage, latencyMs: now() - started, step, status: timedOut ? "timeout" : "error" });
         if (timedOut) {
           yield* finishWith("timeout", text);
@@ -164,6 +182,8 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
         return outcome;
       }
 
+      open = null;
+      const { text, usage } = current;
       deps.onCall({ provider: deps.provider.name, model: deps.provider.model, usage, latencyMs: now() - started, step, status: "ok" });
       outcome.usage.prompt_tokens += usage.prompt_tokens;
       outcome.usage.cached_tokens += usage.cached_tokens;
@@ -217,5 +237,14 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
     return outcome;
   } finally {
     clearTimeout(timer);
+    if (open) {
+      deps.onCall({
+        provider: deps.provider.name, model: deps.provider.model, usage: estimated(open), latencyMs: now() - open.started,
+        step: open.step, status: "ok",
+      });
+      outcome.status = "partial";
+      if (open.text) outcome.messages.push({ role: "assistant", content: open.text, status: "partial" });
+      deadline.abort();
+    }
   }
 }

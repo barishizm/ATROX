@@ -242,6 +242,23 @@ Deno.test("coach-chat: a turn that produced no answer gives the message back", a
   assertEquals(service.used, 0);
 });
 
+Deno.test("coach-chat: stopping after text has arrived keeps the text, counts the message and records the cost", async () => {
+  const { handler, service, db } = setup({
+    script: [[{ type: "text", text: "Start with squats. " }, { type: "text", text: "Then rows." }, { type: "finish", reason: "stop" }]],
+  });
+  const reader = (await handler(chat({ message: "hi", locale: "en" }))).body!.getReader();
+  const decoder = new TextDecoder();
+  let seen = "";
+  while (!seen.includes("Start with squats")) seen += decoder.decode((await reader.read()).value);
+  await reader.cancel();
+  assertEquals(service.refunds, 0, "the user got an answer");
+  const rows = db.called("coach_save_turn")[0].args.p_messages as { role: string; content: string; status: string }[];
+  assert(rows.at(-1)!.content.startsWith("Start with squats."));
+  assertEquals(rows.at(-1)!.status, "partial");
+  assertEquals(service.usage.length, 1);
+  assert(service.usage[0].prompt_tokens > 0 && service.usage[0].completion_tokens > 0, "estimated usage is recorded");
+});
+
 Deno.test("coach-chat: a turn that answered keeps its message counted", async () => {
   const { handler, service } = setup();
   await (await handler(chat({ message: "hi", locale: "en" }))).text();
