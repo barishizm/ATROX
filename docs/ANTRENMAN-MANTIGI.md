@@ -62,6 +62,7 @@ Catalog'da (`progression.*`), Türkçe + İngilizce.
 
 ## Bilinen sınırlar
 
+- Öneri bir setin tutabileceğini aşmaz (1000 kg, 100 tekrar; `public.sets` kısıtları). Aşan tek öneri bütün antrenmanın başlamasını engellerdi.
 - e1RM geçici Epley'dir (`TODO(P061)`); bu yüzden "ilerleme/gerileme" eşiği kaba.
 - Özel hareketler katalog sınıfı taşımadığı için "üst vücut bileşik" sayılır.
 - Süperset, düşürme seti ve başarısızlık setleri çalışma seti olarak hesaba girer (ısınma hariç).

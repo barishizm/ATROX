@@ -63,6 +63,12 @@ import Testing
         #expect(result.weightKg > 61.23)
     }
 
+    /// A hundred crunches asked for 101, which no set can hold: the whole workout refused to start.
+    @Test func targetsStayWithinWhatASetCanHold() {
+        #expect(suggest([sets(0, [100, 100])])?.reps == 100)
+        #expect(suggest([sets(999, [12, 12])], loadClass: .lowerCompound)?.weightKg == 1000)
+    }
+
     @Test func bodyweightAddsReps() {
         #expect(suggest([sets(0, [10, 8, 8])]) == ProgressionSuggestion(weightKg: 0, reps: 9, rationale: .addRepBodyweight))
     }

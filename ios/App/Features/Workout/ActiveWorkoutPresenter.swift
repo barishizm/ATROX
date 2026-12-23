@@ -100,7 +100,8 @@ final class ActiveWorkoutPresenter {
                 routineUnavailable = true
                 await container.refreshWidgets()
             } catch {
-                startFailed = true
+                // A workout that was still in the store is picked up instead: that one opens, nothing failed.
+                startFailed = !model.isActive
             }
         }
         isPresented = model.isActive
