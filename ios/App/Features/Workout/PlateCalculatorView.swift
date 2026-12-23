@@ -9,6 +9,7 @@ struct PlateCalculatorView: View {
     let initialWeight: Double
     let onApply: ((Double) -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
     @AppStorage(PlatePreferences.barTypeKey) private var barTypeRaw = BarType.olympic20.rawValue
     @AppStorage(PlatePreferences.customBarKgKey) private var customBarKg = 20.0
@@ -68,6 +69,7 @@ struct PlateCalculatorView: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } }
             .sharedBackgroundVisibility(.hidden) }
         }
+        .onDisappear { Task { await container.syncDeviceSettings() } }
         .screenIdentifier("plate-calculator")
     }
 

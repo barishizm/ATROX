@@ -25,6 +25,7 @@ extension AppContainer {
         guard let center = await scoreCenter(), let user = await currentUser() else { return }
         await center.refresh(userId: user.id)
         await rescheduleWeeklySummary()
+        await rescheduleTrainingReminders()
         await refreshWidgets()
     }
 

@@ -214,8 +214,13 @@ public actor SwiftDataSettingsRepository: SettingsRepository {
     }
 
     private func fetch(userId: UUID) throws -> UserSettings? {
-        var descriptor = FetchDescriptor<UserSettings>(predicate: #Predicate { $0.userId == userId })
-        descriptor.fetchLimit = 1
-        return try modelContext.fetch(descriptor).first
+        let rows = try modelContext.fetch(FetchDescriptor<UserSettings>(predicate: #Predicate { $0.userId == userId }))
+        guard rows.count > 1 else { return rows.first }
+        // Written here before the account's own row arrived. The server takes one row per person, so this one could
+        // never be sent; the one it knows stays.
+        let kept = rows.first { $0.syncState == .synced } ?? rows.max { $0.updatedAt < $1.updatedAt }
+        for row in rows where row.id != kept?.id && row.syncState != .synced { modelContext.delete(row) }
+        try modelContext.save()
+        return kept
     }
 }

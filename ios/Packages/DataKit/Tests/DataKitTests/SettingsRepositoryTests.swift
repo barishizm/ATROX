@@ -39,6 +39,22 @@ import Testing
         #expect(saved.input.theme == .dark)
     }
 
+    /// A row written on a new phone before the account's own arrived could never be sent: the server takes one per person.
+    @Test func theAccountsRowReplacesTheOneWrittenBeforeIt() async throws {
+        let store = try DataStore.inMemory()
+        let repo = SwiftDataSettingsRepository(modelContainer: store, clock: clock.closure)
+        try await repo.settings(userId: testUser)
+        let context = ModelContext(store)
+        let own = UserSettings(userId: testUser)
+        own.syncStateRaw = SyncState.synced.rawValue
+        own.restTimerSeconds = 180
+        context.insert(own)
+        try context.save()
+        let read = try await SwiftDataSettingsRepository(modelContainer: store, clock: clock.closure).settings(userId: testUser)
+        #expect(read.id == own.id && read.input.restTimerSeconds == 180)
+        #expect(try ModelContext(store).fetchCount(FetchDescriptor<UserSettings>()) == 1)
+    }
+
     @Test func settingsAreScopedToUser() async throws {
         let repo = try makeRepo()
         try await repo.update(SettingsInput(theme: .dark), userId: testUser)

@@ -234,6 +234,8 @@ final class AppContainer {
     func signOut() async {
         sessionIsOpen = false
         await endSession(wipesUnsyncedData: true)
+        // Not in the made-up account of a UI test, whose workout settings are the phone's own.
+        if UserDefaults.device == .standard { DeviceSettings.forget(in: .standard) }
         await root.signOut()
     }
 
@@ -273,6 +275,7 @@ final class AppContainer {
         if !keepsDraft { guestStore.drafts.clearAll() }
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
+        for offset in 0..<TrainingReminder.horizon { await UserNotificationService().cancel(id: TrainingReminder.id(offset)) }
         // The trial reminder stays: the subscription belongs to the Apple Account and charges after a sign-out too.
         purchases.stop()
         // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
@@ -542,7 +545,7 @@ final class AppContainer {
         let userId = user.id
         session.progression = await progressionContext(userId: userId, modelContainer: modelContainer)
         let model = ActiveWorkoutModel(
-            session: session, unit: unit, autoStartsRest: WorkoutPreferences.autoStartsRest(),
+            session: session, unit: unit, autoStartsRest: WorkoutPreferences.autoStartsRest(), restBase: WorkoutPreferences.restSeconds(),
             rest: restTimer,
             languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en",
             decimalSeparator: locale.decimalSeparator ?? "."

@@ -242,6 +242,7 @@ struct ProgramSetupSheet: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Card { TrainingReminderToggle() }
             Spacer(minLength: 0)
             PrimaryButton("workout.setup.done.button") {
                 finish?()

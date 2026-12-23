@@ -93,6 +93,7 @@ struct MainTabView: View {
             workout.push(.routine(id: id))
         }
         .task { await workoutPresenter.prepare(container: container) }
+        .task(id: container.sync?.pulledRevision) { await container.syncDeviceSettings() }
         // The pages people go to next are ready before they are asked for.
         .task {
             for tab in [AppTab.workout, .nutrition, .analysis] {
@@ -331,7 +332,10 @@ struct MainTabView: View {
     /// Opens a deep link in the right tab (P088).
     private func open(_ link: DeepLink) {
         // The page would open behind a running workout; it goes on in the bar above the tabs.
-        if case .startWorkout = link {} else if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
+        switch link {
+        case .startWorkout, .resumeWorkout: break
+        default: if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
+        }
         switch link {
         case .tab(let tab): selection = tab
         case .weeklySummary:
@@ -341,6 +345,12 @@ struct MainTabView: View {
         case .startWorkout(let routineId, let dayId):
             selection = .workout
             Task { await workoutPresenter.start(routineId: routineId, dayId: dayId, container: container) }
+        case .resumeWorkout:
+            selection = .workout
+            Task {
+                await workoutPresenter.prepare(container: container)
+                workoutPresenter.resume()
+            }
         case .friendInvite(let username):
             selection = .profile
             profile.popToRoot()

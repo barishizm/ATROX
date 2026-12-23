@@ -65,6 +65,7 @@ final class ActiveWorkoutModel {
     private(set) var unit: WeightUnit
     /// Starts a rest countdown when a set is completed; read each time, so the switch in Settings counts at once.
     @ObservationIgnored private let autoStartsRest: () -> Bool
+    @ObservationIgnored private let restBase: () -> Int
     let rest: RestTimerController
     /// Rest times picked for exercises outside a program.
     var restTimes: RestTimes?
@@ -95,12 +96,14 @@ final class ActiveWorkoutModel {
 
     init(
         session: WorkoutSession, unit: WeightUnit, autoStartsRest: @escaping @autoclosure () -> Bool = true,
+        restBase: @escaping @autoclosure () -> Int = RestDefaults.compoundSeconds,
         rest: RestTimerController? = nil, languageCode: String = "en",
         decimalSeparator: String = ".", itemsProvider: @escaping @Sendable () async -> [CatalogEntry]
     ) {
         self.session = session
         self.unit = unit
         self.autoStartsRest = autoStartsRest
+        self.restBase = restBase
         self.rest = rest ?? RestTimerController(notifications: FakeNotificationService(status: .denied))
         self.languageCode = languageCode
         self.decimalSeparator = decimalSeparator
@@ -279,7 +282,9 @@ final class ActiveWorkoutModel {
     func restSeconds(forExercise exerciseId: UUID) -> Int {
         let ref = session.exercise(exerciseId)?.ref
         let mechanic = ref.flatMap { mechanics[Self.id(of: $0)] }
-        return RestDefaults.seconds(program: session.programRest[exerciseId], chosen: ref.flatMap { restTimes?[$0] }, mechanic: mechanic)
+        return RestDefaults.seconds(
+            program: session.programRest[exerciseId], chosen: ref.flatMap { restTimes?[$0] }, mechanic: mechanic, base: restBase()
+        )
     }
 
     /// The rest after this exercise from now on, next time too: kept in the program when the exercise comes from one.

@@ -1,3 +1,4 @@
+import DataKit
 import Foundation
 import Testing
 
@@ -20,6 +21,7 @@ import Testing
         #expect(link("atrox://nutrition") == .tab(.nutrition))
         #expect(link("atrox://coach") == .tab(.coach))
         #expect(link("atrox://weekly") == .weeklySummary)
+        #expect(link("atrox://resume") == .resumeWorkout)
     }
 
     @Test func foreignAndMalformedLinksAreIgnored() {
@@ -61,5 +63,22 @@ import Testing
         let router = DeepLinkRouter()
         router.receive(.weeklySummary)
         #expect(router.consume() == .weeklySummary)
+    }
+
+    @Test func everyNotificationLeadsToWhatItIsAbout() {
+        #expect(NotificationRouter.link(for: WeeklySummaryNotification.identifier) == .weeklySummary)
+        #expect(NotificationRouter.link(for: RestTimerController.notificationId) == .resumeWorkout)
+        #expect(NotificationRouter.link(for: TrainingReminder.id(3)) == .tab(.workout))
+        #expect(NotificationRouter.link(for: "something-else") == nil)
+    }
+
+    @Test func aTapBeforeTheAppIsReadyWaits() {
+        let router = NotificationRouter()
+        router.open(.resumeWorkout)
+        var opened: [DeepLink] = []
+        router.onOpen = { opened.append($0) }
+        #expect(opened == [.resumeWorkout])
+        router.open(.weeklySummary)
+        #expect(opened == [.resumeWorkout, .weeklySummary])
     }
 }

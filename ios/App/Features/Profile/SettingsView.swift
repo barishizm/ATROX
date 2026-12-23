@@ -354,6 +354,7 @@ struct WorkoutSettingsView: View {
     @AppStorage(WorkoutPreferences.showRirKey) private var showsRir = true
     @AppStorage(WorkoutPreferences.keepAwakeKey) private var keepAwake = true
     @AppStorage(WorkoutPreferences.restAutoStartKey) private var restAutoStart = true
+    @AppStorage(WorkoutPreferences.restSecondsKey) private var restSeconds = RestDefaults.compoundSeconds
     @AppStorage(WorkoutPreferences.liveActivityKey) private var liveActivity = true
 
     var body: some View {
@@ -362,9 +363,21 @@ struct WorkoutSettingsView: View {
                 Toggle("settings.workout.rir", isOn: $showsRir).accessibilityIdentifier("settings-workout-rir")
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake).accessibilityIdentifier("settings-workout-awake")
                 Toggle("settings.workout.restAuto", isOn: $restAutoStart).accessibilityIdentifier("settings-workout-rest")
+                Picker("settings.workout.rest", selection: $restSeconds) {
+                    ForEach(Set(WorkoutPreferences.restChoices).union([restSeconds]).sorted(), id: \.self) { seconds in
+                        Text(verbatim: RoutineDayView.clock(seconds)).tag(seconds)
+                    }
+                }
+                .accessibilityIdentifier("settings-workout-rest-seconds")
                 Toggle("settings.workout.liveActivity", isOn: $liveActivity)
                     .accessibilityIdentifier("settings-workout-live-activity")
                     .onChange(of: liveActivity) { Task { await container.liveActivity?.preferenceChanged() } }
+            } footer: {
+                Text("settings.workout.rest.footer")
+            }
+            .workoutListRow()
+            Section { TrainingReminderToggle(picksTime: true) } header: {
+                SettingsInfoHeader("reminder.training.section") { Text("reminder.training.footer") }
             }
             .workoutListRow()
             WeeklySummarySettingsSection()
@@ -373,6 +386,7 @@ struct WorkoutSettingsView: View {
         .profileForm()
         .navigationTitle("settings.section.workout")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { Task { await container.syncDeviceSettings() } }
         .screenIdentifier("settings-workout-screen")
     }
 }

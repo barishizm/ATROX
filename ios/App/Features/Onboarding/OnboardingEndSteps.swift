@@ -24,6 +24,7 @@ struct FirstProgramView: View {
                 OnboardingPage(title: "onboarding.program.title", subtitle: "onboarding.program.subtitle") {
                     pictures
                     week(templates.personalized(template), chosen: templates.trainingDays)
+                    TrainingReminderToggle()
                 }
                 footer(templates, template)
             } else {
