@@ -19,15 +19,7 @@ enum TrainingArt: String {
     var image: Image { Image(self == .meal ? "MealLunchPhoto" : "Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
     /// How far down the picture its subject sits, so a wide card can show that part of it.
-    var focus: CGFloat {
-        switch self {
-        case .shoulders: 0.25
-        case .pull, .full, .shoulders2, .arms2: 0.3
-        case .push, .push2, .legs, .pull2, .clap: 0.36
-        case .deadlift: 0.5
-        default: 0.42
-        }
-    }
+    var focus: CGFloat { PhotoFocus.of(rawValue) }
 
     private static let groups: [(art: TrainingArt, muscles: Set<String>)] = [
         (.push, ["chest"]),

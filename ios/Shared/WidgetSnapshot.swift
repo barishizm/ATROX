@@ -26,6 +26,8 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         var exerciseCount: Int
         /// The first exercises, in order; nil in a snapshot written before they existed.
         var exercises: [String]?
+        /// The photograph the day wears in the app (`TrainingArt` name); nil in a snapshot written before it existed.
+        var art: String?
         var id: UUID { dayId }
     }
 

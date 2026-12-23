@@ -68,6 +68,20 @@ private func snapshot(weekEndsAt: Date = t0.addingTimeInterval(3 * 86_400), scor
         #expect(store.read() == nil)
     }
 
+    /// Written by the version before the day photographs: it still reads, without one.
+    @Test func aSnapshotWithoutPicturesStillReads() throws {
+        var old = snapshot()
+        old.next?.art = "push"
+        let data = try JSONEncoder().encode(old)
+        var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var next = try #require(json["next"] as? [String: Any])
+        next["art"] = nil
+        json["next"] = next
+        let read = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(read.next?.dayName == "Upper A")
+        #expect(read.next?.art == nil)
+    }
+
     @Test func weeklyCountResetsWhenTheWeekHasEnded() {
         let s = snapshot()
         #expect(s.weeklyDone(at: t0) == 2)
