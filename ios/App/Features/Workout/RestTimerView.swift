@@ -34,7 +34,7 @@ struct RestTimerView: View {
                             .lineLimit(1).fixedSize()
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
-                            .background(DSColor.surfaceOverlay, in: Capsule())
+                            .background(DSColor.surfaceOverlay, in: DSButtonShape())
                             .frame(minHeight: HitTarget.button)
                             .contentShape(Rectangle())
                     }
@@ -74,7 +74,7 @@ struct RestTimerView: View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
             Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                 .frame(minWidth: HitTarget.button, minHeight: HitTarget.minimum)
-                .background(DSColor.surfaceOverlay, in: Capsule())
+                .background(DSColor.surfaceOverlay, in: DSButtonShape())
                 .frame(minHeight: HitTarget.button)
                 .contentShape(Rectangle())
         }

@@ -65,7 +65,7 @@ struct ProposalCardView: View {
                 .accessibilityIdentifier("proposal-decision")
         } else if proposal.kind == .memorySaved {
             Button { run { await model.undoMemory(proposal) } } label: { Text("coach.proposal.memory.undo") }
-                .buttonStyle(.bordered).disabled(isWorking).accessibilityIdentifier("coach-memory-undo")
+                .buttonStyle(.bordered).buttonBorderShape(.dsButton).disabled(isWorking).accessibilityIdentifier("coach-memory-undo")
         } else if proposal.kind != .unknown {
             actions
         }

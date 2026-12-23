@@ -44,8 +44,8 @@ struct InsightCardView: View {
                     .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     .padding(.horizontal, Spacing.md)
                     .frame(minHeight: HitTarget.minimum)
-                    .dsChromeSurface(Capsule(), interactive: true)
-                    .contentShape(Capsule())
+                    .dsChromeSurface(DSButtonShape(), interactive: true)
+                    .contentShape(DSButtonShape())
                 }
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("insight-action")

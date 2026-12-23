@@ -219,7 +219,7 @@ struct AppleSignInButton: View {
             .font(.system(size: 19, weight: .semibold))
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(background, in: Capsule(style: .continuous))
+            .background(background, in: DSButtonShape())
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.4)

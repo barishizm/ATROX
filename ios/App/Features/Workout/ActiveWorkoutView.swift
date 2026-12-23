@@ -193,9 +193,9 @@ struct ActiveWorkoutView: View {
                     }
                     .font(DSFont.headline).foregroundStyle(model.cards.isEmpty ? DSColor.onAccent : DSColor.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
-                    .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
-                    .contentShape(Capsule())
+                    .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: DSButtonShape())
+                    .overlay(DSButtonShape().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
+                    .contentShape(DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .liveRow()

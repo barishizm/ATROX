@@ -53,7 +53,8 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | Token | Values | Use |
 |---|---|---|
 | `Spacing` | 2, 4, 8, 16, 24, 32, 48 | inside a group ≤ 8, between groups 16 to 24, between sections 32 |
-| `Radius` | 10, 16, 24, 32, continuous | field 10, control 16, card 24, hero and sheet 32; capsules for buttons |
+| `Radius` | 10, 14, 16, 24, 32, continuous | field 10, button up to 14, control 16, card 24, hero and sheet 32 |
+| `DSButtonShape` | corner = a quarter of the height, at most 14 | every button, chip and switch; capsules only for bars and badges |
 | `HitTarget` | 44 minimum, 54 button | nothing tappable is smaller than 44 × 44 |
 | `DSFont` | text styles only, numbers condensed and monospaced | `dsHero` once per screen: the number or name the screen is about |
 | `DSColor` | `Palette`, AA tested | see below |

@@ -161,7 +161,7 @@ struct RecipeEditorView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, Spacing.md)
                     .frame(height: 36)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .background(.ultraThinMaterial, in: DSButtonShape())
             }
             .accessibilityIdentifier("admin-recipe-photo")
         }

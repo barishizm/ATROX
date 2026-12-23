@@ -546,10 +546,10 @@ private struct PlateChips: View {
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background {
-                                Capsule().fill(isOn ? DSColor.textPrimary : Color.clear)
-                                Capsule().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
+                                DSButtonShape().fill(isOn ? DSColor.textPrimary : Color.clear)
+                                DSButtonShape().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
                             }
-                            .contentShape(Capsule())
+                            .contentShape(DSButtonShape())
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(isOn ? .isSelected : [])

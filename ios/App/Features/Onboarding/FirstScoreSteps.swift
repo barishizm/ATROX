@@ -89,7 +89,7 @@ struct FirstSetStepView: View {
             .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: HitTarget.minimum)
-            .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: Capsule())
+            .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(Text(LiftNames.title(item, implement: model.liftImplement)))
@@ -175,7 +175,7 @@ struct FirstSetStepView: View {
             .accessibilityElement(children: .combine)
             step("plus", "onboarding.lifts.reps.more", enabled: reps < OnboardingLifts.repsRange.upperBound, tick) { reps + 1 }
         }
-        .background(DSColor.surfaceRaised, in: Capsule())
+        .background(DSColor.surfaceRaised, in: DSButtonShape())
     }
 
     private func step(_ icon: String, _ label: LocalizedStringKey, enabled: Bool, _ tick: Int, _ value: @escaping () -> Int) -> some View {

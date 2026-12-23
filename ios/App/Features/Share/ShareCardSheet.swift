@@ -184,8 +184,8 @@ struct ShareCardSheet: View {
                     Label("share.action", systemImage: "square.and.arrow.up").font(DSFont.headline)
                         .foregroundStyle(DSColor.onAccent)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .dsAccentSurface(Capsule(style: .continuous))
-                        .contentShape(Capsule())
+                        .dsAccentSurface(DSButtonShape())
+                        .contentShape(DSButtonShape())
                 }
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("share-link")

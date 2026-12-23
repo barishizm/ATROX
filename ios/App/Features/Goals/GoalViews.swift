@@ -288,7 +288,7 @@ struct LiftGoalSheet: View {
                         Text(verbatim: item.name).font(DSFont.callout.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: Capsule())
+                            .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(isOn ? .isSelected : [])

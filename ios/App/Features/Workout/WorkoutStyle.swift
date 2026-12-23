@@ -89,7 +89,7 @@ struct WorkoutHeader<Controls: View>: View {
     }
 }
 
-/// Two or three choices in a capsule with a white thumb.
+/// Two or three choices in a button-shaped track with a white thumb.
 struct CapsulePicker<Item: Hashable & Identifiable>: View {
     let items: [Item]
     @Binding var selection: Item
@@ -108,9 +108,9 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
                         .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
-                            if selected { Capsule().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill) }
+                            if selected { DSButtonShape().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill) }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
@@ -118,13 +118,13 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
             }
         }
         .padding(Spacing.xxs)
-        .dsChromeSurface(Capsule())
+        .dsChromeSurface(DSButtonShape())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
     }
 }
 
-/// The one filled action of a Workout block: a brand-blue capsule.
+/// The one filled action of a Workout block: brand blue, in the button shape.
 struct WorkoutActionButton: View {
     let title: Text
     var systemImage: String?
@@ -160,14 +160,14 @@ struct WorkoutActionButton: View {
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .dsAccentSurface(Capsule(style: .continuous))
-            .contentShape(Capsule())
+            .dsAccentSurface(DSButtonShape())
+            .contentShape(DSButtonShape())
         }
         .buttonStyle(PressScaleStyle())
     }
 }
 
-/// A quiet outlined capsule for the second action next to a `WorkoutActionButton`.
+/// A quiet outlined button for the second action next to a `WorkoutActionButton`.
 struct WorkoutQuietButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
@@ -197,8 +197,8 @@ struct WorkoutQuietLabel: View {
         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
         .padding(.horizontal, Spacing.lg)
         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-        .dsChromeSurface(Capsule(), interactive: true)
-        .contentShape(Capsule())
+        .dsChromeSurface(DSButtonShape(), interactive: true)
+        .contentShape(DSButtonShape())
     }
 }
 

@@ -122,9 +122,9 @@ struct PersonProfileView: View {
             .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(isNew ? DSColor.accentFill : DSColor.surface, in: Capsule())
-            .overlay { if !isNew { Capsule().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
-            .contentShape(Capsule())
+            .background(isNew ? DSColor.accentFill : DSColor.surface, in: DSButtonShape())
+            .overlay { if !isNew { DSButtonShape().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
+            .contentShape(DSButtonShape())
         }
         .buttonStyle(PressScaleStyle())
         .disabled(model.isBusy)

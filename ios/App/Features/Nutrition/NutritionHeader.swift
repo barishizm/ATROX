@@ -57,7 +57,7 @@ struct NutritionHeader<Options: View>: View {
     }
 }
 
-/// Diary | Recipes switch under the header, drawn as a capsule with a neutral thumb, so it sits with every block colour.
+/// Diary | Recipes switch under the header, drawn in the button shape with a neutral thumb, so it sits with every block colour.
 struct NutritionTabPicker: View {
     @Binding var selection: NutritionTab
     @Namespace private var pill
@@ -71,10 +71,10 @@ struct NutritionTabPicker: View {
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
                             if selection == tab {
-                                Capsule().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
+                                DSButtonShape().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection == tab ? .isSelected : [])
@@ -82,7 +82,7 @@ struct NutritionTabPicker: View {
             }
         }
         .padding(Spacing.xxs)
-        .dsChromeSurface(Capsule())
+        .dsChromeSurface(DSButtonShape())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")

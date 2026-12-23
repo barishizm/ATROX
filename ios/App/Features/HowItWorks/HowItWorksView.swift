@@ -171,7 +171,7 @@ struct HowItWorksView: View {
         Button { Task { await model.checkForUpdate() } } label: {
             Text("how.model.check").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.bordered).buttonBorderShape(.dsButton)
         .disabled(model.update == .checking)
         .accessibilityIdentifier("how-model-check")
         switch model.update {

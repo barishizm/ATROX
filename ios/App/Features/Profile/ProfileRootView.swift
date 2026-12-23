@@ -211,8 +211,8 @@ struct ProfileRootView: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.horizontal, Spacing.lg)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .dsChromeSurface(Capsule(), interactive: true)
-                        .contentShape(Capsule())
+                        .dsChromeSurface(DSButtonShape(), interactive: true)
+                        .contentShape(DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile-invite")

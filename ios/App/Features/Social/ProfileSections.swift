@@ -80,7 +80,7 @@ struct ProfileSections: View {
                     .font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                     .padding(.horizontal, Spacing.sm)
                     .frame(minHeight: 28)
-                    .dsChromeSurface(Capsule(), interactive: true)
+                    .dsChromeSurface(DSButtonShape(), interactive: true)
                     .frame(minHeight: HitTarget.minimum)
                     .contentShape(Rectangle())
                 }

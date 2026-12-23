@@ -79,7 +79,7 @@ struct CameraUnavailable: View {
             Text(isDenied ? deniedMessage : "nutrition.camera.failed.message")
                 .font(DSFont.footnote).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
             if isDenied, let url = URL(string: UIApplication.openSettingsURLString) {
-                Button("nutrition.camera.settings") { openURL(url) }.buttonStyle(.borderedProminent)
+                Button("nutrition.camera.settings") { openURL(url) }.buttonStyle(.borderedProminent).buttonBorderShape(.dsButton)
             }
         }
         .padding(Spacing.lg)

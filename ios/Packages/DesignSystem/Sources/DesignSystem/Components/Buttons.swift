@@ -7,7 +7,7 @@ struct DSButtonStyle: ButtonStyle {
     @Environment(\.dsGlassSurfaces) private var glass
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule(style: .continuous)
+        let shape = DSButtonShape()
         if glass {
             configuration.label
                 .font(DSFont.headline)
@@ -26,7 +26,7 @@ struct DSButtonStyle: ButtonStyle {
         }
     }
 
-    private func plain(_ configuration: Configuration, shape: Capsule) -> some View {
+    private func plain(_ configuration: Configuration, shape: DSButtonShape) -> some View {
         configuration.label
             .font(DSFont.headline)
             .multilineTextAlignment(.center)
@@ -44,7 +44,7 @@ struct DSButtonStyle: ButtonStyle {
 
 private struct ButtonGround: ViewModifier {
     let isPrimary: Bool
-    let shape: Capsule
+    let shape: DSButtonShape
 
     func body(content: Content) -> some View {
         if isPrimary { content.dsAccentSurface(shape) } else { content.dsSurface(shape) }

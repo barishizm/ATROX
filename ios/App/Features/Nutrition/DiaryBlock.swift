@@ -96,7 +96,7 @@ struct DiaryActionButton: View {
         Button(action: action) {
             Text(title).font(DSFont.headline).foregroundStyle(DSColor.onHighlight)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                .background(tint, in: Capsule())
+                .background(tint, in: DSButtonShape())
         }
         .buttonStyle(.plain)
     }

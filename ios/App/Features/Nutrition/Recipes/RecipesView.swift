@@ -165,7 +165,7 @@ struct RecipesView: View {
             .foregroundStyle(value == nil ? DSColor.textPrimary : DSColor.onAccent)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)
-            .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: Capsule())
+            .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: DSButtonShape())
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

@@ -392,7 +392,7 @@ struct CoachChatView: View {
             }
             .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
-            .background(DSColor.accentFill.opacity(0.15), in: Capsule())
+            .background(DSColor.accentFill.opacity(0.15), in: DSButtonShape())
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }
@@ -555,7 +555,7 @@ struct CoachChatView: View {
             }
             if isFree {
                 Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                    .buttonStyle(.borderedProminent).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
             }
         }
         .padding(Spacing.md)
@@ -671,14 +671,14 @@ struct CoachChatView: View {
                     Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).buttonBorderShape(.dsButton).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton)
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }

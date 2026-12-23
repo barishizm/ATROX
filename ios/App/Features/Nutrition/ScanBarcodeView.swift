@@ -85,7 +85,7 @@ struct ScanBarcodeView: View {
             TextField("nutrition.barcode.number", text: $manualCode).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("barcode-number")
             Button("nutrition.barcode.find") { Task { await lookup(manualCode) } }
-                .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
                 .disabled(!OpenFoodFacts.isValidBarcode(manualCode) || isLoading)
                 .accessibilityIdentifier("barcode-find")
         }

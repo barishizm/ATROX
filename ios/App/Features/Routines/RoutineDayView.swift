@@ -275,7 +275,7 @@ struct RoutineDayView: View {
                 } label: {
                     Text("routine.superset.group \(selection.count)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).tint(DSColor.accentFill)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
                 .disabled(selection.count < 2)
                 .accessibilityIdentifier("routine-make-superset")
             }

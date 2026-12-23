@@ -306,7 +306,7 @@ struct RecipeDetailView: View {
                         .foregroundStyle(DSColor.onAccent)
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: 36)
-                        .background(DSColor.accentFill, in: Capsule())
+                        .background(DSColor.accentFill, in: DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .disabled(text.steps.isEmpty)
