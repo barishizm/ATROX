@@ -250,7 +250,15 @@ struct ProfileRootView: View {
                         )
                     }
                     .accessibilityIdentifier("profile-stat-streak")
-                    tileButton(open: { container.requestedTab = .analysis }) { scoreTile }
+                    tileButton(open: { container.requestedTab = .analysis }) {
+                        // Read out as "no score yet" instead of a dash.
+                        if stats?.overall == nil {
+                            scoreTile
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("profile.stat.score")
+                                .accessibilityValue("muscles.noScore")
+                        } else { scoreTile }
+                    }
                         .accessibilityIdentifier("profile-stat-score")
                 }
                 GridRow {
