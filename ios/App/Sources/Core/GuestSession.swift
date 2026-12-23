@@ -33,12 +33,23 @@ struct GuestStore: @unchecked Sendable {
     /// Small per-user settings (active program, weekly plan, favourites, food answers …) are stored under keys that end
     /// in the user's id. They follow the rows to the account; what the account already has here wins.
     func moveSettings(from guest: UUID, to user: UUID) {
-        for (key, value) in defaults.dictionaryRepresentation() where key.contains(guest.uuidString) {
+        copySettings(from: guest, to: user)
+        removeSettings(of: guest)
+    }
+
+    /// The first half of the move. Returns the keys it wrote, to take them back if the rows cannot follow.
+    @discardableResult
+    func copySettings(from guest: UUID, to user: UUID) -> [String] {
+        defaults.dictionaryRepresentation().compactMap { key, value in
+            guard key.contains(guest.uuidString) else { return nil }
             let target = key.replacingOccurrences(of: guest.uuidString, with: user.uuidString)
-            if defaults.object(forKey: target) == nil { defaults.set(value, forKey: target) }
-            defaults.removeObject(forKey: key)
+            guard defaults.object(forKey: target) == nil else { return nil }
+            defaults.set(value, forKey: target)
+            return target
         }
     }
+
+    func remove(_ keys: [String]) { keys.forEach(defaults.removeObject) }
 
     /// Exercises whose records wait for the account's own workouts (`AppContainer.recalculateAfterMerge`).
     func remember(_ refs: Set<ExerciseRef>, of user: UUID) {

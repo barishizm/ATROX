@@ -70,12 +70,19 @@ public enum SyncTime {
         return whole.addingTimeInterval(fraction)
     }
 
-    public static func day(_ date: Date, calendar: Calendar = .current) -> String {
+    /// Days travel in the calendar the server counts in, whatever the phone is set to (year 2538 is no birth year there).
+    public static var dayCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+
+    public static func day(_ date: Date, calendar: Calendar = dayCalendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    public static func parseDay(_ text: String, calendar: Calendar = .current) -> Date? {
+    public static func parseDay(_ text: String, calendar: Calendar = dayCalendar) -> Date? {
         let parts = text.prefix(10).split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))

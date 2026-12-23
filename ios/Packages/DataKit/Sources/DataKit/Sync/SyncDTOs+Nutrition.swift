@@ -24,7 +24,7 @@ extension FoodEntry: SyncableModel {
     public func makeDTO() -> FoodEntryDTO {
         FoodEntryDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, eatenAt: eatenAt, meal: mealRaw,
-            name: name, calories: calories, proteinG: proteinG, carbsG: carbsG, fatG: fatG, grams: grams, source: sourceRaw, items: items
+            name: name.clipped(to: TextLimit.food), calories: calories, proteinG: proteinG, carbsG: carbsG, fatG: fatG, grams: grams, source: sourceRaw, items: items
         )
     }
 

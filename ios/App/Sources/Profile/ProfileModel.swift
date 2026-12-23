@@ -30,6 +30,10 @@ final class ProfileModel {
 
     let userId: UUID
     let email: String?
+    /// Whose settings the phone wears: a guest's stay theirs until an account takes them over.
+    private let isGuest: Bool
+    /// False until the account's own rows have arrived: a settings row written before that would stand in their way.
+    private let isRestored: @MainActor () async -> Bool
     private let profiles: any ProfileRepository
     private let measurementRepository: any MeasurementRepository
     private let settingsRepository: any SettingsRepository
@@ -51,7 +55,8 @@ final class ProfileModel {
     private let calendar: Calendar
 
     init(
-        userId: UUID, email: String?, profiles: any ProfileRepository, measurements: any MeasurementRepository,
+        userId: UUID, email: String?, isGuest: Bool = false, isRestored: @escaping @MainActor () async -> Bool = { true },
+        profiles: any ProfileRepository, measurements: any MeasurementRepository,
         settings: any SettingsRepository, consents: ConsentService, appearance: AppearanceSettings,
         health: any HealthService = UnavailableHealthService(), healthConnection: HealthConnection = HealthConnection(),
         contribution: ContributionService? = nil,
@@ -60,6 +65,8 @@ final class ProfileModel {
     ) {
         self.userId = userId
         self.email = email
+        self.isGuest = isGuest
+        self.isRestored = isRestored
         self.profiles = profiles
         self.measurementRepository = measurements
         self.settingsRepository = settings
@@ -83,7 +90,12 @@ final class ProfileModel {
             measurements = try await measurementRepository.all(userId: userId)
             photoIndex = photos.index(userId: userId)
             isHealthConnected = healthConnection.isConnected(userId: userId)
-            settings = try await DeviceSettingsSync(repository: settingsRepository, appearance: appearance, defaults: deviceDefaults).run(userId: userId)
+            if await isRestored() {
+                settings = try await DeviceSettingsSync(repository: settingsRepository, appearance: appearance, defaults: deviceDefaults)
+                    .run(userId: userId, isGuest: isGuest)
+            } else {
+                settings = DeviceSettings(defaults: deviceDefaults, theme: appearance.theme).applied(to: SettingsInput())
+            }
             try await refreshConsent()
             loadState = .loaded
         } catch {

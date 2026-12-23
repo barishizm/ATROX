@@ -13,7 +13,7 @@ struct FirstSetStepView: View {
     @State private var lift: BasicLift = .benchPress
 
     private var entry: LiftEntry { model.entry(for: lift) }
-    private var scale: LiftScale { LiftScale(unit: model.weightUnit) }
+    private var scale: LiftScale { LiftScale(unit: model.weightUnit, isOneDumbbell: model.liftImplement == .dumbbell) }
     private var score: Double? { model.results.first { $0.lift == lift }?.score }
     /// The ruler rests here until it is touched; nothing counts before that.
     private var restingTick: Int {
@@ -225,9 +225,14 @@ struct LiftScale: Equatable {
     let unit: WeightUnit
     /// The heaviest lift the ruler has to hold; a leg press goes further than the four lifts asked at the start.
     var heaviestKg = 0.0
+    /// The weight in one hand: no gym has a dumbbell beyond 100 kg.
+    var isOneDumbbell = false
 
     var step: Double { unit == .kilograms ? 2.5 : 5 }
-    var ticks: ClosedRange<Int> { 1...max(unit == .kilograms ? 140 : 154, Int(unit.value(fromKilograms: heaviestKg) / step) + 60) }
+    var ticks: ClosedRange<Int> {
+        guard !isOneDumbbell else { return 1...(unit == .kilograms ? 40 : 44) }
+        return 1...max(unit == .kilograms ? 140 : 154, Int(unit.value(fromKilograms: heaviestKg) / step) + 60)
+    }
     /// A number every 10 kg or 20 lb.
     var majorEvery: Int { 4 }
 

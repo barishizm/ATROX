@@ -225,7 +225,8 @@ extension CustomExercise: SyncableModel {
 
     public func makeDTO() -> CustomExerciseDTO {
         CustomExerciseDTO(
-            id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, name: name,
+            id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
+            name: name.clipped(to: TextLimit.name),
             aliases: aliases, instructions: instructions, equipment: equipment, mechanic: mechanic, force: force,
             level: level, category: category, primaryMuscles: primaryMuscles, secondaryMuscles: secondaryMuscles,
             movementPattern: movementPattern, isUnilateral: isUnilateral, scoringType: scoringTypeRaw, anchorLift: anchorLift,

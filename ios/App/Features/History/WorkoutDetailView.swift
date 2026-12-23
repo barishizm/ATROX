@@ -218,8 +218,10 @@ struct WorkoutDetailView: View {
     private func headerSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
             if model.isEditing {
-                TextField("summary.name.placeholder", text: $nameText).accessibilityIdentifier("history-name")
+                TextField("summary.name.placeholder", text: $nameText).textLimit(TextLimit.name, $nameText)
+                    .accessibilityIdentifier("history-name")
                 TextField("summary.notes.placeholder", text: $notesText, axis: .vertical).lineLimit(2...6)
+                    .textLimit(TextLimit.workoutNotes, $notesText)
                     .accessibilityIdentifier("history-notes")
             } else if let notes = workout.notes {
                 Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)

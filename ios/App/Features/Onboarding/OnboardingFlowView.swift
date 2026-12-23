@@ -38,6 +38,9 @@ private struct OnboardingContent: View {
     /// The question had its answer when the page opened: there has to be a button to leave it as it is.
     @State private var arrivedAnswered: Bool
     @State private var turning: Task<Void, Never>?
+    /// True for a moment after a page came up. Its button stands where the last one did: the second touch of a double tap
+    /// would answer a question nobody has read, down to accepting the terms.
+    @State private var isArriving = false
 
     init(model: OnboardingViewModel) {
         self.model = model
@@ -64,6 +67,11 @@ private struct OnboardingContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if showsFooter { footer }
         }
+        .allowsHitTesting(!isArriving)
+        .task(id: model.step) {
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { isArriving = false }
+        }
         .dsAnimation(DSMotion.move, value: model.step)
         .dsAnimation(DSMotion.move, value: model.isBlocked)
         .background { OnboardingBackdrop(step: model.step) }
@@ -76,6 +84,7 @@ private struct OnboardingContent: View {
         .onChange(of: model.isBlocked, initial: true) { _, blocked in if blocked { Task { await container.eraseBlockedGuest() } } }
         .onChange(of: model.step) { _, step in
             turning?.cancel()
+            isArriving = true
             arrivedAnswered = model.draft.isAnswered(step)
             // The name field's keyboard would otherwise stay up over the following (non-text) steps.
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

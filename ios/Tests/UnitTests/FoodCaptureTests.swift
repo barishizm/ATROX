@@ -5,6 +5,16 @@ import UIKit
 
 @testable import ATROX
 
+struct ViewfinderShapeTests {
+    /// The same view keeps both shapes: a picture is 3:4 and never taller than its place, a barcode takes all of it.
+    @Test func thePictureKeepsItsShapeAndTheBarcodeFillsThePlace() {
+        #expect(ViewfinderShape.size(isFree: false, width: 390, height: nil) == CGSize(width: 390, height: 520))
+        #expect(ViewfinderShape.size(isFree: false, width: 390, height: 300) == CGSize(width: 225, height: 300))
+        #expect(ViewfinderShape.size(isFree: true, width: 390, height: 300) == CGSize(width: 390, height: 300))
+        #expect(ViewfinderShape.size(isFree: true, width: 390, height: 40).height == 130)
+    }
+}
+
 struct FoodImageTests {
     private func photo(width: CGFloat, height: CGFloat) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()

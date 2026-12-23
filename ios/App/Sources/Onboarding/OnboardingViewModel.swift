@@ -345,7 +345,12 @@ final class OnboardingViewModel {
 
     // MARK: Equipment and limitations
 
-    func setEquipment(_ value: EquipmentAccess) { draft.equipment = value }
+    /// A weight told for the barbell is not one for a dumbbell: with other equipment the first set is asked again.
+    func setEquipment(_ value: EquipmentAccess) {
+        let implement = liftImplement
+        draft.equipment = value
+        if liftImplement != implement { draft.lifts = nil }
+    }
 
     /// Toggles one body area; picking an area clears "no limitations".
     func toggleLimitation(_ area: BodyLimitation) {

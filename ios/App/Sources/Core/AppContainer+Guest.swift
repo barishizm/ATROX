@@ -59,8 +59,19 @@ extension AppContainer {
         guard let guest = guestStore.load() ?? guest, let transfer else { return }
         do {
             if keepingRows {
-                let stale = try await transfer.move(from: guest.userId, to: account.id, accountIsNew: !account.onboardingComplete)
-                guestStore.remember(stale, of: account.id)
+                // First what is only written down here (plan, goals), then the rows: closed in between, the rows are still the
+                // guest's and the link is made again. The other way round the plan would belong to nobody.
+                if account.onboardingComplete {
+                    let stale = try await transfer.recordedExercises(userId: guest.userId)
+                    guestStore.remember(stale.union(guestStore.stale(of: account.id)), of: account.id)
+                }
+                let copied = guestStore.copySettings(from: guest.userId, to: account.id)
+                do {
+                    try await transfer.move(from: guest.userId, to: account.id, accountIsNew: !account.onboardingComplete)
+                } catch {
+                    guestStore.remove(copied)
+                    throw error
+                }
             } else {
                 try await transfer.erase(userId: guest.userId)
             }
@@ -75,7 +86,7 @@ extension AppContainer {
         } else {
             ProgressPhotoStore.shared.deleteAll(userId: guest.userId)
         }
-        if keepingRows { guestStore.moveSettings(from: guest.userId, to: account.id) } else { guestStore.removeSettings(of: guest.userId) }
+        guestStore.removeSettings(of: guest.userId)
         // Another call has finished the same link while this one waited.
         guard self.guest?.userId == guest.userId else { return }
         forgetStores(of: account.id)

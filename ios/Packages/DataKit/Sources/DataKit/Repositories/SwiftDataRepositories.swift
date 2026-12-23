@@ -44,9 +44,13 @@ public actor SwiftDataProfileRepository: ProfileRepository {
     }
 
     private func fetch(userId: UUID) throws -> UserProfile? {
-        var descriptor = FetchDescriptor<UserProfile>(predicate: #Predicate { $0.userId == userId })
-        descriptor.fetchLimit = 1
-        return try modelContext.fetch(descriptor).first
+        let rows = try modelContext.fetch(FetchDescriptor<UserProfile>(predicate: #Predicate { $0.userId == userId }))
+        guard rows.count > 1 else { return rows.first }
+        // As with the settings: the server takes one row per person and knows this one.
+        let kept = rows.first { $0.syncState == .synced } ?? rows.max { $0.updatedAt < $1.updatedAt }
+        for row in rows where row.id != kept?.id && row.syncState != .synced { modelContext.delete(row) }
+        try modelContext.save()
+        return kept
     }
 }
 

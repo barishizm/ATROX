@@ -64,7 +64,7 @@ struct ManualFoodView: View {
                     Section { PortionRuler(scale: scale, tick: portion, set: setPortion).padding(.vertical, Spacing.sm) }
                 }
                 Section {
-                    TextField("nutrition.manual.name", text: $name).accessibilityIdentifier("manual-name")
+                    TextField("nutrition.manual.name", text: $name).textLimit(TextLimit.food, $name).accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {
                         ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
                     }

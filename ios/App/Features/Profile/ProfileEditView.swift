@@ -34,11 +34,13 @@ struct ProfileEditView: View {
             Section("profile.edit.section.identity") {
                 LabeledContent("onboarding.name.first") {
                     TextField("onboarding.name.first", text: $edit.firstName).multilineTextAlignment(.trailing)
+                        .textLimit(OnboardingRules.nameLimit, $edit.firstName)
                         .textContentType(.givenName)
                         .accessibilityIdentifier("profile-edit-first-name")
                 }
                 LabeledContent("profile.edit.lastName") {
                     TextField("", text: $edit.lastName, prompt: Text("profile.edit.optional")).multilineTextAlignment(.trailing)
+                        .textLimit(OnboardingRules.nameLimit, $edit.lastName)
                         .textContentType(.familyName)
                         .accessibilityLabel("onboarding.name.last")
                 }

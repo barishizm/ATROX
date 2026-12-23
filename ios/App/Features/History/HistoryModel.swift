@@ -68,9 +68,12 @@ final class HistoryModel {
         isLoading = true
         defer { isLoading = false }
         guard let next = try? await context.workouts.finishedWorkouts(
-            userId: context.userId, before: cursor, limit: Self.pageSize
+            // A moment later than the last one shown: imported workouts can start in the same second, and one of them would
+            // fall between two pages.
+            userId: context.userId, before: cursor.addingTimeInterval(0.001), limit: Self.pageSize
         ) else { return }
-        workouts += next
+        let shown = Set(workouts.map(\.id))
+        workouts += next.filter { !shown.contains($0.id) }
         hasMore = next.count == Self.pageSize
     }
 

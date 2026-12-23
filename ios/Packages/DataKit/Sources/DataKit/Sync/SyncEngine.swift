@@ -141,7 +141,7 @@ public actor SyncEngine {
     private func refused(_ row: OutgoingRow, in table: SyncTable, error: RemoteStoreError) async throws -> (pushed: Int, failed: Int) {
         // Its parent goes out with the next pass, and this row after it: nothing is wrong with the data.
         if case .missingParent = error, try await local().hasPendingParent(table, row: row.json) { return (0, 0) }
-        try await local().markFailed(table, ids: [row.id])
+        guard try await local().markFailed(table, row: row) else { return (0, 0) }
         await metadata.recordFailure(id: row.id, reason: error.reason)
         return (0, 1)
     }

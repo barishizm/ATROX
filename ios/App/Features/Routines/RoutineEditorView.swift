@@ -144,6 +144,7 @@ struct RoutineEditorView: View {
                     .lineLimit(1...2)
                     .focused($nameFocused)
                     .submitLabel(.done)
+                    .textLimit(TextLimit.name, $name)
                     // Return in a field of several lines breaks the line instead of ending the entry.
                     .onChange(of: name) { _, new in
                         guard new.contains(where: \.isNewline) else { return }

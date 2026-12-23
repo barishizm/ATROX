@@ -182,6 +182,22 @@ import UIKit
         #expect(!fixture.container.guestLinkDone, "nothing moved, nothing to announce")
     }
 
+    /// Copy first, remove last: closed in between, the plan still belongs to somebody. The account's own answer stays.
+    @Test func settingsAreCopiedBeforeTheyLeaveTheGuest() throws {
+        let defaults = try #require(UserDefaults(suiteName: "GuestSettings-\(UUID())"))
+        let store = GuestStore(defaults: defaults), guest = UUID(), account = UUID()
+        defaults.set("mine", forKey: "plan.\(guest.uuidString)")
+        defaults.set("guest", forKey: "goal.\(guest.uuidString)")
+        defaults.set("account", forKey: "goal.\(account.uuidString)")
+        let copied = store.copySettings(from: guest, to: account)
+        #expect(copied == ["plan.\(account.uuidString)"])
+        #expect(defaults.string(forKey: "plan.\(guest.uuidString)") == "mine")
+        #expect(defaults.string(forKey: "goal.\(account.uuidString)") == "account")
+        store.remove(copied)
+        #expect(defaults.string(forKey: "plan.\(account.uuidString)") == nil)
+        #expect(defaults.string(forKey: "goal.\(account.uuidString)") == "account")
+    }
+
     @Test func progressPhotosFollowTheirOwner() async throws {
         let (fixture, id) = try await started()
         let photos = ProgressPhotoStore.shared, weighIn = UUID()

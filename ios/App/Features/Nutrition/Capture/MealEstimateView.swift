@@ -109,6 +109,7 @@ struct MealEstimateView: View {
     @ViewBuilder private var result: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             TextField("nutrition.editor.name", text: $model.mealName, axis: .vertical).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .textLimit(TextLimit.food, $model.mealName)
                 .accessibilityIdentifier("food-name-field")
             HStack {
                 Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }

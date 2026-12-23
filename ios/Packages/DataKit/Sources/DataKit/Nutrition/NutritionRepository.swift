@@ -32,7 +32,7 @@ public actor SwiftDataNutritionRepository: NutritionRepository {
 
     @discardableResult
     public func add(_ input: FoodEntryInput, userId: UUID) throws -> FoodEntrySnapshot {
-        try validate(input)
+        let input = try validated(input)
         let model = FoodEntry(userId: userId, input: input, now: clock())
         modelContext.insert(model)
         try modelContext.save()
@@ -41,7 +41,7 @@ public actor SwiftDataNutritionRepository: NutritionRepository {
 
     @discardableResult
     public func update(id: UUID, with input: FoodEntryInput) throws -> FoodEntrySnapshot {
-        try validate(input)
+        let input = try validated(input)
         guard let model = try fetch(id: id), !model.isSoftDeleted else { throw DataError.notFound }
         model.apply(input)
         model.markPending(at: clock())
@@ -123,12 +123,16 @@ public actor SwiftDataNutritionRepository: NutritionRepository {
         return try modelContext.fetch(descriptor).first
     }
 
-    private func validate(_ input: FoodEntryInput) throws {
-        guard !input.name.trimmingCharacters(in: .whitespaces).isEmpty, input.name.count <= 120 else { throw DataError.invalidValue("name") }
+    /// A product with a name longer than the server takes is logged under the start of it, not refused.
+    private func validated(_ input: FoodEntryInput) throws -> FoodEntryInput {
+        var input = input
+        input.name = input.name.clipped(to: TextLimit.food)
+        guard !input.name.trimmingCharacters(in: .whitespaces).isEmpty else { throw DataError.invalidValue("name") }
         guard (0...20_000).contains(input.calories) else { throw DataError.invalidValue("calories") }
         guard (0...2000).contains(input.proteinG), (0...2000).contains(input.carbsG), (0...2000).contains(input.fatG) else {
             throw DataError.invalidValue("macros")
         }
         if let grams = input.grams, !(0...20_000).contains(grams) { throw DataError.invalidValue("grams") }
+        return input
     }
 }

@@ -14,12 +14,13 @@ struct ProfileModelTests {
         let consents: ConsentService
         let measurements: SwiftDataMeasurementRepository
         let userId: UUID
+        let store: ModelContainer
     }
 
     private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     static func makeHarness(
-        profile: Bool = true, health: any HealthService = UnavailableHealthService(),
+        profile: Bool = true, isRestored: Bool = true, health: any HealthService = UnavailableHealthService(),
         healthConnection: HealthConnection = HealthConnection(defaults: UserDefaults(suiteName: "HealthConnection-\(UUID())")!),
         photos: ProgressPhotoStore = ProgressPhotoStore(root: FileManager.default.temporaryDirectory.appending(path: "ProgressPhotos-\(UUID())"))
     ) async throws -> Harness {
@@ -38,11 +39,13 @@ struct ProfileModelTests {
             )
         }
         let model = ProfileModel(
-            userId: userId, email: "ada@example.com", profiles: profiles, measurements: measurements,
+            userId: userId, email: "ada@example.com", isRestored: { isRestored }, profiles: profiles, measurements: measurements,
             settings: SwiftDataSettingsRepository(modelContainer: container), consents: consentService,
             appearance: appearance, health: health, healthConnection: healthConnection, photos: photos, now: { now }, calendar: Calendar(identifier: .gregorian)
         )
-        return Harness(model: model, appearance: appearance, consents: consentService, measurements: measurements, userId: userId)
+        return Harness(
+            model: model, appearance: appearance, consents: consentService, measurements: measurements, userId: userId, store: container
+        )
     }
 
     @Test func loadReadsProfileMeasurementsAndSettings() async throws {
@@ -54,6 +57,16 @@ struct ProfileModelTests {
         #expect(env.model.age == 30)
         #expect(env.model.latestWeightKg == 70)
         #expect(env.model.settings == SettingsInput(theme: .dark))  // device default theme is dark
+    }
+
+    /// A settings row written before the account's own has arrived would stand in its way.
+    @Test func noSettingsAreWrittenBeforeTheAccountHasArrived() async throws {
+        for (isRestored, rows) in [(false, 0), (true, 1)] {
+            let env = try await Self.makeHarness(isRestored: isRestored)
+            await env.model.load()
+            #expect(env.model.settings == SettingsInput(theme: .dark))
+            #expect(try ModelContext(env.store).fetchCount(FetchDescriptor<UserSettings>()) == rows)
+        }
     }
 
     @Test func loadWithoutProfileStillLoads() async throws {
