@@ -10,6 +10,7 @@ struct WeeklySummaryView: View {
     }
 
     @Environment(AppContainer.self) private var container
+    @Environment(\.dismiss) private var dismiss
     @State private var model: WeeklySummaryModel?
     @State private var failed = false
     @State private var story = 0
@@ -39,7 +40,13 @@ struct WeeklySummaryView: View {
         } else if let week = model.selected {
             VStack(spacing: Spacing.md) {
                 header(model, week)
-                if layout == .stories { stories(week) } else { list(week) }
+                // A week with a single card has nothing to list or to leaf through; it leads on to the next workout.
+                if layout == .stories || week.cards.count == 1 { stories(week) } else { list(week) }
+                if week.summary.isEmpty {
+                    PrimaryButton("weekly.restart.cta") { dismiss() }
+                        .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.lg)
+                        .accessibilityIdentifier("weekly-restart")
+                }
             }
             .padding(.top, Spacing.sm)
         }
@@ -64,13 +71,17 @@ struct WeeklySummaryView: View {
                     .padding(.horizontal, HitTarget.minimum + Spacing.md)
             }
             .accessibilityIdentifier("weekly-week-picker")
-            CapsulePicker(items: [Layout.stories, .list], selection: $layout, title: { $0 == .stories ? "weekly.layout.stories" : "weekly.layout.list" }) {
-                "weekly-layout-\($0 == .stories ? "stories" : "list")"
+            if week.cards.count > 1 {
+                CapsulePicker(items: [Layout.stories, .list], selection: $layout, title: { $0 == .stories ? "weekly.layout.stories" : "weekly.layout.list" }) {
+                    "weekly-layout-\($0 == .stories ? "stories" : "list")"
+                }
+                .padding(.horizontal, Spacing.md)
+                .accessibilityIdentifier("weekly-layout")
             }
-            .padding(.horizontal, Spacing.md)
-            .accessibilityIdentifier("weekly-layout")
         }
-        .overlay(alignment: .topTrailing) { WeeklyShareButton(week: week).padding(.trailing, Spacing.md) }
+        .overlay(alignment: .topTrailing) {
+            if !week.summary.isEmpty { WeeklyShareButton(week: week).padding(.trailing, Spacing.md) }
+        }
     }
 
     private func stories(_ week: WeeklySummaryModel.Week) -> some View {
@@ -81,16 +92,18 @@ struct WeeklySummaryView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            HStack(spacing: Spacing.xs) {
-                ForEach(week.cards.indices, id: \.self) { index in
-                    Capsule().fill(index == story ? DSColor.textPrimary : DSColor.textTertiary)
-                        .frame(width: index == story ? 20 : 8, height: 8)
+            if week.cards.count > 1 {
+                HStack(spacing: Spacing.xs) {
+                    ForEach(week.cards.indices, id: \.self) { index in
+                        Capsule().fill(index == story ? DSColor.textPrimary : DSColor.textTertiary)
+                            .frame(width: index == story ? 20 : 8, height: 8)
+                    }
                 }
+                .dsAnimation(DSMotion.state, value: story)
+                .accessibilityHidden(true)
+                .padding(.bottom, Spacing.md)
             }
-            .dsAnimation(DSMotion.state, value: story)
-            .accessibilityHidden(true)
         }
-        .padding(.bottom, Spacing.md)
         .onAppear { story = 0 }
         .id(week.id)
         .accessibilityIdentifier("weekly-stories")

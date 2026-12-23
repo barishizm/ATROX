@@ -25552,6 +25552,22 @@
         }
       }
     },
+    "weekly.restart.cta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to today's workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün antrenmanına git"
+          }
+        }
+      }
+    },
     "weekly.scores.overall %lld" : {
       "extractionState" : "stale",
       "localizations" : {
