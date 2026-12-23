@@ -170,8 +170,11 @@ import Testing
         #expect(look.days.count == 28 && look.countedDays.count == 27, "today is not over and does not count")
         let light = try #require(look.days.last)
         #expect(light.calories == 600 && !light.counts)
+        let fresh = look
         look.toggle(light.date)
         #expect(look.countedDays.count == 28)
+        #expect(fresh.keepingChoices(of: look).countedDays.count == 28, "a weigh-in in between does not undo the choice")
+        #expect(fresh.keepingChoices(of: nil).countedDays.count == 27)
     }
 
     @Test func theFirstLookWaitsForTheWaterAndFourWeeks() {

@@ -21,6 +21,8 @@ struct ManualFoodView: View {
     @State private var grams: Double
     /// The portion ruler of an entry with a weight; nil for the others and for a new food.
     @State private var portion: Int?
+    /// One serving as it stands now: the entry's, with what was typed over it.
+    @State private var base: FoodEntryInput?
     private let scale: PortionScale?
     @State private var saving = false
     @State private var failure: LocalizedStringKey?
@@ -106,11 +108,21 @@ struct ManualFoodView: View {
         .screenIdentifier("manual-food")
     }
 
-    /// Everything follows the amount, from what the entry said when it was opened.
+    /// Everything follows the amount, from what the entry said when it was opened, or from what was typed over it since.
     private func setPortion(_ tick: Int) {
-        guard let scale, let editing else { return }
-        portion = tick
-        let scaled = editing.input.scaled(by: scale.factor(tick))
+        guard let scale, let portion, var one = base ?? editing?.input else { return }
+        let shown = one.scaled(by: scale.factor(portion))
+        if calories != shown.calories || protein != shown.proteinG || carbs != shown.carbsG || fat != shown.fatG || grams != (shown.grams ?? 0) {
+            let factor = scale.factor(portion)
+            one.calories = calories / factor
+            one.proteinG = protein / factor
+            one.carbsG = carbs / factor
+            one.fatG = fat / factor
+            one.grams = grams / factor
+        }
+        base = one
+        self.portion = tick
+        let scaled = one.scaled(by: scale.factor(tick))
         calories = scaled.calories
         protein = scaled.proteinG
         carbs = scaled.carbsG

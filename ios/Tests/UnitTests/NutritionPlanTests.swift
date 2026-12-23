@@ -225,6 +225,27 @@ private actor Person {
         #expect(model.target?.mode == .manual)
     }
 
+    /// A birthday corrected afterwards: the typed number stays, and the card says that it is too low.
+    @Test func aTypedTargetThatBecameTooLowIsToldNotChanged() async throws {
+        let (model, person) = try make(person(sex: .female, height: 165, weight: 60))
+        await model.load()
+        let typed = NutritionTargetValues(calories: try #require(model.targetFloor), proteinG: 90, carbsG: 100, fatG: 40)
+        #expect(await model.useTyped(typed))
+        #expect(!model.typedTargetIsTooLow)
+        await person.change { $0.ageYears = 16 }
+        await model.follow()
+        #expect(model.typedTargetIsTooLow && model.target?.values == typed)
+    }
+
+    /// The page may have asked for another everyday life than the target in use has; its own floor counts.
+    @Test func theFloorIsTheOneThePageShowed() async throws {
+        let (model, _) = try make(person(age: 16))
+        await model.load()
+        let input = person(age: 16).input(weightKg: 80, everyday: .veryActive)
+        let values = NutritionTargetValues(calories: EnergyPlanner.floor(input) - 1, proteinG: 90, carbsG: 100, fatG: 40)
+        #expect(await model.useTyped(values, input: input) == false)
+    }
+
     /// Targets from before this version have no plan behind them: they stay, and the page offers a look.
     @Test func anOldTargetIsNotChangedSilently() async throws {
         let store = try DataStore.inMemory()

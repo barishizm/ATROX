@@ -68,8 +68,9 @@ extension NutritionModel {
         onLogged?()
     }
 
+    /// Takes back the glass that was added last, whatever hour it was added for.
     func removeWater() async {
-        guard let last = logs(.water).last else { return }
+        guard let last = logs(.water).max(by: { $0.createdAt < $1.createdAt }) else { return }
         await deleteLog(id: last.id)
         await health?.deleteWater(id: last.id)
     }
@@ -110,7 +111,10 @@ extension NutritionModel {
             }
             await reloadDiary()
             profile = await loadProfile()
+            // Mirrored as the weigh-in in the profile is; a failure there never blocks this one.
+            if let health, await health.canWriteWeight() { await health.saveWeight(kilograms: next, date: now()) }
             onLogged?()
+            onBodyChanged?()
             return true
         } catch {
             return false

@@ -122,6 +122,9 @@ struct NutritionSummaryCard: View {
                 text: "nutrition.target.moved \(change.old.calories) \(now)", opens: .change
             )
         }
+        if model.typedTargetIsTooLow, let floor = model.targetFloor {
+            return News(icon: "heart.text.square", text: "nutrition.target.belowfloor \(floor)")
+        }
         if model.checkInIsReady { return News(icon: "calendar.badge.checkmark", text: "nutrition.target.checkin", opens: .checkIn) }
         if model.goalAsksForNewPlan { return News(icon: "target", text: "nutrition.target.newgoal") }
         if model.targetIsOutdated { return News(icon: "sparkles", text: "nutrition.target.outdated") }

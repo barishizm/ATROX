@@ -103,6 +103,7 @@ struct PortionSheet: View {
     let onAdd: (FoodEntryInput) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var tick: Int
+    @State private var isAdded = false
     private let scale: PortionScale
 
     init(food: FoodEntryInput, onAdd: @escaping (FoodEntryInput) -> Void) {
@@ -135,6 +136,9 @@ struct PortionSheet: View {
                 }
                 PortionRuler(scale: scale, tick: tick) { tick = $0 }
                 PrimaryButton("nutrition.addfood.add", systemImage: "plus") {
+                    // The sheet takes a moment to leave: a second touch must not add a second plate.
+                    guard !isAdded else { return }
+                    isAdded = true
                     onAdd(portion)
                     dismiss()
                 }

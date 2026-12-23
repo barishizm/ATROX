@@ -102,15 +102,6 @@ extension MealType {
         case .snack: "MealSnack"
         }
     }
-
-    var systemImage: String {
-        switch self {
-        case .breakfast: "sunrise"
-        case .lunch: "sun.max"
-        case .dinner: "moon"
-        case .snack: "carrot"
-        }
-    }
 }
 
 extension FoodSource {

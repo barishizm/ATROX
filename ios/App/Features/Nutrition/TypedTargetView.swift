@@ -6,6 +6,7 @@ import SwiftUI
 struct TypedTargetView: View {
     let model: NutritionModel
     let input: EnergyPlanner.Input
+    let beforeSaving: () async -> Void
     let onSaved: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
@@ -18,9 +19,13 @@ struct TypedTargetView: View {
     @State private var failed = false
 
     /// Opens on the numbers in use, or on the calculated ones.
-    init(model: NutritionModel, start: NutritionTargetValues, input: EnergyPlanner.Input, onSaved: @escaping () -> Void) {
+    init(
+        model: NutritionModel, start: NutritionTargetValues, input: EnergyPlanner.Input, beforeSaving: @escaping () async -> Void,
+        onSaved: @escaping () -> Void
+    ) {
         self.model = model
         self.input = input
+        self.beforeSaving = beforeSaving
         self.onSaved = onSaved
         let seed = model.target?.mode == .manual ? model.target?.values ?? start : start
         self.start = seed
@@ -35,6 +40,10 @@ struct TypedTargetView: View {
     }
 
     private var floor: Int { EnergyPlanner.floor(input) }
+    private var floorReason: LocalizedStringKey {
+        if input.ageYears < EnergyPlanner.adultAge { return "nutrition.target.floor.minor \(floor)" }
+        return EnergyPlanner.allowsLoss(input) ? "nutrition.target.floor \(floor)" : "nutrition.target.floor.light \(floor)"
+    }
     private var isTooLow: Bool { Int(calories) < floor }
     private var macroCalories: Double { protein * 4 + carbs * 4 + fat * 9 }
 
@@ -45,7 +54,7 @@ struct TypedTargetView: View {
                     Card { NumberField(title: "nutrition.manual.calories", value: $calories, unit: "kcal", maximum: 10_000) }
                     if isTooLow {
                         Label {
-                            Text(input.ageYears < EnergyPlanner.adultAge ? "nutrition.target.floor.minor \(floor)" : "nutrition.target.floor \(floor)")
+                            Text(floorReason)
                                 .fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: "heart.text.square")
@@ -100,7 +109,8 @@ struct TypedTargetView: View {
         saving = true
         failed = false
         Task {
-            let saved = await model.useTyped(values)
+            await beforeSaving()
+            let saved = await model.useTyped(values, input: input)
             saving = false
             guard saved else { failed = true; return Haptics.play(.error) }
             Haptics.play(.success)

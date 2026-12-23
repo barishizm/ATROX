@@ -119,6 +119,15 @@ public struct EnergyCheckIn: Sendable, Equatable {
         days[index].counts.toggle()
     }
 
+    /// The same look back with fresh numbers, counting the days `other` counted.
+    public func keepingChoices(of other: EnergyCheckIn?) -> EnergyCheckIn {
+        guard let other else { return self }
+        let chosen = Dictionary(other.days.map { ($0.date, $0.counts) }, uniquingKeysWith: { first, _ in first })
+        var next = self
+        for day in days where chosen[day.date] ?? day.counts != day.counts { next.toggle(day.date) }
+        return next
+    }
+
     public var countedDays: [Day] { days.filter { $0.counts && $0.calories != nil } }
 
     /// When the next look back is worth taking: once the plan has had time to show, then every week.

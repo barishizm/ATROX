@@ -2780,13 +2780,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calories today"
+            "value" : "Calories"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünkü kalori"
+            "value" : "Kalori"
           }
         }
       }
@@ -27168,57 +27168,6 @@
         }
       }
     },
-    "nutrition.quiz.goal.lose.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eat a little less than you burn"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaktığından biraz az ye"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.goal.maintain.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep your weight and eat balanced"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilonu koru, dengeli beslen"
-          }
-        }
-      }
-    },
-    "nutrition.quiz.goal.gain.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eat a little more than you burn"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaktığından biraz fazla ye"
-          }
-        }
-      }
-    },
     "nutrition.quiz.weight.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -41538,13 +41487,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's workout is in your target"
+            "value" : "The workout is already in your target"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünkü antrenman hedefine dahil"
+            "value" : "Antrenman hedefine dahil"
           }
         }
       }
@@ -42014,13 +41963,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The movement Apple Health measured today. Your target already includes your everyday movement and your workouts, so there is no need to eat this number on top."
+            "value" : "The movement Apple Health measured on this day. Your target already includes your everyday movement and your workouts, so there is no need to eat this number on top."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık'ın bugün için ölçtüğü hareket. Hedefin gündelik hareketini ve antrenmanlarını zaten içeriyor; bu sayıyı ayrıca yemene gerek yok."
+            "value" : "Apple Sağlık'ın bu gün için ölçtüğü hareket. Hedefin gündelik hareketini ve antrenmanlarını zaten içeriyor; bu sayıyı ayrıca yemene gerek yok."
           }
         }
       }
@@ -43779,6 +43728,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counting people who don’t lift, you’re stronger than roughly %lld in 10."
+          }
+        }
+      }
+    },
+    "nutrition.target.belowfloor %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own target is below the safe minimum of %lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığın hedef, güvenli alt sınır olan %lld kcal'in altında"
+          }
+        }
+      }
+    },
+    "nutrition.target.floor.light %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At your weight we don’t save anything under %lld kcal: that is what it takes to keep it. If you need less, follow it with your doctor or dietitian."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anki kilonda %lld kcal'in altını kaydetmiyoruz: kilonu korumak için gereken miktar bu. Daha azı gerekiyorsa doktorunla ya da diyetisyeninle takip et."
+          }
+        }
+      }
+    },
+    "nutrition.noprofile.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile hasn’t arrived yet. Try again in a moment."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilin henüz gelmedi. Biraz sonra yeniden dene."
           }
         }
       }

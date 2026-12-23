@@ -15,12 +15,19 @@ extension NutritionModel {
         return WeightDirection(goal: profile.goal) != record.plan.direction
     }
 
+    /// Typed in, and by now below what is safe: a birthday was corrected, or the weight came down. The number stays the
+    /// person's own; it is only said.
+    var typedTargetIsTooLow: Bool {
+        guard let target, target.mode == .manual, let targetFloor else { return false }
+        return target.values.calories < targetFloor
+    }
+
     var trainedOnShownDay: Bool { profile?.trainedDays.contains(calendar.startOfDay(for: day)) == true }
 
     /// The lowest target that can be typed in; nil without a weight.
-    var targetFloor: Int? {
-        profile?.input(everyday: record?.basis.input.everyday ?? .sedentary).map(EnergyPlanner.floor)
-    }
+    var targetFloor: Int? { profile?.input(everyday: everyday ?? .sedentary).map(EnergyPlanner.floor) }
+
+    private var everyday: ActivityLevel? { record?.basis.input.everyday ?? target?.activity }
 
     /// How far the weight has come; nil without a goal weight.
     var goalProgress: Double? { weightKg.flatMap { record?.progress(weightKg: $0) } }
@@ -66,7 +73,7 @@ extension NutritionModel {
         )
         var next = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: now(), basis: basis)
         // One correction a week, whatever plan it is used in.
-        next.basis.learnedAt = input.learned == nil ? nil : record?.basis.learnedAt
+        next.basis.learnedAt = record?.basis.learnedAt
         // The same goal at another pace: the way so far still counts.
         let goesOn = record?.plan.direction == plan.direction && record?.plan.goalWeightKg == plan.goalWeightKg
         if goesOn, let record, let recordId {
@@ -83,10 +90,10 @@ extension NutritionModel {
         return true
     }
 
-    /// Saves typed numbers. Below the safe amount nothing is saved.
-    func useTyped(_ values: NutritionTargetValues) async -> Bool {
-        if let targetFloor, values.calories < targetFloor { return false }
-        guard await store(values, mode: .manual, everyday: record?.basis.input.everyday ?? target?.activity ?? .light) else { return false }
+    /// Saves typed numbers. Below the safe amount nothing is saved. `input`: what the page calculated with, when it asked.
+    func useTyped(_ values: NutritionTargetValues, input: EnergyPlanner.Input? = nil) async -> Bool {
+        if let floor = input.map(EnergyPlanner.floor) ?? targetFloor, values.calories < floor { return false }
+        guard await store(values, mode: .manual, everyday: input?.everyday ?? everyday ?? .light) else { return false }
         await seenTargetChange()
         return true
     }
