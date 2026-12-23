@@ -96,6 +96,7 @@ struct AddFoodView: View {
                     .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.md)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .fadesIntoFooter()
                 if let undo = model.undo, undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
                 if !searchFocused {
                     PrimaryButton("nutrition.addfood.done") { onClose() }

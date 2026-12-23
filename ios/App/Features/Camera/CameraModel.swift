@@ -19,6 +19,7 @@ final class CameraModel {
 
     @ObservationIgnored let engine = CameraEngine()
     @ObservationIgnored private var startedAt: Double = 1
+    @ObservationIgnored private var scripted: Task<Void, Never>?
 
     static var isAvailable: Bool { ScriptedCamera.isOn || CameraEngine.isAvailable }
 
@@ -102,10 +103,11 @@ final class CameraModel {
     func readCodes(_ on: Bool) {
         code = nil
         engine.readCodes(on)
+        scripted?.cancel()
         guard on, ScriptedCamera.isOn else { return }
-        Task {
+        scripted = Task {
             try? await Task.sleep(for: .seconds(1.2))
-            code = (ScriptedCamera.code, 1)
+            if !Task.isCancelled { code = (ScriptedCamera.code, 1) }
         }
     }
 }

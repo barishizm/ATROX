@@ -52,7 +52,7 @@ struct FirstProgramView: View {
                         titleFont: DSFont.display
                     )
                     .containerRelativeFrame(.horizontal) { length, _ in choices.count > 1 ? length * 0.86 : length }
-                    .frame(height: 176)
+                    .frame(height: 128)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("onboarding-program-\(choice.id)")
                 }

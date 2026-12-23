@@ -89,6 +89,7 @@ struct NutritionPlanView: View {
                     .frame(maxWidth: 520).frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
+            .fadesIntoFooter()
         }
     }
 

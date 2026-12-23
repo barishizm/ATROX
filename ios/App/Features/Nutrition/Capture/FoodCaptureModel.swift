@@ -140,9 +140,9 @@ final class FoodCaptureModel {
         }
     }
 
-    /// A number typed in by hand gets an answer even when it cannot be right.
+    /// A number typed in by hand gets an answer even when it cannot be right, and wins over what the camera saw meanwhile.
     func type(_ text: String) {
-        guard isLooking else { return }
+        if !isLooking { forgetProduct() }
         if ProductCode.normalized(text) == nil { product = .mistyped } else { read(text) }
     }
 

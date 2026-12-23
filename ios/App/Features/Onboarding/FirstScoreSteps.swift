@@ -24,7 +24,7 @@ struct FirstSetStepView: View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.lg) {
+                    VStack(alignment: .leading, spacing: Spacing.md) {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
                             Text("onboarding.lifts.title").dsHero(size: 44, weight: .black).foregroundStyle(DSColor.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -36,11 +36,13 @@ struct FirstSetStepView: View {
                         lifts
                         dial
                     }
-                    .padding(.vertical, Spacing.lg)
+                    .padding(.top, Spacing.sm)
+                    .padding(.bottom, Spacing.lg)
                     .frame(maxWidth: 520)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .fadesIntoFooter()
             }
             footer
         }

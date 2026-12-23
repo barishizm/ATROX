@@ -48,4 +48,11 @@ import Testing
         }
         #expect(shown == Set(Muscle.allCases))
     }
+
+    /// From the front only a sliver of the glutes shows, between the legs; coloured, it reads as a mistake.
+    @Test func theGlutesAreShownFromBehindOnly() throws {
+        let front = try #require(AnatomyFigureArt.image("anatomy_front_hit").flatMap(AnatomyFigureArt.hitMap))
+        let back = try #require(AnatomyFigureArt.image("anatomy_back_hit").flatMap(AnatomyFigureArt.hitMap))
+        #expect(front.bounds[.glutes] == nil && back.bounds[.glutes] != nil)
+    }
 }

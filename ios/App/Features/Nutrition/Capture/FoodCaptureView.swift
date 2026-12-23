@@ -23,6 +23,8 @@ struct FoodCaptureView: View {
     @State private var editsHint = false
     @State private var typesCode = false
     @State private var typedCode = ""
+    /// A number was typed: its answer stays until the person wants to scan again, whatever lies in front of the lens.
+    @State private var restsForTyped = false
     @State private var portion: Int?
     @State private var saving = false
     @State private var saveFailed = false
@@ -57,10 +59,16 @@ struct FoodCaptureView: View {
                 camera.readCodes(model.mode == .barcode)
             }
         }
-        .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(model.mode == .barcode) } }
+        .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(!restsForTyped && model.mode == .barcode) } }
         .onChange(of: model.mode) { _, mode in
             model.forgetProduct()
+            restsForTyped = false
             camera.readCodes(mode == .barcode)
+        }
+        // Another package in view is not what the person is typing.
+        .onChange(of: typesCode) { _, types in
+            if types { restsForTyped = false }
+            camera.readCodes(!types && !restsForTyped && model.mode == .barcode)
         }
         .onChange(of: camera.code?.reading) { if let code = camera.code { model.read(code.value) } }
         .onChange(of: model.product) { _, product in productChanged(product) }
@@ -68,7 +76,11 @@ struct FoodCaptureView: View {
         .sheet(isPresented: $typesByHand) { manualSheet }
         .alert("nutrition.capture.code.type", isPresented: $typesCode) {
             TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad)
-            Button("nutrition.barcode.find") { model.type(typedCode) }
+            Button("nutrition.barcode.find") {
+                restsForTyped = true
+                camera.readCodes(false)
+                model.type(typedCode)
+            }
             Button("common.cancel", role: .cancel) {}
         }
         .screenIdentifier("food-capture")
@@ -229,9 +241,19 @@ struct FoodCaptureView: View {
     }
 
     private var typeButton: some View {
-        Button("nutrition.capture.code.type") { typesCode = true }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
-            .accessibilityIdentifier("capture-type-code")
+        HStack(spacing: Spacing.lg) {
+            Button("nutrition.capture.code.type") { typesCode = true }.accessibilityIdentifier("capture-type-code")
+            if restsForTyped {
+                Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
+            }
+        }
+        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+    }
+
+    private func scanAgain() {
+        restsForTyped = false
+        model.forgetProduct()
+        camera.readCodes(true)
     }
 
     private func productCard(_ food: PackagedFood) -> some View {
@@ -256,7 +278,7 @@ struct FoodCaptureView: View {
             HStack {
                 Button("nutrition.capture.add.more") { Task { await save(entry, closes: false) } }.accessibilityIdentifier("capture-add-more")
                 Spacer()
-                Button("nutrition.capture.other") { model.forgetProduct(); camera.readCodes(true) }.accessibilityIdentifier("capture-other")
+                Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
             }
             .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
         }
@@ -296,7 +318,7 @@ struct FoodCaptureView: View {
         saveFailed = !saved
         Haptics.play(saved ? .success : .error)
         guard saved else { return }
-        if closes { onClose(true) } else { model.forgetProduct(); camera.readCodes(true) }
+        if closes { onClose(true) } else { scanAgain() }
     }
 
     // MARK: After the photo

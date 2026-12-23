@@ -97,9 +97,11 @@ import Testing
     }
 
     @Test func aMorningOnTheScaleIsOneWeighIn() {
-        let mornings = [22.0, 1].flatMap { day in
-            (0..<4).map { step in
-                EnergyCheckIn.WeighIn(date: today.addingTimeInterval(-day * 86_400 + Double(step) * 600), kg: 80 + Double(step) * 0.2)
+        var mornings: [EnergyCheckIn.WeighIn] = []
+        for day in [22.0, 1.0] {
+            for step in [0.0, 1.0, 2.0, 3.0] {
+                let seconds: TimeInterval = step * 600 - day * 86_400
+                mornings.append(.init(date: today.addingTimeInterval(seconds), kg: 80 + step * 0.2))
             }
         }
         let record = record(input())

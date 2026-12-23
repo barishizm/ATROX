@@ -197,6 +197,19 @@ private actor Kitchen: FoodAnalyzeService, PackagedFoodService {
         guard case .found = model.product else { Issue.record("not found"); return }
     }
 
+    /// The camera saw the package on the table while another number was typed.
+    @Test func aTypedNumberWinsOverWhatTheCameraSaw() async {
+        let model = make(.barcode)
+        model.read("4006381333931")
+        await until { !model.product.isLooking }
+        guard case .found = model.product else { Issue.record("not found"); return }
+        model.type("5901234123457")
+        await until { model.product == .missing("5901234123457") }
+        #expect(model.product == .missing("5901234123457"))
+        model.type("5901234123458")
+        #expect(model.product == .mistyped)
+    }
+
     @Test func aDarkPhotoCostsNothingUnlessThePersonWantsIt() async {
         let model = make()
         await model.use(Drawn.data(Drawn.dark))

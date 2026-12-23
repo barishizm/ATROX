@@ -305,6 +305,20 @@ struct OnboardingPage<Content: View>: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
+            .fadesIntoFooter()
+        }
+    }
+}
+
+extension View {
+    /// What does not fit runs out softly above the buttons instead of being cut through; at the end of the page only its margin fades.
+    func fadesIntoFooter() -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Spacing.lg)
+            }
+            .ignoresSafeArea()
         }
     }
 }

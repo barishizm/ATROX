@@ -63,6 +63,51 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Augusta Lovelace"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
+    /// The days and the muscles asked for at the start can be changed later, on the same week and the same body.
+    @MainActor
+    func testTrainingDaysAndFocusMusclesAreSaved() throws {
+        let app = launch()
+        openFromSettings(app, "Edit profile")
+        let day = app.buttons["profile-edit-day-7"].firstMatch
+        for _ in 0..<4 where !day.waitForExistence(timeout: 2) || !day.isHittable { app.swipeUp() }
+        let wasOn = day.isSelected
+        day.tap()
+        XCTAssertNotEqual(day.isSelected, wasOn, app.debugDescription)
+        app.buttons["profile-edit-focus"].firstMatch.tap()
+        let chest = app.buttons["Chest"].firstMatch
+        XCTAssertTrue(chest.waitForExistence(timeout: 10), app.debugDescription)
+        chest.tap()
+        XCTAssertTrue(app.buttons["focus-chip-chest"].waitForExistence(timeout: 5), app.debugDescription)
+        app.navigationBars.buttons.firstMatch.tap()
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5) && save.isEnabled)
+        save.tap()
+
+        open(app, "Edit profile")
+        XCTAssertTrue(app.textFields["profile-edit-first-name"].waitForExistence(timeout: 10), app.debugDescription)
+        for _ in 0..<4 where !day.waitForExistence(timeout: 2) || !day.isHittable { app.swipeUp() }
+        XCTAssertNotEqual(day.isSelected, wasOn, "the day was kept")
+        XCTAssertTrue(app.buttons["profile-edit-focus"].firstMatch.label.contains("Chest"), app.debugDescription)
+    }
+
+    /// Off until it is touched; the system is asked then, and the hour can be picked.
+    @MainActor
+    func testTheTrainingReminderIsOffUntilItIsWanted() throws {
+        let app = launch()
+        open(app, "Settings")
+        let workout = app.buttons["settings-workout"].firstMatch
+        for _ in 0..<4 where !workout.waitForExistence(timeout: 2) || !workout.isHittable { app.swipeUp() }
+        workout.tap()
+        let reminder = app.switches["training-reminder"].firstMatch
+        for _ in 0..<4 where !reminder.waitForExistence(timeout: 2) || !reminder.isHittable { app.swipeUp() }
+        XCTAssertEqual(reminder.value as? String, "0")
+        let knob = reminder.switches.firstMatch
+        (knob.exists ? knob : reminder).tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["training-reminder-time"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     @MainActor
     func testWeightChartAndAddingAMeasurement() throws {
         let app = launch()
