@@ -147,6 +147,9 @@ struct MainTabView: View {
                     workoutPresenter.summaryDone()
                     container.rewards.release()
                 }
+                #if DEBUG
+                .modifier(DebugWindow())
+                #endif
             } else if let model = workoutPresenter.model {
                 ActiveWorkoutView(model: model, presenter: workoutPresenter)
                     .barsOnPhoto(false)
@@ -272,6 +275,8 @@ struct MainTabView: View {
         .padding(.vertical, Spacing.sm)
         .background(DSColor.background.ignoresSafeArea())
         .dsAnimation(DSMotion.move, value: showsMiniBar)
+        // The keyboard covers the end of the bar; pushed up, the workout would lie over the lowest tab.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     /// The whole home-indicator inset under the icons leaves an oversized gap; on phones with a home indicator the bar

@@ -19,6 +19,9 @@ struct ExerciseDetailView: View {
     /// Status and navigation bar: the picture starts behind them.
     @State private var topInset: CGFloat = 0
     @State private var isUnderBars = true
+    @Environment(\.isWide) private var isWide
+    /// On wide windows the picture keeps to the column and the bar's buttons stand beside it.
+    private var hasPhotoBehindBars: Bool { isUnderBars && !isWide }
 
     var body: some View {
         Group {
@@ -80,7 +83,7 @@ struct ExerciseDetailView: View {
                     container.askCoach(LocalizedText.string("coach.ask.exercise %@", locale: locale, name))
                 } label: {
                     Image(systemName: "bubble.left.and.text.bubble.right")
-                        .foregroundStyle(isUnderBars ? .white : DSColor.accent)
+                        .foregroundStyle(hasPhotoBehindBars ? .white : DSColor.accent)
                 }
                 .accessibilityLabel("coach.ask.accessibility")
                 .accessibilityIdentifier("exercise-ask-coach")
@@ -92,7 +95,7 @@ struct ExerciseDetailView: View {
                         Button("exercise.detail.edit", systemImage: "pencil") { Task { await startEditing(model) } }
                         Button("exercise.detail.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
-                        Image(systemName: "ellipsis.circle").foregroundStyle(isUnderBars ? .white : DSColor.accent)
+                        Image(systemName: "ellipsis.circle").foregroundStyle(hasPhotoBehindBars ? .white : DSColor.accent)
                     }
                     .confirmationDialog("exercise.detail.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
                         Button("exercise.detail.delete", role: .destructive) {
@@ -137,7 +140,7 @@ struct ExerciseDetailView: View {
             }
             .environment(\.colorScheme, .dark)
             .onGeometryChange(for: Bool.self, of: { [topInset] in $0.frame(in: .global).maxY > topInset }, action: { isUnderBars = $0 })
-            .barsOnPhoto(isUnderBars)
+            .barsOnPhoto(hasPhotoBehindBars)
     }
 
     private func header(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {

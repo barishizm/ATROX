@@ -104,6 +104,7 @@ struct PhotoHero<Content: View>: View {
     /// The width of the words, where the page below keeps to a column.
     var column: CGFloat = .infinity
     @ViewBuilder let content: () -> Content
+    @Environment(\.isWide) private var isWide
     /// The bars at the top stand on the picture, so they are written in white in the light appearance too.
     @State private var isUnderBars = true
 
@@ -117,9 +118,11 @@ struct PhotoHero<Content: View>: View {
             .background {
                 GeometryReader { proxy in
                     HeroPicture(art: art, height: proxy.size.height + topInset)
-                        .visualEffect { view, proxy in
+                        .visualEffect { [isWide] view, proxy in
                             let frame = proxy.frame(in: .global), pull = max(0, frame.minY)
-                            return view.scaleEffect(1 + pull / max(frame.height, 1), anchor: .bottom)
+                            let stretch = 1 + pull / max(frame.height, 1)
+                            // Beside another column it only grows upwards.
+                            return view.scaleEffect(x: isWide ? 1 : stretch, y: stretch, anchor: .bottom)
                         }
                         .offset(y: -topInset)
                 }

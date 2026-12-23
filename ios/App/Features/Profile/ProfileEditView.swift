@@ -36,8 +36,8 @@ struct ProfileEditView: View {
                         .textContentType(.givenName)
                         .accessibilityIdentifier("profile-edit-first-name")
                 }
-                LabeledContent("onboarding.name.last") {
-                    TextField("", text: $edit.lastName).multilineTextAlignment(.trailing)
+                LabeledContent("profile.edit.lastName") {
+                    TextField("", text: $edit.lastName, prompt: Text("profile.edit.optional")).multilineTextAlignment(.trailing)
                         .textContentType(.familyName)
                         .accessibilityLabel("onboarding.name.last")
                 }

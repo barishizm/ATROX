@@ -5,8 +5,13 @@ import SwiftUI
 /// opened from elsewhere (a menu, a deep link) slides in as usual instead of growing out of nowhere.
 @MainActor
 final class ZoomLinks {
-    /// With the photograph on each card.
-    fileprivate var shown: [AnyHashable: TrainingArt] = [:]
+    /// With the photograph on each card, and which card it is: two pages may show the same day, and the one that leaves must
+    /// not take the entry of the one that came.
+    fileprivate var shown: [AnyHashable: (card: UUID, art: TrainingArt)] = [:]
+
+    fileprivate func left(_ id: AnyHashable, card: UUID) {
+        if shown[id]?.card == card { shown[id] = nil }
+    }
 }
 
 struct ZoomContext {
@@ -38,13 +43,14 @@ private struct ZoomSource: ViewModifier {
     let art: TrainingArt
     let radius: CGFloat
     @Environment(\.zoom) private var zoom
+    @State private var card = UUID()
 
     func body(content: Content) -> some View {
         if let zoom {
             content
                 .matchedTransitionSource(id: id, in: zoom.namespace) { $0.clipShape(.rect(cornerRadius: radius, style: .continuous)) }
-                .onAppear { zoom.links.shown[id] = art }
-                .onDisappear { zoom.links.shown[id] = nil }
+                .onAppear { zoom.links.shown[id] = (card, art) }
+                .onDisappear { zoom.links.left(id, card: card) }
         } else {
             content
         }
@@ -62,7 +68,7 @@ private struct ZoomPage<Page: View>: View {
         self.id = id
         self.zoom = zoom
         self.page = page()
-        _art = State(initialValue: zoom.links.shown[id])
+        _art = State(initialValue: zoom.links.shown[id]?.art)
     }
 
     var body: some View {

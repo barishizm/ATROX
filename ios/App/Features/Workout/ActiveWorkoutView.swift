@@ -191,7 +191,7 @@ struct ActiveWorkoutView: View {
                         Image(systemName: "plus").accessibilityHidden(true)
                         Text("workout.exercise.add")
                     }
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.headline).foregroundStyle(model.cards.isEmpty ? DSColor.onAccent : DSColor.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                     .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: Capsule())
                     .overlay(Capsule().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))

@@ -15,12 +15,14 @@ struct WorkoutSummaryView: View {
     @FocusState private var isWriting: Bool
     /// Status and navigation bar: the photograph starts behind them.
     @State private var topInset: CGFloat = 0
+    /// What can be read in one go on a wide window.
+    private static let column: CGFloat = 680
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
-                    PhotoHero(art: model.art, topInset: topInset, opening: 190) { header }
+                    PhotoHero(art: model.art, topInset: topInset, opening: 190, column: Self.column - 2 * Spacing.md) { header }
                     Group {
                         lifted
                         ForEach(model.reachedGoals) { goal in
@@ -39,6 +41,8 @@ struct WorkoutSummaryView: View {
                         coachComment
                     }
                     .padding(.horizontal, Spacing.md)
+                    .frame(maxWidth: Self.column, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
                 .padding(.bottom, Spacing.xl)
             }
@@ -106,6 +110,7 @@ struct WorkoutSummaryView: View {
         // Two short words side by side: at the largest text they shrink instead of breaking in the middle.
         .lineLimit(1).minimumScaleFactor(0.6)
         .padding(.horizontal, Spacing.md)
+        .frame(maxWidth: Self.column).frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm + 4)
         .background(alignment: .top) {
             DSColor.background.ignoresSafeArea()

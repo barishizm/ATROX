@@ -131,13 +131,20 @@ struct WorkoutRootView: View {
     }
 
     private func pinnedHeader(_ model: RoutineListModel) -> some View {
-        VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) { headerControls }
+        // White on the photograph in the light appearance too. On wide windows only the title stands on it.
+        let onPhoto: ColorScheme = showsPhoto(model) && !isScrolled ? .dark : colorScheme
+        let besidePhoto = isWide && !model.routines.isEmpty ? colorScheme : onPhoto
+        return VStack(spacing: Spacing.sm) {
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) {
+                Group { headerControls }.environment(\.colorScheme, besidePhoto)
+            }
+            .environment(\.colorScheme, onPhoto)
             if !model.routines.isEmpty {
                 HStack(spacing: Spacing.sm) {
                     CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
                     RankChip(size: HitTarget.minimum + 8)
                 }
+                .environment(\.colorScheme, besidePhoto)
             }
         }
         .padding(.horizontal, Spacing.md)
@@ -145,8 +152,6 @@ struct WorkoutRootView: View {
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.
         .padding(.bottom, Spacing.sm)
         .background { WorkoutHeaderFade().opacity(showsPhoto(model) && !isScrolled ? 0 : 1) }
-        // White on the photograph in the light appearance too.
-        .environment(\.colorScheme, showsPhoto(model) && !isScrolled ? .dark : colorScheme)
     }
 
     @ViewBuilder

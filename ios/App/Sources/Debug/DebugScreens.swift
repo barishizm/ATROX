@@ -102,7 +102,9 @@ struct DebugScreens {
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
         case "goals": await setTwoGoals()
-        case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
+        case "live":
+            for _ in 0..<60 where DebugShowcase.isOn && container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+            if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
         case "live-play":
             guard let day else { return }
             await presenter.start(routineId: routine.id, dayId: day.id, container: container)

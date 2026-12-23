@@ -9,17 +9,22 @@ struct DebugWindow: ViewModifier {
         return parts.count == 2 ? CGSize(width: parts[0], height: parts[1]) : nil
     }()
 
+    static let origin: CGFloat? = UserDefaults.standard.string(forKey: "debug-window-x").flatMap(Double.init).map { CGFloat($0) }
+
     func body(content: Content) -> some View {
         if let size = Self.size {
             GeometryReader { proxy in
-                let scale = min(proxy.size.width / size.width, proxy.size.height / size.height)
+                // Scaled down to be looked at whole; with `-debug-window-x N` at its real size from N on, where positions on the
+                // screen (and the keyboard) are what they would be. `duo.sh` puts such pictures together.
+                let scale = Self.origin == nil ? min(proxy.size.width / size.width, proxy.size.height / size.height) : 1
                 content
                     .environment(\.horizontalSizeClass, size.width > 600 ? .regular : .compact)
                     .frame(width: size.width, height: size.height)
                     .clipped()
                     .scaleEffect(scale, anchor: .topLeading)
                     .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: Self.origin == nil ? .top : .topLeading)
+                    .offset(x: -(Self.origin ?? 0))
             }
             .ignoresSafeArea()
             .statusBarHidden()
