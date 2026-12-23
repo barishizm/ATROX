@@ -121,7 +121,10 @@ private let bench = ExerciseRef.catalog("barbell_bench_press")
         let session = env.session()
         try await session.startEmpty()
         let exerciseId = try await session.addExercise(bench)
+        // It opens with as many sets as last time: one.
+        try await session.addSet(to: exerciseId)
         let ids = try #require(session.exercise(exerciseId)?.sets.map(\.id))
+        try #require(ids.count == 2)
         for (id, kg) in zip(ids, [102.5, 110]) {
             try await session.setWeight(id, kg: kg)
             try await session.setReps(id, reps: 5)

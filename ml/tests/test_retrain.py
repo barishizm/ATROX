@@ -188,7 +188,8 @@ def test_sanity_gate_flags_bad_kappa(base, cfg):
     bad = copy.deepcopy(p)
     bad.calibration = copy.deepcopy(p.calibration)
     bad.calibration["kappa"]["gym"]["M"] = 9.0
-    g = gates.sanity_gate(np.array([50.0]), gates.Candidate(bad, cat, model), [1.0, 3.5], [], 4)
+    g = gates.sanity_gate(np.array([50.0]), gates.Candidate(bad, cat, model),
+                          cfg["calibration"]["kappa_bounds"], [], 4)
     assert not g.passed and any("kappa" in x for x in g.detail["problems"])
 
 

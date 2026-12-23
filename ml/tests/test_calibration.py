@@ -225,6 +225,25 @@ def test_tested_cohorts_sit_in_the_middle_of_the_gym_scale():
     assert 42 <= float(np.mean(pct)) <= 58
 
 
+def test_every_population_is_wider_in_kg_than_the_competitors():
+    """κ, z'yi çarpar ve yarışmacı modelinin alt kuyruğu uzundur; beklenti kg yayılımındadır."""
+    from gymml.calibration.reference import ModelReference
+    from gymml.calibration.run import ANCHOR_TABLES
+
+    ref = ModelReference.from_tables(ANCHOR_TABLES)
+    cal = F.fit(load_anchors(ANCHORS), ref)
+
+    def spread(pop: str, sex: str, lift: str) -> float:
+        bw = F.REL_BODYWEIGHT[sex]
+        lo, hi = (cal.quantile_kg(ref, pop, sex, lift, REF_BAND, bw, p) for p in (20, 80))
+        return float(np.log(hi / lo))
+
+    for sex in ("M", "F"):
+        for lift in LIFTS:
+            assert spread("general", sex, lift) > spread("competitor", sex, lift), (sex, lift)
+            assert spread("gym", sex, lift) > spread("general", sex, lift), (sex, lift)
+
+
 def test_quantile_and_percentile_are_inverse():
     cal = _true_cal()
     for p in (5, 30, 50, 80, 97):
