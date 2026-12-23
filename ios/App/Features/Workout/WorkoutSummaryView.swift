@@ -8,6 +8,8 @@ import SwiftUI
 struct WorkoutSummaryView: View {
     @Bindable var model: WorkoutSummaryModel
     let done: () -> Void
+    /// Closes the summary and opens the diary.
+    var openDiary: () -> Void = {}
     @Environment(\.locale) private var locale
     @State private var isSaving = false
     @State private var showsShare = false
@@ -34,6 +36,7 @@ struct WorkoutSummaryView: View {
                         if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
                             WorkoutRewardCard(change: reward, rank: rank, hasRecords: !model.recordRows.isEmpty)
                         }
+                        if !model.after.isEmpty { WorkoutNextSection(after: model.after) { save(then: openDiary) } }
                         musclesSection
                         comparisonSection
                         feelingSection
@@ -94,17 +97,20 @@ struct WorkoutSummaryView: View {
         if !model.recordRows.isEmpty { burst += 1 }
     }
 
+    private func save(then leave: @escaping () -> Void) {
+        guard !isSaving else { return }
+        isSaving = true
+        Task {
+            if await model.save() { leave() }
+            isSaving = false
+        }
+    }
+
     private var dock: some View {
         HStack(spacing: Spacing.sm + 4) {
             SecondaryButton("share.action", systemImage: "square.and.arrow.up") { showsShare = true }
                 .accessibilityIdentifier("summary-share")
-            PrimaryButton("summary.done", isLoading: isSaving) {
-                isSaving = true
-                Task {
-                    if await model.save() { done() }
-                    isSaving = false
-                }
-            }
+            PrimaryButton("summary.done", isLoading: isSaving) { save(then: done) }
             .accessibilityIdentifier("summary-done")
         }
         // Two short words side by side: at the largest text they shrink instead of breaking in the middle.

@@ -87,7 +87,7 @@ struct UnderAgeView: View {
                 .foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
             Spacer()
-            SecondaryButton("onboarding.blocked.change", action: changeDate)
+            SecondaryButton("onboarding.blocked.change") { changeDate() }
                 .accessibilityIdentifier("onboarding-blocked-change")
             if let signOut {
                 Button("account.signOut", action: signOut)

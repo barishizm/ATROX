@@ -121,7 +121,7 @@ struct FirstProgramView: View {
                     .accessibilityIdentifier("onboarding-save-error")
             }
             if model.hasProgram {
-                PrimaryButton("onboarding.continue", action: done).accessibilityIdentifier("onboarding-program-continue")
+                PrimaryButton("onboarding.continue") { done() }.accessibilityIdentifier("onboarding-program-continue")
             } else {
                 PrimaryButton("onboarding.program.start", isLoading: templates.isInstalling) { Task { await install(templates, template) } }
                     .accessibilityIdentifier("onboarding-program-start")

@@ -146,9 +146,9 @@ struct MainTabView: View {
         // However the workout screen goes away, moments held for its summary are let go.
         .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: workoutClosed) {
             if let summary = workoutPresenter.summary {
-                WorkoutSummaryView(model: summary) {
-                    workoutPresenter.summaryDone()
-                    container.rewards.release()
+                WorkoutSummaryView(model: summary, done: summaryDone) {
+                    selection = .nutrition
+                    summaryDone()
                 }
                 #if DEBUG
                 .modifier(DebugWindow())
@@ -311,6 +311,11 @@ struct MainTabView: View {
         for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
             keyboardVisible = false
         }
+    }
+
+    private func summaryDone() {
+        workoutPresenter.summaryDone()
+        container.rewards.release()
     }
 
     /// However the workout screen went away: held moments play, and a good workout may end with the rating question.

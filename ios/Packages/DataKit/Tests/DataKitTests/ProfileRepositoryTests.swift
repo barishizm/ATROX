@@ -119,7 +119,9 @@ import Testing
     }
 
     @Test func onlyColumnsTheServerHasAreSent() throws {
-        let sent = try SyncCoding.encode(UserProfile(userId: testUser, input: input()).makeDTO())
+        var input = self.input()
+        input.lastName = nil
+        let sent = try SyncCoding.encode(UserProfile(userId: testUser, input: input).makeDTO())
         #expect(sent.keys.contains("focus_muscles") == ServerSchema.hasTrainingPlanColumns)
         #expect(sent.keys.contains("training_days") == ServerSchema.hasTrainingPlanColumns)
         #expect(sent["last_name"] == .null, "a known column that is empty is still cleared")

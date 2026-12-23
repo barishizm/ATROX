@@ -83,7 +83,7 @@ struct MealEstimateView: View {
                 Text("nutrition.analyzing").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
             Text("nutrition.analyzing.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-            SecondaryButton(photo == nil ? "nutrition.error.edit" : "camera.retake", systemImage: "arrow.counterclockwise", action: onAgain)
+            SecondaryButton(photo == nil ? "nutrition.error.edit" : "camera.retake", systemImage: "arrow.counterclockwise") { onAgain() }
                 .accessibilityIdentifier("estimate-again")
         }
         .frame(maxWidth: .infinity)
@@ -277,12 +277,12 @@ private struct EstimateFailure: View {
             Text(texts.message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             VStack(spacing: Spacing.sm) {
                 switch error {
-                case .quotaExceeded(let limit): if (limit ?? 0) <= 3 { PrimaryButton("paywall.seePro", action: onPro) }
+                case .quotaExceeded(let limit): if (limit ?? 0) <= 3 { PrimaryButton("paywall.seePro") { onPro() } }
                 case .notFood: again(primary: true)
-                case .consentRequired: PrimaryButton("nutrition.error.consent.again", action: onAgree)
-                default: PrimaryButton("common.retry", systemImage: "arrow.clockwise", action: onRetry).accessibilityIdentifier("estimate-retry")
+                case .consentRequired: PrimaryButton("nutrition.error.consent.again") { onAgree() }
+                default: PrimaryButton("common.retry", systemImage: "arrow.clockwise") { onRetry() }.accessibilityIdentifier("estimate-retry")
                 }
-                SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil", action: onManual).accessibilityIdentifier("estimate-manual")
+                SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { onManual() }.accessibilityIdentifier("estimate-manual")
                 if error != .notFood { again(primary: false) }
             }
         }
@@ -294,9 +294,9 @@ private struct EstimateFailure: View {
     @ViewBuilder private func again(primary: Bool) -> some View {
         let title: LocalizedStringKey = isPhoto ? "camera.retake" : "nutrition.error.edit"
         if primary {
-            PrimaryButton(title, systemImage: isPhoto ? "camera.fill" : "pencil", action: onAgain).accessibilityIdentifier("estimate-again")
+            PrimaryButton(title, systemImage: isPhoto ? "camera.fill" : "pencil") { onAgain() }.accessibilityIdentifier("estimate-again")
         } else {
-            SecondaryButton(title, systemImage: isPhoto ? "camera.fill" : "pencil", action: onAgain).accessibilityIdentifier("estimate-again")
+            SecondaryButton(title, systemImage: isPhoto ? "camera.fill" : "pencil") { onAgain() }.accessibilityIdentifier("estimate-again")
         }
     }
 }

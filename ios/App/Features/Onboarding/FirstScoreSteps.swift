@@ -281,7 +281,7 @@ struct FirstScoreRevealView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { show(.named) }
                 .task { await play() }
-                PrimaryButton("onboarding.result.continue", action: proceed)
+                PrimaryButton("onboarding.result.continue") { proceed() }
                     .accessibilityIdentifier("onboarding-result-continue")
                     .padding(.horizontal, Spacing.lg)
                     .padding(.bottom, Spacing.md)

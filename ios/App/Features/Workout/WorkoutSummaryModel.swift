@@ -29,6 +29,9 @@ final class WorkoutSummaryModel {
     /// What it did to the Strength Score; nil until the new score has been worked out, or without a profile to score.
     var scoreChange: ScoreChange?
 
+    /// What follows: the next workout and today's protein.
+    var after = AfterWorkout()
+
     struct ReachedGoal: Identifiable, Equatable {
         let id: String
         let name: String

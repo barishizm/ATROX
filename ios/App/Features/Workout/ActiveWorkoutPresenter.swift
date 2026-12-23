@@ -117,6 +117,7 @@ final class ActiveWorkoutPresenter {
         // Complete before it is shown, so nothing slides in and pushes the rest of the page down.
         made?.reward = container.rewards.lastChange
         made?.rank = container.rewards.snapshot.rank
+        made?.after = await container.afterWorkout(workout)
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
         if let made { followScore(of: made, workout: workout, names: names, before: before, container: container) }
         summary = made
