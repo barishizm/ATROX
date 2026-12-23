@@ -34,11 +34,7 @@ final class CameraModel {
     /// Runs the camera until the surrounding task ends.
     func run() async {
         guard await Self.hasAccess() else { state = .denied; return }
-        guard !ScriptedCamera.isOn else {
-            traits = .init(hasTorch: true, canFlip: true, zooms: [0.5, 1, 2], maxZoom: 6)
-            state = .running
-            return
-        }
+        guard !ScriptedCamera.isOn else { return await start() }
         let events = engine.listen()
         await start()
         for await event in events {
@@ -53,6 +49,11 @@ final class CameraModel {
     }
 
     func start() async {
+        guard !ScriptedCamera.isOn else {
+            traits = .init(hasTorch: true, canFlip: true, zooms: [0.5, 1, 2], maxZoom: 6)
+            state = .running
+            return
+        }
         guard let found = await engine.start(isFront ? .front : .back) else { state = .failed; return }
         traits = found
         state = .running
@@ -60,6 +61,8 @@ final class CameraModel {
 
     func stop() {
         torchOn = false
+        // Until it runs again there is no photo to take.
+        if state == .running || state == .interrupted { state = .starting }
         engine.stop()
     }
 
