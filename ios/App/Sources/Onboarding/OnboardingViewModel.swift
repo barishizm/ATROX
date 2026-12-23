@@ -136,6 +136,8 @@ final class OnboardingViewModel {
         }
         guard !isSaving, let index = steps.firstIndex(of: draft.step), index > 0 else { return }
         isMovingForward = false
+        // Turned to and left again: under 16 the date is not kept either.
+        if draft.step == .birthDate, birthDateCheck == .tooYoung { draft.birthDate = nil }
         draft.step = steps[index - 1]
         persist()
     }

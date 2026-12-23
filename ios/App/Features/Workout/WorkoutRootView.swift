@@ -51,6 +51,8 @@ struct WorkoutRootView: View {
         }
         // Programs that came with a sync or from the coach.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
+        // A new day opens on itself, not on the weekday picked yesterday.
+        .onChange(of: container.today) { pickedWeekday = nil }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
         .screenIdentifier("workout-root")

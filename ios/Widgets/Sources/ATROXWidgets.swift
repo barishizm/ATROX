@@ -145,8 +145,8 @@ struct TodayWorkoutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
             TodayWorkoutView(entry: entry)
-                .widgetURL(entry.snapshot?.next.map { WidgetLink.startWorkout($0) } ?? WidgetLink.tab("workout"))
-                .containerBackground(for: .widget) { DayPhoto(art: entry.state == .signedOut ? nil : entry.snapshot?.next?.art) }
+                .widgetURL(entry.next.map { WidgetLink.startWorkout($0) } ?? WidgetLink.tab("workout"))
+                .containerBackground(for: .widget) { DayPhoto(art: entry.state == .signedOut ? nil : entry.next?.art) }
         }
         .configurationDisplayName("widget.today.name")
         .description("widget.today.description")
@@ -194,7 +194,7 @@ struct TodayWorkoutView: View {
     let entry: SnapshotEntry
     @Environment(\.widgetFamily) private var family
 
-    private var day: WidgetSnapshot.PlannedDay? { entry.snapshot?.next }
+    private var day: WidgetSnapshot.PlannedDay? { entry.next }
 
     var body: some View {
         Group {

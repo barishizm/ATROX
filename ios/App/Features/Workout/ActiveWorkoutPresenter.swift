@@ -12,6 +12,8 @@ final class ActiveWorkoutPresenter {
     /// A restored workout that nobody touched for hours: the shell asks whether to finish or discard it.
     var asksAboutStaleWorkout = false
     private var askedAt: Date?
+    @ObservationIgnored private var preparing: Task<Void, Never>?
+    @ObservationIgnored private var isRepeating = false
     /// The program day a link or shortcut pointed to no longer exists.
     var routineUnavailable = false
     /// The workout could not be started for another reason (the store refused it).
@@ -24,10 +26,17 @@ final class ActiveWorkoutPresenter {
 
     /// Loads the shared session (restoring a workout that survived an app kill). Safe to call repeatedly.
     func prepare(container: AppContainer) async {
+        // The launch and a link can both ask: the second waits for the same model instead of making another one.
+        if let preparing { return await preparing.value }
         guard model == nil else { return }
-        model = await container.makeActiveWorkoutModel()
-        await model?.load()
-        checkStale()
+        let task = Task {
+            model = await container.makeActiveWorkoutModel()
+            await model?.load()
+            checkStale()
+        }
+        preparing = task
+        await task.value
+        preparing = nil
     }
 
     /// At launch and whenever the app comes back: a workout left open overnight is finished at its last set, not at the
@@ -72,6 +81,10 @@ final class ActiveWorkoutPresenter {
     /// "Repeat" from the history: starts a copy of a finished workout. False when a workout is already running or the
     /// copy could not be started.
     func startRepeating(_ workout: WorkoutSnapshot, container: AppContainer) async -> Bool {
+        // A second touch while the first is being answered.
+        guard !isRepeating, !isPresented else { return true }
+        isRepeating = true
+        defer { isRepeating = false }
         await prepare(container: container)
         guard let model, !model.isActive else { return false }
         do { try await model.session.startRepeating(workout) } catch { return false }

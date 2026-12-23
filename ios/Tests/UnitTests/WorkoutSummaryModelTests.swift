@@ -281,6 +281,18 @@ private final class Clock: @unchecked Sendable {
         #expect(wrapped?.name == "Push" && wrapped?.date == calendar.date(byAdding: .day, value: 7, to: today))
     }
 
+    /// Wednesday's workout that ends after midnight: Thursday's is still ahead. Finished on Saturday, Friday's is over.
+    @Test func afterMidnightTheNewDaysWorkoutIsNext() async throws {
+        let routine = try await program()
+        let (push, pull) = (try day("Push", of: routine), try day("Pull", of: routine))
+        let after = try #require(calendar.date(byAdding: .day, value: 1, to: today))
+        let next = AfterWorkout.next(routines: [routine], week: [4: push, 5: pull], done: push, today: today, now: after, calendar: calendar)
+        #expect(next?.name == "Pull" && next?.date == after)
+        let late = try #require(calendar.date(byAdding: .day, value: 3, to: today))
+        let over = AfterWorkout.next(routines: [routine], week: [4: push, 6: pull], done: push, today: today, now: late, calendar: calendar)
+        #expect(over?.name == "Push")
+    }
+
     @Test func aDayWithoutExercisesIsNotAWorkout() async throws {
         let routine = try await program()
         let (push, rest) = (try day("Push", of: routine), try day("Rest", of: routine))
