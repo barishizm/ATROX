@@ -24,3 +24,8 @@ Süreler, işin commit edildiği anda başlangıçtan bu yana geçen dakikadır.
 - **135 dk, süreli set (X6):** Plank ve benzerleri saniyeyle yazılıyor; göç, senkron ve testler yazıldı, bayrak kapalı (D39).
 - **135 dk, CI bulguları:** Aynı saniyede başlayan 30'dan çok antrenman geçmişte sayfalamayı durduruyordu. Kurulumdaki çift dokunuş koruması yavaş
   telefonda gerçek dokunuşu da yutuyordu; şimdi yalnızca sayfayı ikinci kez çeviren dokunuş sayılmıyor.
+- **145 dk, küçükler:** Bir set iki rekor kırınca aynı satır iki kez yazıyordu. Antrenman açıkken Bugün'deki büyük düğme "Antrenmana dön" oldu.
+  Dinlenme ayarları bir araya geldi, düğme yazıları tek biçimde.
+- **147 dk, logo (senin isteğin):** Uygulama ikonu yeni logo; açık, koyu ve renkli ana ekran görünümleri var (D41).
+- **154 dk, dönen logo (senin isteğin):** Açılışta maskot yerine logo; yüklenirken dönen yuvarlak yerine arka plansız logo dönüyor (D41).
+- **155 dk, çökme:** Süreli set değişikliği sayı tuş takımının ± düğmesini çökertiyordu. Yayına çıkmadan CI yakaladı, düzeltildi.
