@@ -63,6 +63,15 @@ altında ve BMI 18,5'in altında açık verilmez. Ekranda bunların tahmin oldu�
 6. iPhone Duo: katlarken kamera ve kurulum sayfaları.
 7. Sandbox'ta satın alma ve geri yükleme.
 
+## CI durumu
+
+Son kod commit'i `0d04a6f`: PR'daki 17 kontrolün hepsi yeşil (iOS derleme, 692 uygulama birim testi, paket testleri, beş arayüz işi, veritabanı,
+Edge Functions, ML, StrengthKit Linux, SwiftLint, gizli anahtar taraması, web). İkinci denemede geçen test yok; atlananlar yalnızca görüntü
+çeken `ScreenTourUITests`. Yeniden görmek için: `gh pr checks 139`.
+
+CI ve son incelemeler bu turda şunları yakaladı, düzeltildi: iki telefonda sonraki ayarın geri alınması, aramadan sonra "duraklatıldı"da kalabilen
+kamera, elle yazılan barkodun yanıtının kaybolması, büyük yazıda kesilen düğmeler.
+
 ## Doğrulanamayanlar
 
 - Gerçek kamera, gerçek yapay zekâ analizi, gerçek sunucu, bildirimlerin gerçek saatinde gelmesi. Simülatörde çizilmiş kare, örnek tahmin
