@@ -234,8 +234,10 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
         #expect(reached.hasReachedGoal && reached.progress(weightKg: 71) == 1)
         #expect(TargetKeeper.updated(reached, input: person(weight: 70.6), now: now) == nil)
         #expect(TargetKeeper.updated(reached, input: person(weight: 71.9), now: now) == nil)
-        let keptOn = try #require(TargetKeeper.updated(reached, input: person(weight: 69.8, minutes: 60), now: now))
-        #expect(keptOn.hasReachedGoal && TargetKeeper.reasons(for: keptOn).first != .goalReached, "said once")
+        var seen = reached
+        seen.basis.change = nil
+        let keptOn = try #require(TargetKeeper.updated(seen, input: person(weight: 70.6, minutes: 60), now: now))
+        #expect(keptOn.hasReachedGoal && !TargetKeeper.reasons(for: keptOn).contains(.goalReached), "said once")
         let back = try #require(TargetKeeper.updated(reached, input: person(weight: 72.5), now: now))
         #expect(!back.hasReachedGoal && back.basis.values.calories < reached.basis.values.calories - 300)
         #expect(back.energy.values == back.basis.values && reached.energy.values == reached.basis.values)

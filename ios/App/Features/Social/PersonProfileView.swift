@@ -42,7 +42,7 @@ struct PersonProfileView: View {
         case .notFound:
             EmptyState(systemImage: "person.slash", title: "social.invite.notfound.title", message: "social.invite.notfound")
         case .needsProfile:
-            VStack { if let social { SocialJoinCard(model: social).padding(Spacing.md) }; Spacer() }
+            Group { if let social { SocialProfileForm(model: social, isNew: true, isEmbedded: true) } else { LoadingState() } }
                 .task(id: social?.phase) {
                     guard let social else { return }
                     await social.load()

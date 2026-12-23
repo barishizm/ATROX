@@ -42999,6 +42999,40 @@
           }
         }
       }
+    },
+    "muscles.detail.rested" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not trained in four weeks"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dört haftada çalışmadı"
+          }
+        }
+      }
+    },
+    "muscles.detail.rested.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding one of these to your program is enough. Its weekly chart starts here with the first set you log."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programına bunlardan birini eklemek yeter. Kaydettiğin ilk setle birlikte haftalık grafiği burada başlar."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

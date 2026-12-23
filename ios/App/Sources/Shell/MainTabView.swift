@@ -202,6 +202,7 @@ struct MainTabView: View {
                         .readableWidth()
                     }
             }
+            .environment(\.opensWorkoutRoutes, false)
             .id(locale.identifier)
         case .coach:
             NavigationStack(path: $coach.path) {
@@ -230,11 +231,14 @@ struct MainTabView: View {
         }
     }
 
+    /// The page where Pro is bought has one thing to do and needs the room; its back button leads out.
+    private var isBuying: Bool { selection == .profile && profile.path.last == .paywall }
+
     /// The mini workout bar (while a workout runs in the background) over the tab row, on a background that fades
     /// out upwards instead of ending in a line.
     @ViewBuilder
     private var bottomBar: some View {
-        if !keyboardVisible {
+        if !keyboardVisible, !isBuying {
             VStack(spacing: Spacing.sm) {
                 if showsMiniBar, let model = workoutPresenter.model {
                     MiniWorkoutBar(model: model) { workoutPresenter.resume() }

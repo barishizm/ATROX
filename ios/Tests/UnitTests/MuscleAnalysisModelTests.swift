@@ -52,4 +52,17 @@ import Testing
         #expect(back?.members.map(\.muscle) == [.lats, .middleBack, .traps])
         #expect(groups.first { $0.bucket == .chest }?.sets == 0)
     }
+
+    /// Four weeks of zeros are no chart; the page names exercises, and stops doing so with the first set.
+    @Test func anUntrainedMuscleIsToldApartFromATrainedOne() async throws {
+        let store = try DataStore.inMemory()
+        let user = UUID()
+        let service = ScoreService(modelContainer: store, scoringModel: { nil })
+        let model = MuscleDetailModel(
+            muscle: .chest, userId: user, service: service, stats: TrainingStats(modelContainer: store),
+            center: ScoreCenter(service: service, updater: nil), names: { [:] }
+        ) { muscle in [InsightActions.Suggestion(id: muscle.rawValue, name: "Bench press")] }
+        await model.load()
+        #expect(model.isRested && model.suggestions.map(\.id) == ["chest"])
+    }
 }

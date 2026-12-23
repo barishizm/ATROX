@@ -8,6 +8,8 @@ import SwiftUI
 struct SocialProfileForm: View {
     @Bindable var model: SocialModel
     let isNew: Bool
+    /// Part of a page that goes on by itself once there is a profile, instead of a sheet that closes.
+    var isEmbedded = false
     @Environment(\.dismiss) private var dismiss
     @State private var username = ""
     @State private var displayName = ""
@@ -27,6 +29,11 @@ struct SocialProfileForm: View {
 
     var body: some View {
         WorkoutForm {
+            if isEmbedded {
+                Section {
+                    Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).listRowBackground(Color.clear)
+                }
+            }
             Section {
                 VStack(spacing: Spacing.md) {
                     AvatarView(avatar: avatar, size: 112, localImage: pendingPhoto?.preview)
@@ -91,10 +98,12 @@ struct SocialProfileForm: View {
         .navigationTitle(isNew ? "social.form.title.new" : "social.form.title.edit")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden)
+            if !isEmbedded {
+                ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+                    .sharedBackgroundVisibility(.hidden)
+            }
             ToolbarItem(placement: .confirmationAction) {
-                Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data) { dismiss() } } }
+                Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data), !isEmbedded { dismiss() } } }
                     .disabled(!canSave).accessibilityIdentifier("social-save")
             }
             .sharedBackgroundVisibility(.hidden)

@@ -133,6 +133,8 @@ final class MuscleDetailModel {
     private(set) var last7Days = 0.0
     private(set) var change: Double?
     private(set) var names: [String: String] = [:]
+    /// What to do for a muscle nothing trained lately.
+    private(set) var suggestions: [InsightActions.Suggestion] = []
 
     let muscle: Muscle
     let userId: UUID
@@ -140,10 +142,11 @@ final class MuscleDetailModel {
     @ObservationIgnored private let stats: TrainingStats
     @ObservationIgnored private let center: ScoreCenter
     @ObservationIgnored private let nameProvider: @Sendable () async -> [String: String]
+    @ObservationIgnored private let suggest: (Muscle) async -> [InsightActions.Suggestion]
 
     init(
         muscle: Muscle, userId: UUID, service: ScoreService, stats: TrainingStats, center: ScoreCenter,
-        names: @escaping @Sendable () async -> [String: String]
+        names: @escaping @Sendable () async -> [String: String], suggest: @escaping (Muscle) async -> [InsightActions.Suggestion] = { _ in [] }
     ) {
         self.muscle = muscle
         self.userId = userId
@@ -151,6 +154,7 @@ final class MuscleDetailModel {
         self.stats = stats
         self.center = center
         nameProvider = names
+        self.suggest = suggest
     }
 
     func load() async {
@@ -161,10 +165,14 @@ final class MuscleDetailModel {
         let population = center.overview?.population ?? .gym
         change = await stats.muscleChanges(userId: userId, population: population)[muscle.rawValue]
         detail = await service.muscleDetail(userId: userId, muscle: muscle.rawValue)
+        suggestions = isRested ? await suggest(muscle) : []
         isLoading = false
     }
 
     var score: Double? { detail?.score?.score }
+
+    /// Not trained in the four weeks the page shows.
+    var isRested: Bool { weeklySets.allSatisfy { $0 == 0 } }
 
     /// Weeks oldest → newest, labelled by how many weeks ago they ended (3, 2, 1, 0).
     var weeklyBars: [(weeksAgo: Int, sets: Double)] {

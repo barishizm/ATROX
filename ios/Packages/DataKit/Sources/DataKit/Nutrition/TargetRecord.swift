@@ -29,8 +29,11 @@ public struct TargetRecord: Sendable, Equatable {
         public var old: NutritionTargetValues
         public var oldInput: EnergyPlanner.Input
         public var at: Date
+        /// The goal weight had been reached before this change already.
+        public var wasReached: Bool?
 
-        public init(old: NutritionTargetValues, oldInput: EnergyPlanner.Input, at: Date) {
+        public init(old: NutritionTargetValues, oldInput: EnergyPlanner.Input, at: Date, wasReached: Bool? = nil) {
+            self.wasReached = wasReached
             self.old = old
             self.oldInput = oldInput
             self.at = at
@@ -122,7 +125,10 @@ public enum TargetKeeper {
         let isReached = isKept || new.guards.contains(.goalReached)
         guard (isReached && !record.hasReachedGoal) || abs(new.values.calories - old.values.calories) >= smallestChange else { return nil }
         // Two moves before the first was seen are told as one.
-        let change = TargetRecord.Change(old: old.change?.old ?? old.values, oldInput: old.change?.oldInput ?? old.input, at: now)
+        let change = TargetRecord.Change(
+            old: old.change?.old ?? old.values, oldInput: old.change?.oldInput ?? old.input, at: now,
+            wasReached: old.change.map(\.wasReached) ?? old.reached
+        )
         var record = record
         record.basis = .init(input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil)
         return record
@@ -139,9 +145,10 @@ public enum TargetKeeper {
 
     /// The reasons, the one that moved the target most first.
     public static func reasons(for record: TargetRecord) -> [TargetChangeReason] {
-        guard let old = record.basis.change?.oldInput else { return [] }
+        guard let change = record.basis.change else { return [] }
+        let old = change.oldInput
         let new = record.basis.input
-        let wasReached = EnergyPlanner.plan(for: old, wanting: record.plan).guards.contains(.goalReached)
+        let wasReached = change.wasReached == true
         // Both sides of the change kept the weight: the deficit of the plan had no part in it.
         let wanted = wasReached && record.hasReachedGoal ? WeightPlan(direction: .maintain) : record.plan
         func effect(_ change: (inout EnergyPlanner.Input) -> Void) -> Int {

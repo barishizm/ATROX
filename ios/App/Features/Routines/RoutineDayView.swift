@@ -219,7 +219,7 @@ struct RoutineDayView: View {
     }
 
     /// About 45 s of work per set plus the rest between sets (90 s when a target has none).
-    static func estimatedMinutes(_ day: RoutineDaySnapshot) -> Int {
+    nonisolated static func estimatedMinutes(_ day: RoutineDaySnapshot) -> Int {
         let seconds = day.exercises.reduce(0) { $0 + $1.input.targetSets * (45 + ($1.input.restSeconds ?? 90)) }
         return Int((Double(seconds) / 60).rounded())
     }

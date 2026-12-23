@@ -27,6 +27,8 @@ struct MuscleDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .howItWorksButton()
         .task { await prepare() }
+        // The page stays open behind the other tabs while a workout is logged.
+        .onChange(of: container.dataRevision) { Task { await model?.load() } }
         .screenIdentifier("muscle-detail-root")
     }
 
@@ -34,8 +36,8 @@ struct MuscleDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 hero(model)
-                weeklySection(model)
-                contributionsSection(model)
+                if model.isRested { restedSection(model) } else { weeklySection(model) }
+                if !model.isRested || model.detail?.contributions.isEmpty == false { contributionsSection(model) }
             }
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.sm)
@@ -78,6 +80,39 @@ struct MuscleDetailView: View {
         guard let change, abs(change) >= 0.5 else { return "—" }
         let value = Int(change.rounded())
         return value > 0 ? "+\(value)" : "\(value)"
+    }
+
+    /// Four weeks without a set: a chart of zeros says nothing, an exercise does.
+    private func restedSection(_ model: MuscleDetailModel) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            WorkoutSectionTitle("muscles.detail.rested")
+            Text("muscles.detail.rested.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !model.suggestions.isEmpty {
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(model.suggestions) { suggestion in
+                            if suggestion.id != model.suggestions.first?.id { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
+                            NavigationLink(value: AnalysisRoute.exerciseDetail(catalogId: suggestion.id)) {
+                                HStack(spacing: Spacing.md) {
+                                    ExerciseThumbnail(fileName: suggestion.thumbnail, size: 56)
+                                    Text(verbatim: suggestion.name).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: Spacing.sm)
+                                    Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold))
+                                        .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+                                }
+                                .padding(Spacing.md)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(RowPressStyle())
+                            .accessibilityIdentifier("muscle-suggestion")
+                        }
+                    }
+                }
+            }
+        }
+        .screenIdentifier("muscle-rested")
     }
 
     // MARK: Weekly volume

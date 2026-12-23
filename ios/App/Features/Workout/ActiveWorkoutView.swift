@@ -98,6 +98,7 @@ struct ActiveWorkoutView: View {
                 }
             }
         }
+        .environment(\.isInLiveWorkout, true)
         .task { await model.load() }
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }

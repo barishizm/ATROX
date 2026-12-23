@@ -197,6 +197,12 @@ private func ago(_ days: Int) -> Date { now.addingTimeInterval(-Double(days) * 8
         #expect(picked == ["row", "pullup", "shrug"])
     }
 
+    /// The first suggestion is one people know, not the one that starts with A.
+    @Test func whatMostPeopleDoComesFirst() {
+        let items = [item("a-rare-chest-exercise", ["chest"]), item("barbell-bench-press-medium-grip", ["chest"])]
+        #expect(InsightSuggestions.pick(from: items, muscles: ["chest"], limit: 1).map(\.id) == ["barbell-bench-press-medium-grip"])
+    }
+
     @Test func respectsExcludesLimitAndEmptyTargets() {
         let items = [item("row", ["lats"]), item("pullup", ["lats"]), item("pulldown", ["lats"])]
         #expect(InsightSuggestions.pick(from: items, muscles: ["lats"], exclude: ["row"], limit: 1).map(\.id) == ["pulldown"])

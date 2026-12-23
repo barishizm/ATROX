@@ -2,7 +2,7 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Search by username and share my invite link. Joining comes first when I have no public profile.
+/// Search by username and share my invite link. Without a public profile the page is the form for one, then the search.
 struct FindPeopleView: View {
     @Environment(\.locale) private var locale
     @Environment(AppContainer.self) private var container
@@ -29,7 +29,8 @@ struct FindPeopleView: View {
         switch model.phase {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "social.error.generic") { Task { await model.load() } }
-        case .off: VStack { SocialJoinCard(model: model).padding(Spacing.md); Spacer() }
+        // The invitation was on the page before; here it is the form itself.
+        case .off: SocialProfileForm(model: model, isNew: true, isEmbedded: true)
         case .on: search(model)
         }
     }

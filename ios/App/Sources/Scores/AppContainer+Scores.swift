@@ -74,7 +74,10 @@ extension AppContainer {
               let context = await makeHistoryContext() else { return nil }
         return MuscleDetailModel(
             muscle: muscle, userId: context.userId, service: service, stats: TrainingStats(modelContainer: modelContainer),
-            center: center, names: context.loadNames
+            center: center, names: context.loadNames,
+            suggest: { [weak self] muscle in
+                await self?.insightSuggestions(muscles: [muscle.rawValue], limit: 3) ?? []
+            }
         )
     }
 

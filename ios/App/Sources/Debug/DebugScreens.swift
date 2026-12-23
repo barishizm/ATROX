@@ -1,5 +1,6 @@
 #if DEBUG
 import DataKit
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -191,7 +192,9 @@ struct DebugScreens {
         case "score": analysis.push(.exerciseScore(catalogId: Self.bench))
         case "measurements": analysis.push(.measurements)
         case "add-measurement": analysis.push(.addMeasurement)
-        default: break
+        case "exercise": analysis.push(.exerciseDetail(catalogId: Self.bench))
+        // A muscle by its catalogue name, e.g. `analysis/neck`.
+        default: if let page, Muscle(rawValue: page) != nil { analysis.push(.muscle(page)) }
         }
     }
 

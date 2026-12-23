@@ -285,7 +285,7 @@ struct ExerciseHistoryView: View {
             ForEach(model.sessions, id: \.workoutId) { session in
                 Card(padding: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        NavigationLink(value: WorkoutRoute.workoutDetail(id: session.workoutId)) {
+                        WorkoutLink(route: .workoutDetail(id: session.workoutId)) {
                             HStack {
                                 Text(session.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
                                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
