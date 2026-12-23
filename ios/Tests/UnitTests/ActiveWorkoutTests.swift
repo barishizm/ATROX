@@ -66,7 +66,9 @@ import Testing
     private let user = UUID()
     private let bench = ExerciseRef.catalog("bench")
     private let items = [
-        ExerciseListItem(id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"]),
+        ExerciseListItem(
+            id: "bench", nameEn: "Bench Press", nameTr: "Bench Press", primaryMuscles: ["chest"], equipment: "barbell", loadConvention: "total"
+        ),
         ExerciseListItem(id: "fly", nameEn: "Cable Fly", nameTr: "Kablo Fly", primaryMuscles: ["chest"]),
     ]
 
@@ -219,6 +221,9 @@ import Testing
         try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
         await model.toggleComplete(ids[0])
         #expect(model.upNextText == "Next: 60 kg × 8 · Bench Press")
+        // The large rest says what goes on the bar: 20 on each side of the 20 kg bar.
+        #expect(model.restNext?.target == "60 kg × 8")
+        #expect(model.restNext?.plates == [20])
         #expect(!model.allSetsAreDone)
         for id in ids.dropFirst() { await model.toggleComplete(id) }
         #expect(model.allSetsAreDone)

@@ -30,6 +30,7 @@ struct ActiveWorkoutView: View {
     @State private var history: ActiveWorkoutModel.ExerciseCard?
     @State var plateTarget: PlateTarget?
     @State private var reordering = false
+    @State private var showsRest = false
 
     var body: some View {
         NavigationStack {
@@ -44,7 +45,7 @@ struct ActiveWorkoutView: View {
                             }
                             // With the keypad open the rest is a clock in its header; two bars would bury the list.
                             if model.rest.isRunning, model.editing == nil {
-                                RestTimerView(timer: model.rest, next: model.upNextText).dsTransition(.dsDock)
+                                RestTimerView(timer: model.rest, next: model.upNextText) { showsRest = true }.dsTransition(.dsDock)
                             }
                             if showsFinishBar { finishBar.dsTransition(.dsDock) }
                             if let editing = model.editing { WorkoutKeypadView(model: model, editing: editing).dsTransition(.dsDock) }
@@ -93,6 +94,8 @@ struct ActiveWorkoutView: View {
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
+        .sheet(isPresented: $showsRest) { RestStageView(timer: model.rest, next: model.restNext) }
+        .onChange(of: model.rest.isRunning) { _, isRunning in if !isRunning { showsRest = false } }
         .onAppear { applyKeepAwake() }
         .onChange(of: keepAwake) { applyKeepAwake() }
         .onDisappear { WorkoutPreferences.setIdleTimerDisabled(false) }
@@ -205,7 +208,9 @@ struct ActiveWorkoutView: View {
     private func header(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Spacing.sm + 4) {
-                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52) }
+                if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(of: card.ref)?.thumbnailName, size: 52)
+                        .overlay(alignment: .bottomTrailing) { doneMark(card) }
+                }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(2).textCase(nil).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -241,6 +246,23 @@ struct ActiveWorkoutView: View {
         }
         .overlay(alignment: .leading) { supersetBar(card, top: followsPartner(card.id) ? 0 : Radius.lg) }
         .listRowInsets(EdgeInsets())
+    }
+
+    /// Every set of the exercise is behind.
+    @ViewBuilder
+    private func doneMark(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
+        let isDone = !card.rows.isEmpty && card.rows.allSatisfy(\.isCompleted)
+        ZStack {
+            if isDone {
+                Image(systemName: "checkmark.circle.fill").font(.title3).symbolRenderingMode(.palette)
+                    .foregroundStyle(DSColor.background, DSColor.success)
+                    .background(DSColor.surface, in: Circle())
+                    .offset(x: 6, y: 6)
+                    .dsTransition(.scale.combined(with: .opacity))
+            }
+        }
+        .dsAnimation(DSMotion.celebrate, value: isDone)
+        .accessibilityHidden(true)
     }
 
     /// What is needed in a full gym first, then what is set up once, then what takes something away.

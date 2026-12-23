@@ -112,6 +112,13 @@ struct DebugScreens {
                 goals.store.set(exerciseId: lift.id, targetKg: lift.currentKg * (goals.store.open.isEmpty ? 1.03 : 1.15), currentKg: lift.currentKg * 0.8)
             }
         case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
+        case "live-play":
+            guard let day else { return }
+            await presenter.start(routineId: routine.id, dayId: day.id, container: container)
+            for _ in 0..<4 {
+                try? await Task.sleep(for: .seconds(2))
+                if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
+            }
         case "summary", "summary-share": await finishWorkout(routine: routine)
         default: break
         }

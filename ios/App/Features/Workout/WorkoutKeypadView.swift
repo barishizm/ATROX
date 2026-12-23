@@ -72,7 +72,7 @@ struct WorkoutKeypadView: View {
             if model.rest.isRunning {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "timer").font(DSFont.callout).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                    RestClock(timer: model.rest, size: 20)
+                    RestClock(timer: model.rest, size: 20, counts: true)
                 }
                 .padding(.leading, Spacing.sm)
                 .dsTransition(.opacity)
