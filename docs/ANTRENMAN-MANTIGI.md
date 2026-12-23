@@ -38,7 +38,7 @@ Oturum başarımı = oturumun en iyi e1RM'i (geçici Epley; tamamen vücut ağı
 |---|---|---|---|
 | 1 | Geçmiş yok | Öneri yok | — |
 | 2 | En ağır set 0 kg (vücut ağırlığı) | aynı, en zayıf set + 1 tekrar | `addRepBodyweight` |
-| 3 | Son üç karşılaştırmanın hepsi ilerleme değil (en az 4 oturum) | son en ağır ağırlığın **%90'ı** (plakaya yuvarlı, en az 1 adım) × `repMax` | `deload` |
+| 3 | Son üç karşılaştırmanın hepsi ilerleme değil (en az 4 oturum) | son en ağır ağırlığın **%90'ı** (plakaya yuvarlı, öncekinden en az 1 adım hafif, en az 1 adım) × `repMax` | `deload` |
 | 4 | Son iki karşılaştırma gerileme | aynı ağırlık, en zayıf setin tekrarı (≤ `repMax`) | `recovery` |
 | 5 | Ort. RIR ≤ hedef − 1 (hedefe göre zor) | aynı ağırlık, en zayıf setin tekrarı | `holdHard` |
 | 6 | Tüm setler en ağır ağırlıkta ve ≥ `repMax` | ağırlık + artış, `repMin`; RIR ≥ hedef + 2 ise artış **2 katı** | `addWeight` / `addWeightFast` |
@@ -47,7 +47,9 @@ Oturum başarımı = oturumun en iyi e1RM'i (geçici Epley; tamamen vücut ağı
 Notlar:
 - RIR kuralları yalnızca RIR girilmiş setlerin ortalamasına bakar; hiç RIR yoksa "hedefte" sayılır.
 - 3. kural 4'ten önce gelir: üç ardışık gerileme de deload'dır, iki gerileme toparlanma notudur.
-- Toparlanma ve deload ilerleme/durgunluk sayımını sıfırlamaz; kullanıcı ilerleyince (e1RM > %1) zincir kırılır.
+- Deload sayımı sıfırlar: bir oturumun en ağır seti, öncekinin deload ağırlığına (3. kural) eşit veya altındaysa ilerleme
+  o oturumdan yeniden sayılır. Aksi halde hafif oturum "gerileme" sayılır, bir sonraki deload hemen gelir ve ağırlık
+  yalnızca düşerdi. Toparlanma sayımı sıfırlamaz; kullanıcı ilerleyince (e1RM > %1) zincir kırılır.
 
 ## Ön doldurma
 
