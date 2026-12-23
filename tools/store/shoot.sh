@@ -5,8 +5,8 @@ cd "$(dirname "$0")/../.." || exit 1
 export EXTRA="-debug-showcase"
 for LANG_CODE in ${LANGS:-en tr}; do
   export LANG_CODE
-  WAIT=8 tools/autopilot/shots.sh "$1/$LANG_CODE" analysis analysis/score:1 workout workout/templates workout/exercise-history nutrition coach
-  WAIT=9 tools/autopilot/shots.sh "$1/$LANG_CODE" workout/summary workout/summary:1
-  WAIT=11 tools/autopilot/shots.sh "$1/$LANG_CODE" workout/live-rest
+  WAIT=12 tools/autopilot/shots.sh "$1/$LANG_CODE" analysis analysis/score:1 workout workout/templates workout/exercise-history nutrition coach
+  WAIT=14 tools/autopilot/shots.sh "$1/$LANG_CODE" workout/summary workout/summary:1
+  WAIT=13 tools/autopilot/shots.sh "$1/$LANG_CODE" workout/live-rest
   EXTRA="$EXTRA -debug-page 6" WAIT=9 tools/autopilot/shots.sh "$1/$LANG_CODE" recap/year
 done
