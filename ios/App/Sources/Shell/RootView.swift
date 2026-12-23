@@ -28,6 +28,9 @@ struct RootView: View {
         .environment(gate)
         .overlay { LaunchCurtain(hasRoot: root.state != .loading, waitsForPage: root.state == .ready, gate: gate) }
         .task { await root.start() }
+        #if DEBUG
+        .task { await DebugScreens.openSignedOut(container) }
+        #endif
         // Sync follows the session (P045): sign-in starts it (with the first restore).
         .task(id: SessionKey(state: root.state, epoch: root.epoch)) {
             // A session that was swapped for another account in one step never showed `.signedOut`: end it here.

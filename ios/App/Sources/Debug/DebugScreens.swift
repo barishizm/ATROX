@@ -56,6 +56,23 @@ struct DebugScreens {
         return draft
     }
 
+    /// `auth/methods`, `auth/signup`, `auth/verify` … and the taps of the first setup: pages before the tabs.
+    @MainActor
+    static func openSignedOut(_ container: AppContainer) async {
+        guard let name = requested, name.hasPrefix("auth/") || name.hasPrefix("onboarding/") else { return }
+        try? await Task.sleep(for: .seconds(1.5))
+        let mail = "ada@example.com"
+        let routes: [String: [AuthRoute]] = [
+            "auth/methods": [.methods(.signUp)], "auth/signin-methods": [.methods(.signIn)], "auth/signup": [.signUp], "auth/signin": [.signIn(email: mail)],
+            "auth/verify": [.verify(email: mail)], "auth/reset": [.reset(email: mail)],
+        ]
+        if let path = routes[name] { container.authFlow.path = path }
+        await DebugTaps.run()
+        guard scroll > 0 else { return }
+        try? await Task.sleep(for: .seconds(1))
+        scrollDown(scroll)
+    }
+
     private static let bench = "barbell-bench-press-medium-grip"
 
     @MainActor
@@ -74,6 +91,7 @@ struct DebugScreens {
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
+        case "sheet": await openSheet(page)
         case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
@@ -83,6 +101,7 @@ struct DebugScreens {
             Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.logo).modifier(DebugWindow())), animated: false)
         default: break
         }
+        await DebugTaps.run()
         guard Self.scroll > 0 else { return }
         try? await Task.sleep(for: .seconds(2.5))
         Self.scrollDown(Self.scroll)
@@ -173,6 +192,31 @@ struct DebugScreens {
         cover.modalPresentationStyle = .fullScreen
         Self.root?.present(cover, animated: false)
         if page == "estimate" { await model.use(ScriptedCamera.photo) }
+    }
+
+    /// Pages that open from a menu, which `-debug-tap` cannot reach.
+    @MainActor
+    private func openSheet(_ page: String?) async {
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+        let made = await container.makeNutritionModel()
+        await made?.load()
+        let view: AnyView? = switch page {
+        case "sources": AnyView(NutritionSourcesSheet())
+        case "how": AnyView(HowItWorksSheet())
+        case "account": AnyView(AccountSheet())
+        case "rewards": AnyView(RewardsSheet())
+        case "manual-food": AnyView(ManualFoodView(editing: nil, meal: .lunch, onDelete: nil, onSave: { _ in false }, onClose: {}))
+        case "food-promo": AnyView(FoodProPromoView())
+        case "check-in": made.map { AnyView(CheckInView(model: $0)) }
+        case "target-change": made.map { AnyView(TargetChangeSheet(model: $0)) }
+        case "fast-plan": AnyView(FastPlanSheet { _, _ in false })
+        case "paywall-coach": AnyView(PaywallSheet(feature: .coachUnlimited))
+        case "paywall-food": AnyView(PaywallSheet(feature: .foodAnalysisUnlimited))
+        case "import": AnyView(ImportView(file: nil))
+        default: nil
+        }
+        guard let view else { return }
+        Self.root?.present(UIHostingController(rootView: view.environment(container).environment(\.locale, container.language.effectiveLocale())), animated: false)
     }
 
     @MainActor
