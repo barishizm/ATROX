@@ -24,7 +24,7 @@ struct FirstSetStepView: View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.md) {
+                    QuestionLayout(height: max(0, proxy.size.height - Spacing.sm - Spacing.lg), spacing: Spacing.md) {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
                             Text("onboarding.lifts.title").dsHero(size: 44, weight: .black).foregroundStyle(DSColor.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -33,13 +33,12 @@ struct FirstSetStepView: View {
                         }
                         .padding(.horizontal, Spacing.lg)
                         crowd.padding(.horizontal, Spacing.lg)
+                    } answer: {
                         lifts
                         dial
                     }
                     .padding(.top, Spacing.sm)
                     .padding(.bottom, Spacing.lg)
-                    .frame(maxWidth: 520)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .fadesIntoFooter()

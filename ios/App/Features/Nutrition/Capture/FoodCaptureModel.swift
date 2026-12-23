@@ -142,7 +142,8 @@ final class FoodCaptureModel {
 
     /// A number typed in by hand gets an answer even when it cannot be right, and wins over what the camera saw meanwhile.
     func type(_ text: String) {
-        if !isLooking { forgetProduct() }
+        // Also an unknown number asked for again: it is looked up again, and the page shows that it is.
+        forgetProduct()
         if ProductCode.normalized(text) == nil { product = .mistyped } else { read(text) }
     }
 

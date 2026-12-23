@@ -93,7 +93,7 @@ struct AddFoodView: View {
                         }
                         list
                     }
-                    .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.md)
+                    .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.lg)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .fadesIntoFooter()

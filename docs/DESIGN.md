@@ -12,7 +12,8 @@ numbers stand large, in condensed black type, on graphite surfaces that catch li
 glows: the next thing to do.
 
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
-  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day.
+  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day. The first setup
+  has photographs of its own, one light and one place, faces turned away.
 - **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
   one for the single main action. No glass, no card in a card.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.

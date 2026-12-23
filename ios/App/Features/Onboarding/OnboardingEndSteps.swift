@@ -11,6 +11,8 @@ struct FirstProgramView: View {
     let done: () -> Void
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.isWide) private var isWide
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var templates: TemplateListModel?
     @State private var shown: String?
 
@@ -52,7 +54,8 @@ struct FirstProgramView: View {
                         titleFont: DSFont.display
                     )
                     .containerRelativeFrame(.horizontal) { length, _ in choices.count > 1 ? length * 0.86 : length }
-                    .frame(height: 128)
+                    // Room for a name of two lines.
+                    .frame(height: typeSize.isAccessibilitySize ? 240 : 144)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("onboarding-program-\(choice.id)")
                 }
@@ -62,7 +65,8 @@ struct FirstProgramView: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $shown)
         .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        // Beside the question the cards must not slide over it.
+        .scrollClipDisabled(!isWide)
         .disabled(model.hasProgram)
         .sensoryFeedback(.selection, trigger: shown) { old, _ in old != nil }
     }

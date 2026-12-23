@@ -282,7 +282,7 @@ struct OnboardingPage<Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
+                QuestionLayout(height: max(0, proxy.size.height - 2 * Spacing.lg), column: 520 - 2 * Spacing.lg) {
                     VStack(alignment: .leading, spacing: Spacing.sm + 4) {
                         Text(title)
                             .dsHero(size: 44, weight: .black)
@@ -294,13 +294,11 @@ struct OnboardingPage<Content: View>: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                } answer: {
                     content
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, Spacing.lg)
-                .padding(.vertical, Spacing.lg)
-                .frame(maxWidth: 520, alignment: .leading)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
+                .padding(Spacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)

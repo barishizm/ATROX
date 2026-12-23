@@ -58,6 +58,33 @@ struct PagePair<First: View, Second: View>: View {
     }
 }
 
+/// A page of the first setup: the question above its answer, and beside it where the window is wide but low (the open iPhone Duo),
+/// so that what is touched never lies below the edge. The parts keep their state when the phone is opened or closed.
+struct QuestionLayout<Question: View, Answer: View>: View {
+    /// The room between the top of the page and its buttons.
+    let height: CGFloat
+    var spacing: CGFloat = Spacing.lg
+    /// The width of the column when question and answer stand below each other.
+    var column: CGFloat = 520
+    @ViewBuilder let question: () -> Question
+    @ViewBuilder let answer: () -> Answer
+    @Environment(\.isWide) private var isWide
+
+    static func isSplit(wide: Bool, height: CGFloat) -> Bool { wide && height < 640 }
+
+    var body: some View {
+        let split = Self.isSplit(wide: isWide, height: height)
+        let layout = split
+            ? AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.lg)) : AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+        layout {
+            VStack(alignment: .leading, spacing: spacing) { question() }.frame(maxWidth: split ? .infinity : nil, alignment: .leading)
+            VStack(alignment: .leading, spacing: spacing) { answer() }.frame(maxWidth: split ? .infinity : nil, alignment: .leading)
+        }
+        .frame(maxWidth: split ? 880 : column, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: split ? .center : .bottom)
+    }
+}
+
 /// The app's frame: pages above the tab bar, or beside it on wide windows. One layout for both, so that no page is rebuilt when
 /// the phone is opened. Expects two children: the pages and the bar.
 struct ShellLayout: Layout {

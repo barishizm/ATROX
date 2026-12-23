@@ -30,6 +30,7 @@ struct FoodCaptureView: View {
     @State private var saveFailed = false
     @State private var typesByHand = false
     @Environment(\.locale) private var locale
+    @Environment(\.isWide) private var isWide
 
     var body: some View {
         ZStack {
@@ -56,20 +57,17 @@ struct FoodCaptureView: View {
             guard needsCamera else { return needsCamera = true }
             Task {
                 await camera.start()
-                camera.readCodes(model.mode == .barcode)
+                camera.readCodes(wantsCodes)
             }
         }
-        .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(!restsForTyped && model.mode == .barcode) } }
-        .onChange(of: model.mode) { _, mode in
+        .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(wantsCodes) } }
+        .onChange(of: model.mode) {
             model.forgetProduct()
             restsForTyped = false
-            camera.readCodes(mode == .barcode)
+            camera.readCodes(wantsCodes)
         }
         // Another package in view is not what the person is typing.
-        .onChange(of: typesCode) { _, types in
-            if types { restsForTyped = false }
-            camera.readCodes(!types && !restsForTyped && model.mode == .barcode)
-        }
+        .onChange(of: typesCode) { camera.readCodes(wantsCodes) }
         .onChange(of: camera.code?.reading) { if let code = camera.code { model.read(code.value) } }
         .onChange(of: model.product) { _, product in productChanged(product) }
         .onChange(of: libraryItem) { _, item in load(item) }
@@ -79,12 +77,18 @@ struct FoodCaptureView: View {
             Button("nutrition.barcode.find") {
                 restsForTyped = true
                 camera.readCodes(false)
+                let wasMistyped = model.product == .mistyped
                 model.type(typedCode)
+                // The same answer twice changes nothing on the page; it is still an answer.
+                if wasMistyped, model.product == .mistyped { warn("nutrition.barcode.mistyped") }
             }
             Button("common.cancel", role: .cancel) {}
         }
         .screenIdentifier("food-capture")
     }
+
+    /// Not behind the field for a number, and not while the answer to one is read.
+    private var wantsCodes: Bool { model.mode == .barcode && !typesCode && !restsForTyped }
 
     private func withFade(_ change: @escaping () -> Void) { withMotion(DSMotion.move, change) }
 
@@ -100,11 +104,20 @@ struct FoodCaptureView: View {
                 CameraButton(systemImage: "flashlight.on.fill", label: "nutrition.scan.torch", isOn: camera.torchOn) { camera.toggleTorch() }
                     .opacity(camera.traits.hasTorch ? 1 : 0).disabled(!camera.traits.hasTorch)
             }
-            viewfinder
-            Spacer(minLength: 0)
-            message
-            if model.mode == .barcode { barcodeControls } else { photoControls }
-            modes
+            // Beside the picture on the open iPhone Duo: below it a product found would push the page off the screen.
+            let layout = isWide ? AnyLayout(HStackLayout(spacing: Spacing.lg)) : AnyLayout(VStackLayout(spacing: Spacing.sm))
+            layout {
+                viewfinder
+                VStack(spacing: Spacing.sm) {
+                    if isWide || model.mode == .photo { Spacer(minLength: 0) }
+                    message
+                    if model.mode == .barcode { barcodeControls } else { photoControls }
+                    if isWide { Spacer(minLength: 0) }
+                    modes
+                }
+                .frame(maxWidth: isWide ? 400 : nil)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
     }
@@ -372,7 +385,11 @@ private struct ViewfinderShape: ViewModifier {
     let isFree: Bool
 
     func body(content: Content) -> some View {
-        if isFree { content.frame(minHeight: 180, maxHeight: .infinity).layoutPriority(-1) } else { content.aspectRatio(3 / 4, contentMode: .fit) }
+        if isFree {
+            content.frame(minHeight: 180, maxHeight: .infinity).layoutPriority(-1)
+        } else {
+            content.aspectRatio(3 / 4, contentMode: .fit).layoutPriority(1)
+        }
     }
 }
 

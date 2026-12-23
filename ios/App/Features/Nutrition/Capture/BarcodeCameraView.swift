@@ -30,7 +30,7 @@ struct BarcodeCameraView: View {
             HStack(spacing: Spacing.sm) {
                 TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("barcode-number")
-                Button("nutrition.barcode.find") { model.read(typedCode) }
+                Button("nutrition.barcode.find") { model.type(typedCode) }
                     .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
                     .disabled(ProductCode.normalized(typedCode) == nil).accessibilityIdentifier("barcode-find")
             }

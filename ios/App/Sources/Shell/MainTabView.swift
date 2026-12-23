@@ -93,7 +93,9 @@ struct MainTabView: View {
             workout.push(.routine(id: id))
         }
         .task { await workoutPresenter.prepare(container: container) }
-        .task(id: container.sync?.pulledRevision) { await container.syncDeviceSettings() }
+        // After every pass, not only one that brought something: once this phone's own change was sent, the account has it, and a
+        // later one from another phone must win.
+        .task(id: container.sync?.lastSyncedAt) { await container.syncDeviceSettings() }
         // The pages people go to next are ready before they are asked for.
         .task {
             for tab in [AppTab.workout, .nutrition, .analysis] {

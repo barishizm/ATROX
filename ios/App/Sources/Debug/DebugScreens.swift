@@ -74,6 +74,7 @@ struct DebugScreens {
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
+        case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
         default: break
@@ -143,6 +144,24 @@ struct DebugScreens {
         let cover = UIHostingController(rootView: story)
         cover.modalPresentationStyle = .fullScreen
         Self.root?.present(cover, animated: false)
+    }
+
+    /// `capture/photo`, `capture/barcode`, `capture/estimate`: the food camera without the pages before it. Saves nothing.
+    @MainActor
+    private func openCapture(_ page: String?) async {
+        let model = FoodCaptureModel(
+            mode: page == "barcode" ? .barcode : .photo, meal: .dinner, service: ScriptedFoodService(), products: container.packagedFoods,
+            locale: container.language.effectiveLocale().language.languageCode?.identifier ?? "en"
+        )
+        let view = FoodCaptureView(
+            model: model, suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
+            onClose: { _ in Self.root?.dismiss(animated: false) }
+        )
+        .environment(container).environment(\.locale, container.language.effectiveLocale()).modifier(DebugWindow())
+        let cover = UIHostingController(rootView: view)
+        cover.modalPresentationStyle = .fullScreen
+        Self.root?.present(cover, animated: false)
+        if page == "estimate" { await model.use(ScriptedCamera.photo) }
     }
 
     @MainActor

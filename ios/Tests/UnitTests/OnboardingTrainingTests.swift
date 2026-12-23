@@ -1,5 +1,6 @@
 import DataKit
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import ATROX
@@ -201,6 +202,14 @@ struct OnboardingTrainingTests {
                 #expect(OnboardingRules.isValidWeight(kg: scale.weightKg(tick)))
             }
         }
+    }
+
+    /// On the open iPhone Duo the ruler of the first set lay behind the button.
+    @Test func questionAndAnswerStandSideBySideOnlyWhereTheWindowIsWideAndLow() {
+        typealias Page = QuestionLayout<EmptyView, EmptyView>
+        #expect(Page.isSplit(wide: true, height: 480))
+        #expect(!Page.isSplit(wide: true, height: 900))
+        #expect(!Page.isSplit(wide: false, height: 480))
     }
 
     @Test func limitationCodecRoundTripsAndIgnoresUnknownEntries() {

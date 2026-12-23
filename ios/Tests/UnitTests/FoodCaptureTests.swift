@@ -210,6 +210,26 @@ private actor Kitchen: FoodAnalyzeService, PackagedFoodService {
         #expect(model.product == .mistyped)
     }
 
+    /// The unknown package was read by the camera; typing its number looks it up again.
+    @Test func anUnknownNumberTypedInIsLookedUpAgain() async {
+        let model = make(.barcode)
+        model.read("5901234123457")
+        await until { model.product == .missing("5901234123457") }
+        model.type("5901234123457")
+        #expect(model.product == .looking("5901234123457"))
+        await until { model.product == .missing("5901234123457") }
+        #expect(model.product == .missing("5901234123457"))
+    }
+
+    /// A call that ends while the estimate is on screen must not bring the shutter back.
+    @Test func aCameraNobodyLooksThroughIsNeverReady() {
+        let camera = CameraModel()
+        camera.handle(.interrupted(false))
+        #expect(camera.state == .starting)
+        camera.handle(.code("4006381333931"))
+        #expect(camera.code == nil)
+    }
+
     @Test func aDarkPhotoCostsNothingUnlessThePersonWantsIt() async {
         let model = make()
         await model.use(Drawn.data(Drawn.dark))

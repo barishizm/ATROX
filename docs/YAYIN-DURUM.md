@@ -175,3 +175,5 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
   yazıda iki satıra taşan düğme metni ortalandı.
 - 683–720. dk Ödül hesabı ana iş parçacığından alındı. CI'da erişilebilirlik denetiminin bulduğu skorsuz profil kartı düzeltildi. Rapor
   yazıldı.
+- 23 Aralık 2026, ayrı görev (`GOREV-AKISLAR.md`): bütün akışlar elden geçirildi, dal `claude/flows-rebuild`, taslak PR 139. Rapor:
+  `docs/yayin/AKISLAR-RAPORU.md`.

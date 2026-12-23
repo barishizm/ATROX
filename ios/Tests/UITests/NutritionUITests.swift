@@ -78,12 +78,16 @@ final class NutritionUITests: XCTestCase {
         XCTAssertTrue(used.waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["check-in-verdict"].exists)
         let counted = app.staticTexts["check-in-counted"]
-        for _ in 0..<4 where !counted.isHittable { app.swipeUp(velocity: .slow) }
+        let day = app.buttons.matching(identifier: "check-in-day").element(boundBy: 0), use = app.buttons["check-in-use"]
+        XCTAssertTrue(use.exists)
+        // Behind the two answers a touch would land on one of them.
+        for _ in 0..<6 where !day.exists || day.frame.maxY > use.frame.minY - 8 { app.swipeUp(velocity: .slow) }
+        XCTAssertLessThan(day.frame.maxY, use.frame.minY)
         let before = counted.label
-        app.buttons.matching(identifier: "check-in-day").element(boundBy: 0).tap()
-        expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: counted)
+        day.tap()
+        expectation(for: NSPredicate(format: "exists == true AND label != %@", before), evaluatedWith: counted)
         waitForExpectations(timeout: 5)
-        app.buttons["check-in-use"].tap()
+        use.tap()
         XCTAssertTrue(app.buttons["nutrition-target-edit"].waitForExistence(timeout: 5))
         XCTAssertFalse(news.exists, "it was answered")
     }
@@ -191,6 +195,32 @@ final class NutritionUITests: XCTestCase {
         add.tap()
         XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '203'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// The package on the table is a known one; the typed number is not. Its answer stays, also when the field is opened again and
+    /// left, until the person asks for another product.
+    @MainActor
+    func testATypedNumberKeepsItsAnswerWhileThePackageLiesThere() {
+        let app = launch("-uitest-fake-camera")
+        openBreakfast(app)
+        app.buttons["add-food-barcode"].tap()
+        XCTAssertTrue(app.buttons["capture-add"].waitForExistence(timeout: 10))
+        app.buttons["capture-other"].tap()
+        let type = app.buttons["capture-type-code"]
+        XCTAssertTrue(type.waitForExistence(timeout: 5))
+        type.tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("5901234123457")
+        app.alerts.buttons["Find"].tap()
+        XCTAssertTrue(app.buttons["capture-manual"].waitForExistence(timeout: 5), app.debugDescription)
+        // Longer than the camera needs to read the package.
+        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 3))
+        type.tap()
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertFalse(app.buttons["capture-add"].waitForExistence(timeout: 3), "leaving the field keeps the answer")
+        app.buttons["capture-other"].tap()
+        XCTAssertTrue(app.buttons["capture-add"].waitForExistence(timeout: 10), "now the package is read again")
     }
 
     /// A food typed in while yesterday is open belongs to yesterday, and yesterday stays open.

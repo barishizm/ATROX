@@ -21,6 +21,9 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         var maxZoom: Double = 1
     }
 
+    /// `isRunning` is false while something else holds the camera; it comes on by itself when that is over.
+    struct Started: Sendable, Equatable { var traits: Traits; var isRunning: Bool }
+
     let session = AVCaptureSession()
     private let photoOutput = AVCapturePhotoOutput()
     private let codeOutput = AVCaptureMetadataOutput()
@@ -61,7 +64,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     // MARK: Running
 
     /// Nil when there is no usable camera at `position`.
-    func start(_ position: AVCaptureDevice.Position) async -> Traits? {
+    func start(_ position: AVCaptureDevice.Position) async -> Started? {
         await withCheckedContinuation { reply in
             queue.async {
                 self.wantsToRun = true
@@ -70,7 +73,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
                     return
                 }
                 if !self.session.isRunning { self.session.startRunning() }
-                reply.resume(returning: self.traits())
+                reply.resume(returning: Started(traits: self.traits(), isRunning: self.isDelivering))
             }
         }
     }
@@ -79,9 +82,12 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         queue.async {
             self.wantsToRun = false
             self.answer(nil)
-            if self.session.isRunning { self.session.stopRunning() }
+            // Also while a call holds it: the system would switch it on again afterwards.
+            self.session.stopRunning()
         }
     }
+
+    private var isDelivering: Bool { session.isRunning && !session.isInterrupted }
 
     private func configure(_ position: AVCaptureDevice.Position) -> Bool {
         guard let next = Self.device(position), let input = try? AVCaptureDeviceInput(device: next) else { return false }
@@ -229,8 +235,11 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     }
 
     @objc private func interruptionEnded() {
-        queue.async { if self.wantsToRun, !self.session.isRunning { self.session.startRunning() } }
-        report(.interrupted(false))
+        queue.async {
+            guard self.wantsToRun else { return }
+            if !self.session.isRunning { self.session.startRunning() }
+            self.report(.interrupted(!self.isDelivering))
+        }
     }
 
     @objc private func runtimeError() {

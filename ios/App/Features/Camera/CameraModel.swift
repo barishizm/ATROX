@@ -20,6 +20,8 @@ final class CameraModel {
     @ObservationIgnored let engine = CameraEngine()
     @ObservationIgnored private var startedAt: Double = 1
     @ObservationIgnored private var scripted: Task<Void, Never>?
+    /// Between `start` and `stop`. What the engine reports outside of it is about a camera nobody looks through.
+    @ObservationIgnored private var isWanted = false
 
     static var isAvailable: Bool { ScriptedCamera.isOn || CameraEngine.isAvailable }
 
@@ -35,32 +37,42 @@ final class CameraModel {
     /// Runs the camera until the surrounding task ends.
     func run() async {
         guard await Self.hasAccess() else { state = .denied; return }
+        // The page may be gone by the time the question is answered.
+        guard !Task.isCancelled else { return }
         guard !ScriptedCamera.isOn else { return await start() }
         let events = engine.listen()
         await start()
-        for await event in events {
-            switch event {
-            case .interrupted(let isInterrupted):
-                if isInterrupted { torchOn = false }
-                state = isInterrupted ? .interrupted : .running
-            case .failed: state = .failed
-            case .code(let value): code = (value, (code?.reading ?? 0) + 1)
-            }
+        for await event in events { handle(event) }
+    }
+
+    func handle(_ event: CameraEngine.Event) {
+        guard isWanted else { return }
+        switch event {
+        case .interrupted(let isInterrupted):
+            if isInterrupted { torchOn = false }
+            state = isInterrupted ? .interrupted : .running
+        case .failed: state = .failed
+        case .code(let value): code = (value, (code?.reading ?? 0) + 1)
         }
     }
 
     func start() async {
+        isWanted = true
         guard !ScriptedCamera.isOn else {
             traits = .init(hasTorch: true, canFlip: true, zooms: [0.5, 1, 2], maxZoom: 6)
             state = .running
             return
         }
-        guard let found = await engine.start(isFront ? .front : .back) else { state = .failed; return }
-        traits = found
-        state = .running
+        let started = await engine.start(isFront ? .front : .back)
+        // Stopped meanwhile: the next start says how it went.
+        guard isWanted else { return }
+        guard let started else { state = .failed; return }
+        traits = started.traits
+        state = started.isRunning ? .running : .interrupted
     }
 
     func stop() {
+        isWanted = false
         torchOn = false
         // Until it runs again there is no photo to take.
         if state == .running || state == .interrupted { state = .starting }

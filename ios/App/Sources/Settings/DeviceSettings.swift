@@ -143,7 +143,7 @@ struct DeviceSettingsSync {
 }
 
 extension AppContainer {
-    /// Called when the main screens appear, after every pull and when a page with these settings closes. Waits for the
+    /// Called when the main screens appear, after every sync and when a page with these settings closes. Waits for the
     /// first restore: before it, the account's row is not here yet and a new one would stand in its way.
     func syncDeviceSettings() async {
         guard let modelContainer, let user = await currentUser() else { return }

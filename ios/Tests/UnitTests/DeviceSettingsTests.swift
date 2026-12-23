@@ -66,6 +66,8 @@ import Testing
         try await visit(account, second)
         first.set(240, forKey: WorkoutPreferences.restSecondsKey)
         try await visit(account, first)
+        // The phone looks again once its change was sent (`MainTabView`): from here on 240 is what both agree on.
+        try await visit(account, first)
         second.set(false, forKey: WorkoutPreferences.showRirKey)
         let stored = try await visit(account, second)
         #expect(stored.restTimerSeconds == 240 && !stored.rirEnabled, "both changes are kept")
