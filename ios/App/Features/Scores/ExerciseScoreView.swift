@@ -117,6 +117,12 @@ struct ExerciseScoreView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("score-sentence")
             }
+            if let tenths = model.generalTenths {
+                Label("scorescreen.general.tenths \(tenths)", systemImage: "person.3.fill")
+                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("score-general")
+            }
         }
     }
 

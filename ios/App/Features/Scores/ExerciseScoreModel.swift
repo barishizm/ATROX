@@ -65,6 +65,8 @@ final class ExerciseScoreModel {
     let languageCode: String
     private(set) var state: State = .loading
     private(set) var name = ""
+    /// Of ten people of the same sex, age and weight, trained or not, how many the lift beats. Only beside the gym score.
+    private(set) var generalTenths: Int?
     var population: ReferencePopulation
     @ObservationIgnored private let service: ScoreService
     @ObservationIgnored private let nameProvider: @Sendable () async -> String
@@ -114,8 +116,23 @@ final class ExerciseScoreModel {
             }
             return
         }
+        generalTenths = await loadGeneralTenths(gym: insight.evaluation?.score.score)
         state = .ready(insight)
         AppAnalytics.shared.send(.firstScoreViewed)
+    }
+
+    /// The regular lifters of the gym scale are a strong group, so a sound lift can read as a low number. The general
+    /// population is known only roughly (docs/03-ML-MODEL.md §5.3): in tenths, and only when it says something new.
+    static func generalTenths(gym: Double, general: Double) -> Int? {
+        let tenths = min(Int((general / 10).rounded(.down)), 9)
+        return tenths >= 2 && Double(tenths * 10) >= gym + 5 ? tenths : nil
+    }
+
+    private func loadGeneralTenths(gym: Double?) async -> Int? {
+        guard population == .gym, let gym,
+              let general = await service.evaluation(userId: userId, exerciseId: exerciseID, population: .general)?.score.score
+        else { return nil }
+        return Self.generalTenths(gym: gym, general: general)
     }
 
     // MARK: Derived values

@@ -16,7 +16,7 @@ Pro is said. Character counts are checked by `tools/autopilot/check_listing.py`.
 
 **Description:**
 
-Log your sets in one tap and see where your strength stands among gym-goers of your sex, age and body weight.
+Log your sets in one tap and see where your strength stands among lifters of your sex, age and body weight.
 
 LOGGING
 • Sets start from your next target once an exercise has history, with last time next to them
@@ -67,7 +67,7 @@ you have a health condition.
 
 **Açıklama:**
 
-Setlerini tek dokunuşla kaydet, gücünün senin cinsiyetin, yaşın ve kilondaki salon kullanıcıları arasında nerede olduğunu gör.
+Setlerini tek dokunuşla kaydet, gücünün senin cinsiyetin, yaşın ve kilondaki ağırlık çalışanlar arasında nerede olduğunu gör.
 
 KAYIT
 • Geçmişi olan harekette setler sıradaki hedefinle başlar, geçen seferki yanında durur

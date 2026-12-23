@@ -15,6 +15,7 @@ from typing import Protocol
 
 import numpy as np
 import polars as pl
+from scipy.stats import norm
 
 LIFTS = ("squat", "bench", "deadlift")
 SEXES = ("M", "F")
@@ -55,6 +56,30 @@ class CompetitorReference(Protocol):
         """(m_c, s_c): log(1RM kg) medyanı ve sağlam ölçek (log uzayında ~1 σ)."""
         ...
 
+    def z_score(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, value_kg: float
+                ) -> float:
+        """Yarışmacı z'si. Uygulamanın kullandığı z ile aynı tanım olmalı (D35)."""
+        ...
+
+    def value_at(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, z: float
+                 ) -> float:
+        """`z_score`un tersi (kg)."""
+        ...
+
+
+class LogNormalShape:
+    """Yalnızca yer ve ölçeği bilinen referanslar: z = (ln y − m_c) / s_c."""
+
+    def z_score(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, value_kg: float
+                ) -> float:
+        m, s = self.location_scale(sex, lift, age_band, bodyweight_kg)  # type: ignore[attr-defined]
+        return float((np.log(value_kg) - m) / s)
+
+    def value_at(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, z: float
+                 ) -> float:
+        m, s = self.location_scale(sex, lift, age_band, bodyweight_kg)  # type: ignore[attr-defined]
+        return float(np.exp(m + s * z))
+
 
 @dataclass(frozen=True)
 class _Cell:
@@ -63,7 +88,7 @@ class _Cell:
     s: np.ndarray        # log ölçek
 
 
-class EmpiricalOPLReference:
+class EmpiricalOPLReference(LogNormalShape):
     """OpenPowerlifting hücre çeyrekleri: cinsiyet × yaş bandı × vücut ağırlığı bini.
 
     Hafif filtre (P048 temizliğine bağımlı değil): Raw ekipman, M/F, yaş 20–85, vücut ağırlığı
@@ -129,6 +154,7 @@ class EmpiricalOPLReference:
 
 
 # Model referansında yaş bandı → temsil yaşı (bant ortası; 70+ için 70–85 ortası).
+CDF_CLIP = (1e-6, 1 - 1e-6)  # scoring.json anchor_model.cdf_clip ile aynı
 BAND_AGE = {"20-39": 29.5, "40-49": 44.5, "50-59": 54.5, "60-69": 64.5, "70+": 77.5}
 
 
@@ -136,6 +162,8 @@ class ModelReference:
     """P053 kazananı (`DistributionModel`, kaldırış başına) üzerinden yarışmacı referansı (P057).
 
     m_c = log Q50, s_c = (log Q84.13 − log Q15.87) / 2; yaş bandı `BAND_AGE` yaşında.
+    z modelin kendi dağılımından gelir (Φ⁻¹(F(y))), log-normal varsayımından değil: yarışmacı
+    dağılımının alt kuyruğu log-normalden uzundur ve salon kullanıcılarının çoğu oradadır (D35).
     Sık çağrıldığı için (bootstrap) 0.1 kg'a yuvarlanmış kilo ile önbelleğe alınır.
     """
 
@@ -143,6 +171,7 @@ class ModelReference:
         self._models = models
         self.name = name
         self._cache: dict[tuple[str, str, str, float], tuple[float, float]] = {}
+        self._z_cache: dict[tuple[str, str, str, float, float], float] = {}
 
     @classmethod
     def from_pickles(cls, directory: Path, key: str = "A") -> ModelReference:
@@ -153,6 +182,35 @@ class ModelReference:
             with (directory / f"model_{key}_{lift}.pkl").open("rb") as f:
                 models[lift] = pickle.load(f)
         return cls(models, name=f"p053-winner-{key}")
+
+    @classmethod
+    def from_tables(cls, path: Path) -> ModelReference:
+        """Uygulamaya giden çapa tabloları (P060; pickle ile fark < 1e-4). Pickle gerektirmez."""
+        import json
+
+        from gymml.export.anchor_tables import table_models
+
+        return cls(table_models(json.loads(path.read_text(encoding="utf-8"))),
+                   name="p053-winner-A")
+
+    def _x(self, sex: str, age_band: str, bodyweight_kg: float) -> pl.DataFrame:
+        return pl.DataFrame({"sex": [sex], "age": [BAND_AGE[age_band]],
+                             "bodyweight_kg": [round(float(bodyweight_kg), 1)]})
+
+    def z_score(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, value_kg: float
+                ) -> float:
+        k = (sex, lift, age_band, round(float(bodyweight_kg), 1), float(value_kg))
+        if k not in self._z_cache:
+            f = self._models[lift].cdf(  # type: ignore[attr-defined]
+                self._x(sex, age_band, bodyweight_kg), np.array([value_kg]))[0]
+            self._z_cache[k] = float(norm.ppf(np.clip(f, *CDF_CLIP)))
+        return self._z_cache[k]
+
+    def value_at(self, sex: str, lift: str, age_band: str, bodyweight_kg: float, z: float
+                 ) -> float:
+        q = np.clip(norm.cdf(z), *CDF_CLIP)
+        return float(self._models[lift].quantile(  # type: ignore[attr-defined]
+            self._x(sex, age_band, bodyweight_kg), np.array([q]))[0][0])
 
     def location_scale(self, sex: str, lift: str, age_band: str, bodyweight_kg: float
                        ) -> tuple[float, float]:
@@ -166,7 +224,7 @@ class ModelReference:
         return self._cache[k]
 
 
-class ParametricReference:
+class ParametricReference(LogNormalShape):
     """Testler ve duman denemeleri için kapalı biçimli referans: m = a + b·log(bw) − yaş düşüşü."""
 
     name = "parametric"

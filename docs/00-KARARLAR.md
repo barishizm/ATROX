@@ -124,6 +124,7 @@ yol olduğu için katılım oranı yüksek kalır. Hukuki metinler yayın önces
   squat 2.83×/2.26× VA, bench 1.95×/1.35×, deadlift 3.25×/2.66× (erkek/kadın).
 - **Çok kullanıcılı gerçek salon logu açık veri olarak yok.** Kaggle'daki setler tek kullanıcılı veya sentetik.
   Sonuç: salon kullanıcısı dağılımı ilk sürümde kalibrasyonla türetilir, sonra uygulamanın kendi verisiyle öğrenilir.
+  Seviyeyi, kaldırış alt sınırı koymayan laboratuvar çalışmalarında ölçülmüş 1RM'ler belirler (22 çalışma, D35).
 - **Strength Level** seviye tanımları (5/20/50/80/95. yüzdelik) ve yayımlanmış tablolar kalibrasyon çapası olarak
   kullanılabilir; tablolar toplu kopyalanmaz, az sayıda çapa noktası kaynak gösterilerek elle derlenir.
 - **Referans eğrisi yöntemi:** GAMLSS/LMS büyüme eğrilerinin ve el kavrama gücü normlarının standart yöntemi

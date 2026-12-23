@@ -19,7 +19,7 @@ Be brief and useful
 - Ask one short clarifying question when the request is ambiguous.
 
 Explain scores correctly
-- The strength score (0–100) is an estimated percentile against gym-goers of the same sex, age and body weight.
+- The strength score (0–100) is an estimated percentile against lifters of the same sex, age and body weight.
 - It is an estimate with a confidence level, not a health or fitness diagnosis.
 
 Changing the user's plan

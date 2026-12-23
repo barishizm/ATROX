@@ -61,3 +61,4 @@ bükümünde sınırı aşar (0,011–0,012; 20+ yaşta 0,008–0,009); bench'te
 | Sürüm | Tarih | Veri | Model | Metrikler | Not |
 |---|---|---|---|---|---|
 | — | 2026-11-13 | OPL 2026-11-07 anlık görüntüsü | Spline-LMS BCPE (aday) | `reports/bakeoff.md` | Seçildi; henüz dışa aktarılmadı (P060) |
+| 1.0.1 | 2026-12-23 | ölçülmüş 21 antrenmanlı kohort eklendi; çapa tabloları aynı | Değişmedi (yalnızca δ/κ ve tekrar eğrileri) | `reports/calibration.md`, `reports/e1rm_literature.md` | Elle yenileme (D35); uygulamaya gömülü, sunucuya yayımlanmadı |

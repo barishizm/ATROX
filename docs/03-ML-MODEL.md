@@ -45,6 +45,7 @@ Bir setin gösterdiği maksimum gücü tahmin ederiz: `e1RM = w / f(r_eff)`.
   genel biçim `f(r) = 1 / (1 + ((r − 1)/k)^p)`.
 - Parametreler **hareket kategorisine göre** ayrıdır (alt vücut bileşik, üst vücut itiş, üst vücut çekiş, izolasyon).
   Alt vücut hareketlerinde aynı %1RM ile daha çok tekrar yapılabildiği bilinir; tek eğri hepsine uymaz.
+  Omuz presi ayrı bir kategoridir ve alt vücut eğrisi serbest ağırlık çalışmalarını da içerir (D35).
 
 **Güven ağırlığı** `c(r_eff)`: 1–5 tekrar → 1.0; 12 tekrarda 0.6'ya, 20 tekrarda 0.25'e doğrusal iner; 30 üstü → 0
 (skora girmez). RIR girilmemiş setler 0.85 ile çarpılır. Isınma setleri hiç kullanılmaz.
@@ -153,6 +154,10 @@ g ∈ { yarışmacı, salon, genel }
 (kaldırış farkı `L` iki nüfusta ortak) ve `κ` nüfus başına tek değer (cinsiyet/kaldırış ayrımı yok) olarak kestirilir.
 Ayrıntı ve gerekçe: `ml/reports/calibration.md`.
 
+**`z_c` tanımı (D35):** kestirimde de uygulamada da yarışmacı modelinin kendi dağılımından gelir (`Φ⁻¹(F(y))`). İlk
+sürüm kestirimde log-normal bir z varsayıyordu; ikisi farklı olduğu için yayımlanmış %5'lik kaldırış salon ölçeğinde
+19–31, genel nüfus ölçeğinde 55 puan alıyordu.
+
 **Gerekçe:** Yarışmaya katılma olasılığı güçle üstel artıyorsa (lojistik seçilim), log-normal bir taban dağılımın
 seçilmiş alt kümesi yine yaklaşık log-normaldir ve ortalaması kaymıştır. Yani yer-ölçek dönüşümü keyfi bir düzeltme
 değil, seçilim yanlılığının birinci dereceden modelidir.
@@ -166,6 +171,7 @@ değil, seçilim yanlılığının birinci dereceden modelidir.
 | Yayımlanmış salon standartları | Seviye = yüzdelik eşlemesi (5/20/50/80/95) olan tablolardan seçilmiş noktalar | salon |
 | Akademik kohortlar | "Rekreasyonel antrenmanlı" erkek/kadın gruplarının ortalama ± SS 1RM değerleri | salon |
 | Nüfus normları | Yaş ve cinsiyete göre 1RM bench/leg press oran yüzdelikleri (ACSM/Cooper türü tablolar) | genel |
+| Kendi kaydeden topluluk | Strength Level; yayılımı ve kaldırış farklarını taşır, seviyeyi belirlemez (`S` farkı ayrılır, D35) | salon |
 | Yaş eğrisi | El kavrama gücü normlarından yaşa bağlı düşüş hızı (NHANES tabanlı çalışmalar) | genel |
 
 Kestirim: çapalardaki (yüzdelik, değer) çiftlerine ağırlıklı en küçük kareler; çapalar kaynak güvenilirliğine göre
@@ -179,9 +185,10 @@ erişim tarihi yazılır, birincil kaynak okunamayan çapa dosyaya girmez.
 P055 duyarlılık analizi (kaynak çıkarma, ağırlıklandırma, yarışmacı referansı, varsayım değişiklikleri ve bootstrap
 zarfının yarı genişliği; tipik kullanıcılar) ölçülen belirsizlik bandı:
 
-- **Salon referansı:** medyan **±8 yüzdelik puan**, en kötü ±19 (squat: kaldırış farkı tek kaynağa dayanıyor).
-  Örnek: 80 kg, 30 yaş erkek, bench 80 kg → salon skoru ≈ 26 (bant 21–31).
-- **Genel nüfus referansı:** medyan **±19 puan**, en kötü ±26 — çapası az; v1'de "çok tahmini" olarak gösterilmeli.
+- **Salon referansı:** medyan **±9.5 yüzdelik puan**, en kötü ±13 (deadlift: ölçülmüş kohort yok). 2026-12-23 yenilemesi.
+  Örnek: 80 kg, 30 yaş erkek, bench 80 kg → salon skoru ≈ 35 (senaryolarda 24–36).
+- **Genel nüfus referansı:** medyan **±22 puan**, en kötü ±24 — çapası az. Bu yüzden skor ekranındaki genel nüfus satırı
+  yalnızca onda birlik basamakla ve "kabaca" sözüyle gösterilir (D36).
 - Yarışmacı referansı doğrudan veriye dayanır; bu bant ona uygulanmaz.
 
 Ayrıntı: `ml/reports/calibration.md`; değerler `ml/params_draft/calibration.json` → `uncertainty_band_pct_points`.

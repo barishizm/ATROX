@@ -59,6 +59,19 @@ import Testing
         #expect(model.sentenceSuffix == ScoreSentence.turkishPossessiveAblative(percentile))
     }
 
+    /// D36: a rough figure in tenths, never one that says less than the gym score above it.
+    @Test(arguments: [(38.0, 66.0, 6 as Int?), (52, 83, 8), (38, 41, nil), (10, 19, nil), (97, 99.9, nil), (60, 99.9, 9)])
+    func theGeneralPopulationIsToldInTenths(gym: Double, general: Double, expected: Int?) {
+        #expect(ExerciseScoreModel.generalTenths(gym: gym, general: general) == expected)
+    }
+
+    @Test func theGeneralComparisonStandsOnlyBesideTheGymScore() async throws {
+        let model = try await makeModel()
+        await model.load()
+        await model.select(.competitor)
+        #expect(model.generalTenths == nil)
+    }
+
     @Test func switchingTheReferenceGroupRecomputes() async throws {
         let model = try await makeModel()
         await model.load()

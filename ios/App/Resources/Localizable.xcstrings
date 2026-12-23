@@ -9859,13 +9859,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regular gym-goers. This is the default and the fairest comparison for most people."
+            "value" : "People who lift regularly. This is the default and the fairest comparison for most people."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Düzenli salon kullanıcıları. Varsayılan seçenektir ve çoğu kişi için en adil karşılaştırmadır."
+            "value" : "Düzenli ağırlık çalışanlar. Varsayılan seçenektir ve çoğu kişi için en adil karşılaştırmadır."
           }
         }
       }
@@ -9876,13 +9876,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gym-goers"
+            "value" : "Regular lifters"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salon kullanıcıları"
+            "value" : "Ağırlık çalışanlar"
           }
         }
       }
@@ -9910,13 +9910,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The competitor group is the most reliable, because it rests directly on measured results. The gym-goer group relies on an adjustment and is less certain, and the general-population group the least."
+            "value" : "The competitor group is the most reliable, because it rests directly on measured results. The group of regular lifters relies on an adjustment and is less certain, and the general-population group the least."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yarışmacı grubu en güvenilir olandır, çünkü doğrudan ölçülmüş sonuçlara dayanır. Salon grubu bir ayara dayanır ve daha az kesindir; genel nüfus grubu en az kesin olandır."
+            "value" : "Yarışmacı grubu en güvenilir olandır, çünkü doğrudan ölçülmüş sonuçlara dayanır. Ağırlık çalışanlar grubu bir ayara dayanır ve daha az kesindir; genel nüfus grubu en az kesin olandır."
           }
         }
       }
@@ -9943,13 +9943,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Strength Score shows where you stand among gym-goers of the same sex, age and body weight. Here is how it is worked out, in five steps."
+            "value" : "Your Strength Score shows where you stand among lifters of the same sex, age and body weight. Here is how it is worked out, in five steps."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güç Skorun, aynı cinsiyet, yaş ve kilodaki salon kullanıcılarına göre nerede durduğunu gösterir. İşte beş adımda nasıl hesaplandığı."
+            "value" : "Güç Skorun, aynı cinsiyet, yaş ve kiloda ağırlık çalışanlar arasında nerede durduğunu gösterir. İşte beş adımda nasıl hesaplandığı."
           }
         }
       }
@@ -10463,13 +10463,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Most data comes from people who compete. We adjust it so the score reflects regular gym-goers rather than athletes."
+            "value" : "Most data comes from people who compete. We adjust it so the score reflects everyday lifters rather than athletes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verinin büyük kısmı yarışan sporculardan gelir. Skoru sporcular yerine sıradan salon kullanıcılarını yansıtacak şekilde ayarlarız."
+            "value" : "Verinin büyük kısmı yarışan sporculardan gelir. Skoru sporcular yerine düzenli ağırlık çalışan herkesi yansıtacak şekilde ayarlarız."
           }
         }
       }
@@ -14738,7 +14738,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Makineler, kablolar, barlar ve dumbbell'lar."
+            "value" : "Makineler, kablolar, barlar ve dambıllar."
           }
         }
       }
@@ -14754,7 +14754,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ev (barbell)"
+            "value" : "Ev (halter)"
           }
         }
       }
@@ -14771,7 +14771,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bar, plakalar ve rack ya da bench."
+            "value" : "Bar, plakalar ve rack ya da bank."
           }
         }
       }
@@ -14787,7 +14787,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ev (dumbbell)"
+            "value" : "Ev (dambıl)"
           }
         }
       }
@@ -14804,7 +14804,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir çift ya da set dumbbell."
+            "value" : "Bir çift ya da set dambıl."
           }
         }
       }
@@ -15394,7 +15394,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dumbbell omuz press"
+            "value" : "Dumbbell shoulder press"
           }
         }
       }
@@ -15551,13 +15551,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One set you remember is enough. Turn the ruler to see where you stand."
+            "value" : "One set you remember is enough."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hatırladığın tek bir set yeter. Cetveli çevir, yerini gör."
+            "value" : "Hatırladığın tek bir set yeter."
           }
         }
       }
@@ -15599,13 +15599,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100 gym-goers of your sex, age and weight"
+            "value" : "100 lifters of your sex, age and weight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinsiyeti, yaşı ve kilosu seninle aynı 100 salon kullanıcısı"
+            "value" : "Cinsiyeti, yaşı ve kilosu seninle aynı, ağırlık çalışan 100 kişi"
           }
         }
       }
@@ -15615,13 +15615,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stronger than %lld in 100 gym-goers like you"
+            "value" : "Stronger than %lld in 100 lifters like you"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin gibi 100 salon kullanıcısından %lld kişiyi geçiyorsun"
+            "value" : "Senin gibi ağırlık çalışan 100 kişiden %lld kişiyi geçiyorsun"
           }
         }
       }
@@ -20215,13 +20215,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re stronger than %1$lld%% of gym-goers your age and weight."
+            "value" : "You’re stronger than %1$lld%% of lifters your age and weight."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seninle aynı yaş ve kilodaki salon kullanıcılarının %%%1$lld%2$@ güçlüsün."
+            "value" : "Seninle aynı yaş ve kiloda ağırlık çalışanların %%%1$lld%2$@ güçlüsün."
           }
         }
       }
@@ -21414,13 +21414,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vs. gym-goers like you"
+            "value" : "vs. lifters like you"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin gibi salon kullanıcılarına göre"
+            "value" : "Senin gibi ağırlık çalışanlara göre"
           }
         }
       }
@@ -34283,13 +34283,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your place among 100 gym-goers of your sex, age and weight"
+            "value" : "Your place among 100 lifters of your sex, age and weight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aynı cinsiyet, yaş ve kilodaki 100 salon kullanıcısı arasında yerin"
+            "value" : "Aynı cinsiyet, yaş ve kiloda ağırlık çalışan 100 kişi arasında yerin"
           }
         }
       }
@@ -40824,13 +40824,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Example: 30 years old, %1$@. This set beats %2$lld of 100 similar gym-goers. Turn the ruler."
+            "value" : "Example: 30 years old, %1$@. This set beats %2$lld of 100 similar lifters. Turn the ruler."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Örnek kişi: 30 yaşında, %1$@. Bu setle benzer 100 salon kullanıcısından %2$lld kişiyi geçer. Cetveli çevir."
+            "value" : "Örnek kişi: 30 yaşında, %1$@. Bu setle ağırlık çalışan benzer 100 kişiden %2$lld kişiyi geçer. Cetveli çevir."
           }
         }
       }
@@ -43762,6 +43762,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 hareket, yaklaşık %lld dk. Hazır olduğunda başla."
+          }
+        }
+      }
+    },
+    "scorescreen.general.tenths %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlık çalışmayanlar da sayılınca kabaca her 10 kişiden %lld kişiyi geçiyorsun."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counting people who don’t lift, you’re stronger than roughly %lld in 10."
           }
         }
       }

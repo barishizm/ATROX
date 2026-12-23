@@ -250,7 +250,7 @@ import Testing
 
     @Test func embeddedBundleVerifies() throws {
         let bundle = try ModelBundle.embedded(appVersion: "1.0.0")
-        #expect(bundle.manifest.version == "1.0.0" && bundle.manifest.anchor.kind == "tables")
+        #expect(bundle.manifest.version == "1.0.1" && bundle.manifest.anchor.kind == "tables")
         #expect(throws: StrengthModelError.self) { try ModelBundle.embedded(appVersion: "0.9.0") }
     }
 

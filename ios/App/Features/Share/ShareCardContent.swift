@@ -39,7 +39,7 @@ struct ShareCardContent: Equatable, Sendable {
     /// Level name ("Advanced") under the score.
     var level: String?
     var stats: [Stat] = []
-    /// "Gym-goers · men · 80 kg class" — which group the score is measured against.
+    /// "Lifters · men · 80 kg class" — which group the score is measured against.
     var referenceLabel: String?
     var displayName: String?
     /// Shown only when the user turns it on (off by default).
