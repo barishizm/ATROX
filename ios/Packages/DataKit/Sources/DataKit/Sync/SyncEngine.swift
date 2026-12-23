@@ -115,12 +115,17 @@ public actor SyncEngine {
     }
 
     private func send(_ table: SyncTable, chunk: [OutgoingRow]) async throws -> (pushed: Int, failed: Int) {
+        // Written down before the request: if only its answer is lost, an Undo must still be recognised.
+        await metadata.recordDeletions(Dictionary(uniqueKeysWithValues: chunk.compactMap { row in
+            row.json["deleted_at"]?.stringValue.flatMap(SyncTime.parseTimestamp).map { (row.id, $0) }
+        }))
         do {
             let stored = try await remote.upsert(table: table, rows: chunk.map(\.json))
             try await local().acknowledge(table, sent: chunk, stored: stored)
             await metadata.clearFailures(chunk.map(\.id))
             return (chunk.count, 0)
-        } catch RemoteStoreError.permanent where chunk.count > 1 {
+        } catch let error as RemoteStoreError where error.isRefusal {
+            if chunk.count == 1, let row = chunk.first { return try await refused(row, in: table, error: error) }
             // Find the bad rows: one request per row.
             var pushed = 0
             var failed = 0
@@ -130,11 +135,15 @@ public actor SyncEngine {
                 failed += result.failed
             }
             return (pushed, failed)
-        } catch RemoteStoreError.permanent(let reason) {
-            try await local().markFailed(table, ids: chunk.map(\.id))
-            for row in chunk { await metadata.recordFailure(id: row.id, reason: reason) }
-            return (0, chunk.count)
         }
+    }
+
+    private func refused(_ row: OutgoingRow, in table: SyncTable, error: RemoteStoreError) async throws -> (pushed: Int, failed: Int) {
+        // Its parent goes out with the next pass, and this row after it: nothing is wrong with the data.
+        if case .missingParent = error, try await local().hasPendingParent(table, row: row.json) { return (0, 0) }
+        try await local().markFailed(table, ids: [row.id])
+        await metadata.recordFailure(id: row.id, reason: error.reason)
+        return (0, 1)
     }
 
     // MARK: Pull
@@ -163,7 +172,9 @@ public actor SyncEngine {
                 // Lock is re-read per page: the user may start or finish a workout during a long restore.
                 let store = local()
                 let lock = try await store.lock(userId: userId)
-                let outcome = try await store.merge(table, rows: rows, lock: lock, clockOffset: clockOffset)
+                let outcome = try await store.merge(
+                    table, rows: rows, lock: lock, clockOffset: clockOffset, ownDeletions: await metadata.sentDeletions
+                )
                 await metadata.clearFailures(outcome.resolvedFailures)
                 await metadata.setCursor(SyncCursor(updatedAt: lastStamp, id: lastId), for: table)
                 report.pulled += outcome.applied

@@ -99,13 +99,16 @@ actor SyncLocalStore {
 
     /// Merges server rows into the local store: last writer wins by `updated_at` (the local time shifted by
     /// `clockOffset` onto the server clock), a pending local edit that is newer is kept, a tombstone on either side
-    /// wins over an edit, and the active workout's tree is never touched.
-    func merge(_ table: SyncTable, rows: [JSONObject], lock: SyncLock, clockOffset: TimeInterval) throws -> MergeOutcome {
-        try merge(table.modelType, rows: rows, lock: lock, clockOffset: clockOffset)
+    /// wins over an edit, and the active workout's tree is never touched. `ownDeletions` are the tombstones this device
+    /// sent itself: they do not beat a row that has been brought back here since (Undo).
+    func merge(
+        _ table: SyncTable, rows: [JSONObject], lock: SyncLock, clockOffset: TimeInterval, ownDeletions: [UUID: Date] = [:]
+    ) throws -> MergeOutcome {
+        try merge(table.modelType, rows: rows, lock: lock, clockOffset: clockOffset, ownDeletions: ownDeletions)
     }
 
     private func merge<M: SyncableModel>(
-        _ type: M.Type, rows: [JSONObject], lock: SyncLock, clockOffset: TimeInterval
+        _ type: M.Type, rows: [JSONObject], lock: SyncLock, clockOffset: TimeInterval, ownDeletions: [UUID: Date]
     ) throws -> MergeOutcome {
         var outcome = MergeOutcome()
         for row in rows {
@@ -119,7 +122,9 @@ actor SyncLocalStore {
                 outcome.applied += 1
                 continue
             }
-            if Self.remoteWins(dto, over: local, clockOffset: clockOffset) {
+            if Self.isUndone(dto, local: local, ownDeletions: ownDeletions) {
+                outcome.keptLocal += 1
+            } else if Self.remoteWins(dto, over: local, clockOffset: clockOffset) {
                 if local.syncState == .failed { outcome.resolvedFailures.append(local.id) }
                 local.apply(dto)
                 outcome.applied += 1
@@ -129,6 +134,27 @@ actor SyncLocalStore {
         }
         try modelContext.save()
         return outcome
+    }
+
+    /// The server returns the deletion this device sent, but the row lives here again and waits to be sent: Undo.
+    /// A deletion made on another device has another `deleted_at` and still wins.
+    static func isUndone(_ dto: some SyncDTO, local: some SyncableRecord, ownDeletions: [UUID: Date]) -> Bool {
+        guard local.userId == dto.userId, local.syncState != .synced, local.deletedAt == nil,
+              let remote = dto.deletedAt, let own = ownDeletions[dto.id] else { return false }
+        return abs(remote.timeIntervalSince(own)) < 0.002  // the server keeps microseconds, `Date` a binary fraction
+    }
+
+    /// Whether a row `row` points at still waits to be sent (a workout that ended while the pass was under way).
+    func hasPendingParent(_ table: SyncTable, row: JSONObject) throws -> Bool {
+        for (column, parent) in table.references {
+            guard let id = row[column]?.stringValue.flatMap(UUID.init(uuidString:)) else { continue }
+            if try state(parent.modelType, id: id) == .pending { return true }
+        }
+        return false
+    }
+
+    private func state<M: SyncableModel>(_ type: M.Type, id: UUID) throws -> SyncState? {
+        try modelContext.fetch(M.syncDescriptor(.id(id))).first?.syncState
     }
 
     static func remoteWins(_ dto: some SyncDTO, over local: some SyncableRecord, clockOffset: TimeInterval) -> Bool {
