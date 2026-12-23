@@ -70,6 +70,8 @@ extension NutritionModel {
         if goesOn, let record, let recordId {
             next.startWeightKg = record.startWeightKg
             next.startedAt = record.startedAt
+            next.basis.checkedAt = record.basis.checkedAt
+            next.basis.learnedAt = input.learned == nil ? nil : record.basis.learnedAt
             guard await (try? diary.update(id: recordId, with: next.log)) != nil else { return false }
         } else {
             guard let row = try? await diary.add(next.log, userId: userId) else { return false }
@@ -105,7 +107,7 @@ extension NutritionModel {
         await seenTargetChange()
     }
 
-    private func store(_ values: NutritionTargetValues, mode: TargetMode, everyday: ActivityLevel) async -> Bool {
+    func store(_ values: NutritionTargetValues, mode: TargetMode, everyday: ActivityLevel) async -> Bool {
         do {
             target = try await repository.setTarget(NutritionTargetInput(mode: mode, values: values, activity: everyday), userId: userId)
             return true

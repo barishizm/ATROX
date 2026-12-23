@@ -172,7 +172,9 @@ struct NutritionRootView: View {
 
     private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
         VStack(spacing: Spacing.sm + 4) {
-            NutritionSummaryCard(model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, compact: compact)
+            NutritionSummaryCard(
+                model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, onCheckIn: { sheet = .checkIn }, compact: compact
+            )
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
         }
     }
@@ -189,6 +191,7 @@ struct NutritionRootView: View {
     private var optionsMenu: some View {
         Menu {
             if model?.profile != nil { Button { showsPlan = true } label: { Label("nutrition.target.set", systemImage: "target") } }
+            if model?.canCheckIn == true { Button { sheet = .checkIn } label: { Label("nutrition.checkin.title", systemImage: "calendar.badge.checkmark") } }
             Button { sheet = .sources } label: { Label("nutrition.sources.link", systemImage: "books.vertical") }
             Button { showsKitchen = true } label: { Label("nutrition.kitchen.title", systemImage: "frying.pan") }
             if consent?.isGranted == true {
@@ -223,6 +226,8 @@ struct NutritionRootView: View {
         case .sources: NutritionSourcesSheet()
         case .targetChange:
             if let model { TargetChangeSheet(model: model) }
+        case .checkIn:
+            if let model { CheckInView(model: model) }
         }
     }
 
@@ -246,7 +251,7 @@ struct AnalyzeLaunch: Identifiable {
 enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
-    case fastPlan, sources, targetChange
+    case fastPlan, sources, targetChange, checkIn
 
     var id: String {
         switch self {
@@ -255,6 +260,7 @@ enum NutritionSheet: Identifiable {
         case .fastPlan: "fast-plan"
         case .sources: "sources"
         case .targetChange: "target-change"
+        case .checkIn: "check-in"
         }
     }
 }

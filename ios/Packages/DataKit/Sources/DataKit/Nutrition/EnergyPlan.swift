@@ -117,6 +117,8 @@ public struct EnergyPlan: Sendable, Equatable {
     public let everyday: Double
     /// What the training adds, spread over the week.
     public let training: Double
+    /// What the weekly look back added to the formula or took from it; 0 before the first one.
+    public let learned: Double
     /// What is taken off or added for the goal; 0 to keep the weight.
     public let adjustment: Double
     /// What the plan really does, which can differ from what was asked for.
@@ -126,7 +128,7 @@ public struct EnergyPlan: Sendable, Equatable {
     public let floor: Int
     public let values: NutritionTargetValues
 
-    public var maintenance: Double { resting + everyday + training }
+    public var maintenance: Double { resting + everyday + training + learned }
     /// The change a week this plan aims at, in kilograms (negative = loss).
     public var weeklyChangeKg: Double { adjustment * 7 / EnergyPlanner.kcalPerKg }
 }
@@ -142,8 +144,13 @@ public enum EnergyPlanner {
         /// Movement outside the training.
         public var everyday: ActivityLevel
         public var training: TrainingLoad
+        /// kcal a day the records of this person say more or less than the formula (`EnergyCheckIn`).
+        public var learned: Double?
 
-        public init(sex: Sex, ageYears: Int, heightCm: Double, weightKg: Double, everyday: ActivityLevel, training: TrainingLoad) {
+        public init(
+            sex: Sex, ageYears: Int, heightCm: Double, weightKg: Double, everyday: ActivityLevel, training: TrainingLoad, learned: Double? = nil
+        ) {
+            self.learned = learned
             self.sex = sex
             self.ageYears = ageYears
             self.heightCm = heightCm
@@ -161,6 +168,7 @@ public enum EnergyPlanner {
     static let underweightBMI = 18.5
     static let largestDeficit = 750.0
     static let largestWeeklyLoss = 0.01
+    static let largestLearnedShare = 0.20
     /// Resistance training, several exercises (Compendium of Physical Activities 2011, 02054), without the 1 MET of rest.
     static let trainingNetMET = 3.5 - 1
 
@@ -185,6 +193,18 @@ public enum EnergyPlanner {
         trainingNetMET * input.weightKg * input.training.minutesPerWeek / 60 / 7
     }
 
+    private static func formula(_ input: Input) -> Double { restingRate(input) * input.everyday.everydayFactor + trainingPerDay(input) }
+
+    /// What the records are allowed to change: a fifth of the formula, and nothing downwards for someone who is not to
+    /// lose weight.
+    static func learned(_ input: Input) -> Double {
+        let limit = formula(input) * largestLearnedShare
+        return min(max(input.learned ?? 0, allowsLoss(input) ? -limit : 0), limit)
+    }
+
+    /// Energy used a day, everything counted.
+    static func maintenance(_ input: Input) -> Double { formula(input) + learned(input) }
+
     // MARK: Limits
 
     /// 1200 kcal for women and 1500 for men is the lower end of what AHA/ACC/TOS 2013 prescribe for weight loss.
@@ -194,7 +214,7 @@ public enum EnergyPlanner {
     /// rest. Under 18, or at a BMI under 18.5, it is what keeps the weight.
     public static func floor(_ input: Input) -> Int {
         let resting = restingRate(input)
-        let least = allowsLoss(input) ? resting : resting * input.everyday.everydayFactor + trainingPerDay(input)
+        let least = allowsLoss(input) ? resting : maintenance(input)
         return rounded(max(least, guidelineMinimum(input.sex)), .up)
     }
 
@@ -238,7 +258,8 @@ public enum EnergyPlanner {
         let resting = restingRate(input)
         let everyday = resting * (input.everyday.everydayFactor - 1)
         let training = trainingPerDay(input)
-        let maintenance = resting + everyday + training
+        let learned = learned(input)
+        let maintenance = resting + everyday + training + learned
 
         var adjustment = direction == .maintain ? 0 : maintenance * share(wanted)
         if direction == .lose {
@@ -256,7 +277,7 @@ public enum EnergyPlanner {
             adjustment = direction == .lose ? min(Double(floor) - maintenance, 0) : adjustment
         }
         return EnergyPlan(
-            resting: resting, everyday: everyday, training: training, adjustment: adjustment, direction: direction, guards: guards,
+            resting: resting, everyday: everyday, training: training, learned: learned, adjustment: adjustment, direction: direction, guards: guards,
             floor: floor, values: macros(calories: calories, input: input, losing: direction == .lose)
         )
     }

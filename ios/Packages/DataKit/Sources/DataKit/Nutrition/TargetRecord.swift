@@ -13,10 +13,17 @@ public struct TargetRecord: Sendable, Equatable {
         public var change: Change?
         /// The goal weight was reached; the weight is kept until it has clearly moved away again.
         public var reached: Bool?
+        /// The last weekly look back the person answered.
+        public var checkedAt: Date?
+        /// The last look back that was put to use.
+        public var learnedAt: Date?
 
         public init(
-            input: EnergyPlanner.Input, values: NutritionTargetValues, goal: Goal? = nil, change: Change? = nil, reached: Bool? = nil
+            input: EnergyPlanner.Input, values: NutritionTargetValues, goal: Goal? = nil, change: Change? = nil, reached: Bool? = nil,
+            checkedAt: Date? = nil, learnedAt: Date? = nil
         ) {
+            self.checkedAt = checkedAt
+            self.learnedAt = learnedAt
             self.input = input
             self.values = values
             self.goal = goal
@@ -116,9 +123,10 @@ public enum TargetKeeper {
 
     /// The record with a target for today's `input`, or nil while the old one still fits.
     public static func updated(_ record: TargetRecord, input: EnergyPlanner.Input, now: Date) -> TargetRecord? {
-        // Everyday movement was answered for this plan; it is not in the profile.
+        // Everyday movement was answered for this plan and the correction learnt from it; neither is in the profile.
         var input = input
         input.everyday = record.basis.input.everyday
+        input.learned = record.basis.input.learned
         let old = record.basis
         let isKept = record.hasReachedGoal && !hasLeftGoal(record.plan, weightKg: input.weightKg)
         let new = EnergyPlanner.plan(for: input, wanting: isKept ? WeightPlan(direction: .maintain) : record.plan)
@@ -132,7 +140,10 @@ public enum TargetKeeper {
         // There and back before anyone looked: nothing to tell.
         if let told = change, isReached == (told.wasReached == true), abs(new.values.calories - told.old.calories) < smallestChange { change = nil }
         var record = record
-        record.basis = .init(input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil)
+        record.basis = .init(
+            input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil, checkedAt: old.checkedAt,
+            learnedAt: old.learnedAt
+        )
         return record
     }
 

@@ -66,6 +66,28 @@ final class NutritionUITests: XCTestCase {
         XCTAssertFalse(start.exists)
     }
 
+    /// Four weeks of food and weigh-ins: the page says what they mean, a day can be left out, and the target moves only when
+    /// the person agrees.
+    @MainActor
+    func testTheWeeklyLookBackMovesTheTargetOnlyWhenAskedTo() {
+        let app = launch("-uitest-demo-history", "-debug-showcase", "-debug-checkin")
+        let news = app.buttons["Your weekly look back is ready"]
+        XCTAssertTrue(news.waitForExistence(timeout: 40))
+        news.tap()
+        let used = app.descendants(matching: .any)["check-in-used"]
+        XCTAssertTrue(used.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["check-in-verdict"].exists)
+        let counted = app.staticTexts["check-in-counted"]
+        for _ in 0..<4 where !counted.isHittable { app.swipeUp(velocity: .slow) }
+        let before = counted.label
+        app.buttons.matching(identifier: "check-in-day").element(boundBy: 0).tap()
+        expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: counted)
+        waitForExpectations(timeout: 5)
+        app.buttons["check-in-use"].tap()
+        XCTAssertTrue(app.buttons["nutrition-target-edit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(news.exists, "it was answered")
+    }
+
     @MainActor
     func testAnotherPortionIsLoggedAndTakenBack() {
         let app = launch()

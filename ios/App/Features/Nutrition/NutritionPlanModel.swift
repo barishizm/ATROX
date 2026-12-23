@@ -46,6 +46,8 @@ final class NutritionPlanModel {
     private let begun: (direction: WeightDirection, weightKg: Double)?
     /// The goal weight is reached: the page opens on keeping it, and says why.
     let hasReachedGoal: Bool
+    /// What the weekly look back found out. It corrects the answer about everyday life it was measured with, no other.
+    private var learned: (kcal: Double, everyday: ActivityLevel)?
     private(set) var isSaving = false
     private(set) var failed = false
 
@@ -57,6 +59,7 @@ final class NutritionPlanModel {
         weightKg = profile.weightKg ?? 70
         // How somebody spends the day is true for every goal; the dial of an unfinished page only for the one it was for.
         let draft = Draft.load(userId: userId, defaults: defaults).map { $0.goal == profile.goal ? $0 : Draft(everyday: $0.everyday) }
+        learned = record.flatMap { record in record.basis.input.learned.map { ($0, record.basis.input.everyday) } }
         let answered = draft?.everyday ?? record?.basis.input.everyday
         everyday = answered
         let suggested = WeightPlan(direction: WeightDirection(goal: profile.goal))
@@ -80,7 +83,11 @@ final class NutritionPlanModel {
 
     // MARK: The calculation
 
-    var input: EnergyPlanner.Input { profile.input(weightKg: weightKg, everyday: everyday ?? .sedentary) }
+    var input: EnergyPlanner.Input {
+        var input = profile.input(weightKg: weightKg, everyday: everyday ?? .sedentary)
+        if let learned, learned.everyday == input.everyday { input.learned = learned.kcal }
+        return input
+    }
 
     /// Losing weight is not on the dial for someone under 18 or already light.
     var stops: ClosedRange<Int> { EnergyPlanner.allowsLoss(input) ? -3...3 : 0...3 }
@@ -133,6 +140,8 @@ final class NutritionPlanModel {
         everyday = level
         keep()
     }
+
+    func forgetLearned() { learned = nil }
 
     func setStop(_ new: Int) {
         stop = min(max(new, stops.lowerBound), stops.upperBound)

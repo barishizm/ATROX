@@ -9,6 +9,8 @@ import SwiftData
 /// a release.
 enum DebugShowcase {
     static let isOn = ProcessInfo.processInfo.arguments.contains("-debug-showcase")
+    /// `-debug-checkin`: the plan is six weeks old and four weeks of food and weigh-ins are there to look back at.
+    static let hasFourWeeks = ProcessInfo.processInfo.arguments.contains("-debug-checkin")
     private static var isTurkish: Bool { Locale.preferredLanguages.first?.hasPrefix("tr") ?? false }
 
     private struct Meal {
@@ -27,8 +29,10 @@ enum DebugShowcase {
             let values = EnergyPlanner.plan(for: input, wanting: plan).values
             _ = try await food.setTarget(NutritionTargetInput(mode: .auto, values: values, activity: .sedentary), userId: userId)
             let basis = TargetRecord.Basis(input: input, values: values, goal: profile.goal)
-            let record = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: .now, basis: basis)
+            let started = Date.now.addingTimeInterval(hasFourWeeks ? -42 * 86_400 : 0)
+            let record = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: started, basis: basis)
             _ = try await SwiftDataDiaryRepository(modelContainer: store).add(record.log, userId: userId)
+            if hasFourWeeks { try await seedFourWeeks(store, userId: userId, weightKg: input.weightKg, target: Double(values.calories)) }
         }
         let morning = Calendar.current.startOfDay(for: .now)
         let turkish = isTurkish
@@ -60,6 +64,27 @@ enum DebugShowcase {
         let diary = SwiftDataDiaryRepository(modelContainer: store)
         for glass in 0..<5 {
             _ = try await diary.add(DiaryLogInput(kind: .water, at: morning.addingTimeInterval(Double(glass) * 60), amount: 300), userId: userId)
+        }
+    }
+
+    /// Food close to the target, one half-logged day and one empty one, and a weight that stands still.
+    private static func seedFourWeeks(_ store: ModelContainer, userId: UUID, weightKg: Double, target: Double) async throws {
+        let food = SwiftDataNutritionRepository(modelContainer: store)
+        let scale = SwiftDataMeasurementRepository(modelContainer: store)
+        let morning = Calendar.current.startOfDay(for: .now)
+        for day in 1...28 {
+            let date = morning.addingTimeInterval(-86_400 * Double(day))
+            // The last eight days already hold a lunch of 1980 kcal.
+            let wanted = target * [1.02, 0.95, 1.08, 0.98, 1.04, 0.91][day % 6] - (day <= 8 ? 1_980 : 0)
+            if day != 13, wanted > 0 {
+                _ = try await food.add(FoodEntryInput(
+                    eatenAt: date.addingTimeInterval(68_400), meal: .dinner, name: isTurkish ? "Akşam yemeği" : "Dinner",
+                    calories: day == 17 ? 540 : wanted.rounded(), proteinG: 40, source: .manual
+                ), userId: userId)
+            }
+            guard day % 3 == 1 else { continue }
+            let kg = weightKg + Double(day) * 0.012 + [0.2, -0.3, 0.1, -0.1][day % 4]
+            _ = try await scale.add(MeasurementInput(date: date.addingTimeInterval(28_800), weightKg: (kg * 10).rounded() / 10), userId: userId)
         }
     }
 

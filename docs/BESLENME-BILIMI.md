@@ -59,9 +59,39 @@ Harris–Benedict (1918, 2489) bilerek kullanılmadı: dinlenme enerjisini ortal
 Kilo, boy, yaş, cinsiyet veya antrenman değişince yeniden hesaplanır. Fark 50 kcal'den küçükse hedef oynamaz (bir günde 1 kg oynayan
 tartı yaklaşık 15 kcal eder). Değişince eski ve yeni sayı, nedeni ve "Eskisine dön" ekranda durur. Elle yazılan hedefe dokunulmaz.
 
+## Haftalık değerlendirme
+
+Formül ortalama bir insanı bilir. Dört haftalık kayıt kişinin kendisini gösterir:
+
+`harcanan = yenenlerin günlük ortalaması − tartı eğilimi (kg/gün) × 7700`
+
+Tartı eğilimi bütün tartılardan geçen en küçük kareler doğrusudur; tek bir günün suyu sonucu oynatmaz. Hesap `EnergyCheckIn.swift`'te,
+elle hesaplanmış örnekleri `EnergyCheckInTests.swift`'te.
+
+| Kural | Değer | Dayanak |
+|---|---|---|
+| Bakılan süre | Bugün hariç son 28 gün, 4 tam hafta | Hall ve Chow 2011 ([10.3945/ajcn.111.014399](https://doi.org/10.3945/ajcn.111.014399)): %95 aralığın 300 kcal'in altına inmesi için 28 günden uzun, günlük tartı gerekti. Tam hafta: hafta sonu tartısı normal olarak yüksektir (Orsama 2014, [10.1159/000356147](https://doi.org/10.1159/000356147)) |
+| Yanılma payı | 1,96 × (tartı ve kayıt belirsizliği); 300 kcal'i aşarsa sonuç gösterilmez | Aynı 300 kcal sınırı |
+| Günden güne yeme farkı | %23 | Black 2000 ([10.1038/sj.ijo.0801376](https://doi.org/10.1038/sj.ijo.0801376)) |
+| Eksik kaydedilmiş gün | Hedefin %54'ünün altı (iki olağan sapma) baştan sayılmaz; kişi dokunup değiştirir | %23 Black'ten, iki sapma bizim seçimimiz |
+| En az kayıt | 14 gün, 21 güne yayılmış 8 tartı | Bizim seçimimiz; pay hesabı asıl denetimdir |
+| Tartı gürültüsü | En az 0,4 kg sayılır | Bizim seçimimiz |
+| Formül ile kaydın ağırlığı | Belirsizliği az olan daha çok sayılır; formülün sapması %10 | %10, Mifflin'in tek kişideki yanılması; birleştirme biçimi bizim seçimimiz |
+| Bir seferde değişim | En çok 150 kcal aşağı, 250 kcal yukarı; haftada bir | Bizim seçimimiz. İnsanlar yediğini eksik yazar (Lichtman 1992, [10.1056/nejm199212313272701](https://doi.org/10.1056/nejm199212313272701): diyete dirençli bir grupta %47); eksik kayıt hedefi aşağı çektiği için iniş yavaş |
+| Toplam düzeltme | Formülün en çok %20'si | Bizim seçimimiz |
+| Planın ilk haftası | Sayılmaz | O günlerde değişen çoğunlukla sudur; süre bizim seçimimiz |
+
+Yukarıdaki güvenlik sınırlarının hepsi sonuca da uygulanır. 18 yaş altında ve BMI 18,5 altında değerlendirme hedefi yalnızca yükseltebilir.
+Haftada %1'den hızlı kayıpta sayfa daha çok yemeyi önerir. Kişi onaylamadan hiçbir şey değişmez.
+
+Yöntem bu biçimiyle bir çalışmada sınanmadı. En yakın doğrulama Sanghvi ve Hall 2015
+([10.3945/ajcn.115.111070](https://doi.org/10.3945/ajcn.115.111070), 140 kişi, 2 yıl): tartıdan hesaplanan yeme değişimi tek kişide kare
+ortalama 215 kcal/gün sapıyordu; onlar 7700 yerine dinamik bir model kullandı. Hall ve Chow, Sanghvi ve Black'in tam metni açılamadı; yukarıdaki
+sayılar özetlerinden okundu.
+
 ## Bilinen eksikler
 
-- Tek kişide formül %10 ve daha fazla yanılabilir; haftalık değerlendirme bunu kayıtlardan düzeltir.
+- Tek kişide formül %10 ve daha fazla yanılabilir; haftalık değerlendirme bunun yalnızca bir kısmını düzeltir ve kayıt eksikse yanlış yöne çekebilir.
 - 7700 kcal/kg yalnızca haftalık hız ve tahmin için kullanılır. Hall 2008: zayıf kişilerde gerekenden yüksek, yani onlar biraz daha hızlı
   verebilir; %1 sınırı ve taban bu yüzden açığın üstünde ayrıca durur.
 - DRI yağ aralığının ve WHO BMI sınıflamasının özgün sayfaları bu çalışmada açılamadı; BMI aralığı NHLBI sayfasından okundu.

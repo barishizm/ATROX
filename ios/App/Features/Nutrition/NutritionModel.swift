@@ -43,6 +43,8 @@ final class NutritionModel {
     var record: TargetRecord?
     @ObservationIgnored var recordId: UUID?
     var profile: NutritionProfile?
+    /// The weekly look back, once it is due.
+    var checkIn: EnergyCheckIn?
     /// The shown day's water and note logs, oldest first.
     var dayLogs: [DiaryLogSnapshot] = []
     /// Recent fasts, newest first.
@@ -115,6 +117,7 @@ final class NutritionModel {
         await reloadBurned()
         do {
             try await reloadTarget()
+            await reloadCheckIn()
             try await reloadDay()
             try await reloadTrackedDays()
         } catch {

@@ -43033,6 +43033,618 @@
           }
         }
       }
+    },
+    "nutrition.checkin.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly look back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık değerlendirme"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you use a day, by your records"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlarına göre günde harcadığın"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.margin %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May be off by about ±%lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık ±%lld kcal yanılabilir"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.less %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You use about %lld kcal a day less than the formula says. The target comes down with it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formülün dediğinden günde yaklaşık %lld kcal az harcıyorsun. Hedefin buna göre iner."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.more %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You use about %lld kcal a day more than the formula says. The target goes up with it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formülün dediğinden günde yaklaşık %lld kcal fazla harcıyorsun. Hedefin buna göre çıkar."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.keep.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your target fits you"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin sana uyuyor"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.keep.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records say the same as the calculation. Nothing needs to change."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtların hesapla aynı şeyi söylüyor. Değiştirmeye gerek yok."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.toofast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are losing more than one percent of your weight a week. Eat a little more to keep muscle and energy."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon haftada yüzde birden hızlı düşüyor. Kasını ve enerjini korumak için biraz daha ye."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.floor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target is at the safe minimum and goes no lower."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef güvenli alt sınırda; daha aşağı inmez."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.notyet.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little more to go on"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz daha kayıt gerekiyor"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.notyet.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The formula knows the average person, your records know you. Once the last four weeks hold this much, the target can follow what you really use. The first week of a weight goal does not count; what changes then is mostly water."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formül ortalama bir insanı bilir, kayıtların seni. Son dört haftada bunlar tamamlanınca hedefini gerçek harcamana göre düzeltebiliriz. Kilo hedefinin ilk haftası sayılmaz; o günlerde değişen çoğunlukla sudur."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.need.days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fully logged days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kaydedilmiş gün"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.need.weighins" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-ins (two or three a week will do)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartı (haftada iki üç kez yeter)"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.need.span" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weigh-ins have to cover at least three weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartıların en az üç haftaya yayılması gerekiyor."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.need.uncertain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scale jumps a lot. A few more weigh-ins at the same time of day will settle it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartın çok oynuyor. Aynı saatte birkaç tartı daha yeter."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.weight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where your weight is going"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilonun gidişi"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.perweek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a week"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "haftada %@"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days that count"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaba giren günler"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.days.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch a day you did not log fully to leave it out, or to put it back."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksik yazdığın bir günü çıkarmak ya da geri almak için dokun."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.day.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nothing logged"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kayıt yok"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.day.kcal %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.disclaimer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an estimate, not medical advice. Food that was not logged pulls the result down, so the target drops by 150 kcal at most each time."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bir tahmindir, tıbbi tavsiye değildir. Yazılmayan yiyecekler sonucu aşağı çeker; hedef bu yüzden bir seferde en çok 150 kcal iner."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the new target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni hedefi kullan"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.leave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the old one"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eskisi kalsın"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.weigh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a weigh-in"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilonu gir"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could not be saved. Try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi. Tekrar dene."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.none.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This needs a calculated target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce hesaplanan bir hedef gerekiyor"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.none.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let the app work out your daily target, and look back at it here after four weeks."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük hedefini profilinden hesaplat, dört hafta sonra burada değerlendirelim."
+          }
+        }
+      }
+    },
+    "nutrition.target.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weekly look back is ready"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık değerlendirmen hazır"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.learned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned from your records"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlarından öğrenilen"
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.learned.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a weekly look back, your food and your weight showed another use of energy than the formula. The difference is added here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık değerlendirmede yediklerin ve tartın, formülden farklı bir harcama gösterdi. Fark buraya eklendi."
+          }
+        }
+      }
+    },
+    "nutrition.plan.part.learned.forget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the formula alone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca formülü kullan"
+          }
+        }
+      }
+    },
+    "nutrition.sources.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weekly look back compares what you ate with four weeks of weigh-ins (Hall and Chow 2011). Less time or fewer weigh-ins give no reliable result."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık değerlendirme, yediklerini dört haftalık tartı eğilimiyle karşılaştırır (Hall ve Chow 2011). Daha kısa süre veya seyrek tartı güvenilir sonuç vermez."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Hall and Chow 2011"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hall ve Chow 2011'i aç"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.wait.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your new target is at work"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni hedefin çalışıyor"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.wait.message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A change takes time to show on the scale. Earliest day to look again: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir değişikliğin tartıda görünmesi zaman alır. Yeniden bakmak için en erken: %@."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

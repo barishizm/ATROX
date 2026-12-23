@@ -243,7 +243,7 @@ private struct PlanPage: View {
                 }
                 .dsTransition(.opacity)
             }
-            EnergyBreakdown(plan: plan, input: flow.input, onMovement: { flow.setEveryday($0) })
+            EnergyBreakdown(plan: plan, input: flow.input, onMovement: { flow.setEveryday($0) }, onForget: { flow.forgetLearned() })
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("nutrition.plan.disclaimer").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -421,11 +421,13 @@ struct EnergyBreakdown: View {
     let input: EnergyPlanner.Input
     /// Nil where the answer cannot be changed.
     var onMovement: ((ActivityLevel) -> Void)?
+    /// Back to the plain formula.
+    var onForget: (() -> Void)?
     @Environment(\.locale) private var locale
     @State private var open: Part?
 
     enum Part: String, CaseIterable, Identifiable {
-        case resting, everyday, training, goal
+        case resting, everyday, training, learned, goal
         var id: String { rawValue }
 
         var title: LocalizedStringKey {
@@ -433,6 +435,7 @@ struct EnergyBreakdown: View {
             case .resting: "nutrition.plan.part.resting"
             case .everyday: "nutrition.plan.part.everyday"
             case .training: "nutrition.plan.part.training"
+            case .learned: "nutrition.plan.part.learned"
             case .goal: "nutrition.plan.part.goal"
             }
         }
@@ -442,6 +445,7 @@ struct EnergyBreakdown: View {
             case .resting: DSColor.accentFill
             case .everyday: DSColor.accent
             case .training: DSColor.success
+            case .learned: DSColor.highlightFill
             case .goal: DSColor.textPrimary
             }
         }
@@ -452,11 +456,15 @@ struct EnergyBreakdown: View {
         case .resting: plan.resting
         case .everyday: plan.everyday
         case .training: plan.training
+        case .learned: plan.learned
         case .goal: plan.adjustment
         }
     }
 
-    private var parts: [Part] { Part.allCases.filter { $0 != .goal || abs(plan.adjustment) >= 5 } }
+    /// In the bar a correction downwards is taken off everyday life, so the parts still add up to the whole.
+    private func barAmount(_ part: Part) -> Double { part == .everyday ? plan.everyday + min(plan.learned, 0) : amount(part) }
+
+    private var parts: [Part] { Part.allCases.filter { ($0 != .goal && $0 != .learned) || abs(amount($0)) >= 5 } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -482,9 +490,9 @@ struct EnergyBreakdown: View {
         return GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 HStack(spacing: 2) {
-                    ForEach(parts.filter { $0 != .goal || plan.adjustment > 0 }) { part in
+                    ForEach(parts.filter { barAmount($0) > 0 }) { part in
                         Rectangle().fill(part.color).opacity(open == nil || open == part ? 1 : 0.35)
-                            .frame(width: max(proxy.size.width * amount(part) / total - 2, 0))
+                            .frame(width: max(proxy.size.width * barAmount(part) / total - 2, 0))
                             .onTapGesture { toggle(part) }
                     }
                 }
@@ -528,6 +536,10 @@ struct EnergyBreakdown: View {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     explanation(part).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
                     if part == .everyday, let onMovement { movement(onMovement) }
+                    if part == .learned, let onForget {
+                        Button("nutrition.plan.part.learned.forget") { onForget() }.font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                            .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("plan-forget-learned")
+                    }
                 }
                 .padding(.bottom, Spacing.sm)
                 .dsTransition(.opacity)
@@ -549,6 +561,7 @@ struct EnergyBreakdown: View {
             let minutes = Int(input.training.minutesPerWeek.rounded())
             return input.training.isMeasured
                 ? Text("nutrition.plan.part.training.measured \(minutes)") : Text("nutrition.plan.part.training.planned \(minutes)")
+        case .learned: return Text("nutrition.plan.part.learned.detail")
         case .goal: return Text(plan.adjustment < 0 ? "nutrition.plan.part.goal.less" : "nutrition.plan.part.goal.more")
         }
     }

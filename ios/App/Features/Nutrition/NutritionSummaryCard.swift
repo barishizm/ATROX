@@ -8,6 +8,8 @@ struct NutritionSummaryCard: View {
     let onTarget: () -> Void
     /// Opens why the target moved by itself.
     let onChange: () -> Void
+    /// Opens the weekly look back.
+    let onCheckIn: () -> Void
     /// A smaller ring and tighter rows, for when the page is short (small phones, or a workout bar above the tabs).
     var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -107,7 +109,9 @@ struct NutritionSummaryCard: View {
         var text: LocalizedStringKey
         /// Something to look at, not just a fact.
         var stands = true
-        var opensChange = false
+        var opens: Page = .target
+
+        enum Page { case target, change, checkIn }
     }
 
     /// The one thing worth saying about the target today, the most important first.
@@ -115,9 +119,10 @@ struct NutritionSummaryCard: View {
         if let change = model.targetChange, let now = model.target?.values.calories {
             return News(
                 icon: now < change.old.calories ? "arrow.down.right" : "arrow.up.right",
-                text: "nutrition.target.moved \(change.old.calories) \(now)", opensChange: true
+                text: "nutrition.target.moved \(change.old.calories) \(now)", opens: .change
             )
         }
+        if model.checkInIsReady { return News(icon: "calendar.badge.checkmark", text: "nutrition.target.checkin", opens: .checkIn) }
         if model.goalAsksForNewPlan { return News(icon: "target", text: "nutrition.target.newgoal") }
         if model.targetIsOutdated { return News(icon: "sparkles", text: "nutrition.target.outdated") }
         if model.target?.mode == .auto, model.trainedOnShownDay { return News(icon: "dumbbell.fill", text: "nutrition.target.trained", stands: false) }
@@ -132,7 +137,13 @@ struct NutritionSummaryCard: View {
     private var targetControl: some View {
         if let target = model.target {
             let news = news
-            Button { news?.opensChange == true ? onChange() : onTarget() } label: {
+            Button {
+                switch news?.opens ?? .target {
+                case .target: onTarget()
+                case .change: onChange()
+                case .checkIn: onCheckIn()
+                }
+            } label: {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: news?.icon ?? (target.mode == .auto ? "wand.and.stars" : "slider.horizontal.3")).accessibilityHidden(true)
                     Text(news?.text ?? (target.mode == .auto ? "nutrition.target.fromprofile" : "nutrition.target.fromyou"))
