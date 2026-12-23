@@ -185,7 +185,7 @@ extension ActiveWorkoutView {
 
     private func showPlates(_ row: ActiveWorkoutModel.SetRow) {
         Haptics.play(.medium)
-        plateTarget = PlateTarget(setId: row.id, weight: model.unit.value(fromKilograms: model.currentWeightKg(row.id)))
+        plateTarget = PlateTarget(setId: row.id, weight: model.unit.loadValue(fromKilograms: model.currentWeightKg(row.id)))
     }
 
     private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {

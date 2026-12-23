@@ -38,7 +38,7 @@ extension ActiveWorkoutModel {
            let type = PlatePreferences.bar(for: item.id, equipment: item.equipment, loadConvention: item.loadConvention, defaults: defaults) {
             let bar = PlatePreferences.barWeight(type, unit: unit, defaults: defaults)
             let solution = PlateCalculator.solve(
-                target: unit.value(fromKilograms: input.weightKg), bar: bar,
+                target: unit.loadValue(fromKilograms: input.weightKg), bar: bar,
                 stock: PlatePreferences.stock(unit: PlatePreferences.plateUnit(unit), defaults: defaults)
             )
             if !solution.isBelowBar, !solution.best.platesPerSide.isEmpty {

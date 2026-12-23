@@ -99,7 +99,13 @@ struct RoutineEditorView: View {
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await model.undo() } } label: { Image(systemName: "arrow.uturn.backward") }
+                Button {
+                    Task {
+                        await model.undo()
+                        // The field keeps its own text; left as it was, it would save the undone name again.
+                        name = model.routine?.name ?? name
+                    }
+                } label: { Image(systemName: "arrow.uturn.backward") }
                     .disabled(!model.canUndo)
                     .accessibilityLabel("routine.action.undo")
                     .accessibilityIdentifier("routine-undo")

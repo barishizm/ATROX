@@ -106,7 +106,8 @@ takip durumunu uygular, bölümleri `visible|locked|hidden` olarak döndürür; 
 (profil istatistikleri, haftalık sıralama) etkinlik paylaşımına bağlıdır. Engellenen taraf engeli öğrenmez: takip/istek
 denemesi "profil yok" ile aynı yanıtı alır. İlişki yardımcıları (`social_is_blocked`, `social_are_friends`, `social_follows`)
 istemciye kapalıdır. Paylaşılan haftalık sayı pazartesi 00:00 UTC'de başlar; kurulumda söylenen setler (`source = 'onboarding'`)
-antrenman sayılmaz (schema_38, dağıtılmadı: BLOCKED X11). Avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
+antrenman sayılmaz (schema_38, dağıtılmadı: BLOCKED X11). Uygulamada da her bölgede hafta pazartesi başlar
+(`WeekPeriod`). Setlerdeki ağırlık gram hassasiyetindedir (`numeric(7,3)`, aynı göç); böylece lb ağırlıklar yazıldığı gibi döner. Avatar okuma politikası `private.avatar_visible()` (API'ye açık olmayan `private` şeması) üzerinden çalışır.
 
 **Anonim (kullanıcı kimliği YOK)**
 

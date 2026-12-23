@@ -10,9 +10,14 @@ enum WeightUnit: String, CaseIterable, Codable, Sendable {
 
     /// Stored kg -> value in this unit.
     func value(fromKilograms kg: Double) -> Double {
-        let value = Measurement(value: kg, unit: UnitMass.kilograms).converted(to: unit).value
+        Measurement(value: kg, unit: UnitMass.kilograms).converted(to: unit).value
+    }
+
+    /// What is on the bar for a stored set. 135 lb kept as 61.24 kg comes back as 135.01: within that rounding it is the
+    /// weight that was typed.
+    func loadValue(fromKilograms kg: Double) -> Double {
+        let value = value(fromKilograms: kg)
         guard self == .pounds else { return value }
-        // 135 lb kept as 61.24 kg comes back as 135.01: within that rounding it is the plate that was typed.
         let plate = (value * 4).rounded() / 4
         return abs(value - plate) < 0.0115 ? plate : value
     }
@@ -25,7 +30,7 @@ enum WeightUnit: String, CaseIterable, Codable, Sendable {
     /// Whether a number in this unit is what `kg` shows, to the two decimals of a field: nothing was changed then, and writing
     /// it back would only round the stored weight.
     func shows(_ value: Double, forKilograms kg: Double) -> Bool {
-        abs(self.value(fromKilograms: kg) - value) < 0.00501
+        abs(loadValue(fromKilograms: kg) - value) < 0.00501
     }
 
     /// Default for a region: pounds in the US, Liberia and Myanmar, kilograms elsewhere.
@@ -37,7 +42,7 @@ enum WeightUnit: String, CaseIterable, Codable, Sendable {
 enum WeightFormat {
     /// A load on the bar: quarter kilos count ("31,25 kg"), so what a set shows is what is put on.
     static func load(kilograms: Double, unit: WeightUnit, locale: Locale) -> String {
-        let number = unit.value(fromKilograms: kilograms).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        let number = unit.loadValue(fromKilograms: kilograms).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
         return "\(number) \(unit.symbol)"
     }
 

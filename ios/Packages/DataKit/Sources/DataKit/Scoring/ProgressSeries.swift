@@ -207,6 +207,7 @@ public enum ProgressSeries {
     public static func chart(
         _ points: [ProgressPoint], range: ChartRange, now: Date, calendar: Calendar = .current
     ) -> ProgressChartSeries {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let window = range.window(endingAt: now, calendar: calendar)
         let daily = SeriesTools.bucketMax(points.sorted { $0.day < $1.day }, by: .day, date: \.date, value: \.e1rmKg, calendar: calendar)
         var spans: [(interval: DateInterval, items: [ProgressPoint])] = []
@@ -336,7 +337,7 @@ public struct CalendarCell: Sendable, Equatable, Identifiable {
     public var date: Date
     /// Column: week index counted from the first week shown.
     public var week: Int
-    /// Row: 0 = the calendar's first weekday.
+    /// Row: 0 = Monday.
     public var weekday: Int
     public var workouts: Int
     public var id: Int { day }
@@ -346,6 +347,7 @@ public enum FrequencyCalendar {
     /// Cells from the start of the week that holds `today − months` to `today`; `workouts` maps day number → finished
     /// workouts of that day.
     public static func cells(workouts: [Int: Int], today: Int, months: Int = 6, calendar: Calendar = .current) -> [CalendarCell] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let todayDate = ScoreCalculator.date(ofDay: today, calendar: calendar)
         guard let startDate = calendar.date(byAdding: .month, value: -months, to: todayDate) else { return [] }
         let startDay = ScoreCalculator.dayNumber(startDate, calendar: calendar)

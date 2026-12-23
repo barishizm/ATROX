@@ -23,7 +23,8 @@ final class RoutineEditorModel {
     private let repository: any RoutineRepository
     private let itemsProvider: @Sendable () async -> [ExerciseListItem]
     private var items: [String: ExerciseListItem] = [:]
-    private var undoStack: [RoutineSnapshot] = []
+    /// The routine before each edit, with the weekly plan: a deleted day takes its weekdays with it.
+    private var undoStack: [(routine: RoutineSnapshot, plan: RoutinePlanStore.Snapshot)] = []
 
     init(
         routineId: UUID, repository: any RoutineRepository, plan: RoutinePlanStore,
@@ -130,8 +131,12 @@ final class RoutineEditorModel {
     func undo() async {
         guard let previous = undoStack.popLast() else { return }
         do {
-            try await repository.restore(previous)
+            let present = Set(routine?.days.map(\.id) ?? [])
+            try await repository.restore(previous.routine)
             await reload()
+            // Only the days that came back: a weekday changed since then stays as it was set.
+            let returned = Set(routine?.days.map(\.id) ?? []).subtracting(present)
+            if !returned.isEmpty { plan.restore(previous.plan, validDayIds: returned, validRoutineIds: []) }
         } catch {
             errorOccurred = true
         }
@@ -166,11 +171,11 @@ final class RoutineEditorModel {
     static let defaultInput = RoutineExerciseInput(targetSets: 3, targetRepsMin: 8, targetRepsMax: 12, restSeconds: 90)
 
     private func edit(_ operation: (any RoutineRepository) async throws -> Void) async {
-        let before = routine
+        let before = routine, planBefore = plan.snapshot
         do {
             try await operation(repository)
             if let before {
-                undoStack.append(before)
+                undoStack.append((before, planBefore))
                 if undoStack.count > Self.undoLimit { undoStack.removeFirst(undoStack.count - Self.undoLimit) }
             }
             await reload()

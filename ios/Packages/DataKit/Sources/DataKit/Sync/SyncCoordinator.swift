@@ -39,6 +39,9 @@ public final class SyncCoordinator {
 
     public private(set) var phase: Phase = .idle
     public private(set) var lastSyncedAt: Date?
+    /// Goes up when a pass brought something from the server (and once the first restore is through). Screens reload on this:
+    /// most passes, one at each return to the app, change nothing.
+    public private(set) var pulledRevision = 0
     public private(set) var pendingCount = 0
     public private(set) var failedCount = 0
     public private(set) var userId: UUID?
@@ -231,9 +234,10 @@ public final class SyncCoordinator {
                 try await engine.restore { stream.continuation.yield($0) }
                 stream.continuation.finish()
                 await watcher.value
+                pulledRevision += 1
             }
             phase = .syncing
-            try await engine.sync(retryFailed: retryFailed)
+            if try await engine.sync(retryFailed: retryFailed).pulled > 0 { pulledRevision += 1 }
             attempt = 0
             phase = .idle
             lastSyncedAt = await metadata.snapshot.lastSyncedAt

@@ -71,3 +71,13 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 535–562. dk Mağaza: iki dilde 8'er görüntü (1320×2868), iki tanıtım videosu (21 sn), yenilenen metinler ve inceleme notları. Taslak PR açıldı: https://github.com/barishizm/ATROX/pull/138. İlk CI koşusunda çıkan paket, uygulama ve kurulum testleri düzeltildi.
 - 562–586. dk İkinci bağımsız incelemenin 9 bulgusu düzeltildi: bir sıçramadan sonra donan skor, antrenman sayılan kurulum setleri, koçta şişen fotoğraf maliyeti, hesap silme ve çıkışta kalan ayarlar. Ağırlığı olmayan sete dokunmak artık 0 kg yazmıyor, kiloyu soruyor.
 - 587. dk CI'da 25 dakikayı aşan arayüz işi ikiye bölündü (test sayısı aynı). İlk kurulum baştan sona simülatörde yürünüp doğrulandı: gösterilen skor kaydedilen setle aynı, Geçmiş'te "Where you started".
+- 587–615. dk Belgeler, App Review öz denetimi ve yayın sırası yazıldı (YAYIN-KONTROL P103–P104). iPhone Duo açık ekranı gerçek ölçüde
+  yeniden gezildi, 7 düzeltme yapıldı.
+- 615–644. dk Üçüncü bağımsız kod incelemesinin 6 bulgusu düzeltildi: geri yüklemede bozulan lb ağırlıkları ve sahte rekorlar, çıkış–girişte
+  silinen haftalık plan, ilk gün kaybolan elle eklenen set, dokunulmadan değişen kilo, ek sürede çevrimdışı kapanan Pro (DECISIONS C38–C41).
+- 638–648. dk 43 ekranın iki dilde bağımsız görsel incelemesi: 10 bulgunun 8'i düzeltildi, 2'si kısmen (tek hafta tanımı, Kaydet düğmesi, su kartı,
+  büyük yazı altındaki boşluk, Türkçe cümleler, geçen seferin altına inmeyen hedef; C42–C44). Kısmi kalanlar: ödeme sayfasında
+  sekme çubuğu duruyor, seviye halkasının içinde yalnızca sayı var.
+- 648–664. dk Dördüncü bağımsız inceleme (hız, yönlendirme, program düzenleyici, yemek girişi) 8 bulgu verdi, 8'i de düzeltildi: gram alanında
+  kendiliğinden beliren "1", geri alınan günün kaybolan günü, pazar antrenmanının grafikten düşmesi, her dönüşte baştan okunan kayıtlar,
+  antrenmanın arkasında açılan bağlantılar (C45–C48). Bağlantı simülatörde denendi; ötekiler testle ve kod okuyarak doğrulandı.

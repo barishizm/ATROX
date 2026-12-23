@@ -322,6 +322,8 @@ struct MainTabView: View {
 
     /// Opens a deep link in the right tab (P088).
     private func open(_ link: DeepLink) {
+        // The page would open behind a running workout; it goes on in the bar above the tabs.
+        if case .startWorkout = link {} else if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
         switch link {
         case .tab(let tab): selection = tab
         case .weeklySummary:

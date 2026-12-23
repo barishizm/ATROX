@@ -65,6 +65,19 @@ import Testing
         #expect(model.routine?.days.first?.exercises.isEmpty == true)
     }
 
+    /// While the editor is open a sync may tidy the plan up; the day that comes back brings its weekday.
+    @Test func undoOfADeletedDayBringsItsWeekdayBack() async throws {
+        let (model, _) = try await makeModel()
+        let push = try #require(await model.addDay(name: "Push")), pull = try #require(await model.addDay(name: "Pull"))
+        model.assign(dayId: push, toWeekday: 2)
+        model.assign(dayId: pull, toWeekday: 4)
+        await model.deleteDay(push)
+        model.plan.prune(validDayIds: [pull], validRoutineIds: [])
+        model.assign(dayId: nil, toWeekday: 4)
+        await model.undo()
+        #expect(model.plan.dayByWeekday == [2: push])
+    }
+
     @Test func supersetsGetLettersAndSurviveReload() async throws {
         let (model, _) = try await makeModel()
         let day = try #require(await model.addDay(name: "Push"))

@@ -154,12 +154,12 @@ import Testing
     /// The server used to keep two decimals of a kilogram.
     @Test(arguments: Array(stride(from: 45.0, through: 405, by: 2.5))) func aRoundedWeightShowsThePlatesThatWereTyped(pounds: Double) {
         let stored = (WeightUnit.pounds.kilograms(from: pounds) * 100).rounded() / 100
-        #expect(WeightUnit.pounds.value(fromKilograms: stored) == pounds)
+        #expect(WeightUnit.pounds.loadValue(fromKilograms: stored) == pounds)
         #expect(WeightUnit.pounds.shows(pounds, forKilograms: stored))
     }
 
     @Test func kilogramsInPoundsAreNotRoundedToPlates() {
-        #expect(abs(WeightUnit.pounds.value(fromKilograms: 100) - 220.462) < 0.001)
+        #expect(abs(WeightUnit.pounds.loadValue(fromKilograms: 100) - 220.462) < 0.001)
         #expect(!WeightUnit.pounds.shows(220, forKilograms: 100))
         #expect(WeightUnit.kilograms.shows(82.5, forKilograms: 82.5))
     }

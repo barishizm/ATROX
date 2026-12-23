@@ -14,6 +14,7 @@ struct ManualFoodView: View {
     @State private var meal: MealType
     @State private var eatenAt: Date
     @State private var calories: Double
+    @State private var typedCalories = false
     @State private var protein: Double
     @State private var carbs: Double
     @State private var fat: Double
@@ -47,7 +48,8 @@ struct ManualFoodView: View {
             || grams != (input.grams ?? 0) || meal != input.meal || eatenAt != input.eatenAt
     }
 
-    private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && calories > 0 }
+    /// Black coffee has 0 kcal: a zero counts once it was typed, or when it is what the entry says.
+    private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && (calories > 0 || editing != nil || typedCalories) }
 
     var body: some View {
         NavigationStack {
@@ -60,7 +62,10 @@ struct ManualFoodView: View {
                     DatePicker("nutrition.editor.time", selection: $eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 }
                 Section {
-                    NumberField(title: "nutrition.manual.calories", value: $calories, unit: "kcal", maximum: 20_000)
+                    NumberField(
+                        title: "nutrition.manual.calories", value: Binding(get: { calories }, set: { calories = $0; typedCalories = true }),
+                        unit: "kcal", maximum: 20_000
+                    )
                     NumberField(title: "nutrition.macro.protein", value: $protein, unit: "g", maximum: 2000)
                     NumberField(title: "nutrition.macro.carbs", value: $carbs, unit: "g", maximum: 2000)
                     NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 2000)

@@ -117,14 +117,14 @@ final class AppContainer {
     /// Moves when the display unit changes; screens that captured the unit when they were built rebuild their models.
     var unitRevision = 0
     /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
-    /// and completed sync passes (a restore on a new device, a workout pulled from another device), and data Apple
+    /// and sync passes that brought something (a restore on a new device, a workout from another device), and data Apple
     /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
     /// it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
-        DataRevision(history: historyEvents.version, syncedAt: sync?.lastSyncedAt, health: healthRevision, day: today, programs: programRevision)
+        DataRevision(history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, day: today, programs: programRevision)
     }
 
-    struct DataRevision: Hashable { let history: Int; let syncedAt: Date?; let health: Int; let day: Date; let programs: Int }
+    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let day: Date; let programs: Int }
 
     /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
     var programRevision = 0

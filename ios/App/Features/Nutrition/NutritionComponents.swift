@@ -147,8 +147,9 @@ struct NumberField: View {
             Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
         }
         .onAppear { text = Self.format(value, locale: locale) }
-        // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once.
-        .onChange(of: value) { _, new in if !focused || new != typed { text = Self.format(new, locale: locale) } }
+        // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once. Not in a field just
+        // emptied for a new number: where 1 g is the least, a "1" appeared there and 150 became 1150.
+        .onChange(of: value) { _, new in if !focused || (new != typed && !text.isEmpty) { text = Self.format(new, locale: locale) } }
         // Leaving the field shows what is kept: 99999 where 5000 is the most becomes 5000.
         .onChange(of: focused) { _, now in if !now { text = Self.format(value, locale: locale) } }
         .frame(minHeight: HitTarget.minimum)

@@ -203,7 +203,7 @@ final class ActiveWorkoutModel {
 
     /// Stored kg → text in the display unit, without the unit symbol ("82.5").
     func weightText(kg: Double) -> String {
-        WorkoutKeypad.format(unit.value(fromKilograms: kg), field: .weight)
+        WorkoutKeypad.format(unit.loadValue(fromKilograms: kg), field: .weight)
             .replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
@@ -351,7 +351,7 @@ final class ActiveWorkoutModel {
         await commit()
         guard let input = session.set(setId)?.input else { return }
         if field == .weight { seenWeight.insert(setId) }
-        let value = field == .weight ? unit.value(fromKilograms: input.weightKg) : Double(input.reps)
+        let value = field == .weight ? unit.loadValue(fromKilograms: input.weightKg) : Double(input.reps)
         editing = Editing(setId: setId, keypad: WorkoutKeypad(field: field, value: value))
     }
 
@@ -367,7 +367,7 @@ final class ActiveWorkoutModel {
     /// "Same as before": fills the field with this set's value from last time (or the previous set of this workout).
     func pressSameAsPrevious() {
         guard let editing, let reference = reference(for: editing.setId) else { return }
-        let value = editing.keypad.field == .weight ? unit.value(fromKilograms: reference.weightKg) : Double(reference.reps)
+        let value = editing.keypad.field == .weight ? unit.loadValue(fromKilograms: reference.weightKg) : Double(reference.reps)
         self.editing?.keypad.replace(with: value)
     }
 
@@ -566,7 +566,7 @@ final class ActiveWorkoutModel {
         else { return [] }
         let isBarbell = session.exercise(exerciseId).map { items[Self.id(of: $0.ref)]?.equipment == "barbell" } ?? false
         return WarmupGenerator.sets(
-            workingWeight: unit.value(fromKilograms: working.input.weightKg),
+            workingWeight: unit.loadValue(fromKilograms: working.input.weightKg),
             bar: isBarbell ? PlatePreferences.barWeight(unit: unit, defaults: defaults) : 0, increment: plateStep
         )
     }

@@ -166,6 +166,7 @@ struct WorkoutRootView: View {
                         Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
                     }
                     .foregroundStyle(DSColor.highlight)
+                    .lineLimit(1).fixedSize()
                 } else {
                     // "0 weeks" says nothing; the button still opens the week.
                     Image(systemName: "calendar")
