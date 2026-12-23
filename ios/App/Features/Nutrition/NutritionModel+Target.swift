@@ -58,9 +58,13 @@ extension NutritionModel {
     /// Uses the calculated target of a plan, and keeps the plan so the target can follow the person.
     func use(_ plan: WeightPlan, input: EnergyPlanner.Input) async -> Bool {
         guard let diary else { return false }
-        let values = EnergyPlanner.plan(for: input, wanting: plan).values
+        let energy = EnergyPlanner.plan(for: input, wanting: plan)
+        let values = energy.values
         guard await store(values, mode: .auto, everyday: input.everyday) else { return false }
-        var next = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: now(), basis: .init(input: input, values: values, goal: profile?.goal))
+        let basis = TargetRecord.Basis(
+            input: input, values: values, goal: profile?.goal, reached: energy.guards.contains(.goalReached) ? true : nil
+        )
+        var next = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: now(), basis: basis)
         // The same goal at another pace: the way so far still counts.
         let goesOn = record?.plan.direction == plan.direction && record?.plan.goalWeightKg == plan.goalWeightKg
         if goesOn, let record, let recordId {
@@ -91,9 +95,12 @@ extension NutritionModel {
         _ = try? await diary.update(id: recordId, with: record.log)
     }
 
+    /// Not when the old number has become too low: a corrected birthday or a lower weight can make it so.
+    var canTakeBackTargetChange: Bool { targetChange.map { $0.old.calories >= targetFloor ?? 0 } ?? false }
+
     /// Back to the numbers from before the target moved. They are the person's own from now on, so they stay.
     func takeBackTargetChange() async {
-        guard let old = targetChange?.old else { return }
+        guard canTakeBackTargetChange, let old = targetChange?.old else { return }
         guard await store(old, mode: .manual, everyday: record?.basis.input.everyday ?? .light) else { return }
         await seenTargetChange()
     }

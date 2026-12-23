@@ -29,6 +29,8 @@ final class FoodCaptureModel {
         case looking(String)
         case found(PackagedFood)
         case missing(String)
+        /// Typed in, and the check digit does not fit.
+        case mistyped
         case failed(String)
     }
 
@@ -41,13 +43,16 @@ final class FoodCaptureModel {
     private(set) var photoFailed = false
 
     let meal: MealType
-    @ObservationIgnored private let eatenAt: () -> Date
+    /// The moment food is written down for: the day on screen, not always today.
+    @ObservationIgnored let eatenAt: () -> Date
     @ObservationIgnored private let service: (any FoodAnalyzeService)?
     @ObservationIgnored private let products: any PackagedFoodService
     @ObservationIgnored private let locale: String
     /// Time to see the photo and take it back before it is sent.
     @ObservationIgnored private let grace: Duration
     @ObservationIgnored private var sending: Task<Void, Never>?
+    /// Only a page somebody looks at sends anything: a photo that finishes loading after it was closed stays here.
+    @ObservationIgnored private var isShown = false
     @ObservationIgnored private var lookup: Task<Void, Never>?
 
     init(
@@ -90,6 +95,13 @@ final class FoodCaptureModel {
         model.eatenAt = eatenAt()
         model.hint = hint
         stage = .estimate(photo, model)
+        sending?.cancel()
+        sending = nil
+        startSending()
+    }
+
+    private func startSending() {
+        guard isShown, sending == nil, case .estimate(_, let model) = stage, model.phase == .analyzing else { return }
         sending = Task { [grace] in
             try? await Task.sleep(for: grace)
             guard !Task.isCancelled else { return }
@@ -105,8 +117,16 @@ final class FoodCaptureModel {
         stage = .live
     }
 
+    /// The time to take a photo back starts when it can be seen.
+    func appeared() {
+        isShown = true
+        startSending()
+    }
+
     func leave() {
+        isShown = false
         sending?.cancel()
+        sending = nil
         lookup?.cancel()
     }
 
@@ -115,9 +135,15 @@ final class FoodCaptureModel {
     /// Whether a code that comes into view is wanted: not while a product is open or on its way.
     var isLooking: Bool {
         switch product {
-        case .none, .missing, .failed: true
+        case .none, .missing, .mistyped, .failed: true
         case .looking, .found: false
         }
+    }
+
+    /// A number typed in by hand gets an answer even when it cannot be right.
+    func type(_ text: String) {
+        guard isLooking else { return }
+        if ProductCode.normalized(text) == nil { product = .mistyped } else { read(text) }
     }
 
     func read(_ code: String) {

@@ -18,6 +18,7 @@ struct MealEstimateView: View {
     let onAgreeAgain: () async -> Void
 
     @Environment(AppContainer.self) private var container
+    @Environment(\.locale) private var locale
     @State private var opened: UUID?
     @State private var saving = false
     @State private var saveFailed = false
@@ -51,8 +52,18 @@ struct MealEstimateView: View {
         .background(DSColor.background.ignoresSafeArea())
         .onChange(of: model.phase) { _, phase in
             switch phase {
-            case .result: Haptics.play(.success)
-            case .failed: Haptics.play(.warning)
+            case .result:
+                if let error = model.correctionError {
+                    Haptics.play(.warning)
+                    say(EstimateFailure.texts(for: error).title)
+                } else {
+                    Haptics.play(.success)
+                    let kcal = LocalizedText.text("nutrition.addfood.kcal \(Int(model.totals.calories.rounded()))", locale: locale)
+                    AccessibilityNotification.Announcement("\(model.mealName), \(kcal)").post()
+                }
+            case .failed(let error):
+                Haptics.play(.warning)
+                say(EstimateFailure.texts(for: error).title)
             case .input, .analyzing: break
             }
         }
@@ -63,6 +74,8 @@ struct MealEstimateView: View {
         .sheet(isPresented: $addsFood) { MissedFoodSheet(meal: model.meal, suggestions: suggestions) { model.add($0) } }
         .sheet(isPresented: $correcting) { CorrectionSheet(model: model) { retry() } }
     }
+
+    private func say(_ key: String) { AccessibilityNotification.Announcement(LocalizedText.string(key, locale: locale)).post() }
 
     private func retry() { Task { await model.analyze() } }
 
@@ -133,6 +146,14 @@ struct MealEstimateView: View {
             if photo != nil, model.remaining != 0 {
                 Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("estimate-correct")
+            }
+            if let error = model.correctionError {
+                Label { Text(LocalizedStringKey(EstimateFailure.texts(for: error).message)) } icon: { Image(systemName: "exclamationmark.triangle") }
+                    .foregroundStyle(DSColor.warning).accessibilityIdentifier("estimate-correct-failed")
+                if error == .consentRequired {
+                    Button("nutrition.error.consent.again") { Task { await onAgreeAgain(); retry() } }
+                        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                }
             }
             if let remaining = model.remaining, let limit = model.limit { Text("nutrition.estimate.left \(remaining) \(limit)") }
             Text("nutrition.estimate.disclaimer")
@@ -257,7 +278,7 @@ private struct EstimateFailure: View {
     let onPro: () -> Void
     let onAgree: () -> Void
 
-    private var texts: (icon: String, title: LocalizedStringKey, message: LocalizedStringKey) {
+    static func texts(for error: FoodAnalyzeError) -> (icon: String, title: String, message: String) {
         switch error {
         case .quotaExceeded(let limit):
             ("clock", "nutrition.error.quota.title", (limit ?? 0) > 3 ? "nutrition.error.quota.pro.message" : "nutrition.error.quota.message")
@@ -271,10 +292,11 @@ private struct EstimateFailure: View {
     }
 
     var body: some View {
+        let texts = Self.texts(for: error)
         VStack(spacing: Spacing.md) {
             Image(systemName: texts.icon).font(.largeTitle).foregroundStyle(DSColor.warning).accessibilityHidden(true)
-            Text(texts.title).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            Text(texts.message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(LocalizedStringKey(texts.title)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+            Text(LocalizedStringKey(texts.message)).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             VStack(spacing: Spacing.sm) {
                 switch error {
                 case .quotaExceeded(let limit): if (limit ?? 0) <= 3 { PrimaryButton("paywall.seePro") { onPro() } }
@@ -312,6 +334,8 @@ private struct CorrectionSheet: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text("nutrition.estimate.correct").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
             HintField(text: $model.hint).focused($focused)
+            Text("nutrition.estimate.correct.keeps").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             if let remaining = model.remaining {
                 Text("nutrition.estimate.correct.cost \(remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
@@ -325,7 +349,7 @@ private struct CorrectionSheet: View {
         .padding(Spacing.lg)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(DSColor.background.ignoresSafeArea())
-        .presentationDetents([.height(320), .large]).presentationDragIndicator(.visible)
+        .presentationDetents([.height(370), .large]).presentationDragIndicator(.visible)
         .onAppear { focused = true }
     }
 }

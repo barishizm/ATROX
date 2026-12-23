@@ -260,7 +260,7 @@ extension CameraEngine: AVCaptureMetadataOutputObjectsDelegate {
         let aimed = objects.compactMap { $0 as? AVMetadataMachineReadableCodeObject }.min {
             hypot($0.bounds.midX - middle.x, $0.bounds.midY - middle.y) < hypot($1.bounds.midX - middle.x, $1.bounds.midY - middle.y)
         }
-        guard let code = steady.read(aimed?.stringValue) else { return }
+        guard let code = steady.read(aimed?.stringValue, isShort: aimed?.type == .upce) else { return }
         report(.code(code))
     }
 }
@@ -270,8 +270,8 @@ struct SteadyCode {
     private var last: String?
     private var count = 0
 
-    mutating func read(_ value: String?) -> String? {
-        guard let value, let code = ProductCode.normalized(value) else { return nil }
+    mutating func read(_ value: String?, isShort: Bool = false) -> String? {
+        guard let value, let code = ProductCode.normalized(value, isShort: isShort) else { return nil }
         if code == last { count += 1 } else { (last, count) = (code, 1) }
         return count == 2 ? code : nil
     }
@@ -280,11 +280,29 @@ struct SteadyCode {
 /// The number under a product's bars.
 enum ProductCode {
     /// Digits with a correct check digit; nil for a misread or something that is no product number.
-    static func normalized(_ text: String) -> String? {
+    /// `isShort`: read from the narrow UPC-E bars of small American packages, which stand for a number of 12 digits.
+    static func normalized(_ text: String, isShort: Bool = false) -> String? {
         let digits = text.filter { !$0.isWhitespace }
+        if isShort { return expanded(digits) ?? checked(digits) }
+        return checked(digits) ?? expanded(digits)
+    }
+
+    private static func checked(_ digits: String) -> String? {
         guard [8, 12, 13, 14].contains(digits.count), digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
         let numbers = digits.compactMap(\.wholeNumberValue)
         let sum = numbers.dropLast().reversed().enumerated().reduce(0) { $0 + $1.element * ($1.offset.isMultiple(of: 2) ? 3 : 1) }
         return (10 - sum % 10) % 10 == numbers.last ? digits : nil
+    }
+    /// UPC-E leaves out the zeros of a UPC-A; its sixth digit says where they were.
+    private static func expanded(_ digits: String) -> String? {
+        guard digits.count == 8, digits.allSatisfy({ $0.isASCII && $0.isNumber }), digits.hasPrefix("0") || digits.hasPrefix("1") else { return nil }
+        let d = Array(digits)
+        let body: String = switch d[6] {
+        case "0", "1", "2": String(d[1...2]) + String(d[6]) + "0000" + String(d[3...5])
+        case "3": String(d[1...3]) + "00000" + String(d[4...5])
+        case "4": String(d[1...4]) + "00000" + String(d[5])
+        default: String(d[1...5]) + "0000" + String(d[6])
+        }
+        return checked(String(d[0]) + body + String(d[7]))
     }
 }

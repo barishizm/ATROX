@@ -34,6 +34,8 @@ final class FoodAnalyzeModel {
     private(set) var notes: String?
     private(set) var remaining: Int?
     private(set) var limit: Int?
+    /// A second look that did not work out; the first estimate is still there.
+    private(set) var correctionError: FoodAnalyzeError?
     /// Foods the estimate was not sure of; one that was corrected is sure.
     private(set) var unsure: Set<UUID> = []
     /// The food taken out last, for putting it back.
@@ -42,6 +44,10 @@ final class FoodAnalyzeModel {
     /// Every food as it was estimated: what its portion ruler starts from.
     private var estimates: [UUID: FoodItemDetail] = [:]
     private var ticks: [UUID: Int] = [:]
+    /// Foods the person added; no estimate takes them away.
+    private var added: Set<UUID> = []
+    /// The name the estimate gave; another one is the person's own.
+    private var estimatedName = ""
     @ObservationIgnored private let service: (any FoodAnalyzeService)?
     @ObservationIgnored private let locale: String
     /// The answer of an analysis that was given up must not replace a newer one.
@@ -78,6 +84,8 @@ final class FoodAnalyzeModel {
         }
         run += 1
         let current = run
+        let corrects = phase == .result
+        correctionError = nil
         phase = .analyzing
         do {
             let analysis = try await service.analyze(input, locale: locale)
@@ -86,15 +94,24 @@ final class FoodAnalyzeModel {
             phase = .result
         } catch {
             guard current == run else { return }
-            phase = .failed(error as? FoodAnalyzeError ?? .failed)
+            let reason = error as? FoodAnalyzeError ?? .failed
+            if corrects {
+                correctionError = reason
+                phase = .result
+            } else {
+                phase = .failed(reason)
+            }
         }
     }
 
     private func apply(_ analysis: FoodAnalysis) {
-        mealName = analysis.mealName
+        if mealName.isEmpty || mealName == estimatedName { mealName = analysis.mealName }
+        estimatedName = analysis.mealName
         notes = analysis.notes
         remaining = analysis.remaining
         limit = analysis.limit
+        let kept = items.filter { added.contains($0.id) }
+        let keptEstimates = estimates.filter { added.contains($0.key) }
         items = []
         unsure = []
         removed = nil
@@ -105,8 +122,9 @@ final class FoodAnalyzeModel {
             items.append(item)
             if found.confidence < Self.surely { unsure.insert(item.id) }
         }
-        estimates = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
-        ticks = [:]
+        estimates = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) }).merging(keptEstimates) { first, _ in first }
+        ticks = ticks.filter { added.contains($0.key) }
+        items += kept
     }
 
     // MARK: Corrections
@@ -152,6 +170,7 @@ final class FoodAnalyzeModel {
             name: food.name, grams: item.grams, calories: item.calories, proteinG: item.proteinG, carbsG: item.carbsG, fatG: item.fatG
         )
         estimates[fresh.id] = fresh
+        added.insert(fresh.id)
         items.append(fresh)
         removed = nil
     }

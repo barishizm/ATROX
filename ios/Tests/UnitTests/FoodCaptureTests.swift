@@ -83,6 +83,14 @@ struct ProductCodeTests {
         #expect(ProductCode.normalized("https://example.com") == nil)
     }
 
+    /// The narrow code of small American packages; the product is listed under the long one.
+    @Test func aShortCodeIsWrittenOut() {
+        #expect(ProductCode.normalized("04963406", isShort: true) == "049000006346")
+        #expect(ProductCode.normalized("04963406") == "049000006346", "typed in")
+        #expect(ProductCode.normalized("04963407", isShort: true) == nil)
+        #expect(ProductCode.normalized("96385074") == "96385074", "an EAN-8 stays one")
+    }
+
     @Test func aCodeCountsOnceItWasReadTwice() {
         var steady = SteadyCode()
         #expect(steady.read("4006381333931") == nil)
@@ -125,7 +133,9 @@ private actor Kitchen: FoodAnalyzeService, PackagedFoodService {
     private let kitchen = Kitchen()
 
     private func make(_ mode: FoodCaptureModel.Mode = .photo, grace: Duration = .zero) -> FoodCaptureModel {
-        FoodCaptureModel(mode: mode, meal: .lunch, service: kitchen, products: kitchen, locale: "en", grace: grace)
+        let model = FoodCaptureModel(mode: mode, meal: .lunch, service: kitchen, products: kitchen, locale: "en", grace: grace)
+        model.appeared()
+        return model
     }
 
     private func until(_ condition: () async -> Bool) async {
@@ -156,6 +166,35 @@ private actor Kitchen: FoodAnalyzeService, PackagedFoodService {
         #expect(model.isLive)
         try await Task.sleep(for: .milliseconds(200))
         #expect(await kitchen.analyses.isEmpty)
+    }
+
+    @Test func aPhotoThatArrivesAfterThePageWasClosedIsNeverSent() async throws {
+        let model = make()
+        model.leave()
+        await model.use(Drawn.data(Drawn.sharp))
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(await kitchen.analyses.isEmpty)
+    }
+
+    @Test func sendingTwiceAsksOnce() async throws {
+        let model = make(grace: .milliseconds(50))
+        await model.use(Drawn.data(Drawn.dark))
+        guard case .doubt(let photo) = model.stage else { Issue.record("not stopped"); return }
+        model.send(photo)
+        model.send(photo)
+        model.appeared()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(await kitchen.analyses.count == 1)
+    }
+
+    @Test func aMistypedNumberGetsAnAnswer() async {
+        let model = make(.barcode)
+        model.type("4006381333932")
+        #expect(model.product == .mistyped)
+        #expect(await kitchen.lookups.isEmpty)
+        model.type("4006381333931")
+        await until { !model.product.isLooking }
+        guard case .found = model.product else { Issue.record("not found"); return }
     }
 
     @Test func aDarkPhotoCostsNothingUnlessThePersonWantsIt() async {

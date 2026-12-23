@@ -10,6 +10,7 @@ struct TargetChangeSheet: View {
     /// Kept while the sheet is open: closing it marks the change as read.
     @State private var record: TargetRecord?
     @State private var takesBack = false
+    @State private var canTakeBack = false
 
     var body: some View {
         ScrollView {
@@ -30,22 +31,27 @@ struct TargetChangeSheet: View {
                                 .font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    EnergyBreakdown(plan: EnergyPlanner.plan(for: record.basis.input, wanting: record.plan), input: record.basis.input)
+                    EnergyBreakdown(plan: record.energy, input: record.basis.input)
                     PrimaryButton("nutrition.change.ok") { dismiss() }.accessibilityIdentifier("target-change-ok")
-                    Button("nutrition.change.undo \(change.old.calories)") {
-                        takesBack = true
-                        dismiss()
+                    if canTakeBack {
+                        Button("nutrition.change.undo \(change.old.calories)") {
+                            takesBack = true
+                            dismiss()
+                        }
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                        .accessibilityIdentifier("target-change-undo")
                     }
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                    .accessibilityIdentifier("target-change-undo")
                 }
                 .padding(Spacing.lg)
             }
         }
         .background(DSColor.background.ignoresSafeArea())
         .presentationDragIndicator(.visible)
-        .onAppear { record = model.record }
+        .onAppear {
+            record = model.record
+            canTakeBack = model.canTakeBackTargetChange
+        }
         .onDisappear { Task { if takesBack { await model.takeBackTargetChange() } else { await model.seenTargetChange() } } }
         .screenIdentifier("target-change")
     }

@@ -11,6 +11,8 @@ struct FoodUndo: Identifiable, Equatable {
     let id = UUID()
     let kind: Kind
     let name: String
+    /// Taking it back did not work; the bar stays and says so.
+    var hasFailed = false
     let expiresAt = Date().addingTimeInterval(8)
 
     var isAddition: Bool { if case .added = kind { true } else { false } }
@@ -42,9 +44,14 @@ extension NutritionModel {
     func takeBack() async {
         guard let undo else { return }
         self.undo = nil
+        // What could not be taken back stays on offer, and the bar says so.
         switch undo.kind {
-        case .added(let ids): for id in ids { await delete(id: id) }
-        case .deleted(let input): _ = await save(input)
+        case .added(let ids):
+            var left: [UUID] = []
+            for id in ids where await !delete(id: id) { left.append(id) }
+            if !left.isEmpty { self.undo = FoodUndo(kind: .added(left), name: undo.name, hasFailed: true) }
+        case .deleted(let input):
+            if await !save(input) { self.undo = FoodUndo(kind: undo.kind, name: undo.name, hasFailed: true) }
         }
     }
 }

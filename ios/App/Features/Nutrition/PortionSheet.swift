@@ -159,7 +159,7 @@ struct FoodUndoBar: View {
         HStack(spacing: Spacing.md) {
             Image(systemName: undo.isAddition ? "checkmark.circle.fill" : "trash.fill")
                 .foregroundStyle(undo.isAddition ? DSColor.success : DSColor.textSecondary).accessibilityHidden(true)
-            Text(undo.isAddition ? "nutrition.undo.added \(undo.name)" : "nutrition.undo.deleted \(undo.name)")
+            Text(undo.hasFailed ? "nutrition.undo.failed" : undo.isAddition ? "nutrition.undo.added \(undo.name)" : "nutrition.undo.deleted \(undo.name)")
                 .font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(2)
             Spacer(minLength: 0)
             Button {

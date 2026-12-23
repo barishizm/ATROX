@@ -273,6 +273,7 @@ private struct PlanPage: View {
         } else if !EnergyPlanner.allowsLoss(flow.input) {
             notes.append("nutrition.plan.guard.underweight")
         }
+        if plan.guards.contains(.goalReached) || (flow.hasReachedGoal && plan.direction == .maintain) { notes.append("nutrition.plan.guard.reached") }
         if plan.guards.contains(.floor) { notes.append("nutrition.plan.guard.floor") }
         if plan.guards.contains(.deficitLimited) { notes.append("nutrition.plan.guard.deficit") }
         return notes

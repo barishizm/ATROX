@@ -86,6 +86,32 @@ private func person(
         #expect(second.steps == [.plan] && second.everyday == .moderate && second.stop == -1)
     }
 
+    @Test func anUnfinishedPageDoesNotOutliveItsGoal() {
+        let first = flow(person(goal: .fatLoss))
+        first.setEveryday(.moderate)
+        first.next()
+        first.setStop(-3)
+        let second = flow(person(goal: .muscleGain))
+        #expect(second.everyday == .moderate && second.stop > 0)
+    }
+
+    @Test func whatTheRulerShowsIsWhatIsUsed() throws {
+        let heavy = person(weight: 95)
+        // The goal of 90 lies above today's 80 kg.
+        let model = flow(person(weight: 80), record: record(heavy, WeightPlan(direction: .lose, goalWeightKg: 90)))
+        model.setStop(-1)
+        let ticks = try #require(model.goalTicks)
+        let goal = try #require(model.wanted.goalWeightKg)
+        #expect(goal <= model.scale.weightKg(ticks.upperBound) + 0.001 && goal < 80)
+    }
+
+    @Test func aReachedGoalOpensOnKeepingIt() {
+        var reached = record(person(weight: 72), WeightPlan(direction: .lose, goalWeightKg: 72))
+        reached.basis.reached = true
+        let model = flow(person(weight: 72), record: reached)
+        #expect(model.hasReachedGoal && model.stop == 0 && model.wanted.direction == .maintain)
+    }
+
     @Test func backGoesToTheQuestionBefore() {
         let model = flow(person(weight: nil))
         #expect(!model.canGoBack)
@@ -172,6 +198,19 @@ private actor Person {
         await person.change { $0.weightKg = 84 }
         await model.follow()
         #expect(model.target?.values == first.values)
+    }
+
+    /// A corrected birthday raised the target; the old one was a deficit, and nobody under 18 gets it back.
+    @Test func undoStopsAtTheFloor() async throws {
+        let (model, person) = try make(person(weight: 95))
+        await model.load()
+        try await use(model, WeightPlan(direction: .lose, pace: .steady, goalWeightKg: 80))
+        await person.change { $0.ageYears = 17 }
+        await model.follow()
+        let moved = try #require(model.target)
+        #expect(model.targetChange != nil && !model.canTakeBackTargetChange)
+        await model.takeBackTargetChange()
+        #expect(model.target == moved)
     }
 
     @Test func nothingBelowTheFloorIsSaved() async throws {

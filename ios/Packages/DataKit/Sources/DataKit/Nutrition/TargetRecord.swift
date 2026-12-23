@@ -11,12 +11,17 @@ public struct TargetRecord: Sendable, Equatable {
         public var goal: Goal?
         /// The last time the target moved by itself: what it was, and since when. Cleared once it was seen.
         public var change: Change?
+        /// The goal weight was reached; the weight is kept until it has clearly moved away again.
+        public var reached: Bool?
 
-        public init(input: EnergyPlanner.Input, values: NutritionTargetValues, goal: Goal? = nil, change: Change? = nil) {
+        public init(
+            input: EnergyPlanner.Input, values: NutritionTargetValues, goal: Goal? = nil, change: Change? = nil, reached: Bool? = nil
+        ) {
             self.input = input
             self.values = values
             self.goal = goal
             self.change = change
+            self.reached = reached
         }
     }
 
@@ -64,9 +69,15 @@ public struct TargetRecord: Sendable, Equatable {
         )
     }
 
+    public var hasReachedGoal: Bool { basis.reached == true }
+
+    /// The calculation behind today's target.
+    public var energy: EnergyPlan { EnergyPlanner.plan(for: basis.input, wanting: hasReachedGoal ? WeightPlan(direction: .maintain) : plan) }
+
     /// Start (0) to goal (1); nil when there is no goal weight.
     public func progress(weightKg: Double) -> Double? {
         guard let goal = plan.goalWeightKg, abs(goal - startWeightKg) >= 0.1 else { return nil }
+        if hasReachedGoal { return 1 }
         return min(max((weightKg - startWeightKg) / (goal - startWeightKg), 0), 1)
     }
 
@@ -96,37 +107,52 @@ public enum TargetChangeReason: Sendable, Equatable {
 public enum TargetKeeper {
     /// A target moves only when it matters: weight goes up and down by a kilogram within a day.
     public static let smallestChange = 50
+    /// How far the weight may drift back from a reached goal before the plan starts again. Without it a morning 100 g above
+    /// the goal would bring the whole deficit back.
+    public static let resumeKg = 2.0
 
     /// The record with a target for today's `input`, or nil while the old one still fits.
     public static func updated(_ record: TargetRecord, input: EnergyPlanner.Input, now: Date) -> TargetRecord? {
         // Everyday movement was answered for this plan; it is not in the profile.
         var input = input
         input.everyday = record.basis.input.everyday
-        let new = EnergyPlanner.plan(for: input, wanting: record.plan)
         let old = record.basis
-        let reached = new.guards.contains(.goalReached)
-            && !EnergyPlanner.plan(for: old.input, wanting: record.plan).guards.contains(.goalReached)
-        guard reached || abs(new.values.calories - old.values.calories) >= smallestChange else { return nil }
+        let isKept = record.hasReachedGoal && !hasLeftGoal(record.plan, weightKg: input.weightKg)
+        let new = EnergyPlanner.plan(for: input, wanting: isKept ? WeightPlan(direction: .maintain) : record.plan)
+        let isReached = isKept || new.guards.contains(.goalReached)
+        guard (isReached && !record.hasReachedGoal) || abs(new.values.calories - old.values.calories) >= smallestChange else { return nil }
         // Two moves before the first was seen are told as one.
         let change = TargetRecord.Change(old: old.change?.old ?? old.values, oldInput: old.change?.oldInput ?? old.input, at: now)
         var record = record
-        record.basis = .init(input: input, values: new.values, goal: old.goal, change: change)
+        record.basis = .init(input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil)
         return record
+    }
+
+    private static func hasLeftGoal(_ plan: WeightPlan, weightKg: Double) -> Bool {
+        guard let goal = plan.goalWeightKg else { return true }
+        return switch plan.direction {
+        case .lose: weightKg > goal + resumeKg
+        case .gain: weightKg < goal - resumeKg
+        case .maintain: true
+        }
     }
 
     /// The reasons, the one that moved the target most first.
     public static func reasons(for record: TargetRecord) -> [TargetChangeReason] {
         guard let old = record.basis.change?.oldInput else { return [] }
         let new = record.basis.input
+        let wasReached = EnergyPlanner.plan(for: old, wanting: record.plan).guards.contains(.goalReached)
+        // Both sides of the change kept the weight: the deficit of the plan had no part in it.
+        let wanted = wasReached && record.hasReachedGoal ? WeightPlan(direction: .maintain) : record.plan
         func effect(_ change: (inout EnergyPlanner.Input) -> Void) -> Int {
             var changed = old
             change(&changed)
-            let before = EnergyPlanner.plan(for: old, wanting: record.plan).values.calories
-            return abs(EnergyPlanner.plan(for: changed, wanting: record.plan).values.calories - before)
+            let before = EnergyPlanner.plan(for: old, wanting: wanted).values.calories
+            return abs(EnergyPlanner.plan(for: changed, wanting: wanted).values.calories - before)
         }
         var found: [(TargetChangeReason, Int)] = []
         if old.weightKg != new.weightKg {
-            let reached = EnergyPlanner.plan(for: new, wanting: record.plan).guards.contains(.goalReached)
+            let reached = record.hasReachedGoal && !wasReached
             found.append((reached ? .goalReached : .weight(old: old.weightKg, new: new.weightKg), effect { $0.weightKg = new.weightKg }))
         }
         if old.training.minutesPerWeek != new.training.minutesPerWeek {

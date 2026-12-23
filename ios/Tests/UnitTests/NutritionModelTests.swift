@@ -10,6 +10,13 @@ private struct StubFood: FoodAnalyzeService {
     func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis { try result.get() }
 }
 
+/// Answers in turn.
+private actor ScriptedFood: FoodAnalyzeService {
+    private var answers: [Result<FoodAnalysis, FoodAnalyzeError>]
+    init(_ answers: [Result<FoodAnalysis, FoodAnalyzeError>]) { self.answers = answers }
+    func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis { try answers.removeFirst().get() }
+}
+
 private let analysis = FoodAnalysis(
     mealName: "Chicken and rice",
     items: [
@@ -83,6 +90,35 @@ struct FoodAnalyzeModelTests {
         let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: StubFood(result: .success(answer)), locale: "en")
         await model.analyze()
         return model
+    }
+
+    @Test func aCorrectionThatFailsLeavesTheEstimate() async {
+        let service = ScriptedFood([.success(analysis), .failure(.offline)])
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: service, locale: "en")
+        await model.analyze()
+        let before = model.items
+        model.hint = "yoghurt, not cream"
+        await model.analyze()
+        #expect(model.phase == .result && model.correctionError == .offline && model.items == before)
+    }
+
+    @Test func aCorrectionKeepsWhatThePersonAdded() async {
+        let second = FoodAnalysis(
+            mealName: "Chicken salad", items: [FoodAnalysisItem(name: "Salad", grams: 300, calories: 200, proteinG: 20, carbsG: 10, fatG: 9)],
+            remaining: 1, limit: 3
+        )
+        let service = ScriptedFood([.success(analysis), .success(second), .success(analysis)])
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: service, locale: "en")
+        await model.analyze()
+        model.add(FoodEntryInput(eatenAt: Date(), meal: .lunch, name: "Olive oil", calories: 120, fatG: 13.5, source: .manual))
+        let oil = model.items[2].id
+        model.setTick(model.scale(of: oil).tick(factor: 2), of: oil)
+        await model.analyze()
+        #expect(model.items.map(\.name) == ["Salad", "Olive oil"] && model.mealName == "Chicken salad")
+        #expect(Int(model.items[1].calories.rounded()) == 240, "with its portion")
+        model.mealName = "My lunch"
+        await model.analyze()
+        #expect(model.mealName == "My lunch" && model.items.count == 3)
     }
 
     @Test func serverErrorsBecomeFailedPhases() async {

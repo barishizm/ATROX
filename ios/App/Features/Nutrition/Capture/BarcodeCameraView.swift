@@ -55,6 +55,7 @@ struct BarcodeCameraView: View {
         case .none, .found: "nutrition.scan.hint"
         case .looking: "nutrition.capture.looking"
         case .missing: "nutrition.barcode.notfound"
+        case .mistyped: "nutrition.barcode.mistyped"
         case .failed: "nutrition.barcode.error"
         }
     }

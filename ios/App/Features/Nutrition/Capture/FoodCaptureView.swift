@@ -15,6 +15,8 @@ struct FoodCaptureView: View {
     let onClose: (Bool) -> Void
 
     @State private var camera = CameraModel()
+    /// Not for a photo from the library, until the person wants to take one.
+    @State private var needsCamera = false
     @State private var libraryItem: PhotosPickerItem?
     @State private var loadsLibrary = false
     @State private var flash = false
@@ -25,6 +27,7 @@ struct FoodCaptureView: View {
     @State private var saving = false
     @State private var saveFailed = false
     @State private var typesByHand = false
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ZStack {
@@ -36,14 +39,23 @@ struct FoodCaptureView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .task { await camera.run() }
+        .task(id: needsCamera) { if needsCamera { await camera.run() } }
+        .onAppear {
+            needsCamera = needsCamera || model.isLive
+            model.appeared()
+        }
         .onDisappear {
             camera.stop()
             model.leave()
         }
         .onChange(of: model.isLive) { _, isLive in
             // The lens rests while a photo is looked at.
-            if isLive { Task { await camera.start(); camera.readCodes(model.mode == .barcode) } } else { camera.stop() }
+            guard isLive else { return camera.stop() }
+            guard needsCamera else { return needsCamera = true }
+            Task {
+                await camera.start()
+                camera.readCodes(model.mode == .barcode)
+            }
         }
         .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(model.mode == .barcode) } }
         .onChange(of: model.mode) { _, mode in
@@ -56,7 +68,7 @@ struct FoodCaptureView: View {
         .sheet(isPresented: $typesByHand) { manualSheet }
         .alert("nutrition.capture.code.type", isPresented: $typesCode) {
             TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad)
-            Button("nutrition.barcode.find") { model.read(typedCode) }
+            Button("nutrition.barcode.find") { model.type(typedCode) }
             Button("common.cancel", role: .cancel) {}
         }
         .screenIdentifier("food-capture")
@@ -198,6 +210,12 @@ struct FoodCaptureView: View {
                     SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { typesByHand = true }.accessibilityIdentifier("capture-manual")
                     typeButton
                 }
+            case .mistyped:
+                VStack(spacing: Spacing.xs) {
+                    Text("nutrition.barcode.mistyped").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                        .accessibilityIdentifier("capture-mistyped")
+                    typeButton
+                }
             case .failed(let code):
                 VStack(spacing: Spacing.sm) {
                     Text("nutrition.barcode.error").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
@@ -250,14 +268,26 @@ struct FoodCaptureView: View {
 
     private func productChanged(_ product: FoodCaptureModel.Product) {
         switch product {
-        case .found:
+        case .found(let food):
             portion = nil
             saveFailed = false
             Haptics.play(.success)
-        case .missing, .failed: Haptics.play(.warning)
+            let entry = model.entry(for: food, tick: PortionScale(grams: food.defaultGrams).start)
+            say("\(food.displayName), \(LocalizedText.text("nutrition.addfood.kcal \(Int(entry.calories.rounded()))", locale: locale))")
+        case .missing: warn("nutrition.barcode.notfound")
+        case .mistyped: warn("nutrition.barcode.mistyped")
+        case .failed: warn("nutrition.barcode.error")
         case .none, .looking: break
         }
     }
+
+    private func warn(_ key: String) {
+        Haptics.play(.warning)
+        say(LocalizedText.string(key, locale: locale))
+    }
+
+    /// What the eye sees change is said to who listens.
+    private func say(_ text: String) { AccessibilityNotification.Announcement(text).post() }
 
     private func save(_ entry: FoodEntryInput, closes: Bool) async {
         saving = true
@@ -302,7 +332,7 @@ struct FoodCaptureView: View {
     /// The photo stays with a meal that is typed in after all.
     private var manualSheet: some View {
         ManualFoodView(
-            meal: model.meal,
+            meal: model.meal, eatenAt: model.eatenAt(),
             onSave: { input in
                 var input = input
                 if case .estimate(let photo, _) = model.stage { input.thumbnail = photo.prepared.thumbnail }

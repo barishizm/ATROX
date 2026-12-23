@@ -49,8 +49,9 @@ Harris–Benedict (1918, 2489) bilerek kullanılmadı: dinlenme enerjisini ortal
 | Açık günde en çok 750 kcal | AHA/ACC/TOS 2013 |
 | Kayıp haftada vücut ağırlığının en çok %1'i | Helms 2014 (%0,5–1); CDC ve NHS haftada 0,5–1 kg diyor |
 | 18 yaş altında açık yok, hedef kilo yok; elle yazılan hedef korumanın altına inemez | AAP 2016 ergenlerde diyeti önermiyor |
-| BMI 18,5 altında açık yok; hedef kilo BMI 18,5'in altına konamaz | NHLBI/WHO sağlıklı aralık 18,5–24,9 |
-| Hedef kiloya varınca açık kendiliğinden biter | – |
+| BMI 18,5 altında açık yok, elle yazılan hedef korumanın altına inemez; hedef kilo BMI 18,5'in altına konamaz | NHLBI/WHO sağlıklı aralık 18,5–24,9 |
+| Hedef kiloya varınca açık kendiliğinden biter; kilo hedeften 2 kg'dan fazla uzaklaşmadan yeniden başlamaz | Bizim seçimimiz: günlük tartı oynaması hedefi oynatmasın |
+| "Eskisine dön", eski sayı güvenli tabanın altındaysa sunulmaz (ör. doğum tarihi 18 yaş altına düzeltilince) | Yukarıdaki sınırların aynısı |
 | Oruç sayacı 18 yaş altında yok | Aynı gerekçe |
 
 ## Güncel kalması

@@ -374,7 +374,7 @@ struct AddFoodView: View {
     private func typedRow(_ calories: Int) -> some View {
         Button {
             let name = LocalizedText.string("nutrition.typed.name", locale: locale)
-            quickAdd("typed") { FoodEntryInput(eatenAt: model.moment(), meal: meal, name: name, calories: Double(calories), source: .manual) }
+            quickAdd("typed-\(UUID())") { FoodEntryInput(eatenAt: model.moment(), meal: meal, name: name, calories: Double(calories), source: .manual) }
             query = ""
         } label: {
             HStack(spacing: Spacing.sm) {
@@ -568,7 +568,7 @@ extension AddFoodView {
         case .promo:
             FoodProPromoView()
         case .portion(let food):
-            PortionSheet(food: food) { portion in quickAdd("portion-\(food.name)") { portion } }
+            PortionSheet(food: food) { portion in quickAdd("portion-\(UUID())") { portion } }
         case .account:
             AccountNeededView(pose: .eat, title: "guest.food.title", message: "guest.food.message")
         case .consent:

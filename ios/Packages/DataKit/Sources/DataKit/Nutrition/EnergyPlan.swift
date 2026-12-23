@@ -191,10 +191,10 @@ public enum EnergyPlanner {
     static func guidelineMinimum(_ sex: Sex) -> Double { sex == .female ? 1200 : 1500 }
 
     /// The lowest target anyone can have here, typed or calculated: the guideline's, and never less than the body uses at
-    /// rest. Under 18 it is what keeps the weight.
+    /// rest. Under 18, or at a BMI under 18.5, it is what keeps the weight.
     public static func floor(_ input: Input) -> Int {
         let resting = restingRate(input)
-        let least = input.ageYears < adultAge ? resting * input.everyday.everydayFactor + trainingPerDay(input) : resting
+        let least = allowsLoss(input) ? resting : resting * input.everyday.everydayFactor + trainingPerDay(input)
         return rounded(max(least, guidelineMinimum(input.sex)), .up)
     }
 
@@ -252,7 +252,7 @@ public enum EnergyPlanner {
         var calories = rounded(maintenance + adjustment, .toNearestOrAwayFromZero)
         if calories < floor {
             calories = floor
-            if input.ageYears >= adultAge { guards.insert(.floor) }
+            if allowsLoss(input) { guards.insert(.floor) }
             adjustment = direction == .lose ? min(Double(floor) - maintenance, 0) : adjustment
         }
         return EnergyPlan(

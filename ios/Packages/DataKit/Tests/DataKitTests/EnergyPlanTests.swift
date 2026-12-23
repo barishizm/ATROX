@@ -105,6 +105,7 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
     @Test func nobodyUnderAHealthyWeightGetsADeficit() {
         let thin = person(weight: 55) // BMI 17
         #expect(EnergyPlanner.plan(for: thin, wanting: .init(direction: .lose)).guards == [.underweight])
+        #expect(EnergyPlanner.floor(thin) >= Int(EnergyPlanner.plan(for: thin, wanting: .init(direction: .maintain)).maintenance))
         #expect(EnergyPlanner.lowestGoalWeight(heightCm: 180) == 60) // 18.5 × 3.24 = 59.94
         #expect(EnergyPlanner.suggestedGoalWeight(for: person(weight: 61), direction: .lose) == 60)
     }
@@ -185,6 +186,7 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
     @Test func aRecordSurvivesTheDiary() throws {
         var saved = record()
         saved.basis.change = .init(old: saved.basis.values, oldInput: person(weight: 85), at: now)
+        saved.basis.reached = true
         #expect(DiaryLogLimits.isValid(saved.log))
         #expect(try #require(TargetRecord(saved.log)) == saved)
         let keeping = record(goal: nil)
@@ -224,6 +226,19 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
         let moved = try #require(TargetKeeper.updated(record(), input: person(weight: 69.8), now: now))
         #expect(moved.basis.values.calories > 2090)
         #expect(TargetKeeper.reasons(for: moved).first == .goalReached)
+    }
+
+    /// The scale swings by a kilogram around the goal; the target must not swing by 500 kcal with it.
+    @Test func aReachedGoalIsKeptUntilTheWeightClearlyMovesBack() throws {
+        let reached = try #require(TargetKeeper.updated(record(), input: person(weight: 69.8), now: now))
+        #expect(reached.hasReachedGoal && reached.progress(weightKg: 71) == 1)
+        #expect(TargetKeeper.updated(reached, input: person(weight: 70.6), now: now) == nil)
+        #expect(TargetKeeper.updated(reached, input: person(weight: 71.9), now: now) == nil)
+        let keptOn = try #require(TargetKeeper.updated(reached, input: person(weight: 69.8, minutes: 60), now: now))
+        #expect(keptOn.hasReachedGoal && TargetKeeper.reasons(for: keptOn).first != .goalReached, "said once")
+        let back = try #require(TargetKeeper.updated(reached, input: person(weight: 72.5), now: now))
+        #expect(!back.hasReachedGoal && back.basis.values.calories < reached.basis.values.calories - 300)
+        #expect(back.energy.values == back.basis.values && reached.energy.values == reached.basis.values)
     }
 
     @Test func twoChangesNobodySawAreOne() throws {
