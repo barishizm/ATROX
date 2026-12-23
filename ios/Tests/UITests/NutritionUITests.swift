@@ -137,16 +137,31 @@ final class NutritionUITests: XCTestCase {
         let app = launch()
         let start = app.buttons["nutrition-fasting-start"]
         XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 30))
-        for _ in 0..<8 where !start.isHittable { app.swipeUp(velocity: .slow) }
+        swipeUp(to: start, in: app)
         start.tap()
         app.buttons["fast-plan-16:8"].tap()
         let end = app.buttons["nutrition-fasting-end"]
         XCTAssertTrue(end.waitForExistence(timeout: 5))
-        for _ in 0..<3 where !end.isHittable { app.swipeUp(velocity: .slow) }
+        swipeUp(to: end, in: app)
         end.tap()
         XCTAssertTrue(app.staticTexts["End the fast before its goal?"].waitForExistence(timeout: 5))
         XCTAssertTrue(end.exists, "still fasting")
         app.buttons.matching(NSPredicate(format: "label == 'End fast' AND identifier != 'nutrition-fasting-end'")).firstMatch.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 5))
+    }
+
+    /// Pages up until the whole element is on screen. `isHittable` fails the test when it is asked while a page is still
+    /// moving and the element is half outside; its frame can always be read.
+    @MainActor
+    private func swipeUp(to element: XCUIElement, in app: XCUIApplication) {
+        let screen = app.windows.firstMatch.frame
+        for _ in 0..<8 {
+            let settled = Date().addingTimeInterval(2)
+            while Date() < settled {
+                if element.exists, screen.contains(element.frame) { return }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            }
+            app.swipeUp(velocity: .slow)
+        }
     }
 }
