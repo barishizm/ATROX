@@ -44,7 +44,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
 - [x] R10 iPhone Duo: açık ve kapalı ekran
 - [x] R11 P026 eksikleri
-- [ ] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
+- [x] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
 - [ ] R13 Widget'lar ve kilit ekranı
 - [ ] R14 Mağaza görüntüleri, tanıtım videosu, inceleme notları
 - [ ] R15 Güvenlik, senkron ve çökme taraması; taslak PR, CI yeşil
@@ -64,3 +64,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 03:03 (93. dk) Geçişler: açılış maskotu ilk sayfaya bağlanıyor, fotoğraflı kartlar sayfaya büyüyor, sekmeler yandan geliyor, grafikler çizilerek açılıyor, takvimde güne dokunulabiliyor. Uygulama Antrenman'da açılıyor.
 - 03:27 (116. dk) iPhone Duo: açık ekranda yan menü, iki sütunlu Bugün ve Kaslar, setlerin yanında duran dinlenme sayacı. Duo simülatörü izin penceresi cevapsız kaldığı için ölçüler uygulama içi deneme penceresiyle bakıldı; gerçek Duo'da ve katlama anında doğrulanmadı. Hazır programlardaki 12 hareketin (Squat dahil) eksik resmi pakete eklendi; geniş ekranda takvimin eksik çizilen haftaları düzeltildi.
 - 03:30 (119. dk) Hareket kataloğu v3: beş eksik talimat yazıldı, en çok görülen adlar sadeleşti, Türkçe uygulamadaki karışık adlar onaylı karara uygun olarak İngilizceye döndü (Türkçe adlarla arama sürüyor).
+- 03:49 (138. dk) Boş sayfalar maskotla ve bir sonraki adımla açılıyor; hareket, gün, özet ve paylaşım kartında düz çizim yerine 3B figür. Profil'deki Güç Skoru ilk açılışta boş kalıyordu, düzeltildi. Çok büyük yazıda bölünen satırlar (Bugün, Ayarlar, kütüphane, özet düğmeleri) düzeltildi. 44 ekran Türkçe ve açık görünümde gezildi.

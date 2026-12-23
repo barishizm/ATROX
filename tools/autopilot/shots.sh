@@ -10,7 +10,7 @@ LANG_CODE=${LANG_CODE:-en}; [ "$LANG_CODE" = tr ] && LOCALE=tr_TR || LOCALE=en_U
 xcrun simctl ui "$UDID" content_size "${TEXT:-large}" >/dev/null 2>&1
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 >/dev/null 2>&1
 screens=("$@")
-[ ${#screens[@]} -eq 0 ] && screens=(nutrition nutrition:1 workout workout:1 workout/programs workout/program workout/day workout/create \
+[ ${#screens[@]} -eq 0 ] && screens=(nutrition nutrition:1 workout workout:1 workout/program workout/day workout/create \
   workout/templates workout/library workout/exercise workout/exercise:1 workout/exercise-history workout/history workout/detail \
   workout/weekly workout/live workout/summary workout/summary:1 analysis analysis:1 analysis:2 analysis/muscle analysis/score \
   analysis/score:1 analysis/measurements analysis/add-measurement coach profile profile:1 profile/settings profile/settings:1 \

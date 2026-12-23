@@ -58,6 +58,14 @@ struct ExerciseHistoryView: View {
             LoadingState()
         } else if model.failed {
             ErrorState(message: "history.error") { Task { await model.load() } }
+        } else if model.sessions.isEmpty {
+            ScrollView {
+                MascotState(pose: .lift, title: "exprogress.empty.title", message: "exprogress.empty.message") {
+                    if allowsLogging { addSetButton }
+                }
+                .padding(.top, Spacing.xl)
+                .accessibilityIdentifier("exercise-history-empty")
+            }
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
@@ -144,7 +152,7 @@ struct ExerciseHistoryView: View {
         return signed && value > 0 ? "+" + text : text
     }
 
-    /// The chart is always there: empty axes before the first log, one dot after it, a line from the second on.
+    /// One dot after the first log, a line from the second on.
     /// One hue, a 2 pt line, a quiet grid; scrubbing shows the value of the nearest session.
     private func chart(_ model: ExerciseHistoryModel) -> some View {
         let points = model.visiblePoints

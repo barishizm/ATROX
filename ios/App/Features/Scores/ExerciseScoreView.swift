@@ -301,8 +301,8 @@ struct ExerciseScoreView: View {
         case .noStrength: "noStrength"
         default: "noData"
         }
-        return EmptyState(
-            systemImage: "chart.bar.xaxis", title: LocalizedStringKey.dynamic("scorescreen.empty.\(key).title"),
+        return MascotState(
+            pose: insight.notScorable == .noData ? .flex : .cool, title: LocalizedStringKey.dynamic("scorescreen.empty.\(key).title"),
             message: LocalizedStringKey.dynamic("scorescreen.empty.\(key).message")
         )
         .accessibilityIdentifier("score-empty")

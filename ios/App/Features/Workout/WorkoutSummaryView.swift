@@ -103,6 +103,8 @@ struct WorkoutSummaryView: View {
             }
             .accessibilityIdentifier("summary-done")
         }
+        // Two short words side by side: at the largest text they shrink instead of breaking in the middle.
+        .lineLimit(1).minimumScaleFactor(0.6)
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm + 4)
         .background(alignment: .top) {
@@ -192,9 +194,10 @@ struct WorkoutSummaryView: View {
                 Text("summary.muscles.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             } else {
                 Card {
-                    MuscleMapView(intensities: model.muscleIntensities)
-                        .frame(height: 260)
+                    AnatomyFigureView(intensities: model.muscleIntensities)
+                        .frame(height: 320)
                         .frame(maxWidth: .infinity)
+                        .background { StageLight() }
                 }
             }
         }

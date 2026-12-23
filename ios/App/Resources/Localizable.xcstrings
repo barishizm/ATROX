@@ -20435,57 +20435,6 @@
         }
       }
     },
-    "routine.list.empty.message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Build a program from days and exercises."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlerden ve hareketlerden oluşan bir program oluştur."
-          }
-        }
-      }
-    },
-    "routine.list.empty.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No programs yet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz program yok"
-          }
-        }
-      }
-    },
-    "routine.list.fromTemplate" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start from a template"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şablondan başla"
-          }
-        }
-      }
-    },
     "routine.list.new" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20571,23 +20520,6 @@
         }
       }
     },
-    "routine.new.create" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oluştur"
-          }
-        }
-      }
-    },
     "routine.new.namePrompt" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20601,23 +20533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Program adı"
-          }
-        }
-      }
-    },
-    "routine.new.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New program"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni program"
           }
         }
       }
@@ -23435,6 +23350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıralamayı görmek için skorunu paylaşan kişileri takip et."
+          }
+        }
+      }
+    },
+    "social.ranking.empty.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody on the podium yet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürsü şimdilik boş"
           }
         }
       }
@@ -30611,6 +30542,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ RIR"
+          }
+        }
+      }
+    },
+    "exprogress.empty.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not trained yet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz çalışmadın"
+          }
+        }
+      }
+    },
+    "exprogress.empty.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log your first set and your weight, volume and estimated 1RM are charted here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk setini kaydet; ağırlığın, hacmin ve tahmini 1TM'in burada grafiğe dönüşsün."
           }
         }
       }
@@ -39144,7 +39107,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BMI"
+            "value" : "VKİ"
           }
         }
       }

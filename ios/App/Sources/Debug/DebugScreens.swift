@@ -61,7 +61,12 @@ struct DebugScreens {
     func open() async {
         guard let name = Self.requested else { return }
         // The demo training is written after launch.
-        for _ in 0..<60 where await firstRoutine() == nil { try? await Task.sleep(for: .milliseconds(250)) }
+        let hasDemo = ProcessInfo.processInfo.arguments.contains("-uitest-demo-history")
+        for _ in 0..<60 where hasDemo {
+            if await firstRoutine() != nil { break }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        if !hasDemo { try? await Task.sleep(for: .seconds(1)) }
         let page = name.split(separator: "/").dropFirst().first.map(String.init)
         switch name.split(separator: "/").first {
         case "workout": await openWorkout(page)
@@ -91,15 +96,16 @@ struct DebugScreens {
 
     @MainActor
     private func openWorkout(_ page: String?) async {
-        guard let routine = await firstRoutine() else { return }
-        let day = routine.days.first
+        // These open without any training too: the empty state of each page.
         let routes: [String: WorkoutRoute] = [
             "library": .exerciseLibrary, "exercise": .exerciseDetail(id: Self.bench), "exercise-history": .exerciseHistory(id: Self.bench),
-            "programs": .routines, "create": .create, "templates": .templates, "program": .routine(id: routine.id),
-            "history": .history, "weekly": .weeklySummary,
+            "create": .create, "templates": .templates, "history": .history, "weekly": .weeklySummary,
         ]
         if let page, let route = routes[page] { return workout.push(route) }
+        guard let routine = await firstRoutine() else { return }
+        let day = routine.days.first
         switch page {
+        case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
         case "goals":
@@ -127,6 +133,8 @@ struct DebugScreens {
     @MainActor
     private func finishWorkout(routine: RoutineSnapshot) async {
         guard let day = routine.days.first else { return }
+        // Once the twelve weeks are written: the weights and the comparison come from them.
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
         for _ in 0..<40 where container.scoreCenterState?.center.overview == nil { try? await Task.sleep(for: .milliseconds(250)) }
         await presenter.start(routineId: routine.id, dayId: day.id, container: container)
         guard let model = presenter.model else { return }

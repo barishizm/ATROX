@@ -151,7 +151,7 @@ struct MealDetailView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if entries.isEmpty {
-                    EmptyState(systemImage: meal.systemImage, title: "nutrition.empty.title", message: "nutrition.meal.empty")
+                    MascotState(pose: .eat, title: "nutrition.empty.title", message: "nutrition.meal.empty")
                         .frame(minHeight: 260)
                 }
                 ForEach(entries) { entry in

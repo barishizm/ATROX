@@ -3,7 +3,6 @@ import Foundation
 enum WorkoutRoute: Hashable, Sendable {
     case exerciseLibrary
     case exerciseDetail(id: String)
-    case routines
     case create
     case templates
     case template(id: String)

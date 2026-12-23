@@ -50,7 +50,7 @@ struct HistoryView: View {
                 .listRowInsets(EdgeInsets())
             if model.workouts.isEmpty, model.didLoad {
                 Section {
-                    EmptyState(systemImage: "calendar", title: "history.empty.title", message: "history.empty.message")
+                    MascotState(pose: .lift, title: "history.empty.title", message: "history.empty.message")
                         .listRowBackground(Color.clear)
                 }
             } else {

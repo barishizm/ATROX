@@ -211,7 +211,6 @@ struct MainTabView: View {
         switch route {
         case .exerciseLibrary: LibraryView()
         case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
-        case .routines: RoutineListView()
         case .create: WorkoutCreateView()
         case .templates: TemplateListView()
         case .template(let id): TemplateView(id: id)

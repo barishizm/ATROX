@@ -63,23 +63,30 @@ struct ProfileRowLabel<Trailing: View>: View {
         self.trailing = trailing
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // At the largest text the value goes under the title instead of breaking letter by letter beside it.
+        let isLarge = typeSize.isAccessibilitySize
         HStack(spacing: Spacing.md) {
             ProfileIcon(systemImage: systemImage, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 title.font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 if let subtitle { subtitle.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
+                if isLarge { value }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            trailing()
-                .font(DSFont.callout)
-                .foregroundStyle(DSColor.textSecondary)
+            if !isLarge { value }
             if showsChevron { ProfileChevron() }
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
         .frame(minHeight: HitTarget.button)
         .contentShape(Rectangle())
+    }
+
+    private var value: some View {
+        trailing().font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
     }
 }
 

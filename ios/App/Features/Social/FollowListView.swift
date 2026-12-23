@@ -57,7 +57,7 @@ struct FollowListView: View {
         } else if !model.loaded.contains(kind) {
             LoadingState()
         } else if people.isEmpty {
-            EmptyState(systemImage: kind == .requests ? "tray" : "person.2", title: Self.emptyTitle(kind), message: Self.emptyBody(kind, mine: owner == nil))
+            MascotState(pose: kind == .requests ? .sleep : .welcome, title: Self.emptyTitle(kind), message: Self.emptyBody(kind, mine: owner == nil))
         } else {
             ScrollView {
                 VStack(spacing: Spacing.sm) {

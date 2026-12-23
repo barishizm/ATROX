@@ -167,9 +167,9 @@ struct ExerciseDetailView: View {
             WorkoutSectionTitle("exercise.detail.muscles")
             Card {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    MuscleMapView(primary: primary, secondary: secondary)
+                    AnatomyFigureView(intensities: MuscleIntensities.exercise(primary: primary, secondary: secondary))
                         .frame(maxWidth: .infinity)
-                        .frame(height: 280)
+                        .frame(height: 320)
                         .background { StageLight() }
                     legend("exercise.detail.muscles.primary", muscles: primary, tint: DSColor.accent)
                     if !secondary.isEmpty {

@@ -29,7 +29,8 @@ struct ProfileRootView: View {
             .workoutScreen()
             .toolbar(.hidden, for: .navigationBar)
             .task { await prepare() }
-            .task(id: container.dataRevision) { await loadStats() }
+            // The score is worked out a moment after the page first asks for it, and after every change.
+            .task(id: StatsReload(data: container.dataRevision, score: stats?.latestScore)) { await loadStats() }
             .onAppear { if let social { Task { await social.load() } } }
             .sheet(isPresented: $showsForm) {
                 if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
@@ -379,4 +380,9 @@ struct RankingDestination: View {
     var body: some View {
         if let service = container.social { SocialRankingView(service: service) } else { ErrorState(message: "social.unavailable") }
     }
+}
+
+private struct StatsReload: Equatable {
+    let data: AppContainer.DataRevision
+    let score: Double?
 }

@@ -190,7 +190,7 @@ private struct PosterShareCard: View {
                     Ellipse().fill(DSColor.highlightFill.opacity(0.24))
                 }
                 .frame(height: size.height * 0.62).blur(radius: 150)
-                MuscleMapView(intensities: content.muscles)
+                AnatomyFigureView(intensities: content.muscles)
                     .frame(height: size.height * (isStory ? 0.50 : 0.56))
                     .padding(.top, isStory ? 250 : 140)
             }

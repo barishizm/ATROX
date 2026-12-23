@@ -505,7 +505,7 @@ extension AddFoodView {
         case .promo:
             FoodProPromoView()
         case .account:
-            AccountNeededView(systemImage: "text.viewfinder", title: "guest.food.title", message: "guest.food.message")
+            AccountNeededView(pose: .eat, title: "guest.food.title", message: "guest.food.message")
         case .consent:
             FoodConsentView(model: consent) { if !consent.isGranted, !consent.failed { pending = nil; self.sheet = nil } }
         case .manual:

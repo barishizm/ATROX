@@ -83,8 +83,8 @@ struct RoutineDayView: View {
             .selectionDisabled()
             Section {
                 if day.exercises.isEmpty {
-                    EmptyState(
-                        systemImage: "dumbbell", title: "routine.day.empty.title", message: "routine.day.empty.message"
+                    MascotState(
+                        pose: .lift, title: "routine.day.empty.title", message: "routine.day.empty.message"
                     )
                     .listRowBackground(Color.clear)
                     .selectionDisabled()
@@ -170,9 +170,9 @@ struct RoutineDayView: View {
     private func muscleSection(_ day: RoutineDaySnapshot, model: RoutineEditorModel) -> some View {
         let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
         return Section {
-            MuscleMapView(intensities: MuscleIntensities.heatmap(muscles), style: .default)
+            AnatomyFigureView(intensities: MuscleIntensities.heatmap(muscles))
                 .background { StageLight() }
-                .frame(height: 240)
+                .frame(height: 280)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.sm)
                 .accessibilityElement(children: .combine)

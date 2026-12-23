@@ -175,7 +175,7 @@ private struct StoryCardView: View {
                     .font(DSFont.body).redacted(reason: .placeholder)
             }
             ForEach(card.lines, id: \.self) { line in
-                Text(verbatim: line).font(DSFont.body).foregroundStyle(.white.opacity(0.85))
+                Text(verbatim: line).font(DSFont.body).foregroundStyle(.white.opacity(0.85)).minimumScaleFactor(0.6)
             }
         }
         .padding(Spacing.lg)
