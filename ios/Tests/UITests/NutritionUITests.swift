@@ -128,7 +128,7 @@ final class NutritionUITests: XCTestCase {
     /// Shutter, look, save: the photo becomes a meal, and a photo taken back does not.
     @MainActor
     func testAPhotoBecomesAMealThatWasCheckedFirst() {
-        let app = launch("-uitest-fake-camera", "-uitest-pro")
+        let app = launch("-uitest-fake-camera", "-uitest-pro", "-uitest-slow-food")
         openBreakfast(app)
         app.buttons["add-food-camera"].tap()
         let accept = app.buttons["food-consent-accept"]
@@ -145,7 +145,7 @@ final class NutritionUITests: XCTestCase {
         shutter.tap()
 
         let totals = app.descendants(matching: .any)["food-totals"]
-        XCTAssertTrue(totals.waitForExistence(timeout: 10))
+        XCTAssertTrue(totals.waitForExistence(timeout: 20))
         XCTAssertTrue(totals.label.contains("553"), totals.label)
         app.buttons.matching(identifier: "estimate-item").element(boundBy: 0).tap()
         let half = app.buttons["portion-0.5"]
@@ -222,8 +222,9 @@ final class NutritionUITests: XCTestCase {
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
         entry.tap()
         let delete = app.buttons["manual-delete"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
-        for _ in 0..<3 where !delete.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(app.buttons["manual-save"].waitForExistence(timeout: 5))
+        // Below the portion ruler; a form builds its rows as they come into view.
+        for _ in 0..<4 where !(delete.exists && delete.isHittable) { app.swipeUp(velocity: .slow) }
         delete.tap()
         XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
         XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
@@ -260,7 +261,8 @@ final class NutritionUITests: XCTestCase {
         for _ in 0..<8 {
             let settled = Date().addingTimeInterval(2)
             while Date() < settled {
-                if element.exists, screen.contains(element.frame) { return }
+                // A lazy stack may take the element away between two questions; a snapshot throws instead of failing the test.
+                if let frame = try? element.snapshot().frame, screen.contains(frame) { return }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.25))
             }
             app.swipeUp(velocity: .slow)

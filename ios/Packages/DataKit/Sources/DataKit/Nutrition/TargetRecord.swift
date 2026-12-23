@@ -125,10 +125,12 @@ public enum TargetKeeper {
         let isReached = isKept || new.guards.contains(.goalReached)
         guard (isReached && !record.hasReachedGoal) || abs(new.values.calories - old.values.calories) >= smallestChange else { return nil }
         // Two moves before the first was seen are told as one.
-        let change = TargetRecord.Change(
+        var change: TargetRecord.Change? = TargetRecord.Change(
             old: old.change?.old ?? old.values, oldInput: old.change?.oldInput ?? old.input, at: now,
             wasReached: old.change.map(\.wasReached) ?? old.reached
         )
+        // There and back before anyone looked: nothing to tell.
+        if let told = change, isReached == (told.wasReached == true), abs(new.values.calories - told.old.calories) < smallestChange { change = nil }
         var record = record
         record.basis = .init(input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil)
         return record

@@ -38,7 +38,7 @@ env:
 # Layout (the repo is public, so parallel macOS runners cost nothing):
 #   lint ─┐
 #   packages ─┤  (independent)
-#   build ──> test matrix: unit + 3 UI shards, each on its own runner and its own single simulator.
+#   build ──> test matrix: unit + 5 UI shards, each on its own runner and its own single simulator.
 # Inside every shard tests still run one at a time (-parallel-testing-enabled NO), and a single test
 # that hangs is stopped after TEST_TIME_ALLOWANCE seconds instead of eating the whole job timeout.
 # Test shards do not check out the repo: on a runner busy booting a simulator a checkout took
@@ -223,6 +223,11 @@ jobs:
             args: >-
               -only-testing:ATROXUITests/AccessibilityAuditUITests
               -retry-tests-on-failure -test-iterations 2
+          - id: ui-log
+            name: UI tests (workout, food)
+            args: >-
+              -only-testing:ATROXUITests/ActiveWorkoutUITests -only-testing:ATROXUITests/NutritionUITests
+              -retry-tests-on-failure -test-iterations 2
           # Catch-all: every UI test class not listed above (Profile today, any new class later).
           - id: ui-rest
             name: UI tests (profile, other)
@@ -230,6 +235,7 @@ jobs:
               -only-testing:ATROXUITests
               -skip-testing:ATROXUITests/AuthFlowUITests -skip-testing:ATROXUITests/LaunchTests
               -skip-testing:ATROXUITests/OnboardingUITests -skip-testing:ATROXUITests/AccessibilityAuditUITests
+              -skip-testing:ATROXUITests/ActiveWorkoutUITests -skip-testing:ATROXUITests/NutritionUITests
               -retry-tests-on-failure -test-iterations 2
     steps:
       # Boot first so the simulator comes up while the products download.

@@ -249,6 +249,13 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
         #expect(second.basis.change?.old.calories == 2090)
     }
 
+    /// "Your target moved: 2090 → 2090" tells nobody anything.
+    @Test func thereAndBackIsNoNews() throws {
+        let first = try #require(TargetKeeper.updated(record(), input: person(weight: 75), now: now))
+        let back = try #require(TargetKeeper.updated(first, input: person(weight: 80), now: now))
+        #expect(back.basis.values.calories == 2090 && back.basis.change == nil)
+    }
+
     @Test func progressRunsFromStartToGoal() {
         #expect(record().progress(weightKg: 80) == 0)
         #expect(record().progress(weightKg: 75) == 0.5)

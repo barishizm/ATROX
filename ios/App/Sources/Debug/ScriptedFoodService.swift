@@ -7,7 +7,9 @@ import Foundation
 /// in the Simulator and in UI tests.
 struct ScriptedFoodService: FoodAnalyzeService {
     func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis {
-        try await Task.sleep(for: .milliseconds(700))
+        // Long enough to change one's mind while it runs.
+        let isSlow = ProcessInfo.processInfo.arguments.contains("-uitest-slow-food")
+        try await Task.sleep(for: .milliseconds(isSlow ? 6000 : 700))
         let turkish = locale.hasPrefix("tr")
         return FoodAnalysis(
             mealName: turkish ? "Tavuk ve pilav" : "Chicken and rice",

@@ -70,6 +70,8 @@ export interface CoachSettings {
    * that predates attachments keep chatting while it records the current version.
    */
   textOnlyConsentVersions?: string[];
+  /** Focus muscles and weight goal go to the provider; off until the consent text that names them is live. */
+  sharesPlan?: boolean;
   dailySpendCapUsd: number;
   turnTimeoutMs: number;
   maxOutputTokensCall: number;
@@ -186,7 +188,7 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
 
       const context = await rpc<UserContext>(db, "coach_user_context", { p_locale: input.locale });
       const messages = withImages(buildMessages({
-        userSummary: buildUserSummary(context ?? {}, today(), input.locale),
+        userSummary: buildUserSummary(context ?? {}, today(), input.locale, settings.sharesPlan),
         conversationSummary,
         pendingOverflow: overflow,
         decisions,

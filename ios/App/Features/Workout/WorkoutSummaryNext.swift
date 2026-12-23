@@ -84,6 +84,7 @@ struct WorkoutNextSection: View {
             if let protein = after.protein { food(protein) }
         }
         .onScrollVisibilityChange(threshold: 0.3) { if $0 { isRevealed = true } }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary-next")
     }
 

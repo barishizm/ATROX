@@ -18,7 +18,9 @@ export interface UserContext {
     weekly_frequency: number;
     equipment_access: string;
     limitations: string[];
+    focus_muscles?: string[];
   } | null;
+  weight_plan?: { direction: string; pace: string; start_kg: number; goal_kg: number | null; since: string } | null;
   weight?: { kg: number; date: string } | null;
   reference_group?: string;
   scores_as_of?: string | null;
@@ -45,7 +47,8 @@ function day(value: string | null | undefined): string {
   return value ? value.slice(0, 10) : "—";
 }
 
-export function buildUserSummary(context: UserContext, today: string, locale: string): string {
+/** `sharesPlan`: focus muscles and weight goal are named only once the consent text covers them (BLOCKED.md X18). */
+export function buildUserSummary(context: UserContext, today: string, locale: string, sharesPlan = false): string {
   const lines = [`USER SUMMARY (today ${today}, app locale ${locale})`];
   const p = context.profile;
   if (p) {
@@ -57,6 +60,15 @@ export function buildUserSummary(context: UserContext, today: string, locale: st
     const areas = p.limitations.filter((item) => !item.startsWith("note:"));
     const note = p.limitations.find((item) => item.startsWith("note:"))?.slice(5);
     lines.push(`limitations ${areas.length ? areas.map((area) => asData(area, 40)).join(", ") : "none"}${note ? ` · note ${asData(note, 200)}` : ""}`);
+    if (sharesPlan) {
+      const focus = p.focus_muscles ?? [];
+      lines.push(`wants to train more: ${focus.length ? focus.join(", ") : "nothing in particular"}`);
+      const plan = context.weight_plan;
+      if (plan) {
+        const goal = plan.goal_kg === null ? "keep the weight" : `${plan.direction} weight, ${plan.start_kg} → ${plan.goal_kg} kg at a ${plan.pace} pace`;
+        lines.push(`weight plan since ${day(plan.since)}: ${goal}`);
+      }
+    }
   } else {
     lines.push("profile not set up");
   }

@@ -4948,13 +4948,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A profile summary: age, sex, height, body weight (including weigh-ins imported from Apple Health), goal, experience, weekly frequency, equipment, and the injuries or limits and the note you entered"
+            "value" : "A profile summary: age, sex, height, body weight (including weigh-ins imported from Apple Health), goal and goal weight, the muscles you want to train more, experience, weekly frequency, equipment, and the injuries or limits and the note you entered"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil özeti: yaş, cinsiyet, boy, vücut ağırlığı (Apple Sağlık'tan alınan tartılar dahil), hedef, deneyim, haftalık sıklık, ekipman ve girdiğin sakatlık, kısıt ve not"
+            "value" : "Profil özeti: yaş, cinsiyet, boy, vücut ağırlığı (Apple Sağlık'tan alınan tartılar dahil), hedef ve hedef kilo, daha çok çalıştırmak istediğin kaslar, deneyim, haftalık sıklık, ekipman ve girdiğin sakatlık, kısıt ve not"
           }
         }
       }
