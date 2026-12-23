@@ -33,7 +33,8 @@ struct WeekStrip: View {
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
                     .font(DSFont.numericMedium)
                     .foregroundStyle(isSelected ? DSColor.background : (day.planned == nil && !day.isToday ? DSColor.textSecondary : DSColor.textPrimary))
-                mark(day, isSelected: isSelected).frame(height: 14)
+                // The label says it; the check mark's own trait would call every trained day "selected".
+                mark(day, isSelected: isSelected).frame(height: 14).accessibilityHidden(true)
             }
             .padding(.vertical, Spacing.sm + 2)
             .frame(maxWidth: .infinity)
