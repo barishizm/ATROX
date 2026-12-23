@@ -91,10 +91,14 @@ struct DebugScreens {
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
         case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
-        case "summary":
+        case "summary", "summary-share":
             guard let day else { return }
             await presenter.start(routineId: routine.id, dayId: day.id, container: container)
             guard let model = presenter.model else { return }
+            // The first lift goes up by a tenth, so there is a record and a score that moves.
+            for set in model.session.workout?.exercises.first?.sets ?? [] {
+                try? await model.session.editSet(set.id) { $0.weightKg = ($0.weightKg * 0.44).rounded() * 2.5 }
+            }
             for exercise in model.session.workout?.exercises ?? [] { for set in exercise.sets { _ = try? await model.session.completeSet(set.id) } }
             guard let result = try? await model.session.finish() else { return }
             await presenter.finished(result, model: model, container: container)

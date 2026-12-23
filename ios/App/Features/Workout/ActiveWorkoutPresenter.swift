@@ -116,10 +116,23 @@ final class ActiveWorkoutPresenter {
         made?.reward = container.rewards.lastChange
         made?.rank = container.rewards.snapshot.rank
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
+        if let made { followScore(of: made, workout: workout, names: names, container: container) }
         summary = made
         if summary == nil {
             container.rewards.release(droppingXP: false)
             ended()
+        }
+    }
+
+    /// The score is worked out while the page opens; the summary shows how far this workout moved it.
+    private func followScore(
+        of summary: WorkoutSummaryModel, workout: WorkoutSnapshot, names: [ExerciseRef: String], container: AppContainer
+    ) {
+        let before = container.scoreCenterState?.center.overview
+        Task {
+            await container.refreshScores()
+            guard let after = container.scoreCenterState?.center.overview else { return }
+            summary.scoreChange = ScoreChange(before: before, after: after, workout: workout, names: names)
         }
     }
 

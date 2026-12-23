@@ -37,7 +37,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R2 Kurulum sonu: ilk Güç Skoru (tek hareket, atlanabilir) → skor açılışı → Pro teklifi (kapatılabilir)
 - [x] R3 Ödeme duvarı: düğme hep görünür, deneme zaman çizelgesi, deneme bitmeden hatırlatma, ücretsiz/Pro karşılaştırması
 - [x] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
-- [ ] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
+- [x] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
 - [ ] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
 - [ ] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
 - [ ] R8 Canlı antrenman: hareket, dinlenme halkası, set bitişi
@@ -56,3 +56,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
   "sınırsız" iddiası, uyku vaadi, kaynak bağlantıları, oruç uyarısı düzeltildi.
 - 02:04 (34. dk) Güvenlik/senkron denetiminin 9 bulgusu düzeltildi (sunucu kısmı göç olarak yazıldı, dağıtılmadı: BLOCKED X11).
 - 02:15 (45. dk) Canlı maskot: 12 pozun hepsi katmanlara ayrıldı, saat tabanlı hareket (kırpma, bakış, tekrar, ısırık, horlama, alev).
+- 02:22 (52. dk) Antrenman özeti yeniden yazıldı (sayan toplam, skor değişimi, alt düğmeler) ve dört stilli paylaşım kartı.

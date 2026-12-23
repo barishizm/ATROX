@@ -2,12 +2,17 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Shown right after a workout is finished (P041): duration, volume, sets, muscles, records, comparison with the
-/// last similar workout, and an optional name, note and feeling. The coach comment comes last, when there is one.
+/// Shown right after a workout is finished (P041), as a short story: what was lifted, the records, what it did to the
+/// Strength Score, what it earned. Muscles, the comparison and the optional feeling and note follow. The coach comment
+/// comes last, when there is one.
 struct WorkoutSummaryView: View {
     @Bindable var model: WorkoutSummaryModel
     let done: () -> Void
+    @Environment(\.locale) private var locale
     @State private var isSaving = false
+    @State private var showsShare = false
+    @State private var burst = 0
+    @FocusState private var isWriting: Bool
     /// Status and navigation bar: the photograph starts behind them.
     @State private var topInset: CGFloat = 0
 
@@ -15,44 +20,53 @@ struct WorkoutSummaryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
-                    PhotoHero(art: model.art, topInset: topInset, opening: 220) { header }
+                    PhotoHero(art: model.art, topInset: topInset, opening: 190) { header }
                     Group {
-                    stats
-                    if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
-                        WorkoutRewardCard(change: reward, rank: rank, hasRecords: !model.recordRows.isEmpty)
-                    }
-                    if !model.recordRows.isEmpty { recordsSection }
-                    musclesSection
-                    comparisonSection
-                    feelingSection
-                    notesSection
-                    coachComment
+                        lifted
+                        if !model.recordRows.isEmpty { recordsSection }
+                        if let change = model.scoreChange, !change.isEmpty { WorkoutScoreSection(change: change) }
+                        if let reward = model.reward, let rank = model.rank, reward.gainedXP > 0 {
+                            WorkoutRewardCard(change: reward, rank: rank, hasRecords: !model.recordRows.isEmpty)
+                        }
+                        musclesSection
+                        comparisonSection
+                        feelingSection
+                        notesSection
+                        coachComment
                     }
                     .padding(.horizontal, Spacing.md)
                 }
                 .padding(.bottom, Spacing.xl)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .workoutScreen()
+            .overlay(alignment: .top) {
+                ConfettiBurst(trigger: burst, origin: UnitPoint(x: 0.5, y: 0.45), count: 90, duration: 2.6)
+                    .ignoresSafeArea()
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !isWriting { dock } }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("summary.done") {
-                        isSaving = true
-                        Task {
-                            if await model.save() { done() }
-                            isSaving = false
-                        }
+                if isWriting {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("common.done") { isWriting = false }.fontWeight(.semibold)
                     }
-                    .fontWeight(.semibold)
-                    .disabled(isSaving)
-                    .accessibilityIdentifier("summary-done")
+                    .sharedBackgroundVisibility(.hidden)
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .task { await model.loadComment() }
+        .task { await celebrate() }
+        .sheet(isPresented: $showsShare) { ShareCardSheet(content: model.shareContent(locale: locale)) }
+        #if DEBUG
+        .task {
+            guard DebugScreens.requested == "workout/summary-share" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            showsShare = true
+        }
+        #endif
         .interactiveDismissDisabled()
         .alert("workout.error.title", isPresented: Binding(get: { model.errorKey != nil }, set: { if !$0 { model.clearError() } })) {
             Button("workout.ok", role: .cancel) {}
@@ -62,52 +76,80 @@ struct WorkoutSummaryView: View {
         .accessibilityIdentifier("workout-summary")
     }
 
+    /// The hand feels the number arrive; paper falls only for a record.
+    private func celebrate() async {
+        try? await Task.sleep(for: .milliseconds(1_250))
+        guard !Task.isCancelled else { return }
+        Haptics.play(.success)
+        if !model.recordRows.isEmpty { burst += 1 }
+    }
+
+    private var dock: some View {
+        HStack(spacing: Spacing.sm + 4) {
+            SecondaryButton("share.action", systemImage: "square.and.arrow.up") { showsShare = true }
+                .accessibilityIdentifier("summary-share")
+            PrimaryButton("summary.done", isLoading: isSaving) {
+                isSaving = true
+                Task {
+                    if await model.save() { done() }
+                    isSaving = false
+                }
+            }
+            .accessibilityIdentifier("summary-done")
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm + 4)
+        .background(alignment: .top) {
+            DSColor.background.ignoresSafeArea()
+                .overlay(alignment: .top) { Rectangle().fill(DSColor.separator).frame(height: 1) }
+        }
+    }
+
     private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("summary.headline")
-                .dsHero(size: 56, weight: .black).foregroundStyle(DSColor.textPrimary)
-                .lineLimit(2).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
             TextField(text: $model.name, prompt: Text("summary.name.placeholder").foregroundStyle(DSColor.textSecondary)) {
                 Text("summary.name.placeholder")
             }
-                .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                .frame(minHeight: HitTarget.button)
-                .overlay(alignment: .bottom) { Color.white.opacity(0.25).frame(height: 1).accessibilityHidden(true) }
-                .accessibilityIdentifier("summary-name")
+            .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            .focused($isWriting).submitLabel(.done)
+            .frame(minHeight: HitTarget.minimum)
+            .accessibilityIdentifier("summary-name")
+            Text("summary.headline")
+                .dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
-    /// Four figures as tiles, large enough to be the picture of the workout.
-    private var stats: some View {
-        Grid(horizontalSpacing: Spacing.sm + 4, verticalSpacing: Spacing.sm + 4) {
-            GridRow {
-                figure(model.durationText, "summary.duration", icon: "stopwatch.fill", tint: DSColor.accent)
-                if model.summary.totalVolumeKg > 0 {
-                    figure("\(model.volumeText) \(model.unit.symbol)", "summary.volume", icon: "scalemass.fill", tint: DSColor.highlight)
-                } else {
-                    figure("\(model.summary.repetitions)", "summary.reps", icon: "repeat", tint: DSColor.highlight)
+    /// The total as the picture of the workout, and the other three figures in one line under it.
+    private var lifted: some View {
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                CountUpText(to: model.total, duration: 1.0, delay: 0.25) { model.totalText($0) }
+                    .dsHero(size: 104, weight: .black).foregroundStyle(DSColor.accent)
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                    .padding(.bottom, Spacing.sm + 4)  // room for the comma of 3,351
+                    .accessibilityIdentifier("summary-total")
+                Text(model.liftsWeight ? "summary.lifted" : "summary.reps.done").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                if let same = model.sameWeight {
+                    Text(same.text).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            GridRow {
-                figure("\(model.summary.setCount)", "summary.sets", icon: "square.stack.3d.up.fill", tint: DSColor.success)
-                figure("\(model.summary.exerciseCount)", "summary.exercises", icon: "dumbbell.fill", tint: DSColor.accent)
+            HStack(alignment: .top, spacing: Spacing.md) {
+                figure(model.durationText, "summary.duration")
+                figure("\(model.summary.setCount)", "summary.sets")
+                figure("\(model.summary.exerciseCount)", "summary.exercises")
             }
         }
     }
 
-    private func figure(_ value: String, _ label: LocalizedStringKey, icon: String, tint: Color) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm - 2) {
-                    Image(systemName: icon).foregroundStyle(tint).accessibilityHidden(true)
-                    Text(label).foregroundStyle(DSColor.textSecondary)
-                }
-                .font(DSFont.footnote.weight(.semibold))
-                Text(verbatim: value).dsHero(size: 38).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-            }
+    private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Rectangle().fill(DSColor.separator).frame(height: 1).padding(.bottom, Spacing.xs)
+            Text(verbatim: value).dsHero(size: 34).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+            Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -203,6 +245,7 @@ struct WorkoutSummaryView: View {
                 .lineLimit(3...6)
                 .padding(Spacing.md)
                 .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                .focused($isWriting)
                 .accessibilityIdentifier("summary-notes")
         }
     }

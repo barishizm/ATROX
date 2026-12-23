@@ -26,6 +26,8 @@ final class WorkoutSummaryModel {
     var reward: ProgressionChange?
     /// The rank after this workout, for the meter.
     var rank: XPRank?
+    /// What it did to the Strength Score; nil until the new score has been worked out, or without a profile to score.
+    var scoreChange: ScoreChange?
 
     enum CommentState: Equatable {
         case hidden
@@ -57,7 +59,17 @@ final class WorkoutSummaryModel {
 
     // MARK: Display
 
-    var volumeText: String { Self.number(unit.value(fromKilograms: summary.totalVolumeKg), separator: decimalSeparator) }
+    /// A workout with body weight alone counts its repetitions instead.
+    var liftsWeight: Bool { summary.totalVolumeKg > 0 }
+    /// The one large figure: lifted weight in the display unit, or repetitions.
+    var total: Int { liftsWeight ? Int(unit.value(fromKilograms: summary.totalVolumeKg).rounded()) : summary.repetitions }
+    func totalText(_ value: Int) -> String {
+        let number = Self.number(Double(value), separator: decimalSeparator, maxFraction: 0)
+        return liftsWeight ? "\(number) \(unit.symbol)" : number
+    }
+    var sameWeight: LiftedWeight? { LiftedWeight(kilograms: summary.totalVolumeKg) }
+
+    var volumeText: String { Self.number(unit.value(fromKilograms: summary.totalVolumeKg), separator: decimalSeparator, maxFraction: 0) }
     var durationText: String { ActiveWorkoutFormat.clock(summary.duration) }
 
     /// The photograph of the program day, set before the page is shown.
@@ -114,11 +126,27 @@ final class WorkoutSummaryModel {
         }
         let delta = unit.value(fromKilograms: comparison.volumeDeltaKg)
         let sign = delta > 0 ? "+" : delta < 0 ? "−" : ""
-        var text = "\(sign)\(Self.number(abs(delta), separator: decimalSeparator)) \(unit.symbol)"
+        var text = "\(sign)\(Self.number(abs(delta), separator: decimalSeparator, maxFraction: 0)) \(unit.symbol)"
         if let percent = comparison.volumePercent {
             text += " (\(PercentFormat.text(percent, maxFraction: 0, locale: Locale(identifier: language))))"
         }
         return Change(text: text, direction: delta > 0 ? .up : delta < 0 ? .down : .flat)
+    }
+
+    /// The card of this workout: the photograph of the day, the total and what it was made of.
+    func shareContent(locale: Locale) -> ShareCardContent {
+        var stats = [
+            ShareCardContent.Stat(label: "summary.duration", value: durationText),
+            ShareCardContent.Stat(label: "summary.sets", value: "\(summary.setCount)"),
+            ShareCardContent.Stat(label: "summary.exercises", value: "\(summary.exerciseCount)"),
+        ]
+        if !recordRows.isEmpty { stats[2] = ShareCardContent.Stat(label: "share.stat.records", value: "\(recordRows.count)") }
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return .workout(
+            title: cleanName.isEmpty ? ShareLocalized.string("summary.headline", locale: locale) : cleanName, total: totalText(total),
+            detail: sameWeight?.string(locale: locale) ?? (liftsWeight ? nil : ShareLocalized.string("summary.reps.done", locale: locale)),
+            stats: stats, art: art, muscles: muscleIntensities
+        )
     }
 
     // MARK: Coach comment (P083)
