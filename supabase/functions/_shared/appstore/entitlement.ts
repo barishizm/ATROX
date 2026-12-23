@@ -194,7 +194,7 @@ export interface ApplyResult {
   applied: boolean;
   /** A running grace period that a restored, on its own expired, transaction must not end (schema_38). */
   kept_status?: EntitlementStatus;
-  kept_expires_at?: string;
+  kept_expires_at?: string | null;
 }
 
 /** What both handlers need from the database; `index.ts` implements it with supabase-js, tests with a fake. */

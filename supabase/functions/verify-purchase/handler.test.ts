@@ -88,6 +88,24 @@ Deno.test("a restore during the billing grace period keeps Pro", async () => {
   assertEquals(store.rows[0].status, "grace_period");
 });
 
+Deno.test("a refund cannot be undone with the old receipt", async () => {
+  const { store, send } = setup();
+  // Told while nobody was known to own it: there is no row, only the event.
+  await store.recordEvent({
+    source: "notification", notification_uuid: "7d4c1c1e-1f2a-4a8b-9c3d-000000000009", notification_type: "REFUND", subtype: null,
+    environment: "sandbox", original_transaction_id: "1000", user_id: null, matched: false, reason: "no_token",
+    signed_at: new Date(NOW + 1000).toISOString(),
+  });
+  const replay = await send({ signed_transaction: await chain.sign(tx()) });
+  assertEquals([replay.body.is_pro, replay.body.status, store.rows.length], [false, "refunded", 0]);
+  // Bought again later: a newer signature counts.
+  assertEquals((await send({ signed_transaction: await chain.sign(tx({ signedDate: NOW + 2000 })) })).body.is_pro, true);
+  // Refunded after that: the stored state answers, not the receipt that was sent.
+  Object.assign(store.rows[0], { status: "refunded", signed_at: new Date(NOW + 3000).toISOString() });
+  const older = await send({ signed_transaction: await chain.sign(tx({ signedDate: NOW + 2500 })) });
+  assertEquals([older.body.is_pro, older.body.status, older.body.applied], [false, "refunded", false]);
+});
+
 Deno.test("signature, bundle, product and environment are checked", async () => {
   const { send } = setup("Sandbox");
   const stranger = await fakeAppleChain();
