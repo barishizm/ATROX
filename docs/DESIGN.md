@@ -16,7 +16,8 @@ glows: the next thing to do.
 - **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
   one for the single main action. No glass, no card in a card.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
-- **Tab bar**: a floating capsule; the selected tab opens into a white pill with its name.
+- **Tab bar**: icons only, straight on the background, no card or shadow; a soft square stands behind the selected one
+  (16g). On wide windows it is a raised column with names beside the pages.
 
 The scene: a phone on a bench or in one sweaty hand, under gym light, looked at for two seconds between sets. So: large
 numbers, one obvious next action, targets a thumb hits without aiming, nothing to wait for.
