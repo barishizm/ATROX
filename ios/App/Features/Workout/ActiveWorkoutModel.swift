@@ -368,7 +368,9 @@ final class ActiveWorkoutModel {
     func pressBackspace() { editing?.keypad.backspace() }
 
     func pressStep(_ direction: Int) {
-        editing?.keypad.step(direction, by: keypadStep)
+        // Read first: the size of a step depends on the field, which must not be read while it is being changed.
+        let step = keypadStep
+        editing?.keypad.step(direction, by: step)
     }
 
     /// "Same as before": fills the field with this set's value from last time (or the previous set of this workout).
