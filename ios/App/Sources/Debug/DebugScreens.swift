@@ -67,6 +67,9 @@ struct DebugScreens {
         case "workout": await openWorkout(page)
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
+        case "mascots":
+            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+            scene?.keyWindow?.rootViewController?.present(UIHostingController(rootView: MascotGallery()), animated: false)
         default: break
         }
         guard Self.scroll > 0 else { return }
@@ -147,6 +150,15 @@ struct DebugScreens {
         let end = target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height
         let y = min(end, target.contentOffset.y + target.bounds.height * 0.8 * pages)
         target.setContentOffset(CGPoint(x: target.contentOffset.x, y: y), animated: false)
+    }
+}
+
+/// Every pose at once (`-debug-open mascots`), to film them.
+private struct MascotGallery: View {
+    var body: some View {
+        LazyVGrid(columns: [GridItem(), GridItem(), GridItem()], spacing: 20) {
+            ForEach(MascotPose.allCases, id: \.self) { MascotView(pose: $0, size: 122) }
+        }
     }
 }
 #endif

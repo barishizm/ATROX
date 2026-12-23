@@ -36,7 +36,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R1 Koç ve yemek onayında alıcının adı; P101 metinleriyle uyum
 - [x] R2 Kurulum sonu: ilk Güç Skoru (tek hareket, atlanabilir) → skor açılışı → Pro teklifi (kapatılabilir)
 - [x] R3 Ödeme duvarı: düğme hep görünür, deneme zaman çizelgesi, deneme bitmeden hatırlatma, ücretsiz/Pro karşılaştırması
-- [ ] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
+- [x] R4 Canlı maskot: göz kırpan, bakan, tepki veren; her yerde aynı bileşen
 - [ ] R5 Antrenman özeti: kutlama, sayaçlar, skor değişimi, paylaşım
 - [ ] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
 - [ ] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
@@ -55,3 +55,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
   (ayrı ajan) 16 bulgu verdi: ayarlardan onaysız izin, eksik onay metinleri, bozuk davet metni, eksik fotoğraf izni,
   "sınırsız" iddiası, uyku vaadi, kaynak bağlantıları, oruç uyarısı düzeltildi.
 - 02:04 (34. dk) Güvenlik/senkron denetiminin 9 bulgusu düzeltildi (sunucu kısmı göç olarak yazıldı, dağıtılmadı: BLOCKED X11).
+- 02:15 (45. dk) Canlı maskot: 12 pozun hepsi katmanlara ayrıldı, saat tabanlı hareket (kırpma, bakış, tekrar, ısırık, horlama, alev).

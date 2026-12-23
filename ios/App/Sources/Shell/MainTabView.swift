@@ -98,8 +98,8 @@ struct MainTabView: View {
         }
         #if DEBUG
         .task {
-            guard let tab = DebugScreens.tab else { return }
-            selection = tab
+            guard DebugScreens.requested != nil else { return }
+            if let tab = DebugScreens.tab { selection = tab }
             await DebugScreens(container: container, workout: workout, analysis: analysis, profile: profile, presenter: workoutPresenter).open()
         }
         #endif

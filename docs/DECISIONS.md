@@ -70,3 +70,4 @@ read them with `git show 18dc082:docs/<file>`.
 | C7 | The app names a coach conversation, not the server. | A first answer that was stopped or retried opened a second conversation. |
 | C8 | A stopped coach answer counts as a message once text has arrived, and its cost is estimated. | Stopping early gave free answers and hid their cost from the daily spend cap. |
 | C9 | The shared weekly count starts on Monday 00:00 UTC. | The server does not know a profile's time zone; a fixed week keeps the ranking the same for everyone. |
+| C10 | The mascot is a rig: the existing pictures are cut into layers by `tools/mascot/build_rig.py` and drawn in a `Canvas` that follows the clock (blink, look, wink, a rep, a bite, a snore, a swaying flame). No Lottie, no Metal shader, no Higgsfield credit. | One character, one art style, no dependency; the Metal toolchain is not installed here and may be missing on CI. BLOCKED X7 is no longer needed. |

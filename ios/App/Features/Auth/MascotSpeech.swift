@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The mascot with a speech bubble above its head: the "guide" voice of the signed-out flow.
 struct MascotSpeech: View {
-    let image: String
+    let pose: MascotPose
     let message: LocalizedStringKey
     var mascotWidth: CGFloat = 200
 
@@ -30,9 +30,7 @@ struct MascotSpeech: View {
                 .opacity(appeared ? 1 : 0)
                 .animation(reduceMotion ? nil : DSMotion.state.delay(0.25), value: appeared)
                 .accessibilityHidden(true)
-            Image(image)
-                .resizable()
-                .scaledToFit()
+            LivingMascot(pose: pose)
                 .frame(width: mascotWidth)
                 .padding(.top, Spacing.xs)
                 // Hop in from below with a squash-and-stretch bounce, then float gently.

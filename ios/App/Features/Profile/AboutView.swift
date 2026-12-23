@@ -10,12 +10,7 @@ struct AboutView: View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 VStack(spacing: Spacing.sm) {
-                    Image("MascotCool")
-                        .resizable().scaledToFill()
-                        .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(DSColor.separator, lineWidth: 1))
-                        .accessibilityHidden(true)
+                    MascotView(pose: .cool, size: 132, popsIn: true)
                     Text(verbatim: "ATROX").font(.system(.title, weight: .heavy).width(.condensed)).foregroundStyle(DSColor.textPrimary)
                         .tracking(2)
                     Text("about.tagline").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
