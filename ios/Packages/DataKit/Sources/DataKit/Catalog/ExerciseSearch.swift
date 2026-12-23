@@ -19,6 +19,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     /// Folded names + aliases of both languages.
     let searchText: String
     let foldedNames: [String]
+    let foldedAliases: [String]
     let words: [String]
     /// Words of each folded name, split once instead of on every keystroke.
     let nameWords: [[String]]
@@ -47,6 +48,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.loadConvention = loadConvention
         let names = [SearchFolding.fold(nameEn), SearchFolding.fold(nameTr)]
         foldedNames = names
+        foldedAliases = aliases.map(SearchFolding.fold)
         nameWords = names.map(ExerciseSearch.words(of:))
         joinedNames = nameWords.map(ExerciseSearch.joined)
         searchText = ([nameEn, nameTr] + aliases).map(SearchFolding.fold).joined(separator: " ")

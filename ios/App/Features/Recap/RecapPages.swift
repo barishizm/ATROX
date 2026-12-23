@@ -256,9 +256,19 @@ private struct RecapDays: View {
     private var isYear: Bool { model.recap.period.kind == .year }
     private var months: [Date] { isYear ? model.recap.parts.map(\.start) : [model.recap.period.start] }
 
+    /// The largest size the page has room for; twelve months of six rows are tall on a small phone.
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            ForEach([1, 0.85, 0.7, 0.55], id: \.self) { calendar.frame(maxWidth: (isYear ? 330 : 300) * $0) }
+        }
+        .layoutPriority(1)
+        .onAppear { withMotion(DSMotion.draw.speed(0.4)) { lit = 1 } }
+        .accessibilityHidden(true)
+    }
+
+    private var calendar: some View {
         let first = day(model.recap.period.start), count = day(model.recap.period.end) - first
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md + 4), count: isYear ? 3 : 1), spacing: Spacing.sm) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md + 4), count: isYear ? 3 : 1), spacing: Spacing.sm) {
             ForEach(months, id: \.self) { month in
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     if isYear {
@@ -273,9 +283,6 @@ private struct RecapDays: View {
                 }
             }
         }
-        .frame(maxWidth: isYear ? 330 : 300)
-        .onAppear { withMotion(DSMotion.draw.speed(0.4)) { lit = 1 } }
-        .accessibilityHidden(true)
     }
 
     private func day(_ date: Date) -> Int { ScoreCalculator.dayNumber(date, calendar: model.calendar) }

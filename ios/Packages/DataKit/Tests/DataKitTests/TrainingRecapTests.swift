@@ -63,6 +63,25 @@ struct TrainingRecapTests {
         #expect(TrainingRecapBuilder.gain([workout(date(2026, 2, 1), kg: 60)], calendar: utc) == nil)
     }
 
+    /// 600 typed for 60 is no progress, and a lift that carries the body is measured with it.
+    @Test func aTypingMistakeIsNoGainAndTheEstimateIsTheScoresOwn() throws {
+        let days = [date(2026, 2, 1), date(2026, 3, 1), date(2026, 3, 8), date(2026, 4, 1)]
+        let bench = zip(days, [60.0, 65, 600, 70]).map { workout($0, kg: $1) }
+        let pullUps = zip(days, [2.5, 5, 7.5, 10]).map { workout($0, "pullups", kg: $1) }
+        let typo = try #require(TrainingRecapBuilder.gain(bench, calendar: utc))
+        #expect(abs(typo.toKg / typo.fromKg - 70.0 / 60) < 0.01)
+        let gain = TrainingRecapBuilder.gain(bench + pullUps, calendar: utc) { id, set in id == "pullups" ? 80 + set.weightKg : set.weightKg }
+        #expect(gain?.exerciseId == "bench")
+    }
+
+    @Test func aSeenRecapMakesRoomForTheNext() {
+        let now = date(2027, 1, 3)
+        let days = Set((1...10).map { ScoreCalculator.dayNumber(date(2026, 12, $0), calendar: utc) })
+        #expect(RecapPeriod.suggested(on: now, trainedDays: days, calendar: utc)?.kind == .year)
+        #expect(RecapPeriod.suggested(on: now, trainedDays: days, calendar: utc) { $0.kind == .year }?.kind == .month)
+        #expect(RecapPeriod.suggested(on: now, trainedDays: days, calendar: utc) { _ in true } == nil)
+    }
+
     @Test func theScoreStartsAtTheLastOneBeforeThePeriod() {
         let year = RecapPeriod.containing(date(2026, 6, 1), kind: .year, calendar: utc)
         let points = [(date(2025, 11, 1), 40.0), (date(2026, 2, 1), 45), (date(2026, 9, 1), 58)].map { ScorePoint(date: $0.0, score: $0.1) }

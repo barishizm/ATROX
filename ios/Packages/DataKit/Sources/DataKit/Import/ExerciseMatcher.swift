@@ -26,7 +26,15 @@ public struct ExerciseMatcher: Sendable {
     public init(items: [ExerciseListItem]) {
         self.items = items
         known = Set(items.map(\.id))
-        byName = Dictionary(items.flatMap { item in item.foldedNames.map { (Self.key($0), item.id) } }, uniquingKeysWith: { first, _ in first })
+        let names = Dictionary(items.flatMap { item in item.foldedNames.map { (Self.key($0), item.id) } }, uniquingKeysWith: { first, _ in first })
+        // The names an exercise used to have are among its aliases: a file this app wrote before a rename still fits.
+        // An alias two exercises share means the one people do more ("Barfiks"), or neither.
+        let aliases = Dictionary(items.flatMap { item in Set(item.foldedAliases.map(Self.key)).map { ($0, [item]) } }, uniquingKeysWith: +)
+            .compactMapValues { sharing -> String? in
+                let ranked = sharing.sorted { $0.staple < $1.staple }
+                return ranked.count == 1 || ranked[0].staple < ranked[1].staple ? ranked[0].id : nil
+            }
+        byName = names.merging(aliases) { name, _ in name }
     }
 
     public func match(_ name: String) -> Match {

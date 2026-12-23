@@ -6,6 +6,8 @@ import SwiftUI
 /// keeps the page, a pull down closes. With Reduce Motion or VoiceOver the pages wait for the reader.
 struct RecapStoryView: View {
     let period: RecapPeriod
+    /// Opened from the invitation on Today, which goes away with it. A year looked up in June is not the year's end.
+    var isInvited = false
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
     @State private var model: RecapModel?
@@ -38,7 +40,7 @@ struct RecapStoryView: View {
         #if DEBUG
         for _ in 0..<UserDefaults.standard.integer(forKey: "debug-page") { model?.next() }
         #endif
-        if model != nil { RecapSeen.insert(period) }
+        if model != nil, isInvited || period.end <= .now { RecapSeen.insert(period) }
     }
 }
 
@@ -174,7 +176,7 @@ struct RecapInvite: View {
 
     private var period: RecapPeriod? {
         _ = seen
-        return RecapPeriod.suggested(on: .now, trainedDays: trainedDays).flatMap { RecapSeen.contains($0) ? nil : $0 }
+        return RecapPeriod.suggested(on: .now, trainedDays: trainedDays) { RecapSeen.contains($0) }
     }
 
     var body: some View {
@@ -182,7 +184,7 @@ struct RecapInvite: View {
             if let period { card(period) }
         }
         .padding(.bottom, period == nil ? -Spacing.lg : 0)  // takes back the page's spacing while empty
-        .fullScreenCover(item: $opened, onDismiss: { withMotion(DSMotion.move) { seen += 1 } }) { RecapStoryView(period: $0) }
+        .fullScreenCover(item: $opened, onDismiss: { withMotion(DSMotion.move) { seen += 1 } }) { RecapStoryView(period: $0, isInvited: true) }
     }
 
     private func card(_ period: RecapPeriod) -> some View {
@@ -256,8 +258,9 @@ struct RecapButtons: View {
 
 enum RecapWords {
     static func title(_ period: RecapPeriod, locale: Locale) -> String {
-        period.kind == .year
-            ? period.start.formatted(.dateTime.year().locale(locale))
-            : period.start.formatted(.dateTime.month(.wide).locale(locale)).localizedCapitalized
+        if period.kind == .year { return period.start.formatted(.dateTime.year().locale(locale)) }
+        let isThisYear = Calendar.current.isDate(period.start, equalTo: .now, toGranularity: .year)
+        let month = Date.FormatStyle.dateTime.month(.wide).locale(locale)
+        return period.start.formatted(isThisYear ? month : month.year()).capitalized(with: locale)
     }
 }

@@ -43,8 +43,9 @@ public enum GoalOutlook: Sendable, Equatable {
         for band in progress.forecast {
             if band.e1rmKg >= target {
                 let share = band.e1rmKg > from.kg ? min(max((target - from.kg) / (band.e1rmKg - from.kg), 0), 1) : 1
-                // The last session may be weeks old: a date that has passed is no forecast.
-                return .around(max(from.date.addingTimeInterval(band.date.timeIntervalSince(from.date) * share), now))
+                let date = from.date.addingTimeInterval(band.date.timeIntervalSince(from.date) * share)
+                // The last session may be weeks old: a date that has passed without the target is no forecast.
+                return date >= now ? .around(date) : .unknown
             }
             from = (band.date, band.e1rmKg)
         }

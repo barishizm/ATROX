@@ -40674,18 +40674,34 @@
         }
       }
     },
-    "workout.rest.plates %@" : {
+    "workout.rest.plates.bar %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each side: %@"
+            "value" : "%1$@ bar · each side %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her iki yana: %@"
+            "value" : "%1$@ bar · her yana %2$@"
+          }
+        }
+      }
+    },
+    "workout.rest.plates.closest %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The nearest your plates make is %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakalarınla en yakın %@ oluyor."
           }
         }
       }
@@ -41307,6 +41323,22 @@
         }
       }
     },
+    "goal.note.added" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added weight, on top of your body weight. Gaining weight alone does not reach it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut ağırlığının üstüne eklediğin kilo. Yalnızca kilo almak hedefe ulaştırmaz."
+          }
+        }
+      }
+    },
     "goal.noEstimate" : {
       "localizations" : {
         "en" : {
@@ -41415,6 +41447,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ne zaman ulaşacağını gör"
+          }
+        }
+      }
+    },
+    "goal.full" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have three open goals. Reach or remove one to set another."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç açık hedefin var. Yenisi için birine ulaş ya da birini kaldır."
           }
         }
       }

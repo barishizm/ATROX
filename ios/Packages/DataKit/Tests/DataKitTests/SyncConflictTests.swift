@@ -91,7 +91,7 @@ struct SyncConflictTests {
         _ = try await device.workouts.finish(id: workout.id, at: clock.now)
         try await device.engine.sync()
         clock.advance(by: 10)
-        try await device.workouts.softDelete(id: workout.id)
+        try await device.workouts.delete(id: workout.id)
         try await device.engine.sync()
         #expect(await server.row(.workouts, id: workout.id)?["deleted_at"]?.isNull == false)
 

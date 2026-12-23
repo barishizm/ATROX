@@ -105,6 +105,10 @@ struct GoalCard: View {
                             VStack(alignment: .leading) { figures }
                         }
                         GoalRuler(fraction: row.fraction, isReached: isReached).frame(height: 34)
+                        if let reached = row.goal.reachedAt {
+                            Text("goal.reached.on \(reached.formatted(.dateTime.day().month(.wide).locale(model.locale)))")
+                                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -112,28 +116,25 @@ struct GoalCard: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(Text("goal.change"))
                 .accessibilityIdentifier("goal-\(row.id)")
-                outlook
+                if !isReached { outlook }
             }
         }
         .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .forecast) }
     }
 
     @ViewBuilder private var figures: some View {
-        Text(verbatim: model.weightText(isReached ? row.goal.targetKg : row.currentKg)).dsHero(size: 44, weight: .black)
+        Text(verbatim: model.weightText(isReached ? row.goal.targetKg : row.currentKg, isAdded: row.isAdded)).dsHero(size: 44, weight: .black)
             .foregroundStyle(isReached ? DSColor.highlight : DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
         Spacer(minLength: Spacing.sm)
         if !isReached {
-            Label { Text(verbatim: model.weightText(row.goal.targetKg)) } icon: { Image(systemName: "flag.checkered") }
+            Label { Text(verbatim: model.weightText(row.goal.targetKg, isAdded: row.isAdded)) } icon: { Image(systemName: "flag.checkered") }
                 .font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
-                .accessibilityLabel(Text("goal.target.a11y \(model.weightText(row.goal.targetKg))"))
+                .accessibilityLabel(Text("goal.target.a11y \(model.weightText(row.goal.targetKg, isAdded: row.isAdded))"))
         }
     }
 
     @ViewBuilder private var outlook: some View {
-        if let reached = row.goal.reachedAt {
-            Text("goal.reached.on \(reached.formatted(.dateTime.day().month(.wide).locale(model.locale)))")
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-        } else if case .around(let date) = row.outlook, FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) {
+        if case .around(let date) = row.outlook, FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) {
             // Shown only when there is a date behind the lock.
             Button { showsPaywall = true } label: {
                 Label("goal.outlook.locked", systemImage: "lock.fill").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
@@ -236,7 +237,9 @@ struct LiftGoalSheet: View {
     @State private var levels: [(level: ScoreLevel, kg: Double)] = []
     @State private var isSaving = false
 
-    private var scale: LiftScale { LiftScale(unit: model.unit) }
+    private var scale: LiftScale { LiftScale(unit: model.unit, heaviestKg: lift?.currentKg ?? 0) }
+    /// Three open goals are the limit; the reached one that opened this sheet is no longer one of them.
+    private var isFull: Bool { picked.map { !model.store.canAdd($0) } ?? false }
     private var lift: GoalsModel.Lift? { model.lifts.first { $0.id == picked } }
     private var existing: LiftGoal? { picked.flatMap { model.store.goal(for: $0) } }
     private var targetKg: Double { model.unit.kilograms(from: scale.value(tick)) }
@@ -300,12 +303,12 @@ struct LiftGoalSheet: View {
         let first = scale.tick(kilograms: lift.currentKg) + 1
         return VStack(alignment: .leading, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: model.weightText(targetKg)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: model.weightText(targetKg, isAdded: lift.isAdded)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: Double(tick)))
                     .dsAnimation(DSMotion.press, value: tick)
                     .padding(.bottom, Spacing.sm)  // the g of "kg" hangs into the next line
-                Text("goal.gap \(model.weightText(targetKg - lift.currentKg)) \(model.weightText(lift.currentKg))")
+                Text("goal.gap \(model.weightText(targetKg - lift.currentKg)) \(model.weightText(lift.currentKg, isAdded: lift.isAdded))")
                     .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                 if let level = levels.last(where: { $0.kg <= targetKg })?.level {
                     Text("goal.level \(level.localizedName(locale: model.locale))").font(DSFont.headline).foregroundStyle(DSColor.level(level))
@@ -315,12 +318,12 @@ struct LiftGoalSheet: View {
             .padding(.horizontal, Spacing.md)
             RulerDial(
                 tick: $tick, in: min(first, scale.ticks.upperBound - 1)...min(first + 60, scale.ticks.upperBound), majorEvery: scale.majorEvery,
-                value: model.weightText(targetKg)
+                value: model.weightText(targetKg, isAdded: lift.isAdded)
             ) { Int(scale.value($0)).formatted(.number.grouping(.never)) }
             .id(lift.id)
             .accessibilityLabel(Text("goal.target"))
             .accessibilityIdentifier("goal-weight")
-            Text("goal.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            Text(lift.isAdded ? "goal.note.added" : "goal.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Spacing.md)
         }
@@ -328,6 +331,10 @@ struct LiftGoalSheet: View {
 
     private var actions: some View {
         VStack(spacing: Spacing.xs) {
+            if isFull {
+                Text("goal.full").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             PrimaryButton(existing == nil ? "goal.save" : "common.save", isLoading: isSaving) {
                 guard let picked else { return }
                 isSaving = true
@@ -336,7 +343,7 @@ struct LiftGoalSheet: View {
                     dismiss()
                 }
             }
-            .disabled(lift == nil)
+            .disabled(lift == nil || isFull)
             .accessibilityIdentifier("goal-save")
             if let id = exerciseId, model.store.goals.contains(where: { $0.exerciseId == id }) {
                 Button("goal.remove", role: .destructive) {
@@ -357,6 +364,7 @@ struct LiftGoalSheet: View {
     private func pick(_ id: String?) {
         picked = id
         guard let id, let lift = model.lifts.first(where: { $0.id == id }) else { return }
+        let scale = LiftScale(unit: model.unit, heaviestKg: lift.currentKg)
         let target = model.store.goal(for: id)?.targetKg ?? GoalsModel.suggestion(currentKg: lift.currentKg, unit: model.unit)
         tick = max(scale.tick(kilograms: target), scale.tick(kilograms: lift.currentKg) + 1)
     }

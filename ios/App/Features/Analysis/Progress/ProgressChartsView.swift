@@ -382,8 +382,9 @@ private struct VolumeCard: View {
 /// Six months of training days as a grid of rounded cells, one column per week.
 private struct FrequencyCard: View {
     let model: ProgressModel
-    /// The day that was tapped.
-    @State private var picked: CalendarCell?
+    /// The day that was tapped; its cell is looked up, so a workout finished later counts.
+    @State private var pickedDay: Int?
+    private var picked: CalendarCell? { pickedDay.flatMap { day in model.calendarCells.first { $0.day == day } } }
 
     var body: some View {
         AnalysisCard("progress.frequency.title", identifier: "progress-frequency") {
@@ -395,7 +396,7 @@ private struct FrequencyCard: View {
                         WorkoutFigure(value: perWeek, label: "analysis.frequency.perWeek")
                     }
                     grid
-                    if let picked { pickedDay(picked) }
+                    if let picked { detail(picked) }
                     HStack(spacing: Spacing.xxs) {
                         Text("analysis.legend.less").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
                         ForEach([0, 1, 2], id: \.self) { count in
@@ -405,8 +406,6 @@ private struct FrequencyCard: View {
                     }
                     .accessibilityHidden(true)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
             } else {
                 AnalysisEmptyText(key: "progress.frequency.empty")
             }
@@ -437,16 +436,27 @@ private struct FrequencyCard: View {
                         let step = proxy.size.width / (weeks + (weeks - 1) * gapRatio) * (1 + gapRatio)
                         let week = Int(tap.location.x / step), weekday = Int(tap.location.y / step)
                         let cell = model.calendarCells.first { $0.week == week && $0.weekday == weekday }
-                        withMotion(DSMotion.state) { picked = cell == picked ? nil : cell }
+                        withMotion(DSMotion.state) { pickedDay = cell?.day == pickedDay ? nil : cell?.day }
                     })
             }
         }
-        .sensoryFeedback(.selection, trigger: picked?.day)
+        .sensoryFeedback(.selection, trigger: pickedDay)
         .aspectRatio((weeks + (weeks - 1) * gapRatio) / (7 + 6 * gapRatio), contentMode: .fit)
-        .accessibilityHidden(true)
+        .accessibilityElement()
+        .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
+        .accessibilityValue(picked.map { Text($0.date, format: .dateTime.weekday(.wide).day().month(.wide)) } ?? Text(verbatim: ""))
+        .accessibilityAdjustableAction { step($0) }
     }
 
-    private func pickedDay(_ cell: CalendarCell) -> some View {
+    /// Day by day for who cannot tap a cell; begins at the last one.
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        let days = model.calendarCells.map(\.day).sorted()
+        guard let last = days.last else { return }
+        guard let pickedDay, let index = days.firstIndex(of: pickedDay) else { return self.pickedDay = last }
+        self.pickedDay = days[min(max(index + (direction == .increment ? 1 : -1), 0), days.count - 1)]
+    }
+
+    private func detail(_ cell: CalendarCell) -> some View {
         HStack(spacing: Spacing.sm) {
             Text(cell.date, format: .dateTime.weekday(.wide).day().month(.wide)).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: 0)

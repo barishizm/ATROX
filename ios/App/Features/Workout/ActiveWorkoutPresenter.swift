@@ -136,7 +136,11 @@ final class ActiveWorkoutPresenter {
             await container.refreshScores()
             guard let after = container.scoreCenterState?.center.overview else { return }
             summary.scoreChange = ScoreChange(before: before, after: after, workout: workout, names: names)
-            let estimates = after.exercises.compactMapValues(\.strength.e1rmKg)
+            // As the goals count: without the body's own weight.
+            let shares = await container.scoreService?.bodyweightShares(userId: workout.userId) ?? [:]
+            let estimates = Dictionary(uniqueKeysWithValues: after.exercises.compactMap { id, value in
+                value.strength.e1rmKg.map { (id, $0 - (shares[id] ?? 0)) }
+            })
             goals.settle(estimates: estimates)
             // Asked of the goals as they stood, since the Today page may have settled them a moment earlier.
             let reached = open.filter { goal in estimates[goal.exerciseId].map { $0 >= goal.targetKg } ?? false }

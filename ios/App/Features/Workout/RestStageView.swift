@@ -12,25 +12,42 @@ struct RestNext: Equatable {
     /// 2 of 4.
     let number: Int
     let count: Int
-    /// What goes on each side of the bar, for lifts with one; in the display unit.
-    let plates: [Double]
+    /// What to load, for lifts on a bar with two sides.
+    let load: Load?
+
+    /// In the display unit.
+    struct Load: Equatable {
+        let bar: Double
+        let perSide: [Double]
+        /// What the bar weighs with them.
+        let total: Double
+        /// False when the owned plates do not make the weight; `total` is then the nearest they make.
+        let isExact: Bool
+    }
 }
 
 extension ActiveWorkoutModel {
-    var restNext: RestNext? {
+    var restNext: RestNext? { restNext(defaults: .standard) }
+
+    func restNext(defaults: UserDefaults) -> RestNext? {
         guard let id = currentSetId, let input = session.set(id)?.input, let card = cards.first(where: { $0.rows.contains { $0.id == id } }),
               let index = card.rows.firstIndex(where: { $0.id == id }) else { return nil }
         let item = item(of: card.ref)
-        var plates: [Double] = []
-        if item?.equipment == "barbell", item?.loadConvention == "total", input.weightKg > 0 {
-            plates = PlateCalculator.solve(
-                target: unit.value(fromKilograms: input.weightKg), bar: PlatePreferences.barWeight(unit: unit),
-                stock: PlatePreferences.stock(unit: PlatePreferences.plateUnit(unit))
-            ).best.platesPerSide
+        var load: RestNext.Load?
+        if let item, input.weightKg > 0,
+           let type = PlatePreferences.bar(for: item.id, equipment: item.equipment, loadConvention: item.loadConvention, defaults: defaults) {
+            let bar = PlatePreferences.barWeight(type, unit: unit, defaults: defaults)
+            let solution = PlateCalculator.solve(
+                target: unit.value(fromKilograms: input.weightKg), bar: bar,
+                stock: PlatePreferences.stock(unit: PlatePreferences.plateUnit(unit), defaults: defaults)
+            )
+            if !solution.isBelowBar, !solution.best.platesPerSide.isEmpty {
+                load = .init(bar: bar, perSide: solution.best.platesPerSide, total: solution.best.total, isExact: solution.isExact)
+            }
         }
         return RestNext(
             name: card.name, thumbnail: item?.thumbnailName, target: input.reps > 0 ? targetText(input) : nil, number: index + 1,
-            count: card.rows.count, plates: plates
+            count: card.rows.count, load: load
         )
     }
 }
@@ -40,9 +57,10 @@ extension ActiveWorkoutModel {
 struct RestStageView: View {
     let timer: RestTimerController
     let next: RestNext?
+    let unit: WeightUnit
 
     var body: some View {
-        RestStage(timer: timer, next: next)
+        RestStage(timer: timer, next: next, unit: unit)
             .background { StageLight().ignoresSafeArea() }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -55,6 +73,9 @@ struct RestStageView: View {
 struct RestStage: View {
     let timer: RestTimerController
     let next: RestNext?
+    let unit: WeightUnit
+    /// Taps out the last three seconds, where no other clock does.
+    var counts = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -97,7 +118,7 @@ struct RestStage: View {
         .overlay {
             VStack(spacing: 0) {
                 Text("workout.rest.title").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                RestClock(timer: timer, size: 104)
+                RestClock(timer: timer, size: 104, counts: counts)
                 if let total = timer.run?.total {
                     Text("workout.rest.of \(RoutineDayView.clock(Int(total)))").font(DSFont.callout).monospacedDigit()
                         .foregroundStyle(DSColor.textSecondary)
@@ -122,10 +143,14 @@ struct RestStage: View {
                 if let target = next.target {
                     Text(verbatim: target).dsHero(size: 46).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
                 }
-                if !next.plates.isEmpty {
-                    LoadedBar(plates: next.plates)
-                    Text("workout.rest.plates \(PlateCalculatorView.summary(next.plates, locale: locale))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                if let load = next.load {
+                    LoadedBar(plates: load.perSide)
+                    // The bar is said, since the plates are only right for that one.
+                    Text("workout.rest.plates.bar \(weight(load.bar)) \(PlateCalculatorView.summary(load.perSide, locale: locale))")
+                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+                    if !load.isExact {
+                        Text("workout.rest.plates.closest \(weight(load.total))").font(DSFont.callout).foregroundStyle(DSColor.warning)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -133,6 +158,8 @@ struct RestStage: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("rest-stage-next")
     }
+
+    private func weight(_ value: Double) -> String { "\(PlateCalculatorView.format(value, locale: locale)) \(unit.symbol)" }
 
     private func step(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {

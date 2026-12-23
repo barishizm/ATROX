@@ -27,8 +27,10 @@ public struct RecapPeriod: Sendable, Hashable, Identifiable {
     }
 
     /// What is worth offering today: the year from mid-December to mid-January, the month before in the first days of
-    /// a new one. nil when there is not enough training in it.
-    public static func suggested(on now: Date, trainedDays: Set<Int>, calendar: Calendar = .current) -> RecapPeriod? {
+    /// a new one. nil when there is not enough training in it, or it `isSeen`.
+    public static func suggested(
+        on now: Date, trainedDays: Set<Int>, calendar: Calendar = .current, isSeen: (RecapPeriod) -> Bool = { _ in false }
+    ) -> RecapPeriod? {
         let parts = calendar.dateComponents([.month, .day], from: now)
         guard let month = parts.month, let day = parts.day else { return nil }
         var candidates: [RecapPeriod] = []
@@ -39,7 +41,7 @@ public struct RecapPeriod: Sendable, Hashable, Identifiable {
         if day <= 5, let last = calendar.date(byAdding: .month, value: -1, to: now) {
             candidates.append(.containing(last, kind: .month, calendar: calendar))
         }
-        return candidates.first { $0.trainedDays(in: trainedDays, calendar: calendar) >= $0.minimumDays }
+        return candidates.first { $0.trainedDays(in: trainedDays, calendar: calendar) >= $0.minimumDays && !isSeen($0) }
     }
 }
 
@@ -123,10 +125,18 @@ public struct TrainingRecap: Sendable, Equatable {
 public enum TrainingRecapBuilder {
     /// Days a lift must have been trained on before its progress is called one.
     static let gainDays = 3
+    /// A day this far above everything before it is a typing mistake until somebody says otherwise, as for the score.
+    static let outlierFactor = RecordMath.outlierFactor
+
+    /// The estimated max of one set; nil when it says nothing about strength.
+    public typealias Estimate = (_ exerciseId: String, _ set: SetInput) -> Double?
+    public static func plainEstimate(_ exerciseId: String, _ set: SetInput) -> Double? {
+        E1RMModel.standard.estimate(weightKg: set.weightKg, reps: set.reps, rir: set.rir)?.valueKg
+    }
 
     public static func build(
         period: RecapPeriod, workouts all: [RecapWorkout], roles: [String: MuscleRoles], records: Int = 0, overall: [ScorePoint] = [],
-        calendar: Calendar = .current
+        calendar: Calendar = .current, estimate: Estimate = plainEstimate
     ) -> TrainingRecap {
         let workouts = all.filter { $0.startedAt >= period.start && $0.startedAt < period.end }.sorted { $0.startedAt < $1.startedAt }
         let lifts = workouts.flatMap(\.lifts)
@@ -142,7 +152,7 @@ public enum TrainingRecapBuilder {
             duration: workouts.reduce(0) { $0 + max(0, $1.duration) }, sets: sets.count,
             repetitions: sets.reduce(0) { $0 + $1.reps }, volumeKg: volume(sets),
             bestWeekRun: weekRun(workouts.map(\.startedAt), calendar: calendar), parts: parts(period, workouts: workouts, calendar: calendar),
-            favourites: favourites.map { .init(exerciseId: $0.key, sets: $0.value) }, gain: gain(workouts, calendar: calendar),
+            favourites: favourites.map { .init(exerciseId: $0.key, sets: $0.value) }, gain: gain(workouts, calendar: calendar, estimate: estimate),
             muscles: MuscleVolume.sets(entries, roles: roles, days: 0...0), records: records, scoreFrom: score.from, scoreTo: score.to
         )
     }
@@ -185,20 +195,22 @@ public enum TrainingRecapBuilder {
     }
 
     /// The lift that came furthest in per cent. Compared day by day, so one light back-off set is no starting point.
-    static func gain(_ workouts: [RecapWorkout], calendar: Calendar) -> TrainingRecap.Gain? {
+    static func gain(_ workouts: [RecapWorkout], calendar: Calendar, estimate: Estimate = plainEstimate) -> TrainingRecap.Gain? {
         var best: [String: [Int: Double]] = [:]
         for workout in workouts {
             let day = ScoreCalculator.dayNumber(workout.startedAt, calendar: calendar)
             for lift in workout.lifts {
-                let estimates = lift.sets.filter(\.countsForScore)
-                    .compactMap { E1RMModel.standard.estimate(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir)?.valueKg }
+                let estimates = lift.sets.filter(\.countsForScore).compactMap { estimate(lift.exerciseId, $0) }
                 guard let top = estimates.max(), top > 0 else { continue }
                 best[lift.exerciseId, default: [:]][day] = max(best[lift.exerciseId]?[day] ?? 0, top)
             }
         }
         let gains = best.compactMap { id, days -> TrainingRecap.Gain? in
-            guard days.count >= gainDays, let first = days.min(by: { $0.key < $1.key })?.value, let top = days.values.max(),
-                  top > first * 1.01 else { return nil }
+            var accepted: [Double] = []
+            for value in days.sorted(by: { $0.key < $1.key }).map(\.value) where value <= (accepted.max() ?? value) * outlierFactor {
+                accepted.append(value)
+            }
+            guard accepted.count >= gainDays, let first = accepted.first, let top = accepted.max(), top > first * 1.01 else { return nil }
             return .init(exerciseId: id, fromKg: first, toKg: top)
         }
         return gains.max { ($0.toKg / $0.fromKg, $1.exerciseId) < ($1.toKg / $1.fromKg, $0.exerciseId) }
@@ -215,7 +227,9 @@ public enum TrainingRecapBuilder {
 }
 
 extension TrainingStats {
-    public func recap(userId: UUID, period: RecapPeriod, population: ReferencePopulation) -> TrainingRecap {
+    public func recap(
+        userId: UUID, period: RecapPeriod, population: ReferencePopulation, estimate: @Sendable (String, SetInput) -> Double?
+    ) -> TrainingRecap {
         let context = ModelContext(modelContainer)
         let from = period.start, to = period.end
         let rows = (try? context.fetch(FetchDescriptor<Workout>(
@@ -249,7 +263,8 @@ extension TrainingStats {
         ))) ?? []).filter { $0.kind == .weight || $0.kind == .e1rm }.compactMap { $0.exerciseId ?? $0.customExerciseId?.uuidString }).count
         let overall = snapshotSeries(context: context, userId: userId, scope: .overall, population: population, days: 36_500)["overall"] ?? []
         return TrainingRecapBuilder.build(
-            period: period, workouts: workouts, roles: muscleRoles(context: context), records: records, overall: overall, calendar: calendar
+            period: period, workouts: workouts, roles: muscleRoles(context: context), records: records, overall: overall, calendar: calendar,
+            estimate: estimate
         )
     }
 }

@@ -138,7 +138,10 @@ extension AppContainer {
     func makeRecapModel(_ period: RecapPeriod) async -> RecapModel? {
         guard let modelContainer, let service = scoreService, let context = await makeHistoryContext() else { return nil }
         let stats = TrainingStats(modelContainer: modelContainer)
-        let recap = await stats.recap(userId: context.userId, period: period, population: await service.preferredPopulation(userId: context.userId))
+        let recap = await stats.recap(
+            userId: context.userId, period: period, population: await service.preferredPopulation(userId: context.userId),
+            estimate: await service.setEstimate(userId: context.userId)
+        )
         guard !recap.isEmpty else { return nil }
         var worked: [Muscle: Double] = [:]
         for (name, sets) in recap.muscles { if let muscle = Muscle(rawValue: name) { worked[muscle] = sets } }

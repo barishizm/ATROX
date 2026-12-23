@@ -78,6 +78,7 @@ struct DebugScreens {
             try? await Task.sleep(for: .seconds(1))
             let period = RecapPeriod.containing(page == "month" ? Date(timeIntervalSinceNow: -30 * 86_400) : .now, kind: page == "month" ? .month : .year)
             let story = RecapStoryView(period: period).environment(container).environment(\.locale, container.language.effectiveLocale())
+                .modifier(DebugWindow())
             let cover = UIHostingController(rootView: story)
             cover.modalPresentationStyle = .fullScreen
             Self.root?.present(cover, animated: false)
@@ -159,7 +160,9 @@ struct DebugScreens {
             try? await model.session.editSet(set.id) { $0.weightKg = ($0.weightKg * 0.44).rounded() * 2.5 }
         }
         for exercise in model.session.workout?.exercises ?? [] { for set in exercise.sets { _ = try? await model.session.completeSet(set.id) } }
-        guard let result = try? await model.session.finish() else { return }
+        // An hour of training, not the second this took.
+        let end = model.session.workout?.startedAt.addingTimeInterval(52 * 60)
+        guard let result = try? await model.session.finish(endedAt: end) else { return }
         await presenter.finished(result, model: model, container: container)
     }
 

@@ -14,6 +14,9 @@ enum AppTab: String, CaseIterable, Hashable, Sendable {
         if self == .workout || self == .nutrition { defaults.set(rawValue, forKey: Self.startKey) }
     }
 
+    /// A new account starts at the workout, whoever used this phone before.
+    static func forgetStart(_ defaults: UserDefaults = .device) { defaults.removeObject(forKey: startKey) }
+
     var title: LocalizedStringKey {
         switch self {
         case .nutrition: "shell.tabbar.nutrition"

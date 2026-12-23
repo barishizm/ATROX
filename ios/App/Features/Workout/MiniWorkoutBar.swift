@@ -59,13 +59,17 @@ struct MiniWorkoutTile: View {
     let open: () -> Void
 
     var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let seconds = model.rest.isRunning ? model.rest.remaining(at: context.date).rounded(.up) : model.session.elapsed(at: context.date)
+            tile(ActiveWorkoutFormat.clock(seconds))
+        }
+    }
+
+    private func tile(_ clock: String) -> some View {
         Button(action: open) {
             VStack(spacing: Spacing.xs) {
                 Image(systemName: model.rest.isRunning ? "timer" : "figure.strengthtraining.traditional").font(.title3).accessibilityHidden(true)
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let seconds = model.rest.isRunning ? model.rest.remaining(at: context.date).rounded(.up) : model.session.elapsed(at: context.date)
-                    Text(verbatim: ActiveWorkoutFormat.clock(seconds)).font(DSFont.numericSmall).lineLimit(1).minimumScaleFactor(0.6)
-                }
+                Text(verbatim: clock).font(DSFont.numericSmall).lineLimit(1).minimumScaleFactor(0.6)
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(DSColor.onAccent)
@@ -73,7 +77,8 @@ struct MiniWorkoutTile: View {
             .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
         }
         .buttonStyle(PressScaleStyle())
-        .accessibilityLabel("workout.mini.title")
+        .accessibilityLabel(model.rest.isRunning ? "workout.rest.title" : "workout.mini.title")
+        .accessibilityValue(Text(verbatim: clock))
         .accessibilityHint("workout.mini.open")
         .accessibilityIdentifier("workout-mini-bar")
     }

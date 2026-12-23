@@ -207,9 +207,11 @@ private struct SetSegments: View {
 
     var body: some View {
         if total > 0 {
+            // More sets than bars fit: each bar stands for its share of them.
+            let bars = min(total, 40), lit = done >= total ? bars : done * bars / total
             HStack(spacing: total > 20 ? 2 : 3) {
-                ForEach(0..<min(total, 40), id: \.self) { index in
-                    Capsule().fill(index < done ? LiveStyle.accent : .white.opacity(0.18)).frame(height: 4)
+                ForEach(0..<bars, id: \.self) { index in
+                    Capsule().fill(index < lit ? LiveStyle.accent : .white.opacity(0.18)).frame(height: 4)
                 }
             }
             .accessibilityHidden(true)

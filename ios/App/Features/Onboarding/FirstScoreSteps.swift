@@ -221,9 +221,11 @@ struct FirstSetStepView: View {
 /// Ticks of the weight ruler in the person's unit: 2.5 kg or 5 lb apart.
 struct LiftScale: Equatable {
     let unit: WeightUnit
+    /// The heaviest lift the ruler has to hold; a leg press goes further than the four lifts asked at the start.
+    var heaviestKg = 0.0
 
     var step: Double { unit == .kilograms ? 2.5 : 5 }
-    var ticks: ClosedRange<Int> { 1...(unit == .kilograms ? 140 : 154) }
+    var ticks: ClosedRange<Int> { 1...max(unit == .kilograms ? 140 : 154, Int(unit.value(fromKilograms: heaviestKg) / step) + 60) }
     /// A number every 10 kg or 20 lb.
     var majorEvery: Int { 4 }
 

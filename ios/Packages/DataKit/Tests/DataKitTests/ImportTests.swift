@@ -120,9 +120,19 @@ struct ExerciseMatcherTests {
         ExerciseMatcher(items: try CatalogPackage.decode(Data(contentsOf: realCatalogURL)).exercises.map { record in
             ExerciseListItem(
                 id: record.id, nameEn: record.translations["en"]?.name ?? record.id, nameTr: record.translations["tr"]?.name ?? record.id,
+                aliases: record.translations.values.flatMap(\.aliases),
                 primaryMuscles: record.primaryMuscles, equipment: record.equipment, isCore: record.isCore
             )
         })
+    }
+
+    /// A file this app wrote before the names were cleaned up comes back to the same exercises.
+    @Test(arguments: [
+        ("Barbell Bench Press - Medium Grip", "barbell-bench-press-medium-grip"), ("Wide-Grip Lat Pulldown", "wide-grip-lat-pulldown"),
+        ("Standing Military Press", "standing-military-press"), ("Dumbbell Bicep Curl", "dumbbell-bicep-curl"), ("Barfiks", "pullups"),
+    ])
+    func namesFromBeforeARenameStillFit(name: String, id: String) throws {
+        #expect(try matcher().match(name) == .certain(id))
     }
 
     @Test(arguments: [

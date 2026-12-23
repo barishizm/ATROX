@@ -1,8 +1,8 @@
 import Foundation
-import StrengthKit
 import Testing
 
 @testable import DataKit
+@testable import StrengthKit
 
 @MainActor
 @Suite struct LiftGoalTests {
@@ -69,6 +69,6 @@ import Testing
         #expect(GoalOutlook.make(target: 83, current: 80, progress: progress([(4, 80), (8, 79)])) == .unknown)
         #expect(GoalOutlook.make(target: 83, current: 80, progress: nil) == .unknown)
         let later = day.addingTimeInterval(20 * 604_800)
-        #expect(GoalOutlook.make(target: 83, current: 80, progress: rising, now: later) == .around(later))
+        #expect(GoalOutlook.make(target: 83, current: 80, progress: rising, now: later) == .unknown, "that day has passed")
     }
 }

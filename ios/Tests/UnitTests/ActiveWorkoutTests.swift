@@ -222,12 +222,34 @@ import Testing
         await model.toggleComplete(ids[0])
         #expect(model.upNextText == "Next: 60 kg × 8 · Bench Press")
         // The large rest says what goes on the bar: 20 on each side of the 20 kg bar.
-        #expect(model.restNext?.target == "60 kg × 8")
-        #expect(model.restNext?.plates == [20])
+        let defaults = try #require(UserDefaults(suiteName: "plates-\(UUID().uuidString)"))
+        #expect(model.restNext(defaults: defaults)?.target == "60 kg × 8")
+        #expect(model.restNext(defaults: defaults)?.load == .init(bar: 20, perSide: [20], total: 60, isExact: true))
+        // The curl bar chosen for curls stays with them.
+        defaults.set(BarType.ez.rawValue, forKey: PlatePreferences.barTypeKey)
+        #expect(model.restNext(defaults: defaults)?.load?.bar == 20)
+        // A weight the plates cannot make says what they do make.
+        try await model.session.editSet(ids[1]) { $0.weightKg = 61 }
+        #expect(model.restNext(defaults: defaults)?.load?.isExact == false)
+        try await model.session.editSet(ids[1]) { $0.weightKg = 60 }
         #expect(!model.allSetsAreDone)
         for id in ids.dropFirst() { await model.toggleComplete(id) }
         #expect(model.allSetsAreDone)
         #expect(model.upNextText == nil)
+    }
+
+    @Test func onlyBarsWithTwoSidesAreLoadedOnBoth() throws {
+        let defaults = try #require(UserDefaults(suiteName: "bars-\(UUID().uuidString)"))
+        func bar(_ id: String, _ equipment: String?, _ convention: String? = "total") -> BarType? {
+            PlatePreferences.bar(for: id, equipment: equipment, loadConvention: convention, defaults: defaults)
+        }
+        #expect(bar("barbell-full-squat", "barbell") == .olympic20)
+        #expect(bar("ez-bar-curl", "ez_bar") == .ez)
+        #expect(bar("close-grip-ez-bar-curl", "barbell") == .ez)
+        #expect(bar("t-bar-row-with-handle", "barbell") == nil)
+        #expect(bar("leg-press", "machine", "per_side") == nil)
+        defaults.set(BarType.olympic15.rawValue, forKey: PlatePreferences.barTypeKey)
+        #expect(bar("barbell-full-squat", "barbell") == .olympic15)
     }
 
     @Test func partnersOfASupersetAreDrawnAsOneBlock() async throws {

@@ -81,8 +81,9 @@ struct ActiveWorkoutView: View {
                         .dsAnimation(DSMotion.state, value: isClosing)
                 }
                 // The phone lies open on the bench: the rest and the next set stand beside the log.
-                if isWide, model.isActive, model.restNext != nil {
-                    RestStage(timer: model.rest, next: model.restNext).frame(width: 380).background { StageLight().ignoresSafeArea() }
+                if isWide, model.isActive, model.rest.isRunning || model.restNext != nil {
+                    RestStage(timer: model.rest, next: model.restNext, unit: model.unit, counts: model.editing == nil)
+                        .frame(width: 380).background { StageLight().ignoresSafeArea() }
                 }
             }
             .workoutScreen()
@@ -101,7 +102,7 @@ struct ActiveWorkoutView: View {
         .sheet(isPresented: Binding(
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
-        .sheet(isPresented: $showsRest) { RestStageView(timer: model.rest, next: model.restNext) }
+        .sheet(isPresented: $showsRest) { RestStageView(timer: model.rest, next: model.restNext, unit: model.unit) }
         .onChange(of: model.rest.isRunning) { _, isRunning in if !isRunning { showsRest = false } }
         .onChange(of: isWide) { if isWide { showsRest = false } }
         .onAppear { applyKeepAwake() }
