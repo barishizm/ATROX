@@ -20,7 +20,7 @@ const tx = (over: Partial<TransactionInfo> = {}): TransactionInfo => ({
 });
 
 function setup(environments = "Production,Sandbox") {
-  const store = new FakeAppStoreStore({ [TOKEN]: USER, [OTHER_TOKEN]: OTHER });
+  const store = new FakeAppStoreStore({ [TOKEN]: USER, [OTHER_TOKEN]: OTHER }, () => NOW);
   const handler = createVerifyPurchaseHandler({
     verify: (jwt) => Promise.resolve(({ u1: USER, u2: OTHER } as Record<string, string>)[jwt] ?? null),
     verifyJws: createJwsVerifier({ roots: [chain.root], now: () => NOW }),
@@ -64,6 +64,28 @@ Deno.test("another account's token, or a transaction owned by someone else, is r
   const takeover = await send({ signed_transaction: tokenless }, "u2");
   assertEquals([takeover.status, takeover.body.error.details.reason], [409, "owned_by_other"]);
   assertEquals(store.rows.filter((r) => r.original_transaction_id === "77").map((r) => r.user_id), [USER]);
+});
+
+Deno.test("a subscription renewed from another account moves there; the older period does not take it back", async () => {
+  const { store, send } = setup();
+  await send({ signed_transaction: await chain.sign(tx()) });
+  const renewed = tx({ transactionId: "2001", expiresDate: NOW + 60 * DAY, appAccountToken: OTHER_TOKEN, signedDate: NOW + 1000 });
+  assertEquals((await send({ signed_transaction: await chain.sign(renewed) }, "u2")).body.is_pro, true);
+  assertEquals(store.rows.map((row) => row.user_id), [OTHER]);
+  const old = await send({ signed_transaction: await chain.sign(tx({ signedDate: NOW + 2000 })) });
+  assertEquals([old.status, old.body.error.details.reason], [409, "owned_by_other"]);
+  assertEquals(store.rows.map((row) => row.user_id), [OTHER]);
+});
+
+Deno.test("a restore during the billing grace period keeps Pro", async () => {
+  const { store, send } = setup();
+  const expired = tx({ expiresDate: NOW - DAY });
+  await send({ signed_transaction: await chain.sign(expired) });
+  const until = new Date(NOW + 10 * DAY).toISOString();
+  Object.assign(store.rows[0], { status: "grace_period", expires_at: until });
+  const restored = await send({ signed_transaction: await chain.sign(tx({ expiresDate: NOW - DAY, signedDate: NOW + 1000 })) });
+  assertEquals([restored.body.is_pro, restored.body.status, restored.body.expires_at], [true, "grace_period", until]);
+  assertEquals(store.rows[0].status, "grace_period");
 });
 
 Deno.test("signature, bundle, product and environment are checked", async () => {

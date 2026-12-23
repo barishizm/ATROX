@@ -1,6 +1,6 @@
 -- P090 · entitlements (completed), billing.app_account_tokens, appstore_apply / record_event, entitlement_tier.
 begin;
-select plan(24);
+select plan(30);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-000000000001', 'vector@example.test');
@@ -59,6 +59,32 @@ select is(public.appstore_apply(tests.user_b(), 'abf9a940-2ac0-5214-8cc8-1df578d
   'apply: another user''s token is refused');
 select is(public.appstore_apply(tests.user_b(), null, 'atrox.pro.monthly', 'active', now() + interval '1 day',
   'otx-1', 'sandbox', true, now()) ->> 'reason', 'owned_by_other', 'apply: cannot take over another user''s transaction');
+
+-- One Apple ID, two ATROX accounts (schema_38): the newest period belongs to the account whose token it carries.
+select public.appstore_apply(tests.user_a(), 'abf9a940-2ac0-5214-8cc8-1df578d31b09', 'atrox.pro.yearly', 'active',
+  now() + interval '1 day', 'otx-5', 'sandbox', true, now());
+select is(public.appstore_apply('00000000-0000-0000-0000-000000000001', 'b74ace79-3051-5fbe-8b18-7a4c598b8ebf',
+  'atrox.pro.yearly', 'active', now() + interval '2 days', 'otx-5', 'sandbox', true, now() + interval '1 minute') ->> 'matched',
+  'true', 'apply: a later period with the caller''s token moves the subscription');
+select is((select user_id from public.entitlements where original_transaction_id = 'otx-5'),
+  '00000000-0000-0000-0000-000000000001'::uuid, 'apply: the entitlement has moved');
+select is(public.appstore_apply(tests.user_a(), 'abf9a940-2ac0-5214-8cc8-1df578d31b09', 'atrox.pro.yearly', 'active',
+  now() + interval '1 day', 'otx-5', 'sandbox', true, now() + interval '2 minutes') ->> 'reason', 'owned_by_other',
+  'apply: the older period does not take it back');
+select public.appstore_apply(null, 'abf9a940-2ac0-5214-8cc8-1df578d31b09', 'atrox.pro.yearly', 'refunded', now(),
+  'otx-5', 'sandbox', false, now() + interval '3 minutes');
+select is((select status from public.entitlements where original_transaction_id = 'otx-5'), 'active',
+  'apply: a refund of the first account''s period does not end the other account''s Pro');
+
+-- A restore during the billing grace period.
+select public.appstore_apply(null, 'abf9a940-2ac0-5214-8cc8-1df578d31b09', 'atrox.pro.yearly', 'grace_period',
+  now() + interval '5 days', 'otx-6', 'sandbox', true, now());
+select is(public.appstore_apply(tests.user_a(), 'abf9a940-2ac0-5214-8cc8-1df578d31b09', 'atrox.pro.yearly', 'expired',
+  now() - interval '1 day', 'otx-6', 'sandbox', true, now() + interval '1 minute') ->> 'kept_status', 'grace_period',
+  'apply: a restore answers with the running grace period');
+select is((select status from public.entitlements where original_transaction_id = 'otx-6'), 'grace_period',
+  'apply: a restore does not end the grace period');
+delete from public.entitlements where original_transaction_id in ('otx-5', 'otx-6');
 
 -- Idempotency log.
 select public.appstore_record_event('notification', '7d4c1c1e-1f2a-4a8b-9c3d-000000000001', 'SUBSCRIBED', null, 'sandbox',

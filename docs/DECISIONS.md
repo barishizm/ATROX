@@ -56,3 +56,17 @@ read them with `git show 18dc082:docs/<file>`.
 | B24 | A lift's chart is scaled to its own values, never closer than a tenth of the value; totals keep their zero. | From zero, 2.5 kg more on the bar was a flat line. The minimum span keeps half a kilogram from looking like a leap. |
 | B25 | Onboarding answers stand on the button, the photograph keeps the top. First and last name share a row. | The title jumped with every step, and on an iPhone SE the second field was behind the keyboard. |
 | B26 | One selected style for chips: filled with the text colour. | Library, filter sheet and plates each had their own. |
+
+## Release mission (started 2026-12-23 01:30)
+
+| # | Decision | Reason |
+|---|---|---|
+| C1 | Onboarding asks for one best set again and reveals the first Strength Score. This reverses the earlier "best sets are not asked". | The score is what no other app shows; without a set the new user reached the diary without ever seeing it. One set, one ruler, and "I don't know yet" is always there. |
+| C2 | Pro is offered once, right after the first score, and closes with one tap. | Most trials start on the first day; the offer comes after the app has shown what it does, not before. |
+| C3 | Guests can buy and restore Pro. The purchase carries no account token; the account opened later claims it. | App Review 5.1.1(v): a purchase that is not tied to an account must not require one. |
+| C4 | The paywall keeps the plans and the button in view, shows what happens on which day of the trial and offers a reminder two days before it ends. The comparison lists only what is really limited. | "Advanced share cards" was advertised and never gated. |
+| C5 | An Undo beats the deletion this device itself sent; a deletion made on another device still wins. The device remembers the last 500 deletions it sent. | Undo was reversed by the next sync. No schema change was needed. |
+| C6 | The progression count starts again at a deload. | The lighter session counted as a setback, so the engine kept cutting the weight. |
+| C7 | The app names a coach conversation, not the server. | A first answer that was stopped or retried opened a second conversation. |
+| C8 | A stopped coach answer counts as a message once text has arrived, and its cost is estimated. | Stopping early gave free answers and hid their cost from the daily spend cap. |
+| C9 | The shared weekly count starts on Monday 00:00 UTC. | The server does not know a profile's time zone; a fixed week keeps the ranking the same for everyone. |

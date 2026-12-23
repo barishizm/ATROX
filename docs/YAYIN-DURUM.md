@@ -22,15 +22,15 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 
 ## Yol haritası (öncelik sırasıyla)
 
-- [ ] S1 Senkron: geri alınan silme bir sonraki senkronda yeniden siliniyor (veri kaybı)
-- [ ] S2 İkinci hesaptan yenilenen abonelik eski hesaba yazılıyor (göç)
-- [ ] S3 Koç cevabını erken durdurmak kotayı iade ediyor, maliyeti gizliyor
-- [ ] S4 Engellenen kişi engeli kaldırabiliyor (göç)
-- [ ] S5 İlerleme motoru hafif haftadan sonra ağırlığı düşürmeyi sürdürüyor
-- [ ] S6 İlk koç mesajını durdurmak/yeniden denemek konuşmayı bölüyor
-- [ ] S7 Senkron sürerken biten antrenmanın setleri "başarısız" kalabiliyor
-- [ ] S8 Paylaşılan haftalık antrenman sayısı yanlış (göç)
-- [ ] S9 Ödeme ek süresinde "Geri yükle" sunucudaki Pro'yu düşürebiliyor
+- [x] S1 Senkron: geri alınan silme bir sonraki senkronda yeniden siliniyor (veri kaybı)
+- [x] S2 İkinci hesaptan yenilenen abonelik eski hesaba yazılıyor (göç)
+- [x] S3 Koç cevabını erken durdurmak kotayı iade ediyor, maliyeti gizliyor
+- [x] S4 Engellenen kişi engeli kaldırabiliyor (göç)
+- [x] S5 İlerleme motoru hafif haftadan sonra ağırlığı düşürmeyi sürdürüyor
+- [x] S6 İlk koç mesajını durdurmak/yeniden denemek konuşmayı bölüyor
+- [x] S7 Senkron sürerken biten antrenmanın setleri "başarısız" kalabiliyor
+- [x] S8 Paylaşılan haftalık antrenman sayısı yanlış (göç)
+- [x] S9 Ödeme ek süresinde "Geri yükle" sunucudaki Pro'yu düşürebiliyor
 - [x] A1–A15 App Store ret riski denetimi (16 bulgu; 13'ü düzeltildi, kalanı kullanıcı işi)
 
 - [x] R1 Koç ve yemek onayında alıcının adı; P101 metinleriyle uyum
@@ -51,6 +51,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 
 ## Günlük
 
-- 02:20 İlk skor adımı, skor açılışı, yeni ödeme ekranı, hesapsız satın alma, deneme hatırlatması. Ret riski denetimi
+- 01:59 (29. dk) İlk skor adımı, skor açılışı, yeni ödeme ekranı, hesapsız satın alma, deneme hatırlatması. Ret riski denetimi
   (ayrı ajan) 16 bulgu verdi: ayarlardan onaysız izin, eksik onay metinleri, bozuk davet metni, eksik fotoğraf izni,
   "sınırsız" iddiası, uyku vaadi, kaynak bağlantıları, oruç uyarısı düzeltildi.
+- 02:04 (34. dk) Güvenlik/senkron denetiminin 9 bulgusu düzeltildi (sunucu kısmı göç olarak yazıldı, dağıtılmadı: BLOCKED X11).
