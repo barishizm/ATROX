@@ -34,16 +34,55 @@ struct FoodAnalyzeModelTests {
         #expect(Int(input.calories.rounded()) == 508)
     }
 
-    @Test func editingGramsScalesTheFoodAndRemovingDropsIt() async {
-        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: StubFood(result: .success(analysis)), locale: "en")
-        await model.analyze()
+    @Test func thePortionIsAlwaysWorkedOutFromTheEstimate() async {
+        let model = await estimated()
         let rice = model.items[1]
-        model.setGrams(100, for: rice.id)
-        #expect(model.items[1].calories == 130)
-        model.setGrams(0, for: rice.id) // clamped to 1 g, never zero
-        #expect(model.items[1].grams == 1)
-        model.remove(model.items[0].id)
-        #expect(model.items.count == 1)
+        let start = model.tick(of: rice.id)
+        let half = model.scale(of: rice.id).tick(factor: 0.5)
+        model.setTick(half, of: rice.id)
+        #expect(model.items[1].grams == 100 && model.items[1].calories == 130)
+        model.rename(rice.id, to: "Bulgur")
+        model.setTick(start, of: rice.id)
+        #expect(model.items[1].grams == 200 && model.items[1].calories == 260, "back and forth loses nothing")
+        #expect(model.items[1].name == "Bulgur")
+    }
+
+    @Test func aRemovedFoodComesBackToItsPlace() async {
+        let model = await estimated()
+        let chicken = model.items[0]
+        model.remove(chicken.id)
+        #expect(model.items.map(\.name) == ["Rice"])
+        model.putBack()
+        #expect(model.items.map(\.name) == ["Chicken", "Rice"] && model.removed == nil)
+    }
+
+    @Test func aMissedFoodIsAddedWithItsOwnRuler() async {
+        let model = await estimated()
+        let oil = FoodEntryInput(eatenAt: Date(), meal: .lunch, name: "Olive oil", calories: 120, fatG: 13.5, source: .manual)
+        model.add(oil)
+        model.add(oil)
+        #expect(model.items.count == 4 && Set(model.items.map(\.id)).count == 4, "twice is two foods")
+        #expect(Int(model.totals.calories.rounded()) == 748)
+        let added = model.items[2].id
+        model.setTick(model.scale(of: added).tick(factor: 2), of: added)
+        #expect(Int(model.items[2].calories.rounded()) == 240)
+    }
+
+    @Test func whatTheServerDoubtsIsMarkedUntilItIsCorrected() async {
+        let doubtful = FoodAnalysis(mealName: "Soup", items: [
+            FoodAnalysisItem(name: "Lentil soup", grams: 250, calories: 150, proteinG: 9, carbsG: 22, fatG: 3, confidence: 0.3),
+            FoodAnalysisItem(name: "Bread", grams: 50, calories: 130, proteinG: 4, carbsG: 25, fatG: 1, confidence: 0.9),
+        ], remaining: 2, limit: 3)
+        let model = await estimated(doubtful)
+        #expect(model.unsure == [model.items[0].id])
+        model.rename(model.items[0].id, to: "Tomato soup")
+        #expect(model.unsure.isEmpty)
+    }
+
+    private func estimated(_ answer: FoodAnalysis = analysis) async -> FoodAnalyzeModel {
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: StubFood(result: .success(answer)), locale: "en")
+        await model.analyze()
+        return model
     }
 
     @Test func serverErrorsBecomeFailedPhases() async {
@@ -70,25 +109,6 @@ struct FoodAnalyzeModelTests {
         await model.analyze()
         #expect(model.phase == .result)
         #expect(model.makeInput().source == .text)
-    }
-
-    @Test func aScannedProductGoesStraightToTheEditor() {
-        let food = PackagedFood(
-            barcode: "3017620422003",
-            name: "Spread",
-            caloriesPer100g: 539,
-            proteinPer100g: 6.3,
-            carbsPer100g: 57.5,
-            fatPer100g: 30.9,
-            servingGrams: 15
-        )
-        let model = FoodAnalyzeModel(food: food)
-        #expect(model.phase == .result)
-        #expect(model.items.first?.grams == 15)
-        #expect(model.makeInput().source == .barcode)
-        #expect(model.canSave)
-        let picked = FoodAnalyzeModel(food: food, source: .search)
-        #expect(picked.makeInput().source == .manual, "a food picked from the list was not scanned")
     }
 
     @Test func cannotSaveAnEmptyMeal() {

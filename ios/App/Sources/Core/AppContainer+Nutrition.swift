@@ -7,6 +7,9 @@ import SwiftData
 extension AppContainer {
     /// Admin-curated barcodes first, then Open Food Facts; the barcode or search words go straight from the device.
     var packagedFoods: any PackagedFoodService {
+        #if DEBUG
+        if ScriptedCamera.isOn { return ScriptedPackagedFoods() }
+        #endif
         guard let contentStore else { return OpenFoodFactsClient() }
         return CuratedPackagedFoodService(base: OpenFoodFactsClient(), curated: { await contentStore.packagedFood(barcode: $0) })
     }

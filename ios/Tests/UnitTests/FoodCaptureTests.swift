@@ -1,3 +1,5 @@
+import CoachKit
+import DataKit
 import Testing
 import UIKit
 
@@ -27,6 +29,196 @@ struct FoodImageTests {
         let upload = try #require(UIImage(data: prepared.jpeg))
         #expect(upload.size == CGSize(width: 600, height: 400))
     }
+}
+
+/// Pictures drawn for the tests: a chessboard is sharp, a soft gradient is not, a black one is dark.
+private enum Drawn {
+    static func image(_ draw: @escaping (CGContext, CGRect) -> Void) -> UIImage {
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let rect = CGRect(x: 0, y: 0, width: 800, height: 600)
+        return UIGraphicsImageRenderer(size: rect.size, format: format).image { draw($0.cgContext, rect) }
+    }
+
+    static let sharp = image { context, rect in
+        UIColor.orange.setFill()
+        context.fill(rect)
+        UIColor.black.setFill()
+        for x in 0..<20 { for y in 0..<15 where (x + y).isMultiple(of: 2) { context.fill(CGRect(x: x * 40, y: y * 40, width: 40, height: 40)) } }
+    }
+    static let blurred = image { context, rect in
+        let colors = [UIColor.white.cgColor, UIColor.darkGray.cgColor] as CFArray
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil) else { return }
+        context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: rect.maxX, y: rect.maxY), options: [])
+    }
+    static let dark = image { context, rect in
+        UIColor(white: 0.02, alpha: 1).setFill()
+        context.fill(rect)
+    }
+
+    static func data(_ image: UIImage) -> Data { image.jpegData(compressionQuality: 0.9) ?? Data() }
+}
+
+struct PhotoCheckTests {
+    @Test func onlyAUselessPhotoIsStopped() throws {
+        #expect(PhotoCheck.problem(in: try #require(Drawn.sharp.cgImage)) == nil)
+        #expect(PhotoCheck.problem(in: try #require(Drawn.blurred.cgImage)) == .blurred)
+        #expect(PhotoCheck.problem(in: try #require(Drawn.dark.cgImage)) == .dark)
+    }
+
+    @Test func aPhotoIsReadAtTheSizeThatIsNeeded() throws {
+        let image = try #require(FoodImage.decode(Drawn.data(Drawn.sharp), maxDimension: 400))
+        #expect(image.size == CGSize(width: 400, height: 300))
+        #expect(FoodImage.decode(Data([1, 2, 3]), maxDimension: 400) == nil)
+    }
+}
+
+struct ProductCodeTests {
+    @Test func aMisreadDigitIsNoProduct() {
+        #expect(ProductCode.normalized("4006381333931") == "4006381333931")
+        #expect(ProductCode.normalized("4006 3813 3393 1") == "4006381333931")
+        #expect(ProductCode.normalized("4006381333932") == nil)
+        #expect(ProductCode.normalized("96385074") == "96385074", "EAN-8")
+        #expect(ProductCode.normalized("036000291452") == "036000291452", "UPC-A")
+        #expect(ProductCode.normalized("https://example.com") == nil)
+    }
+
+    @Test func aCodeCountsOnceItWasReadTwice() {
+        var steady = SteadyCode()
+        #expect(steady.read("4006381333931") == nil)
+        #expect(steady.read("4006381333931") == "4006381333931")
+        #expect(steady.read("4006381333931") == nil, "once per product")
+        #expect(steady.read("96385074") == nil)
+    }
+}
+
+/// Counts what is asked and answers what the test wants.
+private actor Kitchen: FoodAnalyzeService, PackagedFoodService {
+    private(set) var analyses: [FoodAnalyzeInput] = []
+    private(set) var lookups: [String] = []
+    private var isOffline = false
+
+    func setOffline(_ offline: Bool) { isOffline = offline }
+
+    func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis {
+        analyses.append(input)
+        return FoodAnalysis(
+            mealName: "Rice", items: [FoodAnalysisItem(name: "Rice", grams: 200, calories: 260, proteinG: 5, carbsG: 56, fatG: 0.5)],
+            remaining: 2, limit: 3
+        )
+    }
+
+    func product(barcode: String) async throws -> PackagedFood? {
+        lookups.append(barcode)
+        if isOffline { throw URLError(.notConnectedToInternet) }
+        guard barcode == "4006381333931" else { return nil }
+        return PackagedFood(
+            barcode: barcode, name: "Granola", caloriesPer100g: 450, proteinPer100g: 10, carbsPer100g: 62, fatPer100g: 17, servingGrams: 45
+        )
+    }
+
+    func search(_ query: String, languageCode: String) async throws -> [PackagedFood] { [] }
+}
+
+@MainActor
+@Suite struct FoodCaptureModelTests {
+    private let kitchen = Kitchen()
+
+    private func make(_ mode: FoodCaptureModel.Mode = .photo, grace: Duration = .zero) -> FoodCaptureModel {
+        FoodCaptureModel(mode: mode, meal: .lunch, service: kitchen, products: kitchen, locale: "en", grace: grace)
+    }
+
+    private func until(_ condition: () async -> Bool) async {
+        for _ in 0..<400 {
+            if await condition() { return }
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    @Test func aGoodPhotoIsEstimatedWithItsNoteAndMeal() async throws {
+        let model = make()
+        model.hint = "no oil"
+        await model.use(Drawn.data(Drawn.sharp))
+        guard case .estimate(_, let estimate) = model.stage else { Issue.record("no estimate"); return }
+        await until { estimate.phase == .result }
+        #expect(estimate.phase == .result && estimate.meal == .lunch)
+        #expect(estimate.makeInput().thumbnail != nil)
+        let sent = try #require(await kitchen.analyses.first)
+        guard case .photo(_, let hint) = sent else { Issue.record("no photo sent"); return }
+        #expect(hint == "no oil")
+    }
+
+    @Test func aPhotoTakenBackInTimeIsNeverSent() async throws {
+        let model = make(grace: .milliseconds(80))
+        await model.use(Drawn.data(Drawn.sharp))
+        #expect(!model.isLive)
+        model.retake()
+        #expect(model.isLive)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await kitchen.analyses.isEmpty)
+    }
+
+    @Test func aDarkPhotoCostsNothingUnlessThePersonWantsIt() async {
+        let model = make()
+        await model.use(Drawn.data(Drawn.dark))
+        guard case .doubt(let photo) = model.stage else { Issue.record("not stopped"); return }
+        #expect(photo.problem == .dark)
+        #expect(await kitchen.analyses.isEmpty)
+        model.send(photo)
+        await until { await !kitchen.analyses.isEmpty }
+        #expect(await kitchen.analyses.count == 1)
+    }
+
+    @Test func aCameraThatGivesNothingSaysSo() async {
+        let model = make()
+        await model.use(nil)
+        #expect(model.photoFailed && model.isLive)
+        await model.use(Data([1, 2, 3]))
+        #expect(model.photoFailed && model.isLive)
+        await model.use(Drawn.data(Drawn.sharp))
+        #expect(!model.photoFailed)
+    }
+
+    @Test func aProductIsLookedUpOnceAndAddedInItsPortion() async {
+        let model = make(.barcode)
+        model.read("4006381333931")
+        model.read("4006381333931")
+        await until { !model.product.isLooking }
+        guard case .found(let food) = model.product else { Issue.record("not found"); return }
+        #expect(await kitchen.lookups.count == 1)
+        let scale = PortionScale(grams: food.defaultGrams)
+        #expect(model.entry(for: food, tick: scale.start).calories == 202.5)
+        let double = model.entry(for: food, tick: scale.tick(factor: 2))
+        #expect(double.calories == 405 && double.source == .barcode && double.meal == .lunch)
+    }
+
+    @Test func anUnknownProductIsNotAskedAgainButANetworkErrorIs() async {
+        let model = make(.barcode)
+        model.read("96385074")
+        await until { model.product == .missing("96385074") }
+        model.read("96385074")
+        #expect(model.product == .missing("96385074"))
+        #expect(await kitchen.lookups.count == 1)
+
+        await kitchen.setOffline(true)
+        model.read("4006381333931")
+        await until { model.product == .failed("4006381333931") }
+        await kitchen.setOffline(false)
+        model.read("4006381333931")
+        await until { !model.product.isLooking }
+        #expect(await kitchen.lookups.count == 3)
+        guard case .found = model.product else { Issue.record("not found after the retry"); return }
+    }
+
+    @Test func codesAreLeftAloneWhileAPhotoIsWanted() async {
+        let model = make(.photo)
+        model.read("4006381333931")
+        #expect(model.product == .none)
+    }
+}
+
+private extension FoodCaptureModel.Product {
+    var isLooking: Bool { if case .looking = self { true } else { false } }
 }
 
 struct SpeechDictationTests {

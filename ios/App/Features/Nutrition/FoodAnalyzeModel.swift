@@ -3,23 +3,13 @@ import DataKit
 import Foundation
 import Observation
 
-/// One capture: a photo or a description goes to the server, the answer is edited, then saved as an entry.
+/// One estimate: a photo or a description goes to the server, the answer is corrected, then saved as an entry.
 @MainActor
 @Observable
 final class FoodAnalyzeModel {
     enum Source: Equatable {
         case photo(jpeg: Data, thumbnail: Data?)
         case text
-        case barcode
-        case search
-
-        /// Made by the photo or text analysis, which has a daily limit.
-        var isEstimate: Bool {
-            switch self {
-            case .photo, .text: true
-            case .barcode, .search: false
-            }
-        }
     }
 
     enum Phase: Equatable {
@@ -30,20 +20,32 @@ final class FoodAnalyzeModel {
         case failed(FoodAnalyzeError)
     }
 
+    /// Below this the server's own confidence says "probably", and the row says so too.
+    nonisolated static let surely = 0.5
+
     let source: Source
     private(set) var phase: Phase
     var mealName = ""
     var meal: MealType
     var eatenAt: Date
-    var items: [FoodItemDetail] = []
+    private(set) var items: [FoodItemDetail] = []
     var hint = ""
     var description = ""
     private(set) var notes: String?
     private(set) var remaining: Int?
     private(set) var limit: Int?
+    /// Foods the estimate was not sure of; one that was corrected is sure.
+    private(set) var unsure: Set<UUID> = []
+    /// The food taken out last, for putting it back.
+    private(set) var removed: (item: FoodItemDetail, index: Int)?
 
+    /// Every food as it was estimated: what its portion ruler starts from.
+    private var estimates: [UUID: FoodItemDetail] = [:]
+    private var ticks: [UUID: Int] = [:]
     @ObservationIgnored private let service: (any FoodAnalyzeService)?
     @ObservationIgnored private let locale: String
+    /// The answer of an analysis that was given up must not replace a newer one.
+    @ObservationIgnored private var run = 0
 
     init(source: Source, service: (any FoodAnalyzeService)?, locale: String, now: Date = Date(), calendar: Calendar = .current) {
         self.source = source
@@ -51,46 +53,16 @@ final class FoodAnalyzeModel {
         self.locale = locale
         meal = MealType.suggested(for: now, calendar: calendar)
         eatenAt = now
-        switch source {
-        case .photo: phase = .analyzing
-        case .text: phase = .input
-        case .barcode, .search: phase = .result
-        }
+        phase = source == .text ? .input : .analyzing
     }
 
-    /// A model that starts on an already known food (barcode or search): straight to the editor.
-    convenience init(food: PackagedFood, grams: Double? = nil, source: Source = .barcode, now: Date = Date()) {
-        self.init(source: source, service: nil, locale: "en", now: now)
-        mealName = food.name
-        items = [food.item(grams: grams ?? food.defaultGrams)]
-    }
+    var foodSource: FoodSource { source == .text ? .text : .photo }
 
-    var totals: FoodEntryInput {
-        FoodEntryInput(eatenAt: eatenAt, meal: meal, name: mealName, source: foodSource, items: items)
-    }
-
-    var foodSource: FoodSource {
-        switch source {
-        case .photo: .photo
-        case .text: .text
-        case .barcode: .barcode
-        // Picked from the common foods list: typed in by the user, not scanned.
-        case .search: .manual
-        }
-    }
+    var totals: FoodEntryInput { FoodEntryInput(eatenAt: eatenAt, meal: meal, name: mealName, source: foodSource, items: items) }
 
     var canSave: Bool { !items.isEmpty && !mealName.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    /// Starts on its own where the input is already there: a photo, or a description typed before the sheet opened.
-    func startIfNeeded() async {
-        switch phase {
-        case .analyzing: await analyze()
-        case .input where source == .text && description.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2: await analyze()
-        default: break
-        }
-    }
-
-    /// Runs the analysis for a photo, or for the typed description.
+    /// Runs the analysis for the photo, or for the typed description.
     func analyze() async {
         guard let service else {
             phase = .failed(.unavailable)
@@ -103,41 +75,92 @@ final class FoodAnalyzeModel {
             let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
             guard text.count >= 2 else { return }
             input = .text(text)
-        case .barcode, .search: return
         }
+        run += 1
+        let current = run
         phase = .analyzing
         do {
             let analysis = try await service.analyze(input, locale: locale)
+            guard current == run else { return }
             apply(analysis)
             phase = .result
-        } catch let error as FoodAnalyzeError {
-            phase = .failed(error)
         } catch {
-            phase = .failed(.failed)
+            guard current == run else { return }
+            phase = .failed(error as? FoodAnalyzeError ?? .failed)
         }
     }
 
-    func apply(_ analysis: FoodAnalysis) {
+    private func apply(_ analysis: FoodAnalysis) {
         mealName = analysis.mealName
         notes = analysis.notes
         remaining = analysis.remaining
         limit = analysis.limit
-        items = analysis.items.map {
-            FoodItemDetail(name: $0.name, grams: $0.grams, calories: $0.calories, proteinG: $0.proteinG, carbsG: $0.carbsG, fatG: $0.fatG)
+        items = []
+        unsure = []
+        removed = nil
+        for found in analysis.items {
+            let item = FoodItemDetail(
+                name: found.name, grams: found.grams, calories: found.calories, proteinG: found.proteinG, carbsG: found.carbsG, fatG: found.fatG
+            )
+            items.append(item)
+            if found.confidence < Self.surely { unsure.insert(item.id) }
         }
+        estimates = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+        ticks = [:]
     }
 
-    func setGrams(_ grams: Double, for id: UUID) {
+    // MARK: Corrections
+
+    func scale(of id: UUID) -> PortionScale { PortionScale(grams: estimates[id]?.grams) }
+
+    func tick(of id: UUID) -> Int { ticks[id] ?? scale(of: id).start }
+
+    /// Always from the estimate, so going back and forth on the ruler ends at the same numbers.
+    func setTick(_ tick: Int, of id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }), let estimate = estimates[id] else { return }
+        ticks[id] = tick
+        unsure.remove(id)
+        let scale = scale(of: id)
+        var item = estimate.scaled(toGrams: estimate.grams * scale.factor(tick))
+        item.name = items[index].name
+        items[index] = item
+    }
+
+    func rename(_ id: UUID, to name: String) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
-        items[index] = items[index].scaled(toGrams: min(max(grams, 1), 5000))
+        items[index].name = String(name.prefix(80))
+        unsure.remove(id)
     }
 
-    func remove(_ id: UUID) { items.removeAll { $0.id == id } }
+    func remove(_ id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        removed = (items.remove(at: index), index)
+    }
+
+    func putBack() {
+        guard let removed else { return }
+        items.insert(removed.item, at: min(removed.index, items.count))
+        self.removed = nil
+    }
+
+    /// A food the estimate missed.
+    func add(_ food: FoodEntryInput) {
+        let item = food.items.count == 1 ? food.items[0] : FoodItemDetail(
+            name: food.name, grams: food.grams ?? 100, calories: food.calories, proteinG: food.proteinG, carbsG: food.carbsG, fatG: food.fatG
+        )
+        let fresh = FoodItemDetail(
+            name: food.name, grams: item.grams, calories: item.calories, proteinG: item.proteinG, carbsG: item.carbsG, fatG: item.fatG
+        )
+        estimates[fresh.id] = fresh
+        items.append(fresh)
+        removed = nil
+    }
 
     func backToInput() { if source == .text { phase = .input } }
 
     func makeInput() -> FoodEntryInput {
-        var input = FoodEntryInput(eatenAt: eatenAt, meal: meal, name: mealName.trimmingCharacters(in: .whitespaces), source: foodSource, items: items)
+        var input = totals
+        input.name = mealName.trimmingCharacters(in: .whitespaces)
         if case .photo(_, let thumbnail) = source { input.thumbnail = thumbnail }
         return input
     }

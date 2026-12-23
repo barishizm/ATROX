@@ -55,7 +55,7 @@ struct NutritionSummaryCard: View {
     @ViewBuilder
     private var leadingFigure: some View {
         if model.target == nil { figure("—", "nutrition.summary.target") } else {
-            figure("\(Int(model.summary.calories.rounded()))", "nutrition.summary.eaten")
+            figure(Int(model.summary.calories.rounded()).formatted(.number.locale(locale)), "nutrition.summary.eaten")
         }
     }
 

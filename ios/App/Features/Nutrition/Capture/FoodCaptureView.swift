@@ -1,0 +1,359 @@
+import DataKit
+import DesignSystem
+import PhotosUI
+import SwiftUI
+
+/// The food camera: photo and barcode in one place, and everything up to "saved" without leaving it.
+struct FoodCaptureView: View {
+    @Bindable var model: FoodCaptureModel
+    let suggestions: [FoodEntryInput]
+    let onSave: (FoodEntryInput) async -> Bool
+    let onAgreeAgain: () async -> Void
+    /// Nil: photos can be taken. Otherwise what stands in the way is asked first (Pro, consent, account).
+    let onPhotoLocked: (() -> Void)?
+    /// `true` once something was saved.
+    let onClose: (Bool) -> Void
+
+    @State private var camera = CameraModel()
+    @State private var libraryItem: PhotosPickerItem?
+    @State private var loadsLibrary = false
+    @State private var flash = false
+    @State private var editsHint = false
+    @State private var typesCode = false
+    @State private var typedCode = ""
+    @State private var portion: Int?
+    @State private var saving = false
+    @State private var saveFailed = false
+    @State private var typesByHand = false
+
+    var body: some View {
+        ZStack {
+            switch model.stage {
+            case .live: live.transition(.opacity)
+            case .doubt(let photo): doubt(photo).transition(.opacity)
+            case .estimate(let photo, let estimate): self.estimate(photo, estimate).transition(.opacity)
+            }
+        }
+        .background(Color.black.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .task { await camera.run() }
+        .onDisappear {
+            camera.stop()
+            model.leave()
+        }
+        .onChange(of: model.isLive) { _, isLive in
+            // The lens rests while a photo is looked at.
+            if isLive { Task { await camera.start(); camera.readCodes(model.mode == .barcode) } } else { camera.stop() }
+        }
+        .onChange(of: camera.state) { _, state in if state == .running { camera.readCodes(model.mode == .barcode) } }
+        .onChange(of: model.mode) { _, mode in
+            model.forgetProduct()
+            camera.readCodes(mode == .barcode)
+        }
+        .onChange(of: camera.code?.reading) { if let code = camera.code { model.read(code.value) } }
+        .onChange(of: model.product) { _, product in productChanged(product) }
+        .onChange(of: libraryItem) { _, item in load(item) }
+        .sheet(isPresented: $typesByHand) { manualSheet }
+        .alert("nutrition.capture.code.type", isPresented: $typesCode) {
+            TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad)
+            Button("nutrition.barcode.find") { model.read(typedCode) }
+            Button("common.cancel", role: .cancel) {}
+        }
+        .screenIdentifier("food-capture")
+    }
+
+    private func withFade(_ change: @escaping () -> Void) { withMotion(DSMotion.move, change) }
+
+    // MARK: Live
+
+    private var live: some View {
+        VStack(spacing: Spacing.sm) {
+            HStack {
+                CameraButton(systemImage: "xmark", label: "nutrition.camera.close") { onClose(false) }.accessibilityIdentifier("capture-close")
+                Spacer()
+                Text(model.meal.titleKey).font(DSFont.headline).foregroundStyle(.white)
+                Spacer()
+                CameraButton(systemImage: "flashlight.on.fill", label: "nutrition.scan.torch", isOn: camera.torchOn) { camera.toggleTorch() }
+                    .opacity(camera.traits.hasTorch ? 1 : 0).disabled(!camera.traits.hasTorch)
+            }
+            viewfinder
+            Spacer(minLength: 0)
+            message
+            if model.mode == .barcode { barcodeControls } else { photoControls }
+            modes
+        }
+        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+    }
+
+    private var viewfinder: some View {
+        CameraViewfinder(camera: camera)
+            .overlay { AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode) }
+            .overlay(alignment: .bottom) { if camera.state == .running, !isFound { CameraZoomBar(camera: camera).padding(.bottom, Spacing.sm) } }
+            .overlay { Color.white.opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+            .modifier(ViewfinderShape(isFree: model.mode == .barcode))
+    }
+
+    private var isFound: Bool { if case .found = model.product { true } else { false } }
+
+    @ViewBuilder private var message: some View {
+        if loadsLibrary {
+            ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote)
+        } else if model.photoFailed {
+            Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning).accessibilityIdentifier("capture-failed")
+        } else if model.mode == .photo, editsHint || !model.hint.isEmpty {
+            HintField(text: $model.hint)
+        } else if model.mode == .photo {
+            Text("nutrition.capture.sends").font(DSFont.footnote).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+        }
+    }
+
+    private var photoControls: some View {
+        HStack {
+            PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
+                Image(systemName: "photo.on.rectangle").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                    .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
+            }
+            .buttonStyle(PressScaleStyle()).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
+            Spacer()
+            CameraShutter(isBusy: camera.isCapturing || loadsLibrary, label: "nutrition.camera.shutter") { Task { await shoot() } }
+                .disabled(camera.state != .running).opacity(camera.state == .running ? 1 : 0.4)
+                .accessibilityIdentifier("capture-shutter")
+            Spacer()
+            CameraButton(systemImage: "text.bubble", label: "nutrition.capture.hint", isOn: !model.hint.isEmpty) { withFade { editsHint.toggle() } }
+                .accessibilityIdentifier("capture-hint-toggle")
+        }
+    }
+
+    private var modes: some View {
+        HStack(spacing: Spacing.xs) {
+            mode(.photo, "nutrition.capture.mode.photo", "camera.fill")
+            mode(.barcode, "nutrition.addfood.barcode", "barcode.viewfinder")
+        }
+        .padding(Spacing.xs)
+        .background(DSColor.surface, in: DSButtonShape())
+    }
+
+    private func mode(_ mode: FoodCaptureModel.Mode, _ title: LocalizedStringKey, _ icon: String) -> some View {
+        let isOn = model.mode == mode
+        return Button {
+            guard !isOn else { return }
+            if mode == .photo, let onPhotoLocked { return onPhotoLocked() }
+            Haptics.play(.selection)
+            withFade { model.mode = mode }
+        } label: {
+            Label(title, systemImage: icon).font(DSFont.callout.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+                .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: DSButtonShape())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier(mode == .photo ? "capture-mode-photo" : "capture-mode-barcode")
+    }
+
+    private func shoot() async {
+        Haptics.play(.medium)
+        flash = true
+        withMotion(DSMotion.move) { flash = false }
+        await use(await camera.capture())
+    }
+
+    private func use(_ data: Data?) async {
+        await model.use(data)
+        if model.photoFailed { Haptics.play(.error) }
+    }
+
+    private func load(_ item: PhotosPickerItem?) {
+        guard let item else { return }
+        libraryItem = nil
+        Task {
+            loadsLibrary = true
+            let data = try? await item.loadTransferable(type: Data.self)
+            loadsLibrary = false
+            await use(data)
+        }
+    }
+
+    // MARK: Barcode
+
+    @ViewBuilder private var barcodeControls: some View {
+        Group {
+            switch model.product {
+            case .none:
+                VStack(spacing: Spacing.xs) {
+                    Text("nutrition.scan.hint").font(DSFont.callout).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
+                    typeButton
+                }
+            case .looking:
+                HStack(spacing: Spacing.sm) {
+                    ProgressView().tint(.white)
+                    Text("nutrition.capture.looking").font(DSFont.callout).foregroundStyle(.white)
+                }
+                .frame(minHeight: HitTarget.button)
+            case .found(let food): productCard(food)
+            case .missing:
+                VStack(spacing: Spacing.sm) {
+                    Text("nutrition.barcode.notfound").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                    SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { typesByHand = true }.accessibilityIdentifier("capture-manual")
+                    typeButton
+                }
+            case .failed(let code):
+                VStack(spacing: Spacing.sm) {
+                    Text("nutrition.barcode.error").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                    SecondaryButton("common.retry", systemImage: "arrow.clockwise") { model.read(code) }.accessibilityIdentifier("capture-retry")
+                    typeButton
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .dsAnimation(DSMotion.move, value: model.product)
+    }
+
+    private var typeButton: some View {
+        Button("nutrition.capture.code.type") { typesCode = true }
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+            .accessibilityIdentifier("capture-type-code")
+    }
+
+    private func productCard(_ food: PackagedFood) -> some View {
+        let scale = PortionScale(grams: food.defaultGrams)
+        let tick = portion ?? scale.start
+        let entry = model.entry(for: food, tick: tick)
+        return VStack(spacing: Spacing.md) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: food.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                    MacroLine(protein: entry.proteinG, carbs: entry.carbsG, fat: entry.fatG).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+                Spacer(minLength: Spacing.sm)
+                Text("nutrition.addfood.kcal \(Int(entry.calories.rounded()))").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText(value: entry.calories)).dsAnimation(DSMotion.press, value: tick)
+                    .accessibilityIdentifier("capture-product-kcal")
+            }
+            PortionRuler(scale: scale, tick: tick) { portion = $0 }
+            if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
+            PrimaryButton("nutrition.addfood.add", systemImage: "plus", isLoading: saving) { Task { await save(entry, closes: true) } }
+                .accessibilityIdentifier("capture-add")
+            HStack {
+                Button("nutrition.capture.add.more") { Task { await save(entry, closes: false) } }.accessibilityIdentifier("capture-add-more")
+                Spacer()
+                Button("nutrition.capture.other") { model.forgetProduct(); camera.readCodes(true) }.accessibilityIdentifier("capture-other")
+            }
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+        }
+        .padding(Spacing.md)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsTransition(.move(edge: .bottom).combined(with: .opacity))
+        .disabled(saving)
+    }
+
+    private func productChanged(_ product: FoodCaptureModel.Product) {
+        switch product {
+        case .found:
+            portion = nil
+            saveFailed = false
+            Haptics.play(.success)
+        case .missing, .failed: Haptics.play(.warning)
+        case .none, .looking: break
+        }
+    }
+
+    private func save(_ entry: FoodEntryInput, closes: Bool) async {
+        saving = true
+        let saved = await onSave(entry)
+        saving = false
+        saveFailed = !saved
+        Haptics.play(saved ? .success : .error)
+        guard saved else { return }
+        if closes { onClose(true) } else { model.forgetProduct(); camera.readCodes(true) }
+    }
+
+    // MARK: After the photo
+
+    private func doubt(_ photo: FoodCaptureModel.Photo) -> some View {
+        VStack(spacing: Spacing.md) {
+            Image(uiImage: photo.image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+                .accessibilityLabel(Text("camera.taken.a11y"))
+            Text(photo.problem == .dark ? "nutrition.capture.dark" : "nutrition.capture.blurred")
+                .font(DSFont.headline).foregroundStyle(.white).multilineTextAlignment(.center)
+            Spacer(minLength: 0)
+            PrimaryButton("camera.retake", systemImage: "camera.fill") { withFade { model.retake() } }.accessibilityIdentifier("capture-retake")
+            SecondaryButton("nutrition.capture.anyway") { withFade { model.send(photo) } }.accessibilityIdentifier("capture-anyway")
+        }
+        .padding(Spacing.md)
+    }
+
+    private func estimate(_ photo: FoodCaptureModel.Photo, _ estimate: FoodAnalyzeModel) -> some View {
+        VStack(spacing: 0) {
+            HStack {
+                CameraButton(systemImage: "xmark", label: "common.cancel") { onClose(false) }.accessibilityIdentifier("capture-close")
+                Spacer()
+            }
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+            MealEstimateView(
+                model: estimate, photo: photo.image, suggestions: suggestions, onSave: onSave, onSaved: { onClose(true) },
+                onAgain: { withFade { model.retake() } }, onManual: { typesByHand = true }, onAgreeAgain: onAgreeAgain
+            )
+        }
+        .background(DSColor.background.ignoresSafeArea())
+    }
+
+    /// The photo stays with a meal that is typed in after all.
+    private var manualSheet: some View {
+        ManualFoodView(
+            meal: model.meal,
+            onSave: { input in
+                var input = input
+                if case .estimate(let photo, _) = model.stage { input.thumbnail = photo.prepared.thumbnail }
+                guard await onSave(input) else { return false }
+                onClose(true)
+                return true
+            },
+            onClose: { typesByHand = false }
+        )
+    }
+}
+
+/// A photo shows exactly what it will contain; a barcode only needs the width, so the picture gives its height away.
+private struct ViewfinderShape: ViewModifier {
+    let isFree: Bool
+
+    func body(content: Content) -> some View {
+        if isFree { content.frame(minHeight: 180, maxHeight: .infinity).layoutPriority(-1) } else { content.aspectRatio(3 / 4, contentMode: .fit) }
+    }
+}
+
+/// Four corners around the plate that draw together into a barcode's shape.
+private struct AimFrame: View {
+    let isBarcode: Bool
+    let isFound: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width * (isBarcode ? 0.8 : 0.86)
+            let height = isBarcode ? width * 0.5 : proxy.size.height * 0.72
+            Corners().stroke(isFound ? DSColor.success : .white.opacity(0.9), style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .frame(width: width, height: height)
+                .position(x: proxy.size.width / 2, y: proxy.size.height * (isBarcode ? 0.45 : 0.46))
+        }
+        .dsAnimation(DSMotion.state, value: isFound)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private struct Corners: Shape {
+        func path(in rect: CGRect) -> Path {
+            let arm: CGFloat = 26, radius: CGFloat = 18
+            var path = Path()
+            for (x, y) in [(rect.minX, rect.minY), (rect.maxX, rect.minY), (rect.maxX, rect.maxY), (rect.minX, rect.maxY)] {
+                let inX: CGFloat = x == rect.minX ? 1 : -1, inY: CGFloat = y == rect.minY ? 1 : -1
+                path.move(to: CGPoint(x: x, y: y + inY * (radius + arm)))
+                path.addLine(to: CGPoint(x: x, y: y + inY * radius))
+                path.addQuadCurve(to: CGPoint(x: x + inX * radius, y: y), control: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + inX * (radius + arm), y: y))
+            }
+            return path
+        }
+    }
+}

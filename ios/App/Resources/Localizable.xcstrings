@@ -1033,22 +1033,6 @@
         }
       }
     },
-    "nutrition.barcode.invalid" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That is not a valid barcode number."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu geçerli bir barkod numarası değil."
-          }
-        }
-      }
-    },
     "nutrition.barcode.notfound" : {
       "localizations" : {
         "en" : {
@@ -1081,22 +1065,6 @@
         }
       }
     },
-    "nutrition.barcode.scanner.a11y" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barcode scanner camera"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod tarayıcı kamerası"
-          }
-        }
-      }
-    },
     "nutrition.consent.withdraw" : {
       "localizations" : {
         "en" : {
@@ -1109,54 +1077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yemekleri yapay zekâyla paylaşmayı durdur"
-          }
-        }
-      }
-    },
-    "nutrition.describe.estimate" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimate calories"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaloriyi tahmin et"
-          }
-        }
-      }
-    },
-    "nutrition.describe.intro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Describe what you ate and how much, for example “2 eggs, 2 slices of toast and a glass of orange juice”."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne yediğini ve ne kadar yediğini yaz; örneğin “2 yumurta, 2 dilim tost ve bir bardak portakal suyu”."
-          }
-        }
-      }
-    },
-    "nutrition.describe.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What did you eat?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne yedin?"
           }
         }
       }
@@ -1221,22 +1141,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saat"
-          }
-        }
-      }
-    },
-    "nutrition.editor.total" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toplam"
           }
         }
       }
@@ -1545,22 +1449,6 @@
         }
       }
     },
-    "nutrition.item.grams" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portion"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Porsiyon"
-          }
-        }
-      }
-    },
     "nutrition.item.remove" : {
       "localizations" : {
         "en" : {
@@ -1573,22 +1461,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yiyeceği çıkar"
-          }
-        }
-      }
-    },
-    "nutrition.link.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photograph a meal, track calories and macros"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yemeğin fotoğrafını çek, kalori ve makroları takip et"
           }
         }
       }
@@ -1845,38 +1717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beslenme seçenekleri"
-          }
-        }
-      }
-    },
-    "nutrition.product.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Product"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ürün"
-          }
-        }
-      }
-    },
-    "nutrition.quota.left" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI analyses left today"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI analizi hakkı kaldı (bugün)"
           }
         }
       }
@@ -14165,22 +14005,6 @@
         }
       }
     },
-    "nutrition.scan.denied" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow camera access in Settings to scan barcodes, or type the number below."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod taramak için Ayarlar'dan kamera erişimine izin ver ya da numarayı aşağıya yaz."
-          }
-        }
-      }
-    },
     "onboarding.back" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21879,22 +21703,6 @@
         }
       }
     },
-    "nutrition.camera.flash" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flash"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flaş"
-          }
-        }
-      }
-    },
     "nutrition.camera.shutter" : {
       "localizations" : {
         "en" : {
@@ -21923,22 +21731,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamera erişimi kapalı"
-          }
-        }
-      }
-    },
-    "nutrition.camera.denied.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow camera access in Settings to photograph your meals."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yemeklerini fotoğraflamak için Ayarlar'dan kamera erişimine izin ver."
           }
         }
       }
@@ -21976,17 +21768,18 @@
       }
     },
     "nutrition.camera.failed.message" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The camera could not be started. Pick a photo from your library instead."
+            "value" : "The camera could not start. You can choose a photo from your library."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamera başlatılamadı. Bunun yerine galeriden bir fotoğraf seç."
+            "value" : "Kamera başlatılamadı. Galeriden bir fotoğraf seçebilirsin."
           }
         }
       }
@@ -28767,22 +28560,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro'yu gör"
-          }
-        }
-      }
-    },
-    "nutrition.scan.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan a barcode"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod tara"
           }
         }
       }
@@ -42294,6 +42071,499 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şimdi %@"
+          }
+        }
+      }
+    },
+    "camera.preview.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live camera picture"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı kamera görüntüsü"
+          }
+        }
+      }
+    },
+    "camera.interrupted.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is in use"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera şu an kullanımda"
+          }
+        }
+      }
+    },
+    "camera.interrupted.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app or a call is using the camera. The picture comes back by itself."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir uygulama veya arama kamerayı kullanıyor. Boşalınca görüntü kendiliğinden döner."
+          }
+        }
+      }
+    },
+    "camera.denied.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow camera access in Settings to use the camera in ATROX."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX'un kamerayı kullanabilmesi için Ayarlar'dan izin ver."
+          }
+        }
+      }
+    },
+    "camera.timer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanlayıcı"
+          }
+        }
+      }
+    },
+    "camera.flip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flip camera"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerayı çevir"
+          }
+        }
+      }
+    },
+    "camera.use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use photo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafı kullan"
+          }
+        }
+      }
+    },
+    "camera.retake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retake"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden çek"
+          }
+        }
+      }
+    },
+    "camera.taken.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo you took"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çekilen fotoğraf"
+          }
+        }
+      }
+    },
+    "camera.capture.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo could not be taken. Please try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf alınamadı. Bir daha dene."
+          }
+        }
+      }
+    },
+    "nutrition.capture.mode.photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf"
+          }
+        }
+      }
+    },
+    "nutrition.capture.sends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo you take is sent to the AI for a calorie estimate."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çektiğin fotoğraf kalori tahmini için yapay zekâya gönderilir."
+          }
+        }
+      }
+    },
+    "nutrition.capture.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a note to the photo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafa not ekle"
+          }
+        }
+      }
+    },
+    "nutrition.capture.hint.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. cooked without oil, yogurt inside"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örn. yağsız pişti, içinde yoğurt var"
+          }
+        }
+      }
+    },
+    "nutrition.capture.dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is too dark. Turn on a light or use the torch."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf çok karanlık. Işığı aç veya feneri kullan."
+          }
+        }
+      }
+    },
+    "nutrition.capture.blurred" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is blurry. Hold still and take another."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf bulanık çıktı. Telefonu sabit tutup bir daha çek."
+          }
+        }
+      }
+    },
+    "nutrition.capture.anyway" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use it anyway"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yine de kullan"
+          }
+        }
+      }
+    },
+    "nutrition.capture.looking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking up the product…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün aranıyor…"
+          }
+        }
+      }
+    },
+    "nutrition.capture.code.type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the number"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numarayı yaz"
+          }
+        }
+      }
+    },
+    "nutrition.capture.add.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add and keep scanning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle, taramaya devam et"
+          }
+        }
+      }
+    },
+    "nutrition.capture.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other product"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka ürün"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.unsure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not sure"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "emin değil"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a missing food"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksik yiyecek ekle"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.removed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ removed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ çıkarıldı"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.correct" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate wrong? Add a note"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmin yanlış mı? Not ekle"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.correct.cost %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimating again uses one analysis. Left today: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden tahmin bir hak kullanır. Bugün kalan: %lld"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.correct.send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden tahmin et"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.left %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyses left today: %lld/%lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün kalan analiz: %lld/%lld"
+          }
+        }
+      }
+    },
+    "nutrition.estimate.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to meal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğüne ekle"
           }
         }
       }

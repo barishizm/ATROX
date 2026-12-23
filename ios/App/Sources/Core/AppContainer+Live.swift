@@ -33,6 +33,7 @@ extension AppContainer {
                 catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
                 purchases: PurchaseService(store: FakeStoreClient()), guestStore: GuestStore(defaults: .device)
             )
+            container.purchases.entitlements.debugForcesPro = ProcessInfo.processInfo.arguments.contains("-uitest-pro")
             if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
                 Task { await container.seedUITestHistory(in: store, userId: user.id) }
             }

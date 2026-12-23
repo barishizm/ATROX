@@ -206,26 +206,33 @@ private func exercises(in container: ModelContainer) throws -> [Exercise] {
         static var stages: [MigrationStage] { [] }
     }
 
-    @Test func existingV1StoreMigratesToV2WithoutLosingUserData() async throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let folder = dir.appendingPathComponent("Library/Application Support", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    private static var directory: URL { FileManager.default.temporaryDirectory.appendingPathComponent("atrox-migration-v1", isDirectory: true) }
+
+    /// Written and opened in two processes, as on a phone: V1 and the current schema have different classes for the
+    /// same entity, and SwiftData knows only one of them per process.
+    @Test func existingV1StoreMigratesWithoutLosingUserData() async throws {
+        try? FileManager.default.removeItem(at: Self.directory)
+        defer { try? FileManager.default.removeItem(at: Self.directory) }
 
         // A store written by the shipped (V1) app.
-        do {
-            let v1Schema = Schema(versionedSchema: SchemaV1.self)
-            let config = ModelConfiguration(schema: v1Schema, url: folder.appendingPathComponent("ATROX.store"))
-            let v1 = try ModelContainer(for: v1Schema, migrationPlan: V1OnlyPlan.self, configurations: config)
-            _ = try await SwiftDataProfileRepository(modelContainer: v1)
-                .upsert(DataFixtures.profileInput(), userId: testUser)
+        await #expect(processExitsWith: .success) {
+            let folder = CatalogMigrationTests.directory.appendingPathComponent("Library/Application Support", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let schema = Schema(versionedSchema: SchemaV1.self)
+            let config = ModelConfiguration(schema: schema, url: folder.appendingPathComponent("ATROX.store"))
+            let context = ModelContext(try ModelContainer(for: schema, migrationPlan: V1OnlyPlan.self, configurations: config))
+            context.insert(SchemaV1.UserProfile(userId: testUser, input: DataFixtures.profileInput()))
+            try context.save()
         }
 
         // The new app opens the same file.
-        let v2 = try DataStore.onDisk(directory: dir)
-        #expect(try await SwiftDataProfileRepository(modelContainer: v2).profile(userId: testUser) != nil)
-        let service = CatalogService(modelContainer: v2, bundled: { package(1, [record("a")]) })
-        #expect(try await service.bootstrap() == .imported(version: 1, count: 1))
+        await #expect(processExitsWith: .success) {
+            let store = try DataStore.onDisk(directory: CatalogMigrationTests.directory)
+            let profile = try await SwiftDataProfileRepository(modelContainer: store).profile(userId: testUser)
+            #expect(profile?.input.heightCm == DataFixtures.profileInput().heightCm)
+            let service = CatalogService(modelContainer: store, bundled: { package(1, [record("a")]) })
+            #expect(try await service.bootstrap() == .imported(version: 1, count: 1))
+        }
     }
 }
 

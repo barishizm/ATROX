@@ -40,13 +40,12 @@ struct AddFoodView: View {
     @State private var pending: AIAction?
     /// The pending action once nothing stands in its way any more.
     @State private var resumed: AIAction?
-    /// Set while a full-screen cover leaves; the next surface starts only once it has fully gone.
-    @State private var capturedImage: UIImage?
-    @State private var scannedFood: PackagedFood?
-    @State private var savedFromAnalysis = false
+    /// What happens once the full-screen camera has fully gone.
+    @State private var afterCamera: AfterCamera?
 
     private enum AIAction { case camera, library, text }
-    private enum Cover: String, Identifiable { case camera, scanner; var id: String { rawValue } }
+    private enum AfterCamera { case close, askForPhotos }
+    private struct Cover: Identifiable { let id = UUID(); let capture: FoodCaptureModel }
     private enum Sheet: Identifiable {
         case promo, consent, manual, account, analyze(AnalyzeLaunch), portion(FoodEntryInput)
         var id: String {
@@ -157,7 +156,7 @@ struct AddFoodView: View {
             tile("magnifyingglass", "nutrition.addfood.search", selected: true) { searchFocused = true }
                 .accessibilityIdentifier("add-food-search")
             tile("camera.fill", "nutrition.addfood.camera") { request(.camera) }.accessibilityIdentifier("add-food-camera")
-            tile("barcode.viewfinder", "nutrition.addfood.barcode") { cover = .scanner }.accessibilityIdentifier("add-food-barcode")
+            tile("barcode.viewfinder", "nutrition.addfood.barcode") { openCamera(.barcode) }.accessibilityIdentifier("add-food-barcode")
             tile("text.bubble.fill", "nutrition.addfood.voice") { request(.text) }.accessibilityIdentifier("add-food-text")
             Menu {
                 Button { request(.library) } label: { Label("nutrition.add.library", systemImage: "photo") }
@@ -313,15 +312,14 @@ struct AddFoodView: View {
     }
 
     private func packagedRow(_ food: PackagedFood) -> some View {
-        HStack(spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
+        let id = "packaged-\(food.barcode)"
+        let entry = { food.entryInput(meal: meal, eatenAt: model.moment(), source: .manual) }
+        return HStack(spacing: Spacing.sm) {
+            portionButton(id, food: entry, calories: food.caloriesPer100g * food.defaultGrams / 100) {
                 Text(food.displayName).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                 Text(verbatim: "\(Int(food.defaultGrams.rounded())) g").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
-            Spacer(minLength: Spacing.sm)
-            Text("nutrition.addfood.kcal \(Int((food.caloriesPer100g * food.defaultGrams / 100).rounded()))")
-                .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-            addButton(food.displayName, done: false) { openEditor(for: food, source: .search) }
+            addButton(food.displayName, done: added.contains(id)) { quickAdd(id, input: entry) }
         }
         .padding(.vertical, Spacing.sm)
         .contextMenu {
@@ -504,7 +502,7 @@ extension AddFoodView {
 
     private func run(_ action: AIAction) {
         switch action {
-        case .camera: if CameraPicker.isAvailable { cover = .camera } else { showsLibrary = true }
+        case .camera: if CameraModel.isAvailable { openCamera(.photo) } else { showsLibrary = true }
         case .library: showsLibrary = true
         case .text: showsText = true
         }
@@ -523,56 +521,43 @@ extension AddFoodView {
             photoFailed = false
             loadsPhoto = true
             defer { loadsPhoto = false }
-            guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
+            let capture = makeCapture(.photo)
+            await capture.use(try? await item.loadTransferable(type: Data.self))
+            guard !capture.photoFailed else {
                 photoFailed = true
                 return
             }
-            // The picker is still leaving; a sheet presented in the same moment would be dropped.
+            // The picker may still be leaving; a cover presented in the same moment would be dropped.
             try? await Task.sleep(for: .milliseconds(450))
-            startPhoto(image)
+            cover = Cover(capture: capture)
         }
+    }
+
+    private func openCamera(_ mode: FoodCaptureModel.Mode) { cover = Cover(capture: makeCapture(mode)) }
+
+    private func makeCapture(_ mode: FoodCaptureModel.Mode) -> FoodCaptureModel {
+        FoodCaptureModel(
+            mode: mode, meal: meal, eatenAt: { model.moment() }, service: container.coach?.food, products: container.packagedFoods,
+            locale: languageCode
+        )
     }
 
     private func coverDismissed() {
-        if let image = capturedImage {
-            capturedImage = nil
-            startPhoto(image)
-        } else if let food = scannedFood {
-            scannedFood = nil
-            openEditor(for: food, source: .barcode)
-        }
-    }
-
-    private func startPhoto(_ image: UIImage) {
-        Task {
-            // Downsizing a camera original blocks for a moment; keep the main thread free while it runs.
-            let prepared = await Task.detached(priority: .userInitiated) { FoodImage.prepare(image) }.value
-            guard let prepared else {
-                photoFailed = true
-                return
-            }
-            sheet = .analyze(makeLaunch(source: .photo(jpeg: prepared.jpeg, thumbnail: prepared.thumbnail)))
+        let next = afterCamera
+        afterCamera = nil
+        switch next {
+        case .close: onClose()
+        case .askForPhotos: request(.camera)
+        case nil: break
         }
     }
 
     private func startText() {
-        let launch = makeLaunch(source: .text)
-        launch.model.description = description
-        sheet = .analyze(launch)
-    }
-
-    private func openEditor(for food: PackagedFood, source: FoodAnalyzeModel.Source) {
-        let analysis = FoodAnalyzeModel(food: food, source: source)
+        let analysis = FoodAnalyzeModel(source: .text, service: container.coach?.food, locale: languageCode)
         analysis.meal = meal
         analysis.eatenAt = model.moment()
+        analysis.description = description
         sheet = .analyze(AnalyzeLaunch(model: analysis))
-    }
-
-    private func makeLaunch(source: FoodAnalyzeModel.Source) -> AnalyzeLaunch {
-        let analysis = FoodAnalyzeModel(source: source, service: container.coach?.food, locale: languageCode)
-        analysis.meal = meal
-        analysis.eatenAt = model.moment()
-        return AnalyzeLaunch(model: analysis)
     }
 
     // MARK: Presented surfaces
@@ -592,40 +577,28 @@ extension AddFoodView {
             ManualFoodView(editing: nil, meal: meal, eatenAt: model.moment(), onSave: { await model.save($0) }, onClose: { self.sheet = nil })
         case .analyze(let launch):
             FoodAnalyzeView(
-                model: launch.model,
-                onSave: { input in
-                    let saved = await model.save(input)
-                    if saved { savedFromAnalysis = true }
-                    return saved
-                },
-                onClose: {
-                    self.sheet = nil
-                    if savedFromAnalysis { savedFromAnalysis = false; onClose() }
-                },
+                model: launch.model, suggestions: logged, onSave: { await model.save($0) },
+                onSaved: { self.sheet = nil; onClose() },
+                onManual: { self.sheet = .manual },
+                onClose: { self.sheet = nil },
                 onAgreeAgain: { await consent.accept() }
             )
-            .onChange(of: launch.model.remaining) { _, left in if let left { model.analysesLeft = left } }
         }
     }
 
-    @ViewBuilder
     private func coverContent(_ cover: Cover) -> some View {
-        switch cover {
-        case .camera:
-            CameraPicker { image in
-                capturedImage = image
+        FoodCaptureView(
+            model: cover.capture, suggestions: logged, onSave: { await model.save($0) }, onAgreeAgain: { await consent.accept() },
+            onPhotoLocked: canTakePhotos ? nil : {
+                afterCamera = .askForPhotos
+                self.cover = nil
+            },
+            onClose: { saved in
+                if saved { afterCamera = .close }
                 self.cover = nil
             }
-            .ignoresSafeArea()
-        case .scanner:
-            ScanBarcodeView(
-                service: container.packagedFoods,
-                onFound: { food in
-                    scannedFood = food
-                    self.cover = nil
-                },
-                onClose: { self.cover = nil }
-            )
-        }
+        )
     }
+
+    private var canTakePhotos: Bool { !container.isGuest && isPro && consent.isGranted }
 }

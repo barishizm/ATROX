@@ -5,13 +5,13 @@ final class NutritionUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(_ extra: String...) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-shell.tab", "nutrition",
             "-uitest-fake-auth", "-uitest-onboarded", "-uitest-fake-coach", "-uitest-fake-social", "-uitest-fake-health",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
+        ] + extra
         app.launch()
         return app
     }
@@ -123,6 +123,52 @@ final class NutritionUITests: XCTestCase {
         XCTAssertTrue(offer.waitForExistence(timeout: 5))
         app.buttons["food-promo-close"].tap()
         XCTAssertTrue(app.buttons["add-food-banana"].waitForExistence(timeout: 5))
+    }
+
+    /// Shutter, look, save: the photo becomes a meal, and a photo taken back does not.
+    @MainActor
+    func testAPhotoBecomesAMealThatWasCheckedFirst() {
+        let app = launch("-uitest-fake-camera", "-uitest-pro")
+        openBreakfast(app)
+        app.buttons["add-food-camera"].tap()
+        let accept = app.buttons["food-consent-accept"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 5), "nothing is sent before consent")
+        for _ in 0..<4 where !accept.isHittable { app.swipeUp() }
+        accept.tap()
+        let shutter = app.buttons["capture-shutter"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+        shutter.tap()
+        let again = app.buttons["estimate-again"]
+        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        again.tap()
+        XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+        shutter.tap()
+
+        let totals = app.descendants(matching: .any)["food-totals"]
+        XCTAssertTrue(totals.waitForExistence(timeout: 10))
+        XCTAssertTrue(totals.label.contains("553"), totals.label)
+        app.buttons.matching(identifier: "estimate-item").element(boundBy: 0).tap()
+        let half = app.buttons["portion-0.5"]
+        XCTAssertTrue(half.waitForExistence(timeout: 5))
+        half.tap()
+        expectation(for: NSPredicate(format: "label CONTAINS '429'"), evaluatedWith: totals)
+        waitForExpectations(timeout: 5)
+        app.buttons["food-save"].tap()
+        XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 5), "back in the diary")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '429'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testAScannedProductIsAddedInTwoTouches() {
+        let app = launch("-uitest-fake-camera")
+        openBreakfast(app)
+        app.buttons["add-food-barcode"].tap()
+        let add = app.buttons["capture-add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["capture-product-kcal"].label.contains("203"))
+        add.tap()
+        XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '203'")).firstMatch.waitForExistence(timeout: 5))
     }
 
     /// A food typed in while yesterday is open belongs to yesterday, and yesterday stays open.

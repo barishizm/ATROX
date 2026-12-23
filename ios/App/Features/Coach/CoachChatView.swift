@@ -74,7 +74,6 @@ struct CoachChatView: View {
                 capturedImage = image
                 showsCamera = false
             }
-            .ignoresSafeArea()
         }
         .alert("coach.attach.failed", isPresented: $attachmentFailed) {
             Button("coach.ok", role: .cancel) {}

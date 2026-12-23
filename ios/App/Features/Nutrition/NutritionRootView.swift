@@ -174,7 +174,6 @@ struct NutritionRootView: View {
         VStack(spacing: Spacing.sm + 4) {
             NutritionSummaryCard(model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, compact: compact)
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
-            if let left = model.analysesLeft { quotaChip(left) }
         }
     }
 
@@ -185,15 +184,6 @@ struct NutritionRootView: View {
 
     private func shortDayTitle(_ model: NutritionModel) -> Text {
         Text(verbatim: model.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale)))
-    }
-
-    private func quotaChip(_ left: Int) -> some View {
-        HStack(spacing: Spacing.xs) {
-            Image(systemName: "sparkles").accessibilityHidden(true)
-            Text(verbatim: "\(left)")
-            Text("nutrition.quota.left")
-        }
-        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
 
     private var optionsMenu: some View {

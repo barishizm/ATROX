@@ -65,7 +65,7 @@ struct PortionRuler: View {
                 .dsAnimation(DSMotion.press, value: tick)
                 .accessibilityIdentifier("portion-value")
             RulerDial(
-                tick: Binding(get: { tick }, set: set), in: scale.ticks, majorEvery: scale.majorEvery, value: scale.label(tick, locale: locale)
+                tick: Binding(get: { tick }, set: { set($0) }), in: scale.ticks, majorEvery: scale.majorEvery, value: scale.label(tick, locale: locale)
             ) { mark in
                 scale.grams == nil ? "\(mark / 4)" : "\(Int(Double(mark) * scale.step))"
             }

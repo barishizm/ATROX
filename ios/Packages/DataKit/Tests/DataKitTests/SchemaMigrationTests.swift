@@ -119,21 +119,23 @@ struct SchemaMigrationTests {
     }
 
     /// A store file written with V11, opened by the current app: V12 gave `UserProfile` two answers that did not exist yet.
-    /// The file is used because the old and the current profile class cannot both be used in one process.
-    @Test func aProfileFromBeforeV12IsKept() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let folder = dir.appendingPathComponent("Library/Application Support", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = try #require(Bundle.module.url(forResource: "v11", withExtension: "store", subdirectory: "Fixtures"))
-        try FileManager.default.copyItem(at: file, to: folder.appendingPathComponent("ATROX.store"))
+    /// In a process of its own, as on a phone: the other tests here use the old classes of the same entities.
+    @Test func aProfileFromBeforeV12IsKept() async {
+        await #expect(processExitsWith: .success) {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: dir) }
+            let folder = dir.appendingPathComponent("Library/Application Support", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = try #require(Bundle.module.url(forResource: "v11", withExtension: "store", subdirectory: "Fixtures"))
+            try FileManager.default.copyItem(at: file, to: folder.appendingPathComponent("ATROX.store"))
 
-        let context = ModelContext(try DataStore.onDisk(directory: dir))
-        let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
-        #expect(profile.id == UUID(uuidString: "00000000-0000-4000-8000-0000000000B1"))
-        #expect(profile.firstName == "Ada" && profile.heightCm == 171.5 && profile.weeklyFrequency == 4)
-        #expect(profile.limitations == ["knee", "note:left side"])
-        #expect(profile.focusMuscles.isEmpty && profile.trainingDays.isEmpty, "never asked")
-        #expect(try context.fetch(FetchDescriptor<BodyMeasurement>()).first?.weightKg == 82.5)
+            let context = ModelContext(try DataStore.onDisk(directory: dir))
+            let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
+            #expect(profile.id == UUID(uuidString: "00000000-0000-4000-8000-0000000000B1"))
+            #expect(profile.firstName == "Ada" && profile.heightCm == 171.5 && profile.weeklyFrequency == 4)
+            #expect(profile.limitations == ["knee", "note:left side"])
+            #expect(profile.focusMuscles.isEmpty && profile.trainingDays.isEmpty, "never asked")
+            #expect(try context.fetch(FetchDescriptor<BodyMeasurement>()).first?.weightKg == 82.5)
+        }
     }
 }

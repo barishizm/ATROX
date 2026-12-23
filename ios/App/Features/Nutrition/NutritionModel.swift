@@ -55,8 +55,6 @@ final class NutritionModel {
     var undo: FoodUndo?
     private(set) var isLoading = true
     private(set) var failed = false
-    /// AI analyses left today, known after the first analysis (the server counts).
-    var analysesLeft: Int?
     /// Active energy Apple Health recorded on the shown day, in kcal. nil until read (or without Health).
     private(set) var burnedKcal: Double?
     /// Whether the user was already shown the Health permission sheet for energy.

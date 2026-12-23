@@ -234,7 +234,7 @@ struct BodyStepView: View {
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityIdentifier("\(id)-value")
             }
-            RulerDial(tick: Binding(get: { tick }, set: set), in: ticks, majorEvery: majorEvery, value: value, label: mark)
+            RulerDial(tick: Binding(get: { tick }, set: { set($0) }), in: ticks, majorEvery: majorEvery, value: value, label: mark)
                 // Another unit is another ruler.
                 .id(isMetric)
                 .padding(.horizontal, -Spacing.lg)

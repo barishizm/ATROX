@@ -152,7 +152,7 @@ struct WeightRuler: View {
                     .dsAnimation(DSMotion.press, value: tick)
                     .accessibilityIdentifier("\(id)-value")
             }
-            RulerDial(tick: Binding(get: { tick }, set: set), in: ticks, majorEvery: scale.weightMajorEvery, value: value, label: scale.weightMark)
+            RulerDial(tick: Binding(get: { tick }, set: { set($0) }), in: ticks, majorEvery: scale.weightMajorEvery, value: value, label: scale.weightMark)
                 .accessibilityLabel(title)
                 .accessibilityIdentifier(id)
         }
