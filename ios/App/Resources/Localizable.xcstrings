@@ -44073,6 +44073,23 @@
           }
         }
       }
+    },
+    "workout.weight.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -200,7 +200,7 @@ extension ActiveWorkoutView {
             .accessibilityAction(named: "plates.title") { showPlates(row) }
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("workout.field.weight \(model.unit.symbol)")
-            .accessibilityValue(row.weightText)
+            .accessibilityValue(shown == "–" ? Text("workout.weight.empty") : Text(verbatim: row.weightText))
             .accessibilityHint(row.previousText.map { Text("workout.field.previous \($0)") } ?? Text(verbatim: ""))
             .accessibilityIdentifier("set-weight-\(index)")
     }
