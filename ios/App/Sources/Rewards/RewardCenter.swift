@@ -143,8 +143,14 @@ final class RewardCenter {
 
     private func performRefresh(celebrate: Bool) async {
         guard let loader else { return }
-        let (history, waterGoal) = await loader()
-        let next = Progression.snapshot(history, waterGoalMl: waterGoal, now: now(), calendar: calendar)
+        let owner = userId, now = now, calendar = calendar
+        // Off the main actor: it walks every meal, glass and workout there is, after each save.
+        let next = await Task.detached(priority: .userInitiated) {
+            let (history, waterGoal) = await loader()
+            return Progression.snapshot(history, waterGoalMl: waterGoal, now: now(), calendar: calendar)
+        }.value
+        // Signed out or changed account meanwhile: these are somebody else's numbers.
+        guard userId == owner else { return }
         let old = snapshot
         let wasLoaded = isLoaded
         snapshot = next
