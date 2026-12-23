@@ -16,6 +16,10 @@ extension AppContainer {
     /// Follows the session: whoever uses the app starts the purchase service, signing out stops it. Idempotent.
     /// Guests are included: what Pro adds on this iPhone needs no account, and the purchase moves to the one they open.
     func syncPurchases() async {
+        purchases.onTrialState = { [weak self] state in
+            guard let self else { return }
+            await TrialReminder.follow(state, locale: self.language.effectiveLocale())
+        }
         if let user = await currentUser() {
             await purchases.start(userId: user.id, isGuest: isGuest)
         } else {

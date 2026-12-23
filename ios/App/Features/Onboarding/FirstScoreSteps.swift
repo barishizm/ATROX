@@ -102,20 +102,25 @@ struct FirstSetStepView: View {
         let weight = scale.value(tick)
         let reps = entry.reps ?? OnboardingLifts.defaultReps
         return VStack(spacing: Spacing.md) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                Text(verbatim: weight.formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
-                    .dsHero(size: 64, weight: .black)
-                    .contentTransition(.numericText(value: weight))
-                    .dsAnimation(DSMotion.press, value: weight)
-                Text(verbatim: model.weightUnit.symbol).font(DSFont.title).foregroundStyle(DSColor.textSecondary)
-                if model.liftImplement == .dumbbell {
-                    Text("onboarding.lifts.each").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            // Side by side where it fits; larger text puts the repetitions below the weight.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    weightLabel(weight, tick: tick)
+                    Spacer(minLength: Spacing.sm)
+                    repsControl(reps, tick: tick)
                 }
-                Spacer(minLength: Spacing.sm)
-                repsControl(reps)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    weightLabel(weight, tick: tick)
+                    repsControl(reps, tick: tick)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(entry.isComplete ? DSColor.textPrimary : DSColor.textTertiary)
             .padding(.horizontal, Spacing.lg)
+            if !entry.isComplete {
+                Text("onboarding.lifts.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.lg)
+            }
             RulerDial(
                 tick: Binding(get: { tick }, set: { model.setLiftWeight(lift, value: scale.value($0)) }),
                 in: scale.ticks, majorEvery: scale.majorEvery,
@@ -128,9 +133,38 @@ struct FirstSetStepView: View {
         }
     }
 
-    private func repsControl(_ reps: Int) -> some View {
+    /// Touching the number takes it as it stands: the suggested weight may already be right.
+    private func weightLabel(_ weight: Double, tick: Int) -> some View {
+        Button {
+            Haptics.play(.selection)
+            commit(tick)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                Text(verbatim: weight.formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
+                    .dsHero(size: 64, weight: .black)
+                    .contentTransition(.numericText(value: weight))
+                    .dsAnimation(DSMotion.press, value: weight)
+                Text(verbatim: model.weightUnit.symbol).font(DSFont.title).foregroundStyle(DSColor.textSecondary)
+                if model.liftImplement == .dumbbell {
+                    Text("onboarding.lifts.each").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                }
+            }
+            .lineLimit(1)
+            .foregroundStyle(entry.isComplete ? DSColor.textPrimary : DSColor.textTertiary)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityIdentifier("onboarding-lift-accept")
+    }
+
+    private func commit(_ tick: Int) {
+        guard entry.weightKg == nil else { return }
+        model.setLiftWeight(lift, value: scale.value(tick))
+    }
+
+    private func repsControl(_ reps: Int, tick: Int) -> some View {
         HStack(spacing: 0) {
-            step("minus", "onboarding.lifts.reps.less", enabled: reps > OnboardingLifts.repsRange.lowerBound) { reps - 1 }
+            step("minus", "onboarding.lifts.reps.less", enabled: reps > OnboardingLifts.repsRange.lowerBound, tick) { reps - 1 }
             VStack(spacing: 0) {
                 Text(verbatim: "\(reps)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(reps)))
@@ -139,14 +173,15 @@ struct FirstSetStepView: View {
             }
             .frame(minWidth: 52)
             .accessibilityElement(children: .combine)
-            step("plus", "onboarding.lifts.reps.more", enabled: reps < OnboardingLifts.repsRange.upperBound) { reps + 1 }
+            step("plus", "onboarding.lifts.reps.more", enabled: reps < OnboardingLifts.repsRange.upperBound, tick) { reps + 1 }
         }
         .background(DSColor.surfaceRaised, in: Capsule())
     }
 
-    private func step(_ icon: String, _ label: LocalizedStringKey, enabled: Bool, _ value: @escaping () -> Int) -> some View {
+    private func step(_ icon: String, _ label: LocalizedStringKey, enabled: Bool, _ tick: Int, _ value: @escaping () -> Int) -> some View {
         Button {
             Haptics.play(.selection)
+            commit(tick)
             model.setLiftReps(lift, reps: value())
         } label: {
             Image(systemName: icon).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
@@ -233,10 +268,10 @@ struct FirstScoreRevealView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let best = results.first {
+            if let score = model.overallScore {
                 GeometryReader { proxy in
                     ScrollView {
-                        reveal(best)
+                        reveal(score)
                             .padding(Spacing.lg)
                             .frame(maxWidth: 520)
                             .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
@@ -261,35 +296,23 @@ struct FirstScoreRevealView: View {
         .sheet(isPresented: $showsPaywall, onDismiss: finish) { PaywallSheet(feature: nil) }
     }
 
-    private func reveal(_ best: LiftResult) -> some View {
-        let level = ScoreLevel(score: best.score)
+    private func reveal(_ score: Double) -> some View {
+        let level = ScoreLevel(score: score)
         return VStack(alignment: .leading, spacing: Spacing.lg) {
             MascotView(pose: .flex, size: 132, popsIn: true)
                 .opacity(stage == .named ? 1 : 0)
                 .scaleEffect(stage == .named ? 1 : 0.6, anchor: .bottomLeading)
             VStack(alignment: .leading, spacing: 0) {
                 Text("onboarding.result.title").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                    Group {
-                        if stage == .waiting {
-                            Text(verbatim: "0")
-                        } else {
-                            CountUpText(to: Int(best.score.rounded()), duration: 1.1)
-                        }
-                    }
-                    .dsHero(size: 120, weight: .black)
-                    .foregroundStyle(DSColor.textPrimary)
-                    .accessibilityIdentifier("onboarding-result-score")
-                    Text(verbatim: level.localizedName(locale: locale))
-                        .font(DSFont.display).foregroundStyle(DSColor.level(level))
-                        .opacity(stage == .named ? 1 : 0)
-                        .scaleEffect(stage == .named ? 1 : 1.5, anchor: .leading)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.md) { figures(score, level: level) }
+                    VStack(alignment: .leading, spacing: 0) { figures(score, level: level) }
                 }
                 .accessibilityElement(children: .combine)
             }
-            PopulationField(score: stage == .waiting ? nil : best.score)
+            PopulationField(score: stage == .waiting ? nil : score)
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("onboarding.lifts.stronger \(PopulationField.passed(best.score))").font(DSFont.headline)
+                Text("onboarding.lifts.stronger \(PopulationField.passed(score))").font(DSFont.headline)
                     .foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
                 ForEach(results) { result in row(result) }
                 Text("onboarding.result.note").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -299,6 +322,25 @@ struct FirstScoreRevealView: View {
             .opacity(stage == .named ? 1 : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private func figures(_ score: Double, level: ScoreLevel) -> some View {
+        Group {
+            if stage == .waiting {
+                Text(verbatim: "0")
+            } else {
+                CountUpText(to: Int(score.rounded()), duration: 1.1)
+            }
+        }
+        .dsHero(size: 120, weight: .black)
+        .foregroundStyle(DSColor.textPrimary)
+        .lineLimit(1)
+        .accessibilityIdentifier("onboarding-result-score")
+        Text(verbatim: level.localizedName(locale: locale))
+            .font(DSFont.display).foregroundStyle(DSColor.level(level))
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .opacity(stage == .named ? 1 : 0)
+            .scaleEffect(stage == .named ? 1 : 1.5, anchor: .leading)
     }
 
     private func row(_ result: LiftResult) -> some View {

@@ -97,6 +97,8 @@ final class ActiveWorkoutPresenter {
     /// discarded one just closes the screen.
     func finished(_ result: WorkoutSession.FinishResult, model: ActiveWorkoutModel, container: AppContainer) async {
         guard case .finished(let workout) = result else { return ended() }
+        // Read first: the scores are worked out again soon after the last save.
+        let before = container.scoreCenterState?.center.overview
         AppAnalytics.shared.send(.firstWorkoutFinished)
         let records = model.summaryRecords(for: workout)
         let names = model.exerciseNames(of: workout)
@@ -116,7 +118,7 @@ final class ActiveWorkoutPresenter {
         made?.reward = container.rewards.lastChange
         made?.rank = container.rewards.snapshot.rank
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
-        if let made { followScore(of: made, workout: workout, names: names, container: container) }
+        if let made { followScore(of: made, workout: workout, names: names, before: before, container: container) }
         summary = made
         if summary == nil {
             container.rewards.release(droppingXP: false)
@@ -126,9 +128,8 @@ final class ActiveWorkoutPresenter {
 
     /// The score is worked out while the page opens; the summary shows how far this workout moved it.
     private func followScore(
-        of summary: WorkoutSummaryModel, workout: WorkoutSnapshot, names: [ExerciseRef: String], container: AppContainer
+        of summary: WorkoutSummaryModel, workout: WorkoutSnapshot, names: [ExerciseRef: String], before: ScoreOverview?, container: AppContainer
     ) {
-        let before = container.scoreCenterState?.center.overview
         let goals = container.goalStore(for: workout.userId)
         let open = goals.open
         Task {

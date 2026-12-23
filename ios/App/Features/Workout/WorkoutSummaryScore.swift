@@ -15,14 +15,21 @@ struct ScoreChange: Equatable {
 
     let before: Double?
     let after: Double?
+    /// Too few movement patterns yet, as the Today page says too.
+    let isProvisional: Bool
+    let population: ReferencePopulation
     /// The trained lifts that have a score, the ones that moved most first.
     let lifts: [Lift]
 
     init(before: ScoreOverview?, after: ScoreOverview, workout: WorkoutSnapshot, names: [ExerciseRef: String]) {
         // Another reference group or model measures differently: that is no progress.
         let before = before?.population == after.population && before?.modelVersion == after.modelVersion ? before : nil
-        self.before = before?.overall?.score
+        // A movement trained for the first time changes what the number is made of: that is neither progress nor a loss.
+        let isComparable = before?.overall?.patterns == after.overall?.patterns
+        self.before = isComparable ? before?.overall?.score : nil
         self.after = after.overall?.score
+        isProvisional = after.overall?.provisional ?? false
+        population = after.population
         var seen: Set<String> = []
         lifts = workout.exercises.compactMap { exercise -> Lift? in
             guard case .catalog(let id) = exercise.ref, exercise.sets.contains(where: \.input.isCompleted) else { return nil }
@@ -78,8 +85,11 @@ struct WorkoutScoreSection: View {
                 Text("summary.score.level \(reached.localizedName(locale: locale))").font(DSFont.headline)
                     .foregroundStyle(DSColor.level(reached))
             } else {
-                Text("onboarding.lifts.stronger \(PopulationField.passed(after))").font(DSFont.callout)
-                    .foregroundStyle(DSColor.textSecondary)
+                Text(change.population == .gym ? "onboarding.lifts.stronger \(PopulationField.passed(after))" : "today.score.crowd")
+                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            }
+            if change.isProvisional {
+                Label("today.score.provisional", systemImage: "hourglass").font(DSFont.footnote).foregroundStyle(DSColor.warning)
             }
         }
         .dsAnimation(DSMotion.state, value: isRevealed)

@@ -34,9 +34,8 @@ enum InstagramStories {
     }
 
     /// The whole story, or with `asSticker` a layer the user puts on their own picture.
-    static func share(_ image: UIImage, asSticker: Bool = false) {
-        guard let png = image.pngData(), let url = URL(string: "\(scheme)?source_application=\(Bundle.main.bundleIdentifier ?? "")")
-        else { return }
+    static func share(_ png: Data, asSticker: Bool = false) {
+        guard let url = URL(string: "\(scheme)?source_application=\(Bundle.main.bundleIdentifier ?? "")") else { return }
         UIPasteboard.general.setItems(
             [["com.instagram.sharedSticker.\(asSticker ? "stickerImage" : "backgroundImage")": png]], options: [.expirationDate: Date().addingTimeInterval(300)]
         )

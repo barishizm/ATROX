@@ -23,16 +23,22 @@ struct LivingMascot: View {
     /// Two mascots on one page do not blink together.
     @State private var seed = Double.random(in: 0..<100)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isTabSelected) private var isTabSelected
+    @State private var isOnScreen = true
 
     var body: some View {
         if let rig = MascotRig.all[pose], !reduceMotion, IdleMotion.isAllowed {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+            // Still while nobody sees it: in a tab kept alive behind another one, or scrolled out of the page.
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isTabSelected || !isOnScreen)) { timeline in
                 Canvas { context, size in
                     let time = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400) + seed
                     MascotPainter(rig: rig, pose: pose, time: time, size: size).draw(in: context)
                 }
             }
             .aspectRatio(rig.aspect, contentMode: .fit)
+            .onGeometryChange(for: Bool.self, of: { proxy in
+                proxy.bounds(of: .scrollView).map { $0.intersects(CGRect(origin: .zero, size: proxy.size)) } ?? true
+            }, action: { isOnScreen = $0 })
         } else {
             Image(pose.assetName).resizable().scaledToFit()
         }

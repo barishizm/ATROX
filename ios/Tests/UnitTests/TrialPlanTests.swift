@@ -39,6 +39,37 @@ struct TrialPlanTests {
         #expect(!sent.title.hasPrefix("trial."))
         #expect(await denied.scheduled.isEmpty)
     }
+
+    private func trial(renews: Bool = true, known: Bool = true, isTrial: Bool = true) -> SubscriptionRecord {
+        SubscriptionRecord(
+            productID: ProProduct.yearly, state: .subscribed, expirationDate: start.addingTimeInterval(7 * 86_400),
+            gracePeriodExpirationDate: nil, isTrial: isTrial, willRenew: renews, appAccountToken: nil, renewalIsKnown: known
+        )
+    }
+
+    @Test func onlyADefiniteAnswerChangesThePromise() {
+        #expect(TrialState(records: [], accountToken: nil) == .unknown)
+        #expect(TrialState(records: [trial(renews: false, known: false)], accountToken: nil) == .unknown)
+        #expect(TrialState(records: [trial(renews: false)], accountToken: nil) == .none)
+        #expect(TrialState(records: [trial(isTrial: false)], accountToken: nil) == .none)
+        #expect(TrialState(records: [trial()], accountToken: nil) == .renews(at: start.addingTimeInterval(7 * 86_400)))
+    }
+
+    @Test func theReminderFollowsTheAppStore() async throws {
+        let locale = Locale(identifier: "en")
+        let notifications = RecordingNotifications(allows: true)
+        let end = start.addingTimeInterval(7 * 86_400)
+        await TrialReminder.follow(.renews(at: end), now: start, service: notifications, locale: locale)
+        #expect(await notifications.scheduled.first?.fireDate == end.addingTimeInterval(-2 * 86_400))
+        // Offline: what was promised stays.
+        await TrialReminder.follow(.unknown, now: start, service: notifications, locale: locale)
+        #expect(await notifications.scheduled.count == 1)
+        await TrialReminder.follow(.none, now: start, service: notifications, locale: locale)
+        #expect(await notifications.scheduled.isEmpty)
+        // Too late to be of use.
+        await TrialReminder.follow(.renews(at: end), now: end.addingTimeInterval(-86_400), service: notifications, locale: locale)
+        #expect(await notifications.scheduled.isEmpty)
+    }
 }
 
 private actor RecordingNotifications: NotificationService {

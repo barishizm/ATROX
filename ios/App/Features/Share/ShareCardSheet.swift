@@ -11,6 +11,7 @@ struct ShareCardSheet: View {
     @State private var options = ShareCardOptions()
     @State private var page: ShareCardStyle? = .photo
     @State private var image: UIImage?
+    @State private var png: Data?
     @State private var showsPaywall = false
     @State private var copied = 0
 
@@ -43,7 +44,13 @@ struct ShareCardSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
                 .sharedBackgroundVisibility(.hidden)
             }
-            .task(id: options) { image = ShareCardRenderer.image(content: content, options: options, locale: locale) }
+            .task(id: options) {
+                png = nil
+                image = ShareCardRenderer.image(content: content, options: options, locale: locale)
+                guard let made = image else { return }
+                let data = await Task.detached(priority: .userInitiated) { made.pngData() }.value
+                if !Task.isCancelled { png = data }
+            }
             #if DEBUG
             .task { if let name = UserDefaults.standard.string(forKey: "debug-style") { page = ShareCardStyle(rawValue: name) } }
             #endif
@@ -170,7 +177,7 @@ struct ShareCardSheet: View {
             if isLocked {
                 PrimaryButton("share.unlock", systemImage: "lock.open.fill") { showsPaywall = true }
                     .accessibilityIdentifier("share-unlock")
-            } else if let image, let png = image.pngData() {
+            } else if let image, let png {
                 ShareLink(
                     item: ShareCardFile(png: png), preview: SharePreview(Text("share.title"), image: Image(uiImage: image))
                 ) {
@@ -186,7 +193,7 @@ struct ShareCardSheet: View {
                 if InstagramStories.isAvailable {
                     SecondaryButton("share.instagram", systemImage: "camera") {
                         AppAnalytics.shared.send(.shareCompleted(target: .instagramStories))
-                        InstagramStories.share(image, asSticker: options.style == .clear)
+                        InstagramStories.share(png, asSticker: options.style == .clear)
                     }
                     .accessibilityIdentifier("share-instagram")
                 } else if options.style == .clear {

@@ -264,8 +264,8 @@ final class AppContainer {
         UserDefaultsOnboardingDraftStore().clearAll()
         authFlow.reset()
         await UserNotificationService().cancel(id: WeeklySummaryNotification.identifier)
+        // The trial reminder stays: the subscription belongs to the Apple Account and charges after a sign-out too.
         purchases.stop()
-        await TrialReminder.cancel()
         // A guest's rows are deleted by `eraseGuest`; sync never had a part in them.
         if isGuest { guest = nil } else { await sync?.signOut(keepingUnsynced: !wipesUnsyncedData) }
         // Progress photos never leave the device, so a sign-out that removes the user's data removes them too.

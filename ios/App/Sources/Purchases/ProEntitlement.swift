@@ -62,6 +62,8 @@ struct SubscriptionRecord: Equatable, Sendable {
     var willRenew: Bool
     /// Token set at purchase time (`AppAccountToken`); nil for purchases made before it was used.
     var appAccountToken: UUID?
+    /// False when StoreKit could not say whether it renews (offline): `willRenew` is then only a default.
+    var renewalIsKnown = true
 }
 
 extension ProEntitlement {

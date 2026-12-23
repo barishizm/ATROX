@@ -64,6 +64,8 @@ public struct ScoreEstimate: Sendable, Equatable {
 public protocol ScoreEngine: Sendable {
     /// `nil` for unusable input (non-positive weight or bodyweight, fewer than one rep).
     func estimate(_ set: LiftSet, for athlete: AthleteProfile) -> ScoreEstimate?
+    /// The overall score these sets add up to, the same number the app shows once they are logged.
+    func overall(_ sets: [LiftSet], for athlete: AthleteProfile) -> Double?
 }
 
 extension BasicLift {
@@ -97,6 +99,16 @@ public struct ModelScoreEngine: ScoreEngine {
     }
 
     public func estimate(_ set: LiftSet, for athlete: AthleteProfile) -> ScoreEstimate? {
+        guard let (score, e1rm) = scored(set, for: athlete) else { return nil }
+        return ScoreEstimate(lift: set.lift, score: score.score, oneRepMaxKg: e1rm, isPlaceholder: false)
+    }
+
+    public func overall(_ sets: [LiftSet], for athlete: AthleteProfile) -> Double? {
+        guard let model else { return nil }
+        return (try? model.overallScore(sets.compactMap { scored($0, for: athlete)?.score }))?.score
+    }
+
+    private func scored(_ set: LiftSet, for athlete: AthleteProfile) -> (score: ExerciseScore, e1rmKg: Double)? {
         guard let model, athlete.ageYears > 0 else { return nil }
         let sex: ModelSex? = switch athlete.sex {
         case .male: .male
@@ -109,6 +121,6 @@ public struct ModelScoreEngine: ScoreEngine {
         guard let strength = try? model.currentStrength(exerciseId: id, sets: [logged], user: user, asOfDay: 0),
               let e1rm = strength.e1rmKg,
               let result = try? model.exerciseScore(exerciseId: id, strength: strength, user: user) else { return nil }
-        return ScoreEstimate(lift: set.lift, score: result.score, oneRepMaxKg: e1rm, isPlaceholder: false)
+        return (result, e1rm)
     }
 }

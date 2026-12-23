@@ -369,13 +369,20 @@ final class OnboardingViewModel {
 
     /// One score per reported lift; empty when every card was skipped.
     var results: [LiftResult] {
-        let athlete = AthleteProfile(
-            sex: scoreSex, bodyweightKg: draft.weightKg,
-            ageYears: draft.birthDate.map { OnboardingRules.age(birthDate: $0, now: now(), calendar: calendar) } ?? 30
-        )
+        let athlete = athlete
         return reportedSets.compactMap { set in
             engine.estimate(set, for: athlete).map { LiftResult(lift: $0.lift, score: $0.score) }
         }
+    }
+
+    /// The Strength Score of all reported lifts together: what Today shows afterwards.
+    var overallScore: Double? { engine.overall(reportedSets, for: athlete) }
+
+    private var athlete: AthleteProfile {
+        AthleteProfile(
+            sex: scoreSex, bodyweightKg: draft.weightKg,
+            ageYears: draft.birthDate.map { OnboardingRules.age(birthDate: $0, now: now(), calendar: calendar) } ?? 30
+        )
     }
 
     private var scoreSex: ScoreSex {

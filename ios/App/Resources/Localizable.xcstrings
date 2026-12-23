@@ -15950,13 +15950,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One rep less"
+            "value" : "One rep fewer"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir tekrar az"
+            "value" : "Bir tekrar azalt"
           }
         }
       }
@@ -15966,13 +15966,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One rep more"
+            "value" : "One more rep"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir tekrar çok"
+            "value" : "Bir tekrar artır"
           }
         }
       }
@@ -16063,13 +16063,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100 people of your sex, age and weight"
+            "value" : "100 gym-goers of your sex, age and weight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinsiyeti, yaşı ve kilosu seninle aynı 100 kişi"
+            "value" : "Cinsiyeti, yaşı ve kilosu seninle aynı 100 salon kullanıcısı"
           }
         }
       }
@@ -16079,13 +16079,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stronger than %lld in 100 like you"
+            "value" : "Stronger than %lld in 100 gym-goers like you"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin gibi 100 kişiden %lld kişiyi geçiyorsun"
+            "value" : "Senin gibi 100 salon kullanıcısından %lld kişiyi geçiyorsun"
           }
         }
       }
@@ -16095,13 +16095,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "each"
+            "value" : "per dumbbell"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tek el"
+            "value" : "tek dambıl"
+          }
+        }
+      }
+    },
+    "onboarding.lifts.hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the ruler, or tap the weight if it is right."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cetveli çevir; ağırlık doğruysa üstüne dokun."
           }
         }
       }
@@ -17507,6 +17523,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güç Skoru ve rekorlar"
+          }
+        }
+      }
+    },
+    "paywall.line.cards" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share card styles"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşım kartı stilleri"
           }
         }
       }
@@ -40016,7 +40048,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tekrar yaptın bu antrenmanda"
+            "value" : "bu antrenmandaki tekrar"
           }
         }
       }

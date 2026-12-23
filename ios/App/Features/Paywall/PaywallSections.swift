@@ -67,6 +67,9 @@ struct PlanComparison: View {
     /// The locked thing that was tapped stands on top.
     let asked: ProFeature?
     @ScaledMetric(relativeTo: .callout) private var column: CGFloat = 58
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Two columns of numbers leave no room for the words at the accessibility sizes: the values go below them.
+    private var isStacked: Bool { typeSize.isAccessibilitySize }
 
     private enum Value { case yes, no, count(Int) }
 
@@ -85,6 +88,7 @@ struct PlanComparison: View {
         Line(id: "groups", free: .count(1), pro: .count(3), features: [.allReferenceGroups]),
         Line(id: "photo", free: .no, pro: .yes, features: [.foodAnalysisUnlimited]),
         Line(id: "insights", free: .no, pro: .yes, features: [.fullInsightHistory]),
+        Line(id: "cards", free: .count(2), pro: .count(4), features: [.advancedShareCards]),
         Line(id: "logging", free: .yes, pro: .yes),
         Line(id: "score", free: .yes, pro: .yes),
     ]
@@ -99,18 +103,17 @@ struct PlanComparison: View {
             HStack(spacing: 0) {
                 Text("paywall.compare.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Spacing.sm)
-                Text("paywall.compare.free").foregroundStyle(DSColor.textSecondary).frame(width: column)
-                Text(verbatim: "Pro").foregroundStyle(DSColor.accent).frame(width: column)
+                if !isStacked {
+                    Text("paywall.compare.free").foregroundStyle(DSColor.textSecondary).frame(width: column)
+                    Text(verbatim: "Pro").foregroundStyle(DSColor.accent).frame(width: column)
+                }
             }
             .font(DSFont.callout.weight(.bold))
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.bottom, Spacing.sm)
             ForEach(sorted) { line in
-                HStack(spacing: 0) {
-                    Text(line.title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: Spacing.sm)
-                    cell(line.free, isPro: false)
-                    cell(line.pro, isPro: true)
+                Group {
+                    if isStacked { stacked(line) } else { row(line) }
                 }
                 .padding(.vertical, Spacing.sm + 2)
                 .overlay(alignment: .top) { Rectangle().fill(DSColor.separator).frame(height: 1) }
@@ -118,11 +121,38 @@ struct PlanComparison: View {
             }
         }
         .background(alignment: .trailing) {
-            RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(DSColor.accentFill.opacity(0.14)).frame(width: column)
-                .padding(.vertical, -Spacing.sm)
+            if !isStacked {
+                RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(DSColor.accentFill.opacity(0.14)).frame(width: column)
+                    .padding(.vertical, -Spacing.sm)
+            }
         }
         .padding(.vertical, Spacing.sm)
         .accessibilityIdentifier("paywall-benefits")
+    }
+
+    private func row(_ line: Line) -> some View {
+        HStack(spacing: 0) {
+            Text(line.title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Spacing.sm)
+            cell(line.free, isPro: false).frame(width: column)
+            cell(line.pro, isPro: true).frame(width: column)
+        }
+    }
+
+    private func stacked(_ line: Line) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(line.title).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Spacing.sm) {
+                Text("paywall.compare.free").foregroundStyle(DSColor.textSecondary)
+                cell(line.free, isPro: false)
+            }
+            HStack(spacing: Spacing.sm) {
+                Text(verbatim: "Pro").foregroundStyle(DSColor.accent)
+                cell(line.pro, isPro: true)
+            }
+        }
+        .font(DSFont.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -138,6 +168,5 @@ struct PlanComparison: View {
                 Text(verbatim: "\(count)").font(DSFont.numericMedium).foregroundStyle(isPro ? DSColor.accent : DSColor.textSecondary)
             }
         }
-        .frame(width: column)
     }
 }

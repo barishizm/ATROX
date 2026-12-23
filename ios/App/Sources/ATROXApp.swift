@@ -69,12 +69,7 @@ struct ATROXApp: App {
                 container.sync?.appBecameActive()
                 Task { await container.checkModelUpdate() }
                 Task { await container.rescheduleWeeklySummary() }
-                Task {
-                    await container.purchases.refresh()
-                    // Cancelled in the App Store meanwhile: there is nothing left to be reminded of.
-                    let pro = container.purchases.entitlements
-                    if !pro.isTrial || !pro.willRenew { await TrialReminder.cancel() }
-                }
+                Task { await container.purchases.refresh() }
                 container.openPendingIntentLink()
                 Task { await container.refreshWidgets() }
                 Task { await container.importFromHealth() }

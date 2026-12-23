@@ -100,19 +100,24 @@ struct DebugScreens {
                 goals.store.set(exerciseId: lift.id, targetKg: lift.currentKg * (goals.store.open.isEmpty ? 1.03 : 1.15), currentKg: lift.currentKg * 0.8)
             }
         case "live": if let day { await presenter.start(routineId: routine.id, dayId: day.id, container: container) }
-        case "summary", "summary-share":
-            guard let day else { return }
-            await presenter.start(routineId: routine.id, dayId: day.id, container: container)
-            guard let model = presenter.model else { return }
-            // The first lift goes up by a tenth, so there is a record and a score that moves.
-            for set in model.session.workout?.exercises.first?.sets ?? [] {
-                try? await model.session.editSet(set.id) { $0.weightKg = ($0.weightKg * 0.44).rounded() * 2.5 }
-            }
-            for exercise in model.session.workout?.exercises ?? [] { for set in exercise.sets { _ = try? await model.session.completeSet(set.id) } }
-            guard let result = try? await model.session.finish() else { return }
-            await presenter.finished(result, model: model, container: container)
+        case "summary", "summary-share": await finishWorkout(routine: routine)
         default: break
         }
+    }
+
+    @MainActor
+    private func finishWorkout(routine: RoutineSnapshot) async {
+        guard let day = routine.days.first else { return }
+        for _ in 0..<40 where container.scoreCenterState?.center.overview == nil { try? await Task.sleep(for: .milliseconds(250)) }
+        await presenter.start(routineId: routine.id, dayId: day.id, container: container)
+        guard let model = presenter.model else { return }
+        // The first lift goes up by a tenth, so there is a record and a score that moves.
+        for set in model.session.workout?.exercises.first?.sets ?? [] {
+            try? await model.session.editSet(set.id) { $0.weightKg = ($0.weightKg * 0.44).rounded() * 2.5 }
+        }
+        for exercise in model.session.workout?.exercises ?? [] { for set in exercise.sets { _ = try? await model.session.completeSet(set.id) } }
+        guard let result = try? await model.session.finish() else { return }
+        await presenter.finished(result, model: model, container: container)
     }
 
     @MainActor

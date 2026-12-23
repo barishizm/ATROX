@@ -229,6 +229,17 @@ import Testing
         #expect(engine.estimate(LiftSet(lift: .squat, implement: .barbell, weightKg: 0, reps: 5), for: athlete) == nil)
     }
 
+    @Test func onboardingOverallCombinesTheLiftsAndIsNotTheBestOne() throws {
+        let engine = ModelScoreEngine()
+        let athlete = AthleteProfile(sex: .male, bodyweightKg: 80, ageYears: 30)
+        let bench = LiftSet(lift: .benchPress, implement: .barbell, weightKg: 100, reps: 5)
+        let squat = LiftSet(lift: .squat, implement: .barbell, weightKg: 80, reps: 5)
+        let best = try #require(engine.estimate(bench, for: athlete)?.score), other = try #require(engine.estimate(squat, for: athlete)?.score)
+        let overall = try #require(engine.overall([bench, squat], for: athlete))
+        #expect(other < best && overall < best)
+        #expect(engine.overall([], for: athlete) == nil)
+    }
+
     #if canImport(CryptoKit)
     private static func copyEmbedded() throws -> URL {
         let source = try #require(EmbeddedModelBundle.directory)

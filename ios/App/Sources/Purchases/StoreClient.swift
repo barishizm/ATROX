@@ -93,7 +93,7 @@ struct StoreKitClient: StoreClient {
         var records: [SubscriptionRecord] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let tx) = result, ProProduct.all.contains(tx.productID) else { continue }
-            records.append(Self.record(from: tx, state: tx.revocationDate == nil ? .subscribed : .revoked, willRenew: false, grace: nil))
+            records.append(Self.record(from: tx, state: tx.revocationDate == nil ? .subscribed : .revoked, willRenew: false, grace: nil, renewalIsKnown: false))
         }
         return records
     }
@@ -150,13 +150,13 @@ struct StoreKitClient: StoreClient {
     }
 
     private static func record(
-        from transaction: Transaction, state: SubscriptionRecord.State, willRenew: Bool, grace: Date?
+        from transaction: Transaction, state: SubscriptionRecord.State, willRenew: Bool, grace: Date?, renewalIsKnown: Bool = true
     ) -> SubscriptionRecord {
         SubscriptionRecord(
             productID: transaction.productID, state: state, expirationDate: transaction.expirationDate,
             gracePeriodExpirationDate: grace,
             isTrial: transaction.offer?.type == .introductory && transaction.offer?.paymentMode == .freeTrial,
-            willRenew: willRenew, appAccountToken: transaction.appAccountToken
+            willRenew: willRenew, appAccountToken: transaction.appAccountToken, renewalIsKnown: renewalIsKnown
         )
     }
 

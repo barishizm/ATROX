@@ -58,3 +58,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 02:15 (45. dk) Canlı maskot: 12 pozun hepsi katmanlara ayrıldı, saat tabanlı hareket (kırpma, bakış, tekrar, ısırık, horlama, alev).
 - 02:22 (52. dk) Antrenman özeti yeniden yazıldı (sayan toplam, skor değişimi, alt düğmeler) ve dört stilli paylaşım kartı.
 - 02:31 (60. dk) Hareket hedefi: Bugün sayfasında kart, skor sayfasından kurma, özetten kutlama, Pro tahmin tarihi. Yolda bulunan iki hata düzeltildi: Bugün'deki skor eski kalıyordu; ilk açılışta her gün aynı fotoğrafı alıyordu.
+- 02:39 (68. dk) Bağımsız inceleme 13 bulgu verdi, 13'ü de düzeltildi: silinen deneme hatırlatması, yanıltıcı ilk skor ve skor değişimi, görünmeyen maskotun çizmeyi sürdürmesi, büyük yazıda bozulan ödeme tablosu, paylaşımda takılma, Türkçe metinler.

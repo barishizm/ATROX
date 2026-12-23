@@ -23,15 +23,18 @@ public enum DSFont {
 /// A number or name set larger than any text style, still scaled by Dynamic Type.
 private struct HeroType: ViewModifier {
     let weight: Font.Weight
+    private let largest: CGFloat
     @ScaledMetric private var size: CGFloat
 
     init(size: CGFloat, weight: Font.Weight) {
         self.weight = weight
+        // Already the largest thing on the page: past this it only breaks words apart ("kaldırıyorsu-n?").
+        largest = size * 1.25
         _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
     }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: weight).width(.condensed).monospacedDigit())
+        content.font(.system(size: min(size, largest), weight: weight).width(.condensed).monospacedDigit())
             // Two lines of heavy condensed letters read as one title only when they stand close.
             .lineHeight(.multiple(factor: 1.06))
     }

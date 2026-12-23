@@ -17,6 +17,8 @@ final class PurchaseService {
     /// The last purchase is waiting for approval (Ask to Buy); cleared when the entitlement changes.
     private(set) var hasPendingPurchase = false
     let entitlements: Entitlements
+    /// Hears after every read how the trial stands (`TrialReminder`).
+    @ObservationIgnored var onTrialState: ((TrialState) async -> Void)?
 
     @ObservationIgnored private let store: any StoreClient
     @ObservationIgnored private let server: any EntitlementServerSource
@@ -100,6 +102,7 @@ final class PurchaseService {
         guard self.userId == userId else { return }
         let local = ProEntitlement.derive(from: records, accountToken: accountToken, now: entitlements.now)
         entitlements.update(local: local)
+        await onTrialState?(TrialState(records: records, accountToken: accountToken))
         if local.isPro(at: entitlements.now) { hasPendingPurchase = false }
         guard accountToken != nil, let row = try? await server.fetch(), self.userId == userId else { return }
         serverSaysPro = row.isPro(at: entitlements.now)
