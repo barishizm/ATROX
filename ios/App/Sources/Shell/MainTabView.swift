@@ -100,6 +100,7 @@ struct MainTabView: View {
         .task {
             for tab in [AppTab.workout, .nutrition, .analysis] {
                 try? await Task.sleep(for: .seconds(1.5))
+                if tab == .analysis { await AnatomyFigureView.warmUp() }
                 guard !Task.isCancelled else { return }
                 visited.insert(tab)
             }

@@ -47,6 +47,9 @@ public struct AnatomyFigureView: View {
         self.onSelect = onSelect
     }
 
+    /// Reads the pictures in the background, so the first page with a figure does not hold up the screen for them.
+    public static func warmUp() async { await AnatomyFigureArt.shared.warmUp() }
+
     public var body: some View {
         HStack(alignment: .top, spacing: Spacing.sm) {
             side(.front)
@@ -161,7 +164,7 @@ public enum AnatomyFigureFace: String, CaseIterable, Sendable {
 }
 
 /// Which muscle lies under each pixel of a side: values are the 1-based index into `Muscle.allCases`, 0 for none.
-struct AnatomyHitMap {
+struct AnatomyHitMap: Sendable {
     let width: Int
     let height: Int
     let values: [UInt8]
@@ -209,7 +212,7 @@ struct AnatomyHitMap {
 final class AnatomyFigureArt {
     static let shared = AnatomyFigureArt()
 
-    struct Side {
+    struct Side: Sendable {
         let base: CGImage
         let masks: [Muscle: CGImage]
         let hit: AnatomyHitMap
@@ -220,6 +223,21 @@ final class AnatomyFigureArt {
 
     func art(for face: AnatomyFigureFace) -> Side? {
         if let side = cache[face] { return side }
+        let side = Self.load(face)
+        cache[face] = side
+        return side
+    }
+
+    func warmUp() async {
+        for face in AnatomyFigureFace.allCases where cache[face] == nil {
+            let side = await Self.loadInBackground(face)
+            cache[face] = cache[face] ?? side
+        }
+    }
+
+    @concurrent private nonisolated static func loadInBackground(_ face: AnatomyFigureFace) async -> Side? { load(face) }
+
+    private nonisolated static func load(_ face: AnatomyFigureFace) -> Side? {
         guard let base = Self.image("anatomy_\(face.rawValue)_base"),
               let hitImage = Self.image("anatomy_\(face.rawValue)_hit"),
               let hit = Self.hitMap(hitImage) else { return nil }
@@ -227,9 +245,7 @@ final class AnatomyFigureArt {
         for muscle in Muscle.allCases {
             masks[muscle] = Self.image("anatomy_\(face.rawValue)_\(muscle.rawValue)")
         }
-        let side = Side(base: base, masks: masks, hit: hit)
-        cache[face] = side
-        return side
+        return Side(base: base, masks: masks, hit: hit)
     }
 
     nonisolated static func image(_ name: String) -> CGImage? {
