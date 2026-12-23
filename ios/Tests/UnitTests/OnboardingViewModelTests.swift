@@ -77,6 +77,24 @@ struct OnboardingViewModelTests {
         )
     }
 
+    /// The second touch of a double tap must not answer the next page, down to accepting the terms.
+    @Test func aDoubleTapTurnsOnePageOnly() async throws {
+        let model = try Self.harness().model
+        model.doubleTap = .seconds(60)
+        model.firstName = "Ada"
+        let first = model.step
+        await model.advance()
+        let second = model.step
+        #expect(second != first)
+        #expect(model.canAdvance || second == .birthDate)
+        model.setBirthDate(OnboardingViewModelTests.date(1995, 3, 2))
+        await model.advance()
+        #expect(model.step == second, "still the same touch")
+        model.doubleTap = .zero
+        await model.advance()
+        #expect(model.step != second)
+    }
+
     // MARK: Rules
 
     @Test func ageBoundaryIsSixteenYears() {

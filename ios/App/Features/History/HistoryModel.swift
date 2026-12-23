@@ -67,14 +67,14 @@ final class HistoryModel {
         guard hasMore, !isLoading, current.id == workouts.last?.id, let cursor = workouts.last?.startedAt else { return }
         isLoading = true
         defer { isLoading = false }
-        guard let next = try? await context.workouts.finishedWorkouts(
-            // A moment later than the last one shown: imported workouts can start in the same second, and one of them would
-            // fall between two pages.
-            userId: context.userId, before: cursor.addingTimeInterval(0.001), limit: Self.pageSize
-        ) else { return }
+        // Imported workouts can start in the same second, so the next page begins with that second once more; what is
+        // already shown of it is asked for on top, or a full page of them would come back again and again.
+        let end = cursor.addingTimeInterval(0.001)
+        let limit = Self.pageSize + workouts.count { $0.startedAt < end }
+        guard let next = try? await context.workouts.finishedWorkouts(userId: context.userId, before: end, limit: limit) else { return }
         let shown = Set(workouts.map(\.id))
         workouts += next.filter { !shown.contains($0.id) }
-        hasMore = next.count == Self.pageSize
+        hasMore = next.count == limit
     }
 
     // MARK: Calendar
