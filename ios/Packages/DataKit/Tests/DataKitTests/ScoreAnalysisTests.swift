@@ -107,11 +107,41 @@ private let roles: [String: MuscleRoles] = [
     }
 
     @Test func streakCountsMetWeeksAndDoesNotBreakOnTheOpenWeek() {
-        #expect(WeeklyActivity.streak(counts: [0, 3, 3, 4, 1], goal: 3) == 3)
-        #expect(WeeklyActivity.streak(counts: [0, 3, 3, 4, 3], goal: 3) == 4)
-        #expect(WeeklyActivity.streak(counts: [3, 3, 2, 3, 0], goal: 3) == 1)
-        #expect(WeeklyActivity.streak(counts: [], goal: 3) == 0)
-        #expect(WeeklyActivity.streak(counts: [1, 1], goal: 0) == 2)
+        #expect(WeeklyActivity.streak(counts: [0, 3, 3, 4, 1], goal: 3).weeks == 3)
+        #expect(WeeklyActivity.streak(counts: [0, 3, 3, 4, 3], goal: 3).weeks == 4)
+        #expect(WeeklyActivity.streak(counts: [3, 3, 2, 3, 0], goal: 3).weeks == 1)
+        #expect(WeeklyActivity.streak(counts: [], goal: 3) == WeekStreak())
+        #expect(WeeklyActivity.streak(counts: [1, 1], goal: 0).weeks == 2)
+    }
+
+    @Test func fourKeptWeeksEarnARestWeekThatSavesTheStreakOnce() {
+        let kept = WeeklyActivity.streak(counts: [3, 3, 3, 3, 0], goal: 3)
+        #expect(kept.weeks == 4)
+        #expect(kept.restWeeks == 1)
+        #expect(!kept.restedLastWeek)
+        #expect(kept.weeksToNextRest == 4)
+
+        let rested = WeeklyActivity.streak(counts: [3, 3, 3, 3, 1, 0], goal: 3)
+        #expect(rested.weeks == 4)
+        #expect(rested.restWeeks == 0)
+        #expect(rested.restedLastWeek)
+
+        let back = WeeklyActivity.streak(counts: [3, 3, 3, 3, 0, 3, 1], goal: 3)
+        #expect(back.weeks == 5)
+        #expect(!back.restedLastWeek)
+        #expect(back.weeksToNextRest == 3)
+
+        #expect(WeeklyActivity.streak(counts: [3, 3, 3, 3, 0, 0, 0], goal: 3) == WeekStreak())
+    }
+
+    @Test func atMostTwoRestWeeksAreSavedAndTheOpenWeekUsesNone() {
+        let long = Array(repeating: 3, count: 20)
+        let full = WeeklyActivity.streak(counts: long + [0], goal: 3)
+        #expect(full.weeks == 20)
+        #expect(full.restWeeks == WeekStreak.maxRestWeeks)
+        #expect(full.weeksToNextRest == nil)
+        #expect(WeeklyActivity.streak(counts: long + [0, 0, 0], goal: 3).weeks == 20)
+        #expect(WeeklyActivity.streak(counts: long + [0, 0, 0, 0], goal: 3).weeks == 0)
     }
 
     @Test func dashboardStatusMapsNoDataProvisionalAndFull() {

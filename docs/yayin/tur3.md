@@ -29,3 +29,5 @@ Süreler, işin commit edildiği anda başlangıçtan bu yana geçen dakikadır.
 - **147 dk, logo (senin isteğin):** Uygulama ikonu yeni logo; açık, koyu ve renkli ana ekran görünümleri var (D41).
 - **154 dk, dönen logo (senin isteğin):** Açılışta maskot yerine logo; yüklenirken dönen yuvarlak yerine arka plansız logo dönüyor (D41).
 - **155 dk, çökme:** Süreli set değişikliği sayı tuş takımının ± düğmesini çökertiyordu. Yayına çıkmadan CI yakaladı, düzeltildi.
+- **163 dk, dinlenme haftası (yeni özellik):** Hedefi tutan her 4 hafta bir dinlenme hakkı kazandırır, en çok 2 birikir. Hastalıkta ya da
+  tatilde kaçan hafta haftalık seriyi bozmaz, bir hak harcar. Geçmişten hesaplanır; sunucu ve ayar istemez (gerekçe ve araştırma: D42).

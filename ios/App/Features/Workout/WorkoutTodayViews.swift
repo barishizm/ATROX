@@ -83,6 +83,25 @@ struct WeekStrip: View {
     }
 }
 
+/// After a week below the goal: a rest week was used and the streak goes on.
+struct RestWeekNote: View {
+    let weeks: Int
+
+    var body: some View {
+        Label {
+            Text("streak.rest.used \(weeks)").foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "moon.fill").foregroundStyle(DSColor.highlight)
+        }
+        .font(DSFont.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("workout-rest-week")
+    }
+}
+
 /// The words on the picture of the day the strip points at: its name as the screen's one large element, how long it is, and
 /// one button to start. Tapping the name opens the day to edit it.
 struct DayHeadline: View {

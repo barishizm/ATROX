@@ -127,6 +127,7 @@ extension AppContainer {
         do {
             if DebugShowcase.isOn { try await DebugShowcase.seed(store, userId: userId) }
             try await TrainingFixtures.seed(store, userId: userId)
+            if ProcessInfo.processInfo.arguments.contains("-uitest-demo-missed-week") { Self.dropLastWeek(in: store) }
             let routines = SwiftDataRoutineRepository(modelContainer: store)
             let arms = try await routines.create(name: "Arms", notes: nil, userId: userId)
             let day = try await routines.addDay(routineId: arms.id, name: "Arms")
@@ -139,6 +140,16 @@ extension AppContainer {
         }
         historyEvents.changed()
         await refreshScores()
+    }
+
+    /// `-uitest-demo-missed-week`: no training in the week before this one, so a rest week is used.
+    private static func dropLastWeek(in store: ModelContainer) {
+        let context = ModelContext(store)
+        let end = WeekPeriod.containing(Date(), calendar: .current).start, start = end.addingTimeInterval(-7 * 86_400)
+        for workout in (try? context.fetch(FetchDescriptor<Workout>())) ?? [] where workout.startedAt >= start && workout.startedAt < end {
+            workout.deletedAt = Date()
+        }
+        try? context.save()
     }
 
     /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async). `-debug-man`: a heavier man,

@@ -241,6 +241,7 @@ struct WorkoutRootView: View {
         } } second: {
             if let selected {
                 WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+                if let streak = today?.facts?.streak, streak.restedLastWeek { RestWeekNote(weeks: streak.weeks).padding(.horizontal, Spacing.md) }
                 if let hero, !hero.day.exercises.isEmpty {
                     DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
                         .padding(.horizontal, Spacing.md)

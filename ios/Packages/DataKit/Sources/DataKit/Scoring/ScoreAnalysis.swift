@@ -177,16 +177,52 @@ public enum WeeklyActivity {
         return counts
     }
 
-    /// Consecutive weeks that reached `goal` workouts. The running week counts once it is met and never breaks the
-    /// streak while it is still open.
-    public static func streak(counts: [Int], goal: Int) -> Int {
+    /// Weeks in a row that reached `goal` workouts, see `WeekStreak`.
+    public static func streak(counts: [Int], goal: Int) -> WeekStreak {
         let target = max(1, goal)
-        var streak = (counts.last ?? 0) >= target ? 1 : 0
-        for count in counts.dropLast().reversed() {
-            guard count >= target else { break }
-            streak += 1
-        }
+        var streak = WeekStreak()
+        for count in counts.dropLast() { streak.close(met: count >= target) }
+        // The running week counts once it is met and never breaks the streak while it is still open.
+        if let current = counts.last, current >= target { streak.addMetWeek() }
         return streak
+    }
+}
+
+/// The weekly streak and its rest weeks. Every four weeks kept earn one rest week, two at most; a week below the goal
+/// uses one up instead of ending the streak. It is all read from the history, so it is the same on every device.
+public struct WeekStreak: Sendable, Equatable {
+    public static let weeksPerRest = 4
+    public static let maxRestWeeks = 2
+
+    /// Weeks that met the goal; a rest week keeps the streak but is not counted.
+    public private(set) var weeks = 0
+    /// Rest weeks ready to be used.
+    public private(set) var restWeeks = 0
+    /// The last closed week was below the goal and used a rest week.
+    public private(set) var restedLastWeek = false
+
+    public init() {}
+
+    /// Kept weeks still missing until the next rest week; nil while no more can be saved.
+    public var weeksToNextRest: Int? {
+        restWeeks < Self.maxRestWeeks ? Self.weeksPerRest - weeks % Self.weeksPerRest : nil
+    }
+
+    mutating func close(met: Bool) {
+        restedLastWeek = false
+        if met {
+            addMetWeek()
+        } else if restWeeks > 0 {
+            restWeeks -= 1
+            restedLastWeek = true
+        } else {
+            weeks = 0
+        }
+    }
+
+    mutating func addMetWeek() {
+        weeks += 1
+        if weeks.isMultiple(of: Self.weeksPerRest) { restWeeks = min(restWeeks + 1, Self.maxRestWeeks) }
     }
 }
 

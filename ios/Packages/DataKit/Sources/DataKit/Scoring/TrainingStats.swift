@@ -43,7 +43,8 @@ public struct RecordHighlight: Sendable, Equatable {
 /// Facts the Today dashboard needs besides the scores (P067).
 public struct DashboardFacts: Sendable, Equatable {
     public var workoutsThisWeek: Int
-    public var streakWeeks: Int
+    public var streak: WeekStreak
+    public var streakWeeks: Int { streak.weeks }
     public var finishedWorkouts: Int
     public var trainedToday: Bool
     public var lastRecord: RecordHighlight?
@@ -53,7 +54,7 @@ public struct DashboardFacts: Sendable, Equatable {
     public var goal: Int
 
     public static func == (lhs: DashboardFacts, rhs: DashboardFacts) -> Bool {
-        lhs.workoutsThisWeek == rhs.workoutsThisWeek && lhs.streakWeeks == rhs.streakWeeks
+        lhs.workoutsThisWeek == rhs.workoutsThisWeek && lhs.streak == rhs.streak
             && lhs.finishedWorkouts == rhs.finishedWorkouts && lhs.trainedToday == rhs.trainedToday
             && lhs.lastRecord == rhs.lastRecord
             && lhs.mostImproved?.exerciseId == rhs.mostImproved?.exerciseId && lhs.mostImproved?.change == rhs.mostImproved?.change
@@ -64,7 +65,8 @@ public struct DashboardFacts: Sendable, Equatable {
 /// Reads training history for the Analysis and Today tabs. Every call uses a fresh `ModelContext`, so results are
 /// current after edits made elsewhere and nothing is held between calls.
 public actor TrainingStats {
-    public static let streakLookbackWeeks = 52
+    /// Two years: a year of kept weeks still fits when some of them were rest weeks.
+    public static let streakLookbackWeeks = 104
     public static let changeDays = 30
     public static let muscleChangeDays = 28
 
@@ -112,7 +114,7 @@ public actor TrainingStats {
         let overall = snapshotSeries(context: context, userId: userId, scope: .overall, population: population, days: Self.changeDays + 7)["overall"]
         let exerciseSeries = snapshotSeries(context: context, userId: userId, scope: .exercise, population: population, days: Self.changeDays + 7)
         return DashboardFacts(
-            workoutsThisWeek: counts.last ?? 0, streakWeeks: WeeklyActivity.streak(counts: counts, goal: goal),
+            workoutsThisWeek: counts.last ?? 0, streak: WeeklyActivity.streak(counts: counts, goal: goal),
             finishedWorkouts: workouts.count, trainedToday: workouts.contains { $0.startedAt >= startOfToday },
             lastRecord: lastRecord(context: context, userId: userId),
             mostImproved: ScoreTrend.mostImproved(exerciseSeries, now: now, days: Self.changeDays, calendar: calendar)
