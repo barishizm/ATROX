@@ -131,7 +131,7 @@ down for the smaller phones). Made from the running app with made-up training (g
 
 ## App preview
 
-`docs/yayin/video/preview-en.mp4` and `preview-tr.mp4`: 21 s, 886 × 1920, 30 fps, H.264, silent stereo track. On the owner's Mac
+`docs/yayin/video/preview-en.mp4` and `preview-tr.mp4`: 20 s, 886 × 1920, 30 fps, H.264, silent stereo track. On the owner's Mac
 only (not in Git); made again with `tools/store/preview.py`. Only the app on screen, no hands, no people filmed.
 Poster frame: 3 s (the lit muscle map).
 

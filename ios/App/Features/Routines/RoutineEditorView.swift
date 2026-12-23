@@ -127,6 +127,7 @@ struct RoutineEditorView: View {
         .alert("routine.error.save", isPresented: Bindable(model).errorOccurred) {
             Button("routine.action.ok", role: .cancel) {}
         }
+        // Return ends the editing too; saving there as well took two steps of Undo.
         .onChange(of: nameFocused) { _, focused in if !focused { commitName(model) } }
         .onDisappear { commitName(model) }
         .task { await model.load() }
@@ -143,7 +144,6 @@ struct RoutineEditorView: View {
                     .lineLimit(1...2)
                     .focused($nameFocused)
                     .submitLabel(.done)
-                    .onSubmit { commitName(model) }
                     // Return in a field of several lines breaks the line instead of ending the entry.
                     .onChange(of: name) { _, new in
                         guard new.contains(where: \.isNewline) else { return }
