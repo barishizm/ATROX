@@ -16,6 +16,8 @@ struct HistoryContext: Sendable {
     let languageCode: String
     /// Exercise id (catalog slug or custom UUID string) → name in the app language.
     let loadNames: @Sendable () async -> [String: String]
+    /// Held for a time instead of repeated (plank).
+    var isTimed: @Sendable (ExerciseRef) -> Bool = { _ in false }
 
     func weightText(_ kg: Double) -> String { WeightFormat.string(kilograms: kg, unit: unit, locale: locale) }
 
@@ -23,7 +25,7 @@ struct HistoryContext: Sendable {
 
     /// "100 kg × 5" for a set, "× 12" for one without a weight.
     func setText(_ input: SetInput) -> String {
-        input.weightKg > 0 ? "\(loadText(input.weightKg)) × \(input.reps)" : "× \(input.reps)"
+        input.text(load: loadText)
     }
 
     /// "5,400 kg", or "90 reps" for a workout of bodyweight exercises, whose volume in kilograms would read 0.

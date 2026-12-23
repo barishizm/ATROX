@@ -11,6 +11,8 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
     /// nil in the catalog means "no equipment" (bodyweight); filters see it as `ExerciseFilter.noEquipmentToken`.
     public let equipment: String?
     public let isScorable: Bool
+    /// Held for a time instead of repeated (plank).
+    public let isTimed: Bool
     public let thumbnailName: String?
     /// A user-created exercise (its `id` is the UUID string).
     public let isCustom: Bool
@@ -34,7 +36,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         id: String, nameEn: String, nameTr: String, aliases: [String] = [],
         primaryMuscles: [String] = [], secondaryMuscles: [String] = [], equipment: String? = nil,
         isScorable: Bool = false, thumbnailName: String? = nil, isCustom: Bool = false, isCore: Bool = false,
-        loadConvention: String? = nil
+        loadConvention: String? = nil, isTimed: Bool = false
     ) {
         self.id = id
         self.nameEn = nameEn
@@ -43,6 +45,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
         self.secondaryMuscles = secondaryMuscles
         self.equipment = equipment
         self.isScorable = isScorable
+        self.isTimed = isTimed
         self.thumbnailName = thumbnailName
         self.isCustom = isCustom
         self.loadConvention = loadConvention
@@ -66,7 +69,7 @@ public struct ExerciseListItem: Sendable, Identifiable, Hashable {
             equipment: exercise.equipment,
             isScorable: exercise.scoringTypeRaw != "none",
             thumbnailName: exercise.imagePaths.first.map(ImageNaming.thumb(forFull:)), isCore: exercise.isCore,
-            loadConvention: exercise.loadConvention
+            loadConvention: exercise.loadConvention, isTimed: exercise.scoringTypeRaw == "time"
         )
     }
 

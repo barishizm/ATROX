@@ -48,10 +48,14 @@ public struct SetInput: Sendable, Equatable {
     public var setType: SetType
     public var isCompleted: Bool
     public var tag: SetTag?
+    /// The set was held this long instead of repeated; `reps` stay 0, so it feeds no score, record or volume.
+    public var durationSeconds: Int?
+
+    public static let durationRange = 1...3600
 
     public init(
         weightKg: Double = 0, reps: Int = 0, rpe: Double? = nil, rir: Int? = nil, setType: SetType = .working,
-        isCompleted: Bool = false, tag: SetTag? = nil
+        isCompleted: Bool = false, tag: SetTag? = nil, durationSeconds: Int? = nil
     ) {
         self.weightKg = weightKg
         self.reps = reps
@@ -60,6 +64,15 @@ public struct SetInput: Sendable, Equatable {
         self.setType = setType
         self.isCompleted = isCompleted
         self.tag = tag
+        self.durationSeconds = durationSeconds
+    }
+
+    public var isTimed: Bool { durationSeconds != nil }
+    /// Says what was done: repetitions, or a time.
+    public var hasWork: Bool { reps > 0 || (durationSeconds ?? 0) > 0 }
+    /// The same work as something still to do.
+    var planned: SetInput {
+        SetInput(weightKg: weightKg, reps: reps, rir: rir, setType: setType, durationSeconds: durationSeconds)
     }
 
     /// Only a completed, non-warm-up set with at least one rep feeds Strength Scores and records.
@@ -70,6 +83,7 @@ public struct SetInput: Sendable, Equatable {
         guard (0...100).contains(reps) else { throw DataError.invalidValue("reps") }
         if let rpe, !(rpe.isFinite && (1...10).contains(rpe)) { throw DataError.invalidValue("rpe") }
         if let rir, !(0...10).contains(rir) { throw DataError.invalidValue("rir") }
+        if let durationSeconds, !Self.durationRange.contains(durationSeconds) || reps != 0 { throw DataError.invalidValue("durationSeconds") }
         return self
     }
 }

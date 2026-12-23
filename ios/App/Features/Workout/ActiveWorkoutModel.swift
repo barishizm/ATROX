@@ -16,7 +16,9 @@ final class ActiveWorkoutModel {
         /// "1", "2" … for working sets; "W" / "D" / "F" for warm-up, drop and failure sets.
         let badge: String
         let weightText: String
+        /// Repetitions, or how long the set was held.
         let repsText: String
+        var isTimed = false
         /// "Last time" for this set, e.g. "80 × 8"; nil when there is no history.
         let previousText: String?
         let rir: Int?
@@ -146,7 +148,7 @@ final class ActiveWorkoutModel {
                 return SetRow(
                     id: entry.id, exerciseId: exercise.id, type: entry.input.setType,
                     badge: Self.badge(entry.input.setType, workingNumber: working),
-                    weightText: weightText(kg: entry.input.weightKg), repsText: String(entry.input.reps),
+                    weightText: weightText(kg: entry.input.weightKg), repsText: entry.input.workText, isTimed: entry.input.isTimed,
                     previousText: Self.lastTimeSet(types: exercise.sets.map(\.input.setType), at: index, in: last).map(previousText),
                     rir: entry.input.rir, isCompleted: entry.input.isCompleted, record: recordBadge(for: entry),
                     lacksWeight: !entry.input.isCompleted && lacksWeight(entry.id)
@@ -210,15 +212,6 @@ final class ActiveWorkoutModel {
             .replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
-    func previousText(_ input: SetInput) -> String {
-        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) × \(input.reps)" : "× \(input.reps)"
-    }
-
-    /// What to lift in a set, with its unit; without a weight only the reps ("× 12").
-    func targetText(_ input: SetInput) -> String {
-        input.weightKg > 0 ? "\(weightText(kg: input.weightKg)) \(unit.symbol) × \(input.reps)" : "× \(input.reps)"
-    }
-
     // MARK: Completing
 
     /// The Lock Screen's button: completes the set, never takes one back.
@@ -230,9 +223,9 @@ final class ActiveWorkoutModel {
     /// Whether a tap on the check completes this set: it takes a done one back, and asks an empty one for its numbers.
     func willComplete(_ setId: UUID) -> Bool {
         guard let input = session.set(setId)?.input, !input.isCompleted else { return false }
-        guard let editing, editing.setId == setId else { return input.reps > 0 && !lacksWeight(setId) }
+        guard let editing, editing.setId == setId else { return input.hasWork && !lacksWeight(setId) }
         guard keypadIsValid else { return false }
-        return editing.keypad.field == .reps ? !lacksWeight(setId) : input.reps > 0
+        return editing.keypad.field == .weight ? input.hasWork : !lacksWeight(setId)
     }
 
     /// Completes a set exactly as shown (the pre-filled values are accepted); completing a done set undoes it.
@@ -243,7 +236,7 @@ final class ActiveWorkoutModel {
         editing = nil
         // Nothing was entered yet: zero repetitions are not a set, and a barbell nobody gave a weight is not 0 kg.
         // The tap asks for the number instead.
-        if let input = session.set(setId)?.input, !input.isCompleted, input.reps == 0 || lacksWeight(setId) {
+        if let input = session.set(setId)?.input, !input.isCompleted, !input.hasWork || lacksWeight(setId) {
             return await beginEditing(setId, field: input.weightKg == 0 && isLoaded(setId) ? .weight : .reps)
         }
         if undoneBy(completing: setId) { undo = nil }
@@ -316,7 +309,7 @@ final class ActiveWorkoutModel {
     private var nextUp: (name: String, target: String?)? {
         guard let next = order?.current, let input = session.set(next)?.input,
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } }) else { return nil }
-        return (name(of: exercise.ref), input.reps > 0 ? targetText(input) : nil)
+        return (name(of: exercise.ref), input.hasWork ? targetText(input) : nil)
     }
 
     /// "Bench Press, 80 kg × 8": what the notification says to do next.
@@ -335,7 +328,7 @@ final class ActiveWorkoutModel {
     /// What the Lock Screen offers to log, or nil when the numbers have to be filled in first: an exercise done for the
     /// first time has no weight yet, and "0 kg" is not what will be lifted.
     func lockScreenTarget(_ set: SetSnapshot) -> String? {
-        guard set.input.reps > 0, let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == set.id } }) else { return nil }
+        guard set.input.hasWork, let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == set.id } }) else { return nil }
         let isNew = session.previous[exercise.id]?.isEmpty ?? true
         return set.input.weightKg == 0 && isLoaded(set.id) && isNew ? nil : targetText(set.input)
     }
@@ -357,8 +350,17 @@ final class ActiveWorkoutModel {
         if keypadIsValid { await commit() }
         guard let input = session.set(setId)?.input else { return }
         if field == .weight { seenWeight.insert(setId) }
-        let value = field == .weight ? unit.loadValue(fromKilograms: input.weightKg) : Double(input.reps)
+        let field = field == .reps && input.isTimed ? .seconds : field
+        let value = keypadValue(of: input, field: field)
         editing = Editing(setId: setId, keypad: WorkoutKeypad(field: field, value: value))
+    }
+
+    private func keypadValue(of input: SetInput, field: WorkoutKeypad.Field) -> Double {
+        switch field {
+        case .weight: unit.loadValue(fromKilograms: input.weightKg)
+        case .reps: Double(input.reps)
+        case .seconds: Double(input.durationSeconds ?? 0)
+        }
     }
 
     func press(digit: Int) { editing?.keypad.digit(digit) }
@@ -366,15 +368,13 @@ final class ActiveWorkoutModel {
     func pressBackspace() { editing?.keypad.backspace() }
 
     func pressStep(_ direction: Int) {
-        guard let field = editing?.keypad.field else { return }
-        editing?.keypad.step(direction, by: field == .weight ? plateStep : 1)
+        editing?.keypad.step(direction, by: keypadStep)
     }
 
     /// "Same as before": fills the field with this set's value from last time (or the previous set of this workout).
     func pressSameAsPrevious() {
         guard let editing, let reference = reference(for: editing.setId) else { return }
-        let value = editing.keypad.field == .weight ? unit.loadValue(fromKilograms: reference.weightKg) : Double(reference.reps)
-        self.editing?.keypad.replace(with: value)
+        self.editing?.keypad.replace(with: keypadValue(of: reference, field: editing.keypad.field))
     }
 
     /// Last time's set that lines up with `sets[index]`: the n-th set of the same type (warm-up with warm-up, working
@@ -414,12 +414,16 @@ final class ActiveWorkoutModel {
     /// False while the field is empty or holds a number no set can have; the main key waits for a real one.
     var keypadIsValid: Bool {
         guard let editing, let value = editing.keypad.value else { return false }
-        return editing.keypad.field == .weight ? unit.kilograms(from: value) <= 1000 : (1...100).contains(value)
+        return switch editing.keypad.field {
+        case .weight: unit.kilograms(from: value) <= 1000
+        case .reps: (1...100).contains(value)
+        case .seconds: SetInput.durationRange.contains(Int(value))
+        }
     }
 
     /// Whether the keypad's main key completes the set (else it moves on or saves).
     var keypadCompletesSet: Bool {
-        guard let editing, editing.keypad.field == .reps else { return false }
+        guard let editing, editing.keypad.field != .weight else { return false }
         return session.set(editing.setId)?.input.isCompleted == false
     }
 
@@ -442,6 +446,8 @@ final class ActiveWorkoutModel {
             await run { try await self.session.setWeight(setId, kg: kg) }
         case .reps:
             await run { try await self.session.setReps(setId, reps: Int(typed)) }
+        case .seconds:
+            await run { try await self.session.setDuration(setId, seconds: Int(typed)) }
         }
         return errorKey == nil
     }

@@ -143,7 +143,7 @@ public final class WorkoutSession {
             drafts.append(
                 WorkoutExerciseDraft(
                     ref: row.ref, supersetGroup: row.input.supersetGroup,
-                    sets: WorkoutPrefill.sets(target: row.input, last: entry.last, suggestion: entry.suggestion)
+                    sets: prefill(row.ref, target: row.input, found: entry)
                 )
             )
         }
@@ -178,13 +178,11 @@ public final class WorkoutSession {
         for (exercise, target) in zip(source.exercises, targets) {
             lastTimes.append(try await lastTime(exercise.ref))
             found.append(try await lookup(exercise.ref, target: target))
-            let sets = exercise.sets.map {
-                SetInput(weightKg: $0.input.weightKg, reps: $0.input.reps, rir: $0.input.rir, setType: $0.input.setType)
-            }
+            let sets = exercise.sets.map(\.input.planned)
             drafts.append(
                 WorkoutExerciseDraft(
                     ref: exercise.ref, supersetGroup: exercise.supersetGroup,
-                    sets: sets.isEmpty ? WorkoutPrefill.sets(target: nil, last: []) : sets
+                    sets: sets.isEmpty ? prefill(exercise.ref, target: nil, found: .init(last: [], suggestion: nil)) : sets
                 )
             )
         }
@@ -279,15 +277,16 @@ public final class WorkoutSession {
     /// completed set fills what is still zero in the open working sets after it, so the same numbers are not typed
     /// again. An exercise with history is left alone: its zeros are body weight, not gaps.
     private func carryForward(_ done: SetInput, from set: SetSnapshot, in exercise: WorkoutExerciseSnapshot) async throws {
-        guard done.setType == .working, done.reps > 0, let index = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return }
+        guard done.setType == .working, done.hasWork, let index = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return }
         let gaps = exercise.sets[(index + 1)...].filter {
-            $0.input.setType == .working && !$0.input.isCompleted && ($0.input.weightKg == 0 || $0.input.reps == 0)
+            $0.input.setType == .working && !$0.input.isCompleted && $0.input.isTimed == done.isTimed
+                && (done.isTimed || $0.input.weightKg == 0 || $0.input.reps == 0)
         }
         guard !gaps.isEmpty, try await lastTime(exercise.ref).isEmpty else { return }
         for gap in gaps {
             var input = gap.input
             if input.weightKg == 0 { input.weightKg = done.weightKg }
-            if input.reps == 0 { input.reps = done.reps }
+            if done.isTimed { input.durationSeconds = done.durationSeconds } else if input.reps == 0 { input.reps = done.reps }
             if input != gap.input { try await workouts.updateSet(id: gap.id, with: input) }
         }
     }
@@ -303,6 +302,13 @@ public final class WorkoutSession {
 
     public func setReps(_ setId: UUID, reps: Int) async throws {
         try await editSet(setId) { $0.reps = reps }
+    }
+
+    public func setDuration(_ setId: UUID, seconds: Int) async throws {
+        try await editSet(setId) {
+            $0.durationSeconds = seconds
+            $0.reps = 0
+        }
     }
 
     public func setRir(_ setId: UUID, rir: Int?) async throws {
@@ -521,13 +527,18 @@ public final class WorkoutSession {
     private func insertExercise(_ ref: ExerciseRef, into workoutId: UUID, supersetGroup: Int? = nil) async throws -> UUID {
         let found = try await lookup(ref, target: nil)
         let row = try await workouts.addExercise(workoutId: workoutId, ref: ref, supersetGroup: supersetGroup)
-        for input in WorkoutPrefill.sets(target: nil, last: found.last, suggestion: found.suggestion) {
+        for input in prefill(ref, target: nil, found: found) {
             try await workouts.addSet(workoutExerciseId: row.id, input: input)
         }
         previous[row.id] = found.last
         suggestions[row.id] = found.suggestion
         try await reload()
         return row.id
+    }
+
+    private func prefill(_ ref: ExerciseRef, target: RoutineExerciseInput?, found: ProgressionLookup.Result) -> [SetInput] {
+        progression.isTimed(ref) ? WorkoutPrefill.holds(target: target, last: found.last)
+            : WorkoutPrefill.sets(target: target, last: found.last, suggestion: found.suggestion)
     }
 
     private func lastTime(_ ref: ExerciseRef) async throws -> [SetInput] {
@@ -576,9 +587,15 @@ public final class WorkoutSession {
 public struct ProgressionContext: Sendable {
     public var roundingStepKg: Double
     public var loadClass: @Sendable (ExerciseRef) -> LoadClass
+    /// Held for a time instead of repeated (plank).
+    public var isTimed: @Sendable (ExerciseRef) -> Bool
 
-    public init(roundingStepKg: Double = 2.5, loadClass: @escaping @Sendable (ExerciseRef) -> LoadClass = { _ in .upperCompound }) {
+    public init(
+        roundingStepKg: Double = 2.5, loadClass: @escaping @Sendable (ExerciseRef) -> LoadClass = { _ in .upperCompound },
+        isTimed: @escaping @Sendable (ExerciseRef) -> Bool = { _ in false }
+    ) {
         self.roundingStepKg = roundingStepKg
         self.loadClass = loadClass
+        self.isTimed = isTimed
     }
 }

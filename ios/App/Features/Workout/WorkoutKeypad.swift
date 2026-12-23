@@ -3,7 +3,7 @@ import Foundation
 /// Pure state of the workout's custom numeric keypad (P036): one number being typed, in the user's display unit.
 /// The internal text always uses "." as the decimal mark; the view shows the locale's.
 struct WorkoutKeypad: Equatable {
-    enum Field: Equatable { case weight, reps }
+    enum Field: Equatable { case weight, reps, seconds }
 
     let field: Field
     private(set) var text: String
@@ -47,7 +47,7 @@ struct WorkoutKeypad: Equatable {
         isFresh = false
     }
 
-    /// ± one step (plate step for weight, one rep for reps); never below zero.
+    /// ± one step (plate step for weight, one rep for reps, five seconds for a time); never below zero.
     mutating func step(_ direction: Int, by amount: Double) {
         let next = max(0, (value ?? 0) + Double(direction) * amount)
         text = Self.format(next, field: field)
@@ -62,7 +62,7 @@ struct WorkoutKeypad: Equatable {
 
     static func format(_ value: Double, field: Field) -> String {
         let clean = max(0, value.isFinite ? value : 0)
-        if field == .reps { return String(Int(clean.rounded())) }
+        if field != .weight { return String(Int(clean.rounded())) }
         let rounded = (clean * 100).rounded() / 100
         if rounded == rounded.rounded() { return String(Int(rounded)) }
         var text = String(format: "%.2f", rounded)

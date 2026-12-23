@@ -226,6 +226,9 @@ public struct SetDTO: SyncDTO {
     public var setType: String
     public var isCompleted: Bool
     public var tag: String?
+    public var durationSeconds: Int?
+
+    public static var missingColumns: Set<String> { ServerSchema.hasSetDuration ? [] : ["duration_seconds"] }
 }
 
 extension SetEntry: SyncableModel {
@@ -235,7 +238,7 @@ extension SetEntry: SyncableModel {
         SetDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             workoutExerciseId: workoutExerciseId, position: position, weightKg: weightKg, reps: reps, rpe: rpe, rir: rir,
-            setType: setTypeRaw, isCompleted: isCompleted, tag: tagRaw
+            setType: setTypeRaw, isCompleted: isCompleted, tag: tagRaw, durationSeconds: durationSeconds
         )
     }
 
@@ -250,6 +253,7 @@ extension SetEntry: SyncableModel {
         setTypeRaw = dto.setType
         isCompleted = dto.isCompleted
         tagRaw = dto.tag
+        if ServerSchema.hasSetDuration { durationSeconds = dto.durationSeconds }
     }
 
     public convenience init(syncDTO dto: SetDTO) {

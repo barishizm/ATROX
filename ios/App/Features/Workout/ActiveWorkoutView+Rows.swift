@@ -30,18 +30,22 @@ extension ActiveWorkoutView {
         }
     }
 
+    private func workHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
+        Text(card.rows.contains(where: \.isTimed) ? "workout.col.time" : "workout.col.reps")
+    }
+
     @ViewBuilder
     func columnHeads(_ card: ActiveWorkoutModel.ExerciseCard) -> some View {
         Group {
             if typeSize.isAccessibilitySize {
-                Text("\(weightHead(card)) × \(Text("workout.col.reps"))").padding(.leading, HitTarget.minimum + Spacing.sm)
+                Text("\(weightHead(card)) × \(workHead(card))").padding(.leading, HitTarget.minimum + Spacing.sm)
             } else {
                 HStack(spacing: Column.gap) {
                     // The rows start at the screen's edge, so that the number's whole corner can be tapped.
                     Text("workout.col.set").frame(width: Column.badge - Spacing.md, alignment: .leading)
                     Text("workout.col.previous").frame(maxWidth: .infinity)
                     weightHead(card).frame(width: Column.weight)
-                    Text("workout.col.reps").frame(width: Column.reps)
+                    workHead(card).frame(width: Column.reps)
                     if showsRir { Text(verbatim: "RIR").frame(width: Column.rir) }
                     Color.clear.frame(width: Column.check, height: 1)
                 }
@@ -74,7 +78,7 @@ extension ActiveWorkoutView {
                         typeMenu(row, isNext: isNext)
                         weightField(row, index: index, isEditing: field == .weight, ink: ink)
                         Text(verbatim: "×").font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
-                        repsField(row, index: index, isEditing: field == .reps, ink: ink)
+                        repsField(row, index: index, isEditing: field == .reps || field == .seconds, ink: ink)
                         Spacer(minLength: 0)
                         checkButton(row, index: index, isNext: isNext)
                     }
@@ -89,7 +93,7 @@ extension ActiveWorkoutView {
                     typeMenu(row, isNext: isNext)
                     previous(row).frame(maxWidth: .infinity)
                     weightField(row, index: index, isEditing: field == .weight, ink: ink)
-                    repsField(row, index: index, isEditing: field == .reps, ink: ink)
+                    repsField(row, index: index, isEditing: field == .reps || field == .seconds, ink: ink)
                     if showsRir { rirMenu(row, ink: ink) }
                     checkButton(row, index: index, isNext: isNext)
                 }
@@ -205,7 +209,7 @@ extension ActiveWorkoutView {
         field(isEditing ? liveText(model.editing) : (row.isBlank ? "–" : row.repsText), active: isEditing, ink: ink, width: Column.reps)
             .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("workout.field.reps")
+            .accessibilityLabel(row.isTimed ? "workout.field.time" : "workout.field.reps")
             .accessibilityValue(row.repsText)
             .accessibilityIdentifier("set-reps-\(index)")
     }

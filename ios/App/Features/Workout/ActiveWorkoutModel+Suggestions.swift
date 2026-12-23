@@ -1,8 +1,27 @@
+import DataKit
 import Foundation
 import StrengthKit
 
 /// The words around a pre-filled target.
 extension ActiveWorkoutModel {
+    func previousText(_ input: SetInput) -> String {
+        input.text { weightText(kg: $0) }
+    }
+
+    /// What to lift in a set, with its unit; without a weight only the reps ("× 12").
+    func targetText(_ input: SetInput) -> String {
+        input.text { "\(weightText(kg: $0)) \(unit.symbol)" }
+    }
+
+    /// How far one touch on the keypad's − and + goes.
+    var keypadStep: Double {
+        switch editing?.keypad.field {
+        case .weight: plateStep
+        case .seconds: 5
+        default: 1
+        }
+    }
+
     /// "Target 62.5 kg × 8. Last time …" in the user's language (P043).
     func suggestionText(for suggestion: ProgressionSuggestion) -> String {
         let target = suggestion.weightKg > 0

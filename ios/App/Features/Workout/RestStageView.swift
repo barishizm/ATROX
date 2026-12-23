@@ -46,7 +46,7 @@ extension ActiveWorkoutModel {
             }
         }
         return RestNext(
-            name: card.name, thumbnail: item?.thumbnailName, target: input.reps > 0 ? targetText(input) : nil, number: index + 1,
+            name: card.name, thumbnail: item?.thumbnailName, target: input.hasWork ? targetText(input) : nil, number: index + 1,
             count: card.rows.count, load: load
         )
     }

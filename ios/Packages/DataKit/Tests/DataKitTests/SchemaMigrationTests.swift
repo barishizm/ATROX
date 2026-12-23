@@ -64,6 +64,11 @@ struct SchemaMigrationTests {
         static var stages: [MigrationStage] { [] }
     }
 
+    private enum Only12: SchemaMigrationPlan {
+        static var schemas: [any VersionedSchema.Type] { [SchemaV12.self] }
+        static var stages: [MigrationStage] { [] }
+    }
+
     private static let versions: [MigrationVersion] = [
         MigrationVersion(name: "V1", schema: SchemaV1.self, plan: Only1.self),
         MigrationVersion(name: "V2", schema: SchemaV2.self, plan: Only2.self),
@@ -76,6 +81,7 @@ struct SchemaMigrationTests {
         MigrationVersion(name: "V9", schema: SchemaV9.self, plan: Only9.self),
         MigrationVersion(name: "V10", schema: SchemaV10.self, plan: Only10.self),
         MigrationVersion(name: "V11", schema: SchemaV11.self, plan: Only11.self),
+        MigrationVersion(name: "V12", schema: SchemaV12.self, plan: Only12.self),
     ]
 
     @Test func everyHistoricalVersionIsCoveredByThePlan() {
@@ -97,8 +103,8 @@ struct SchemaMigrationTests {
             let context = ModelContext(old)
             let day = Date(timeIntervalSince1970: 1_700_000_000)
             let weighIn = MeasurementInput(date: day, weightKg: 82.5)
-            // V11 has a `BodyMeasurement` class of its own.
-            if version.name == "V11" {
+            // The `BodyMeasurement` class changed with V11.
+            if ["V11", "V12"].contains(version.name) {
                 let row = SchemaV11.BodyMeasurement(userId: testUser, input: weighIn, now: day)
                 rowId = row.id
                 context.insert(row)
@@ -118,9 +124,10 @@ struct SchemaMigrationTests {
         #expect(rows.first?.circumferences.isEmpty == true)
     }
 
-    /// A store file written with V11, opened by the current app: V12 gave `UserProfile` two answers that did not exist yet.
+    /// A store file written with V11, opened by the current app: V12 gave `UserProfile` two answers that did not exist yet, V13
+    /// gave `SetEntry` a time.
     /// In a process of its own, as on a phone: the other tests here use the old classes of the same entities.
-    @Test func aProfileFromBeforeV12IsKept() async {
+    @Test func aProfileAndASetFromAnOldStoreAreKept() async {
         await #expect(processExitsWith: .success) {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: dir) }
@@ -136,6 +143,10 @@ struct SchemaMigrationTests {
             #expect(profile.limitations == ["knee", "note:left side"])
             #expect(profile.focusMuscles.isEmpty && profile.trainingDays.isEmpty, "never asked")
             #expect(try context.fetch(FetchDescriptor<BodyMeasurement>()).first?.weightKg == 82.5)
+            let set = try #require(try context.fetch(FetchDescriptor<SetEntry>()).first)
+            #expect(set.id == UUID(uuidString: "00000000-0000-4000-8000-0000000000D1"))
+            #expect(set.weightKg == 82.5 && set.reps == 8 && set.rir == 2 && set.isCompleted && set.syncState == .pending)
+            #expect(set.durationSeconds == nil, "a set of repetitions")
         }
     }
 }

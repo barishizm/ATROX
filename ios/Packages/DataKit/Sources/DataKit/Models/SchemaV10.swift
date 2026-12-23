@@ -12,7 +12,7 @@ public enum SchemaV10: VersionedSchema {
 }
 
 extension SchemaV10 {
-    /// One set (V10: adds `tagRaw`). Mirrors `public.sets`. Only completed, non-warm-up sets count towards scores and records.
+    /// One set as it was up to V12. Frozen: the current class is `SchemaV13.SetEntry`. V10 added `tagRaw`. Mirrors `public.sets`. Only completed, non-warm-up sets count towards scores and records.
     @Model
     public final class SetEntry: SyncableRecord {
         #Index<SetEntry>([\.workoutExerciseId, \.position], [\.userId, \.updatedAt])

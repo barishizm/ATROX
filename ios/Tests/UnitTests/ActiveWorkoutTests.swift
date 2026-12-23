@@ -86,6 +86,36 @@ import Testing
         return model
     }
 
+    @Test func aHoldIsTypedInSecondsAndReadAsATime() async throws {
+        let plank = ExerciseRef.catalog("plank")
+        let session = WorkoutSession(userId: user, workouts: SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory()))
+        session.progression = ProgressionContext(isTimed: { $0 == .catalog("plank") })
+        try await session.startEmpty()
+        _ = try await session.addExercise(plank)
+        let item = ExerciseListItem(id: "plank", nameEn: "Plank", nameTr: "Plank", primaryMuscles: ["abdominals"], isTimed: true)
+        let model = ActiveWorkoutModel(
+            session: session, unit: .kilograms, itemsProvider: { [ActiveWorkoutModel.CatalogEntry(item: item, pattern: "core")] }
+        )
+        await model.load()
+        let row = try #require(model.cards.first?.rows.first)
+        #expect(row.isTimed && row.repsText == "0:30" && !row.isBlank && model.willComplete(row.id))
+        await model.beginEditing(row.id, field: .reps)
+        #expect(model.editing?.keypad.field == .seconds && model.editing?.keypad.text == "30")
+        model.pressStep(1)
+        #expect(model.editing?.keypad.text == "35")
+        for digit in [3, 6, 0, 1] { model.press(digit: digit) }
+        #expect(!model.keypadIsValid, "an hour is the longest")
+        for _ in 0..<4 { model.pressBackspace() }
+        for digit in [9, 0] { model.press(digit: digit) }
+        #expect(model.keypadIsValid && model.keypadCompletesSet)
+        await model.advance()
+        let input = try #require(session.set(row.id)?.input)
+        #expect(input.isCompleted && input.durationSeconds == 90 && input.reps == 0)
+        #expect(model.targetText(input) == "1:30" && model.previousText(input) == "1:30")
+        #expect(model.targetText(SetInput(weightKg: 10, durationSeconds: 45)) == "10 kg × 0:45")
+        #expect(model.targetText(SetInput(weightKg: 0, reps: 12)) == "× 12")
+    }
+
     /// Between "Finish" and the summary the screen keeps showing what was done, not an empty workout.
     @Test func aFinishedWorkoutStaysOnScreenUntilTheSummaryTakesOver() async throws {
         let model = try await makeModel()

@@ -291,7 +291,7 @@ final class AppContainer {
         do {
             let result = try await catalog.bootstrap()
             Log.app.info("Catalog bootstrap: \(String(describing: result))")
-            catalogCache.invalidate()
+            if case .upToDate = result {} else { catalogCache.invalidate() }
         } catch {
             Log.app.error("Catalog bootstrap failed: \(error)")
             return
@@ -299,7 +299,7 @@ final class AppContainer {
         do {
             let result = try await catalog.syncRemote()
             Log.app.info("Catalog sync: \(String(describing: result))")
-            catalogCache.invalidate()
+            if case .upToDate = result {} else { catalogCache.invalidate() }
         } catch {
             Log.app.error("Catalog sync failed (keeping the local catalog): \(error)")
         }
@@ -379,7 +379,7 @@ final class AppContainer {
             consents: ConsentService(repository: SwiftDataConsentRepository(modelContainer: modelContainer)),
             health: health,
             workouts: SwiftDataWorkoutRepository(modelContainer: modelContainer),
-            asksBestSets: true, offersProgram: true, offersAccount: isGuest,
+            asksBestSets: true, offersProgram: true, offersAccount: isGuest, doubleTap: .milliseconds(350),
             localeCode: language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
         #if DEBUG
@@ -515,7 +515,8 @@ final class AppContainer {
             loadClass: { ref in
                 if case .catalog(let id) = ref { return classes[id] ?? .upperCompound }
                 return .upperCompound
-            }
+            },
+            isTimed: timedExercises(in: modelContainer)
         )
     }
 
@@ -644,7 +645,7 @@ final class AppContainer {
         let workouts = SwiftDataWorkoutRepository(modelContainer: modelContainer)
         let records = SwiftDataPersonalRecordService(modelContainer: modelContainer)
         let userId = user.id
-        return HistoryContext(
+        var history = HistoryContext(
             userId: userId, workouts: workouts,
             editor: WorkoutHistoryEditor(
                 userId: userId, workouts: workouts, records: records,
@@ -665,6 +666,8 @@ final class AppContainer {
             }
             return names
         }
+        history.isTimed = timedExercises(in: modelContainer)
+        return history
     }
 
     func finishedWorkoutCount() async -> Int? {

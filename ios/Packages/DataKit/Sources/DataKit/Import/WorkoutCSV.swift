@@ -32,7 +32,8 @@ public enum WorkoutCSV {
                     let effort = set.rpe ?? set.rir.map { Double(10 - $0) }
                     lines.append([
                         formatter.string(from: workout.startedAt), workout.name ?? "", duration, names[exercise.ref] ?? "", order,
-                        plain(set.weightKg), String(set.reps), "0", "0", exercise.notes ?? "", workout.notes ?? "", effort.map(plain) ?? "", app,
+                        plain(set.weightKg), String(set.reps), "0", String(set.durationSeconds ?? 0),
+                        exercise.notes ?? "", workout.notes ?? "", effort.map(plain) ?? "", app,
                     ].map(field).joined(separator: ","))
                 }
             }

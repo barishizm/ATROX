@@ -35,6 +35,8 @@ public struct ProgressionLookup: Sendable {
             session.sets.map(\.input).filter { $0.setType != .warmup && $0.setType != .drop && $0.reps >= 1 }
                 .map { ProgressionSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir) }
         }
+        // Held, not repeated: the engine only knows repetitions.
+        if progression.isTimed(ref) { return Result(last: sessions.first?.sets.map(\.input) ?? [], suggestion: nil) }
         let range = ProgressionEngine.defaultRepRange
         let suggestion = ProgressionEngine.suggest(
             ProgressionInput(

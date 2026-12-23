@@ -98,11 +98,12 @@ final class WorkoutDetailModel {
     }
 
     /// Saves a set from the edit sheet; false (nothing written) when the text is not a valid weight and rep count.
-    func saveSet(_ setId: UUID, weightText: String, repsText: String, type: SetType) async -> Bool {
+    /// - Parameter isTimed: the second number is seconds, not repetitions.
+    func saveSet(_ setId: UUID, weightText: String, repsText: String, type: SetType, isTimed: Bool = false) async -> Bool {
         let trimmedWeight = weightText.trimmingCharacters(in: .whitespaces)
         let weight = trimmedWeight.isEmpty ? 0 : WeightFormat.kilograms(from: trimmedWeight, unit: context.unit)
         let reps = Int(repsText.trimmingCharacters(in: .whitespaces) )
-        guard let weight, let reps, (1...100).contains(reps), weight <= 1000 else {
+        guard let weight, let reps, (isTimed ? SetInput.durationRange : 1...100).contains(reps), weight <= 1000 else {
             errorKey = "history.error.invalidSet"
             return false
         }
@@ -111,7 +112,8 @@ final class WorkoutDetailModel {
         return await run { try await self.context.editor.editSet(workoutId: self.id, setId: setId) { input in
             // Only the repetitions were corrected: the weight stays as it was stored.
             if !unit.shows(shown, forKilograms: input.weightKg) { input.weightKg = kg }
-            input.reps = reps
+            input.reps = isTimed ? 0 : reps
+            input.durationSeconds = isTimed ? reps : nil
             input.setType = type
             input.isCompleted = true
         } }
@@ -126,7 +128,7 @@ final class WorkoutDetailModel {
     }
 
     func addExercise(_ ref: ExerciseRef) async {
-        await run { try await self.context.editor.addExercise(workoutId: self.id, ref: ref) }
+        await run { try await self.context.editor.addExercise(workoutId: self.id, ref: ref, isTimed: self.context.isTimed(ref)) }
     }
 
     func removeExercise(_ exerciseId: UUID) async {
