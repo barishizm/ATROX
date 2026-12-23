@@ -1,7 +1,8 @@
 import DesignSystem
+import PhotosUI
 import SwiftUI
 
-/// The camera inside ATROX for one photo: take it, look at it, use it or take another. For the coach and progress photos.
+/// The camera inside ATROX for one photo: take it or pick it from the library, look at it, use it or take another. For the coach and progress photos.
 struct CameraPicker: View {
     /// Counts down before the photo, for a phone that stands on its own.
     var offersTimer = false
@@ -12,6 +13,8 @@ struct CameraPicker: View {
     @State private var failed = false
     @State private var timer = 0
     @State private var countdown: Int?
+    @State private var libraryItem: PhotosPickerItem?
+    @State private var loadsLibrary = false
 
     static var isAvailable: Bool { CameraModel.isAvailable }
 
@@ -33,6 +36,7 @@ struct CameraPicker: View {
                 }
             }
             picture.clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)).aspectRatio(3 / 4, contentMode: .fit)
+            if loadsLibrary { ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote) }
             if failed { Text("camera.capture.failed").font(DSFont.footnote).foregroundStyle(DSColor.warning) }
             Spacer(minLength: 0)
             if let taken { review(taken) } else { controls }
@@ -42,6 +46,7 @@ struct CameraPicker: View {
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .task { await camera.run() }
+        .onChange(of: libraryItem) { _, item in load(item) }
         .onDisappear { camera.stop() }
         .screenIdentifier("camera")
     }
@@ -64,16 +69,45 @@ struct CameraPicker: View {
 
     private var controls: some View {
         HStack {
-            Color.clear.frame(width: 48, height: 48)
+            // Works without the camera too: when it is not allowed or somebody is calling.
+            PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
+                Image(systemName: "photo.on.rectangle").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                    .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
+            }
+            .buttonStyle(PressScaleStyle()).disabled(isBusy)
+            .accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("camera-library")
             Spacer()
-            CameraShutter(isBusy: camera.isCapturing || countdown != nil, label: "nutrition.camera.shutter") { Task { await take() } }
+            CameraShutter(isBusy: isBusy, label: "nutrition.camera.shutter") { Task { await take() } }
+                .disabled(camera.state != .running).opacity(camera.state == .running ? 1 : 0.4)
                 .accessibilityIdentifier("camera-shutter")
             Spacer()
             CameraButton(systemImage: "arrow.triangle.2.circlepath.camera", label: "camera.flip") { Task { await camera.flip() } }
-                .opacity(camera.traits.canFlip ? 1 : 0).disabled(!camera.traits.canFlip || countdown != nil)
+                .opacity(!camera.traits.canFlip ? 0 : camera.state == .running ? 1 : 0.4)
+                .disabled(!camera.traits.canFlip || isBusy || camera.state != .running)
         }
-        .disabled(camera.state != .running)
-        .opacity(camera.state == .running ? 1 : 0.4)
+    }
+
+    private var isBusy: Bool { camera.isCapturing || countdown != nil || loadsLibrary }
+
+    private func load(_ item: PhotosPickerItem?) {
+        guard let item else { return }
+        libraryItem = nil
+        failed = false
+        loadsLibrary = true
+        Task {
+            let data = try? await item.loadTransferable(type: Data.self)
+            await show(data)
+            loadsLibrary = false
+        }
+    }
+
+    private func show(_ data: Data?) async {
+        guard let data, let image = await FoodImage.decoded(data, maxDimension: 2400) else {
+            failed = true
+            Haptics.play(.error)
+            return
+        }
+        withMotion(DSMotion.state) { taken = image }
     }
 
     private func review(_ image: UIImage) -> some View {
@@ -95,11 +129,6 @@ struct CameraPicker: View {
             countdown = nil
         }
         Haptics.play(.medium)
-        guard let data = await camera.capture(), let image = await FoodImage.decoded(data, maxDimension: 2400) else {
-            failed = true
-            Haptics.play(.error)
-            return
-        }
-        withMotion(DSMotion.state) { taken = image }
+        await show(await camera.capture())
     }
 }

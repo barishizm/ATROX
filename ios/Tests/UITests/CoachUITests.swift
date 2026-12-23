@@ -4,12 +4,12 @@ import XCTest
 /// send a message → streamed answer → proposal card → Apply → the program exists in the Workout tab.
 final class CoachUITests: XCTestCase {
     @MainActor
-    private func launch(acceptConsent: Bool = true) -> XCUIApplication {
+    private func launch(_ extra: String..., acceptConsent: Bool = true) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += [
             "-uitest-fake-auth", "-uitest-onboarded", "-uitest-fake-coach", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
+        ] + extra
         app.launch()
         let tab = app.buttons["tab-coach"]
         XCTAssertTrue(tab.waitForExistence(timeout: 15), app.debugDescription)
@@ -44,6 +44,23 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(app.buttons["coach-attach-file"].exists)
         XCTAssertTrue(app.buttons["coach-attach-think"].exists)
         XCTAssertTrue(app.textFields["coach-input"].exists, "the field stays while the panel is open")
+    }
+
+    /// The camera of the coach also leads to the library, and a photo is looked at before it is used.
+    @MainActor
+    func testTheCameraOffersTheLibraryAndShowsThePhotoFirst() throws {
+        let app = launch("-uitest-fake-camera")
+        app.buttons["coach-attach"].tap()
+        let camera = app.buttons["coach-attach-camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5), app.debugDescription)
+        camera.tap()
+        XCTAssertTrue(app.buttons["camera-library"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["camera-library"].isEnabled)
+        app.buttons["camera-shutter"].tap()
+        let use = app.buttons["camera-use"]
+        XCTAssertTrue(use.waitForExistence(timeout: 10), app.debugDescription)
+        use.tap()
+        XCTAssertTrue(app.buttons["coach-attach"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
     @MainActor

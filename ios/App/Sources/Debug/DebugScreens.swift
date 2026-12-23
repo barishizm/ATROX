@@ -146,9 +146,16 @@ struct DebugScreens {
         Self.root?.present(cover, animated: false)
     }
 
-    /// `capture/photo`, `capture/barcode`, `capture/estimate`: the food camera without the pages before it. Saves nothing.
+    /// `capture/photo`, `capture/barcode`, `capture/estimate`, `capture/picker` (coach, progress photos): the camera without the pages before it. Saves nothing.
     @MainActor
     private func openCapture(_ page: String?) async {
+        if page == "picker" {
+            let picker = UIHostingController(rootView: CameraPicker(offersTimer: true) { _ in Self.root?.dismiss(animated: false) }
+                .environment(\.locale, container.language.effectiveLocale()))
+            picker.modalPresentationStyle = .fullScreen
+            Self.root?.present(picker, animated: false)
+            return
+        }
         let model = FoodCaptureModel(
             mode: page == "barcode" ? .barcode : .photo, meal: .dinner, service: ScriptedFoodService(), products: container.packagedFoods,
             locale: container.language.effectiveLocale().language.languageCode?.identifier ?? "en"
