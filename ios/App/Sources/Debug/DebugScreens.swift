@@ -104,6 +104,7 @@ struct DebugScreens {
         if let page, let route = routes[page] { return workout.push(route) }
         guard let routine = await firstRoutine() else { return }
         let day = routine.days.first
+        if page == "live-rest", let day { return await restAfterTwoSets(routine: routine, day: day.id) }
         switch page {
         case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
@@ -127,6 +128,21 @@ struct DebugScreens {
             }
         case "summary", "summary-share": await finishWorkout(routine: routine)
         default: break
+        }
+    }
+
+    /// Two sets done and the rest running, with the weights the history suggests.
+    @MainActor
+    private func restAfterTwoSets(routine: RoutineSnapshot, day: UUID) async {
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+        await presenter.start(routineId: routine.id, dayId: day, container: container)
+        for _ in 0..<2 {
+            try? await Task.sleep(for: .seconds(1))
+            if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
+        }
+        for _ in 0..<20 {
+            if presenter.model?.rest.showsPermissionPrimer == true { presenter.model?.rest.declinePrimer() }
+            try? await Task.sleep(for: .milliseconds(100))
         }
     }
 

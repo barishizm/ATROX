@@ -53,6 +53,12 @@ struct CoachRootView: View {
             }
             model = made
             await made.start()
+            #if DEBUG
+            if DebugShowcase.isOn, DebugScreens.requested == "coach" {
+                made.draft = DebugShowcase.question
+                made.send()
+            }
+            #endif
         }
     }
 }

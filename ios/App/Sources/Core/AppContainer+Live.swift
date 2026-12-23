@@ -121,6 +121,7 @@ extension AppContainer {
     /// `-uitest-demo-history`: the twelve-week demo training behind the seeded profile, for the screen tour.
     private func seedUITestHistory(in store: ModelContainer, userId: UUID) async {
         do {
+            if DebugShowcase.isOn { try await DebugShowcase.seed(store, userId: userId) }
             try await TrainingFixtures.seed(store, userId: userId)
             let routines = SwiftDataRoutineRepository(modelContainer: store)
             let arms = try await routines.create(name: "Arms", notes: nil, userId: userId)
