@@ -86,7 +86,7 @@ select is((select string_agg(s.weight_kg::text || 'x' || s.reps, ',' order by we
            join public.workout_exercises we on we.workout_id = w.id
            join public.sets s on s.workout_exercise_id = we.id
            where w.id = '70000000-0000-0000-0000-00000000000a'),
-          '60.00x10,100.25x5,0.00x12', 'workout tree reads back in position order');
+          '60.000x10,100.250x5,0.000x12', 'workout tree reads back in position order');
 select is((select count(*)::int from public.routine_exercises where routine_day_id = '61000000-0000-0000-0000-00000000000a'), 3,
           'routine tree reads back');
 select is((select updated_at > created_at - interval '1 second' from public.sets where id = '72000000-0000-0000-0000-00000000000a'), true,
