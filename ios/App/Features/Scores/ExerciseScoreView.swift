@@ -16,6 +16,7 @@ struct ExerciseScoreView: View {
     @State private var lockedFeature: ProFeature?
     @State private var goals: GoalsModel?
     @State private var editsGoal = false
+    @State private var addsWeight = false
 
     var body: some View {
         Group {
@@ -35,6 +36,7 @@ struct ExerciseScoreView: View {
         .howItWorksButton()
         .sheet(item: $lockedFeature) { feature in PaywallSheet(feature: feature) }
         .task { await prepare() }
+        .onChange(of: container.dataRevision) { Task { await model?.load() } }
         .screenIdentifier("exercise-score-root")
     }
 
@@ -304,7 +306,10 @@ struct ExerciseScoreView: View {
         return MascotState(
             pose: insight.notScorable == .noData ? .flex : .cool, title: LocalizedStringKey.dynamic("scorescreen.empty.\(key).title"),
             message: LocalizedStringKey.dynamic("scorescreen.empty.\(key).message")
-        )
+        ) {
+            if key == "noData" { AddSetButton(exerciseID: exerciseID) }
+        }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("score-empty")
     }
 
@@ -314,10 +319,17 @@ struct ExerciseScoreView: View {
         case .noBodyweight: "noBodyweight"
         case .noModel: "noModel"
         }
-        return EmptyState(
-            systemImage: "person.crop.circle.badge.questionmark", title: LocalizedStringKey.dynamic("scorescreen.unavailable.\(key).title"),
-            message: LocalizedStringKey.dynamic("scorescreen.unavailable.\(key).message")
-        )
+        return VStack(spacing: Spacing.lg) {
+            EmptyState(
+                systemImage: "person.crop.circle.badge.questionmark", title: LocalizedStringKey.dynamic("scorescreen.unavailable.\(key).title"),
+                message: LocalizedStringKey.dynamic("scorescreen.unavailable.\(key).message")
+            )
+            if reason == .noBodyweight {
+                PrimaryButton("measurements.add", systemImage: "plus") { addsWeight = true }
+                    .padding(.horizontal, Spacing.lg).accessibilityIdentifier("score-add-weight")
+                    .sheet(isPresented: $addsWeight) { NavigationStack { AnalysisMeasurementsView(adding: true) } }
+            }
+        }
     }
 
     // MARK: Loading

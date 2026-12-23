@@ -42,7 +42,7 @@ struct PersonProfileView: View {
         case .notFound:
             EmptyState(systemImage: "person.slash", title: "social.invite.notfound.title", message: "social.invite.notfound")
         case .needsProfile:
-            VStack { if let social { SocialJoinCard(model: social).padding(Spacing.md) }; Spacer() }
+            Group { if let social { SocialProfileForm(model: social, isNew: true, isEmbedded: true) } else { LoadingState() } }
                 .task(id: social?.phase) {
                     guard let social else { return }
                     await social.load()
@@ -122,9 +122,9 @@ struct PersonProfileView: View {
             .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
             .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(isNew ? DSColor.accentFill : DSColor.surface, in: Capsule())
-            .overlay { if !isNew { Capsule().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
-            .contentShape(Capsule())
+            .background(isNew ? DSColor.accentFill : DSColor.surface, in: DSButtonShape())
+            .overlay { if !isNew { DSButtonShape().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
+            .contentShape(DSButtonShape())
         }
         .buttonStyle(PressScaleStyle())
         .disabled(model.isBusy)

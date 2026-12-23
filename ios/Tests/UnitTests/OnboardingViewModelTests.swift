@@ -26,11 +26,36 @@ struct OnboardingViewModelTests {
         let consentRepository: SwiftDataConsentRepository
         let workouts: SwiftDataWorkoutRepository
         let userId: UUID
+
+        /// Answers every question up to `step` (which stays open) the way a person would; `change` gets a word in before a
+        /// step is left.
+        @MainActor
+        func walk(to step: OnboardingStep, change: (OnboardingViewModel) -> Void = { _ in }) async {
+            for _ in OnboardingStep.allCases where model.step != step {
+                switch model.step {
+                case .name: model.firstName = "Ada"
+                case .birthDate: model.setBirthDate(OnboardingViewModelTests.date(1995, 3, 2))
+                case .sex: model.setSex(.male)
+                case .goal: model.setGoal(.strength)
+                case .experience: model.setExperience(.twoToFiveYears)
+                case .equipment: model.setEquipment(.fullGym)
+                default: break
+                }
+                change(model)
+                switch model.step {
+                case .terms: await model.acceptLegal()
+                case .contribution: await model.decideContribution(false)
+                case .result, .program, .account: model.leave(model.step)
+                default: await model.advance()
+                }
+            }
+        }
     }
 
     static func harness(
         userId: UUID = UUID(), defaults: UserDefaults? = nil, locale: Locale = Locale(identifier: "tr_TR"),
-        health: any HealthService = UnavailableHealthService(), asksBestSets: Bool = false
+        health: any HealthService = UnavailableHealthService(), asksBestSets: Bool = false,
+        offersProgram: Bool = false, offersAccount: Bool = false
     ) throws -> Harness {
         let defaults = defaults ?? UserDefaults(suiteName: "onboarding-tests-\(UUID().uuidString)")!
         let container = try DataStore.inMemory()
@@ -42,7 +67,7 @@ struct OnboardingViewModelTests {
         let model = OnboardingViewModel(
             userId: userId, store: store, profiles: profiles, measurements: measurements,
             consents: ConsentService(repository: consentRepository), health: health,
-            workouts: workouts, asksBestSets: asksBestSets,
+            workouts: workouts, asksBestSets: asksBestSets, offersProgram: offersProgram, offersAccount: offersAccount,
             deviceLocale: locale, localeCode: "tr", now: { today }, calendar: calendar
         )
         return Harness(
@@ -100,12 +125,12 @@ struct OnboardingViewModelTests {
         #expect(!env.model.canAdvance)
         env.model.setSex(.male)
         await env.model.advance()
-        #expect(env.model.step == .units)
-        await env.model.advance()
-        #expect(env.model.step == .body)
+        #expect(env.model.step == .body, "the unit is chosen there, not on a page of its own")
+        #expect(env.model.isMovingForward)
         env.model.back()
-        #expect(env.model.step == .units)
-        #expect(env.model.canGoBack)
+        #expect(env.model.step == .sex)
+        #expect(env.model.canGoBack && !env.model.isMovingForward)
+        #expect(env.model.canAdvance, "the answer is still there")
     }
 
     @Test func progressGrowsAcrossQuestions() async throws {
@@ -152,10 +177,7 @@ struct OnboardingViewModelTests {
 
     @Test func heightAndWeightBoundsAreEnforced() async throws {
         let env = try Self.harness()
-        env.model.firstName = "Ada"
-        env.model.setSex(.male)  // the sex step is mandatory
-        for _ in 0..<4 { await env.model.advance() }
-        #expect(env.model.step == .body)
+        await env.walk(to: .body)
         env.model.setHeight(cm: 99)
         #expect(!env.model.canAdvance)
         env.model.setHeight(cm: 180)
@@ -165,34 +187,36 @@ struct OnboardingViewModelTests {
         #expect(env.model.canAdvance)
     }
 
-    /// A new draft starts metric whatever the device region; the picker on the body screen switches it.
-    @Test func unitSystemStartsMetricWhateverTheDeviceRegion() throws {
-        #expect(try Self.harness(locale: Locale(identifier: "en_US")).model.draft.unitSystem == .metric)
+    /// The unit is not a question of its own: it starts with the region's, one touch on the body page changes it.
+    @Test func unitSystemStartsWithTheDeviceRegion() throws {
+        #expect(try Self.harness(locale: Locale(identifier: "en_US")).model.draft.unitSystem == .imperial)
         #expect(try Self.harness(locale: Locale(identifier: "tr_TR")).model.draft.unitSystem == .metric)
     }
 
     // MARK: Saving
 
-    @Test func finishingSavesProfileAndWeightInMetricStorage() async throws {
+    /// Nothing personal is written before the terms are accepted; afterwards everything is there, in metric storage.
+    @Test func answersAreSavedWithTheConsentAndNotBefore() async throws {
         let env = try Self.harness()
-        env.model.firstName = "Ada"
-        env.model.lastName = "Lovelace"
-        await env.model.advance()
-        env.model.setBirthDate(Self.date(1995, 3, 2))
-        await env.model.advance()
-        env.model.setSex(.female)
-        await env.model.advance()
-        env.model.setUnitSystem(.imperial)
-        await env.model.advance()
-        // 5′10″ and 150 lb, entered in imperial, are stored as cm / kg.
-        env.model.setHeight(cm: LengthFormat.centimeters(feet: 5, inches: 10))
-        env.model.setWeight(kg: WeightUnit.pounds.kilograms(from: 150))
-        await env.model.advance()
+        await env.walk(to: .terms) { model in
+            switch model.step {
+            case .sex: model.setSex(.female)
+            case .body:
+                // 5′10″ and 150 lb, entered in imperial, are stored as cm / kg.
+                model.setUnitSystem(.imperial)
+                model.setHeight(cm: LengthFormat.centimeters(feet: 5, inches: 10))
+                model.setWeight(kg: WeightUnit.pounds.kilograms(from: 150))
+            default: break
+            }
+        }
+        #expect(try await env.profiles.profile(userId: env.userId) == nil)
+        #expect(try await env.measurements.latest(userId: env.userId) == nil)
 
-        #expect(env.model.step == .experience)
+        await env.model.acceptLegal()
+        #expect(env.model.step == .contribution)
         let profile = try #require(try await env.profiles.profile(userId: env.userId)).input
         #expect(profile.firstName == "Ada")
-        #expect(profile.lastName == "Lovelace")
+        #expect(profile.lastName == nil)
         #expect(profile.sex == .female)
         #expect(profile.unitSystem == .imperial)
         #expect(profile.locale == "tr")
@@ -203,22 +227,38 @@ struct OnboardingViewModelTests {
         #expect(weight.source == .manual)
     }
 
-    @Test func emptyLastNameAndRetrySaveOneMeasurementOnly() async throws {
+    /// Going back, changing an answer and accepting again: the profile follows, the weigh-in of the day stays one.
+    @Test func aChangedAnswerIsSavedAgainWithoutASecondMeasurement() async throws {
         let env = try Self.harness()
-        env.model.firstName = "Ada"
-        await env.model.advance()
-        env.model.setBirthDate(Self.date(1995, 3, 2))
-        env.model.setSex(.male)  // the sex step is mandatory
-        for _ in 0..<3 { await env.model.advance() }
-        await env.model.advance()  // save
-        #expect(env.model.step == .experience)
-        #expect(try await env.profiles.profile(userId: env.userId)?.input.lastName == nil)
+        await env.walk(to: .contribution)
+        while env.model.step != .body { env.model.back() }
+        env.model.setWeight(kg: 91)
+        await env.walk(to: .contribution)
+        let all = try await env.measurements.all(userId: env.userId)
+        #expect(all.count == 1 && all[0].input.weightKg == 91)
+    }
 
-        // Saving the same day again (retry after a failure): the measurement is updated, not duplicated.
+    /// The surname is no longer asked; one that is already in the profile is not lost.
+    @Test func anExistingLastNameIsKept() async throws {
+        let env = try Self.harness()
+        await env.walk(to: .contribution)
+        var profile = try #require(try await env.profiles.profile(userId: env.userId)).input
+        profile.lastName = "Lovelace"
+        try await env.profiles.upsert(profile, userId: env.userId)
         env.model.back()
+        await env.model.acceptLegal()
+        #expect(try await env.profiles.profile(userId: env.userId)?.input.lastName == "Lovelace")
+    }
+
+    /// Not wanting to say it is an answer, and Apple Health does not overrule it.
+    @Test func theSexCanBeLeftOpen() async throws {
+        let env = try Self.harness()
+        await env.walk(to: .sex)
+        #expect(!env.model.canAdvance, "an untouched question has no answer")
+        env.model.setSex(.unspecified)
+        #expect(env.model.canAdvance)
         await env.model.advance()
-        #expect(env.model.step == .experience)
-        #expect(try await env.measurements.all(userId: env.userId).count == 1)
+        #expect(env.model.step == .body)
     }
 
     // MARK: Resume
@@ -233,11 +273,11 @@ struct OnboardingViewModelTests {
         await first.model.advance()
         first.model.setSex(.male)
         await first.model.advance()
-        #expect(first.model.step == .units)
+        #expect(first.model.step == .body)
 
         // "App killed": a new model over the same stored draft.
         let second = try Self.harness(userId: userId, defaults: defaults)
-        #expect(second.model.step == .units)
+        #expect(second.model.step == .body)
         #expect(second.model.draft.firstName == "Ada")
         #expect(second.model.draft.birthDate == Self.date(1995, 3, 2))
         #expect(second.model.draft.sex == .male)
@@ -252,5 +292,38 @@ struct OnboardingViewModelTests {
         let otherEnv = try Self.harness(defaults: defaults)
         #expect(otherEnv.model.step == .name)
         #expect(otherEnv.model.draft.firstName.isEmpty)
+    }
+
+    // MARK: Drafts of earlier versions
+
+    /// Versions before this one asked the experience before the goal and had a page for the unit.
+    @Test func anOldDraftResumesAtTheFirstOpenQuestion() {
+        var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.birthDate = Self.date(1995, 3, 2)
+        draft.sex = .male
+        draft.step = .units
+        #expect(draft.resumeStep == .body)
+        draft.step = .experience
+        #expect(draft.resumeStep == .goal, "the goal comes first now")
+        draft.goal = .strength
+        #expect(draft.resumeStep == .experience)
+        draft.step = .terms
+        #expect(draft.resumeStep == .experience, "a skipped question is asked before the consents")
+    }
+
+    @Test func aDraftWithoutTheNewFieldsStillLoads() throws {
+        let userId = UUID()
+        let defaults = UserDefaults(suiteName: "onboarding-old-\(UUID().uuidString)")!
+        var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.weeklyFrequency = 4
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        for key in ["trainingDays", "focusMuscles", "hasProgram", "declinesSex"] { json.removeValue(forKey: key) }
+        json["goals"] = ["strength", "fat_loss"]
+        defaults.set(try JSONSerialization.data(withJSONObject: json), forKey: "onboarding.draft.\(userId.uuidString)")
+        let model = try Self.harness(userId: userId, defaults: defaults).model
+        #expect(model.firstName == "Ada")
+        #expect(model.trainingDays.count == 4 && model.focusMuscles.isEmpty && !model.hasProgram)
     }
 }

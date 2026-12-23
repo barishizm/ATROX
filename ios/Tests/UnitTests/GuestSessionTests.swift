@@ -107,6 +107,37 @@ import UIKit
         #expect(fixture.container.sync?.userId == account.id)
     }
 
+    /// The offer on the last page of the setup: the answers move along, and the account goes on where the guest stood.
+    @Test func anAccountMadeOnTheLastPageTakesTheDraftAlong() async throws {
+        let fixture = try Fixture()
+        await fixture.container.root.start()
+        fixture.container.startGuest()
+        let id = try #require(fixture.container.guest?.userId)
+        let drafts = UserDefaultsOnboardingDraftStore(defaults: fixture.defaults)
+        var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.step = .account
+        drafts.save(draft, userId: id)
+        let account = try await fixture.auth.signInWithApple()
+        await fixture.container.resolveGuestLink()
+        #expect(fixture.container.root.state == .needsOnboarding)
+        #expect(drafts.load(userId: account.id)?.step == .account)
+        #expect(drafts.load(userId: id) == nil)
+        await fixture.follow()
+        #expect(drafts.load(userId: account.id)?.step == .account, "ending the guest's session leaves the new owner's answers")
+        await fixture.container.signOut()
+        #expect(drafts.load(userId: account.id) == nil, "a real sign-out does not")
+    }
+
+    /// The birth date can be corrected after the terms were accepted: someone under 16 leaves nothing behind.
+    @Test func aBlockedGuestLeavesNoRows() async throws {
+        let (fixture, id) = try await started()
+        #expect(try await fixture.workouts(id) == 1)
+        await fixture.container.eraseBlockedGuest()
+        #expect(try await fixture.workouts(id) == 0)
+        #expect(fixture.container.isGuest, "the date can still be corrected")
+    }
+
     @Test func anAccountInUseAsksFirst() async throws {
         let (fixture, id) = try await started()
         let account = AuthUser(id: UUID(), email: "a@b.co", isEmailConfirmed: true, onboardingComplete: true)

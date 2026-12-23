@@ -11,6 +11,8 @@ enum DeepLink: Equatable, Sendable {
     case weeklySummary
     /// A widget, control or Shortcut asks to start this program day (P096).
     case startWorkout(routineId: UUID, dayId: UUID)
+    /// The rest is over: back to the workout in progress.
+    case resumeWorkout
 
     /// Where universal links live (`APP_LINK_HOST` in the xcconfig files) and the app's own scheme.
     struct Configuration: Equatable, Sendable {
@@ -58,6 +60,7 @@ enum DeepLink: Equatable, Sendable {
         case "coach": self = .tab(.coach)
         case "profile": self = .tab(.profile)
         case "weekly": self = .weeklySummary
+        case "resume": self = .resumeWorkout
         case "start":
             // atrox://start/<routine uuid>/<day uuid>
             guard parts.count == 3, let routine = UUID(uuidString: parts[1]), let day = UUID(uuidString: parts[2]) else { return nil }
@@ -72,6 +75,7 @@ enum DeepLink: Equatable, Sendable {
         case .friendInvite(let name): URL(string: "\(scheme)://u/\(name)")
         case .tab(let tab): URL(string: "\(scheme)://\(tab.rawValue)")
         case .weeklySummary: URL(string: "\(scheme)://weekly")
+        case .resumeWorkout: URL(string: "\(scheme)://resume")
         case .startWorkout(let routine, let day): URL(string: "\(scheme)://start/\(routine.uuidString)/\(day.uuidString)")
         }
     }

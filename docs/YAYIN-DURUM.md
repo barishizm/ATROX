@@ -2,7 +2,7 @@
 
 - Başlangıç: `1797982217` (2026-12-23 01:30 EET)
 - Dal: `claude/release-mission` (origin/main c8a822d üzerinden)
-- Higgsfield: başlangıç kredisi 74,83; üst sınır 37,4. Harcanan: 0
+- Higgsfield: başlangıç kredisi 74,83; üst sınır 37,4. Harcanan: 6 (kurulumun 12 fotoğrafı, 23 Aralık 2026)
 - "Önce" görüntüleri: `docs/yayin/once/` (43 ekran, iPhone 14, EN, koyu)
 
 ## Bitiş raporu
@@ -11,7 +11,7 @@ Süre kanıtı: başlangıç `1797982217` (01:30 EET). `date` çıktısı `Wed D
 (12 saat) geçti.
 
 Bütün iş taslak PR'da: https://github.com/barishizm/ATROX/pull/138 (`claude/release-mission`). `main`'e birleştirilmedi, sunucuya
-ve mağazaya hiçbir şey gönderilmedi. Higgsfield harcaması: 0 kredi.
+ve mağazaya hiçbir şey gönderilmedi. Higgsfield harcaması o görevde 0 kredi.
 
 ### Yapılanlar
 
@@ -175,3 +175,5 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
   yazıda iki satıra taşan düğme metni ortalandı.
 - 683–720. dk Ödül hesabı ana iş parçacığından alındı. CI'da erişilebilirlik denetiminin bulduğu skorsuz profil kartı düzeltildi. Rapor
   yazıldı.
+- 23 Aralık 2026, ayrı görev (`GOREV-AKISLAR.md`): bütün akışlar elden geçirildi, dal `claude/flows-rebuild`, taslak PR 139. Rapor:
+  `docs/yayin/AKISLAR-RAPORU.md`.

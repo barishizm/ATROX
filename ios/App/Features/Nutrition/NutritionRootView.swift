@@ -14,7 +14,8 @@ struct NutritionRootView: View {
     @State private var pageIndex: Int? = 0
     @State private var showsCalendar = false
     @State private var showsStreak = false
-    @State private var showsQuiz = false
+    @State private var showsPlan = false
+    @State private var showsKitchen = false
     @State private var recipes: RecipesModel?
     @State private var detailMeal: MealType?
     @State private var unavailable = false
@@ -35,9 +36,17 @@ struct NutritionRootView: View {
         .task(id: DiaryReload(data: container.dataRevision, unit: container.unitRevision)) { await model?.load() }
         .onChange(of: container.healthEnergyRevision) { Task { await model?.reloadBurned() } }
         .sheet(item: $sheet) { sheet in sheetContent(sheet) }
-        .fullScreenCover(isPresented: $showsQuiz) {
+        .fullScreenCover(isPresented: $showsPlan) {
             if let model, let profile = model.profile {
-                NutritionOnboardingView(model: model, profile: profile) { showsQuiz = false }
+                NutritionPlanView(model: model, profile: profile) { showsPlan = false }
+            }
+        }
+        .sheet(isPresented: $showsKitchen) {
+            if let model {
+                KitchenPreferencesSheet(current: NutritionPreferences.load(userId: model.userId)) { answers in
+                    answers.save(userId: model.userId)
+                    recipes?.refresh(preferences: answers, now: model.now(), calendar: model.calendar)
+                }
             }
         }
         .sheet(isPresented: $showsCalendar) {
@@ -59,13 +68,12 @@ struct NutritionRootView: View {
     @ViewBuilder
     private func recipesTab(_ model: NutritionModel) -> some View {
         if let recipes {
-            RecipesView(model: recipes, nutrition: model, onQuiz: model.profile == nil ? nil : { showsQuiz = true })
+            RecipesView(model: recipes, nutrition: model, onKitchen: { showsKitchen = true })
                 .task {
                     await container.refreshAdmin()
                     await recipes.loadRemote()
                 }
-                .task(id: showsQuiz) {
-                    // Picks up the kitchen answers again after the quiz closes.
+                .task {
                     recipes.refresh(preferences: NutritionPreferences.load(userId: model.userId), now: model.now(), calendar: model.calendar)
                 }
         } else {
@@ -101,7 +109,10 @@ struct NutritionRootView: View {
     }
 
     /// The diary is a stack of full-height blocks, like short videos: swipe up for the next one.
-    private var block: DiaryBlock { DiaryBlock.allCases[min(pageIndex ?? 0, DiaryBlock.allCases.count - 1)] }
+    private var block: DiaryBlock {
+        let blocks = model?.blocks ?? DiaryBlock.allCases
+        return blocks[min(pageIndex ?? 0, blocks.count - 1)]
+    }
 
     @ViewBuilder
     private func pager(_ model: NutritionModel) -> some View {
@@ -112,7 +123,7 @@ struct NutritionRootView: View {
             GeometryReader { proxy in
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 0) {
-                        ForEach(Array(DiaryBlock.allCases.enumerated()), id: \.offset) { index, item in
+                        ForEach(Array(model.blocks.enumerated()), id: \.offset) { index, item in
                             blockPage(item, index: index, model)
                                 .frame(height: proxy.size.height)
                                 .id(index)
@@ -142,7 +153,9 @@ struct NutritionRootView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .frame(maxHeight: .infinity)
-            DiaryNextStrip(block: item) { withMotion(DSMotion.move) { pageIndex = item.isLast ? index - 1 : index + 1 } }
+            let isLast = index == model.blocks.count - 1
+            let target = isLast ? index - 1 : index + 1
+            DiaryNextStrip(next: model.blocks[target], goesBack: isLast) { withMotion(DSMotion.move) { pageIndex = target } }
         }
         .environment(\.diaryTint, item.tint)
     }
@@ -159,9 +172,10 @@ struct NutritionRootView: View {
 
     private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
         VStack(spacing: Spacing.sm + 4) {
-            NutritionSummaryCard(model: model, onTarget: { setTarget(model) }, compact: compact)
+            NutritionSummaryCard(
+                model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, onCheckIn: { sheet = .checkIn }, compact: compact
+            )
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
-            if let left = model.analysesLeft { quotaChip(left) }
         }
     }
 
@@ -174,20 +188,12 @@ struct NutritionRootView: View {
         Text(verbatim: model.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale)))
     }
 
-    private func quotaChip(_ left: Int) -> some View {
-        HStack(spacing: Spacing.xs) {
-            Image(systemName: "sparkles").accessibilityHidden(true)
-            Text(verbatim: "\(left)")
-            Text("nutrition.quota.left")
-        }
-        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-    }
-
     private var optionsMenu: some View {
         Menu {
-            Button { if let model { setTarget(model) } } label: { Label("nutrition.target.set", systemImage: "target") }
+            if model?.profile != nil { Button { showsPlan = true } label: { Label("nutrition.target.set", systemImage: "target") } }
+            if model?.canCheckIn == true { Button { sheet = .checkIn } label: { Label("nutrition.checkin.title", systemImage: "calendar.badge.checkmark") } }
             Button { sheet = .sources } label: { Label("nutrition.sources.link", systemImage: "books.vertical") }
-            if model?.profile != nil { Button { showsQuiz = true } label: { Label("nutrition.quiz.restart", systemImage: "list.bullet.clipboard") } }
+            Button { showsKitchen = true } label: { Label("nutrition.kitchen.title", systemImage: "frying.pan") }
             if consent?.isGranted == true {
                 Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
             }
@@ -209,19 +215,19 @@ struct NutritionRootView: View {
             }
         case .manual(let entry):
             ManualFoodView(
-                editing: entry, meal: nil, onDelete: entry.map { entry in { await model?.delete(id: entry.id) ?? false } },
+                editing: entry, meal: nil, onDelete: entry.map { entry in { await model?.remove(entry) ?? false } },
                 onSave: { input in
                     if let entry { return await model?.update(id: entry.id, with: input) ?? false }
                     return await model?.save(input) ?? false
                 },
                 onClose: { self.sheet = nil }
             )
-        case .target:
-            NutritionTargetSetupView(
-                profile: model?.profile, current: model?.target, onSave: { await model?.setTarget($0) ?? false }, onClose: { self.sheet = nil }
-            )
         case .fastPlan: FastPlanSheet { await model?.startFast(hours: $0, label: $1) ?? false }
         case .sources: NutritionSourcesSheet()
+        case .targetChange:
+            if let model { TargetChangeSheet(model: model) }
+        case .checkIn:
+            if let model { CheckInView(model: model) }
         }
     }
 
@@ -235,16 +241,6 @@ struct NutritionRootView: View {
         model = made
         await made.load()
     }
-
-    /// The first target is worked out from a few questions, asked when the person reaches for it: they have just
-    /// answered a dozen to get in, and most opened the app to train. Later changes go to the numbers directly.
-    private func setTarget(_ model: NutritionModel) {
-        if model.target == nil, model.profile != nil, !NutritionPreferences.quizFinished(userId: model.userId) {
-            showsQuiz = true
-        } else {
-            sheet = .target
-        }
-    }
 }
 
 struct AnalyzeLaunch: Identifiable {
@@ -255,16 +251,16 @@ struct AnalyzeLaunch: Identifiable {
 enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
-    case target
-    case fastPlan, sources
+    case fastPlan, sources, targetChange, checkIn
 
     var id: String {
         switch self {
         case .addFood(let meal): "add-food-\(meal.rawValue)"
         case .manual(let entry): "manual-\(entry?.id.uuidString ?? "new")"
-        case .target: "target"
         case .fastPlan: "fast-plan"
         case .sources: "sources"
+        case .targetChange: "target-change"
+        case .checkIn: "check-in"
         }
     }
 }

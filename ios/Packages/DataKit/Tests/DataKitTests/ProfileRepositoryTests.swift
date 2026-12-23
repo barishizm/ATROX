@@ -101,3 +101,54 @@ import Testing
         await #expect(throws: DataError.invalidValue("weeklyFrequency")) { try await repo.upsert(input, userId: testUser) }
     }
 }
+
+/// Focus muscles and training weekdays (V12): on the device now, on the server once its columns exist.
+@Suite struct TrainingPlanAnswerTests {
+    private func input() -> ProfileInput {
+        var input = DataFixtures.profileInput()
+        input.focusMuscles = ["glutes", "lats"]
+        input.trainingDays = [2, 4, 7]
+        return input
+    }
+
+    @Test func bothAnswersAreStoredAndReadBack() async throws {
+        let repo = SwiftDataProfileRepository(modelContainer: try DataStore.inMemory())
+        let saved = try await repo.upsert(input(), userId: testUser)
+        #expect(saved.input.focusMuscles == ["glutes", "lats"])
+        #expect(saved.input.trainingDays == [2, 4, 7])
+    }
+
+    @Test func onlyColumnsTheServerHasAreSent() throws {
+        var input = self.input()
+        input.lastName = nil
+        let sent = try SyncCoding.encode(UserProfile(userId: testUser, input: input).makeDTO())
+        #expect(sent.keys.contains("focus_muscles") == ServerSchema.hasTrainingPlanColumns)
+        #expect(sent.keys.contains("training_days") == ServerSchema.hasTrainingPlanColumns)
+        #expect(sent["last_name"] == .null, "a known column that is empty is still cleared")
+    }
+
+    /// Between the migration and the release that sends the answers, the server answers with empty columns.
+    @Test func aServerRowDoesNotEmptyAnswersThatWereNeverSent() {
+        let row = UserProfile(userId: testUser, input: input())
+        var answer = row.makeDTO()
+        answer.focusMuscles = []
+        answer.trainingDays = []
+        answer.weeklyFrequency = 5
+        row.apply(answer)
+        #expect(row.weeklyFrequency == 5)
+        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7])
+        answer.focusMuscles = nil
+        answer.trainingDays = nil
+        row.apply(answer)
+        #expect(row.focusMuscles == ["glutes", "lats"] && row.trainingDays == [2, 4, 7], "a server without the columns")
+    }
+
+    @Test func aWeekGrowsAndShrinksAroundTheKnownDays() {
+        #expect(TrainingWeek.resized([2, 4, 7], to: 3) == [2, 4, 7])
+        #expect(TrainingWeek.resized([2, 4, 7], to: 5).count == 5)
+        #expect(Set(TrainingWeek.resized([2, 4, 7], to: 5)).isSuperset(of: [2, 4, 7]))
+        #expect(Set([2, 4, 7]).isSuperset(of: TrainingWeek.resized([2, 4, 7], to: 2)))
+        #expect(TrainingWeek.resized([2, 4, 7], to: 7) == TrainingWeek.order)
+        #expect(TrainingWeek.resized([], to: 4).isEmpty, "never asked")
+    }
+}

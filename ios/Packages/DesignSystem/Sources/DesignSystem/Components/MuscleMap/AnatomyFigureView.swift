@@ -13,6 +13,8 @@ public struct AnatomyFigureView: View {
     private let intensities: [Muscle: Double]
     private let levels: [Muscle: ScoreLevel]?
     private let selected: Muscle?
+    /// The figure answers a question: a muscle is picked or it is not, there is no share to read out.
+    private let picks: Set<Muscle>?
     private let onSelect: ((Muscle) -> Void)?
 
     @Environment(\.locale) private var locale
@@ -22,6 +24,7 @@ public struct AnatomyFigureView: View {
     public init(intensities: [Muscle: Double], selected: Muscle? = nil, onSelect: ((Muscle) -> Void)? = nil) {
         self.intensities = intensities
         levels = nil
+        picks = nil
         self.selected = selected
         self.onSelect = onSelect
     }
@@ -30,7 +33,17 @@ public struct AnatomyFigureView: View {
     public init(levels: [Muscle: ScoreLevel], selected: Muscle? = nil, onSelect: ((Muscle) -> Void)? = nil) {
         intensities = [:]
         self.levels = levels
+        picks = nil
         self.selected = selected
+        self.onSelect = onSelect
+    }
+
+    /// Any number of muscles to pick by touching them.
+    public init(picked: Set<Muscle>, onSelect: @escaping (Muscle) -> Void) {
+        intensities = Dictionary(uniqueKeysWithValues: picked.map { ($0, 1) })
+        levels = nil
+        picks = picked
+        selected = nil
         self.onSelect = onSelect
     }
 
@@ -125,7 +138,7 @@ public struct AnatomyFigureView: View {
                         .accessibilityLabel(Text(muscle.localizedName(locale: locale)))
                         .accessibilityValue(Text(accessibilityValue(muscle)))
                         .accessibilityAddTraits(onSelect == nil ? [] : .isButton)
-                        .accessibilityAddTraits(selected == muscle ? .isSelected : [])
+                        .accessibilityAddTraits(selected == muscle || picks?.contains(muscle) == true ? .isSelected : [])
                         .accessibilityAction { onSelect?(muscle) }
                 }
             }
@@ -134,6 +147,7 @@ public struct AnatomyFigureView: View {
     }
 
     private func accessibilityValue(_ muscle: Muscle) -> String {
+        guard picks == nil else { return "" }
         guard let levels else { return MuscleMapView.accessibilityValue(for: [muscle], intensities: intensities, locale: locale) }
         return levels[muscle].map { $0.localizedName(locale: locale) } ?? ""
     }

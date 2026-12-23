@@ -29,15 +29,11 @@ enum DiaryBlock: String, CaseIterable, Identifiable {
         case .fasting: "nutrition.block.fasting"
         }
     }
+}
 
-    var isLast: Bool { self == Self.allCases.last }
-
-    /// What the strip points at: the next block, or for the last one (the diary does not loop) the block above it.
-    var target: DiaryBlock {
-        let all = Self.allCases
-        let index = all.firstIndex(of: self)!
-        return isLast ? all[index - 1] : all[index + 1]
-    }
+extension NutritionModel {
+    /// Fasting is not offered to someone who is still growing; a fast that is running already can be ended.
+    var blocks: [DiaryBlock] { profile?.isMinor == true && activeFast == nil ? [.calories, .water] : DiaryBlock.allCases }
 }
 
 private struct DiaryTintKey: EnvironmentKey {
@@ -52,16 +48,17 @@ extension EnvironmentValues {
     }
 }
 
-/// The centred strip at the bottom of every block: what the next swipe brings, in that block's colour.
+/// The centred strip at the bottom of every block: what the next swipe brings, in that block's colour. The diary does not
+/// loop, so the last block points back up.
 struct DiaryNextStrip: View {
-    let block: DiaryBlock
+    let next: DiaryBlock
+    let goesBack: Bool
     let onTap: () -> Void
 
     var body: some View {
-        let next = block.target
         Button(action: onTap) {
             VStack(spacing: Spacing.xxs) {
-                Image(systemName: block.isLast ? "chevron.compact.up" : "chevron.compact.down")
+                Image(systemName: goesBack ? "chevron.compact.up" : "chevron.compact.down")
                     .font(.title3.weight(.semibold)).accessibilityHidden(true)
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: next.symbol).accessibilityHidden(true)
@@ -96,7 +93,7 @@ struct DiaryActionButton: View {
         Button(action: action) {
             Text(title).font(DSFont.headline).foregroundStyle(DSColor.onHighlight)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                .background(tint, in: Capsule())
+                .background(tint, in: DSButtonShape())
         }
         .buttonStyle(.plain)
     }

@@ -26,59 +26,73 @@ final class AuthFlowUITests: XCTestCase {
     }
 
     @MainActor
-    func testIntroLeadsToRegisterAndSwitchesToLogIn() throws {
-        let app = XCUIApplication()
-        app.launchArguments += ["-uitest-fake-auth", "-uitest-auth-intro", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-        // Full-bleed intro: "Tap to next" on the first two pages, "Get started" on the last.
-        let next = app.buttons["welcome-next"]
-        XCTAssertTrue(next.waitForExistence(timeout: 45))
-        XCTAssertTrue(app.buttons["welcome-skip"].exists)
-        XCTAssertFalse(app.buttons["welcome-continue"].exists)
-        next.tap()
-        XCTAssertTrue(next.waitForExistence(timeout: 5))
-        next.tap()
-        let start = app.buttons["welcome-continue"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["welcome-skip"].exists)
-        start.tap()
-        // Register form first; the bottom link turns the same screen into the log-in form.
-        XCTAssertTrue(app.descendants(matching: .any)["auth-account-signup"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.textFields["auth-email-field"].exists)
-        app.buttons["auth-switch-mode"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["auth-account-signin"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["auth-forgot"].exists)
-    }
-
-    /// The way a new person really goes: introduction, "Get started", and on without an account.
-    @MainActor
-    func testANewPersonCanGoOnWithoutAnAccount() throws {
+    private func launchWelcome() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-uitest-fake-auth", "-uitest-auth-intro", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let skip = app.buttons["welcome-skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 15), app.debugDescription)
-        skip.tap()
-        let start = app.buttons["welcome-continue"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        return app
+    }
+
+    /// The first screen answers the question it asks: another weight on the ruler is another place in the crowd.
+    @MainActor
+    func testTheRulerOfTheWelcomeScreenMovesTheScore() throws {
+        let app = launchWelcome()
+        let text = app.staticTexts["welcome-example"]
+        XCTAssertTrue(text.waitForExistence(timeout: 45), app.debugDescription)
+        let before = text.label
+        let ruler = app.descendants(matching: .any)["welcome-ruler"].firstMatch
+        XCTAssertTrue(ruler.exists, app.debugDescription)
+        ruler.swipeLeft()
+        let changed = expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: text)
+        wait(for: [changed], timeout: 5)
+    }
+
+    /// The way a new person really goes: one touch and the first question is there, no account asked.
+    @MainActor
+    func testANewPersonStartsWithoutAnAccount() throws {
+        let app = launchWelcome()
+        let start = app.buttons["welcome-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 45), app.debugDescription)
+        XCTAssertTrue(start.isHittable, "On the first screen, without scrolling")
         start.tap()
-        let guest = app.buttons["welcome-guest"]
-        XCTAssertTrue(guest.waitForExistence(timeout: 5), app.debugDescription)
-        for _ in 0..<3 where !guest.isHittable { app.swipeUp() }
-        guest.tap()
         XCTAssertTrue(app.textFields["onboarding-first-name"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
+    /// Someone who has an account is one touch away from it, and can still make a new one from there.
     @MainActor
-    func testIntroSkipJumpsToGetStarted() throws {
+    func testHavingAnAccountLeadsToSignInAndOnToRegister() throws {
+        let app = launchWelcome()
+        let signIn = app.buttons["welcome-signin"]
+        XCTAssertTrue(signIn.waitForExistence(timeout: 45), app.debugDescription)
+        XCTAssertTrue(signIn.isHittable)
+        signIn.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["auth-methods-signin"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["welcome-apple"].exists && app.buttons["welcome-google"].exists)
+        app.buttons["welcome-signup"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["auth-methods-signup"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// A guest at the end of the setup: the account is offered, not demanded, and declining opens the app.
+    @MainActor
+    func testTheAccountOfferCanBeDeclined() throws {
+        continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-uitest-fake-auth", "-uitest-auth-intro", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-uitest-fake-auth", "-uitest-auth-intro", "-debug-open", "onboarding/account"]
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let skip = app.buttons["welcome-skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 45))
+        let skip = app.buttons["onboarding-account-skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 45), app.debugDescription)
+        XCTAssertTrue(app.buttons["welcome-apple"].exists && app.buttons["welcome-google"].exists)
+        app.buttons["welcome-email"].tap()
+        XCTAssertTrue(app.textFields["auth-email-field"].waitForExistence(timeout: 10), app.debugDescription)
+        app.navigationBars.buttons.firstMatch.tap()
+        let cancel = app.buttons["account-sheet-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), app.debugDescription)
+        cancel.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 10))
         skip.tap()
-        XCTAssertTrue(app.buttons["welcome-continue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 30), app.debugDescription)
     }
 
     @MainActor

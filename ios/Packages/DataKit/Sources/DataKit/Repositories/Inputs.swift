@@ -23,12 +23,16 @@ public struct ProfileInput: Sendable, Equatable {
     public var equipmentAccess: EquipmentAccess
     public var limitations: [String]
     public var locale: String
+    /// Muscles to train more (catalog names), in the order picked; empty = balanced.
+    public var focusMuscles: [String]
+    /// Training weekdays, `Calendar` numbers (1 = Sunday … 7 = Saturday); empty = never asked.
+    public var trainingDays: [Int]
 
     public init(
         firstName: String?, lastName: String? = nil, birthDate: Date, sex: Sex = .unspecified,
         heightCm: Double, unitSystem: UnitSystem = .metric, experience: Experience = .noExperience,
         goal: Goal = .generalHealth, weeklyFrequency: Int = 3, equipmentAccess: EquipmentAccess = .fullGym,
-        limitations: [String] = [], locale: String = "en"
+        limitations: [String] = [], locale: String = "en", focusMuscles: [String] = [], trainingDays: [Int] = []
     ) {
         self.firstName = firstName
         self.lastName = lastName
@@ -42,6 +46,8 @@ public struct ProfileInput: Sendable, Equatable {
         self.equipmentAccess = equipmentAccess
         self.limitations = limitations
         self.locale = locale
+        self.focusMuscles = focusMuscles
+        self.trainingDays = trainingDays
     }
 }
 
@@ -119,7 +125,8 @@ extension UserProfile {
             input: ProfileInput(
                 firstName: firstName, lastName: lastName, birthDate: birthDate, sex: sex, heightCm: heightCm,
                 unitSystem: unitSystem, experience: experience, goal: goal, weeklyFrequency: weeklyFrequency,
-                equipmentAccess: equipmentAccess, limitations: limitations, locale: locale
+                equipmentAccess: equipmentAccess, limitations: limitations, locale: locale, focusMuscles: focusMuscles,
+                trainingDays: trainingDays
             )
         )
     }

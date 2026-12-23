@@ -12,8 +12,11 @@ public struct LocalNotification: Sendable, Equatable {
     public let title: String
     public let body: String
     public let fireDate: Date
+    /// Comes at this time of day wherever the phone is by then; otherwise after a span of time.
+    public let followsClock: Bool
 
-    public init(id: String, title: String, body: String, fireDate: Date) {
+    public init(id: String, title: String, body: String, fireDate: Date, followsClock: Bool = false) {
+        self.followsClock = followsClock
         self.id = id
         self.title = title
         self.body = body

@@ -3,7 +3,8 @@ import Foundation
 import Observation
 import StrengthKit
 
-/// Drives onboarding part 1 (identity and body data): validation, navigation, draft persistence, final save.
+/// Drives the first setup: validation, navigation, a draft that survives an app kill, and the save. Nothing personal is
+/// written to the profile before the terms are accepted; until then the answers are only in the draft on this device.
 @MainActor
 @Observable
 final class OnboardingViewModel {
@@ -20,8 +21,6 @@ final class OnboardingViewModel {
 
     let userId: UUID
     private let store: any OnboardingDraftStore
-    /// Answers given before sign-up; they start the draft and are cleared once the profile is saved.
-    private let preSignup: any PreSignupStore
     private let profiles: any ProfileRepository
     private let measurements: any MeasurementRepository
     private let consents: ConsentService
@@ -31,6 +30,14 @@ final class OnboardingViewModel {
     private let workouts: any WorkoutRepository
     /// Asks for a set to score after the consents; without it the flow goes straight to the (empty) result.
     private let asksBestSets: Bool
+    /// Ends with a program made from the answers.
+    private let offersProgram: Bool
+    /// Someone without an account is offered one at the end.
+    private let offersAccount: Bool
+    /// The last step was left: the app opens.
+    private(set) var isFinished = false
+    /// The last turn of a page went to the next one, not back; the page comes in from that side.
+    private(set) var isMovingForward = true
     private let now: () -> Date
     private let calendar: Calendar
     private let localeCode: String
@@ -38,7 +45,6 @@ final class OnboardingViewModel {
     init(
         userId: UUID,
         store: any OnboardingDraftStore,
-        preSignup: any PreSignupStore = UserDefaultsPreSignupStore(),
         profiles: any ProfileRepository,
         measurements: any MeasurementRepository,
         consents: ConsentService,
@@ -47,6 +53,8 @@ final class OnboardingViewModel {
         healthConnection: HealthConnection = HealthConnection(),
         workouts: any WorkoutRepository,
         asksBestSets: Bool = false,
+        offersProgram: Bool = false,
+        offersAccount: Bool = false,
         deviceLocale: Locale = .current,
         localeCode: String = "en",
         now: @escaping () -> Date = { Date() },
@@ -54,7 +62,6 @@ final class OnboardingViewModel {
     ) {
         self.userId = userId
         self.store = store
-        self.preSignup = preSignup
         self.profiles = profiles
         self.measurements = measurements
         self.consents = consents
@@ -63,51 +70,62 @@ final class OnboardingViewModel {
         self.healthConnection = healthConnection
         self.workouts = workouts
         self.asksBestSets = asksBestSets
+        self.offersProgram = offersProgram
+        self.offersAccount = offersAccount
         self.localeCode = localeCode
         self.now = now
         self.calendar = calendar
         if let saved = store.load(userId: userId) {
             self.draft = saved
-        } else if let seeded = preSignup.load()?.makeDraft() {
-            // The questions were answered before the account existed: continue with the first one not asked yet.
-            self.draft = seeded
+            self.draft.step = saved.resumeStep
         } else {
             var fresh = OnboardingDraft()
-            fresh.unitSystem = .metric
+            fresh.unitSystem = OnboardingRules.defaultUnitSystem(for: deviceLocale)
+            fresh.trainingDays = TrainingWeek.suggested(OnboardingRules.defaultWeeklyFrequency)
             fresh.noLimitations = true  // "No limitations" is the starting answer; picking an area clears it.
             self.draft = fresh
         }
+        // A page this run does not have: a result without a score, or the offer of an account to a guest who comes back as
+        // the owner of one. It goes on with the next page, or into the app.
+        if !steps.contains(draft.step) { goOn() }
     }
 
     // MARK: Navigation
 
     var step: OnboardingStep { draft.step }
 
-    /// Share of the five questions reached (the current one counts); full once part 1 is done.
+    /// The steps of this run, in order.
+    var steps: [OnboardingStep] {
+        OnboardingStep.order.filter { step in
+            switch step {
+            case .lifts: asksBestSets
+            case .result: asksBestSets && !results.isEmpty  // Without a set there is no score to reveal.
+            case .program: offersProgram
+            case .account: offersAccount
+            default: true
+            }
+        }
+    }
+
+    /// Share of the questions reached (the current one counts); full once they are done.
     var progress: Double {
         guard let index = OnboardingStep.questions.firstIndex(of: draft.step) else { return 1 }
         return Double(index + 1) / Double(OnboardingStep.questions.count)
     }
 
-    var canGoBack: Bool {
-        isBlocked || (draft.step != .name && draft.step != .lifts)
-    }
+    var canGoBack: Bool { isBlocked || draft.step != steps.first }
 
     var canAdvance: Bool {
         guard !isSaving else { return false }
         switch draft.step {
-        case .name: return OnboardingRules.isValidFirstName(draft.firstName) && OnboardingRules.isValidLastName(draft.lastName)
-        case .birthDate, .units: return true
-        case .sex: return draft.sex != .unspecified
+        case .name: return OnboardingRules.isValidFirstName(draft.firstName)
         case .body: return OnboardingRules.isValidHeight(cm: draft.heightCm) && OnboardingRules.isValidWeight(kg: draft.weightKg)
-        case .experience: return draft.experience != nil
-        case .goal: return !selectedGoals.isEmpty
-        case .frequency: return OnboardingRules.weeklyFrequencyRange.contains(draft.weeklyFrequency)
-        case .equipment: return draft.equipment != nil
-        case .limitations: return draft.noLimitations || !draft.limitations.isEmpty
-        // The consent screens have their own buttons (see `acceptLegal`, `decideContribution`).
-        case .lifts: return true  // Every card may be skipped.
-        case .terms, .contribution, .result: return false
+        case .frequency: return OnboardingRules.weeklyFrequencyRange.contains(trainingDays.count)
+        case .limitations: return draft.noLimitations || !draft.limitations.isEmpty || !draft.limitationNote.isEmpty
+        case .birthDate, .units, .focus, .lifts: return true
+        case .sex, .goal, .experience, .equipment: return draft.isAnswered(draft.step)
+        // These have their own buttons (`acceptLegal`, `decideContribution`, `leave`).
+        case .terms, .contribution, .result, .program, .account: return false
         }
     }
 
@@ -116,48 +134,62 @@ final class OnboardingViewModel {
             isBlocked = false
             return
         }
-        guard canGoBack, var previous = OnboardingStep(rawValue: draft.step.rawValue - 1) else { return }
-        // Where the best set is not asked for, stepping back from the result must not land on it.
-        if previous == .lifts, !asksBestSets { previous = .contribution }
-        draft.step = previous
+        guard !isSaving, let index = steps.firstIndex(of: draft.step), index > 0 else { return }
+        isMovingForward = false
+        draft.step = steps[index - 1]
         persist()
     }
 
-    /// Moves to the next question. On the last question this saves the profile; await it before reading `step`.
+    /// Answers the current step and moves on; await it before reading `step`.
     func advance() async {
         guard canAdvance else { return }
         switch draft.step {
         case .name:
             draft.firstName = OnboardingRules.trimmed(draft.firstName)
-            draft.lastName = OnboardingRules.trimmed(draft.lastName)
-            go(to: .birthDate)
-        case .birthDate:
-            confirmBirthDate()
-        case .body:
-            await save()
-        case .sex, .units, .experience, .goal, .frequency, .equipment:
-            // Plain questions: the next step is the next case (the enum order is persisted, so it is stable).
-            if let next = OnboardingStep(rawValue: draft.step.rawValue + 1) { go(to: next) }
-        case .limitations: await save()
+            goOn()
+        case .birthDate: confirmBirthDate()
+        case .focus:
+            draft.focusMuscles = focusMuscles
+            goOn()
         case .lifts: await saveLifts()
-        case .terms, .contribution, .result: break
+        default: goOn()
         }
+    }
+
+    /// Leaves a page at the end that has buttons of its own (the score, the program, the account).
+    func leave(_ step: OnboardingStep) {
+        guard draft.step == step, [.result, .program, .account].contains(step) else { return }
+        goOn()
+    }
+
+    /// To the next step of this run, or out.
+    private func goOn() {
+        guard let index = OnboardingStep.order.firstIndex(of: draft.step) else { return }
+        isMovingForward = true
+        let steps = steps
+        guard let next = OnboardingStep.order[(index + 1)...].first(where: steps.contains) else { return isFinished = true }
+        go(to: next)
     }
 
     // MARK: Consents (P020)
 
-    /// "Kabul ediyorum ve devam et": stores terms + privacy with their versions, then asks about contribution.
+    /// "Kabul ediyorum ve devam et": stores terms + privacy with their versions, and only then the answers so far.
     func acceptLegal() async {
         guard draft.step == .terms, !isSaving else { return }
-        await run { [consents, userId] in try await consents.acceptLegal(userId: userId) }
-        if !saveFailed { go(to: .contribution) }
+        guard draft.birthDate != nil else { return go(to: .birthDate) }
+        await run { [consents, userId] in
+            try await consents.acceptLegal(userId: userId)
+            try await saveProfile()
+            try await saveWeight()
+        }
+        if !saveFailed { goOn() }
     }
 
     /// Answers "Modeli birlikte geliştirelim". Both answers are stored; only the explicit button grants.
     func decideContribution(_ granted: Bool) async {
         guard draft.step == .contribution, !isSaving else { return }
         await run { [consents, userId] in try await consents.setContribution(granted, userId: userId) }
-        if !saveFailed { go(to: asksBestSets ? .lifts : .result) }
+        if !saveFailed { goOn() }
     }
 
     private func run(_ work: () async throws -> Void) async {
@@ -167,7 +199,7 @@ final class OnboardingViewModel {
         do {
             try await work()
         } catch {
-            Log.app.error("Onboarding consent save failed: \(error)")
+            Log.app.error("Onboarding save failed: \(error)")
             saveFailed = true
         }
     }
@@ -179,12 +211,10 @@ final class OnboardingViewModel {
         set { draft.firstName = newValue }
     }
 
-    var lastName: String {
-        get { draft.lastName }
-        set { draft.lastName = newValue }
-    }
-
     // MARK: Birth date
+
+    /// The age that goes with the wheel, shown while it turns.
+    var ageForDisplay: Int { OnboardingRules.age(birthDate: birthDateForDisplay, now: now(), calendar: calendar) }
 
     /// The date shown by the wheel: the chosen one, or the starting point.
     var birthDateForDisplay: Date { draft.birthDate ?? OnboardingRules.defaultBirthDate(now: now(), calendar: calendar) }
@@ -205,7 +235,7 @@ final class OnboardingViewModel {
         switch birthDateCheck {
         case .valid:
             draft.birthDate = birthDateForDisplay
-            go(to: .sex)
+            goOn()
         case .tooYoung:
             // Under 16: nothing about this person is kept — not even the name typed so far.
             draft.birthDate = nil
@@ -221,6 +251,7 @@ final class OnboardingViewModel {
     /// Picking a sex also moves height and weight to that sex's starting point, unless the user already changed them.
     func setSex(_ sex: Sex) {
         draft.sex = sex
+        draft.declinesSex = sex == .unspecified
         let starts: [(Double, Double)] = [(170, 70), (180, 80)]
         guard starts.contains(where: { $0.0 == draft.heightCm && $0.1 == draft.weightKg }) else { return }
         switch sex {
@@ -261,7 +292,8 @@ final class OnboardingViewModel {
         if let height = suggestion.heightCm { draft.heightCm = height }
         if let weight = suggestion.weightKg { draft.weightKg = weight }
         if let birthDate = suggestion.birthDate { draft.birthDate = birthDate }
-        if let sex = suggestion.sex { draft.sex = sex }
+        // "I'd rather not say" is an answer, too: Health does not overrule it.
+        if let sex = suggestion.sex, draft.declinesSex != true { draft.sex = sex }
         healthSuggestion = nil
         persist()
     }
@@ -272,26 +304,46 @@ final class OnboardingViewModel {
 
     func setExperience(_ value: Experience) { draft.experience = value }
 
-    /// Goals in the order picked; the first one is the primary goal that is stored on the profile.
-    var selectedGoals: [Goal] { draft.goals ?? draft.goal.map { [$0] } ?? [] }
+    func setGoal(_ value: Goal) { draft.goal = value }
 
-    func setGoal(_ value: Goal) {
-        draft.goals = [value]
-        draft.goal = value
+    /// The training weekdays, Monday first.
+    var trainingDays: [Int] { TrainingWeek.sorted(draft.trainingDays ?? TrainingWeek.suggested(draft.weeklyFrequency)) }
+
+    func setTrainingDay(_ weekday: Int, _ on: Bool) {
+        var days = Set(trainingDays)
+        if on { days.insert(weekday) } else { days.remove(weekday) }
+        draft.trainingDays = TrainingWeek.sorted(days)
+        draft.weeklyFrequency = max(1, days.count)
     }
 
-    /// Several goals may be picked; at least one stays selected for the flow to continue.
-    func toggleGoal(_ value: Goal) {
-        var goals = selectedGoals
-        if let index = goals.firstIndex(of: value) { goals.remove(at: index) } else { goals.append(value) }
-        draft.goals = goals
-        draft.goal = goals.first
+    // MARK: Focus
+
+    var focusMuscles: [String] { draft.focusMuscles ?? [] }
+
+    /// Adds or removes a muscle; `false` when three are picked already.
+    @discardableResult
+    func toggleFocus(_ muscle: String) -> Bool {
+        var muscles = focusMuscles
+        if let index = muscles.firstIndex(of: muscle) {
+            muscles.remove(at: index)
+        } else {
+            guard muscles.count < FocusRules.maximumMuscles else { return false }
+            muscles.append(muscle)
+        }
+        draft.focusMuscles = muscles
+        return true
     }
 
-    func setWeeklyFrequency(_ days: Int) {
-        draft.weeklyFrequency = Swift.min(Swift.max(days, OnboardingRules.weeklyFrequencyRange.lowerBound),
-                                          OnboardingRules.weeklyFrequencyRange.upperBound)
+    // MARK: Program
+
+    var hasProgram: Bool { draft.hasProgram ?? false }
+
+    func programWasCreated() {
+        draft.hasProgram = true
+        persist()
     }
+
+    // MARK: Equipment and limitations
 
     func setEquipment(_ value: EquipmentAccess) { draft.equipment = value }
 
@@ -303,6 +355,7 @@ final class OnboardingViewModel {
         } else {
             draft.limitations.append(area)
         }
+        if draft.limitations.isEmpty, draft.limitationNote.isEmpty { draft.noLimitations = true }
     }
 
     /// "No limitations" is exclusive: it clears the areas and the note.
@@ -318,7 +371,7 @@ final class OnboardingViewModel {
         get { draft.limitationNote }
         set {
             draft.limitationNote = String(newValue.prefix(OnboardingRules.limitationNoteLimit))
-            if !draft.limitationNote.isEmpty { draft.noLimitations = false }
+            draft.noLimitations = draft.limitationNote.isEmpty && draft.limitations.isEmpty
         }
     }
 
@@ -400,7 +453,7 @@ final class OnboardingViewModel {
     private func saveLifts() async {
         let draft = OnboardingWorkout.draft(from: reportedSets, at: now())
         await run { [workouts, userId] in try await workouts.replaceOnboardingWorkout(draft, userId: userId) }
-        if !saveFailed { go(to: .result) }
+        if !saveFailed { goOn() }
     }
 
     /// "I don't know yet": nothing is stored, whatever the ruler showed, and there is no score to reveal.
@@ -415,64 +468,20 @@ final class OnboardingViewModel {
 
     // MARK: Saving
 
-    private func save() async {
-        guard let birthDate = draft.birthDate else { return go(to: .birthDate) }
-        isSaving = true
-        saveFailed = false
-        defer { isSaving = false }
+    private func saveProfile() async throws {
+        guard let birthDate = draft.birthDate else { return }
+        let old = try await profiles.profile(userId: userId)?.input
         let input = ProfileInput(
             firstName: draft.firstName.isEmpty ? nil : draft.firstName,
-            lastName: draft.lastName.isEmpty ? nil : draft.lastName,
-            birthDate: birthDate,
-            sex: draft.sex,
-            heightCm: draft.heightCm,
-            unitSystem: draft.unitSystem,
-            locale: localeCode
+            // Asked in an earlier version, and still possible in "Edit profile".
+            lastName: draft.lastName.isEmpty ? old?.lastName : draft.lastName,
+            birthDate: birthDate, sex: draft.sex, heightCm: draft.heightCm, unitSystem: draft.unitSystem,
+            experience: draft.experience ?? old?.experience ?? .noExperience, goal: draft.goal ?? old?.goal ?? .generalHealth,
+            weeklyFrequency: trainingDays.count, equipmentAccess: draft.equipment ?? old?.equipmentAccess ?? .fullGym,
+            limitations: LimitationCodec.encode(draft.limitations, note: draft.limitationNote), locale: localeCode,
+            focusMuscles: focusMuscles, trainingDays: trainingDays
         )
-        do {
-            // Part 1 (saved after the body step) must not wipe training answers already on file, and the
-            // final save writes the whole profile at once.
-            var merged = input
-            if let old = try await profiles.profile(userId: userId)?.input {
-                merged.experience = old.experience
-                merged.goal = old.goal
-                merged.weeklyFrequency = old.weeklyFrequency
-                merged.equipmentAccess = old.equipmentAccess
-                merged.limitations = old.limitations
-            }
-            if draft.step == .limitations {
-                merged.experience = draft.experience ?? merged.experience
-                merged.goal = draft.goal ?? merged.goal
-                merged.weeklyFrequency = draft.weeklyFrequency
-                merged.equipmentAccess = draft.equipment ?? merged.equipmentAccess
-                merged.limitations = LimitationCodec.encode(draft.limitations, note: draft.limitationNote)
-            }
-            try await profiles.upsert(merged, userId: userId)
-            if draft.step == .body {
-                try await saveWeight()
-                go(to: .experience)
-            } else {
-                // Answers given before sign-up skip the body step, so the weight is saved here instead.
-                var next = OnboardingStep.terms
-                if let answers = preSignup.load(), answers.isComplete {
-                    try await saveWeight()
-                    // Terms accepted in the quiz are recorded now that there is an account.
-                    if answers.acceptedLegal {
-                        try await consents.acceptLegal(userId: userId)
-                        next = .contribution
-                        if let granted = answers.contribution {
-                            try await consents.setContribution(granted, userId: userId)
-                            next = asksBestSets ? .lifts : .result
-                        }
-                    }
-                    preSignup.clear()
-                }
-                go(to: next)
-            }
-        } catch {
-            Log.app.error("Onboarding save failed: \(error)")
-            saveFailed = true
-        }
+        try await profiles.upsert(input, userId: userId)
     }
 
     /// One measurement for today: a retry updates it instead of adding a duplicate.
@@ -489,6 +498,14 @@ final class OnboardingViewModel {
             try await measurements.add(input, userId: userId)
         }
     }
+
+    #if DEBUG
+    /// A run that starts behind the consents (`-debug-open onboarding/program`) still needs the rows they would have written.
+    func saveForDebugging() async {
+        try? await saveProfile()
+        try? await saveWeight()
+    }
+    #endif
 
     // MARK: Helpers
 

@@ -44,7 +44,7 @@ struct AnalysisCard<Accessory: View, Content: View>: View {
     }
 }
 
-/// A small capsule that opens a menu: the current choice and an up-down chevron.
+/// A small button that opens a menu: the current choice and an up-down chevron.
 struct ChipMenu<Items: View>: View {
     let label: Text
     @ViewBuilder var items: () -> Items
@@ -59,7 +59,7 @@ struct ChipMenu<Items: View>: View {
             .foregroundStyle(DSColor.textPrimary)
             .padding(.horizontal, Spacing.sm)
             .frame(minHeight: 32)
-            .dsChromeSurface(Capsule(), interactive: true)
+            .dsChromeSurface(DSButtonShape(), interactive: true)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

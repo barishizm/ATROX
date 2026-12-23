@@ -19,6 +19,9 @@ struct ManualFoodView: View {
     @State private var carbs: Double
     @State private var fat: Double
     @State private var grams: Double
+    /// The portion ruler of an entry with a weight; nil for the others and for a new food.
+    @State private var portion: Int?
+    private let scale: PortionScale?
     @State private var saving = false
     @State private var failure: LocalizedStringKey?
 
@@ -31,6 +34,9 @@ struct ManualFoodView: View {
         self.onSave = onSave
         self.onClose = onClose
         let input = editing?.input
+        let scale = input?.grams.flatMap { $0 > 0 ? PortionScale(grams: $0) : nil }
+        self.scale = scale
+        _portion = State(initialValue: scale?.start)
         _name = State(initialValue: input?.name ?? "")
         _meal = State(initialValue: input?.meal ?? initialMeal ?? MealType.suggested(for: Date()))
         _eatenAt = State(initialValue: input?.eatenAt ?? initialTime)
@@ -54,6 +60,9 @@ struct ManualFoodView: View {
     var body: some View {
         NavigationStack {
             WorkoutForm {
+                if let scale, let portion {
+                    Section { PortionRuler(scale: scale, tick: portion, set: setPortion).padding(.vertical, Spacing.sm) }
+                }
                 Section {
                     TextField("nutrition.manual.name", text: $name).accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {
@@ -97,6 +106,18 @@ struct ManualFoodView: View {
         .screenIdentifier("manual-food")
     }
 
+    /// Everything follows the amount, from what the entry said when it was opened.
+    private func setPortion(_ tick: Int) {
+        guard let scale, let editing else { return }
+        portion = tick
+        let scaled = editing.input.scaled(by: scale.factor(tick))
+        calories = scaled.calories
+        protein = scaled.proteinG
+        carbs = scaled.carbsG
+        fat = scaled.fatG
+        grams = scaled.grams ?? 0
+    }
+
     private func delete(_ onDelete: @escaping () async -> Bool) {
         saving = true
         failure = nil
@@ -107,12 +128,19 @@ struct ManualFoodView: View {
         }
     }
 
+    private var scaledItems: [FoodItemDetail] {
+        guard let input = editing?.input else { return [] }
+        guard let scale, let portion else { return input.items }
+        return input.scaled(by: scale.factor(portion)).items
+    }
+
     private func save() {
         saving = true
         failure = nil
         let input = FoodEntryInput(
             eatenAt: eatenAt, meal: meal, name: name.trimmingCharacters(in: .whitespaces), calories: calories, proteinG: protein, carbsG: carbs,
-            fatG: fat, grams: grams > 0 ? grams : nil, source: editing?.input.source ?? .manual, items: editing?.input.items ?? []
+            fatG: fat, grams: grams > 0 ? grams : nil, source: editing?.input.source ?? .manual, items: scaledItems,
+            thumbnail: editing?.input.thumbnail
         )
         Task {
             let saved = await onSave(input)

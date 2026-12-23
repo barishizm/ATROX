@@ -180,7 +180,7 @@ struct AddSetSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(value.map { Text(LocalizedStringKey("addset.tag.\($0.rawValue)")) } ?? Text("addset.tag.none"))
+        .accessibilityLabel(value.map { Text(LocalizedStringKey.dynamic("addset.tag.\($0.rawValue)")) } ?? Text("addset.tag.none"))
         .accessibilityAddTraits(tag == value ? .isSelected : [])
         .accessibilityIdentifier("add-set-tag-\(value?.rawValue ?? "none")")
     }

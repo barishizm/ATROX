@@ -14,26 +14,15 @@ struct OnboardingLiftsTests {
     private static func atLifts(
         _ env: Base.Harness, equipment: EquipmentAccess = .fullGym, unit: UnitSystem = .metric
     ) async {
-        env.model.firstName = "Ada"
-        await env.model.advance()
-        env.model.setBirthDate(Base.date(1995, 3, 2))
-        await env.model.advance()
-        env.model.setSex(.male)
-        await env.model.advance()
-        env.model.setUnitSystem(unit)
-        await env.model.advance()
-        env.model.setWeight(kg: 80)
-        await env.model.advance()
-        env.model.setExperience(.twoToFiveYears)
-        await env.model.advance()
-        env.model.setGoal(.muscleGain)
-        await env.model.advance()
-        await env.model.advance()
-        env.model.setEquipment(equipment)
-        await env.model.advance()
-        await env.model.advance()
-        await env.model.acceptLegal()
-        await env.model.decideContribution(false)
+        await env.walk(to: .lifts) { model in
+            switch model.step {
+            case .body:
+                model.setUnitSystem(unit)
+                model.setWeight(kg: 80)
+            case .equipment: model.setEquipment(equipment)
+            default: break
+            }
+        }
     }
 
     @Test func consentsLeadToTheLiftsStep() async throws {
@@ -41,32 +30,31 @@ struct OnboardingLiftsTests {
         await Self.atLifts(env)
         #expect(env.model.step == .lifts)
         #expect(env.model.liftEntries.map(\.lift) == [.benchPress, .squat, .deadlift, .overheadPress])
-        #expect(env.model.canAdvance && !env.model.canGoBack)
+        #expect(env.model.canAdvance && env.model.canGoBack)
     }
 
-    @Test func skippingEverythingStillReachesAnEmptyResult() async throws {
+    @Test func skippingEverythingGoesOnWithoutAScore() async throws {
         let env = try Base.harness(asksBestSets: true)
         await Self.atLifts(env)
         for lift in OnboardingLifts.order { env.model.setLiftSkipped(lift, true) }
         await env.model.advance()
-        #expect(env.model.step == .result)
+        #expect(env.model.isFinished)
         #expect(env.model.results.isEmpty)
         #expect(try await env.workouts.workouts(userId: env.userId, from: .distantPast, to: .distantFuture).isEmpty)
     }
 
-    @Test func editFromTheResultSkipsTheBestSetsStepWhenItIsNotAsked() async throws {
-        let env = try Base.harness()
-        await Self.atLifts(env)
-        #expect(env.model.step == .result)
+    @Test func theSetIsNotAskedWhereItIsNotWanted() async throws {
+        let env = try Base.harness(offersProgram: true)
+        await env.walk(to: .program)
         env.model.back()
         #expect(env.model.step == .contribution)
     }
 
-    @Test func advancingWithoutTypingAnythingIsTheSameAsSkipping() async throws {
+    @Test func advancingWithoutTouchingAnythingIsTheSameAsSkipping() async throws {
         let env = try Base.harness(asksBestSets: true)
         await Self.atLifts(env)
         await env.model.advance()
-        #expect(env.model.step == .result)
+        #expect(env.model.isFinished)
         #expect(env.model.results.isEmpty)
     }
 
@@ -75,7 +63,7 @@ struct OnboardingLiftsTests {
         await Self.atLifts(env)
         env.model.setLiftWeight(.benchPress, value: 80)
         await env.model.skipLifts()
-        #expect(env.model.step == .result)
+        #expect(env.model.isFinished)
         #expect(env.model.results.isEmpty)
         #expect(try await env.workouts.workouts(userId: env.userId, from: .distantPast, to: .distantFuture).isEmpty)
     }
@@ -204,6 +192,12 @@ struct OnboardingLiftsTests {
         let userId = UUID()
         let defaults = UserDefaults(suiteName: "onboarding-legacy-lifts-\(UUID().uuidString)")!
         var draft = OnboardingDraft()
+        draft.firstName = "Ada"
+        draft.birthDate = Base.date(1995, 3, 2)
+        draft.sex = .male
+        draft.goal = .strength
+        draft.experience = .noExperience
+        draft.equipment = .fullGym
         draft.step = try #require(OnboardingStep(rawValue: 12))
         var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
         json.removeValue(forKey: "lifts")

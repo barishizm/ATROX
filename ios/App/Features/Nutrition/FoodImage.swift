@@ -1,3 +1,4 @@
+import ImageIO
 import UIKit
 
 /// Downsizing for meal photos: what the server needs is a small JPEG (≤ 1.5 MB, long side 1024 px), not the camera original.
@@ -6,10 +7,22 @@ enum FoodImage {
     static let maxBytes = 1_500_000
 
     /// The upload JPEG and the on-device thumbnail, both made from one downsized copy of the photo.
-    struct Prepared: Sendable {
+    struct Prepared: Sendable, Equatable {
         let jpeg: Data
         let thumbnail: Data?
     }
+
+    /// The file read at the size that is needed: a 48 MP original is never unpacked whole. Upright, whatever the file says.
+    static func decode(_ data: Data, maxDimension: CGFloat) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: maxDimension
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map(UIImage.init(cgImage:))
+    }
+
+    @concurrent static func decoded(_ data: Data, maxDimension: CGFloat) async -> UIImage? { decode(data, maxDimension: maxDimension) }
 
     static func prepare(_ image: UIImage) -> Prepared? {
         let resized = resize(image, maxDimension: 1024)

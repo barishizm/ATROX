@@ -260,7 +260,7 @@ struct WorkoutDetailView: View {
             }
         } header: {
             HStack {
-                NavigationLink(value: WorkoutRoute.exerciseHistory(id: HistoryContext.id(of: exercise.ref))) {
+                WorkoutLink(route: .exerciseHistory(id: HistoryContext.id(of: exercise.ref))) {
                     HStack(spacing: Spacing.sm + 4) {
                         ExerciseThumbnail(fileName: items[HistoryContext.id(of: exercise.ref)]?.thumbnailName, size: 52, radius: Radius.md)
                         Text(verbatim: model.name(of: exercise.ref)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)

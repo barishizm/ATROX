@@ -38,7 +38,7 @@ env:
 # Layout (the repo is public, so parallel macOS runners cost nothing):
 #   lint ─┐
 #   packages ─┤  (independent)
-#   build ──> test matrix: unit + 3 UI shards, each on its own runner and its own single simulator.
+#   build ──> test matrix: unit + 5 UI shards, each on its own runner and its own single simulator.
 # Inside every shard tests still run one at a time (-parallel-testing-enabled NO), and a single test
 # that hangs is stopped after TEST_TIME_ALLOWANCE seconds instead of eating the whole job timeout.
 # Test shards do not check out the repo: on a runner busy booting a simulator a checkout took
@@ -100,13 +100,14 @@ jobs:
           # StrengthKit is tested on Linux by core.yml; no need to run it again here.
           for pkg in DataKit CoachKit; do
             echo "::group::swift test $pkg"
-            swift test --package-path "ios/Packages/$pkg" --skip PerformanceBudgetTests
+            swift test --package-path "ios/Packages/$pkg" --skip PerformanceBudgetTests --skip aLongHistoryIsQuick
             echo "::endgroup::"
           done
 
-      # Alone: next to 600 other tests the same import measured anything from 1.5 to 4.1 s. Same budgets.
+      # Alone: next to 600 other tests the same import measured anything from 1.5 to 4.1 s, and the import of 600
+      # workouts up to 22 s. Same budgets.
       - name: Performance budgets (DataKit)
-        run: swift test --package-path ios/Packages/DataKit --filter PerformanceBudgetTests
+        run: swift test --package-path ios/Packages/DataKit --filter "PerformanceBudgetTests|aLongHistoryIsQuick"
 
       # DesignSystem ships a String Catalog (.xcstrings). `swift test` does not compile
       # catalogs on the runner's toolchain, so its localization tests fail there; xcodebuild does.
@@ -222,6 +223,11 @@ jobs:
             args: >-
               -only-testing:ATROXUITests/AccessibilityAuditUITests
               -retry-tests-on-failure -test-iterations 2
+          - id: ui-log
+            name: UI tests (workout, food)
+            args: >-
+              -only-testing:ATROXUITests/ActiveWorkoutUITests -only-testing:ATROXUITests/NutritionUITests
+              -retry-tests-on-failure -test-iterations 2
           # Catch-all: every UI test class not listed above (Profile today, any new class later).
           - id: ui-rest
             name: UI tests (profile, other)
@@ -229,6 +235,7 @@ jobs:
               -only-testing:ATROXUITests
               -skip-testing:ATROXUITests/AuthFlowUITests -skip-testing:ATROXUITests/LaunchTests
               -skip-testing:ATROXUITests/OnboardingUITests -skip-testing:ATROXUITests/AccessibilityAuditUITests
+              -skip-testing:ATROXUITests/ActiveWorkoutUITests -skip-testing:ATROXUITests/NutritionUITests
               -retry-tests-on-failure -test-iterations 2
     steps:
       # Boot first so the simulator comes up while the products download.
@@ -275,6 +282,18 @@ jobs:
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl spawn "$SIM_UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool YES
+
+      # The very first launch on a cold machine can take longer than XCUITest waits ("Failed to launch"). It is made here,
+      # in the made-up account of the UI tests; a failure shows in the tests themselves.
+      - name: Warm up the app
+        if: matrix.id != 'unit'
+        run: |
+          app="$(find "$RUNNER_TEMP/Build/Products" -maxdepth 2 -name 'ATROX.app' | head -n 1)"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+          xcrun simctl install "$SIM_UDID" "$app" || true
+          xcrun simctl launch "$SIM_UDID" "$bundle" -uitest-fake-auth || true
+          sleep 15
+          xcrun simctl terminate "$SIM_UDID" "$bundle" || true
 
       - name: Run tests
         env:

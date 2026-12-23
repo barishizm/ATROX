@@ -34,7 +34,7 @@ Saklama sütunu: "hesap ömrü" = hesap silinene kadar (`delete-account` tüm sa
 | E-posta, kimlik sağlayıcı (apple/google/email), kullanıcı kimliği (UUID) | Hesap, giriş, senkronizasyon | Sözleşmenin ifası (KVKK m.5/2-c; GDPR m.6/1-b) | Hesap ömrü | Supabase Auth | `auth.users` |
 | Ad, soyad (isteğe bağlı) | Kişiselleştirme | Sözleşme | Hesap ömrü | Supabase | `profiles.first_name/last_name` |
 | Doğum tarihi, cinsiyet (`male/female/unspecified`), boy | Güç Skoru hesabı (yaş/cinsiyet normu), 16+ denetimi | Sözleşme | Hesap ömrü | Supabase | `profiles` |
-| Hedef, deneyim, haftalık sıklık, ekipman, sınırlamalar (`limitations text[]`), dil, birimler | Program/skor kişiselleştirme | Sözleşme | Hesap ömrü | Supabase | `profiles`, `user_settings` |
+| Hedef, deneyim, haftalık sıklık, antrenman günleri, odak kaslar, ekipman, sınırlamalar (`limitations text[]`), dil, birimler. Günler ve odak kaslar schema_39 uygulanana kadar yalnızca cihazda | Program/skor kişiselleştirme, kalori hedefi, hatırlatma | Sözleşme | Hesap ömrü | Supabase | `profiles`, `user_settings` |
 | Onay kayıtları (kullanım koşulları, gizlilik, AI paylaşımı, model katkısı: sürüm + verildi/geri alındı + zaman) | İspat ve rıza yönetimi | Hukuki yükümlülük / meşru menfaat | Hesap ömrü | Supabase | `consents` |
 
 > `limitations` (sakatlık/kısıt etiketleri) sağlık verisi niteliğinde olabilir → **özel nitelikli** kabul edilmeli (§4).
@@ -55,7 +55,7 @@ Saklama sütunu: "hesap ömrü" = hesap silinene kadar (`delete-account` tüm sa
 | Veri | Amaç | Dayanak | Saklama | Alıcı |
 |---|---|---|---|---|
 | Yemek kayıtları (`food_entries`: zaman, öğün, ad, kalori, makrolar, porsiyon, kaynak, yiyecek listesi) | Günlük kalori/makro takibi, koç | **Açık rıza** önerisi (beslenme/sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
-| Günlük kayıtlar (`diary_logs`: su, not, oruç, hedef kilo; `aktivite`/`adım` türleri şemada duruyor ama uygulama artık yazmıyor) | Günlük takip ekranı | Sözleşme / açık rıza (not ve oruç sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
+| Günlük kayıtlar (`diary_logs`: su, not, oruç; hedef kilo, tempo, başlangıç kilosu ve hedefin nasıl hesaplandığı; `aktivite`/`adım` türleri şemada duruyor ama uygulama artık yazmıyor) | Günlük takip ekranı | Sözleşme / açık rıza (not ve oruç sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
 | Günlük hedef (`nutrition_targets`: mod, kalori, makrolar, aktivite) | Hedefle karşılaştırma | Sözleşme / açık rıza | Hesap ömrü | Supabase |
 | Analiz sayacı (`food_analyses`: zaman, tür) | Günlük hak (ücretsiz 3 / Pro 60) | Meşru menfaat | Hesap ömrü | Supabase (yalnızca servis rolü yazar) |
 | Yemek fotoğrafı | Analiz | Açık rıza (`food_ai_sharing`) | **Sunucuda saklanmaz**; cihazda yalnızca küçük önizleme (`FoodEntry.thumbnail`, senkronize edilmez) | DeepSeek (yalnızca analiz anında) |
@@ -133,11 +133,12 @@ için k-anonimlik eşiği (k=20). Onay geri alınınca sunucudaki satırlar anah
 | Tercihler (tema, dil, birimler, plak seti, dinlenme süresi, analitik anahtarı, ilk-açılış kaydı) | `UserDefaults` | Gerekçe kodları: `CA92.1`, `1C8F.1` |
 | Widget özeti (skor, bugünün günü, haftalık hedef/seri) | App group `UserDefaults` | Çıkışta temizlenir |
 | Oturum belirteçleri | Keychain (Supabase SDK) | |
-| Bildirim izni ve zamanlama (dinlenme sayacı, haftalık özet) | Yerel bildirimler | Sunucuya bildirim jetonu **gönderilmez** (uzaktan push yok) |
+| Bildirim izni ve zamanlama (dinlenme sayacı, haftalık özet, antrenman günü hatırlatması) | Yerel bildirimler | Sunucuya bildirim jetonu **gönderilmez** (uzaktan push yok) |
 | Paylaşım kartı görseli | Bellekte üretilir | Yalnızca kullanıcı paylaş/kaydet derse sistem paylaşım sayfasına verilir |
 
-Kamera ve fotoğraf seçici **yalnızca yemek fotoğrafı ve barkod için, kullanıcı dokununca** açılır (`NSCameraUsageDescription`; fotoğraf
-seçici izin istemez). Konum, mikrofon, kişiler, fotoğraf kitaplığına toplu erişim, reklam tanıtıcısı (IDFA), cihaz parmak izi **kullanılmıyor**.
+Kamera ve fotoğraf seçici **yemek fotoğrafı, barkod, koça eklenen fotoğraf ve ilerleme fotoğrafı için, kullanıcı dokununca** açılır (`NSCameraUsageDescription`; fotoğraf
+seçici izin istemez). İlerleme fotoğrafları cihazda kalır. Mikrofon yalnızca öğün veya koç mesajı söylenirken açılır; ATROX ses saklamaz, Apple konuşmayı metne
+çevirmek için kendi sunucusunda işleyebilir. Konum, kişiler, fotoğraf kitaplığına toplu erişim, reklam tanıtıcısı (IDFA), cihaz parmak izi **kullanılmıyor**.
 
 ## 3. Haklar ve süreçler
 

@@ -223,3 +223,63 @@ private final class Clock: @unchecked Sendable {
         #expect(await health.saveWorkout(id: UUID(), start: .now, end: .now) == nil)
     }
 }
+
+/// "Next" on the summary: the weekly plan first, then the order of the program.
+@Suite struct AfterWorkoutTests {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar
+    }
+
+    /// Wednesday, 23 December 2026.
+    private let today = Date(timeIntervalSince1970: 1_798_027_200)
+
+    private func program() async throws -> RoutineSnapshot {
+        let store = SwiftDataRoutineRepository(modelContainer: try DataStore.inMemory())
+        let user = UUID()
+        let routine = try await store.create(name: "Split", notes: nil, userId: user)
+        for name in ["Push", "Pull", "Rest"] {
+            let day = try await store.addDay(routineId: routine.id, name: name)
+            let target = RoutineExerciseInput(targetSets: 3, targetRepsMin: 5, targetRepsMax: 8, targetRir: 2, supersetGroup: nil, restSeconds: 120)
+            if name != "Rest" { try await store.addExercise(dayId: day.id, ref: .catalog("bench"), input: target) }
+        }
+        return try #require(try await store.all(userId: user).first)
+    }
+
+    private func day(_ name: String, of routine: RoutineSnapshot) throws -> UUID {
+        try #require(routine.days.first { $0.name == name }).id
+    }
+
+    @Test func theWeeklyPlanSaysWhen() async throws {
+        let routine = try await program()
+        let (push, pull) = (try day("Push", of: routine), try day("Pull", of: routine))
+        // Wednesday was Push; Pull is on Friday. Without Friday the week wraps round to Push.
+        let next = AfterWorkout.next(routines: [routine], week: [4: push, 6: pull], done: push, today: today, calendar: calendar)
+        #expect(next?.name == "Pull" && next?.exerciseCount == 1)
+        #expect(next?.date.map { calendar.component(.weekday, from: $0) } == 6)
+        let wrapped = AfterWorkout.next(routines: [routine], week: [4: push], done: push, today: today, calendar: calendar)
+        #expect(wrapped?.name == "Push" && wrapped?.date == calendar.date(byAdding: .day, value: 7, to: today))
+    }
+
+    @Test func aDayWithoutExercisesIsNotAWorkout() async throws {
+        let routine = try await program()
+        let (push, rest) = (try day("Push", of: routine), try day("Rest", of: routine))
+        let next = AfterWorkout.next(routines: [routine], week: [5: rest, 2: push], done: push, today: today, calendar: calendar)
+        #expect(next?.name == "Push")
+    }
+
+    @Test func withoutAPlanTheProgramGoesOnAndWithoutAProgramNothingIsShown() async throws {
+        let routine = try await program()
+        let next = AfterWorkout.next(routines: [routine], week: [:], done: try day("Push", of: routine), today: today, calendar: calendar)
+        #expect(next?.name == "Pull" && next?.date == nil)
+        #expect(AfterWorkout.next(routines: [], week: [:], done: nil, today: today, calendar: calendar) == nil)
+        #expect(AfterWorkout().isEmpty)
+    }
+
+    @Test func proteinLeftIsNeverNegative() {
+        let protein = AfterWorkout.Protein(eaten: 140, target: 120)
+        #expect(protein.left == 0 && protein.progress == 1)
+        #expect(AfterWorkout.Protein(eaten: 90, target: 120).left == 30)
+    }
+}

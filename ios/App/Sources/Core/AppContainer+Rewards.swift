@@ -17,6 +17,7 @@ extension AppContainer {
         let foods = SwiftDataNutritionRepository(modelContainer: modelContainer)
         let diary = SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() })
         let measurements = SwiftDataMeasurementRepository(modelContainer: modelContainer)
+        let profiles = SwiftDataProfileRepository(modelContainer: modelContainer)
         await rewards.configure(userId: userId) {
             let now = Date()
             let past = Date.distantPast
@@ -29,8 +30,8 @@ extension AppContainer {
                     .map { ActivityHistory.WaterSip(at: $0.input.at, ml: $0.input.amount) },
                 weighIns: weighIns.map(\.input.date)
             )
-            let latestWeight = weighIns.max { $0.input.date < $1.input.date }?.input.weightKg
-            return (history, NutritionModel.waterGoal(weightKg: latestWeight))
+            let sex = try? await profiles.profile(userId: userId)?.input.sex
+            return (history, WaterNeed.drinksMl(sex: sex))
         }
     }
 

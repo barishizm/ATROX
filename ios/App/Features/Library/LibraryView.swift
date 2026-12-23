@@ -92,8 +92,8 @@ struct LibraryView: View {
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.textPrimary : DSColor.field, in: Capsule())
-                            .overlay(Capsule().strokeBorder(DSColor.separator, lineWidth: isOn ? 0 : 1))
+                            .background(isOn ? DSColor.textPrimary : DSColor.field, in: DSButtonShape())
+                            .overlay(DSButtonShape().strokeBorder(DSColor.separator, lineWidth: isOn ? 0 : 1))
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -362,8 +362,8 @@ struct FlowChips: View {
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: HitTarget.minimum)
                         .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)
-                        .background(on ? DSColor.textPrimary : DSColor.surfaceOverlay, in: Capsule())
-                        .contentShape(Capsule())
+                        .background(on ? DSColor.textPrimary : DSColor.surfaceOverlay, in: DSButtonShape())
+                        .contentShape(DSButtonShape())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

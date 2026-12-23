@@ -89,6 +89,54 @@ final class ActiveWorkoutUITests: XCTestCase {
         XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.buttons["summary-done"].exists)
     }
+
+    /// The summary points ahead: the next day of the program, and the diary for the protein that is still open.
+    @MainActor
+    func testTheSummaryLeadsToTheNextWorkoutAndTheDiary() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-uitest-fake-auth", "-uitest-onboarded", "-uitest-demo-history", "-debug-showcase", "-debug-open", "workout/summary",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        let food = app.buttons["summary-add-food"]
+        XCTAssertTrue(app.buttons["summary-done"].waitForExistence(timeout: 60), app.debugDescription)
+        for _ in 0..<8 where !(food.exists && food.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(app.descendants(matching: .any)["summary-next-workout"].exists, app.debugDescription)
+        food.tap()
+        XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    /// A template asks for nothing the profile already knows: the training days are chosen, one touch makes the programs.
+    @MainActor
+    func testATemplateBecomesTheWeek() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-shell.tab", "workout", "-uitest-fake-auth", "-uitest-onboarded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let create = app.buttons["workout-create"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 45), app.debugDescription)
+        create.tap()
+        let templates = app.buttons["create-template"].firstMatch
+        XCTAssertTrue(templates.waitForExistence(timeout: 5), app.debugDescription)
+        templates.tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'template-row-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        row.tap()
+        let use = app.buttons["template-use"]
+        XCTAssertTrue(use.waitForExistence(timeout: 10), app.debugDescription)
+        use.tap()
+        let make = app.buttons["setup-create"]
+        XCTAssertTrue(make.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(make.isEnabled, "the days are already chosen")
+        make.tap()
+        XCTAssertTrue(app.buttons["setup-done"].waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["setup-done"].tap()
+        // A training day or a rest day, whatever the date of the run: the program is there either way.
+        let today = app.buttons.matching(NSPredicate(format: "identifier IN {'today-start', 'today-next-day'}")).firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 10), app.debugDescription)
+    }
 }
 
 extension XCUIApplication {

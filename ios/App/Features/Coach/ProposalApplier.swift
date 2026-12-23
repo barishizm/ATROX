@@ -133,7 +133,10 @@ struct ProposalApplier: Sendable {
         guard goal != nil || frequency != nil else { throw ApplyError.invalidProposal }
         guard var input = try await profiles.profile(userId: userId)?.input else { throw ApplyError.profileMissing }
         if let goal { input.goal = goal }
-        if let frequency, (1...7).contains(frequency) { input.weeklyFrequency = frequency }
+        if let frequency, (1...7).contains(frequency) {
+            input.weeklyFrequency = frequency
+            input.trainingDays = TrainingWeek.resized(input.trainingDays, to: frequency)
+        }
         try await profiles.upsert(input, userId: userId)
         return .goalUpdated
     }

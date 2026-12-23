@@ -79,8 +79,8 @@ struct DeleteAccountView: View {
                 .font(DSFont.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                .background(DSColor.error.opacity(account.canDelete ? 1 : 0.35), in: Capsule())
-                .contentShape(Capsule())
+                .background(DSColor.error.opacity(account.canDelete ? 1 : 0.35), in: DSButtonShape())
+                .contentShape(DSButtonShape())
             }
             .buttonStyle(PressScaleStyle())
             .disabled(!account.canDelete)

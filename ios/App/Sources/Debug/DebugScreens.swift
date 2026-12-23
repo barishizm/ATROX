@@ -1,5 +1,6 @@
 #if DEBUG
 import DataKit
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -29,9 +30,10 @@ struct DebugScreens {
     static var onboardingDraft: OnboardingDraft? {
         guard let name = requested, name.hasPrefix("onboarding/") else { return nil }
         let steps: [String: OnboardingStep] = [
-            "name": .name, "birth": .birthDate, "sex": .sex, "units": .units, "body": .body, "experience": .experience, "goal": .goal,
-            "frequency": .frequency, "equipment": .equipment, "limits": .limitations, "terms": .terms, "contribution": .contribution,
-            "lifts": .lifts, "lifts-set": .lifts, "result": .result,
+            "name": .name, "birth": .birthDate, "sex": .sex, "body": .body, "experience": .experience, "goal": .goal,
+            "frequency": .frequency, "equipment": .equipment,
+            "focus": .focus, "limits": .limitations, "terms": .terms, "contribution": .contribution,
+            "lifts": .lifts, "lifts-set": .lifts, "result": .result, "program": .program, "account": .account,
         ]
         guard let step = steps[String(name.dropFirst("onboarding/".count))] else { return nil }
         var draft = OnboardingDraft()
@@ -40,7 +42,6 @@ struct DebugScreens {
         draft.birthDate = Calendar.current.date(byAdding: .year, value: -27, to: .now)
         draft.sex = .male
         draft.experience = .sixMonthsToTwoYears
-        draft.goals = [.strength]
         draft.goal = .strength
         draft.equipment = .fullGym
         draft.noLimitations = true
@@ -73,6 +74,7 @@ struct DebugScreens {
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
+        case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
         default: break
@@ -144,6 +146,31 @@ struct DebugScreens {
         Self.root?.present(cover, animated: false)
     }
 
+    /// `capture/photo`, `capture/barcode`, `capture/estimate`, `capture/picker` (coach, progress photos): the camera without the pages before it. Saves nothing.
+    @MainActor
+    private func openCapture(_ page: String?) async {
+        if page == "picker" {
+            let picker = UIHostingController(rootView: CameraPicker(offersTimer: true) { _ in Self.root?.dismiss(animated: false) }
+                .environment(\.locale, container.language.effectiveLocale()))
+            picker.modalPresentationStyle = .fullScreen
+            Self.root?.present(picker, animated: false)
+            return
+        }
+        let model = FoodCaptureModel(
+            mode: page == "barcode" ? .barcode : .photo, meal: .dinner, service: ScriptedFoodService(), products: container.packagedFoods,
+            locale: container.language.effectiveLocale().language.languageCode?.identifier ?? "en"
+        )
+        let view = FoodCaptureView(
+            model: model, suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
+            onClose: { _ in Self.root?.dismiss(animated: false) }
+        )
+        .environment(container).environment(\.locale, container.language.effectiveLocale()).modifier(DebugWindow())
+        let cover = UIHostingController(rootView: view)
+        cover.modalPresentationStyle = .fullScreen
+        Self.root?.present(cover, animated: false)
+        if page == "estimate" { await model.use(ScriptedCamera.photo) }
+    }
+
     @MainActor
     private func setTwoGoals() async {
         guard let goals = await container.makeGoalsModel() else { return }
@@ -191,7 +218,9 @@ struct DebugScreens {
         case "score": analysis.push(.exerciseScore(catalogId: Self.bench))
         case "measurements": analysis.push(.measurements)
         case "add-measurement": analysis.push(.addMeasurement)
-        default: break
+        case "exercise": analysis.push(.exerciseDetail(catalogId: Self.bench))
+        // A muscle by its catalogue name, e.g. `analysis/neck`.
+        default: if let page, Muscle(rawValue: page) != nil { analysis.push(.muscle(page)) }
         }
     }
 

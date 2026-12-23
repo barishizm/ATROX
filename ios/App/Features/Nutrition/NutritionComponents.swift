@@ -24,11 +24,11 @@ struct CalorieRing: View {
             VStack(spacing: Spacing.xxs) {
                 if target != nil {
                     let left = Int((allowance - consumed).rounded())
-                    Text(verbatim: "\(abs(left))").font(numberFont).foregroundStyle(DSColor.textPrimary)
+                    Text(abs(left), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: Double(left)))
                     Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 } else {
-                    Text(verbatim: "\(Int(consumed.rounded()))").font(numberFont).foregroundStyle(DSColor.textPrimary)
+                    Text(Int(consumed.rounded()), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: consumed))
                     Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }

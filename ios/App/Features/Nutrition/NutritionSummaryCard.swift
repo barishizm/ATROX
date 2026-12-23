@@ -6,9 +6,15 @@ import SwiftUI
 struct NutritionSummaryCard: View {
     let model: NutritionModel
     let onTarget: () -> Void
+    /// Opens why the target moved by itself.
+    let onChange: () -> Void
+    /// Opens the weekly look back.
+    let onCheckIn: () -> Void
     /// A smaller ring and tighter rows, for when the page is short (small phones, or a workout bar above the tabs).
     var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.locale) private var locale
+    @State private var explainsBurned = false
     @Environment(\.diaryTint) private var tint
 
     var body: some View {
@@ -51,7 +57,7 @@ struct NutritionSummaryCard: View {
     @ViewBuilder
     private var leadingFigure: some View {
         if model.target == nil { figure("—", "nutrition.summary.target") } else {
-            figure("\(Int(model.summary.calories.rounded()))", "nutrition.summary.eaten")
+            figure(Int(model.summary.calories.rounded()).formatted(.number.locale(locale)), "nutrition.summary.eaten")
         }
     }
 
@@ -74,8 +80,17 @@ struct NutritionSummaryCard: View {
                 .accessibilityHint(Text("nutrition.summary.burned.connect"))
                 .accessibilityIdentifier("nutrition-burned-connect")
             } else {
-                figure("\(Int((model.burnedKcal ?? 0).rounded()))", "nutrition.summary.burned")
-                    .accessibilityIdentifier("nutrition-burned")
+                Button { explainsBurned = true } label: {
+                    figure("\(Int((model.burnedKcal ?? 0).rounded()))", "nutrition.summary.burned").contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("nutrition-burned")
+                .popover(isPresented: $explainsBurned) {
+                    Text("nutrition.summary.burned.why").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true).frame(width: 260).padding(Spacing.md)
+                        .presentationCompactAdaptation(.popover)
+                        .accessibilityIdentifier("nutrition-burned-why")
+                }
             }
         }
     }
@@ -89,17 +104,59 @@ struct NutritionSummaryCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    private struct News {
+        var icon: String
+        var text: LocalizedStringKey
+        /// Something to look at, not just a fact.
+        var stands = true
+        var opens: Page = .target
+
+        enum Page { case target, change, checkIn }
+    }
+
+    /// The one thing worth saying about the target today, the most important first.
+    private var news: News? {
+        if let change = model.targetChange, let now = model.target?.values.calories {
+            return News(
+                icon: now < change.old.calories ? "arrow.down.right" : "arrow.up.right",
+                text: "nutrition.target.moved \(change.old.calories) \(now)", opens: .change
+            )
+        }
+        if model.checkInIsReady { return News(icon: "calendar.badge.checkmark", text: "nutrition.target.checkin", opens: .checkIn) }
+        if model.goalAsksForNewPlan { return News(icon: "target", text: "nutrition.target.newgoal") }
+        if model.targetIsOutdated { return News(icon: "sparkles", text: "nutrition.target.outdated") }
+        if model.target?.mode == .auto, model.trainedOnShownDay { return News(icon: "dumbbell.fill", text: "nutrition.target.trained", stands: false) }
+        if model.target?.mode == .auto, let left = model.weightToGoalKg {
+            let text = WeightFormat.string(kilograms: left, unit: model.profile?.weightUnit ?? .kilograms, locale: locale)
+            return News(icon: "flag.checkered", text: "nutrition.target.togo \(text)", stands: false)
+        }
+        return nil
+    }
+
     @ViewBuilder
     private var targetControl: some View {
         if let target = model.target {
-            Button(action: onTarget) {
-                Label(
-                    target.mode == .auto ? "nutrition.target.fromprofile" : "nutrition.target.fromyou",
-                    systemImage: target.mode == .auto ? "wand.and.stars" : "slider.horizontal.3"
-                )
-                .font(DSFont.footnote)
+            let news = news
+            Button {
+                switch news?.opens ?? .target {
+                case .target: onTarget()
+                case .change: onChange()
+                case .checkIn: onCheckIn()
+                }
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: news?.icon ?? (target.mode == .auto ? "wand.and.stars" : "slider.horizontal.3")).accessibilityHidden(true)
+                    Text(news?.text ?? (target.mode == .auto ? "nutrition.target.fromprofile" : "nutrition.target.fromyou"))
+                    Image(systemName: "chevron.right").font(DSFont.caption).accessibilityHidden(true)
+                }
+                .font(news?.stands == true ? DSFont.footnote.weight(.semibold) : DSFont.footnote)
+                .padding(.horizontal, news?.stands == true ? Spacing.md : 0)
+                .frame(minHeight: HitTarget.minimum)
+                .background { if news?.stands == true { DSButtonShape().fill(tint.opacity(0.22)) } }
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(tint)
+            .buttonStyle(PressScaleStyle())
+            .foregroundStyle(news?.stands == true ? DSColor.textPrimary : tint)
             .accessibilityIdentifier("nutrition-target-edit")
         } else {
             PrimaryButton("nutrition.target.set", systemImage: "target") { onTarget() }

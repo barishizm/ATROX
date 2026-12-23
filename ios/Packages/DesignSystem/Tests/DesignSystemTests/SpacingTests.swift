@@ -9,7 +9,7 @@ import Testing
     }
 
     @Test func radiusScaleIsStrictlyIncreasing() {
-        let scale = [Radius.sm, Radius.md, Radius.lg, Radius.xl]
+        let scale = [Radius.sm, Radius.button, Radius.md, Radius.lg, Radius.xl]
         #expect(scale == scale.sorted())
         #expect(Set(scale).count == scale.count)
     }

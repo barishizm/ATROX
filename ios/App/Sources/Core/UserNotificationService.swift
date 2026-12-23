@@ -22,11 +22,16 @@ struct UserNotificationService: NotificationService {
         content.title = notification.title
         content.body = notification.body
         content.sound = .default
-        let interval = max(1, notification.fireDate.timeIntervalSinceNow)
-        let request = UNNotificationRequest(
-            identifier: notification.id, content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
-        )
+        let trigger: UNNotificationTrigger = if notification.followsClock {
+            // No time zone in the parts: 17:00 stays 17:00 after a flight.
+            UNCalendarNotificationTrigger(
+                dateMatching: Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute], from: notification.fireDate),
+                repeats: false
+            )
+        } else {
+            UNTimeIntervalNotificationTrigger(timeInterval: max(1, notification.fireDate.timeIntervalSinceNow), repeats: false)
+        }
+        let request = UNNotificationRequest(identifier: notification.id, content: content, trigger: trigger)
         try await UNUserNotificationCenter.current().add(request)
     }
 

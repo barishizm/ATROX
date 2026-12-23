@@ -59,6 +59,11 @@ struct SchemaMigrationTests {
         static var stages: [MigrationStage] { [] }
     }
 
+    private enum Only11: SchemaMigrationPlan {
+        static var schemas: [any VersionedSchema.Type] { [SchemaV11.self] }
+        static var stages: [MigrationStage] { [] }
+    }
+
     private static let versions: [MigrationVersion] = [
         MigrationVersion(name: "V1", schema: SchemaV1.self, plan: Only1.self),
         MigrationVersion(name: "V2", schema: SchemaV2.self, plan: Only2.self),
@@ -70,6 +75,7 @@ struct SchemaMigrationTests {
         MigrationVersion(name: "V8", schema: SchemaV8.self, plan: Only8.self),
         MigrationVersion(name: "V9", schema: SchemaV9.self, plan: Only9.self),
         MigrationVersion(name: "V10", schema: SchemaV10.self, plan: Only10.self),
+        MigrationVersion(name: "V11", schema: SchemaV11.self, plan: Only11.self),
     ]
 
     @Test func everyHistoricalVersionIsCoveredByThePlan() {
@@ -89,10 +95,18 @@ struct SchemaMigrationTests {
             let config = ModelConfiguration(schema: schema, url: folder.appendingPathComponent("ATROX.store"))
             let old = try ModelContainer(for: schema, migrationPlan: version.plan, configurations: config)
             let context = ModelContext(old)
-            let row = SchemaV1.BodyMeasurement(userId: testUser, input: MeasurementInput(date: Date(timeIntervalSince1970: 1_700_000_000), weightKg: 82.5),
-                now: Date(timeIntervalSince1970: 1_700_000_000))
-            rowId = row.id
-            context.insert(row)
+            let day = Date(timeIntervalSince1970: 1_700_000_000)
+            let weighIn = MeasurementInput(date: day, weightKg: 82.5)
+            // V11 has a `BodyMeasurement` class of its own.
+            if version.name == "V11" {
+                let row = SchemaV11.BodyMeasurement(userId: testUser, input: weighIn, now: day)
+                rowId = row.id
+                context.insert(row)
+            } else {
+                let row = SchemaV1.BodyMeasurement(userId: testUser, input: weighIn, now: day)
+                rowId = row.id
+                context.insert(row)
+            }
             try context.save()
         }
 
@@ -102,5 +116,26 @@ struct SchemaMigrationTests {
         #expect(rows.first?.id == rowId)
         #expect(rows.first?.weightKg == 82.5)
         #expect(rows.first?.circumferences.isEmpty == true)
+    }
+
+    /// A store file written with V11, opened by the current app: V12 gave `UserProfile` two answers that did not exist yet.
+    /// In a process of its own, as on a phone: the other tests here use the old classes of the same entities.
+    @Test func aProfileFromBeforeV12IsKept() async {
+        await #expect(processExitsWith: .success) {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: dir) }
+            let folder = dir.appendingPathComponent("Library/Application Support", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = try #require(Bundle.module.url(forResource: "v11", withExtension: "store", subdirectory: "Fixtures"))
+            try FileManager.default.copyItem(at: file, to: folder.appendingPathComponent("ATROX.store"))
+
+            let context = ModelContext(try DataStore.onDisk(directory: dir))
+            let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
+            #expect(profile.id == UUID(uuidString: "00000000-0000-4000-8000-0000000000B1"))
+            #expect(profile.firstName == "Ada" && profile.heightCm == 171.5 && profile.weeklyFrequency == 4)
+            #expect(profile.limitations == ["knee", "note:left side"])
+            #expect(profile.focusMuscles.isEmpty && profile.trainingDays.isEmpty, "never asked")
+            #expect(try context.fetch(FetchDescriptor<BodyMeasurement>()).first?.weightKg == 82.5)
+        }
     }
 }

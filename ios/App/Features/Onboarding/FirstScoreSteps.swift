@@ -24,7 +24,7 @@ struct FirstSetStepView: View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.lg) {
+                    QuestionLayout(height: max(0, proxy.size.height - Spacing.sm - Spacing.lg), spacing: Spacing.md) {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
                             Text("onboarding.lifts.title").dsHero(size: 44, weight: .black).foregroundStyle(DSColor.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -33,14 +33,15 @@ struct FirstSetStepView: View {
                         }
                         .padding(.horizontal, Spacing.lg)
                         crowd.padding(.horizontal, Spacing.lg)
+                    } answer: {
                         lifts
                         dial
                     }
-                    .padding(.vertical, Spacing.lg)
-                    .frame(maxWidth: 520)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
+                    .padding(.top, Spacing.sm)
+                    .padding(.bottom, Spacing.lg)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .fadesIntoFooter()
             }
             footer
         }
@@ -89,7 +90,7 @@ struct FirstSetStepView: View {
             .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: HitTarget.minimum)
-            .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: Capsule())
+            .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(Text(LiftNames.title(item, implement: model.liftImplement)))
@@ -116,11 +117,12 @@ struct FirstSetStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, Spacing.lg)
-            if !entry.isComplete {
-                Text("onboarding.lifts.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Spacing.lg)
-            }
+            // Keeps its place when it goes: the ruler must not move away under the finger.
+            Text("onboarding.lifts.hint").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.lg)
+                .opacity(entry.isComplete ? 0 : 1)
+                .accessibilityHidden(entry.isComplete)
             RulerDial(
                 tick: Binding(get: { tick }, set: { model.setLiftWeight(lift, value: scale.value($0)) }),
                 in: scale.ticks, majorEvery: scale.majorEvery,
@@ -175,7 +177,7 @@ struct FirstSetStepView: View {
             .accessibilityElement(children: .combine)
             step("plus", "onboarding.lifts.reps.more", enabled: reps < OnboardingLifts.repsRange.upperBound, tick) { reps + 1 }
         }
-        .background(DSColor.surfaceRaised, in: Capsule())
+        .background(DSColor.surfaceRaised, in: DSButtonShape())
     }
 
     private func step(_ icon: String, _ label: LocalizedStringKey, enabled: Bool, _ tick: Int, _ value: @escaping () -> Int) -> some View {
@@ -256,13 +258,10 @@ enum LiftNames {
 /// its name. Touching the page jumps to the end.
 struct FirstScoreRevealView: View {
     @Bindable var model: OnboardingViewModel
-    /// Ends onboarding.
-    let finish: () -> Void
-    @Environment(AppContainer.self) private var container
+    let proceed: () -> Void
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stage = Stage.waiting
-    @State private var showsPaywall = false
 
     private enum Stage: Int { case waiting, counting, named }
 
@@ -283,7 +282,7 @@ struct FirstScoreRevealView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { show(.named) }
                 .task { await play() }
-                PrimaryButton("onboarding.result.continue", action: proceed)
+                PrimaryButton("onboarding.result.continue") { proceed() }
                     .accessibilityIdentifier("onboarding-result-continue")
                     .padding(.horizontal, Spacing.lg)
                     .padding(.bottom, Spacing.md)
@@ -295,7 +294,6 @@ struct FirstScoreRevealView: View {
         .overlay {
             if stage == .named { ConfettiBurst(trigger: 1, origin: UnitPoint(x: 0.5, y: 0.3)).ignoresSafeArea() }
         }
-        .sheet(isPresented: $showsPaywall, onDismiss: finish) { PaywallSheet(feature: nil) }
     }
 
     private func reveal(_ score: Double) -> some View {
@@ -375,10 +373,5 @@ struct FirstScoreRevealView: View {
         guard next.rawValue > stage.rawValue else { return }
         withMotion(next == .named ? DSMotion.celebrate : DSMotion.state) { stage = next }
         if next == .named { Haptics.play(.success) }
-    }
-
-    /// Pro is shown once, right after the score it builds on, and closes with one touch. Never without plans to show.
-    private func proceed() {
-        if container.purchases.isPro || container.purchases.products.isEmpty { finish() } else { showsPaywall = true }
     }
 }

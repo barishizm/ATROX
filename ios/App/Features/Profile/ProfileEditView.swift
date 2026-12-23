@@ -8,6 +8,7 @@ struct ProfileEditView: View {
     @State private var edit: ProfileEditModel?
     @State private var isSaving = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Group {
@@ -53,31 +54,7 @@ struct ProfileEditView: View {
                 HeightPicker(heightCm: $edit.heightCm, unitSystem: edit.unitSystem)
             }
             .workoutListRow()
-            Section("profile.edit.section.training") {
-                Picker("profile.edit.experience", selection: $edit.experience) {
-                    Text("onboarding.experience.none").tag(Experience.noExperience)
-                    Text("onboarding.experience.under6").tag(Experience.under6Months)
-                    Text("onboarding.experience.6to24").tag(Experience.sixMonthsToTwoYears)
-                    Text("onboarding.experience.2to5").tag(Experience.twoToFiveYears)
-                    Text("onboarding.experience.over5").tag(Experience.over5Years)
-                }
-                Picker("profile.edit.goal", selection: $edit.goal) {
-                    Text("onboarding.goal.strength").tag(Goal.strength)
-                    Text("onboarding.goal.muscle").tag(Goal.muscleGain)
-                    Text("onboarding.goal.fat").tag(Goal.fatLoss)
-                    Text("onboarding.goal.health").tag(Goal.generalHealth)
-                }
-                Stepper(value: $edit.weeklyFrequency, in: OnboardingRules.weeklyFrequencyRange) {
-                    LabeledContent("profile.edit.frequency") { Text("onboarding.frequency.days \(edit.weeklyFrequency)") }
-                }
-                Picker("profile.edit.equipment", selection: $edit.equipment) {
-                    Text("onboarding.equipment.gym").tag(EquipmentAccess.fullGym)
-                    Text("onboarding.equipment.homeBarbell").tag(EquipmentAccess.homeBarbell)
-                    Text("onboarding.equipment.homeDumbbell").tag(EquipmentAccess.homeDumbbell)
-                    Text("onboarding.equipment.bodyweight").tag(EquipmentAccess.bodyweightOnly)
-                }
-            }
-            .workoutListRow()
+            trainingSection(edit)
             Section("profile.edit.section.limitations") {
                 ForEach(BodyLimitation.allCases, id: \.self) { area in
                     Toggle(Self.title(for: area), isOn: Binding(
@@ -110,6 +87,49 @@ struct ProfileEditView: View {
         }
     }
 
+    private func trainingSection(_ edit: ProfileEditModel) -> some View {
+        @Bindable var edit = edit
+        return Section("profile.edit.section.training") {
+            Picker("profile.edit.experience", selection: $edit.experience) {
+                Text("onboarding.experience.none").tag(Experience.noExperience)
+                Text("onboarding.experience.under6").tag(Experience.under6Months)
+                Text("onboarding.experience.6to24").tag(Experience.sixMonthsToTwoYears)
+                Text("onboarding.experience.2to5").tag(Experience.twoToFiveYears)
+                Text("onboarding.experience.over5").tag(Experience.over5Years)
+            }
+            Picker("profile.edit.goal", selection: $edit.goal) {
+                Text("onboarding.goal.strength").tag(Goal.strength)
+                Text("onboarding.goal.muscle").tag(Goal.muscleGain)
+                Text("onboarding.goal.fat").tag(Goal.fatLoss)
+                Text("onboarding.goal.health").tag(Goal.generalHealth)
+            }
+            VStack(alignment: .leading, spacing: Spacing.sm + 4) {
+                LabeledContent("profile.edit.frequency") { Text("onboarding.frequency.days \(edit.trainingDays.count)") }
+                WeekdayPicker(selection: edit.trainingDays, idPrefix: "profile-edit-day") { edit.setTrainingDay($0, $1) }
+            }
+            .padding(.vertical, Spacing.xs)
+            NavigationLink {
+                FocusMusclesPage(edit: edit)
+            } label: {
+                LabeledContent("profile.edit.focus") {
+                    if edit.focusMuscles.isEmpty { Text("profile.edit.focus.none") } else { Text(verbatim: focusNames(edit)) }
+                }
+            }
+            .accessibilityIdentifier("profile-edit-focus")
+            Picker("profile.edit.equipment", selection: $edit.equipment) {
+                Text("onboarding.equipment.gym").tag(EquipmentAccess.fullGym)
+                Text("onboarding.equipment.homeBarbell").tag(EquipmentAccess.homeBarbell)
+                Text("onboarding.equipment.homeDumbbell").tag(EquipmentAccess.homeDumbbell)
+                Text("onboarding.equipment.bodyweight").tag(EquipmentAccess.bodyweightOnly)
+            }
+        }
+        .workoutListRow()
+    }
+
+    private func focusNames(_ edit: ProfileEditModel) -> String {
+        edit.focusMuscles.compactMap(Muscle.init(rawValue:)).map { $0.localizedName(locale: locale) }.formatted(.list(type: .and).locale(locale))
+    }
+
     private static func title(for area: BodyLimitation) -> LocalizedStringKey {
         switch area {
         case .shoulder: "onboarding.limits.shoulder"
@@ -119,6 +139,24 @@ struct ProfileEditView: View {
         case .wrist: "onboarding.limits.wrist"
         case .hip: "onboarding.limits.hip"
         }
+    }
+}
+
+/// The question of the first setup, open for a change later. New programs give these muscles more sets.
+private struct FocusMusclesPage: View {
+    let edit: ProfileEditModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                Text("profile.edit.focus.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                FocusMusclePicker(selection: edit.focusMuscles) { edit.toggleFocus($0) }
+            }
+            .padding(Spacing.md)
+        }
+        .workoutScreen()
+        .navigationTitle("profile.edit.focus")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

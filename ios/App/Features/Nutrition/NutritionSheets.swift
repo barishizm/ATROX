@@ -55,7 +55,11 @@ struct NutritionSourcesSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     Text("nutrition.sources.intro")
                     source("nutrition.sources.bmr", "nutrition.sources.open.bmr", "https://doi.org/10.1093/ajcn/51.2.241")
-                    source("nutrition.sources.protein", "nutrition.sources.open.protein", "https://doi.org/10.1186/s12970-017-0177-8")
+                    source("nutrition.sources.training", "nutrition.sources.open.training", "https://doi.org/10.1249/MSS.0b013e31821ece12")
+                    source("nutrition.sources.limits", "nutrition.sources.open.limits", "https://doi.org/10.1161/01.cir.0000437739.71477.ee")
+                    source("nutrition.sources.protein", "nutrition.sources.open.protein", "https://doi.org/10.1136/bjsports-2017-097608")
+                    source("nutrition.sources.forecast", "nutrition.sources.open.forecast", "https://doi.org/10.1016/S0140-6736(11)60812-X")
+                    source("nutrition.sources.checkin", "nutrition.sources.open.checkin", "https://doi.org/10.3945/ajcn.111.014399")
                     Text("nutrition.sources.meals")
                     source("nutrition.sources.water", "nutrition.sources.open.water", "https://doi.org/10.2903/j.efsa.2010.1459")
                     Text("nutrition.sources.disclaimer").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)

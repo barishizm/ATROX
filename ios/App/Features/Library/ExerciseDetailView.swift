@@ -38,6 +38,7 @@ struct ExerciseDetailView: View {
         .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
+        .onChange(of: container.dataRevision) { Task { await reloadNumbers() } }
         .screenIdentifier("exercise-detail-root")
     }
 
@@ -244,13 +245,14 @@ struct ExerciseDetailView: View {
             .buttonStyle(PressScaleStyle())
             .accessibilityIdentifier("open-exercise-score")
             if history?.isEmpty == false {
-                NavigationLink(value: WorkoutRoute.exerciseHistory(id: exerciseID)) {
+                WorkoutLink(route: .exerciseHistory(id: exerciseID)) {
                     WorkoutQuietLabel(title: "exercisehistory.open", systemImage: "chart.xyaxis.line")
                 }
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("open-exercise-history")
             } else {
                 Text("exercise.detail.yourData.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                AddSetButton(exerciseID: exerciseID)
             }
         }
         .screenIdentifier("exercise-your-data")
@@ -306,6 +308,19 @@ struct ExerciseDetailView: View {
             history = data
         }
         model = created
+        await loadScore()
+    }
+
+    /// A set logged elsewhere while the page stayed open behind it.
+    private func reloadNumbers() async {
+        guard model != nil else { return }
+        if let history {
+            await history.load()
+        } else if let context = await container.makeHistoryContext() {
+            let data = ExerciseHistoryModel(ref: ActiveWorkoutView.ref(exerciseID), context: context)
+            await data.load()
+            history = data
+        }
         await loadScore()
     }
 

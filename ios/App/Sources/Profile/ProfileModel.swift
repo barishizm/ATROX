@@ -42,8 +42,11 @@ final class ProfileModel {
     let photos: ProgressPhotoStore
     /// Called after the user added a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
+    /// Called after the profile or a weigh-in changed: calorie target and score are worked out from them.
+    @ObservationIgnored var onBodyChanged: (@MainActor () -> Void)?
     /// Called once the user connected Health, so the first import runs at once.
     @ObservationIgnored var onHealthConnected: (@MainActor () async -> Void)?
+    private let deviceDefaults: UserDefaults
     private let now: () -> Date
     private let calendar: Calendar
 
@@ -52,7 +55,7 @@ final class ProfileModel {
         settings: any SettingsRepository, consents: ConsentService, appearance: AppearanceSettings,
         health: any HealthService = UnavailableHealthService(), healthConnection: HealthConnection = HealthConnection(),
         contribution: ContributionService? = nil,
-        workouts: (any WorkoutRepository)? = nil, photos: ProgressPhotoStore = .shared,
+        workouts: (any WorkoutRepository)? = nil, photos: ProgressPhotoStore = .shared, deviceDefaults: UserDefaults = .standard,
         now: @escaping () -> Date = { Date() }, calendar: Calendar = .current
     ) {
         self.userId = userId
@@ -67,6 +70,7 @@ final class ProfileModel {
         self.contributionService = contribution
         self.workouts = workouts
         self.photos = photos
+        self.deviceDefaults = deviceDefaults
         self.now = now
         self.calendar = calendar
     }
@@ -79,13 +83,8 @@ final class ProfileModel {
             measurements = try await measurementRepository.all(userId: userId)
             photoIndex = photos.index(userId: userId)
             isHealthConnected = healthConnection.isConnected(userId: userId)
-            settings = try await settingsRepository.settings(userId: userId).input
+            settings = try await DeviceSettingsSync(repository: settingsRepository, appearance: appearance, defaults: deviceDefaults).run(userId: userId)
             try await refreshConsent()
-            // This device's choice is authoritative until sync exists (Faz 11); keep the stored row in step with it.
-            if settings.theme != appearance.theme {
-                let theme = appearance.theme
-                settings = try await settingsRepository.update(SettingsInput.with(settings) { $0.theme = theme }, userId: userId).input
-            }
             loadState = .loaded
         } catch {
             Log.app.error("Profile load failed: \(error)")
@@ -123,7 +122,9 @@ final class ProfileModel {
 
     @discardableResult
     func saveProfile(_ input: ProfileInput) async -> Bool {
-        await perform { [self] in profile = try await profiles.upsert(input, userId: userId) }
+        let didSave = await perform { [self] in profile = try await profiles.upsert(input, userId: userId) }
+        if didSave { onBodyChanged?() }
+        return didSave
     }
 
     /// One switch for everything: profile unit system plus the weight and length units in settings.
@@ -169,7 +170,10 @@ final class ProfileModel {
         }
         // Mirror into Health when the user allowed it; a failure there never blocks the local save.
         if didSave, await health.canWriteWeight() { await health.saveWeight(kilograms: weightKg, date: date) }
-        if didSave { onLogged?() }
+        if didSave {
+            onLogged?()
+            onBodyChanged?()
+        }
         return didSave
     }
 
@@ -194,12 +198,13 @@ final class ProfileModel {
     }
 
     func deleteMeasurement(id: UUID) async {
-        await perform { [self] in
+        let didDelete = await perform { [self] in
             try await measurementRepository.delete(id: id)
             photos.delete(userId: userId, measurementId: id)
             photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
+        if didDelete { onBodyChanged?() }
     }
 
     // MARK: Settings
@@ -210,9 +215,11 @@ final class ProfileModel {
     }
 
     private func updateSettings(_ change: (inout SettingsInput) -> Void) async {
-        var updated = settings
+        // The row, not the copy read when the page opened: rest and plates may have been written since.
+        var updated = (try? await settingsRepository.settings(userId: userId).input) ?? settings
         change(&updated)
-        await perform { [self] in settings = try await settingsRepository.update(updated, userId: userId).input }
+        let input = updated
+        await perform { [self] in settings = try await settingsRepository.update(input, userId: userId).input }
     }
 
     // MARK: Privacy
@@ -249,13 +256,5 @@ final class ProfileModel {
             actionFailed = true
             return false
         }
-    }
-}
-
-private extension SettingsInput {
-    static func with(_ base: SettingsInput, _ change: (inout SettingsInput) -> Void) -> SettingsInput {
-        var copy = base
-        change(&copy)
-        return copy
     }
 }

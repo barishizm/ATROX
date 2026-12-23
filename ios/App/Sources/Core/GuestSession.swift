@@ -20,6 +20,9 @@ struct GuestStore: @unchecked Sendable {
     /// Remembers nothing beyond this run (tests, previews).
     static var temporary: GuestStore { GuestStore(defaults: UserDefaults(suiteName: "guest-\(UUID().uuidString)") ?? .standard) }
 
+    /// The unfinished setups of guests and accounts, next to the other settings that move along.
+    var drafts: UserDefaultsOnboardingDraftStore { UserDefaultsOnboardingDraftStore(defaults: defaults) }
+
     func load() -> Guest? { defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Guest.self, from: $0) } }
 
     func save(_ guest: Guest?) {

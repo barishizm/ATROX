@@ -207,7 +207,10 @@ final class ScreenTourUITests: XCTestCase {
         let app = launch()
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 30)
         shot("diary", after: 1.5)
-        if element("nutrition-quiz", in: app).exists { shot("nutrition-quiz") }
+        if tap("nutrition-target-set", in: app) {
+            shot("nutrition-plan-movement", after: 1.5)
+            if tap("plan-movement-light", in: app) { pages("nutrition-plan", in: app, 2); tap("plan-use", in: app) }
+        }
         app.swipeUp()
         shot("diary-water")
         app.swipeDown()
@@ -328,6 +331,12 @@ final class ScreenTourUITests: XCTestCase {
         shot("first-question", after: 1.5)
     }
 
+    /// The questions after the name, with the touch that answers each: a card turns the page by itself, nil is the button.
+    private static let questions: [(String, String?)] = [
+        ("birth", nil), ("sex", "onboarding-sex-male"), ("body", nil), ("goal", "onboarding-goal-*"),
+        ("experience", "onboarding-experience-*"), ("days", nil), ("equipment", "onboarding-equipment-*"), ("focus", nil), ("limits", nil),
+    ]
+
     /// Every question of the first start, answered as a guest, up to the first screen of the app.
     @MainActor
     func testOnboarding() {
@@ -338,18 +347,14 @@ final class ScreenTourUITests: XCTestCase {
         name.tap()
         name.typeText("Ada")
         shot("name")
-        let steps: [(String, String?)] = [
-            ("name", nil), ("birth", nil), ("sex", "onboarding-sex-male"), ("units", nil), ("body", nil),
-            ("experience", "onboarding-experience-*"), ("goal", "onboarding-goal-*"), ("frequency", nil),
-            ("equipment", "onboarding-equipment-*"), ("limits", nil),
-        ]
-        for (index, step) in steps.enumerated() {
-            if index > 0 { shot(step.0) }
-            if let choice = step.1 {
-                tap(choice, in: app, scrolls: 0)
-                shot("\(step.0)-picked")
+        tap("onboarding-continue", in: app, scrolls: 0)
+        for (name, choice) in Self.questions {
+            shot(name, after: 1.2)
+            if name == "focus" {
+                app.buttons["Chest"].firstMatch.tap()
+                shot("focus-picked", after: 1)
             }
-            tap("onboarding-continue", in: app, scrolls: 0)
+            tap(choice ?? "onboarding-continue", in: app, scrolls: 0)
         }
         shot("terms", after: 1.5)
         tap("onboarding-terms-accept", in: app)
@@ -357,12 +362,14 @@ final class ScreenTourUITests: XCTestCase {
         tap("onboarding-contribution-skip", in: app)
         shot("first-set", after: 1.5)
         tap("onboarding-lifts-skip", in: app)
-        _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
+        _ = element("onboarding-program-start", in: app).waitForExistence(timeout: 20)
+        shot("first-program", after: 1.5)
+        tap("onboarding-program-start", in: app, scrolls: 0)
+        _ = element("onboarding-account-skip", in: app).waitForExistence(timeout: 20)
+        shot("account-offer", after: 1)
+        tap("onboarding-account-skip", in: app, scrolls: 0)
+        _ = element("workout-root", in: app).waitForExistence(timeout: 20)
         shot("first-screen", after: 2)
-        tap("tab-workout", in: app)
-        shot("first-workout", after: 1.5)
-        tap("workout-suggested", in: app)
-        shot("suggested-program", after: 1.5)
     }
 
     /// The real store, no stand-ins: a guest trains, the app is killed, and the set is finished from the Lock Screen.
@@ -372,14 +379,8 @@ final class ScreenTourUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let skip = element("welcome-skip", in: app)
-        if skip.waitForExistence(timeout: 30) {
-            skip.tap()
-            shot("intro", after: 1)
-            tap("welcome-continue", in: app, scrolls: 0)
-            shot("register", after: 1.5)
-        }
-        guard element("welcome-guest", in: app).waitForExistence(timeout: 20) else { throw XCTSkip("someone is signed in here") }
+        guard element("welcome-start", in: app).waitForExistence(timeout: 30) else { throw XCTSkip("someone is signed in here") }
+        shot("welcome", after: 1)
         answerQuestions(app)
         tap("tab-workout", in: app)
         tap("workout-create", in: app)
@@ -422,20 +423,22 @@ final class ScreenTourUITests: XCTestCase {
     /// Name to consents with the first answer that will do.
     @MainActor
     private func answerQuestions(_ app: XCUIApplication) {
-        tap("welcome-guest", in: app, wait: 20)
+        tap("welcome-start", in: app, wait: 20)
         let name = app.textFields["onboarding-first-name"]
         _ = name.waitForExistence(timeout: 10)
         name.tap()
         name.typeText("Ada")
-        for choice in [nil, nil, "onboarding-sex-male", nil, nil, "onboarding-experience-*", "onboarding-goal-*", nil, "onboarding-equipment-*", nil] {
-            Thread.sleep(forTimeInterval: 0.8)
-            if let choice { tap(choice, in: app, scrolls: 0) }
-            tap("onboarding-continue", in: app, scrolls: 0)
+        tap("onboarding-continue", in: app, scrolls: 0)
+        for (_, choice) in Self.questions {
+            Thread.sleep(forTimeInterval: 1.2)
+            tap(choice ?? "onboarding-continue", in: app, scrolls: 0)
         }
         tap("onboarding-terms-accept", in: app, wait: 10)
         tap("onboarding-contribution-skip", in: app, wait: 10)
         tap("onboarding-lifts-skip", in: app, wait: 10)
-        _ = element("nutrition-root", in: app).waitForExistence(timeout: 20)
+        tap("onboarding-program-skip", in: app, scrolls: 0, wait: 20)
+        tap("onboarding-account-skip", in: app, scrolls: 0, wait: 20)
+        _ = element("workout-root", in: app).waitForExistence(timeout: 20)
     }
 
     /// The same as a guest who finished the questions and has trained.

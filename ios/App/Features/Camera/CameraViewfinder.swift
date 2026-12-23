@@ -1,0 +1,208 @@
+import AVFoundation
+import DesignSystem
+import SwiftUI
+
+/// The live picture in the shape of the photo: what is inside the frame is what is taken. Touch focuses, two fingers zoom.
+struct CameraViewfinder: View {
+    let camera: CameraModel
+    @State private var focus: FocusMark?
+    @State private var isPinching = false
+
+    private struct FocusMark: Equatable { let id = UUID(); let point: CGPoint }
+
+    var body: some View {
+        ZStack {
+            Color.black
+            if ScriptedCamera.isOn {
+                GeometryReader { proxy in
+                    Image("MealLunchPhoto").resizable().scaledToFill().frame(width: proxy.size.width, height: proxy.size.height).clipped()
+                }
+                .accessibilityHidden(true)
+            } else if camera.state == .running || camera.state == .interrupted {
+                CameraPreview(engine: camera.engine, isFront: camera.isFront) { point in
+                    focus = FocusMark(point: point)
+                    Haptics.play(.light)
+                }
+                .gesture(
+                    MagnifyGesture()
+                        .onChanged { value in
+                            camera.pinch(value.magnification, began: !isPinching)
+                            isPinching = true
+                        }
+                        .onEnded { _ in isPinching = false }
+                )
+                .accessibilityElement()
+                .accessibilityLabel(Text("camera.preview.a11y"))
+            }
+            if let focus { FocusSquare().id(focus.id).position(focus.point).allowsHitTesting(false).transition(.opacity) }
+            overlay
+        }
+        .task(id: focus) {
+            guard focus != nil else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            if !Task.isCancelled { withMotion(DSMotion.state) { focus = nil } }
+        }
+    }
+
+    @ViewBuilder private var overlay: some View {
+        switch camera.state {
+        case .starting: ProgressView().tint(.white)
+        case .running: EmptyView()
+        case .interrupted:
+            message("pause.circle", title: "camera.interrupted.title", text: "camera.interrupted.message")
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.7))
+        case .denied: message("camera.fill", title: "nutrition.camera.denied.title", text: "camera.denied.message", opensSettings: true)
+        case .failed: message("camera.fill", title: "nutrition.camera.failed.title", text: "nutrition.camera.failed.message")
+        }
+    }
+
+    private func message(_ icon: String, title: LocalizedStringKey, text: LocalizedStringKey, opensSettings: Bool = false) -> some View {
+        VStack(spacing: Spacing.md) {
+            Image(systemName: icon).font(.largeTitle).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
+            Text(title).font(DSFont.headline).foregroundStyle(.white)
+            Text(text).font(DSFont.callout).foregroundStyle(.white.opacity(0.75))
+            if opensSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                Link("nutrition.camera.settings", destination: url).font(DSFont.headline).foregroundStyle(DSColor.accent)
+                    .frame(minHeight: HitTarget.minimum)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(Spacing.lg)
+    }
+}
+
+private struct FocusSquare: View {
+    @State private var isSet = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DSColor.accent, lineWidth: 2)
+            .frame(width: 76, height: 76).scaleEffect(isSet ? 1 : 1.35)
+            .onAppear { withMotion(DSMotion.state) { isSet = true } }
+            .accessibilityHidden(true)
+    }
+}
+
+/// "0.5×  1×  2×" on the lower edge of the picture; the chosen one shows the exact zoom.
+struct CameraZoomBar: View {
+    let camera: CameraModel
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if camera.traits.zooms.count > 1 {
+            HStack(spacing: Spacing.xs) {
+                ForEach(camera.traits.zooms, id: \.self) { step in
+                    let isOn = step == camera.traits.zooms.last { $0 <= camera.zoom + 0.01 }
+                    Button {
+                        Haptics.play(.selection)
+                        camera.setZoom(step)
+                    } label: {
+                        Text(verbatim: "\((isOn ? camera.zoom : step).formatted(.number.precision(.fractionLength(0...1)).locale(locale)))×")
+                            .font(DSFont.numericSmall).foregroundStyle(isOn ? .black : .white)
+                            .frame(minWidth: HitTarget.minimum, minHeight: 36)
+                            .background(isOn ? .white : .black.opacity(0.5), in: DSButtonShape())
+                            .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            .dsAnimation(DSMotion.state, value: camera.zoom)
+        }
+    }
+}
+
+/// A round button over the camera picture.
+struct CameraButton: View {
+    let systemImage: String
+    let label: LocalizedStringKey
+    var isOn = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage).font(.title3.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 48, height: 48).background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(DSColor.surfaceRaised), in: DSButtonShape())
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+struct CameraShutter: View {
+    let isBusy: Bool
+    let label: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle().strokeBorder(.white, lineWidth: 4).frame(width: 82, height: 82)
+                Circle().fill(.white).frame(width: 66, height: 66).scaleEffect(isBusy ? 0.82 : 1)
+            }
+            .dsAnimation(DSMotion.press, value: isBusy)
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(isBusy)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+private struct CameraPreview: UIViewRepresentable {
+    let engine: CameraEngine
+    let isFront: Bool
+    let onFocus: (CGPoint) -> Void
+
+    final class PreviewView: UIView {
+        override static var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }  // swiftlint:disable:this force_cast
+        var onTap: ((CGPoint, CGPoint) -> Void)?
+        private var coordinator: AVCaptureDevice.RotationCoordinator?
+        private var angle: NSKeyValueObservation?
+
+        @objc func tapped(_ gesture: UITapGestureRecognizer) {
+            let point = gesture.location(in: self)
+            onTap?(point, previewLayer.captureDevicePointConverted(fromLayerPoint: point))
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            follow()
+        }
+
+        /// Keeps the picture upright on a folding phone and an iPad too, where "up" is not the long side.
+        func follow() {
+            guard window != nil, let device = (previewLayer.connection?.inputPorts.first?.input as? AVCaptureDeviceInput)?.device,
+                  coordinator?.device !== device else { return }
+            let next = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+            coordinator = next
+            turn(next.videoRotationAngleForHorizonLevelPreview)
+            angle = next.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, change in
+                guard let angle = change.newValue else { return }
+                Task { @MainActor in self?.turn(angle) }
+            }
+        }
+
+        private func turn(_ angle: CGFloat) {
+            guard let connection = previewLayer.connection, connection.isVideoRotationAngleSupported(angle) else { return }
+            connection.videoRotationAngle = angle
+        }
+    }
+
+    func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        view.previewLayer.session = engine.session
+        view.previewLayer.videoGravity = .resizeAspectFill
+        view.addGestureRecognizer(UITapGestureRecognizer(target: view, action: #selector(PreviewView.tapped)))
+        return view
+    }
+
+    func updateUIView(_ view: PreviewView, context: Context) {
+        view.onTap = { [engine, onFocus] shown, camera in
+            engine.focus(at: camera)
+            onFocus(shown)
+        }
+        view.follow()
+    }
+}

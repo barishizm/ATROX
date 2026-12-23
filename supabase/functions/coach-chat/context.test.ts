@@ -52,6 +52,21 @@ Deno.test("user summary is deterministic, compact and wraps user text as data", 
   assert(a.includes("‹/user_data›"));
 });
 
+Deno.test("focus muscles and the weight goal wait for the consent that names them", () => {
+  const row = structuredClone(context);
+  row.profile!.focus_muscles = ["glutes", "lats"];
+  row.weight_plan = { direction: "lose", pace: "steady", start_kg: 80, goal_kg: 74, since: "2026-11-01" };
+  const closed = buildUserSummary(row, "2026-11-14", "en");
+  assert(!closed.includes("glutes") && !closed.includes("74"), "nothing without the flag");
+  const open = buildUserSummary(row, "2026-11-14", "en", true);
+  assert(open.includes("wants to train more: glutes, lats"));
+  assert(open.includes("weight plan since 2026-11-01: lose weight, 80 → 74 kg at a steady pace"));
+  row.weight_plan = { ...row.weight_plan, direction: "maintain", goal_kg: null };
+  assert(buildUserSummary(row, "2026-11-14", "en", true).includes("keep the weight"));
+  // An older database without the two fields.
+  assert(buildUserSummary(context, "2026-11-14", "en", true).includes("nothing in particular"));
+});
+
 Deno.test("user summary handles a brand-new user", () => {
   const summary = buildUserSummary({}, "2026-11-14", "en");
   assert(summary.includes("profile not set up"));

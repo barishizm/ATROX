@@ -100,7 +100,7 @@ struct AddMeasurementView: View {
             }
         }
         .fullScreenCover(item: $cameraPose) { pose in
-            CameraPicker { image in
+            CameraPicker(offersTimer: true) { image in
                 if let image { photos[pose] = image }
                 cameraPose = nil
             }

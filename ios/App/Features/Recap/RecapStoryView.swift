@@ -246,8 +246,8 @@ struct RecapButtons: View {
                             .lineLimit(1).minimumScaleFactor(0.7)
                             .padding(.horizontal, Spacing.sm)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background(DSColor.surfaceOverlay, in: Capsule())
-                            .contentShape(Capsule())
+                            .background(DSColor.surfaceOverlay, in: DSButtonShape())
+                            .contentShape(DSButtonShape())
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityIdentifier("recap-open-\(period.kind.rawValue)")

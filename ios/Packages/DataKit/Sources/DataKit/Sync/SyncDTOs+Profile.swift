@@ -20,6 +20,11 @@ public struct ProfileDTO: SyncDTO {
     public var equipmentAccess: String
     public var limitations: [String]
     public var locale: String
+    /// Neither sent nor read until the server has the columns.
+    public var focusMuscles: [String]?
+    public var trainingDays: [Int]?
+
+    public static var missingColumns: Set<String> { ServerSchema.hasTrainingPlanColumns ? [] : ["focus_muscles", "training_days"] }
 }
 
 extension UserProfile: SyncableModel {
@@ -30,7 +35,8 @@ extension UserProfile: SyncableModel {
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             firstName: firstName, lastName: lastName, birthDate: SyncTime.day(birthDate), sex: sexRaw,
             heightCm: heightCm, unitSystem: unitSystemRaw, experience: experienceRaw, goal: goalRaw,
-            weeklyFrequency: weeklyFrequency, equipmentAccess: equipmentAccessRaw, limitations: limitations, locale: locale
+            weeklyFrequency: weeklyFrequency, equipmentAccess: equipmentAccessRaw, limitations: limitations, locale: locale,
+            focusMuscles: focusMuscles, trainingDays: trainingDays
         )
     }
 
@@ -48,6 +54,12 @@ extension UserProfile: SyncableModel {
         equipmentAccessRaw = dto.equipmentAccess
         limitations = dto.limitations
         locale = dto.locale
+        // Until the app sends them, the answers live on this device only: a server that already has the (empty) columns must
+        // not clear them.
+        // No days means "never sent" too (one is the least anybody can pick).
+        guard ServerSchema.hasTrainingPlanColumns, let days = dto.trainingDays, !days.isEmpty else { return }
+        trainingDays = days
+        focusMuscles = dto.focusMuscles ?? []
     }
 
     public convenience init(syncDTO dto: ProfileDTO) {

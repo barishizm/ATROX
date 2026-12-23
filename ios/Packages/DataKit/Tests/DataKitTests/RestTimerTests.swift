@@ -12,6 +12,14 @@ import Testing
         #expect(RestDefaults.seconds(program: nil, mechanic: nil) == 90)
         #expect(RestDefaults.seconds(program: nil, mechanic: "other") == 90)
     }
+
+    @Test func lighterWorkRestsInProportionToTheSetting() {
+        #expect(RestDefaults.seconds(program: nil, mechanic: "compound", base: 180) == 180)
+        #expect(RestDefaults.seconds(program: nil, mechanic: "isolation", base: 180) == 120) // 112.5, on the quarter minute
+        #expect(RestDefaults.seconds(program: nil, mechanic: nil, base: 60) == 45)
+        #expect(RestDefaults.seconds(program: nil, mechanic: "isolation", base: 30) == 30, "never less than half a minute")
+        #expect(RestDefaults.seconds(program: 45, chosen: 50, mechanic: "compound", base: 180) == 45)
+    }
 }
 
 @MainActor

@@ -32,6 +32,15 @@ import Testing
         #expect(LoggedFoods.again(from: [entry("  ", .lunch, daysAgo: 0)], for: .lunch).isEmpty)
     }
 
+    @Test func anotherAmountScalesTheFoodAndEveryItem() throws {
+        let one = entry("Rice", .lunch, daysAgo: 0, kcal: 120)
+        let two = one.scaled(by: 2.5)
+        #expect(two.calories == 300 && two.proteinG == one.proteinG * 2.5 && two.grams == 125)
+        let item = try #require(two.items.first)
+        #expect(item.grams == 125 && item.calories == 300 && item.fatG == 5)
+        #expect(one.scaled(by: 1) == one && one.scaled(by: 0) == one && one.scaled(by: -1) == one)
+    }
+
     @Test func loggingAgainKeepsTheNumbersAndMakesNewItems() throws {
         let old = entry("Oats", .breakfast, daysAgo: 3)
         let now = old.again(meal: .snack, eatenAt: t0)

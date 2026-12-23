@@ -25,6 +25,7 @@ extension AppContainer {
         guard let center = await scoreCenter(), let user = await currentUser() else { return }
         await center.refresh(userId: user.id)
         await rescheduleWeeklySummary()
+        await rescheduleTrainingReminders()
         await refreshWidgets()
     }
 
@@ -73,7 +74,10 @@ extension AppContainer {
               let context = await makeHistoryContext() else { return nil }
         return MuscleDetailModel(
             muscle: muscle, userId: context.userId, service: service, stats: TrainingStats(modelContainer: modelContainer),
-            center: center, names: context.loadNames
+            center: center, names: context.loadNames,
+            suggest: { [weak self] muscle in
+                await self?.insightSuggestions(muscles: [muscle.rawValue], limit: 3) ?? []
+            }
         )
     }
 

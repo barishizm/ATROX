@@ -44,7 +44,7 @@ struct ATROXApp: App {
                 .modifier(LocalStoreModifier(container: container.modelContainer))
                 .task { await container.prepareCatalog() }
                 .task {
-                    NotificationRouter.shared.onWeeklySummary = { container.deepLinks.receive(.weeklySummary) }
+                    NotificationRouter.shared.onOpen = { container.deepLinks.receive($0) }
                     await container.rescheduleWeeklySummary()
                 }
                 .task { await container.checkModelUpdate() }
@@ -68,7 +68,10 @@ struct ATROXApp: App {
                 container.cameToFront += 1
                 container.sync?.appBecameActive()
                 Task { await container.checkModelUpdate() }
-                Task { await container.rescheduleWeeklySummary() }
+                Task {
+                    await container.rescheduleWeeklySummary()
+                    await container.rescheduleTrainingReminders()
+                }
                 Task { await container.purchases.refresh() }
                 container.openPendingIntentLink()
                 Task { await container.refreshWidgets() }
@@ -76,7 +79,9 @@ struct ATROXApp: App {
             case .background:
                 container.sync?.appEnteredBackground()
                 BackgroundSync.shared.schedule()
-            default: break
+            default:
+                // The plan may have been changed since the app was opened.
+                Task { await container.rescheduleTrainingReminders() }
             }
         }
     }

@@ -19,35 +19,15 @@ public enum FoodSource: String, Sendable, Codable, CaseIterable {
 }
 
 public enum TargetMode: String, Sendable, Codable, CaseIterable {
-    /// Calculated from the profile (goal, weight, training frequency).
+    /// Calculated from the profile, the weight and the training; see `EnergyPlanner`.
     case auto
     /// Typed in by the user.
     case manual
 }
 
+/// Movement outside the training: sitting, partly on the feet, mostly on the feet, physical work. The server knows a
+/// fifth, older value.
 public enum ActivityLevel: String, Sendable, Codable, CaseIterable {
     case sedentary, light, moderate, active
     case veryActive = "very_active"
-
-    /// Multiplier on basal metabolic rate (standard Harris-Benedict factors).
-    public var factor: Double {
-        switch self {
-        case .sedentary: 1.2
-        case .light: 1.375
-        case .moderate: 1.55
-        case .active: 1.725
-        case .veryActive: 1.9
-        }
-    }
-
-    /// Activity implied by how many days a week the user trains.
-    public static func from(weeklyFrequency days: Int) -> ActivityLevel {
-        switch days {
-        case ..<2: .sedentary
-        case 2: .light
-        case 3...4: .moderate
-        case 5...6: .active
-        default: .veryActive
-        }
-    }
 }

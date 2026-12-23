@@ -93,6 +93,9 @@ struct MainTabView: View {
             workout.push(.routine(id: id))
         }
         .task { await workoutPresenter.prepare(container: container) }
+        // After every pass, not only one that brought something: once this phone's own change was sent, the account has it, and a
+        // later one from another phone must win.
+        .task(id: container.sync?.lastSyncedAt) { await container.syncDeviceSettings() }
         // The pages people go to next are ready before they are asked for.
         .task {
             for tab in [AppTab.workout, .nutrition, .analysis] {
@@ -123,7 +126,10 @@ struct MainTabView: View {
         }
         #endif
         // Sync, Health and edits elsewhere move the numbers quietly; only the user's own logs celebrate.
-        .onChange(of: container.dataRevision) { container.rewards.scheduleQuietRefresh() }
+        .onChange(of: container.dataRevision) {
+            container.rewards.scheduleQuietRefresh()
+            Task { await container.followNutritionTarget() }
+        }
         .background(CelebrationWindowInstaller(container: container))
         .sheet(item: Binding(get: { container.importRequest }, set: { container.importRequest = $0 })) { ImportView(file: $0.file) }
         .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
@@ -143,9 +149,9 @@ struct MainTabView: View {
         // However the workout screen goes away, moments held for its summary are let go.
         .fullScreenCover(isPresented: $workoutPresenter.isPresented, onDismiss: workoutClosed) {
             if let summary = workoutPresenter.summary {
-                WorkoutSummaryView(model: summary) {
-                    workoutPresenter.summaryDone()
-                    container.rewards.release()
+                WorkoutSummaryView(model: summary, done: summaryDone) {
+                    selection = .nutrition
+                    summaryDone()
                 }
                 #if DEBUG
                 .modifier(DebugWindow())
@@ -198,6 +204,7 @@ struct MainTabView: View {
                         .readableWidth()
                     }
             }
+            .environment(\.opensWorkoutRoutes, false)
             .id(locale.identifier)
         case .coach:
             NavigationStack(path: $coach.path) {
@@ -226,11 +233,14 @@ struct MainTabView: View {
         }
     }
 
+    /// The page where Pro is bought has one thing to do and needs the room; its back button leads out.
+    private var isBuying: Bool { selection == .profile && profile.path.last == .paywall }
+
     /// The mini workout bar (while a workout runs in the background) over the tab row, on a background that fades
     /// out upwards instead of ending in a line.
     @ViewBuilder
     private var bottomBar: some View {
-        if !keyboardVisible {
+        if !keyboardVisible, !isBuying {
             VStack(spacing: Spacing.sm) {
                 if showsMiniBar, let model = workoutPresenter.model {
                     MiniWorkoutBar(model: model) { workoutPresenter.resume() }
@@ -310,6 +320,11 @@ struct MainTabView: View {
         }
     }
 
+    private func summaryDone() {
+        workoutPresenter.summaryDone()
+        container.rewards.release()
+    }
+
     /// However the workout screen went away: held moments play, and a good workout may end with the rating question.
     private func workoutClosed() {
         container.rewards.release()
@@ -323,7 +338,19 @@ struct MainTabView: View {
     /// Opens a deep link in the right tab (P088).
     private func open(_ link: DeepLink) {
         // The page would open behind a running workout; it goes on in the bar above the tabs.
-        if case .startWorkout = link {} else if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
+        switch link {
+        case .startWorkout, .resumeWorkout: break
+        default: if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
+        }
+        // Not over the workout itself: what is open there belongs to it.
+        guard !workoutPresenter.isPresented, workoutPresenter.summary == nil else { return show(link) }
+        Task {
+            await PresentedSheets.close()
+            show(link)
+        }
+    }
+
+    private func show(_ link: DeepLink) {
         switch link {
         case .tab(let tab): selection = tab
         case .weeklySummary:
@@ -333,6 +360,12 @@ struct MainTabView: View {
         case .startWorkout(let routineId, let dayId):
             selection = .workout
             Task { await workoutPresenter.start(routineId: routineId, dayId: dayId, container: container) }
+        case .resumeWorkout:
+            selection = .workout
+            Task {
+                await workoutPresenter.prepare(container: container)
+                workoutPresenter.resume()
+            }
         case .friendInvite(let username):
             selection = .profile
             profile.popToRoot()

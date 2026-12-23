@@ -10,6 +10,13 @@ private struct StubFood: FoodAnalyzeService {
     func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis { try result.get() }
 }
 
+/// Answers in turn.
+private actor ScriptedFood: FoodAnalyzeService {
+    private var answers: [Result<FoodAnalysis, FoodAnalyzeError>]
+    init(_ answers: [Result<FoodAnalysis, FoodAnalyzeError>]) { self.answers = answers }
+    func analyze(_ input: FoodAnalyzeInput, locale: String) async throws -> FoodAnalysis { try answers.removeFirst().get() }
+}
+
 private let analysis = FoodAnalysis(
     mealName: "Chicken and rice",
     items: [
@@ -34,16 +41,84 @@ struct FoodAnalyzeModelTests {
         #expect(Int(input.calories.rounded()) == 508)
     }
 
-    @Test func editingGramsScalesTheFoodAndRemovingDropsIt() async {
-        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: StubFood(result: .success(analysis)), locale: "en")
-        await model.analyze()
+    @Test func thePortionIsAlwaysWorkedOutFromTheEstimate() async {
+        let model = await estimated()
         let rice = model.items[1]
-        model.setGrams(100, for: rice.id)
-        #expect(model.items[1].calories == 130)
-        model.setGrams(0, for: rice.id) // clamped to 1 g, never zero
-        #expect(model.items[1].grams == 1)
-        model.remove(model.items[0].id)
-        #expect(model.items.count == 1)
+        let start = model.tick(of: rice.id)
+        let half = model.scale(of: rice.id).tick(factor: 0.5)
+        model.setTick(half, of: rice.id)
+        #expect(model.items[1].grams == 100 && model.items[1].calories == 130)
+        model.rename(rice.id, to: "Bulgur")
+        model.setTick(start, of: rice.id)
+        #expect(model.items[1].grams == 200 && model.items[1].calories == 260, "back and forth loses nothing")
+        #expect(model.items[1].name == "Bulgur")
+    }
+
+    @Test func aRemovedFoodComesBackToItsPlace() async {
+        let model = await estimated()
+        let chicken = model.items[0]
+        model.remove(chicken.id)
+        #expect(model.items.map(\.name) == ["Rice"])
+        model.putBack()
+        #expect(model.items.map(\.name) == ["Chicken", "Rice"] && model.removed == nil)
+    }
+
+    @Test func aMissedFoodIsAddedWithItsOwnRuler() async {
+        let model = await estimated()
+        let oil = FoodEntryInput(eatenAt: Date(), meal: .lunch, name: "Olive oil", calories: 120, fatG: 13.5, source: .manual)
+        model.add(oil)
+        model.add(oil)
+        #expect(model.items.count == 4 && Set(model.items.map(\.id)).count == 4, "twice is two foods")
+        #expect(Int(model.totals.calories.rounded()) == 748)
+        let added = model.items[2].id
+        model.setTick(model.scale(of: added).tick(factor: 2), of: added)
+        #expect(Int(model.items[2].calories.rounded()) == 240)
+    }
+
+    @Test func whatTheServerDoubtsIsMarkedUntilItIsCorrected() async {
+        let doubtful = FoodAnalysis(mealName: "Soup", items: [
+            FoodAnalysisItem(name: "Lentil soup", grams: 250, calories: 150, proteinG: 9, carbsG: 22, fatG: 3, confidence: 0.3),
+            FoodAnalysisItem(name: "Bread", grams: 50, calories: 130, proteinG: 4, carbsG: 25, fatG: 1, confidence: 0.9),
+        ], remaining: 2, limit: 3)
+        let model = await estimated(doubtful)
+        #expect(model.unsure == [model.items[0].id])
+        model.rename(model.items[0].id, to: "Tomato soup")
+        #expect(model.unsure.isEmpty)
+    }
+
+    private func estimated(_ answer: FoodAnalysis = analysis) async -> FoodAnalyzeModel {
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: StubFood(result: .success(answer)), locale: "en")
+        await model.analyze()
+        return model
+    }
+
+    @Test func aCorrectionThatFailsLeavesTheEstimate() async {
+        let service = ScriptedFood([.success(analysis), .failure(.offline)])
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: service, locale: "en")
+        await model.analyze()
+        let before = model.items
+        model.hint = "yoghurt, not cream"
+        await model.analyze()
+        #expect(model.phase == .result && model.correctionError == .offline && model.items == before)
+    }
+
+    @Test func aCorrectionKeepsWhatThePersonAdded() async {
+        let second = FoodAnalysis(
+            mealName: "Chicken salad", items: [FoodAnalysisItem(name: "Salad", grams: 300, calories: 200, proteinG: 20, carbsG: 10, fatG: 9)],
+            remaining: 1, limit: 3
+        )
+        let service = ScriptedFood([.success(analysis), .success(second), .success(analysis)])
+        let model = FoodAnalyzeModel(source: .photo(jpeg: Data([1]), thumbnail: nil), service: service, locale: "en")
+        await model.analyze()
+        model.add(FoodEntryInput(eatenAt: Date(), meal: .lunch, name: "Olive oil", calories: 120, fatG: 13.5, source: .manual))
+        let oil = model.items[2].id
+        model.setTick(model.scale(of: oil).tick(factor: 2), of: oil)
+        await model.analyze()
+        #expect(model.items.map(\.name) == ["Salad", "Olive oil"] && model.mealName == "Chicken salad")
+        #expect(Int(model.items[1].calories.rounded()) == 240, "with its portion")
+        model.mealName = "My lunch"
+        await model.analyze()
+        #expect(model.mealName == "My lunch" && model.items.count == 3)
     }
 
     @Test func serverErrorsBecomeFailedPhases() async {
@@ -70,25 +145,6 @@ struct FoodAnalyzeModelTests {
         await model.analyze()
         #expect(model.phase == .result)
         #expect(model.makeInput().source == .text)
-    }
-
-    @Test func aScannedProductGoesStraightToTheEditor() {
-        let food = PackagedFood(
-            barcode: "3017620422003",
-            name: "Spread",
-            caloriesPer100g: 539,
-            proteinPer100g: 6.3,
-            carbsPer100g: 57.5,
-            fatPer100g: 30.9,
-            servingGrams: 15
-        )
-        let model = FoodAnalyzeModel(food: food)
-        #expect(model.phase == .result)
-        #expect(model.items.first?.grams == 15)
-        #expect(model.makeInput().source == .barcode)
-        #expect(model.canSave)
-        let picked = FoodAnalyzeModel(food: food, source: .search)
-        #expect(picked.makeInput().source == .manual, "a food picked from the list was not scanned")
     }
 
     @Test func cannotSaveAnEmptyMeal() {
@@ -127,12 +183,11 @@ struct NutritionModelTests {
         let model = try make(now: now)
         await model.load()
         #expect(model.target == nil && model.caloriesLeft == nil)
-        let auto = try #require(model.profile?.autoTarget)
-        await model.setTarget(NutritionTargetInput(mode: .auto, values: auto, activity: .moderate))
+        #expect(await model.useTyped(NutritionTargetValues(calories: 2600, proteinG: 150, carbsG: 300, fatG: 80)))
         #expect(await model.save(entry("Oats", kcal: 400, at: now)))
         #expect(await model.save(entry("Chicken", kcal: 600, at: now.addingTimeInterval(-600))))
         #expect(model.summary.calories == 1000)
-        #expect(model.caloriesLeft == Double(auto.calories) - 1000)
+        #expect(model.caloriesLeft == 1600)
         #expect(model.entries(for: .lunch).count == 2)
     }
 
@@ -211,18 +266,6 @@ struct NutritionModelTests {
         #expect(await model.save(entry("", kcal: 100, at: Date())) == false)
     }
 
-    @Test func profileWithoutWeightHasNoAutoTarget() {
-        let profile = NutritionProfile(sex: .female, ageYears: 25, heightCm: 165, weightKg: nil, goal: .fatLoss, weeklyFrequency: 3)
-        #expect(profile.autoTarget == nil)
-        #expect(profile.activity == .moderate)
-    }
-
-    @Test func theTargetFollowsTheAnsweredActivity() throws {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
-        let sitting = try #require(profile.autoTarget(activity: .sedentary)), guessed = try #require(profile.autoTarget)
-        #expect(sitting.calories < guessed.calories && profile.autoTarget(activity: .moderate) == guessed)
-    }
-
     @Test func numbersAreWrittenForTheAppsLanguage() {
         #expect(NumberField.format(12.5, locale: Locale(identifier: "tr_TR")) == "12,5")
         #expect(NumberField.format(1234, locale: Locale(identifier: "en_US")) == "1234")
@@ -236,27 +279,5 @@ struct FoodConsentStateTests {
         #expect(FoodConsentModel.state(for: .declined) == .declined)
         #expect(FoodConsentModel.state(for: .notAsked) == .needed)
         #expect(FoodConsentModel.state(for: .outdated(previous: true)) == .needed)
-    }
-}
-
-@MainActor
-struct NutritionQuizStepsTests {
-    @Test func startsWithTheFirstUnansweredQuestion() {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 80, goal: .fatLoss, weeklyFrequency: 4)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.goalWeight, .pace, .activity, .cooking, .time, .diet, .plan])
-    }
-
-    @Test func asksWeightOnlyWhenSignUpHasNone() {
-        let profile = NutritionProfile(sex: .female, ageYears: 25, heightCm: 165, weightKg: nil, goal: .generalHealth, weeklyFrequency: 3)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.steps == [.weight, .activity, .cooking, .time, .diet, .plan])
-    }
-
-    @Test func goalWeightDefaultsToAWheelStep() {
-        let profile = NutritionProfile(sex: .male, ageYears: 30, heightCm: 180, weightKg: 83, goal: .fatLoss, weeklyFrequency: 4)
-        let flow = NutritionOnboardingModel(profile: profile, preferences: nil)
-        #expect(flow.step == .goalWeight && flow.goalWeight == 74.5)
-        #expect(flow.goalWeight * 2 == (flow.goalWeight * 2).rounded())
     }
 }

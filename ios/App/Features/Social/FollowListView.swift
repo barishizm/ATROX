@@ -88,7 +88,7 @@ struct FollowListView: View {
             HStack(spacing: Spacing.sm) {
                 PersonRow(person: person, opensProfile: true)
                 Button("social.accept") { Task { await model.respond(to: person, accept: true) } }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(DSColor.accentFill)
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
                     .foregroundStyle(DSColor.onAccent)
                     .accessibilityIdentifier("request-accept-\(person.username)")
                 Button { Task { await model.respond(to: person, accept: false) } } label: { Image(systemName: "xmark") }

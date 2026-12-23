@@ -155,11 +155,16 @@ struct MealDetailView: View {
                         .frame(minHeight: 260)
                 }
                 ForEach(entries) { entry in
-                    FoodEntryRow(entry: entry, onEdit: { onEdit(entry) }, onDelete: { Task { await model.delete(id: entry.id) } })
+                    FoodEntryRow(entry: entry, onEdit: { onEdit(entry) }, onDelete: { Task { await model.remove(entry) } })
                 }
             }
             .padding(Spacing.md)
         }
+        .dsAnimation(DSMotion.move, value: entries.map(\.id))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let undo = model.undo, !undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
+        }
+        .dsAnimation(DSMotion.move, value: model.undo?.id)
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle(meal.titleKey)
         .toolbar {

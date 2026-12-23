@@ -82,8 +82,8 @@ struct CoachConsentView: View {
                 ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving)
                     .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .dsAccentSurface(Capsule(style: .continuous))
-                    .contentShape(Capsule())
+                    .dsAccentSurface(DSButtonShape())
+                    .contentShape(DSButtonShape())
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityIdentifier("coach-consent-accept")

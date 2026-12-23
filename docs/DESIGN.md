@@ -12,7 +12,8 @@ numbers stand large, in condensed black type, on graphite surfaces that catch li
 glows: the next thing to do.
 
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
-  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day.
+  muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day. The first setup
+  has photographs of its own, one light and one place, faces turned away.
 - **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
   one for the single main action. No glass, no card in a card.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
@@ -53,7 +54,8 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | Token | Values | Use |
 |---|---|---|
 | `Spacing` | 2, 4, 8, 16, 24, 32, 48 | inside a group ≤ 8, between groups 16 to 24, between sections 32 |
-| `Radius` | 10, 16, 24, 32, continuous | field 10, control 16, card 24, hero and sheet 32; capsules for buttons |
+| `Radius` | 10, 14, 16, 24, 32, continuous | field 10, button up to 14, control 16, card 24, hero and sheet 32 |
+| `DSButtonShape` | corner = a quarter of the height, at most 14 | every button, chip and switch; capsules only for bars and badges |
 | `HitTarget` | 44 minimum, 54 button | nothing tappable is smaller than 44 × 44 |
 | `DSFont` | text styles only, numbers condensed and monospaced | `dsHero` once per screen: the number or name the screen is about |
 | `DSColor` | `Palette`, AA tested | see below |

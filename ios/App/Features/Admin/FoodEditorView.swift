@@ -98,7 +98,7 @@ struct FoodEditorView: View {
                 Button("admin.discard", role: .destructive) { dismiss() }
             }
             .fullScreenCover(isPresented: $scanning) {
-                ScanBarcodeView(service: lookup, onFound: { found in
+                BarcodeCameraView(service: lookup, onFound: { found in
                     scanning = false
                     apply(found)
                 }, onClose: { scanning = false })

@@ -9,6 +9,12 @@ public protocol SyncDTO: Codable, Sendable, Equatable {
     var createdAt: Date { get }
     var updatedAt: Date { get }
     var deletedAt: Date? { get }
+    /// Columns the server does not have yet: they are left out of what is sent, not even named as null.
+    static var missingColumns: Set<String> { get }
+}
+
+public extension SyncDTO {
+    static var missingColumns: Set<String> { [] }
 }
 
 /// A SwiftData model that the sync engine pushes and pulls (P044).
@@ -69,7 +75,7 @@ extension SyncableModel {
 
 /// JSON (de)coding between DTOs and PostgREST rows.
 enum SyncCoding {
-    static func encode(_ dto: some SyncDTO) throws -> JSONObject {
+    static func encode<DTO: SyncDTO>(_ dto: DTO) throws -> JSONObject {
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase
         encoder.dateEncodingStrategy = .custom { date, encoder in
@@ -82,6 +88,8 @@ enum SyncCoding {
         for key in Mirror(reflecting: dto).children.compactMap(\.label).map(snakeCase) where row[key] == nil {
             row[key] = .null
         }
+        // PostgREST refuses a row that names a column it does not know.
+        for column in DTO.missingColumns { row[column] = nil }
         return row
     }
 

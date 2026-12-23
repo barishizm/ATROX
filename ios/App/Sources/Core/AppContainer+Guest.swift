@@ -25,6 +25,8 @@ extension AppContainer {
     /// Looks whether the guest has signed in to an account since (from the sheet, from an e-mail link, or right before
     /// the app was closed) and moves their rows. Safe to call at any time.
     func resolveGuestLink() async {
+        guestLinks += 1
+        defer { guestLinks -= 1 }
         guard let guest, guestQuestion == nil, let authService else { return }
         guard case .signedIn(let account) = await authService.restoreSession() else { return }
         // A new account takes everything over. In one that is in use nothing is mixed in unasked; the answers to the first
@@ -41,6 +43,8 @@ extension AppContainer {
     func answerGuestLink(_ answer: GuestLinkAnswer) async {
         guard let question = guestQuestion else { return }
         guestQuestion = nil
+        guestLinks += 1
+        defer { guestLinks -= 1 }
         switch answer {
         case .add: await linkGuest(to: question.account, keepingRows: true)
         case .discard: await linkGuest(to: question.account, keepingRows: false)
@@ -72,9 +76,14 @@ extension AppContainer {
             ProgressPhotoStore.shared.deleteAll(userId: guest.userId)
         }
         if keepingRows { guestStore.moveSettings(from: guest.userId, to: account.id) } else { guestStore.removeSettings(of: guest.userId) }
+        // Another call has finished the same link while this one waited.
+        guard self.guest?.userId == guest.userId else { return }
         forgetStores(of: account.id)
         guestStore.save(nil)
         self.guest = nil
+        // The guest's session ends here, before the account's screens open: ending it from `RootView` afterwards would race
+        // with the setup that has just loaded its draft.
+        await sessionEndedExternally(keepsDraft: true)
         let isReady = account.onboardingComplete || guest.onboardingComplete
         if isReady, !account.onboardingComplete { await sessionService.markOnboardingComplete() }
         root.sessionWasReplaced(onboardingComplete: isReady)
@@ -101,6 +110,12 @@ extension AppContainer {
         await scoreService?.rebuildHistory(userId: userId)
         await refreshScores()
         historyEvents.changed()
+    }
+
+    /// Someone under 16 typed their birth date after they had accepted the terms: nothing of theirs stays here.
+    func eraseBlockedGuest() async {
+        guard let guest, let transfer else { return }
+        do { try await transfer.erase(userId: guest.userId) } catch { Log.app.error("The rows could not be deleted: \(error)") }
     }
 
     /// "Delete everything on this iPhone" for a guest: there is no server copy, so this is final.

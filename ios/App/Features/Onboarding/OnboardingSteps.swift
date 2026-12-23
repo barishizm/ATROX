@@ -2,73 +2,63 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-// MARK: 1 · Name
+// MARK: Name
 
 struct NameStepView: View {
     @Bindable var model: OnboardingViewModel
-    @FocusState private var focus: Field?
-    @Environment(\.dynamicTypeSize) private var typeSize
-    private enum Field { case first, last }
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle") {
-            // Side by side, so the keyboard of a small phone never covers the second one.
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: Spacing.md)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: Spacing.sm + 4))
-            layout {
-                field("onboarding.name.first", text: $model.firstName, field: .first, type: .givenName, id: "onboarding-first-name")
-                    .submitLabel(.next)
-                    .onSubmit { focus = .last }
-                field("onboarding.name.last", text: $model.lastName, field: .last, type: .familyName, id: "onboarding-last-name")
-                    .submitLabel(.done)
-                    .onSubmit { focus = nil }
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                TextField("", text: $model.firstName, prompt: Text("onboarding.name.first").foregroundStyle(DSColor.textTertiary))
+                    .textContentType(.givenName)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.continue)
+                    .onSubmit { Task { await model.advance() } }
+                    .focused($isFocused)
+                    .font(DSFont.display)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .frame(minHeight: HitTarget.button)
+                    .accessibilityLabel("onboarding.name.first")
+                    .accessibilityIdentifier("onboarding-first-name")
+                Rectangle().fill(isFocused ? DSColor.accent : DSColor.separator).frame(height: 2)
+                    .dsAnimation(DSMotion.state, value: isFocused)
+                    .accessibilityHidden(true)
             }
         }
-        .task { focus = .first }
-    }
-
-    private func field(
-        _ title: LocalizedStringKey, text: Binding<String>, field: Field, type: UITextContentType, id: String
-    ) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
-        let isFocused = focus == field
-        return VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
-            TextField("", text: text)
-                .textContentType(type)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .focused($focus, equals: field)
-                .font(DSFont.body)
-                .foregroundStyle(DSColor.textPrimary)
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: HitTarget.button)
-                .dsGlassFill(isFocused ? DSColor.accentFill.opacity(0.35) : nil, interactive: true)
-                .overlay(shape.strokeBorder(isFocused ? Color.white.opacity(0.7) : Color.clear, lineWidth: 1.5))
-                .accessibilityLabel(title)
-                .accessibilityIdentifier(id)
-        }
+        .task { isFocused = true }
     }
 }
 
-// MARK: 2 · Birth date
+// MARK: Birth date
 
 struct BirthDateStepView: View {
     @Bindable var model: OnboardingViewModel
 
     var body: some View {
         OnboardingPage(title: "onboarding.birth.title", subtitle: "onboarding.birth.subtitle") {
-            DatePicker(
-                "onboarding.birth.title",
-                selection: Binding(get: { model.birthDateForDisplay }, set: { model.setBirthDate($0) }),
-                in: model.birthDateRange,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.wheel)
-            .labelsHidden()
-            .frame(maxWidth: .infinity)
-            .dsGlassFill(cornerRadius: Radius.lg)
-            .accessibilityIdentifier("onboarding-birth-date")
+            VStack(spacing: Spacing.sm) {
+                Text("onboarding.birth.age \(model.ageForDisplay)")
+                    .dsHero(size: 64, weight: .black)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText(value: Double(model.ageForDisplay)))
+                    .dsAnimation(DSMotion.move, value: model.ageForDisplay)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("onboarding-age")
+                DatePicker(
+                    "onboarding.birth.title",
+                    selection: Binding(get: { model.birthDateForDisplay }, set: { model.setBirthDate($0) }),
+                    in: model.birthDateRange,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+                .dsGlassFill(cornerRadius: Radius.lg)
+                .accessibilityIdentifier("onboarding-birth-date")
+            }
         }
     }
 }
@@ -97,7 +87,7 @@ struct UnderAgeView: View {
                 .foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
             Spacer()
-            SecondaryButton("onboarding.blocked.change", action: changeDate)
+            SecondaryButton("onboarding.blocked.change") { changeDate() }
                 .accessibilityIdentifier("onboarding-blocked-change")
             if let signOut {
                 Button("account.signOut", action: signOut)
@@ -120,17 +110,38 @@ struct UnderAgeView: View {
     }
 }
 
-// MARK: 3 · Sex
+// MARK: Sex
 
 struct SexStepView: View {
     @Bindable var model: OnboardingViewModel
+    let answered: () -> Void
 
     var body: some View {
         OnboardingPage(title: "onboarding.sex.title") {
             SexSquareCards(
                 selection: model.draft.sex == .unspecified ? nil : model.draft.sex,
                 idPrefix: "onboarding-sex"
-            ) { model.setSex($0) }
+            ) {
+                model.setSex($0)
+                answered()
+            }
+            Button {
+                Haptics.play(.selection)
+                model.setSex(.unspecified)
+                answered()
+            } label: {
+                HStack(spacing: Spacing.sm) {
+                    if model.draft.declinesSex == true { Image(systemName: "checkmark").accessibilityHidden(true) }
+                    Text("onboarding.sex.unspecified")
+                }
+                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
+                .background(DSColor.surfaceRaised, in: DSButtonShape())
+                .overlay(DSButtonShape().strokeBorder(model.draft.declinesSex == true ? DSColor.accent : DSColor.separator, lineWidth: 1))
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityAddTraits(model.draft.declinesSex == true ? .isSelected : [])
+            .accessibilityIdentifier("onboarding-sex-unspecified")
             Text("onboarding.sex.why")
                 .font(DSFont.footnote)
                 .foregroundStyle(DSColor.textSecondary)
@@ -139,41 +150,27 @@ struct SexStepView: View {
     }
 }
 
-// MARK: 4 · Units
+// MARK: Height and weight
 
-struct UnitsStepView: View {
-    @Bindable var model: OnboardingViewModel
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.units.title", subtitle: "onboarding.units.subtitle") {
-            VStack(spacing: Spacing.sm) {
-                SelectableCard("onboarding.units.metric", isSelected: model.draft.unitSystem == .metric) {
-                    model.setUnitSystem(.metric)
-                }
-                .accessibilityIdentifier("onboarding-units-metric")
-                SelectableCard("onboarding.units.imperial", isSelected: model.draft.unitSystem == .imperial) {
-                    model.setUnitSystem(.imperial)
-                }
-                .accessibilityIdentifier("onboarding-units-imperial")
-            }
-        }
-    }
-}
-
-// MARK: 5 · Height and weight
-
+/// Two rulers and their numbers. The unit follows the region of the phone and changes with one touch.
 struct BodyStepView: View {
     @Environment(\.locale) private var locale
     @Bindable var model: OnboardingViewModel
 
     private var isMetric: Bool { model.draft.unitSystem == .metric }
+    private var scale: BodyScale { BodyScale(system: model.draft.unitSystem) }
 
     var body: some View {
         OnboardingPage(title: "onboarding.body.title") {
-            HStack(alignment: .top, spacing: Spacing.md) {
-                wheel("onboarding.body.height") { heightWheel }
-                wheel("onboarding.body.weight") { weightWheel }
-            }
+            units
+            measure(
+                "onboarding.body.height", value: heightText, tick: scale.heightTick(cm: model.draft.heightCm), in: scale.heightTicks,
+                majorEvery: scale.heightMajorEvery, id: "onboarding-height", mark: scale.heightMark
+            ) { model.setHeight(cm: scale.heightCm($0)) }
+            measure(
+                "onboarding.body.weight", value: weightText, tick: scale.weightTick(kg: model.draft.weightKg), in: scale.weightTicks,
+                majorEvery: scale.weightMajorEvery, id: "onboarding-weight", mark: scale.weightMark
+            ) { model.setWeight(kg: scale.weightKg($0)) }
             if model.isHealthAvailable { healthShortcut }
         }
         .alert(
@@ -187,6 +184,62 @@ struct BodyStepView: View {
             Button("onboarding.body.health.confirm.cancel", role: .cancel) {}
         } message: {
             Text(verbatim: healthSummary)
+        }
+    }
+
+    private var units: some View {
+        HStack(spacing: Spacing.sm) {
+            unit(.metric, "cm · kg", label: "onboarding.units.metric")
+            unit(.imperial, "ft · lb", label: "onboarding.units.imperial")
+        }
+    }
+
+    private func unit(_ system: UnitSystem, _ title: String, label: LocalizedStringKey) -> some View {
+        let isSelected = model.draft.unitSystem == system
+        return Button {
+            Haptics.play(.selection)
+            withMotion(DSMotion.state) { model.setUnitSystem(system) }
+        } label: {
+            Text(verbatim: title).font(DSFont.callout.weight(.semibold))
+                .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
+                .padding(.horizontal, Spacing.md)
+                .frame(minHeight: HitTarget.minimum)
+                .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("onboarding-units-\(system.rawValue)")
+    }
+
+    private var heightText: String {
+        LengthFormat.string(centimeters: model.draft.heightCm, unit: isMetric ? .centimeters : .feetInches, locale: locale)
+    }
+
+    private var weightText: String {
+        WeightFormat.string(kilograms: model.draft.weightKg, unit: isMetric ? .kilograms : .pounds, locale: locale)
+    }
+
+    private func measure(
+        _ title: LocalizedStringKey, value: String, tick: Int, in ticks: ClosedRange<Int>, majorEvery: Int, id: String,
+        mark: @escaping (Int) -> String, set: @escaping (Int) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
+                Spacer(minLength: Spacing.sm)
+                Text(verbatim: value).dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    .contentTransition(.numericText(value: Double(tick)))
+                    .dsAnimation(DSMotion.press, value: tick)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .accessibilityIdentifier("\(id)-value")
+            }
+            RulerDial(tick: Binding(get: { tick }, set: { set($0) }), in: ticks, majorEvery: majorEvery, value: value, label: mark)
+                // Another unit is another ruler.
+                .id(isMetric)
+                .padding(.horizontal, -Spacing.lg)
+                .accessibilityLabel(title)
+                .accessibilityIdentifier(id)
         }
     }
 
@@ -226,255 +279,44 @@ struct BodyStepView: View {
         }
         return lines.joined(separator: "\n")
     }
-
-    private func wheel<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(spacing: Spacing.xs) {
-            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-            content().pickerStyle(.wheel).frame(height: 180).clipped()
-        }
-        .padding(.vertical, Spacing.sm)
-        .frame(maxWidth: .infinity)
-        .dsGlassFill(cornerRadius: Radius.lg)
-    }
-
-    @ViewBuilder private var heightWheel: some View {
-        if isMetric {
-            Picker("onboarding.body.height", selection: Binding(
-                get: { Int(model.draft.heightCm.rounded()).clamped(to: 100...250) },
-                set: { model.setHeight(cm: Double($0)) }
-            )) {
-                ForEach(100...250, id: \.self) { Text("\($0) cm").tag($0) }
-            }
-            .accessibilityIdentifier("onboarding-height")
-        } else {
-            Picker("onboarding.body.height", selection: Binding(
-                get: { Int(LengthFormat.inches(fromCentimeters: model.draft.heightCm).rounded()).clamped(to: 40...98) },
-                set: { model.setHeight(cm: LengthFormat.centimeters(feet: $0 / 12, inches: $0 % 12)) }
-            )) {
-                ForEach(40...98, id: \.self) { Text("\($0 / 12)′ \($0 % 12)″").tag($0) }
-            }
-            .accessibilityIdentifier("onboarding-height")
-        }
-    }
-
-    /// Metric: half-kilo steps (selection is the half-kilo count). Imperial: whole pounds.
-    @ViewBuilder private var weightWheel: some View {
-        if isMetric {
-            Picker("onboarding.body.weight", selection: Binding(
-                get: { Int((model.draft.weightKg * 2).rounded()).clamped(to: 60...600) },
-                set: { model.setWeight(kg: Double($0) / 2) }
-            )) {
-                ForEach(60...600, id: \.self) { half in
-                    Text(WeightFormat.string(kilograms: Double(half) / 2, unit: .kilograms, locale: locale)).tag(half)
-                }
-            }
-            .accessibilityIdentifier("onboarding-weight")
-        } else {
-            Picker("onboarding.body.weight", selection: Binding(
-                get: { Int(WeightUnit.pounds.value(fromKilograms: model.draft.weightKg).rounded()).clamped(to: 66...660) },
-                set: { model.setWeight(kg: WeightUnit.pounds.kilograms(from: Double($0))) }
-            )) {
-                ForEach(66...660, id: \.self) { Text("\($0) lb").tag($0) }
-            }
-            .accessibilityIdentifier("onboarding-weight")
-        }
-    }
 }
 
-private extension Int {
-    func clamped(to range: ClosedRange<Int>) -> Int { Swift.min(Swift.max(self, range.lowerBound), range.upperBound) }
-}
+/// Ticks of the two rulers in the person's unit: whole centimetres and half kilos, or whole inches and pounds.
+struct BodyScale: Equatable {
+    let system: UnitSystem
 
-/// One selectable answer: the stored value plus its card texts.
-private struct Option<Value: Hashable>: Identifiable {
-    let value: Value
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    let icon: String?
-    var id: Value { value }
+    private var isMetric: Bool { system == .metric }
 
-    /// `key` is the title's string key; the description lives under `<key>.detail`.
-    init(_ value: Value, _ key: String, icon: String? = nil) {
-        self.value = value
-        self.title = LocalizedStringKey(key)
-        self.detail = LocalizedStringKey(key + ".detail")
-        self.icon = icon
-    }
-}
+    var heightTicks: ClosedRange<Int> { isMetric ? 100...250 : 40...98 }
+    var heightMajorEvery: Int { isMetric ? 5 : 6 }
 
-// MARK: 6 · Experience
-
-struct ExperienceStepView: View {
-    @Bindable var model: OnboardingViewModel
-
-    private static let options: [Option<Experience>] = [
-        Option(.noExperience, "onboarding.experience.none"),
-        Option(.under6Months, "onboarding.experience.under6"),
-        Option(.sixMonthsToTwoYears, "onboarding.experience.6to24"),
-        Option(.twoToFiveYears, "onboarding.experience.2to5"),
-        Option(.over5Years, "onboarding.experience.over5"),
-    ]
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.experience.title", subtitle: "onboarding.experience.subtitle") {
-            VStack(spacing: Spacing.sm) {
-                ForEach(Self.options) { option in
-                    SelectableCard(option.title, subtitle: option.detail, isSelected: model.draft.experience == option.value) {
-                        model.setExperience(option.value)
-                    }
-                    .accessibilityIdentifier("onboarding-experience-\(option.value.rawValue)")
-                }
-            }
-        }
-    }
-}
-
-// MARK: 7 · Goal
-
-struct GoalStepView: View {
-    @Bindable var model: OnboardingViewModel
-
-    private static let options: [Option<Goal>] = [
-        Option(.strength, "onboarding.goal.strength", icon: "bolt.fill"),
-        Option(.muscleGain, "onboarding.goal.muscle", icon: "figure.strengthtraining.traditional"),
-        Option(.fatLoss, "onboarding.goal.fat", icon: "flame.fill"),
-        Option(.generalHealth, "onboarding.goal.health", icon: "heart.fill"),
-    ]
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.goal.title", subtitle: "onboarding.goal.subtitle") {
-            VStack(spacing: Spacing.sm) {
-                ForEach(Self.options) { option in
-                    SelectableCard(
-                        option.title, subtitle: option.detail, systemImage: option.icon,
-                        isSelected: model.selectedGoals.contains(option.value), indicator: .checkbox
-                    ) {
-                        model.toggleGoal(option.value)
-                    }
-                    .accessibilityIdentifier("onboarding-goal-\(option.value.rawValue)")
-                }
-            }
-        }
-    }
-}
-
-// MARK: 8 · Weekly training days
-
-struct FrequencyStepView: View {
-    @Bindable var model: OnboardingViewModel
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.frequency.title", subtitle: "onboarding.frequency.subtitle") {
-            VStack(spacing: Spacing.lg) {
-                Text("onboarding.frequency.days \(model.draft.weeklyFrequency)")
-                    .dsHero(size: 88, weight: .black)
-                    .foregroundStyle(DSColor.textPrimary)
-                    .contentTransition(.numericText(value: Double(model.draft.weeklyFrequency)))
-                    .dsAnimation(DSMotion.move, value: model.draft.weeklyFrequency)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("onboarding-frequency-value")
-                HStack(spacing: Spacing.xs) {
-                    ForEach(OnboardingRules.weeklyFrequencyRange, id: \.self) { day in
-                        Button {
-                            Haptics.play(.selection)
-                            model.setWeeklyFrequency(day)
-                        } label: {
-                            Text("\(day)")
-                                .font(DSFont.headline)
-                                .foregroundStyle(model.draft.weeklyFrequency == day ? .white : DSColor.textPrimary)
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                                .dsGlassFill(
-                                    model.draft.weeklyFrequency == day ? DSColor.accentFill : nil,
-                                    cornerRadius: Radius.sm, interactive: true
-                                )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("onboarding.frequency.days \(day)")
-                        .accessibilityAddTraits(model.draft.weeklyFrequency == day ? .isSelected : [])
-                        .accessibilityIdentifier("onboarding-frequency-\(day)")
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: 9 · Equipment
-
-struct EquipmentStepView: View {
-    @Bindable var model: OnboardingViewModel
-
-    private static let options: [Option<EquipmentAccess>] = [
-        Option(.fullGym, "onboarding.equipment.gym", icon: "building.2.fill"),
-        Option(.homeBarbell, "onboarding.equipment.homeBarbell", icon: "house.fill"),
-        Option(.homeDumbbell, "onboarding.equipment.homeDumbbell", icon: "dumbbell.fill"),
-        Option(.bodyweightOnly, "onboarding.equipment.bodyweight", icon: "figure.core.training"),
-    ]
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.equipment.title", subtitle: "onboarding.equipment.subtitle") {
-            VStack(spacing: Spacing.sm) {
-                ForEach(Self.options) { option in
-                    SelectableCard(
-                        option.title, subtitle: option.detail, systemImage: option.icon,
-                        isSelected: model.draft.equipment == option.value
-                    ) {
-                        model.setEquipment(option.value)
-                    }
-                    .accessibilityIdentifier("onboarding-equipment-\(option.value.rawValue)")
-                }
-            }
-        }
-    }
-}
-
-// MARK: 10 · Limitations
-
-struct LimitationsStepView: View {
-    @Bindable var model: OnboardingViewModel
-    @FocusState private var noteFocused: Bool
-
-    private static let titles: [BodyLimitation: LocalizedStringKey] = [
-        .shoulder: "onboarding.limits.shoulder", .lowerBack: "onboarding.limits.lowerBack",
-        .knee: "onboarding.limits.knee", .elbow: "onboarding.limits.elbow",
-        .wrist: "onboarding.limits.wrist", .hip: "onboarding.limits.hip",
-    ]
-
-    var body: some View {
-        OnboardingPage(title: "onboarding.limits.title", subtitle: "onboarding.limits.subtitle") {
-            VStack(spacing: Spacing.sm) {
-                ForEach(BodyLimitation.allCases, id: \.self) { area in
-                    SelectableCard(
-                        Self.titles[area] ?? "", isSelected: model.draft.limitations.contains(area), indicator: .checkbox
-                    ) { model.toggleLimitation(area) }
-                    .accessibilityIdentifier("onboarding-limits-\(area.rawValue)")
-                }
-                SelectableCard("onboarding.limits.none", isSelected: model.draft.noLimitations, indicator: .checkbox) {
-                    noteFocused = false
-                    model.toggleNoLimitations()
-                }
-                .accessibilityIdentifier("onboarding-limits-none")
-                note
-            }
-        }
+    func heightTick(cm: Double) -> Int {
+        clamped(isMetric ? cm : LengthFormat.inches(fromCentimeters: cm), to: heightTicks)
     }
 
-    private var note: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
-        return VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("onboarding.limits.note").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                .accessibilityHidden(true)
-            TextField("", text: $model.limitationNote, axis: .vertical)
-                .lineLimit(2...4)
-                .focused($noteFocused)
-                .font(DSFont.body)
-                .foregroundStyle(DSColor.textPrimary)
-                .padding(Spacing.md)
-                .dsGlassFill(noteFocused ? DSColor.accentFill.opacity(0.35) : nil, interactive: true)
-                .overlay(shape.strokeBorder(noteFocused ? Color.white.opacity(0.7) : Color.clear, lineWidth: 1.5))
-                .accessibilityLabel("onboarding.limits.note")
-                .accessibilityIdentifier("onboarding-limits-note")
-        }
-        .padding(.top, Spacing.sm)
+    func heightCm(_ tick: Int) -> Double {
+        isMetric ? Double(tick) : LengthFormat.centimeters(feet: tick / 12, inches: tick % 12)
+    }
+
+    func heightMark(_ tick: Int) -> String {
+        if isMetric { return "\(tick)" }
+        return tick.isMultiple(of: 12) ? "\(tick / 12)′" : "\(tick / 12)′\(tick % 12)″"
+    }
+
+    var weightTicks: ClosedRange<Int> { isMetric ? 60...600 : 67...661 }
+    var weightMajorEvery: Int { 10 }
+
+    func weightTick(kg: Double) -> Int {
+        clamped(isMetric ? kg * 2 : WeightUnit.pounds.value(fromKilograms: kg), to: weightTicks)
+    }
+
+    func weightKg(_ tick: Int) -> Double {
+        isMetric ? Double(tick) / 2 : WeightUnit.pounds.kilograms(from: Double(tick))
+    }
+
+    func weightMark(_ tick: Int) -> String { "\(isMetric ? tick / 2 : tick)" }
+
+    private func clamped(_ value: Double, to range: ClosedRange<Int>) -> Int {
+        min(max(Int(value.rounded()), range.lowerBound), range.upperBound)
     }
 }

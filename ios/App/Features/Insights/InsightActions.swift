@@ -10,6 +10,7 @@ final class InsightActions {
     struct Suggestion: Identifiable, Equatable {
         let id: String
         let name: String
+        var thumbnail: String?
     }
 
     struct SuggestionSheet: Identifiable, Equatable {
@@ -24,7 +25,7 @@ final class InsightActions {
         switch item.insight.action {
         case .suggestExercises:
             let picks = await container.insightSuggestions(muscles: item.insight.payload.muscles)
-            sheet = SuggestionSheet(id: item.id, title: item.title, suggestions: picks.map { Suggestion(id: $0.id, name: $0.name) })
+            sheet = SuggestionSheet(id: item.id, title: item.title, suggestions: picks)
         case .askCoach:
             container.pendingCoachPrompt = item.coachPrompt
             container.requestedTab = .coach

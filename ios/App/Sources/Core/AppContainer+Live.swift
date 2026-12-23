@@ -19,10 +19,12 @@ extension AppContainer {
             let onboarded = ProcessInfo.processInfo.arguments.contains("-uitest-onboarded")
             let user = AuthUser(id: UUID(), email: "ada@example.com", isEmailConfirmed: true, onboardingComplete: onboarded)
             let asGuest = ProcessInfo.processInfo.arguments.contains("-uitest-guest")
+            // The offer of an account is only there for someone without one.
+            let isAtTheOffer = DebugScreens.onboardingDraft?.step == .account
             let fake = FakeAuthService(
-                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest ? .signedIn(user) : .signedOut
+                initial: (onboarded || DebugScreens.onboardingDraft != nil) && !asGuest && !isAtTheOffer ? .signedIn(user) : .signedOut
             )
-            if asGuest { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: true)) }
+            if asGuest || isAtTheOffer { GuestStore(defaults: .device).save(Guest(userId: user.id, onboardingComplete: asGuest)) }
             let store = try? DataStore.inMemory()
             if onboarded, let store { seedUITestData(in: store, userId: user.id) }
             let container = AppContainer(
@@ -31,8 +33,8 @@ extension AppContainer {
                 catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
                 purchases: PurchaseService(store: FakeStoreClient()), guestStore: GuestStore(defaults: .device)
             )
+            container.purchases.entitlements.debugForcesPro = ProcessInfo.processInfo.arguments.contains("-uitest-pro")
             if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
-                NutritionPreferences.markQuizFinished(userId: user.id)
                 Task { await container.seedUITestHistory(in: store, userId: user.id) }
             }
             // `-uitest-import-file PATH`: as if another app had handed over its export.
@@ -42,6 +44,8 @@ extension AppContainer {
             return container
         }
         #endif
+        // The answers of a questionnaire that is gone (name, birth date, body data): nothing reads them any more.
+        UserDefaults.device.removeObject(forKey: "preSignup.answers")
         let info = bundle.infoDictionary ?? [:]
         let store = LocalStore.open(appGroupID: info["AppGroupID"] as? String)
         guard let config = SupabaseConfiguration(

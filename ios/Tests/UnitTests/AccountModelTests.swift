@@ -166,8 +166,24 @@ struct ProfileEditModelTests {
         edit.heightCm = 90
         #expect(!edit.canSave)
         edit.heightCm = 170
-        edit.weeklyFrequency = 9
-        #expect(!edit.canSave)
+        for day in edit.trainingDays { edit.setTrainingDay(day, false) }
+        #expect(!edit.canSave, "a week without a training day")
+    }
+
+    /// Profiles from before the days were asked have only a number: it stays until a day is touched.
+    @MainActor @Test func theDaysDecideTheNumber() {
+        let edit = model(input())
+        #expect(edit.trainingDays == TrainingWeek.suggested(4) && !edit.hasChanges)
+        edit.setTrainingDay(1, true)
+        #expect(edit.input().trainingDays == [2, 3, 5, 6, 1] && edit.input().weeklyFrequency == 5)
+    }
+
+    @MainActor @Test func upToThreeFocusMuscles() {
+        let edit = model(input())
+        for muscle in ["chest", "glutes", "lats"] { #expect(edit.toggleFocus(muscle)) }
+        #expect(!edit.toggleFocus("biceps"))
+        #expect(edit.toggleFocus("glutes") && edit.toggleFocus("biceps"))
+        #expect(edit.input().focusMuscles == ["chest", "lats", "biceps"])
     }
 
     @MainActor @Test func noteIsCapped() {

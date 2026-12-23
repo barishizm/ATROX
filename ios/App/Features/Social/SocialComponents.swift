@@ -56,7 +56,7 @@ struct AvatarView: View {
     }
 }
 
-/// Follow / request / following as one small capsule. Letting go of someone asks first.
+/// Follow / request / following as one small button. Letting go of someone asks first.
 struct FollowButton: View {
     let person: SocialPerson
     var isBusy = false
@@ -76,7 +76,7 @@ struct FollowButton: View {
         .buttonStyle(.borderedProminent)
         .tint(person.iFollow == .none ? DSColor.accentFill : DSColor.surfaceOverlay)
         .foregroundStyle(person.iFollow == .none ? DSColor.onAccent : DSColor.textPrimary)
-        .buttonBorderShape(.capsule)
+        .buttonBorderShape(.dsButton)
         .disabled(isBusy)
         .confirmationDialog(
             Text("social.unfollow.confirm \(person.username)"), isPresented: $confirmsUnfollow, titleVisibility: .visible
