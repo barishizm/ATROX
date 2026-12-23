@@ -47,7 +47,7 @@ struct CameraViewfinder: View {
 
     @ViewBuilder private var overlay: some View {
         switch camera.state {
-        case .starting: ProgressView().tint(.white)
+        case .starting: ProgressView().foregroundStyle(.white)
         case .running: EmptyView()
         case .interrupted:
             message("pause.circle", title: "camera.interrupted.title", text: "camera.interrupted.message")

@@ -37,7 +37,7 @@ struct CameraPicker: View {
                 }
             }
             picture.clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)).aspectRatio(3 / 4, contentMode: .fit)
-            if loadsLibrary { ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote) }
+            if loadsLibrary { ProgressView("nutrition.photo.loading").foregroundStyle(.white).font(DSFont.footnote) }
             if failed { Text("camera.capture.failed").font(DSFont.footnote).foregroundStyle(DSColor.warning) }
             Spacer(minLength: 0)
             if let taken { review(taken) } else { controls }

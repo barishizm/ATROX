@@ -99,7 +99,7 @@ targets:
         # Mascot on the dark app background while the app starts (same artwork as the welcome screen).
         UILaunchScreen:
           UIColorName: LaunchBackground
-          UIImageName: LaunchMascot
+          UIImageName: LaunchLogo
           UIImageRespectsSafeAreaInsets: false
         # Live Activity for the active workout (P038); the extension is ATROXWidgets.
         NSSupportsLiveActivities: true

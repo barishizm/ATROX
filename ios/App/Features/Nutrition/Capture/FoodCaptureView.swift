@@ -139,7 +139,7 @@ struct FoodCaptureView: View {
 
     @ViewBuilder private var message: some View {
         if loadsLibrary {
-            ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote)
+            ProgressView("nutrition.photo.loading").foregroundStyle(.white).font(DSFont.footnote)
         } else if model.photoFailed {
             Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning)
                 .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("capture-failed")
@@ -235,7 +235,7 @@ struct FoodCaptureView: View {
                 }
             case .looking:
                 HStack(spacing: Spacing.sm) {
-                    ProgressView().tint(.white)
+                    ProgressView().foregroundStyle(.white)
                     Text("nutrition.capture.looking").font(DSFont.callout).foregroundStyle(.white)
                 }
                 .frame(minHeight: HitTarget.button)

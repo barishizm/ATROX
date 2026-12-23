@@ -10,7 +10,7 @@ final class LaunchGate {
     func open() { isOpen = true }
 }
 
-/// Goes on where the launch screen ends: the same mascot in the same place, until the first page is drawn. It then hops
+/// Goes on where the launch screen ends: the same logo in the same place, until the first page is drawn. It then grows
 /// towards the user and the app stands behind it, instead of an empty screen in between.
 struct LaunchCurtain: View {
     /// The session is known, so a page is being built.
@@ -28,9 +28,8 @@ struct LaunchCurtain: View {
         ZStack {
             if !isGone {
                 Color("LaunchBackground").opacity(isLeaving ? 0 : 1)
-                Image("LaunchMascot")
+                Image("LaunchLogo")
                     .scaleEffect(isLeaving && !reduceMotion ? 1.5 : 1)
-                    .offset(y: isLeaving && !reduceMotion ? -60 : 0)
                     .opacity(isLeaving ? 0 : 1)
             }
         }
