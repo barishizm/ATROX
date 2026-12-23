@@ -32,6 +32,8 @@ struct ExerciseHistoryView: View {
         .navigationTitle(model?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
+        // A set logged here, a sync, or training that arrives while the page is open.
+        .onChange(of: container.historyEvents.version) { Task { await model?.load() } }
         .sheet(isPresented: $adding) {
             if let model { AddSetSheet(model: model) { container.historyEvents.changed() } }
         }
@@ -191,6 +193,7 @@ struct ExerciseHistoryView: View {
         .chartXScale(domain: domain)
         .chartYScale(domain: floor...top)
         .chartXSelection(value: $scrubbed)
+        .chartDrawsIn(["\(model.metric)", "\(model.range)"])
         .scrubFeedback(picked?.date)
         .chartYAxis {
             AxisMarks(position: .trailing, values: Array(stride(from: floor, through: top, by: step))) { mark in

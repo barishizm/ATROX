@@ -68,7 +68,7 @@ struct AtroxTabBar: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(Text(tab.title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("tab-\(tab.rawValue)")

@@ -8,6 +8,7 @@ final class NutritionUITests: XCTestCase {
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
+            "-shell.tab", "nutrition",
             "-uitest-fake-auth", "-uitest-onboarded", "-uitest-fake-coach", "-uitest-fake-social", "-uitest-fake-health",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]

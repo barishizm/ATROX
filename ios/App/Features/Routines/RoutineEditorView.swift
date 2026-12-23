@@ -25,7 +25,7 @@ struct RoutineEditorView: View {
             } else if failed {
                 ErrorState(message: "routine.error.load") { Task { await prepare() } }
             } else {
-                LoadingState()
+                OpeningState()
             }
         }
         .workoutScreen()
@@ -52,7 +52,7 @@ struct RoutineEditorView: View {
     @ViewBuilder
     private func content(_ model: RoutineEditorModel) -> some View {
         switch model.loadState {
-        case .loading: LoadingState()
+        case .loading: OpeningState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
         case .missing:
             EmptyState(systemImage: "questionmark.circle", title: "routine.missing.title", message: "routine.missing.message")

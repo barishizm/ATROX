@@ -256,6 +256,7 @@ struct WeightChart: View {
         }
         .chartYScale(domain: yDomain)
         .chartXSelection(value: $selection)
+        .chartDrawsIn(0)
         .scrubFeedback(selected?.date)
         .analysisAxes()
         .frame(height: height)

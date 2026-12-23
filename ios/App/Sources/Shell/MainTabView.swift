@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The five-tab shell. Each tab owns a `NavigationStack` driven by its typed route enum.
 struct MainTabView: View {
-    @State private var selection: AppTab = .nutrition
+    @State private var selection = AppTab.start()
     @State private var workout = TabRouter<WorkoutRoute>()
     @State private var analysis = TabRouter<AnalysisRoute>()
     @State private var coach = TabRouter<CoachRoute>()
@@ -19,6 +19,11 @@ struct MainTabView: View {
     @State private var visited: Set<AppTab> = []
     /// The window's bottom safe area (the home indicator), so the bar can sit a little into it instead of on top.
     @State private var homeIndicatorInset: CGFloat = 0
+    @Namespace private var zoomNamespace
+    @State private var zoomLinks = ZoomLinks()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var zoom: ZoomContext { ZoomContext(namespace: zoomNamespace, links: zoomLinks) }
 
     private var showsMiniBar: Bool {
         guard let model = workoutPresenter.model else { return false }
@@ -38,6 +43,8 @@ struct MainTabView: View {
                         tabContent(tab)
                             .environment(\.isTabSelected, isSelected)
                             .opacity(isSelected ? 1 : 0)
+                            // The page comes from the side its icon is on.
+                            .offset(x: isSelected || reduceMotion ? 0 : side(of: tab) * 36)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
                             .zIndex(isSelected ? 1 : 0)
@@ -56,7 +63,10 @@ struct MainTabView: View {
                 .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.bottom }) { homeIndicatorInset = $0 }
                 .accessibilityHidden(true)
         }
-        .onChange(of: selection, initial: true) { _, tab in visited.insert(tab) }
+        .onChange(of: selection, initial: true) { _, tab in
+            visited.insert(tab)
+            tab.rememberAsStart()
+        }
         // Bottom: no edge effect, the bar draws its own fade. Top: a soft fade (no hard line) so scrolled content
         // stays legible behind the status bar and title.
         .scrollEdgeEffectHidden(true, for: .bottom)
@@ -82,6 +92,14 @@ struct MainTabView: View {
             workout.push(.routine(id: id))
         }
         .task { await workoutPresenter.prepare(container: container) }
+        // The pages people go to next are ready before they are asked for.
+        .task {
+            for tab in [AppTab.workout, .nutrition, .analysis] {
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled else { return }
+                visited.insert(tab)
+            }
+        }
         .task {
             await container.prepareRewards()
             #if DEBUG
@@ -138,6 +156,12 @@ struct MainTabView: View {
         .screenIdentifier("main-tabs")
     }
 
+    /// −1 for a tab left of the open one, 1 for one right of it.
+    private func side(of tab: AppTab) -> CGFloat {
+        let all = AppTab.allCases
+        return (all.firstIndex(of: tab) ?? 0) < (all.firstIndex(of: selection) ?? 0) ? -1 : 1
+    }
+
     @ViewBuilder
     private func tabContent(_ tab: AppTab) -> some View {
         switch tab {
@@ -147,8 +171,9 @@ struct MainTabView: View {
         case .workout:
             NavigationStack(path: $workout.path) {
                 WorkoutRootView(router: workout)
-                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0) }
+                    .navigationDestination(for: WorkoutRoute.self) { workoutDestination($0).zoomDestination($0, in: zoom) }
             }
+            .environment(\.zoom, zoom)
             .environment(\.finishCreation) { [workout] in workout.popToRoot() }
             .id(locale.identifier)
         case .analysis:

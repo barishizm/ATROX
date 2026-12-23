@@ -90,7 +90,7 @@ struct WorkoutRootView: View {
         switch model.loadState {
         case .loading: LoadingState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
-        case .loaded: if waitsForToday { LoadingState() } else { page(model) }
+        case .loaded: if waitsForToday { LoadingState() } else { page(model).opensLaunchGate() }
         }
     }
 
@@ -325,6 +325,7 @@ struct WorkoutRootView: View {
             .frame(height: typeSize.isAccessibilitySize ? 280 : 208)
         }
         .buttonStyle(PressScaleStyle())
+        .zoomSource(Self.destination(of: routine), art: art)
         .accessibilityIdentifier("program-card-\(routine.name)")
         .overlay(alignment: .topTrailing) { programMenu(routine, model: model).padding(Spacing.sm) }
     }

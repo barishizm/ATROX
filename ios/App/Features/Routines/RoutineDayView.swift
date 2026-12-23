@@ -24,7 +24,7 @@ struct RoutineDayView: View {
     @State private var isStarting = false
     @State private var shift = ScrollShift()
     /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
-    @State private var heroHeight: CGFloat = 520
+    @State private var heroHeight: CGFloat = 340
 
     var body: some View {
         Group {
@@ -33,7 +33,7 @@ struct RoutineDayView: View {
             } else if failed {
                 ErrorState(message: "routine.error.load") { Task { await prepare() } }
             } else {
-                LoadingState()
+                OpeningState()
             }
         }
         .workoutScreen()
@@ -59,7 +59,7 @@ struct RoutineDayView: View {
     @ViewBuilder
     private func content(_ model: RoutineEditorModel) -> some View {
         switch model.loadState {
-        case .loading: LoadingState()
+        case .loading: OpeningState()
         case .failed: ErrorState(message: "routine.error.load") { Task { await model.load() } }
         case .missing:
             EmptyState(systemImage: "questionmark.circle", title: "routine.missing.title", message: "routine.missing.message")

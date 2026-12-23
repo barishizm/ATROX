@@ -41,7 +41,7 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - [x] R6 Hareket hedefi: hedef kilo, ilerleme, tahmini tarih (tahmin Pro)
 - [x] R7 Yıl/ay özeti: hikâye biçiminde, paylaşılabilir
 - [x] R8 Canlı antrenman: hareket, dinlenme halkası, set bitişi
-- [ ] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
+- [x] R9 Sekme, düğme ve sayfa geçişleri; grafik çizimi ve seçim
 - [ ] R10 iPhone Duo: açık ve kapalı ekran
 - [ ] R11 P026 eksikleri
 - [ ] R12 Boş/yükleniyor/hata durumları, büyük yazı, açık görünüm, TR turu
@@ -61,3 +61,4 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
 - 02:39 (68. dk) Bağımsız inceleme 13 bulgu verdi, 13'ü de düzeltildi: silinen deneme hatırlatması, yanıltıcı ilk skor ve skor değişimi, görünmeyen maskotun çizmeyi sürdürmesi, büyük yazıda bozulan ödeme tablosu, paylaşımda takılma, Türkçe metinler.
 - 02:48 (77. dk) Yıl ve ay özeti: kendi ilerleyen 8 sayfalık hikâye, paylaşım kartı, Bugün'de davet, Geçmiş'te düğmeler. Hacim toplamları artık tam sayı.
 - 02:52 (82. dk) Canlı antrenman: çizilen onay işareti, satırdan geçen ışık, biten harekette tik, büyük dinlenme ekranı (halka, sıradaki set, takılacak plakalar), son üç saniyede dokunuş.
+- 03:03 (93. dk) Geçişler: açılış maskotu ilk sayfaya bağlanıyor, fotoğraflı kartlar sayfaya büyüyor, sekmeler yandan geliyor, grafikler çizilerek açılıyor, takvimde güne dokunulabiliyor. Uygulama Antrenman'da açılıyor.

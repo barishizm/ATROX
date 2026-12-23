@@ -313,8 +313,9 @@ struct DayPickerList: View {
                                 )
                                 .frame(width: 172, height: 216)
                             }
-                            .carouselCard()
                             .buttonStyle(PressScaleStyle())
+                            .zoomSource(WorkoutRoute.routineDay(routineId: entry.routine.id, dayId: entry.day.id), art: art[entry.day.id] ?? .full)
+                            .carouselCard()
                             .accessibilityIdentifier("today-pick-day")
                         }
                     }

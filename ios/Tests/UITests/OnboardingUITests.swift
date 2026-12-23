@@ -121,8 +121,8 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertFalse(app.buttons["See my score"].isEnabled)
         skip.tap()
 
-        // Without a set there is no score to reveal and nothing to sell: the app opens on the diary.
-        XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
+        // Without a set there is no score to reveal and nothing to sell: the app opens on the workout.
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// A set was turned on the ruler: the score is revealed, Pro is offered once and closes into the app.
@@ -141,7 +141,7 @@ final class OnboardingUITests: XCTestCase {
         let close = app.buttons["paywall-close"]
         XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
         close.tap()
-        XCTAssertTrue(app.buttons["nutrition-tab-diary"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// P023: the Health shortcut proposes sample values; nothing changes until the user says yes.
