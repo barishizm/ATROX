@@ -94,8 +94,16 @@ struct CheckInView: View {
                             .contentTransition(.numericText(value: Double(result.plan.values.calories)))
                         Text("nutrition.unit.kcal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("nutrition.checkin.oldnew \(old) \(result.plan.values.calories)"))
                     Text(reason(result)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text(result.plan.values.calories < old ? "nutrition.checkin.down" : "nutrition.checkin.up").font(DSFont.callout)
+                        .foregroundStyle(DSColor.textPrimary)
+                } else if result.isLosingTooFast {
+                    EmptyView()
+                } else if result.isHeld {
+                    Label("nutrition.checkin.held.title", systemImage: "shield.fill").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Text("nutrition.checkin.held.message").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
                 } else {
                     Label("nutrition.checkin.keep.title", systemImage: "checkmark.circle.fill").font(DSFont.headline).foregroundStyle(DSColor.success)
                     Text("nutrition.checkin.keep.message").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
@@ -103,7 +111,7 @@ struct CheckInView: View {
                 if result.isLosingTooFast {
                     Label("nutrition.checkin.toofast", systemImage: "exclamationmark.triangle.fill").font(DSFont.callout).foregroundStyle(DSColor.warning)
                 }
-                if result.plan.guards.contains(.floor) {
+                if result.plan.guards.contains(.floor), !result.isHeld {
                     Text("nutrition.checkin.floor").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
@@ -116,6 +124,7 @@ struct CheckInView: View {
 
     private func reason(_ result: EnergyCheckIn.Result) -> LocalizedStringKey {
         let learned = Int(abs(result.learned).rounded())
+        if learned == 0 { return "nutrition.checkin.same" }
         return result.learned < 0 ? "nutrition.checkin.less \(learned)" : "nutrition.checkin.more \(learned)"
     }
 

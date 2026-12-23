@@ -40,6 +40,18 @@ import Testing
         #expect(planned([:]).isEmpty)
     }
 
+    /// Older profiles hold a number of days; the reminder uses the days that "Edit profile" shows for it.
+    @Test func aNumberOfDaysIsEnough() {
+        #expect(TrainingReminder.days(chosen: [], weeklyFrequency: 3) == TrainingWeek.suggested(3))
+        #expect(TrainingReminder.days(chosen: [1, 7], weeklyFrequency: 3) == [1, 7])
+    }
+
+    @Test func oneExerciseIsNotSeveral() {
+        let friday = calendar.component(.weekday, from: now)
+        let one = planned([friday: TrainingReminder.Day(name: "Pull", exercises: 1, minutes: 12)])[0]
+        #expect(one?.body.contains("1 exercise,") == true && one?.followsClock == true)
+    }
+
     @Test func bothLanguagesSaySomething() {
         let friday = calendar.component(.weekday, from: now)
         for day in [push, TrainingReminder.Day()] {
@@ -54,8 +66,11 @@ import Testing
         #expect(days == [2: TrainingReminder.Day(), 4: TrainingReminder.Day()])
         let user = UUID()
         let repository = SwiftDataRoutineRepository(modelContainer: try DataStore.inMemory())
-        let routine = try await repository.create(name: "Program", notes: nil, userId: user)
-        let empty = TrainingReminder.week(plan: [3: routine.days.first?.id ?? UUID()], routines: [routine], trainingDays: [6])
+        let made = try await repository.create(name: "Program", notes: nil, userId: user)
+        let day = try await repository.addDay(routineId: made.id, name: "Push")
+        let routine = try #require(try await repository.routine(id: made.id))
+        #expect(routine.days.map(\.id) == [day.id])
+        let empty = TrainingReminder.week(plan: [3: day.id], routines: [routine], trainingDays: [6])
         #expect(empty == [6: TrainingReminder.Day()], "an empty day is no training")
     }
 }

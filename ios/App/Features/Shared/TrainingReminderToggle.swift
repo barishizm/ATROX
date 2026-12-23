@@ -43,6 +43,11 @@ struct TrainingReminderToggle: View {
                 .accessibilityIdentifier("training-reminder-denied")
             }
         }
+        // Allowed once and taken back in the system settings: the switch would promise what cannot come.
+        .task(id: container.cameToFront) {
+            guard enabled else { return }
+            isDenied = await UserNotificationService().authorizationStatus() == .denied
+        }
         .dsAnimation(DSMotion.move, value: enabled)
         .dsAnimation(DSMotion.move, value: isDenied)
     }

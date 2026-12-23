@@ -42,9 +42,13 @@ public struct EnergyCheckIn: Sendable, Equatable {
         public let weeklyChangeKg: Double
         /// What the records add to the formula from now on.
         public let learned: Double
+        /// What the plan was worked out from: today's person with the correction.
+        public let input: EnergyPlanner.Input
         public let plan: EnergyPlan
         /// The target moves enough to matter.
         public let changesTarget: Bool
+        /// The records say something else, but the limits of a safe target keep it where it is.
+        public let isHeld: Bool
         /// More than 1 % of body weight a week.
         public let isLosingTooFast: Bool
     }
@@ -70,15 +74,19 @@ public struct EnergyCheckIn: Sendable, Equatable {
     public var days: [Day]
     public let weighIns: [WeighIn]
     let input: EnergyPlanner.Input
-    let wanted: WeightPlan
+    let way: WeightPlan
     let current: NutritionTargetValues
     let waitsUntil: Date?
 
-    /// `today` is not finished and never counts. `eaten` may hold several entries a day.
-    public init(record: TargetRecord, eaten: [(at: Date, calories: Double)], weighIns: [WeighIn], today: Date, calendar: Calendar = .current) {
+    /// `person`: today's numbers; the ones in the record may be a little behind. `today` is not finished and never counts.
+    /// `eaten` may hold several entries a day.
+    public init(
+        record: TargetRecord, person: EnergyPlanner.Input, eaten: [(at: Date, calories: Double)], weighIns: [WeighIn], today: Date,
+        calendar: Calendar = .current
+    ) {
         let end = calendar.startOfDay(for: today)
         var start = calendar.date(byAdding: .day, value: -Self.windowDays, to: end) ?? end
-        if record.plan.direction != .maintain, let settled = calendar.date(byAdding: .day, value: Self.settlingDays, to: record.startedAt) {
+        if let settled = calendar.date(byAdding: .day, value: Self.settlingDays, to: Self.begun(record)) {
             start = max(start, calendar.startOfDay(for: settled))
         }
         let length = max(calendar.dateComponents([.day], from: start, to: end).day ?? 0, 0)
@@ -88,13 +96,18 @@ public struct EnergyCheckIn: Sendable, Equatable {
         // Two usual swings below the target: more likely a forgotten dinner than a light day.
         let half = target * (1 - 2 * Self.dailyVariation)
         days = (0..<length).compactMap { offset in
-            guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
+            // Where the clock skips midnight, a day added is not the start of the day.
+            guard let date = calendar.date(byAdding: .day, value: offset, to: start).map(calendar.startOfDay) else { return nil }
             let sum = sums[date].flatMap { $0 > 0 ? $0 : nil }
             return Day(date: date, calories: sum, counts: (sum ?? 0) >= half)
         }
-        self.weighIns = weighIns.filter { $0.date >= start && $0.date <= today }.sorted { $0.date < $1.date }
-        input = record.basis.input
-        wanted = record.hasReachedGoal ? WeightPlan(direction: .maintain) : record.plan
+        // Twice on the scale in one morning is one weigh-in.
+        let counted = Dictionary(grouping: weighIns.filter { $0.date >= start && $0.date <= today }) { calendar.startOfDay(for: $0.date) }
+        self.weighIns = counted.values.compactMap { day in
+            day.map(\.date).min().map { WeighIn(date: $0, kg: day.map(\.kg).reduce(0, +) / Double(day.count)) }
+        }.sorted { $0.date < $1.date }
+        input = person.keeping(record.basis.input)
+        way = record.hasReachedGoal ? WeightPlan(direction: .maintain) : record.plan
         current = record.basis.values
         let wait = record.basis.learnedAt.map { $0.addingTimeInterval(7 * 86_400) }
         waitsUntil = wait.flatMap { $0 > today ? $0 : nil }
@@ -111,9 +124,11 @@ public struct EnergyCheckIn: Sendable, Equatable {
     /// When the next look back is worth taking: once the plan has had time to show, then every week.
     public static func nextDate(for record: TargetRecord) -> Date {
         if let checked = record.basis.checkedAt { return checked.addingTimeInterval(7 * 86_400) }
-        let wait = record.plan.direction == .maintain ? settlingDays : settlingDays + windowDays
-        return record.startedAt.addingTimeInterval(Double(wait) * 86_400)
+        return begun(record).addingTimeInterval(Double(settlingDays + windowDays) * 86_400)
     }
+
+    /// Since when the person has been on this way: water moves whenever a deficit starts or ends.
+    private static func begun(_ record: TargetRecord) -> Date { max(record.startedAt, record.basis.turnedAt ?? record.startedAt) }
 
     public var missing: [Missing] {
         var missing: [Missing] = []
@@ -139,16 +154,21 @@ public struct EnergyCheckIn: Sendable, Equatable {
         let error = numbers.margin / 1.96
         let trust = spread * spread / (spread * spread + error * error)
         let before = EnergyPlanner.learned(input)
-        let step = min(max((numbers.measured - expected) * trust - before, -Self.largestStepDown), Self.largestStepUp)
+        let wanted = (numbers.measured - expected) * trust - before
+        let isLosingTooFast = numbers.kgPerDay * 7 < -input.weightKg * EnergyPlanner.largestWeeklyLoss
+        // Nothing is taken away from someone who loses too fast already, or who is not to lose weight at all.
+        let largestStepDown = isLosingTooFast || !EnergyPlanner.allowsLoss(input) ? 0 : Self.largestStepDown
+        let step = min(max(wanted, -largestStepDown), Self.largestStepUp)
         var next = input
         next.learned = ((before + step) / 10).rounded() * 10
         // The limits of the planner (20 % of the formula, nothing taken away under 18 or at a low weight) apply here too.
         next.learned = EnergyPlanner.learned(next)
-        let plan = EnergyPlanner.plan(for: next, wanting: wanted)
+        let plan = EnergyPlanner.plan(for: next, wanting: way)
+        let changesTarget = abs(plan.values.calories - current.calories) >= TargetKeeper.smallestChange
         return Result(
-            measured: numbers.measured, margin: numbers.margin, weeklyChangeKg: numbers.kgPerDay * 7, learned: next.learned ?? 0, plan: plan,
-            changesTarget: abs(plan.values.calories - current.calories) >= TargetKeeper.smallestChange,
-            isLosingTooFast: numbers.kgPerDay * 7 < -input.weightKg * EnergyPlanner.largestWeeklyLoss
+            measured: numbers.measured, margin: numbers.margin, weeklyChangeKg: numbers.kgPerDay * 7, learned: next.learned ?? 0, input: next,
+            plan: plan, changesTarget: changesTarget, isHeld: !changesTarget && abs(wanted) >= Double(TargetKeeper.smallestChange) * 1.5,
+            isLosingTooFast: isLosingTooFast
         )
     }
 
@@ -211,10 +231,13 @@ public extension TargetRecord {
         next.basis.checkedAt = now
         guard let result else { return next }
         next.basis.learnedAt = now
-        next.basis.input.learned = result.learned
+        next.basis.input = result.input
         next.basis.values = result.plan.values
         next.basis.change = nil
-        if result.plan.guards.contains(.goalReached) { next.basis.reached = true }
+        if result.plan.guards.contains(.goalReached), !hasReachedGoal {
+            next.basis.reached = true
+            next.basis.turnedAt = now
+        }
         return next
     }
 }

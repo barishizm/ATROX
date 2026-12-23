@@ -5,6 +5,13 @@ import SwiftData
 /// Making programs from templates and from the answers of the first setup.
 extension AppContainer {
     /// The weekdays the person said they train on (`Calendar` numbers); nil without a profile.
+    /// The chosen days, or the ones "Edit profile" shows for the number of days when nobody chose any.
+    func plannedTrainingDays() async -> [Int] {
+        guard let modelContainer, let user = await currentUser(),
+              let profile = try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: user.id)?.input else { return [] }
+        return TrainingReminder.days(chosen: profile.trainingDays, weeklyFrequency: profile.weeklyFrequency)
+    }
+
     func trainingDays() async -> [Int]? {
         guard let modelContainer, let user = await currentUser() else { return nil }
         return try? await SwiftDataProfileRepository(modelContainer: modelContainer).profile(userId: user.id)?.input.trainingDays

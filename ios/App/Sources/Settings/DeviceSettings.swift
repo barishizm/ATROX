@@ -50,14 +50,18 @@ struct DeviceSettings: Codable, Equatable {
         defaults.set(bar.rawValue, forKey: PlatePreferences.barTypeKey)
         if bar == .custom { defaults.set(barKg, forKey: PlatePreferences.customBarKgKey) }
         let kilograms = PlateDefaults.denominations(for: .kilograms).filter(platesKg.contains)
-        if !kilograms.isEmpty { defaults.set(PlatePreferences.encode(kilograms), forKey: PlatePreferences.ownedKey(.kilograms)) }
+        // No plate at all is an answer too.
+        defaults.set(PlatePreferences.encode(kilograms), forKey: PlatePreferences.ownedKey(.kilograms))
         let pounds = PlateDefaults.denominations(for: .pounds).filter { platesKg.contains(Self.kilograms(fromPounds: $0)) }
-        if !pounds.isEmpty { defaults.set(PlatePreferences.encode(pounds), forKey: PlatePreferences.ownedKey(.pounds)) }
+        if !pounds.isEmpty || defaults.string(forKey: PlatePreferences.ownedKey(.pounds)) != nil {
+            defaults.set(PlatePreferences.encode(pounds), forKey: PlatePreferences.ownedKey(.pounds))
+        }
     }
 
-    /// Field by field: what was changed on this phone since the two last agreed wins, everything else comes from the
-    /// account. Before they ever agreed, an account that still holds the defaults has nothing to say.
-    static func merge(device: DeviceSettings, account: DeviceSettings, last: DeviceSettings?) -> DeviceSettings {
+    /// Field by field: what was changed on this phone since it last saw the account wins, everything else comes from the
+    /// account. The first time, an account that still holds the defaults has nothing to say. `themeIsOwn`: false when nobody
+    /// chose the theme of this phone, or somebody else did.
+    static func merge(device: DeviceSettings, account: DeviceSettings, last: DeviceSettings?, themeIsOwn: Bool = true) -> DeviceSettings {
         let untouched = DeviceSettings(SettingsInput())
         func pick<Value: Equatable>(_ field: KeyPath<DeviceSettings, Value>) -> Value {
             let keepsDevice = if let last { device[keyPath: field] != last[keyPath: field] } else {
@@ -66,7 +70,7 @@ struct DeviceSettings: Codable, Equatable {
             return keepsDevice ? device[keyPath: field] : account[keyPath: field]
         }
         var merged = device
-        merged.theme = pick(\.theme)
+        merged.theme = last == nil && !themeIsOwn ? account.theme : pick(\.theme)
         merged.showsRir = pick(\.showsRir)
         merged.restSeconds = pick(\.restSeconds)
         merged.barKg = pick(\.barKg)
@@ -74,11 +78,16 @@ struct DeviceSettings: Codable, Equatable {
         return merged
     }
 
-    /// The next person on this phone starts from the defaults; the theme stays, it is what the sign-in page wears.
+    /// The next person on this phone starts from the defaults; the theme stays, it is what the sign-in page wears. What was
+    /// last seen of the account goes too: otherwise the defaults would look like changes when the same person returns.
     static func forget(in defaults: UserDefaults) {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(DeviceSettingsSync.seenPrefix) { defaults.removeObject(forKey: key) }
+        defaults.removeObject(forKey: DeviceSettingsSync.ownerKey)
+        defaults.set(true, forKey: DeviceSettingsSync.foreignThemeKey)
         for key in [
             WorkoutPreferences.showRirKey, WorkoutPreferences.restSecondsKey, PlatePreferences.barTypeKey, PlatePreferences.customBarKgKey,
             PlatePreferences.ownedKey(.kilograms), PlatePreferences.ownedKey(.pounds),
+            TrainingReminder.enabledKey, TrainingReminder.hourKey, TrainingReminder.minuteKey,
         ] { defaults.removeObject(forKey: key) }
     }
 
@@ -93,27 +102,44 @@ struct DeviceSettingsSync {
     let appearance: AppearanceSettings
     var defaults: UserDefaults = .standard
 
+    nonisolated static let seenPrefix = "settings.seen.v2."
+    nonisolated static let ownerKey = "settings.owner"
+    nonisolated static let foreignThemeKey = "settings.theme.foreign"
+    private static let guest = "guest"
+
     /// What the row holds afterwards.
     @discardableResult
-    func run(userId: UUID) async throws -> SettingsInput {
-        var stored = try await repository.settings(userId: userId).input
+    func run(userId: UUID, isGuest: Bool = false) async throws -> SettingsInput {
+        // A session can end without a sign-out. Whoever comes next is somebody else, unless a guest opened an account.
+        let owner = isGuest ? Self.guest : userId.uuidString
+        if let before = defaults.string(forKey: Self.ownerKey), before != owner, before != Self.guest { DeviceSettings.forget(in: defaults) }
+        defaults.set(owner, forKey: Self.ownerKey)
+
+        let row = try await repository.settings(userId: userId)
+        var stored = row.input
         let device = DeviceSettings(defaults: defaults, theme: appearance.theme)
-        let merged = DeviceSettings.merge(device: device, account: DeviceSettings(stored), last: last(userId))
+        var merged = device
+        // A row that was not sent yet was written here: there is nothing in it this phone does not know.
+        if row.syncState == .synced {
+            let themeIsOwn = defaults.string(forKey: AppearanceSettings.storageKey) != nil && !defaults.bool(forKey: Self.foreignThemeKey)
+            merged = DeviceSettings.merge(device: device, account: DeviceSettings(stored), last: seen(userId), themeIsOwn: themeIsOwn)
+            defaults.set(try? JSONEncoder().encode(DeviceSettings(stored)), forKey: Self.key(userId))
+            defaults.removeObject(forKey: Self.foreignThemeKey)
+        }
         if merged != device {
             merged.write(to: defaults)
             if let theme = ThemePreference(rawValue: merged.theme), theme != appearance.theme { appearance.theme = theme }
         }
         if merged != DeviceSettings(stored) { stored = try await repository.update(merged.applied(to: stored), userId: userId).input }
-        // Only now: a change that could not be saved must still count as one next time.
-        defaults.set(try? JSONEncoder().encode(merged), forKey: Self.key(userId))
         return stored
     }
 
-    private func last(_ userId: UUID) -> DeviceSettings? {
+    /// The account as it was when this phone last looked: any difference to it is a change made here.
+    private func seen(_ userId: UUID) -> DeviceSettings? {
         defaults.data(forKey: Self.key(userId)).flatMap { try? JSONDecoder().decode(DeviceSettings.self, from: $0) }
     }
 
-    private static func key(_ userId: UUID) -> String { "settings.agreed.v1.\(userId.uuidString)" }
+    private static func key(_ userId: UUID) -> String { seenPrefix + userId.uuidString }
 }
 
 extension AppContainer {
@@ -123,6 +149,6 @@ extension AppContainer {
         guard let modelContainer, let user = await currentUser() else { return }
         if !isGuest, let sync, await !sync.hasEverything { return }
         let settings = DeviceSettingsSync(repository: SwiftDataSettingsRepository(modelContainer: modelContainer), appearance: appearance)
-        do { try await settings.run(userId: user.id) } catch { Log.app.error("Settings could not be merged: \(error)") }
+        do { try await settings.run(userId: user.id, isGuest: isGuest) } catch { Log.app.error("Settings could not be merged: \(error)") }
     }
 }

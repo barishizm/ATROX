@@ -79,10 +79,14 @@ elle hesaplanmış örnekleri `EnergyCheckInTests.swift`'te.
 | Formül ile kaydın ağırlığı | Belirsizliği az olan daha çok sayılır; formülün sapması %10 | %10, Mifflin'in tek kişideki yanılması; birleştirme biçimi bizim seçimimiz |
 | Bir seferde değişim | En çok 150 kcal aşağı, 250 kcal yukarı; haftada bir | Bizim seçimimiz. İnsanlar yediğini eksik yazar (Lichtman 1992, [10.1056/nejm199212313272701](https://doi.org/10.1056/nejm199212313272701): diyete dirençli bir grupta %47); eksik kayıt hedefi aşağı çektiği için iniş yavaş |
 | Toplam düzeltme | Formülün en çok %20'si | Bizim seçimimiz |
-| Planın ilk haftası | Sayılmaz | O günlerde değişen çoğunlukla sudur; süre bizim seçimimiz |
+| Yeni bir hedefin veya varılan hedef kilonun ilk haftası | Sayılmaz | O günlerde değişen çoğunlukla sudur; süre bizim seçimimiz |
+| Aynı gün birkaç tartı | Ortalaması tek tartı sayılır | Aynı sabahın tartıları ayrı bilgi değildir |
+| Haftada %1'den hızlı kayıp | Hedef aşağı inemez, yalnızca çıkabilir | Yukarıdaki hız sınırı (Helms 2014) |
 
-Yukarıdaki güvenlik sınırlarının hepsi sonuca da uygulanır. 18 yaş altında ve BMI 18,5 altında değerlendirme hedefi yalnızca yükseltebilir.
-Haftada %1'den hızlı kayıpta sayfa daha çok yemeyi önerir. Kişi onaylamadan hiçbir şey değişmez.
+Yukarıdaki güvenlik sınırlarının hepsi sonuca da uygulanır. 18 yaş altında ve BMI 18,5 altında bir adım hedefi yalnızca yükseltebilir.
+Hesap, kayıttaki eski kişiyi değil bugünkü yaş ve kiloyu kullanır. "150 kcal" hesaplanan harcamanın adımıdır; kilo alma planında hedef bunun
+%15 fazlası kadar inebilir. Hiç yemek yenmeyen bir gün ile hiçbir şey yazılmayan gün ayırt edilemez; ikisi de sayılmaz, bu yüzden tam gün
+oruç tutan birinde sonuç yüksek çıkar. Kişi onaylamadan hiçbir şey değişmez.
 
 Yöntem bu biçimiyle bir çalışmada sınanmadı. En yakın doğrulama Sanghvi ve Hall 2015
 ([10.3945/ajcn.115.111070](https://doi.org/10.3945/ajcn.115.111070), 140 kişi, 2 yıl): tartıdan hesaplanan yeme değişimi tek kişide kare

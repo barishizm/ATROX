@@ -340,6 +340,15 @@ struct MainTabView: View {
         case .startWorkout, .resumeWorkout: break
         default: if workoutPresenter.summary == nil { workoutPresenter.isPresented = false }
         }
+        // Not over the workout itself: what is open there belongs to it.
+        guard !workoutPresenter.isPresented, workoutPresenter.summary == nil else { return show(link) }
+        Task {
+            await PresentedSheets.close()
+            show(link)
+        }
+    }
+
+    private func show(_ link: DeepLink) {
         switch link {
         case .tab(let tab): selection = tab
         case .weeklySummary:

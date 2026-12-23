@@ -29,6 +29,8 @@ struct MuscleDetailView: View {
         .task { await prepare() }
         // The page stays open behind the other tabs while a workout is logged.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
+        // The trend comes from snapshots that are written a moment after the workout.
+        .onChange(of: model?.scoreRevision) { Task { await model?.load() } }
         .screenIdentifier("muscle-detail-root")
     }
 

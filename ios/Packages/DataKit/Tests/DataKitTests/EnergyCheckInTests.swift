@@ -29,13 +29,14 @@ import Testing
     }
 
     private func look(
-        _ record: TargetRecord, calories: Double = 2000, days: Int = 28, kgPerDay: Double = -0.05, every step: Int = 1
+        _ record: TargetRecord, calories: Double = 2000, days: Int = 28, kgPerDay: Double = -0.05, every step: Int = 1,
+        person: EnergyPlanner.Input? = nil
     ) -> EnergyCheckIn {
         let eaten = (1...days).map { (at: today.addingTimeInterval(Double(-$0) * 86_400 + 43_200), calories: calories) }
         let weighIns = stride(from: 28, through: 0, by: -step).map {
             EnergyCheckIn.WeighIn(date: today.addingTimeInterval(Double(-$0) * 86_400), kg: record.basis.input.weightKg - kgPerDay * Double($0))
         }
-        return EnergyCheckIn(record: record, eaten: eaten, weighIns: weighIns, today: now, calendar: calendar)
+        return EnergyCheckIn(record: record, person: person ?? record.basis.input, eaten: eaten, weighIns: weighIns, today: now, calendar: calendar)
     }
 
     @Test func whatWasEatenAndWhatTheScaleDidGiveTheEnergyUsed() throws {
@@ -66,6 +67,57 @@ import Testing
         #expect(result.learned == 250 && result.plan.values.calories > 2090)
     }
 
+    /// 1300 kcal and 0.91 kg a week: measured 2301, less than the formula says. The answer is still not "eat less".
+    @Test func losingTooFastNeverLowersTheTarget() throws {
+        let result = try #require(look(record(input()), calories: 1300, kgPerDay: -0.13).result)
+        #expect(result.isLosingTooFast && result.measured < 2606)
+        #expect(result.learned == 0 && !result.changesTarget)
+    }
+
+    @Test func underEighteenACorrectionOnlyGoesUp() throws {
+        let record = record(input(age: 17, learned: 250), direction: .maintain)
+        let result = try #require(look(record, calories: 2600, kgPerDay: 0).result)
+        #expect(result.learned == 250 && result.isHeld)
+    }
+
+    /// The record is only rewritten when the target moves by 50 kcal, so a birthday can be missing in it.
+    @Test func todaysPersonCountsAndNotTheOneInTheRecord() throws {
+        let record = record(input(age: 18), direction: .maintain)
+        #expect(try #require(look(record, calories: 2300, kgPerDay: 0).result).learned < 0)
+        let corrected = try #require(look(record, calories: 2300, kgPerDay: 0, person: input(age: 17)).result)
+        #expect(corrected.learned == 0 && corrected.input.ageYears == 17)
+    }
+
+    @Test func aReachedGoalStartsTheWaitAnew() throws {
+        var record = record(input(weight: 71))
+        record = try #require(TargetKeeper.updated(record, input: input(weight: 70), now: now.addingTimeInterval(-10 * 86_400)))
+        #expect(record.hasReachedGoal && record.basis.turnedAt == now.addingTimeInterval(-10 * 86_400))
+        #expect(look(record).days.count == 3, "the week in which water comes back is left out")
+        #expect(EnergyCheckIn.nextDate(for: record) == now.addingTimeInterval(25 * 86_400))
+    }
+
+    @Test func aMorningOnTheScaleIsOneWeighIn() {
+        let mornings = [22.0, 1].flatMap { day in
+            (0..<4).map { step in
+                EnergyCheckIn.WeighIn(date: today.addingTimeInterval(-day * 86_400 + Double(step) * 600), kg: 80 + Double(step) * 0.2)
+            }
+        }
+        let record = record(input())
+        let look = EnergyCheckIn(record: record, person: record.basis.input, eaten: [], weighIns: mornings, today: now, calendar: calendar)
+        #expect(look.weighIns.count == 2 && look.weighIns.allSatisfy { abs($0.kg - 80.3) < 0.001 })
+    }
+
+    /// Learned with four planned hours a week, then the log says one: the whole day stays what was measured.
+    @Test func loggedTrainingInPlaceOfThePlannedOneIsNotCountedTwice() {
+        var planned = input(learned: -150)
+        planned.training = TrainingLoad(minutesPerWeek: 240, isMeasured: false)
+        var today = input()
+        today.training = TrainingLoad(minutesPerWeek: 60, isMeasured: true)
+        let next = today.keeping(planned)
+        #expect(abs(EnergyPlanner.maintenance(next) - EnergyPlanner.maintenance(planned)) < 0.01)
+        #expect(today.keeping(next) == next, "only once")
+    }
+
     @Test func nothingIsTakenAwayUnderEighteenOrAtALowWeight() throws {
         for person in [input(age: 17), input(weight: 58)] {
             let record = record(person, direction: .maintain)
@@ -85,7 +137,7 @@ import Testing
         let record = record(input())
         #expect(look(record, days: 9, every: 7).missing == [.days(have: 9), .weighIns(have: 5)])
         let early = EnergyCheckIn(
-            record: record, eaten: (1...20).map { (at: today.addingTimeInterval(Double(-$0) * 86_400), calories: 2000) },
+            record: record, person: record.basis.input, eaten: (1...20).map { (at: today.addingTimeInterval(Double(-$0) * 86_400), calories: 2000) },
             weighIns: (0..<10).map { .init(date: today.addingTimeInterval(Double(-$0) * 86_400), kg: 80) }, today: now, calendar: calendar
         )
         #expect(early.missing == [.span] && early.result == nil)
@@ -95,8 +147,8 @@ import Testing
         let record = record(input())
         let weighIns = (0...9).map { EnergyCheckIn.WeighIn(date: today.addingTimeInterval(Double(-$0 * 3) * 86_400), kg: $0.isMultiple(of: 2) ? 82 : 78) }
         let look = EnergyCheckIn(
-            record: record, eaten: (1...28).map { (at: today.addingTimeInterval(Double(-$0) * 86_400), calories: 2000) }, weighIns: weighIns,
-            today: now, calendar: calendar
+            record: record, person: record.basis.input, eaten: (1...28).map { (at: today.addingTimeInterval(Double(-$0) * 86_400), calories: 2000) },
+            weighIns: weighIns, today: now, calendar: calendar
         )
         #expect(look.missing == [.uncertain])
     }
@@ -112,7 +164,7 @@ import Testing
         var eaten = (2...28).map { (at: today.addingTimeInterval(Double(-$0) * 86_400), calories: 2000.0) }
         eaten.append((at: today.addingTimeInterval(-86_400), calories: 600))
         eaten.append((at: now, calories: 5000))
-        var look = EnergyCheckIn(record: record, eaten: eaten, weighIns: [], today: now, calendar: calendar)
+        var look = EnergyCheckIn(record: record, person: record.basis.input, eaten: eaten, weighIns: [], today: now, calendar: calendar)
         #expect(look.days.count == 28 && look.countedDays.count == 27, "today is not over and does not count")
         let light = try #require(look.days.last)
         #expect(light.calories == 600 && !light.counts)

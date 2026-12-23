@@ -45,13 +45,13 @@ class FakeService implements CoachService {
   }
 }
 
-function setup(options: { script?: Script; consent?: boolean | ((version: string) => boolean); service?: FakeService; history?: unknown; llm?: LLMProvider } = {}) {
+function setup(options: { script?: Script; consent?: boolean | ((version: string) => boolean); service?: FakeService; history?: unknown; llm?: LLMProvider; sharesPlan?: boolean } = {}) {
   const service = options.service ?? new FakeService();
   const db = new FakeDb({
     coach_has_ai_consent: (args: Record<string, unknown>) =>
       typeof options.consent === "function" ? options.consent(String(args.p_version)) : options.consent ?? true,
     coach_thread_history: () => options.history ?? { messages: [], last_user_message: null, last_turn_complete: false },
-    coach_user_context: () => ({ profile: { age: 30, sex: "male", height_cm: 180, experience: "none", goal: "strength", weekly_frequency: 3, equipment_access: "home_dumbbell", limitations: [] } }),
+    coach_user_context: () => ({ profile: { age: 30, sex: "male", height_cm: 180, experience: "none", goal: "strength", weekly_frequency: 3, equipment_access: "home_dumbbell", limitations: [], focus_muscles: ["glutes"] } }),
     coach_scores: () => ({ stale: false, items: [] }),
     coach_lookup_exercises: lookup,
     coach_save_turn: () => null,
@@ -66,7 +66,7 @@ function setup(options: { script?: Script; consent?: boolean | ((version: string
     },
     service,
     provider: () => llm,
-    settings: { consentVersion: "2026-12", textOnlyConsentVersions: ["2026-11"], dailySpendCapUsd: 10, turnTimeoutMs: 5000, maxOutputTokensCall: 1500, prices: DEFAULT_PRICES },
+    settings: { sharesPlan: options.sharesPlan, consentVersion: "2026-12", textOnlyConsentVersions: ["2026-11"], dailySpendCapUsd: 10, turnTimeoutMs: 5000, maxOutputTokensCall: 1500, prices: DEFAULT_PRICES },
     newId: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
     today: () => "2026-11-14",
   });
@@ -433,4 +433,13 @@ Deno.test("coach-chat: an older consent still covers text, but photos and files 
 
   const file = setup({ consent: onlyOld });
   assertEquals((await file.handler(chat({ message: "look", locale: "en", document: { name: "a.txt", text: "x" } }))).status, 403);
+});
+
+Deno.test("coach-chat: focus muscles go out only under the consent that names them", async () => {
+  for (const [granted, named] of [["2026-11", false], ["2026-12", true]] as const) {
+    const { handler, llm } = setup({ sharesPlan: true, consent: (version) => version === granted });
+    await (await handler(chat({ message: "hi", locale: "en" }))).text();
+    const sent = JSON.stringify((llm as ScriptedLLM).calls[0].messages);
+    assertEquals(sent.includes("glutes"), named, granted);
+  }
 });

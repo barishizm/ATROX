@@ -40,7 +40,7 @@ extension AppContainer {
             )
         }
         let text = WeeklySummaryPresenter.notification(for: summary, locale: locale)
-        try? await notifications.schedule(LocalNotification(id: id, title: text.title, body: text.body, fireDate: fire))
+        try? await notifications.schedule(LocalNotification(id: id, title: text.title, body: text.body, fireDate: fire, followsClock: true))
         WeeklySummaryBackground.shared.schedule(before: fire)
     }
 

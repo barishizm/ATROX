@@ -130,10 +130,10 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
     try {
       const attaches = Boolean(input.images?.length || input.document);
       const versions = [settings.consentVersion, ...(attaches ? [] : settings.textOnlyConsentVersions ?? [])];
-      let consented = false;
+      let consented: string | null = null;
       for (const version of versions) {
         if (await rpc<boolean>(db, "coach_has_ai_consent", { p_version: version })) {
-          consented = true;
+          consented = version;
           break;
         }
       }
@@ -186,9 +186,11 @@ export function createCoachChatHandler(deps: CoachChatDeps) {
         );
       }
 
+      // An older consent did not name the goal weight and the focus muscles.
+      const sharesPlan = settings.sharesPlan === true && consented === settings.consentVersion;
       const context = await rpc<UserContext>(db, "coach_user_context", { p_locale: input.locale });
       const messages = withImages(buildMessages({
-        userSummary: buildUserSummary(context ?? {}, today(), input.locale, settings.sharesPlan),
+        userSummary: buildUserSummary(context ?? {}, today(), input.locale, sharesPlan),
         conversationSummary,
         pendingOverflow: overflow,
         decisions,

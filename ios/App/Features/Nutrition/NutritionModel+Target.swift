@@ -65,13 +65,15 @@ extension NutritionModel {
             input: input, values: values, goal: profile?.goal, reached: energy.guards.contains(.goalReached) ? true : nil
         )
         var next = TargetRecord(plan: plan, startWeightKg: input.weightKg, startedAt: now(), basis: basis)
+        // One correction a week, whatever plan it is used in.
+        next.basis.learnedAt = input.learned == nil ? nil : record?.basis.learnedAt
         // The same goal at another pace: the way so far still counts.
         let goesOn = record?.plan.direction == plan.direction && record?.plan.goalWeightKg == plan.goalWeightKg
         if goesOn, let record, let recordId {
             next.startWeightKg = record.startWeightKg
             next.startedAt = record.startedAt
             next.basis.checkedAt = record.basis.checkedAt
-            next.basis.learnedAt = input.learned == nil ? nil : record.basis.learnedAt
+            next.basis.turnedAt = record.basis.turnedAt
             guard await (try? diary.update(id: recordId, with: next.log)) != nil else { return false }
         } else {
             guard let row = try? await diary.add(next.log, userId: userId) else { return false }

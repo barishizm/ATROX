@@ -29632,17 +29632,18 @@
       }
     },
     "coach.consent.short.sent" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile, body weight and injuries, scores, workouts and what you send the coach"
+            "value" : "Your profile, body weight, goals and injuries, scores, workouts and what you send the coach"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profilin, kilon ve sakatlıkların, skorların, antrenmanların ve koça gönderdiklerin"
+            "value" : "Profilin, kilon, hedeflerin ve sakatlıkların, skorların, antrenmanların ve koça gönderdiklerin"
           }
         }
       }
@@ -43091,13 +43092,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You use about %lld kcal a day less than the formula says. The target comes down with it."
+            "value" : "By your records you use about %lld kcal a day less than the formula says."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formülün dediğinden günde yaklaşık %lld kcal az harcıyorsun. Hedefin buna göre iner."
+            "value" : "Kayıtlarına göre formülün dediğinden günde yaklaşık %lld kcal az harcıyorsun."
           }
         }
       }
@@ -43108,13 +43109,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You use about %lld kcal a day more than the formula says. The target goes up with it."
+            "value" : "By your records you use about %lld kcal a day more than the formula says."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formülün dediğinden günde yaklaşık %lld kcal fazla harcıyorsun. Hedefin buna göre çıkar."
+            "value" : "Kayıtlarına göre formülün dediğinden günde yaklaşık %lld kcal fazla harcıyorsun."
           }
         }
       }
@@ -43210,13 +43211,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The formula knows the average person, your records know you. Once the last four weeks hold this much, the target can follow what you really use. The first week of a weight goal does not count; what changes then is mostly water."
+            "value" : "The formula knows the average person, your records know you. Once the last four weeks hold this much, the target can follow what you really use. The first week of a new goal does not count; what changes then is mostly water."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formül ortalama bir insanı bilir, kayıtların seni. Son dört haftada bunlar tamamlanınca hedefini gerçek harcamana göre düzeltebiliriz. Kilo hedefinin ilk haftası sayılmaz; o günlerde değişen çoğunlukla sudur."
+            "value" : "Formül ortalama bir insanı bilir, kayıtların seni. Son dört haftada bunlar tamamlanınca hedefini gerçek harcamana göre düzeltebiliriz. Yeni bir hedefin ilk haftası sayılmaz; o günlerde değişen çoğunlukla sudur."
           }
         }
       }
@@ -43278,13 +43279,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The scale jumps a lot. A few more weigh-ins at the same time of day will settle it."
+            "value" : "The records are not clear enough yet. Log a few more days and weigh yourself at the same time of day."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tartın çok oynuyor. Aynı saatte birkaç tartı daha yeter."
+            "value" : "Kayıtlar henüz kesin bir sonuç vermiyor. Birkaç gün daha yaz ve aynı saatte tartıl."
           }
         }
       }
@@ -43397,13 +43398,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is an estimate, not medical advice. Food that was not logged pulls the result down, so the target drops by 150 kcal at most each time."
+            "value" : "This is an estimate, not medical advice. Food that was not logged pulls the result down, so the energy you are counted to use drops by 150 kcal at most each time."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bir tahmindir, tıbbi tavsiye değildir. Yazılmayan yiyecekler sonucu aşağı çeker; hedef bu yüzden bir seferde en çok 150 kcal iner."
+            "value" : "Bu bir tahmindir, tıbbi tavsiye değildir. Yazılmayan yiyecekler sonucu aşağı çeker; hesaplanan harcama bu yüzden bir seferde en çok 150 kcal iner."
           }
         }
       }
@@ -43642,6 +43643,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir değişikliğin tartıda görünmesi zaman alır. Yeniden bakmak için en erken: %@."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records now say the same as the formula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtların artık formülle aynı sayıyı söylüyor."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.down" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target comes down a little."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin biraz iner."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target goes up a little."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin biraz çıkar."
+          }
+        }
+      }
+    },
+    "nutrition.checkin.oldnew %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old target %1$lld kcal, new target %2$lld kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski hedef %1$lld kcal, yeni hedef %2$lld kcal"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.held.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your target stays"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin aynı kalıyor"
+          }
+        }
+      }
+    },
+    "nutrition.checkin.held.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records say another number, but a target never leaves the safe limits."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtların başka bir sayı söylüyor, ama hedef güvenli sınırların dışına çıkmaz."
+          }
+        }
+      }
+    },
+    "reminder.training.body.one %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercise, about %lld min. Start when you are ready."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hareket, yaklaşık %lld dk. Hazır olduğunda başla."
           }
         }
       }

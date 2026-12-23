@@ -64,5 +64,13 @@ import Testing
         ) { muscle in [InsightActions.Suggestion(id: muscle.rawValue, name: "Bench press")] }
         await model.load()
         #expect(model.isRested && model.suggestions.map(\.id) == ["chest"])
+
+        _ = try await CatalogService(modelContainer: store).bootstrap()
+        let start = Date().addingTimeInterval(-3_600)
+        _ = try await SwiftDataWorkoutRepository(modelContainer: store).start(WorkoutDraft(startedAt: start, endedAt: Date(), exercises: [
+            WorkoutExerciseDraft(ref: .catalog("barbell-bench-press-medium-grip"), sets: [SetInput(weightKg: 60, reps: 5, isCompleted: true)]),
+        ]), userId: user)
+        await model.load()
+        #expect(!model.isRested && model.suggestions.isEmpty)
     }
 }

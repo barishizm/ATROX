@@ -171,6 +171,8 @@ final class MuscleDetailModel {
 
     var score: Double? { detail?.score?.score }
 
+    var scoreRevision: Int { center.revision }
+
     /// Not trained in the four weeks the page shows.
     var isRested: Bool { weeklySets.allSatisfy { $0 == 0 } }
 

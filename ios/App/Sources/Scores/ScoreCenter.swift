@@ -12,6 +12,8 @@ final class ScoreCenter {
     private(set) var unavailable: ScoreUnavailable?
     private(set) var bodyweight: BodyweightStatus?
     private(set) var modelChange: ModelUpdater.Change?
+    /// Goes up when new scores, and the snapshots behind the trends, are written.
+    private(set) var revision = 0
 
     let service: ScoreService
     @ObservationIgnored private let updater: ModelUpdater?
@@ -33,7 +35,10 @@ final class ScoreCenter {
 
     /// After a local change: recomputes only what changed (nothing when nothing score-relevant did).
     func refresh(userId: UUID) async {
-        if let outcome = await service.refresh(userId: userId) { apply(outcome) }
+        if let outcome = await service.refresh(userId: userId) {
+            apply(outcome)
+            revision += 1
+        }
         await refreshSideState(userId: userId)
     }
 

@@ -39,6 +39,11 @@ enum TrainingReminder {
         return week.isEmpty ? Dictionary(uniqueKeysWithValues: Set(trainingDays).map { ($0, Day()) }) : week
     }
 
+    static func days(chosen: [Int]?, weeklyFrequency: Int) -> [Int] {
+        if let chosen, !chosen.isEmpty { return chosen }
+        return TrainingWeek.suggested(weeklyFrequency)
+    }
+
     /// Offset from today (0…13) → what is said that day.
     static func notifications(
         week: [Int: Day], trainedToday: Bool, now: Date, hour: Int, minute: Int, calendar: Calendar, locale: Locale
@@ -51,10 +56,12 @@ enum TrainingReminder {
                   let day = week[calendar.component(.weekday, from: date)] else { continue }
             let title = day.name.map { LocalizedText.text("reminder.training.title \($0)", locale: locale) }
                 ?? LocalizedText.text("reminder.training.title.any", locale: locale)
-            let body = day.exercises > 0
-                ? LocalizedText.text("reminder.training.body \(day.exercises) \(day.minutes)", locale: locale)
-                : LocalizedText.text("reminder.training.body.any", locale: locale)
-            result[offset] = LocalNotification(id: id(offset), title: title, body: body, fireDate: fire)
+            let body = switch day.exercises {
+            case 0: LocalizedText.text("reminder.training.body.any", locale: locale)
+            case 1: LocalizedText.text("reminder.training.body.one \(day.minutes)", locale: locale)
+            default: LocalizedText.text("reminder.training.body \(day.exercises) \(day.minutes)", locale: locale)
+            }
+            result[offset] = LocalNotification(id: id(offset), title: title, body: body, fireDate: fire, followsClock: true)
         }
         return result
     }
@@ -69,7 +76,7 @@ extension AppContainer {
             let finished = (try? await SwiftDataWorkoutRepository(modelContainer: modelContainer).finishedDates(userId: user.id)) ?? []
             let now = Date()
             planned = TrainingReminder.notifications(
-                week: TrainingReminder.week(plan: planStore(for: user.id).dayByWeekday, routines: routines, trainingDays: await trainingDays() ?? []),
+                week: TrainingReminder.week(plan: planStore(for: user.id).dayByWeekday, routines: routines, trainingDays: await plannedTrainingDays()),
                 trainedToday: finished.contains { Calendar.current.isDate($0, inSameDayAs: now) } || workoutSession?.phase == .active,
                 now: now, hour: TrainingReminder.hour(), minute: TrainingReminder.minute(), calendar: .current, locale: language.effectiveLocale()
             )

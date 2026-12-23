@@ -75,6 +75,16 @@ import Testing
         #expect(page.input.learned == nil)
     }
 
+    /// Another plan is no way around "once a week".
+    @Test func aNewPlanDoesNotBringAnotherStepTheSameDay() async throws {
+        let model = try await model(startedDaysAgo: 60)
+        #expect(await model.answer(try #require(model.checkIn), accepts: true))
+        let input = try #require(model.record?.basis.input)
+        #expect(await model.use(WeightPlan(direction: .maintain), input: input))
+        #expect(model.record?.basis.learnedAt == now && model.record?.basis.input.learned == -150)
+        #expect(await model.makeCheckIn()?.result == nil)
+    }
+
     @Test func keepingTheOldTargetChangesNothingButTheDate() async throws {
         let model = try await model(startedDaysAgo: 60)
         let old = model.target?.values

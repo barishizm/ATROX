@@ -17,11 +17,14 @@ public struct TargetRecord: Sendable, Equatable {
         public var checkedAt: Date?
         /// The last look back that was put to use.
         public var learnedAt: Date?
+        /// When the way changed without a new plan: the goal was reached, or left again.
+        public var turnedAt: Date?
 
         public init(
             input: EnergyPlanner.Input, values: NutritionTargetValues, goal: Goal? = nil, change: Change? = nil, reached: Bool? = nil,
-            checkedAt: Date? = nil, learnedAt: Date? = nil
+            checkedAt: Date? = nil, learnedAt: Date? = nil, turnedAt: Date? = nil
         ) {
+            self.turnedAt = turnedAt
             self.checkedAt = checkedAt
             self.learnedAt = learnedAt
             self.input = input
@@ -114,6 +117,26 @@ public enum TargetChangeReason: Sendable, Equatable {
     case profile
 }
 
+public extension EnergyPlanner.Input {
+    /// Today's numbers with what only the plan knows: everyday movement was answered for it and the correction learnt from
+    /// it; neither is in the profile.
+    func keeping(_ plan: EnergyPlanner.Input) -> EnergyPlanner.Input {
+        var input = self
+        input.everyday = plan.everyday
+        input.learned = learned(from: plan)
+        return input
+    }
+
+    /// The records measured the whole day, workouts included. Once logged training takes the place of the planned hours, that
+    /// whole stays the same and only its parts change.
+    func learned(from plan: EnergyPlanner.Input) -> Double? {
+        guard let known = plan.learned, plan.training.isMeasured != training.isMeasured else { return plan.learned }
+        var before = self
+        before.training = plan.training
+        return known + EnergyPlanner.trainingPerDay(before) - EnergyPlanner.trainingPerDay(self)
+    }
+}
+
 public enum TargetKeeper {
     /// A target moves only when it matters: weight goes up and down by a kilogram within a day.
     public static let smallestChange = 50
@@ -123,10 +146,7 @@ public enum TargetKeeper {
 
     /// The record with a target for today's `input`, or nil while the old one still fits.
     public static func updated(_ record: TargetRecord, input: EnergyPlanner.Input, now: Date) -> TargetRecord? {
-        // Everyday movement was answered for this plan and the correction learnt from it; neither is in the profile.
-        var input = input
-        input.everyday = record.basis.input.everyday
-        input.learned = record.basis.input.learned
+        let input = input.keeping(record.basis.input)
         let old = record.basis
         let isKept = record.hasReachedGoal && !hasLeftGoal(record.plan, weightKg: input.weightKg)
         let new = EnergyPlanner.plan(for: input, wanting: isKept ? WeightPlan(direction: .maintain) : record.plan)
@@ -142,7 +162,7 @@ public enum TargetKeeper {
         var record = record
         record.basis = .init(
             input: input, values: new.values, goal: old.goal, change: change, reached: isReached ? true : nil, checkedAt: old.checkedAt,
-            learnedAt: old.learnedAt
+            learnedAt: old.learnedAt, turnedAt: isReached == record.hasReachedGoal ? old.turnedAt : now
         )
         return record
     }
