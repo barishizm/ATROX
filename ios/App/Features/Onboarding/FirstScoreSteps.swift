@@ -283,6 +283,8 @@ struct FirstScoreRevealView: View {
                             .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
                     }
                     .scrollBounceBehavior(.basedOnSize)
+                    .scrollIndicators(.hidden)
+                    .fadesIntoFooter()
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { show(.named) }
@@ -304,7 +306,7 @@ struct FirstScoreRevealView: View {
     private func reveal(_ score: Double) -> some View {
         let level = ScoreLevel(score: score)
         return VStack(alignment: .leading, spacing: Spacing.lg) {
-            MascotView(pose: .flex, size: 132, popsIn: true)
+            MascotView(pose: .flex, size: 88, popsIn: true)
                 .opacity(stage == .named ? 1 : 0)
                 .scaleEffect(stage == .named ? 1 : 0.6, anchor: .bottomLeading)
             VStack(alignment: .leading, spacing: 0) {

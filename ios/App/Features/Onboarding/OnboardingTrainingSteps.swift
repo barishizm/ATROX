@@ -165,17 +165,22 @@ struct ExperienceStepView: View {
     }
 }
 
-/// A barbell seen from the front with up to four plates a side; new plates slide on from outside.
+/// A barbell seen from the front with up to four plates a side; new plates slide on from outside. Empty it still reads as
+/// a bar: a thin shaft between two collars, with thick sleeves to load.
 private struct ExperienceBar: View {
     let plates: Int
 
     private static let heights: [CGFloat] = [1, 0.84, 0.66, 0.46]
+    private static let steel = LinearGradient(
+        colors: [Color(white: 0.92), Color(white: 0.62), Color(white: 0.34)], startPoint: .top, endPoint: .bottom
+    )
 
     var body: some View {
         GeometryReader { proxy in
+            let shaft = proxy.size.width * 0.42
             ZStack {
-                Capsule().fill(DSColor.textTertiary).frame(height: 7)
-                HStack(spacing: proxy.size.width * 0.42) {
+                Rectangle().fill(Self.steel).frame(width: shaft, height: 6)
+                HStack(spacing: shaft) {
                     side(height: proxy.size.height, isLeading: true)
                     side(height: proxy.size.height, isLeading: false)
                 }
@@ -196,6 +201,12 @@ private struct ExperienceBar: View {
                     .offset(x: isOn ? 0 : (isLeading ? -90 : 90))
                     .opacity(isOn ? 1 : 0)
             }
+        }
+        .padding(isLeading ? .trailing : .leading, 3)
+        .padding(isLeading ? .leading : .trailing, 14)
+        .background { RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Self.steel).frame(height: 13) }
+        .overlay(alignment: isLeading ? .trailing : .leading) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Self.steel).frame(width: 7, height: 26).offset(x: isLeading ? 7 : -7)
         }
     }
 }
