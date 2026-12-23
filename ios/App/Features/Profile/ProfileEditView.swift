@@ -129,7 +129,7 @@ struct ProfileEditView: View {
     }
 
     private func focusNames(_ edit: ProfileEditModel) -> String {
-        edit.focusMuscles.compactMap(Muscle.init(rawValue:)).map { $0.localizedName(locale: locale) }.formatted(.list(type: .and).locale(locale))
+        edit.focusMuscles.compactMap(Muscle.init(rawValue:)).phrase(locale: locale)
     }
 
     private static func title(for area: BodyLimitation) -> LocalizedStringKey {

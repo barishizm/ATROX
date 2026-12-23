@@ -111,8 +111,7 @@ struct FirstProgramView: View {
     }
 
     private var focusNames: String {
-        model.focusMuscles.compactMap(Muscle.init(rawValue:)).map { $0.localizedName(locale: locale) }
-            .formatted(.list(type: .and).locale(locale))
+        model.focusMuscles.compactMap(Muscle.init(rawValue:)).phrase(locale: locale)
     }
 
     private func alternatives(_ personalized: PersonalizedTemplate) -> Int {
