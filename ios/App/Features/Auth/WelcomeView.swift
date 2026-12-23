@@ -213,7 +213,7 @@ struct ProviderButtons: View {
             AppleSignInButton { Task { await model.signInWithApple() } }
                 .frame(height: HitTarget.button)
                 .disabled(model.isBusy)
-                .overlay { if model.busy == .apple { ProgressView().tint(.gray) } }
+                .overlay { if model.busy == .apple { ProgressView().foregroundStyle(.gray) } }
                 .accessibilityIdentifier("welcome-apple")
             SecondaryButton("auth.welcome.google", icon: Image("GoogleLogo"), isLoading: model.busy == .google) {
                 Task { await model.signInWithGoogle() }

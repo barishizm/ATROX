@@ -39,6 +39,13 @@ struct NutritionRootView: View {
         .fullScreenCover(isPresented: $showsPlan) {
             if let model, let profile = model.profile {
                 NutritionPlanView(model: model, profile: profile) { showsPlan = false }
+            } else {
+                // Without a profile there is nothing to calculate from: say so, and leave a way out.
+                EmptyState(
+                    systemImage: "person.crop.circle.badge.questionmark", title: "nutrition.unavailable.title", message: "nutrition.noprofile.message",
+                    actionTitle: "common.close"
+                ) { showsPlan = false }
+                .background(DSColor.background.ignoresSafeArea())
             }
         }
         .sheet(isPresented: $showsKitchen) {

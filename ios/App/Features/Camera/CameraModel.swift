@@ -17,7 +17,14 @@ final class CameraModel {
     /// The last product number that came into view; the count makes the same one readable again.
     private(set) var code: (value: String, reading: Int)?
 
-    @ObservationIgnored let engine = CameraEngine()
+    /// Counts the starts that went through: the picture looks up which lens it shows after each of them.
+    private(set) var starts = 0
+
+    /// Made on first use: a page can be described many times before (and without) a camera being needed.
+    @ObservationIgnored private(set) lazy var engine = CameraEngine()
+    /// One picture for the whole life of the camera, joined to the session before it runs. Joining a running session builds
+    /// its pipeline anew and holds the main thread for as long as that takes.
+    @ObservationIgnored private(set) lazy var preview = CameraPreviewView(session: engine.session)
     @ObservationIgnored private var startedAt: Double = 1
     @ObservationIgnored private var scripted: Task<Void, Never>?
     /// Between `start` and `stop`. What the engine reports outside of it is about a camera nobody looks through.
@@ -32,6 +39,13 @@ final class CameraModel {
             return AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         }
         return await AVCaptureDevice.requestAccess(for: .video)
+    }
+
+    /// Called when the camera is asked for, before its page is there. Never asks for permission and switches nothing on.
+    func prepare() {
+        guard !ScriptedCamera.isOn, AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+        _ = preview
+        engine.prepare(.back)
     }
 
     /// Runs the camera until the surrounding task ends.
@@ -65,20 +79,23 @@ final class CameraModel {
             state = .running
             return
         }
+        _ = preview
         let started = await engine.start(isFront ? .front : .back)
         // Stopped meanwhile: the next start says how it went.
         guard isWanted else { return }
         guard let started else { state = .failed; return }
         traits = started.traits
+        starts += 1
         state = started.isRunning ? .running : .interrupted
     }
 
     func stop() {
+        guard isWanted else { return }
         isWanted = false
         torchOn = false
         // Until it runs again there is no photo to take.
         if state == .running || state == .interrupted { state = .starting }
-        engine.stop()
+        if !ScriptedCamera.isOn { engine.stop() }
     }
 
     /// The photo as the camera wrote it; nil when it could not take one.
@@ -99,13 +116,14 @@ final class CameraModel {
     }
 
     func toggleTorch() {
+        guard state == .running else { return }
         torchOn.toggle()
-        engine.setTorch(torchOn)
+        if !ScriptedCamera.isOn { engine.setTorch(torchOn) }
     }
 
     func setZoom(_ value: Double, smoothly: Bool = true) {
         zoom = min(max(value, traits.zooms.first ?? 1), traits.maxZoom)
-        engine.setZoom(zoom, smoothly: smoothly)
+        if !ScriptedCamera.isOn { engine.setZoom(zoom, smoothly: smoothly) }
     }
 
     func pinch(_ scale: Double, began: Bool) {
@@ -116,9 +134,9 @@ final class CameraModel {
     /// Reads product numbers, or stops doing so.
     func readCodes(_ on: Bool) {
         code = nil
-        engine.readCodes(on)
+        guard ScriptedCamera.isOn else { return engine.readCodes(on) }
         scripted?.cancel()
-        guard on, ScriptedCamera.isOn else { return }
+        guard on else { return }
         scripted = Task {
             try? await Task.sleep(for: ScriptedCamera.codeDelay)
             if !Task.isCancelled { code = (ScriptedCamera.code, 1) }

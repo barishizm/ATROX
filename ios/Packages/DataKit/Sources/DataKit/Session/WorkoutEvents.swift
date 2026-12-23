@@ -41,10 +41,14 @@ public protocol PersonalRecordDetecting: Sendable {
     /// A set of the exercise was edited, un-completed or deleted, or a workout containing it was deleted: rebuild
     /// the exercise's records from its history.
     func exerciseChanged(ref: ExerciseRef, userId: UUID) async throws
+    /// The records a workout holds as it stands now, in the order they were broken; whatever was corrected along the way
+    /// or happened before the app was closed. Nil when nobody keeps records.
+    func records(in workout: WorkoutSnapshot) async throws -> [PersonalRecordHit]?
 }
 
 extension PersonalRecordDetecting {
     public func exerciseChanged(ref: ExerciseRef, userId: UUID) async throws {}
+    public func records(in workout: WorkoutSnapshot) async throws -> [PersonalRecordHit]? { nil }
 }
 
 public enum WorkoutSessionError: Error, Equatable, Sendable {

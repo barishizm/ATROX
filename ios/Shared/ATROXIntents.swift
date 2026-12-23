@@ -113,8 +113,8 @@ struct StartWorkoutIntent: AppIntent {
     init(day: WorkoutDayEntity?) { self.day = day }
 
     /// The link the app opens: the chosen day, else the next planned one, else just the Workout tab.
-    static func link(day: UUID?, snapshot: WidgetSnapshot?) -> URL {
-        let target = day.flatMap { snapshot?.day(id: $0) } ?? snapshot?.next
+    static func link(day: UUID?, snapshot: WidgetSnapshot?, now: Date = .now) -> URL {
+        let target = day.flatMap { snapshot?.day(id: $0) } ?? snapshot?.next(at: now)
         return target.map { WidgetLink.startWorkout($0) } ?? WidgetLink.tab("workout")
     }
 

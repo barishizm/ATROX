@@ -36,6 +36,8 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
     var score: Score?
     /// The next workout (what the "Today's workout" widget starts); nil without an active program.
     var next: PlannedDay?
+    /// What the weekly plan puts on each `Calendar` weekday (1 = Sunday); nil without one, and in an older snapshot.
+    var week: [Int: PlannedDay]?
     /// Every day of the active program, for the "program day" parameter of Start workout.
     var days: [PlannedDay] = []
     var weeklyDone: Int
@@ -47,6 +49,14 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
 
     /// "Done today" is true only on the day it was written; the next morning the app may not have run yet.
     func trainedToday(at now: Date, calendar: Calendar = .current) -> Bool { trainedToday && calendar.isDate(generatedAt, inSameDayAs: now) }
+
+    /// The next workout as seen at `date`. `next` belongs to the day it was written; on a later day the weekly plan goes on
+    /// by itself, also when the app was not opened.
+    func next(at date: Date, calendar: Calendar = .current) -> PlannedDay? {
+        guard let week, !calendar.isDate(generatedAt, inSameDayAs: date) else { return next }
+        let weekday = calendar.component(.weekday, from: date)
+        return (0..<7).lazy.compactMap { week[(weekday - 1 + $0) % 7 + 1] }.first ?? next
+    }
 
     /// Workouts counted in the week that contains `now`.
     func weeklyDone(at now: Date) -> Int { now < weekEndsAt ? weeklyDone : 0 }
@@ -126,12 +136,12 @@ enum WidgetTimelinePlan {
     /// stale on a day the app is not opened ("a few times a day").
     static let refreshInterval: TimeInterval = 6 * 3600
 
-    /// Entry dates (the first is `now`; one more at midnight, where "done today" ends, and at the week rollover) and the
+    /// Entry dates (the first is `now`; one more at midnight, where "done today" ends and the plan moves on, and at the week rollover) and the
     /// date WidgetKit should call the provider again.
     static func plan(for snapshot: WidgetSnapshot?, now: Date, calendar: Calendar = .current) -> (entryDates: [Date], reloadAfter: Date) {
         var dates = [now]
         let reload = now.addingTimeInterval(refreshInterval)
-        if snapshot?.trainedToday(at: now, calendar: calendar) == true,
+        if snapshot?.trainedToday(at: now, calendar: calendar) == true || snapshot?.week != nil,
            let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)), midnight <= reload { dates.append(midnight) }
         if let end = snapshot?.weekEndsAt, end > now, end <= reload, !dates.contains(end) { dates.append(end) }
         return (dates.sorted(), reload)

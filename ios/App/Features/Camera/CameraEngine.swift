@@ -45,6 +45,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         center.addObserver(self, selector: #selector(wasInterrupted), name: AVCaptureSession.wasInterruptedNotification, object: session)
         center.addObserver(self, selector: #selector(interruptionEnded), name: AVCaptureSession.interruptionEndedNotification, object: session)
         center.addObserver(self, selector: #selector(runtimeError), name: AVCaptureSession.runtimeErrorNotification, object: session)
+        center.addObserver(self, selector: #selector(sceneChanged), name: AVCaptureDevice.subjectAreaDidChangeNotification, object: nil)
     }
 
     deinit { listener?.finish() }
@@ -62,6 +63,12 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     private func report(_ event: Event) { queue.async { self.listener?.yield(event) } }
 
     // MARK: Running
+
+    /// Puts the session together without switching the camera on, while its page is still on the way: starting is then all
+    /// that is left to do.
+    func prepare(_ position: AVCaptureDevice.Position) {
+        queue.async { if self.device == nil { _ = self.configure(position) } }
+    }
 
     /// Nil when there is no usable camera at `position`.
     func start(_ position: AVCaptureDevice.Position) async -> Started? {
@@ -130,7 +137,11 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         return types.lazy.compactMap { type in found.first { $0.deviceType == type } }.first
     }
 
-    static var isAvailable: Bool { device(.back) != nil }
+    /// Asking for the lenses takes a while the first time, so the answer is kept; `warmUp` asks before anyone waits for it.
+    static let isAvailable = device(.back) != nil
+    private static let hasFront = device(.front) != nil
+
+    @concurrent static func warmUp() async { _ = (isAvailable, hasFront) }
 
     private func traits() -> Traits {
         guard let device else { return Traits() }
@@ -138,7 +149,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         let widest = device.minAvailableVideoZoomFactor * shown
         let longest = min(device.maxAvailableVideoZoomFactor * shown, 6)
         return Traits(
-            hasTorch: device.hasTorch, canFlip: Self.device(device.position == .back ? .front : .back) != nil,
+            hasTorch: device.hasTorch, canFlip: device.position == .back ? Self.hasFront : Self.isAvailable,
             zooms: [0.5, 1, 2].filter { $0 >= widest - 0.01 && $0 <= longest }, maxZoom: longest
         )
     }
@@ -165,6 +176,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     /// `point` in the camera's own coordinates (0…1). A touched point is kept until the scene changes.
     func focus(at point: CGPoint, locks: Bool = true) {
         change { device in
+            device.isSubjectAreaChangeMonitoringEnabled = locks
             if device.isFocusPointOfInterestSupported {
                 device.focusPointOfInterest = point
                 let mode: AVCaptureDevice.FocusMode = locks ? .autoFocus : .continuousAutoFocus
@@ -175,6 +187,12 @@ final class CameraEngine: NSObject, @unchecked Sendable {
                 if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
             }
         }
+    }
+
+    /// The phone was moved to something else: the touched point means nothing any more.
+    @objc private func sceneChanged(_ note: Notification) {
+        nonisolated(unsafe) let changed = note.object as? AVCaptureDevice
+        queue.async { if let device = self.device, changed === device { self.focus(at: CGPoint(x: 0.5, y: 0.5), locks: false) } }
     }
 
     func readCodes(_ on: Bool) {

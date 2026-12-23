@@ -35,7 +35,7 @@ struct ProfileRootView: View {
             .sheet(isPresented: $showsForm) {
                 if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
             }
-            .sheet(item: $milestone) { MilestoneSheet(item: $0) }
+            .sheet(item: $milestone) { MilestoneSheet(item: $0, streak: stats?.facts?.streak) }
             .screenIdentifier("profile-root")
     }
 

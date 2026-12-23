@@ -151,7 +151,7 @@ struct WorkoutActionButton: View {
         } label: {
             HStack(spacing: Spacing.sm) {
                 if isLoading {
-                    ProgressView().tint(DSColor.onAccent)
+                    ProgressView().foregroundStyle(DSColor.onAccent)
                 } else if let systemImage {
                     Image(systemName: systemImage).accessibilityHidden(true)
                 }

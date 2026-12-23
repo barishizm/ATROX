@@ -114,6 +114,31 @@ private let bench = ExerciseRef.catalog("barbell_bench_press")
         #expect(Set(next.hits[0].map(\.kind)).contains(.weight))
     }
 
+    /// What the summary says: the records of the workout as it is stored, not as it was ticked, also after a relaunch.
+    @Test func theRecordsOfAWorkoutAreThoseOfItsStoredSets() async throws {
+        let env = try makeEnv()
+        try await train(env, [(100, 5)])
+        let session = env.session()
+        try await session.startEmpty()
+        let exerciseId = try await session.addExercise(bench)
+        // It opens with as many sets as last time: one.
+        try await session.addSet(to: exerciseId)
+        let ids = try #require(session.exercise(exerciseId)?.sets.map(\.id))
+        try #require(ids.count == 2)
+        for (id, kg) in zip(ids, [102.5, 110]) {
+            try await session.setWeight(id, kg: kg)
+            try await session.setReps(id, reps: 5)
+            try await session.completeSet(id)
+        }
+        // 110 was a slip of the finger.
+        try await session.setWeight(ids[1], kg: 90)
+        let workout = try #require(session.workout)
+        let relaunched = SwiftDataPersonalRecordService(modelContainer: env.container, clock: env.clock.closure)
+        let hits = try #require(try await relaunched.records(in: workout))
+        #expect(Set(hits.map(\.setId)) == [ids[0]])
+        #expect(hits.filter { $0.kind == .weight }.map(\.value) == [102.5])
+    }
+
     @Test func deletingTheRecordWorkoutFallsBackToThePreviousBest() async throws {
         let env = try makeEnv()
         let first = try await train(env, [(100, 5)])

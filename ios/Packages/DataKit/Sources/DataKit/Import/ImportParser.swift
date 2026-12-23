@@ -37,7 +37,10 @@ public enum ImportParser {
             builder.add(
                 workout: .init(name: row["title"], start: start, end: end, notes: row["description"]),
                 exercise: row["exercise_title"], superset: row["superset_id"].flatMap { $0.isEmpty ? nil : $0 }, notes: row["exercise_notes"],
-                set: set(weight: number(row[weightColumn]), unit: unit, reps: number(row["reps"]), rpe: number(row["rpe"]), type: type)
+                set: set(
+                    weight: number(row[weightColumn]), unit: unit, reps: number(row["reps"]), seconds: number(row["duration_seconds"]),
+                    rpe: number(row["rpe"]), type: type
+                )
             )
         }
         return builder.history(needsUnit: false)
@@ -69,7 +72,10 @@ public enum ImportParser {
                     name: row["workout name"], start: start, end: start.addingTimeInterval(duration(row[durationColumn])), notes: row["workout notes"]
                 ),
                 exercise: row["exercise name"], superset: nil, notes: row["notes"],
-                set: set(weight: number(row[weightColumn]), unit: rowUnit, reps: number(row["reps"]), rpe: number(row["rpe"]), type: type)
+                set: set(
+                    weight: number(row[weightColumn]), unit: rowUnit, reps: number(row["reps"]), seconds: number(row["seconds"]),
+                    rpe: number(row["rpe"]), type: type
+                )
             )
         }
         return builder.history(needsUnit: headerUnit == nil && !hasUnitColumn)
@@ -77,14 +83,20 @@ public enum ImportParser {
 
     // MARK: Values
 
-    /// nil for a row without repetitions, and for numbers no set can have.
-    private static func set(weight: Double?, unit: ImportedHistory.Unit?, reps: Double?, rpe: Double?, type: SetType) -> SetInput? {
-        guard let reps, reps >= 1, reps <= 100 else { return nil }
+    /// nil for a row with neither repetitions nor a time, and for numbers no set can have.
+    static func set(
+        weight: Double?, unit: ImportedHistory.Unit?, reps: Double?, seconds: Double?, rpe: Double?, type: SetType,
+        takesTimes: Bool = ServerSchema.hasSetDuration
+    ) -> SetInput? {
+        let reps = reps ?? 0
+        let held = takesTimes && reps < 1 ? seconds.map { Int(min(max($0, 0), 1e6).rounded()) } : nil
+        guard (1...100).contains(reps) || (held ?? 0) > 0 else { return nil }
         let raw = max(0, weight ?? 0)
         let effort = rpe.flatMap { (1...10).contains($0) ? $0 : nil }
         let input = SetInput(
             weightKg: unit?.kilograms(raw) ?? raw, reps: Int(reps), rpe: effort,
-            rir: effort.flatMap { $0 == $0.rounded() ? Int(10 - $0) : nil }, setType: type, isCompleted: true
+            rir: effort.flatMap { $0 == $0.rounded() ? Int(10 - $0) : nil }, setType: type, isCompleted: true,
+            durationSeconds: held
         )
         // Pounds without a label may be up to the same limit in kilograms; checked again when stored.
         return (try? input.validated()) ?? nil

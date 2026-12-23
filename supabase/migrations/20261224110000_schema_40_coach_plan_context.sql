@@ -36,7 +36,10 @@ as $$
   weight_plan as (
     -- The newest row is the goal; label = 'direction/pace', quantity = weight at the start. Rows of older app versions
     -- have no label and are left out. text holds the whole calculation and stays here.
-    select d.amount, d.quantity, d.label, d.at
+    -- A goal that was reached is a weight to keep.
+    select d.quantity, d.label, d.at, split_part(d.label, '/', 2) as pace,
+           case when d.text ~ '"reached"\s*:\s*true' then 'maintain' else split_part(d.label, '/', 1) end as direction,
+           case when d.text ~ '"reached"\s*:\s*true' or d.label like 'maintain/%' then null else d.amount end as goal_kg
     from public.diary_logs d
     where d.user_id = (select uid from me) and d.deleted_at is null and d.kind = 'goal_weight'
     order by d.at desc, d.updated_at desc
@@ -58,9 +61,10 @@ as $$
     where ls.scope = 'exercise'
   ),
   last_workout as (
+    -- Not the sets told in the first questions: nobody trained that day.
     select w.started_at, w.routine_id
     from public.workouts w
-    where w.user_id = (select uid from me) and w.deleted_at is null
+    where w.user_id = (select uid from me) and w.deleted_at is null and w.source <> 'onboarding'
     order by w.started_at desc
     limit 1
   ),
@@ -81,7 +85,7 @@ as $$
   week as (
     select w.id
     from public.workouts w
-    where w.user_id = (select uid from me) and w.deleted_at is null
+    where w.user_id = (select uid from me) and w.deleted_at is null and w.source <> 'onboarding'
       and w.started_at >= now() - interval '7 days'
   ),
   week_sets as (
@@ -102,8 +106,7 @@ as $$
     'profile', (select to_jsonb(profile) from profile),
     'weight', (select jsonb_build_object('kg', round(weight_kg, 1), 'date', date) from weight),
     'weight_plan', (select jsonb_build_object(
-                      'direction', split_part(label, '/', 1), 'pace', split_part(label, '/', 2),
-                      'start_kg', quantity, 'goal_kg', case when split_part(label, '/', 1) = 'maintain' then null else amount end,
+                      'direction', direction, 'pace', pace, 'start_kg', quantity, 'goal_kg', goal_kg,
                       'since', at::date)
                     from weight_plan where label ~ '^(lose|maintain|gain)/[a-z]+$'),
     'reference_group', (select reference_group from settings),

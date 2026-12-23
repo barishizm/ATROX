@@ -6,6 +6,7 @@ struct SnapshotEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot?
     var state: WidgetContentState { WidgetContentState(snapshot) }
+    var next: WidgetSnapshot.PlannedDay? { snapshot?.next(at: date) }
     var weeklyDone: Int { snapshot?.weeklyDone(at: date) ?? 0 }
     var weeklyProgress: Double { snapshot?.weeklyProgress(at: date) ?? 0 }
 

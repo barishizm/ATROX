@@ -84,15 +84,17 @@ actor SyncLocalStore {
         try modelContext.save()
     }
 
-    func markFailed(_ table: SyncTable, ids: [UUID]) throws {
-        try markFailed(table.modelType, ids: ids)
+    /// The server refused `row`. False when it was changed again while the request was in flight: that version was not
+    /// refused yet and goes out with the next pass.
+    func markFailed(_ table: SyncTable, row: OutgoingRow) throws -> Bool {
+        try markFailed(table.modelType, row: row)
     }
 
-    private func markFailed<M: SyncableModel>(_ type: M.Type, ids: [UUID]) throws {
-        for id in ids {
-            try modelContext.fetch(M.syncDescriptor(.id(id))).first?.syncState = .failed
-        }
+    private func markFailed<M: SyncableModel>(_ type: M.Type, row: OutgoingRow) throws -> Bool {
+        guard let model = try modelContext.fetch(M.syncDescriptor(.id(row.id))).first, model.updatedAt == row.localUpdatedAt else { return false }
+        model.syncState = .failed
         try modelContext.save()
+        return true
     }
 
     // MARK: Pull
@@ -144,11 +146,12 @@ actor SyncLocalStore {
         return abs(remote.timeIntervalSince(own)) < 0.002  // the server keeps microseconds, `Date` a binary fraction
     }
 
-    /// Whether a row `row` points at still waits to be sent (a workout that ended while the pass was under way).
+    /// Whether a row `row` points at is not on the server yet: a workout that ended while the pass was under way, or one
+    /// that was refused itself. Its rows wait with it and follow once it is through.
     func hasPendingParent(_ table: SyncTable, row: JSONObject) throws -> Bool {
         for (column, parent) in table.references {
             guard let id = row[column]?.stringValue.flatMap(UUID.init(uuidString:)) else { continue }
-            if try state(parent.modelType, id: id) == .pending { return true }
+            if let state = try state(parent.modelType, id: id), state != .synced { return true }
         }
         return false
     }

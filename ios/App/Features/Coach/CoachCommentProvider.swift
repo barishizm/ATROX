@@ -65,10 +65,13 @@ enum CoachDigestBuilder {
         let exercises = workout.exercises.compactMap { exercise -> WorkoutDigest.Exercise? in
             let sets = exercise.sets.filter { $0.input.isCompleted && $0.input.setType != .warmup }
             guard !sets.isEmpty else { return nil }
-            let top = sets.max { $0.input.weightKg < $1.input.weightKg }
+            let top = sets.max { ($0.input.weightKg, $0.input.durationSeconds ?? 0) < ($1.input.weightKg, $1.input.durationSeconds ?? 0) }
             return WorkoutDigest.Exercise(
                 name: names[exercise.ref] ?? "", sets: sets.count,
-                topSet: top.map { "\(number($0.input.weightKg)) kg x \($0.input.reps)" }
+                topSet: top.map { top in
+                    let load = "\(number(top.input.weightKg)) kg x "
+                    return load + (top.input.durationSeconds.map { "\($0) s" } ?? String(top.input.reps))
+                }
             )
         }.filter { !$0.name.isEmpty }
         let records = summary.records.compactMap { hit -> DigestRecord? in

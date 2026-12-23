@@ -38,6 +38,9 @@ final class OnboardingViewModel {
     private(set) var isFinished = false
     /// The last turn of a page went to the next one, not back; the page comes in from that side.
     private(set) var isMovingForward = true
+    /// How long after a page came up a touch still belongs to the last one. Zero for tests, which do not wait.
+    @ObservationIgnored var doubleTap: Duration
+    @ObservationIgnored private var arrivedAt: ContinuousClock.Instant?
     private let now: () -> Date
     private let calendar: Calendar
     private let localeCode: String
@@ -55,6 +58,7 @@ final class OnboardingViewModel {
         asksBestSets: Bool = false,
         offersProgram: Bool = false,
         offersAccount: Bool = false,
+        doubleTap: Duration = .zero,
         deviceLocale: Locale = .current,
         localeCode: String = "en",
         now: @escaping () -> Date = { Date() },
@@ -72,6 +76,7 @@ final class OnboardingViewModel {
         self.asksBestSets = asksBestSets
         self.offersProgram = offersProgram
         self.offersAccount = offersAccount
+        self.doubleTap = doubleTap
         self.localeCode = localeCode
         self.now = now
         self.calendar = calendar
@@ -129,6 +134,10 @@ final class OnboardingViewModel {
         }
     }
 
+    /// The page's button stands where the last page's did: the second touch of a double tap would answer a question nobody
+    /// has read, down to accepting the terms.
+    private var hasJustArrived: Bool { arrivedAt.map { ContinuousClock.now - $0 < doubleTap } ?? false }
+
     func back() {
         if isBlocked {
             isBlocked = false
@@ -136,13 +145,15 @@ final class OnboardingViewModel {
         }
         guard !isSaving, let index = steps.firstIndex(of: draft.step), index > 0 else { return }
         isMovingForward = false
+        // Turned to and left again: under 16 the date is not kept either.
+        if draft.step == .birthDate, birthDateCheck == .tooYoung { draft.birthDate = nil }
         draft.step = steps[index - 1]
         persist()
     }
 
     /// Answers the current step and moves on; await it before reading `step`.
     func advance() async {
-        guard canAdvance else { return }
+        guard canAdvance, !hasJustArrived else { return }
         switch draft.step {
         case .name:
             draft.firstName = OnboardingRules.trimmed(draft.firstName)
@@ -158,7 +169,7 @@ final class OnboardingViewModel {
 
     /// Leaves a page at the end that has buttons of its own (the score, the program, the account).
     func leave(_ step: OnboardingStep) {
-        guard draft.step == step, [.result, .program, .account].contains(step) else { return }
+        guard draft.step == step, [.result, .program, .account].contains(step), !hasJustArrived else { return }
         goOn()
     }
 
@@ -175,7 +186,7 @@ final class OnboardingViewModel {
 
     /// "Kabul ediyorum ve devam et": stores terms + privacy with their versions, and only then the answers so far.
     func acceptLegal() async {
-        guard draft.step == .terms, !isSaving else { return }
+        guard draft.step == .terms, !isSaving, !hasJustArrived else { return }
         guard draft.birthDate != nil else { return go(to: .birthDate) }
         await run { [consents, userId] in
             try await consents.acceptLegal(userId: userId)
@@ -187,7 +198,7 @@ final class OnboardingViewModel {
 
     /// Answers "Modeli birlikte geliştirelim". Both answers are stored; only the explicit button grants.
     func decideContribution(_ granted: Bool) async {
-        guard draft.step == .contribution, !isSaving else { return }
+        guard draft.step == .contribution, !isSaving, !hasJustArrived else { return }
         await run { [consents, userId] in try await consents.setContribution(granted, userId: userId) }
         if !saveFailed { goOn() }
     }
@@ -345,7 +356,12 @@ final class OnboardingViewModel {
 
     // MARK: Equipment and limitations
 
-    func setEquipment(_ value: EquipmentAccess) { draft.equipment = value }
+    /// A weight told for the barbell is not one for a dumbbell: with other equipment the first set is asked again.
+    func setEquipment(_ value: EquipmentAccess) {
+        let implement = liftImplement
+        draft.equipment = value
+        if liftImplement != implement { draft.lifts = nil }
+    }
 
     /// Toggles one body area; picking an area clears "no limitations".
     func toggleLimitation(_ area: BodyLimitation) {
@@ -458,7 +474,7 @@ final class OnboardingViewModel {
 
     /// "I don't know yet": nothing is stored, whatever the ruler showed, and there is no score to reveal.
     func skipLifts() async {
-        guard draft.step == .lifts, !isSaving else { return }
+        guard draft.step == .lifts, !isSaving, !hasJustArrived else { return }
         draft.lifts = nil
         await saveLifts()
     }
@@ -511,6 +527,7 @@ final class OnboardingViewModel {
 
     private func go(to step: OnboardingStep) {
         draft.step = step
+        arrivedAt = .now
         persist()
     }
 

@@ -1,11 +1,15 @@
 """P060: `make export` — signed model bundle + golden vectors.
 
     uv run python -m gymml.export.bundle [--version 1.0.0] [--min-app 1.0.0] [--no-sign]
+    uv run python -m gymml.export.bundle --version 1.0.1 --keep-anchor   # only params changed
 
 Steps: P053 winner pickles -> `anchor_tables.json` (+ parity on 2,000 random inputs, target < 1e-4)
 -> `params.json` (JSON Schema validated) + `taxonomy.json` -> golden vectors (`ml/golden/`) and the
 bundle's `smoke.json` subset -> `manifest.json` (SHA-256 of every file) -> `manifest.sig` (Ed25519)
 -> verify -> copy to the StrengthKit embedded bundle.
+
+`--keep-anchor` keeps the shipped anchor tables (their parity and training record too) and exports
+only what follows from `params_draft/` and the taxonomy; it does not need the winner pickles.
 """
 # ruff: noqa: E501
 
@@ -59,11 +63,19 @@ def _test_metrics() -> dict:
     }
 
 
-def build(version: str, min_app: str, sign: bool) -> Path:
+def build(version: str, min_app: str, sign: bool, keep_anchor: bool = False) -> Path:
     p = Params.load()
-    winner = _load_winner(p)
-    tables = anchor_tables.tables_from_models(winner)
-    parity = anchor_tables.parity(winner, tables)
+    if keep_anchor:
+        shipped = json.loads((EMBEDDED / "params.json").read_text(encoding="utf-8"))
+        tables = json.loads((EMBEDDED / "anchor_tables.json").read_text(encoding="utf-8"))
+        base = json.loads((EMBEDDED / keys.MANIFEST).read_text(encoding="utf-8"))
+        parity, input_clip = base["metrics"]["export_parity"], shipped["inputClip"]
+    else:
+        winner = _load_winner(p)
+        tables = anchor_tables.tables_from_models(winner)
+        parity = anchor_tables.parity(winner, tables)
+        clip = next(iter(winner.values())).to_dict()["clip"]
+        input_clip = {"age": clip["age"], "bodyweightKg": clip["bodyweight_kg"]}
     worst = max(v[m] for k, v in parity.items() if k != "n" for m in v)
     if worst >= PARITY_TARGET:
         raise SystemExit(f"anchor table parity {worst:.2e} >= {PARITY_TARGET}")
@@ -73,8 +85,7 @@ def build(version: str, min_app: str, sign: bool) -> Path:
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    clip = next(iter(winner.values())).to_dict()["clip"]
-    pj = params.build_params({"age": clip["age"], "bodyweightKg": clip["bodyweight_kg"]})
+    pj = params.build_params(input_clip)
     params.validate(pj, "params.schema.json")
     _dump(out / "params.json", pj)
     _dump(out / "anchor_tables.json", tables)
@@ -124,8 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--version", default="1.0.0")
     ap.add_argument("--min-app", default="1.0.0")
     ap.add_argument("--no-sign", action="store_true", help="skip signing (no private key needed)")
+    ap.add_argument("--keep-anchor", action="store_true",
+                    help="reuse the shipped anchor tables; only params and taxonomy change")
     args = ap.parse_args(argv)
-    build(args.version, args.min_app, not args.no_sign)
+    build(args.version, args.min_app, not args.no_sign, args.keep_anchor)
     return 0
 
 

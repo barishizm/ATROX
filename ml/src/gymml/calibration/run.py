@@ -28,6 +28,8 @@ from gymml.calibration.reference import (
 )
 
 ML_ROOT = Path(__file__).resolve().parents[3]
+ANCHOR_TABLES = (ML_ROOT.parent / "ios/Packages/StrengthKit/Sources/StrengthKit/Resources"
+                 / "ModelBundle/anchor_tables.json")
 COOPER_URL = ("https://www.acefitness.org/images/webcontent/assets/certification/ace-answers/"
               "forms/pt/38_Bench-Press_Assessment_Protocol.pdf")
 # BMI deneyi: çapalarda boy yok → varsayım (birincil: 177/164 cm; alternatif: Fernandez Ortega
@@ -72,6 +74,10 @@ def short(url: str) -> str:
     return url
 
 
+def is_tested_cohort(a: Anchor) -> bool:
+    return a.population == "gym" and not a.relative and not F.is_self_logged(a)
+
+
 def score(cal: F.Calibration, ref: CompetitorReference, pop: str, u: User,
           bw_fn=None) -> float:
     bw = bw_fn(u.sex, u.bodyweight_kg) if bw_fn else u.bodyweight_kg
@@ -101,10 +107,10 @@ def calibration_section(cal: F.Calibration, boots: list[F.Calibration], band: di
     return {
         "calibration": {
             "schema": "p055-draft-1",
-            "status": "draft — awaiting user approval; P057 merges into params.json",
+            "status": "D35 refit: tested cohorts set the level; z from the model distribution",
             "generated": date.today().isoformat(),
             "model": "log-scale location-scale: m_g = m_c - delta_g(sex, lift, age_band); "
-                     "s_g = kappa_g(sex) * s_c; z_g = (ln kg - m_c + delta) / (kappa * s_c)",
+                     "s_g = kappa_g(sex) * s_c; z_g = (z_c + delta / s_c) / kappa",
             "competitor_reference": cal.reference_name,
             "competitor_reference_note": ref_note,
             "age_bands": list(AGE_BANDS),
@@ -129,12 +135,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--params", type=Path, default=ML_ROOT / "params_draft/calibration.json")
     ap.add_argument("--n-boot", type=int, default=500)
     ap.add_argument("--reference", choices=["model", "opl"], default="model",
-                    help="model: P053 kazananı (runs/bakeoff/model_A_*.pkl); opl: ampirik OPL")
+                    help="model: uygulamaya giden çapa tabloları (P053 kazananı); opl: ampirik OPL")
     args = ap.parse_args(argv)
 
     anchors = load_anchors(args.anchors)
     if args.reference == "model":
-        ref = ModelReference.from_pickles(ML_ROOT / "runs/bakeoff")
+        ref = ModelReference.from_tables(ANCHOR_TABLES)
     else:
         ref = EmpiricalOPLReference.from_parquet(args.opl, tested_only=True)
     ref_all = EmpiricalOPLReference.from_parquet(args.opl, tested_only=False)
@@ -147,6 +153,10 @@ def main(argv: list[str] | None = None) -> None:
     scenarios: dict[str, tuple[F.Calibration, CompetitorReference]] = {"temel": (cal, ref)}
     for src, (c, _) in loso.items():
         scenarios[f"−{short(src)}"] = (c, ref)
+    scenarios["seviye farkı S yok"] = (F.fit(anchors, ref, self_logged_offset=False), ref)
+    # Kohortlar çıkınca seviyeyi ancak Strength Level verebilir; S o zaman tanımsızdır.
+    scenarios["ölçülmüş kohortlar yok"] = (
+        F.fit([a for a in anchors if not is_tested_cohort(a)], ref, self_logged_offset=False), ref)
     scenarios["eşit ağırlık"] = (F.fit(anchors, ref, weights_mode="equal"), ref)
     scenarios["yalnız reliability"] = (F.fit(anchors, ref, weights_mode="reliability"), ref)
     scenarios["OPL tümü (tested+untested)"] = (F.fit(anchors, ref_all), ref_all)
@@ -258,8 +268,11 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
     w(f"- BMI düzeltmesi: **{'kapalı' if not improves else 'inceleme gerekli'}** (aşağıda).\n")
 
     w("## Model\n")
-    w("Log-kg ölçeğinde yer-ölçek (§5.1): `m_g = m_c − δ_g`, `s_g = κ_g · s_c`, skor "
-      "`Φ((ln kg − m_c + δ) / (κ s_c))`. Parametrizasyon:\n")
+    w("Yer-ölçek (§5.1): `m_g = m_c − δ_g`, `s_g = κ_g · s_c`, skor `Φ((z_c + δ / s_c) / κ)`. "
+      "`z_c`, yarışmacı modelinin kendi dağılımındaki z'dir (`Φ⁻¹(F(y))`), uygulamadakiyle aynı. "
+      "23.12.2026'ya kadar kestirim `z_c = (ln kg − m_c) / s_c` varsayıyordu; yarışmacı "
+      "dağılımının alt kuyruğu log-normalden uzun olduğu için uygulamadaki yüzdelikler "
+      "yayımlananlardan sapıyordu (D35). Parametrizasyon:\n")
     w("```\nδ_g(cinsiyet, kaldırış, bant) = D_g(cinsiyet) + L(cinsiyet, kaldırış) + A_g(cinsiyet, "
       "bant)"
       "\nκ_g (nüfus başına tek)\n```\n")
@@ -276,12 +289,16 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
       "satırına log farkı, yarışmacının aynı farkıyla karşılaştırılır. El kavrama gücü için "
       "yarışmacı farkı üç kaldırışın ortalamasıdır (varsayım: genel nüfusta kaldırış gücü yaşla el "
       "kavrama gücüyle aynı oranda düşer).")
+    w(f"- `S`: kendi kaydeden topluluğun (Strength Level) ölçülmüş kohortlara göre log farkı, "
+      f"kestirim **{cal.theta['S|self_logged']:+.3f}** (≈ %"
+      f"{100 * (np.exp(cal.theta['S|self_logged']) - 1):.0f} daha güçlü). Bu kaynak yayılımı, "
+      "kaldırış ve yaş farklarını taşır; seviyeyi ölçülmüş 1RM'ler belirler. S skora girmez.")
     w("- `age_band = all` olan tablolar (Strength Level vücut ağırlığı tabloları) 20-39 kabul "
       "edilir.\n")
 
     w("## Çapa dosyası\n")
     w(f"`ml/data/anchors.csv`: {len(anchors)} satır, {len(src_counts)} kaynak. Her satırda URL ve "
-      "erişim tarihi var; tüm kaynaklar açılıp okundu (2026-11-13).\n")
+      "erişim tarihi var; tüm kaynaklar açılıp okundu.\n")
     w("| Kaynak | Nüfus | Satır | Güven | Ne alındı |")
     w("|---|---|---|---|---|")
     desc = {
@@ -299,8 +316,9 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
     for url, rs in src_counts.items():
         s = short(url)
         rel = sorted({r.reliability for r in rs})
+        s = s if s in desc else rs[0].note.split(";")[0]
         w(f"| [{s}]({url}) | {rs[0].population} | {len(rs)} | {'/'.join(map(str, rel))} | "
-          f"{desc.get(s, '')} |")
+          f"{desc.get(s, 'antrenmanlı kohort, laboratuvarda ölçülmüş 1RM, ort ± SS → medyan')} |")
     w("")
     w("### Bulunan ve bulunamayan çapa türleri (§5.2)\n")
     w("- **Yayımlanmış salon standartları — bulundu:** Strength Level (seviye = 5/20/50/80/95. "
@@ -311,8 +329,14 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
       "örneklemler "
       "bulundu. Stratton 2024 (n=24, bench ≥ 0.85/0.4 × VA) güven 1 ile alındı. Macarilla 2022 "
       "(n=17, bench ≥ 1.25 × VA ve squat ≥ 1.5 × VA) salon medyanına yakın bir eşikle kesildiği "
-      "için **alınmadı**. Büyük, kesilmemiş bir \"düzenli salon kullanıcısı\" 1RM kohortu "
-      "bulunamadı.")
+      "için **alınmadı**.")
+    w("- **Ölçülmüş antrenmanlı kohortlar (23.12.2026, D35):** açık erişimli laboratuvar "
+      "çalışmaları. Ölçütler değerlere bakılmadan yazıldı: düzenli direnç antrenmanı yapan, "
+      "yarışmacı olmayan yetişkinler; serbest ağırlıkla ölçülmüş 1RM; kaldırış alt sınırı yok; "
+      "cinsiyetler ayrı; vücut ağırlığı bildirilmiş. Smith makinesi, tahmini 1RM, karma cinsiyet "
+      "ve alt sınırlı çalışmalar elendi. Güven: n < 20 → 1, 20–39 → 2, ≥ 40 → 3. Deadlift için "
+      "bu ölçütleri karşılayan kohort bulunamadı; kadınlarda yalnızca küçük örneklemler var. "
+      "Katılımcılar çoğunlukla 20–30 yaşında gönüllülerdir.")
     w("- **Nüfus normları — kısmen:** Cooper Institute bench/VA normları (ACE'nin izinli yeniden "
       "basımı; asıl monografa erişilemedi). Kadın tablosunun sütunları düzensiz (60+ \"Superior\" "
       "> "
@@ -373,13 +397,15 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
           f"{rm:.3f} |")
     w("")
     w(f"Tüm kaynaklar üzerinden ortalama mutlak yüzdelik hatası: **{base_mae:.1f}** puan. "
-      "Yorum: tek kaynağın taşıdığı parametreler (ör. squat'ın kaldırış farkı yalnızca Strength "
-      "Level-squat'tan, genel nüfus bench seviyesi Cooper ile Fernandez Ortega arasında) o kaynak "
+      "Yorum: tek kaynağın taşıdığı parametreler (ör. deadlift'in kaldırış farkı yalnızca Strength "
+      "Level-deadlift'ten, genel nüfus bench seviyesi Cooper ile Fernandez Ortega arasında) o "
+      "kaynak "
       "çıkınca önsele düşer — büyük hatalar kaynak sayısının azlığını gösterir, bir kaynağın "
       "\"yanlış\" olduğunu değil. Bu yüzden bant LOSO kestirimlerini de kapsar.\n")
 
     w("## Duyarlılık: tipik kullanıcılar\n")
-    w("Senaryolar: temel; her kaynağın çıkarılması (7); eşit ağırlık; yalnız reliability ağırlığı; "
+    w("Senaryolar: temel; her kaynağın çıkarılması; S farkı yok; ölçülmüş kohortlar "
+      "yok; eşit ağırlık; yalnız reliability ağırlığı; "
       "yarışmacı referansı olarak tüm OPL (tested + untested); Cooper VA varsayımı ±10 kg; "
       "bootstrap 5–95%. Bant = bu zarfın yarı genişliği.\n")
     w("| Kullanıcı | Nüfus | Temel skor | Bootstrap 5–95 | En düşük (senaryo) | En yüksek "
@@ -426,8 +452,8 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
 
     w("## Sınırlar\n")
     w("- Çapa sayısı az ve kaynaklar heterojen; özellikle genel nüfus ve kadın tarafı zayıf.")
-    w("- Strength Level kullanıcıları salon nüfusunun güçlü tarafına yanlı olabilir → salon "
-      "skorları muhtemelen olması gerekenden biraz düşük.")
+    w("- Laboratuvar kohortları da rastgele örneklem değildir: deneye gönüllü olan, çoğu genç "
+      "sporculardır. Haftada bir uğrayan bir salon üyesi bu gruptan zayıf olabilir.")
     w("- κ nüfus başına tek değer (cinsiyet/kaldırış başına değil; ayrı kestirimde genel nüfus "
       "kadın κ'sı tanımsız kaldı); yaşa ve VA'ya göre ölçek değişimi yalnızca yarışmacı ölçeğinden "
       "gelir.")
@@ -435,8 +461,8 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
       "eğimi ima ediyor (BMI bölümündeki vekil tablo): 60 kg'da skor fazla, 120 kg'da az tahmin "
       "ediliyor olabilir. δ'ya bir log-VA terimi eklemek model biçimini değiştirir → kullanıcı "
       "kararına bırakıldı (ILERLEME Ertelenenler).")
-    w("- Yarışmacı referansı ampirik hücre çeyrekleridir; uç kuyruk şekli log-normal varsayımıyla "
-      "(z = (ln y − m_c)/s_c) yaklaşıklanır. P053 modeli takılınca yeniden kestirilmelidir.")
+    w("- `OPL tümü` senaryosu ampirik hücre çeyreklerini kullanır; orada z log-normal varsayımla "
+      "yaklaşıklanır.")
     w("- Faz 10'da uygulama verisi bu δ/κ'yı önsel olarak kullanıp Bayesçi günceller (§12).")
     return "\n".join(L) + "\n"
 

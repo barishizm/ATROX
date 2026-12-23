@@ -17,6 +17,7 @@ struct CustomExerciseFormView: View {
             WorkoutForm {
                 Section("custom.form.name") {
                     TextField("custom.form.name.placeholder", text: $model.name)
+                        .textLimit(TextLimit.name, $model.name)
                         .accessibilityIdentifier("custom-name")
                 }
                 Section {

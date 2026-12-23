@@ -66,7 +66,7 @@ struct WorkoutKeypadView: View {
 
     private var header: some View {
         HStack(spacing: Spacing.sm) {
-            Text(editing.keypad.field == .weight ? "workout.field.weight \(model.unit.symbol)" : "workout.field.reps")
+            Text(fieldName)
                 .font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary)
             if model.rest.isRunning {
@@ -92,12 +92,20 @@ struct WorkoutKeypadView: View {
         }
     }
 
+    private var fieldName: LocalizedStringKey {
+        switch editing.keypad.field {
+        case .weight: "workout.field.weight \(model.unit.symbol)"
+        case .reps: "workout.field.reps"
+        case .seconds: "workout.field.seconds"
+        }
+    }
+
     private func digit(_ value: Int) -> some View {
         key(Text(verbatim: String(value)), id: "keypad-\(value)") { model.press(digit: value) }
     }
 
     private func stepKey(_ direction: Int) -> some View {
-        let amount = editing.keypad.field == .weight ? model.plateStep : 1
+        let amount = model.keypadStep
         let number = WorkoutKeypad.format(amount, field: editing.keypad.field).replacingOccurrences(of: ".", with: model.decimalSeparator)
         return key(Text(verbatim: (direction > 0 ? "+" : "−") + number), id: direction > 0 ? "keypad-plus" : "keypad-minus") { model.pressStep(direction) }
     }

@@ -31,7 +31,13 @@ struct AddSetSheet: View {
         return WeightFormat.kilograms(from: trimmed, unit: model.context.unit)
     }
 
-    private var reps: Int? { Int(repsText.trimmingCharacters(in: .whitespaces)).flatMap { (1...100).contains($0) ? $0 : nil } }
+    private var isTimed: Bool { model.context.isTimed(model.ref) }
+
+    /// Repetitions, or seconds of an exercise that is held.
+    private var reps: Int? {
+        let range = isTimed ? SetInput.durationRange : 1...100
+        return Int(repsText.trimmingCharacters(in: .whitespaces)).flatMap { range.contains($0) ? $0 : nil }
+    }
 
     private var canSave: Bool { !saving && weightKg != nil && reps != nil }
 
@@ -49,8 +55,11 @@ struct AddSetSheet: View {
                     }
                     inputs
                     Divider().overlay(DSColor.separator)
-                    rirSection
-                    Divider().overlay(DSColor.separator)
+                    // "How many more?" has no answer for a hold.
+                    if !isTimed {
+                        rirSection
+                        Divider().overlay(DSColor.separator)
+                    }
                     tagRow
                 }
             }
@@ -100,7 +109,7 @@ struct AddSetSheet: View {
                 Text(verbatim: model.context.unit.symbol).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
             Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary).padding(.bottom, Spacing.sm)
-            field("addset.reps", text: $repsText, keyboard: .numberPad, which: .reps)
+            field(isTimed ? "workout.field.seconds" : "addset.reps", text: $repsText, keyboard: .numberPad, which: .reps)
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.md)
     }
@@ -195,7 +204,9 @@ struct AddSetSheet: View {
     private func save() async {
         guard let weightKg, let reps else { return }
         saving = true
-        let saved = await model.addSet(weightKg: weightKg, reps: reps, rir: rir, tag: tag, on: date)
+        let saved = await model.addSet(
+            weightKg: weightKg, reps: isTimed ? 0 : reps, seconds: isTimed ? reps : nil, rir: isTimed ? nil : rir, tag: tag, on: date
+        )
         saving = false
         if saved {
             onSaved()

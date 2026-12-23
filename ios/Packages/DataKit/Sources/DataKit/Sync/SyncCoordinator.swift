@@ -153,8 +153,9 @@ public final class SyncCoordinator {
 
     /// Starts a pass now, or right after the running one. A `manual` pass also retries failed rows.
     public func request(_ trigger: SyncTrigger) {
-        let retryFailed = trigger == .manual
         guard engine != nil else { return }
+        // Once per launch as well: what the server refused may be fine by now (its parent went through, the server moved on).
+        let retryFailed = trigger == .manual || trigger == .signIn
         if running != nil {
             rerun = (trigger, (rerun?.retryFailed ?? false) || retryFailed)
             return
@@ -231,8 +232,10 @@ public final class SyncCoordinator {
                 phase = .restoring(SyncProgress(done: 0, total: 0))
                 let stream = AsyncStream<SyncProgress>.makeStream()
                 let watcher = Task { for await value in stream.stream { self.phase = .restoring(value) } }
-                try await engine.restore { stream.continuation.yield($0) }
-                stream.continuation.finish()
+                do {
+                    defer { stream.continuation.finish() }
+                    try await engine.restore { stream.continuation.yield($0) }
+                }
                 await watcher.value
                 pulledRevision += 1
             }

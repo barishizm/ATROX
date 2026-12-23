@@ -176,7 +176,8 @@ struct SyncConflictTests {
         #expect(try device.fetch(BodyMeasurement.self, id: bad.id)?.syncState == .synced)
     }
 
-    @Test func childOfAFailedParentFailsInsteadOfBlockingTheQueue() async throws {
+    /// Nothing is wrong with the child: it waits, the rows after it still go out, and it follows once its parent is through.
+    @Test func childOfAFailedParentWaitsWithoutBlockingTheQueue() async throws {
         let server = InMemoryRemoteStore(userId: testUser, clock: clock.closure)
         let device = try SyncDevice(server: server, clock: clock)
         let routine = Routine(userId: testUser, name: "R", now: clock.now)
@@ -187,8 +188,12 @@ struct SyncConflictTests {
         let report = try await device.engine.sync()
 
         #expect(report.pushed == 1)
-        #expect(report.failed == 2)
-        #expect(await device.metadata.failureReason(id: day.id)?.contains("foreign key") == true)
+        #expect(report.failed == 1)
+        #expect(try device.fetch(RoutineDay.self, id: day.id)?.syncState == .pending)
+
+        await server.accept(id: routine.id)
+        #expect(try await device.engine.sync(retryFailed: true).pushed == 2)
+        #expect(try device.fetch(RoutineDay.self, id: day.id)?.syncState == .synced)
     }
 
     /// A workout that ends in the middle of a pass: its parent row was held back, so its sets are refused for now.

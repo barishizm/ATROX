@@ -7,9 +7,9 @@ import Testing
 @MainActor
 @Suite struct ShareCardTests {
     private let samples: [ShareCardContent] = [
-        .overall(score: 71.6, level: "Advanced", reference: "vs. gym-goers like you", name: "Ada", bodyweight: "70 kg"),
+        .overall(score: 71.6, level: "Advanced", reference: "vs. lifters like you", name: "Ada", bodyweight: "70 kg"),
         .exercise(
-            name: "Bench Press", score: 64, level: "Intermediate", reference: "vs. gym-goers like you", e1rm: "100 kg", person: "Ada",
+            name: "Bench Press", score: 64, level: "Intermediate", reference: "vs. lifters like you", e1rm: "100 kg", person: "Ada",
             bodyweight: "70 kg"
         ),
         .record(exercise: "Squat", kindLabel: "Weight record", value: "140 kg", name: "Ada"),

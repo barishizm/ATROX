@@ -76,6 +76,7 @@ struct AppRootModelTests {
         #expect(m.state == .needsOnboarding)
         m.didCompleteOnboarding()
         #expect(m.state == .ready)
+        #expect(m.isNewAccount, "nothing of it can be restored")
         await m.signOut()
         #expect(m.state == .signedOut)
     }
@@ -85,6 +86,16 @@ struct AppRootModelTests {
         await m.start()
         m.didSignIn(onboardingComplete: true)
         #expect(m.state == .ready)
+        #expect(!m.isNewAccount)
+    }
+
+    @Test func aGuestsNewAccountIsNewAndAnAccountInUseIsNot() {
+        let m = model(.success(.signedOut))
+        m.sessionWasReplaced(onboardingComplete: true, isNewAccount: true)
+        #expect(m.state == .ready)
+        #expect(m.isNewAccount)
+        m.sessionWasReplaced(onboardingComplete: true, isNewAccount: false)
+        #expect(!m.isNewAccount)
     }
 
     @Test func signOutFromOnboarding() async {

@@ -60,6 +60,7 @@ struct RoutineExerciseSheet: View {
                 }
                 Section("routine.field.notes") {
                     TextField("routine.field.notes", text: $notes, axis: .vertical).lineLimit(1...4)
+                        .textLimit(TextLimit.exerciseNotes, $notes)
                 }
             }
             .navigationTitle("routine.exercise.title")

@@ -60,7 +60,8 @@ struct CheckInView: View {
     private var unit: WeightUnit { model.profile?.weightUnit ?? .kilograms }
 
     private func load() async {
-        look = await model.makeCheckIn()
+        // Days taken out or put back stay as they were chosen when a weigh-in was added in between.
+        look = await model.makeCheckIn()?.keepingChoices(of: look)
         isLoaded = true
     }
 

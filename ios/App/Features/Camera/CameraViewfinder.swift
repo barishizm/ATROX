@@ -18,8 +18,9 @@ struct CameraViewfinder: View {
                     Image("MealLunchPhoto").resizable().scaledToFill().frame(width: proxy.size.width, height: proxy.size.height).clipped()
                 }
                 .accessibilityHidden(true)
-            } else if camera.state == .running || camera.state == .interrupted {
-                CameraPreview(engine: camera.engine, isFront: camera.isFront) { point in
+            } else if camera.state != .denied, camera.state != .failed {
+                CameraPreview(view: camera.preview, isRunning: camera.state == .running, starts: camera.starts) { point, inCamera in
+                    camera.engine.focus(at: inCamera)
                     focus = FocusMark(point: point)
                     Haptics.play(.light)
                 }
@@ -46,7 +47,7 @@ struct CameraViewfinder: View {
 
     @ViewBuilder private var overlay: some View {
         switch camera.state {
-        case .starting: ProgressView().tint(.white)
+        case .starting: ProgressView().foregroundStyle(.white)
         case .running: EmptyView()
         case .interrupted:
             message("pause.circle", title: "camera.interrupted.title", text: "camera.interrupted.message")
@@ -150,59 +151,72 @@ struct CameraShutter: View {
 }
 
 private struct CameraPreview: UIViewRepresentable {
-    let engine: CameraEngine
-    let isFront: Bool
-    let onFocus: (CGPoint) -> Void
+    let view: CameraPreviewView
+    let isRunning: Bool
+    /// `CameraModel.starts`: another lens may be behind the picture after each start.
+    let starts: Int
+    let onFocus: (_ shown: CGPoint, _ inCamera: CGPoint) -> Void
 
-    final class PreviewView: UIView {
-        override static var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-        var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }  // swiftlint:disable:this force_cast
-        var onTap: ((CGPoint, CGPoint) -> Void)?
-        private var coordinator: AVCaptureDevice.RotationCoordinator?
-        private var angle: NSKeyValueObservation?
-
-        @objc func tapped(_ gesture: UITapGestureRecognizer) {
-            let point = gesture.location(in: self)
-            onTap?(point, previewLayer.captureDevicePointConverted(fromLayerPoint: point))
-        }
-
+    /// Holds the camera's one picture. When SwiftUI builds this place anew the picture moves over instead of being made again.
+    final class Holder: UIView {
         override func layoutSubviews() {
             super.layoutSubviews()
-            follow()
-        }
-
-        /// Keeps the picture upright on a folding phone and an iPad too, where "up" is not the long side.
-        func follow() {
-            guard window != nil, let device = (previewLayer.connection?.inputPorts.first?.input as? AVCaptureDeviceInput)?.device,
-                  coordinator?.device !== device else { return }
-            let next = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
-            coordinator = next
-            turn(next.videoRotationAngleForHorizonLevelPreview)
-            angle = next.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, change in
-                guard let angle = change.newValue else { return }
-                Task { @MainActor in self?.turn(angle) }
-            }
-        }
-
-        private func turn(_ angle: CGFloat) {
-            guard let connection = previewLayer.connection, connection.isVideoRotationAngleSupported(angle) else { return }
-            connection.videoRotationAngle = angle
+            subviews.first?.frame = bounds
         }
     }
 
-    func makeUIView(context: Context) -> PreviewView {
-        let view = PreviewView()
-        view.previewLayer.session = engine.session
-        view.previewLayer.videoGravity = .resizeAspectFill
-        view.addGestureRecognizer(UITapGestureRecognizer(target: view, action: #selector(PreviewView.tapped)))
-        return view
+    func makeUIView(context: Context) -> Holder {
+        let holder = Holder()
+        holder.addSubview(view)
+        return holder
     }
 
-    func updateUIView(_ view: PreviewView, context: Context) {
-        view.onTap = { [engine, onFocus] shown, camera in
-            engine.focus(at: camera)
-            onFocus(shown)
+    func updateUIView(_ holder: Holder, context: Context) {
+        view.onTap = isRunning ? onFocus : nil
+        if isRunning { view.follow() }
+    }
+}
+
+/// The picture of a capture session.
+final class CameraPreviewView: UIView {
+    override static var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+    private var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }  // swiftlint:disable:this force_cast
+    var onTap: ((CGPoint, CGPoint) -> Void)?
+    private var coordinator: AVCaptureDevice.RotationCoordinator?
+    private var angle: NSKeyValueObservation?
+
+    /// `session` must not run yet, see `CameraModel.preview`.
+    init(session: AVCaptureSession) {
+        super.init(frame: .zero)
+        previewLayer.session = session
+        previewLayer.videoGravity = .resizeAspectFill
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { nil }
+
+    @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+        guard let onTap else { return }
+        let point = gesture.location(in: self)
+        onTap(point, previewLayer.captureDevicePointConverted(fromLayerPoint: point))
+    }
+
+    /// Keeps the picture upright on a folding phone and an iPad too, where "up" is not the long side.
+    func follow() {
+        guard let device = (previewLayer.connection?.inputPorts.first?.input as? AVCaptureDeviceInput)?.device,
+              coordinator?.device !== device else { return }
+        let next = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+        coordinator = next
+        turn(next.videoRotationAngleForHorizonLevelPreview)
+        angle = next.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, change in
+            guard let angle = change.newValue else { return }
+            Task { @MainActor in self?.turn(angle) }
         }
-        view.follow()
+    }
+
+    private func turn(_ angle: CGFloat) {
+        guard let connection = previewLayer.connection, connection.videoRotationAngle != angle,
+              connection.isVideoRotationAngleSupported(angle) else { return }
+        connection.videoRotationAngle = angle
     }
 }

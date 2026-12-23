@@ -48,7 +48,7 @@ export const getExerciseHistory = defineTool({
 export const getScores = defineTool({
   name: "get_scores",
   description:
-    "The user's latest strength scores (0-100 percentile vs. same sex/age/weight gym-goers) with confidence. " +
+    "The user's latest strength scores (0-100 percentile vs. lifters of the same sex, age and weight) with confidence. " +
     "`stale: true` means scores are older than the latest workout.",
   parameters: {
     type: "object",

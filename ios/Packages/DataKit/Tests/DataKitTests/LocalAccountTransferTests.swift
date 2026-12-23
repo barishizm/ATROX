@@ -90,6 +90,33 @@ struct LocalAccountTransferTests {
         #expect(try await transfer.contents(userId: guest) == .init(workouts: 0, hasOther: true))
     }
 
+    /// The sets told in the first questions are an answer, not training: nothing to ask about, and with an account in use
+    /// they and the guest's weight goal stay behind.
+    @Test func whatTheGuestOnlyToldStaysOutOfAnAccountInUse() async throws {
+        let container = try DataStore.inMemory()
+        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
+        let transfer = LocalAccountTransfer(modelContainer: container)
+        func log(_ source: WorkoutSource, ago: Double) async throws {
+            try await workouts.start(WorkoutDraft(
+                startedAt: Date(timeIntervalSinceNow: -ago), endedAt: Date(timeIntervalSinceNow: 60 - ago), source: source,
+                exercises: [WorkoutExerciseDraft(ref: .catalog("bench"), sets: [SetInput(weightKg: 60, reps: 5, isCompleted: true)])]
+            ), userId: guest)
+        }
+        try await log(.onboarding, ago: 7200)
+        #expect(try await transfer.contents(userId: guest).isEmpty)
+
+        try await log(.manual, ago: 3600)
+        let diary = SwiftDataDiaryRepository(modelContainer: container)
+        for kind in [DiaryLogKind.goalWeight, .water] { _ = try await diary.add(DiaryLogInput(kind: kind, at: Date(), amount: 70), userId: guest) }
+        #expect(try await transfer.recordedExercises(userId: guest).isEmpty)
+        try await transfer.move(from: guest, to: testUser, accountIsNew: false)
+        let context = ModelContext(container)
+        #expect(try context.fetch(Workout.syncDescriptor(.user(testUser))).map(\.source) == [.manual])
+        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
+        #expect(try context.fetch(DiaryLog.syncDescriptor(.user(testUser))).map(\.kindRaw) == [DiaryLogKind.water.rawValue])
+        #expect(try count(container, guest).values.allSatisfy { $0 == 0 })
+    }
+
     @Test func erasingLeavesOtherRowsAlone() async throws {
         let container = try await seeded()
         let context = ModelContext(container)

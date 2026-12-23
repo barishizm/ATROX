@@ -35,6 +35,7 @@ struct WorkoutDetailView: View {
         let weightText: String
         let repsText: String
         let type: SetType
+        let isTimed: Bool
         var id: UUID { setId }
     }
 
@@ -137,7 +138,7 @@ struct WorkoutDetailView: View {
         }
         .sheet(item: $editingSet) { edit in
             SetEditSheet(edit: edit, unitSymbol: model.context.unit.symbol) { weight, reps, type in
-                let saved = await model.saveSet(edit.setId, weightText: weight, repsText: reps, type: type)
+                let saved = await model.saveSet(edit.setId, weightText: weight, repsText: reps, type: type, isTimed: edit.isTimed)
                 if saved { editingSet = nil }
             } delete: {
                 await model.removeSet(edit.setId)
@@ -218,8 +219,10 @@ struct WorkoutDetailView: View {
     private func headerSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
             if model.isEditing {
-                TextField("summary.name.placeholder", text: $nameText).accessibilityIdentifier("history-name")
+                TextField("summary.name.placeholder", text: $nameText).textLimit(TextLimit.name, $nameText)
+                    .accessibilityIdentifier("history-name")
                 TextField("summary.notes.placeholder", text: $notesText, axis: .vertical).lineLimit(2...6)
+                    .textLimit(TextLimit.workoutNotes, $notesText)
                     .accessibilityIdentifier("history-notes")
             } else if let notes = workout.notes {
                 Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
@@ -289,7 +292,9 @@ struct WorkoutDetailView: View {
         return Button {
             guard model.isEditing else { return }
             editingSet = SetEdit(
-                setId: set.id, weightText: model.editableWeight(set.input.weightKg), repsText: "\(set.input.reps)", type: set.input.setType
+                setId: set.id, weightText: model.editableWeight(set.input.weightKg),
+                repsText: "\(set.input.durationSeconds ?? set.input.reps)", type: set.input.setType,
+                isTimed: set.input.isTimed
             )
         } label: {
             HStack {
@@ -386,7 +391,7 @@ private struct SetEditSheet: View {
                         .accessibilityIdentifier("history-set-weight")
                 }
                 HStack {
-                    Text("history.set.reps")
+                    Text(edit.isTimed ? "workout.field.seconds" : "history.set.reps")
                     TextField("0", text: $reps).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                         .accessibilityIdentifier("history-set-reps")
                 }

@@ -141,6 +141,30 @@ private func snapshot(weekEndsAt: Date = t0.addingTimeInterval(3 * 86_400), scor
         #expect(!nextDay.hasSameContent(as: trained), "written again, so the new day counts")
     }
 
+    /// Monday Upper, Wednesday Lower; the app was last open on Monday.
+    @Test func theWeeklyPlanGoesOnWithoutTheApp() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let monday = try #require(utc.nextDate(after: t0, matching: DateComponents(hour: 20, weekday: 2), matchingPolicy: .nextTime))
+        func later(_ days: Int) throws -> Date { try #require(utc.date(byAdding: .day, value: days, to: monday)) }
+        var planned = snapshot()
+        planned.generatedAt = monday
+        planned.trainedToday = true
+        planned.next = plannedDay(dayB, name: "Lower A")
+        planned.week = [2: plannedDay(dayA, name: "Upper A"), 4: plannedDay(dayB, name: "Lower A")]
+        #expect(planned.next(at: monday, calendar: utc)?.dayId == dayB)
+        #expect(planned.next(at: try later(2), calendar: utc)?.dayId == dayB)
+        #expect(planned.next(at: try later(3), calendar: utc)?.dayId == dayA, "Wednesday is over")
+        #expect(WidgetTimelinePlan.plan(for: planned, now: monday, calendar: utc).entryDates.count == 2)
+        #expect(StartWorkoutIntent.link(day: nil, snapshot: planned, now: try later(3)).absoluteString.contains(dayA.uuidString))
+        planned.week = nil
+        #expect(planned.next(at: try later(3), calendar: utc)?.dayId == dayB, "an older snapshot says what it knows")
+        let store = WidgetSnapshotStore(defaults: makeDefaults())
+        planned.week = [2: plannedDay(dayA, name: "Upper A")]
+        store.write(planned)
+        #expect(store.read()?.week == planned.week)
+    }
+
     @Test func worksWithoutASnapshot() {
         let plan = WidgetTimelinePlan.plan(for: nil, now: t0)
         #expect(plan.entryDates == [t0])

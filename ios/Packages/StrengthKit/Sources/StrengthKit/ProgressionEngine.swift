@@ -111,6 +111,10 @@ public enum ProgressionEngine {
     public static let defaultTargetRir = 2
     /// Deload keeps this share of the last top weight.
     public static let deloadFactor = 0.9
+    /// What a set can hold (the CHECK constraints of `public.sets`). A target past them could not be stored, and the
+    /// workout it belongs to would not start.
+    public static let weightLimitKg = 1000.0
+    public static let repLimit = 100
     /// A session counts as progress/regression when its performance moved by more than this share.
     static let noise = 0.01
     /// RIR this much above/below target is "clearly" easier/harder.
@@ -120,6 +124,12 @@ public enum ProgressionEngine {
 
     /// `nil` without any history (the caller falls back to the program's targets).
     public static func suggest(_ input: ProgressionInput) -> ProgressionSuggestion? {
+        next(input).map {
+            ProgressionSuggestion(weightKg: min($0.weightKg, weightLimitKg), reps: min($0.reps, repLimit), rationale: $0.rationale)
+        }
+    }
+
+    private static func next(_ input: ProgressionInput) -> ProgressionSuggestion? {
         let sessions = input.history.filter { !$0.isEmpty }
         guard let latest = sessions.first else { return nil }
         let step = input.roundingStepKg

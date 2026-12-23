@@ -9,27 +9,33 @@
     "squat": "lower_compound",
     "hip_hinge": "lower_compound",
     "horizontal_push": "upper_push",
-    "vertical_push": "upper_push",
+    "vertical_push": "vertical_push",
     "horizontal_pull": "upper_pull",
     "vertical_pull": "upper_pull",
     "isolation_*": "isolation"
   },
   "categories": {
     "lower_compound": {
-      "k": 34.4664,
-      "p": 1.3229,
-      "fit_rmse_log": 0.0072,
-      "fit_max_abs_log": 0.0439,
-      "n_points": 8,
+      "k": 38.5679,
+      "p": 1.0,
+      "fit_rmse_log": 0.0392,
+      "fit_max_abs_log": 0.0942,
+      "n_points": 14,
       "sources": [
+        "gum2025",
+        "hackett2022",
+        "hatfield2006",
+        "kravitz2003",
         "nuzzo2024"
       ],
       "exercises": [
+        "back_squat",
+        "deadlift",
         "leg_press"
       ]
     },
     "upper_push": {
-      "k": 26.4565,
+      "k": 26.4558,
       "p": 1.1482,
       "fit_rmse_log": 0.0108,
       "fit_max_abs_log": 0.0232,
@@ -41,8 +47,23 @@
         "bench_press"
       ]
     },
+    "vertical_push": {
+      "k": 24.2141,
+      "p": 1.0,
+      "fit_rmse_log": 0.0623,
+      "fit_max_abs_log": 0.0811,
+      "n_points": 12,
+      "sources": [
+        "hatfield2006",
+        "nuzzo2024"
+      ],
+      "exercises": [
+        "bench_press",
+        "shoulder_press"
+      ]
+    },
     "upper_pull": {
-      "k": 22.6625,
+      "k": 22.6626,
       "p": 1.2204,
       "fit_rmse_log": 0.0114,
       "fit_max_abs_log": 0.0274,
@@ -69,7 +90,7 @@
       ]
     },
     "general": {
-      "k": 25.1715,
+      "k": 25.1714,
       "p": 1.3522,
       "fit_rmse_log": 0.0099,
       "fit_max_abs_log": 0.0271,
@@ -84,20 +105,20 @@
   },
   "cross_check": [
     {
-      "category": "upper_push",
+      "category": "vertical_push",
       "source": "hatfield2006",
       "exercise": "shoulder_press",
       "pct_1rm": 0.6,
       "mean_reps": 14.0,
-      "resid_log": 0.1446
+      "resid_log": 0.0811
     },
     {
-      "category": "upper_push",
+      "category": "vertical_push",
       "source": "hatfield2006",
       "exercise": "shoulder_press",
       "pct_1rm": 0.8,
       "mean_reps": 6.0,
-      "resid_log": 0.0854
+      "resid_log": 0.0354
     },
     {
       "category": "lower_compound",
@@ -105,7 +126,7 @@
       "exercise": "back_squat",
       "pct_1rm": 0.6,
       "mean_reps": 24.0,
-      "resid_log": 0.0499
+      "resid_log": 0.0431
     },
     {
       "category": "lower_compound",
@@ -113,7 +134,39 @@
       "exercise": "back_squat",
       "pct_1rm": 0.8,
       "mean_reps": 12.0,
-      "resid_log": 0.0237
+      "resid_log": -0.0278
+    },
+    {
+      "category": "lower_compound",
+      "source": "kravitz2003",
+      "exercise": "back_squat",
+      "pct_1rm": 0.7,
+      "mean_reps": 13.0,
+      "resid_log": 0.0858
+    },
+    {
+      "category": "lower_compound",
+      "source": "kravitz2003",
+      "exercise": "deadlift",
+      "pct_1rm": 0.8,
+      "mean_reps": 12.0,
+      "resid_log": -0.0278
+    },
+    {
+      "category": "lower_compound",
+      "source": "hackett2022",
+      "exercise": "back_squat",
+      "pct_1rm": 0.7,
+      "mean_reps": 16.85,
+      "resid_log": 0.0124
+    },
+    {
+      "category": "lower_compound",
+      "source": "gum2025",
+      "exercise": "back_squat",
+      "pct_1rm": 0.6,
+      "mean_reps": 28.0,
+      "resid_log": -0.0198
     }
   ],
   "confidence": {

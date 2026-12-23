@@ -177,12 +177,18 @@ final class NutritionPlanModel {
         step = steps[index - 1]
     }
 
+    /// A weight answered here is a weigh-in like any other, whichever way the page is left.
+    func keepWeight(on model: NutritionModel) async {
+        guard profile.weightKg == nil, model.weights.isEmpty else { return }
+        _ = await model.logWeight(kg: weightKg)
+    }
+
     func use(on model: NutritionModel) async -> Bool {
         guard !isSaving else { return false }
         isSaving = true
         failed = false
         defer { isSaving = false }
-        if profile.weightKg == nil { _ = await model.logWeight(kg: weightKg) }
+        await keepWeight(on: model)
         guard await model.use(wanted, input: input) else {
             failed = true
             return false

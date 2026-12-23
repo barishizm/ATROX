@@ -95,9 +95,10 @@ struct HistoryView: View {
                         .accessibilityLabel("history.month.next")
                         .accessibilityIdentifier("history-month-next")
                 }
-                MonthCalendarView(month: model.month, trainedDays: model.monthSummary.trainedDays, calendar: model.calendar)
+                MonthCalendarView(month: model.month, trainedDays: model.monthSummary.trainedDays, calendar: WeekPeriod.mondayCalendar(model.calendar))
                 Divider().overlay(DSColor.separator)
-                monthTotals(model)
+                // Nothing rather than a zero while the month is read.
+                monthTotals(model).opacity(model.didLoad ? 1 : 0)
                 RecapButtons(month: model.month, trainedDays: model.trainedDays).padding(.top, Spacing.xs)
             }
         }

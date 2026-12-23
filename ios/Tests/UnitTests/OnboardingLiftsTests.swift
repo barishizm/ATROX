@@ -76,6 +76,24 @@ struct OnboardingLiftsTests {
         #expect(metric.tick(kilograms: 9_999) == metric.ticks.upperBound)
     }
 
+    @Test func aDumbbellRulerEndsWhereDumbbellsDo() {
+        let metric = LiftScale(unit: .kilograms, isOneDumbbell: true), imperial = LiftScale(unit: .pounds, isOneDumbbell: true)
+        #expect(metric.value(metric.ticks.upperBound) == 100)
+        #expect(imperial.value(imperial.ticks.upperBound) == 220)
+    }
+
+    /// 80 kg told for the barbell is not 80 kg in each hand.
+    @Test func otherEquipmentAsksForTheSetAgain() async throws {
+        let env = try Base.harness(asksBestSets: true)
+        await Self.atLifts(env)
+        env.model.setLiftWeight(.benchPress, value: 80)
+        #expect(env.model.draft.lifts != nil)
+        env.model.setEquipment(.fullGym)
+        #expect(env.model.draft.lifts != nil, "the same answer changes nothing")
+        env.model.setEquipment(.homeDumbbell)
+        #expect(env.model.draft.lifts == nil)
+    }
+
     @Test func theRulerRestsOnAPlausibleWeightForEveryone() {
         for lift in OnboardingLifts.order {
             for implement in LiftImplement.allCases {

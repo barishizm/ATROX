@@ -122,7 +122,8 @@ def test_publish_uploads_every_file_then_inserts_inactive_row():
     row = publish.publish(EMBEDDED, "https://example.supabase.co/", "service-key", rollout=10, transport=transport)
     uploads = [c[1].rsplit("/", 1)[1] for c in calls[:-1]]
     assert uploads == ["manifest.json", "manifest.sig", "anchor_tables.json", "params.json", "smoke.json", "taxonomy.json"]
-    assert all("/storage/v1/object/model-bundles/v1.0.0/" in c[1] for c in calls[:-1])
+    version = _read("manifest.json")["version"]
+    assert all(f"/storage/v1/object/model-bundles/v{version}/" in c[1] for c in calls[:-1])
     assert calls[-1][1] == "https://example.supabase.co/rest/v1/model_versions"
     assert json.loads(calls[-1][3]) == row
     assert row["is_active"] is False and row["rollout_percent"] == 10

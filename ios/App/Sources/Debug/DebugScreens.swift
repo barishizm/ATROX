@@ -77,6 +77,10 @@ struct DebugScreens {
         case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
+        case "account-new":
+            Self.root?.present(UIHostingController(rootView: NewAccountView().modifier(DebugWindow())), animated: false)
+        case "loading":
+            Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.logo).modifier(DebugWindow())), animated: false)
         default: break
         }
         guard Self.scroll > 0 else { return }
@@ -161,7 +165,7 @@ struct DebugScreens {
             locale: container.language.effectiveLocale().language.languageCode?.identifier ?? "en"
         )
         let view = FoodCaptureView(
-            model: model, suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
+            model: model, camera: CameraModel(), suggestions: [], onSave: { _ in false }, onAgreeAgain: {}, onPhotoLocked: nil,
             onClose: { _ in Self.root?.dismiss(animated: false) }
         )
         .environment(container).environment(\.locale, container.language.effectiveLocale()).modifier(DebugWindow())
@@ -273,3 +277,23 @@ private struct MascotGallery: View {
     }
 }
 #endif
+
+/// `-debug-open loading`: the turning logo in every size and on every ground it is used on.
+private struct LoadingGallery: View {
+    var body: some View {
+        VStack(spacing: Spacing.lg) {
+            LoadingState().frame(height: 260)
+            ProgressView("nutrition.photo.loading").font(DSFont.footnote)
+            HStack(spacing: Spacing.lg) {
+                ProgressView()
+                ProgressView().controlSize(.small)
+                ProgressView(value: 0.4)
+            }
+            PrimaryButton("common.save", isLoading: true) {}
+            SecondaryButton("common.save", isLoading: true) {}
+        }
+        .padding(Spacing.lg)
+        .frame(maxHeight: .infinity)
+        .background(DSColor.background)
+    }
+}

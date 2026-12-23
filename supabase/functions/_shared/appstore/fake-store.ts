@@ -37,6 +37,11 @@ export class FakeAppStoreStore implements AppStoreStore {
       if (state.status === "expired" && existing?.status === "grace_period" && Date.parse(existing.expires_at ?? "") > this.now()) {
         return Promise.resolve(same(user, { kept_status: existing.status, kept_expires_at: existing.expires_at! }));
       }
+      const refund = !existing && this.events.some((e) =>
+        e.original_transaction_id === state.original_transaction_id && e.environment === state.environment &&
+        ["REFUND", "REVOKE"].includes(e.notification_type ?? "") && Date.parse(e.signed_at ?? "") >= Date.parse(state.signed_at)
+      );
+      if (refund) return Promise.resolve(same(user, { kept_status: "refunded", kept_expires_at: state.expires_at }));
     } else {
       const found = tokenUser ?? existing?.user_id;
       if (!found) return Promise.resolve(no(state.app_account_token ? "unknown_token" : "no_token"));
@@ -47,7 +52,8 @@ export class FakeAppStoreStore implements AppStoreStore {
       return Promise.resolve({ matched: true, reason: null, user_id: user, applied: true });
     }
     if (Date.parse(state.signed_at) < Date.parse(existing.signed_at)) {
-      return Promise.resolve({ matched: true, reason: null, user_id: user, applied: false });
+      if (userId && existing.user_id !== userId) return Promise.resolve(no("owned_by_other"));
+      return Promise.resolve(same(existing.user_id, { kept_status: existing.status, kept_expires_at: existing.expires_at }));
     }
     Object.assign(existing, { ...state, user_id: moves ? user : existing.user_id });
     return Promise.resolve({ matched: true, reason: null, user_id: user, applied: true });

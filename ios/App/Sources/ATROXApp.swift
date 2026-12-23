@@ -14,6 +14,7 @@ struct ATROXApp: App {
         let live = AppContainer.live()
         _container = State(initialValue: live)
         Self.attach(live)
+        live.warmCatalog()
         DiagnosticsCollector.shared.start()
         AppAnalytics.shared.appLaunched()
         BackgroundSync.shared.register()
@@ -41,13 +42,13 @@ struct ATROXApp: App {
         WindowGroup {
             ContentView(reopenStore: reopenStore)
                 .environment(container)
+                .progressViewStyle(.logo)
                 .modifier(LocalStoreModifier(container: container.modelContainer))
                 .task { await container.prepareCatalog() }
                 .task {
                     NotificationRouter.shared.onOpen = { container.deepLinks.receive($0) }
                     await container.rescheduleWeeklySummary()
                 }
-                .task { await container.checkModelUpdate() }
                 .task(id: container.root.state) {
                     await container.sendContributionIfDue()
                 }
@@ -65,17 +66,21 @@ struct ATROXApp: App {
             case .active:
                 if container.storeFailed { reopenStore() }
                 container.noteDay()
+                let isLaunch = container.cameToFront == 0
                 container.cameToFront += 1
                 container.sync?.appBecameActive()
-                Task { await container.checkModelUpdate() }
-                Task {
-                    await container.rescheduleWeeklySummary()
-                    await container.rescheduleTrainingReminders()
-                }
                 Task { await container.purchases.refresh() }
                 container.openPendingIntentLink()
-                Task { await container.refreshWidgets() }
-                Task { await container.importFromHealth() }
+                Task {
+                    // At launch the first page comes first: none of this is on it, and all of it works on the same data.
+                    if isLaunch { try? await Task.sleep(for: .seconds(2)) }
+                    async let model: Void = container.checkModelUpdate()
+                    async let widgets: Void = container.refreshWidgets()
+                    async let health: Void = container.importFromHealth()
+                    await container.rescheduleWeeklySummary()
+                    await container.rescheduleTrainingReminders()
+                    _ = await (model, widgets, health)
+                }
             case .background:
                 container.sync?.appEnteredBackground()
                 BackgroundSync.shared.schedule()

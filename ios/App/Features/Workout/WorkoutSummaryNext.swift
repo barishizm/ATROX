@@ -26,9 +26,10 @@ struct AfterWorkout: Equatable {
 
     /// - Parameters:
     ///   - week: `Calendar` weekday (1 = Sunday) → program day.
+    ///   - today: the day the workout began. `now`: when it was finished, if that was later.
     ///   - done: the program day that was just trained, if it was one.
     static func next(
-        routines: [RoutineSnapshot], week: [Int: UUID], done: UUID?, today: Date, calendar: Calendar, pictures: [UUID: TrainingArt] = [:]
+        routines: [RoutineSnapshot], week: [Int: UUID], done: UUID?, today: Date, now: Date? = nil, calendar: Calendar, pictures: [UUID: TrainingArt] = [:]
     ) -> Next? {
         func make(_ id: UUID?, on date: Date?) -> Next? {
             for routine in routines {
@@ -41,7 +42,10 @@ struct AfterWorkout: Equatable {
             return nil
         }
         let weekday = calendar.component(.weekday, from: today)
+        let earliest = calendar.startOfDay(for: now ?? today)
         for offset in 1...7 {
+            // A forgotten workout is finished days later: what lay in between is over.
+            if let day = calendar.date(byAdding: .day, value: offset, to: today), day < earliest { continue }
             let id = week[(weekday - 1 + offset) % 7 + 1]
             if let next = make(id, on: calendar.date(byAdding: .day, value: offset, to: today)) { return next }
         }
@@ -56,7 +60,9 @@ extension AppContainer {
         let routines = (try? await SwiftDataRoutineRepository(modelContainer: modelContainer).all(userId: workout.userId)) ?? []
         var result = AfterWorkout()
         result.next = AfterWorkout.next(
-            routines: routines, week: planStore(for: workout.userId).dayByWeekday, done: workout.routineDayId, today: now, calendar: calendar,
+            routines: routines, week: planStore(for: workout.userId).dayByWeekday, done: workout.routineDayId,
+            // Counted from the day it began: after midnight today's workout is still ahead.
+            today: workout.startedAt, now: now, calendar: calendar,
             pictures: await dayPictures(items: exerciseItems())
         )
         let food = SwiftDataNutritionRepository(modelContainer: modelContainer)
@@ -98,7 +104,7 @@ struct WorkoutNextSection: View {
         .padding(Spacing.md)
         .background {
             if let art = next.art {
-                art.image.resizable().scaledToFill()
+                FocusedPicture(art: art)
                     .overlay { LinearGradient(colors: [.black.opacity(0.85), .black.opacity(0.15)], startPoint: .bottomLeading, endPoint: .topTrailing) }
             } else {
                 Color.black

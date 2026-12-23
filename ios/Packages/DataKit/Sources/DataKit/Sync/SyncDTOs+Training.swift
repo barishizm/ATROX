@@ -16,7 +16,10 @@ extension Routine: SyncableModel {
     public static var syncTable: SyncTable { .routines }
 
     public func makeDTO() -> RoutineDTO {
-        RoutineDTO(id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, name: name, notes: notes)
+        RoutineDTO(
+            id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
+            name: name.clipped(to: TextLimit.name), notes: notes?.clipped(to: TextLimit.workoutNotes)
+        )
     }
 
     public func apply(_ dto: RoutineDTO) {
@@ -48,7 +51,7 @@ extension RoutineDay: SyncableModel {
     public func makeDTO() -> RoutineDayDTO {
         RoutineDayDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
-            routineId: routineId, position: position, name: name
+            routineId: routineId, position: position, name: name.clipped(to: TextLimit.name)
         )
     }
 
@@ -92,7 +95,7 @@ extension RoutineExercise: SyncableModel {
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             routineDayId: routineDayId, position: position, exerciseId: exerciseId, customExerciseId: customExerciseId,
             targetSets: targetSets, targetRepsMin: targetRepsMin, targetRepsMax: targetRepsMax, targetRir: targetRir,
-            supersetGroup: supersetGroup, restSeconds: restSeconds, notes: notes
+            supersetGroup: supersetGroup, restSeconds: restSeconds, notes: notes?.clipped(to: TextLimit.exerciseNotes)
         )
     }
 
@@ -141,7 +144,8 @@ extension Workout: SyncableModel {
     public func makeDTO() -> WorkoutDTO {
         WorkoutDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, routineId: routineId,
-            routineDayId: routineDayId, name: name, startedAt: startedAt, endedAt: endedAt, notes: notes,
+            routineDayId: routineDayId, name: name?.clipped(to: TextLimit.name), startedAt: startedAt, endedAt: endedAt,
+            notes: notes?.clipped(to: TextLimit.workoutNotes),
             source: sourceRaw, rating: rating, healthKitUuid: healthKitUUID
         )
     }
@@ -186,7 +190,7 @@ extension WorkoutExercise: SyncableModel {
         WorkoutExerciseDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, workoutId: workoutId,
             position: position, exerciseId: exerciseId, customExerciseId: customExerciseId, supersetGroup: supersetGroup,
-            notes: notes
+            notes: notes?.clipped(to: TextLimit.exerciseNotes)
         )
     }
 
@@ -222,6 +226,9 @@ public struct SetDTO: SyncDTO {
     public var setType: String
     public var isCompleted: Bool
     public var tag: String?
+    public var durationSeconds: Int?
+
+    public static var missingColumns: Set<String> { ServerSchema.hasSetDuration ? [] : ["duration_seconds"] }
 }
 
 extension SetEntry: SyncableModel {
@@ -231,7 +238,7 @@ extension SetEntry: SyncableModel {
         SetDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt,
             workoutExerciseId: workoutExerciseId, position: position, weightKg: weightKg, reps: reps, rpe: rpe, rir: rir,
-            setType: setTypeRaw, isCompleted: isCompleted, tag: tagRaw
+            setType: setTypeRaw, isCompleted: isCompleted, tag: tagRaw, durationSeconds: durationSeconds
         )
     }
 
@@ -246,6 +253,7 @@ extension SetEntry: SyncableModel {
         setTypeRaw = dto.setType
         isCompleted = dto.isCompleted
         tagRaw = dto.tag
+        if ServerSchema.hasSetDuration { durationSeconds = dto.durationSeconds }
     }
 
     public convenience init(syncDTO dto: SetDTO) {

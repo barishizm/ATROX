@@ -41,8 +41,10 @@ import Testing
         let v12 = SchemaV12.models.map { String(describing: $0) }.sorted()
         #expect(v12 == v11)
         #expect(SchemaV12.versionIdentifier == Schema.Version(12, 0, 0))
-        #expect(DataMigrationPlan.schemas.count == 12)
-        #expect(DataMigrationPlan.stages.count == 11)
+        #expect(SchemaV13.models.map { String(describing: $0) }.sorted() == v12)
+        #expect(SchemaV13.versionIdentifier == Schema.Version(13, 0, 0))
+        #expect(DataMigrationPlan.schemas.count == 13)
+        #expect(DataMigrationPlan.stages.count == 12)
     }
 
     @Test func onDiskStorePersistsAcrossContainers() async throws {

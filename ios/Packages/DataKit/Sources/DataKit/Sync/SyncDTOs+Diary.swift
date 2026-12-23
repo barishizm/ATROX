@@ -22,7 +22,8 @@ extension DiaryLog: SyncableModel {
     public func makeDTO() -> DiaryLogDTO {
         DiaryLogDTO(
             id: id, userId: userId, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt, kind: kindRaw, at: at,
-            endedAt: endedAt, amount: amount, quantity: quantity, label: label, text: text
+            endedAt: endedAt, amount: amount, quantity: quantity, label: label.clipped(to: TextLimit.diaryLabel),
+            text: text.clipped(to: TextLimit.diaryText)
         )
     }
 

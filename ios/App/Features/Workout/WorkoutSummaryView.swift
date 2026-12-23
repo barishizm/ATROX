@@ -131,6 +131,7 @@ struct WorkoutSummaryView: View {
             }
             .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             .focused($isWriting).submitLabel(.done)
+            .textLimit(TextLimit.name, $model.name)
             .frame(minHeight: HitTarget.minimum)
             .accessibilityIdentifier("summary-name")
             Text("summary.headline")
@@ -263,6 +264,7 @@ struct WorkoutSummaryView: View {
             }
                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3...6)
+                .textLimit(TextLimit.workoutNotes, $model.notes)
                 .padding(Spacing.md)
                 .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .focused($isWriting)

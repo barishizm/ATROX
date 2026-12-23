@@ -28,6 +28,9 @@ Kod ve veri dosyasındaki kaynak anahtarları: `nuzzo2024`, `ferrari2017`, `hatf
 | Nuzzo, Pinto, Nosaka, Steele 2024, *Sports Med* 54:303–321, [PMC10933212](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933212) | Tam metin + Şekil 2–4 tabloları | 269 çalışma, 7289 kişi, 952 tükenişe-tekrar testi | Cinsiyet, yaş, antrenman durumu ilişkiyi az etkiliyor; hareket etkiliyor: leg press'te bench'ten daha çok tekrar. Bench %80/%70: 8.8 [GA 7.7–10.1] / 14.1 [12.4–16.1] tekrar; leg press %80/%70: 13.1 [9.8–17.5] / 19.0 [14.2–25.5]. Tablo değerleri `data/e1rm_rep_tables.csv`'de. |
 | Ferrari, Kothe, Bottaro, Cadore, Kruel 2017, *Open Sports Sci J* 10:81, [tam metin](https://opensportssciencesjournal.com/VOLUME/10/PAGE/81/FULLTEXT/) | Tam metin + Tablo 2 | Bench, dumbbell row, triceps ext., elbow flexion; antrenmanlı/antrenmansız; %60/75/90; tempo 2 s/2 s metronom | Antrenman durumu fark yaratmadı; row %60 ve %75'te diğerlerinden anlamlı az tekrar (antrenmanlı: 13.8 ve 9.25 vs bench 15.5 ve 10.44). |
 | Hatfield vd. 2006, *JSCR* 20(4):760–6, PMID 17194227 | Özet | Squat ve shoulder press, 9 antrenmanlı erkek, istemli hız | %60: squat 24 ± 2, SP 14 ± 2 tekrar; %80: squat 12 ± 1, SP 6 ± 1. |
+| Kravitz, Akalan, Nowicki, Kinzey 2003, *JSCR* 17(1):167–172 (`kravitz2003`) | Tam metin + Tablo 4 (2026-12-23) | Squat, bench, deadlift; 18 elit erkek powerlifter | %70: squat 13 ± 3.18, bench 16 ± 2.38; %80: deadlift 12 ± 3.17. Tablo yalnızca en iyi yordayıcı yükü verir. |
+| Hackett 2022, [PMC8877029](https://pmc.ncbi.nlm.nih.gov/articles/PMC8877029) (`hackett2022`) | Tam metin + Tablo 1 (2026-12-23) | Squat ve bench, 20 antrenmanlı erkek, kendi temposu | %70 squat: dayanıklı yarı 19.4 ± 2.4, diğer yarı 14.3 ± 1.2 → ortalama 16.85. |
+| Kafeinli sakız denemesi 2025, [PMC11813785](https://pmc.ncbi.nlm.nih.gov/articles/PMC11813785) (`gum2025`) | Özet + yöntem (2026-12-23) | Squat ve bench, 16 antrenmanlı erkek | %60 squat, plasebo koşulu: 28 ± 8 tekrar. |
 | Shimano vd. 2006, *JSCR* 20(4):819–23, PMID 17194239 | Özet (sayı yok) | Squat, bench, arm curl; 8+8 erkek; %60/80/90 | %60'ta squat'ta bench ve curl'den daha çok tekrar; %80–90'da fark daha az belirgin; antrenman durumu etkisi minimal. |
 | Reynolds, Gordon, Robergs 2006, *JSCR* 20(3):584–92, PMID 16937972 | Özet | Bench (CP) ve leg press (LP), 70 kişi, 1/5/10/20RM | Yük–tekrar ilişkisi doğrusal değil (CP doğrusal S(y.x) 2.6 kg, doğrusal olmayan 0.2 kg; LP 11.0 vs 2.6 kg). En iyi tahmin 5RM'den: R² LP 0.974/0.933/0.915, CP 0.993/0.976/0.955 (5/10/20RM). "Doğrusal denklemlerde 10'dan fazla tekrar kullanılmamalı." |
 | Mayhew vd. 1995, *J Sports Med Phys Fitness* 35(2):108–13, PMID 7500624 | Özet | Bench, 220 erkek (7 grup) | Altı denklemin geçerlik katsayısı r = 0.82–0.98; ≤10 tekrarda üç denklem fazla, iki denklem eksik tahmin etti, Brzycki en doğru; >10 tekrarda üçü fazla, üçü eksik tahmin etti. |
@@ -55,10 +58,17 @@ Nickerson 2020). Bu, kategori bazlı uydurulmuş eğri ve tekrar arttıkça dü�
 kullanır: Ferrari 2017'nin metronomlu bench'i aynı %1RM'de Nuzzo bench'ten belirgin az tekrar verir
 (%60: 15.5–16.07 vs 19.34). Bu yüzden Ferrari yalnızca **çalışma içi karşıtlık** olarak girer:
 `tekrar_hareket × (Nuzzo bench / Ferrari bench)` aynı yük ve grupta. Varsayım: tempo etkisi hareketler arasında
-oransaldır. Hatfield 2006 satırları uydurmaya girmez, çapraz denetimdir. Kapsam: ortalama tekrar ≤ 30.
+oransaldır. Kapsam: ortalama tekrar ≤ 30.
+
+**Değişiklik (2026-12-23, D35).** Alt vücut eğrisi yalnızca leg press'ten geliyordu ve squat ile deadlift'in 1RM'ini
+düşük tahmin ediyordu. Serbest ağırlıklı dört çalışma (Hatfield, Kravitz, Hackett, kafeinli sakız) artık leg press ile eşit
+kaynak ağırlığıyla `lower_compound`a girer. Omuz presi ayrı kategoridir (`vertical_push`): tek çalışması (Hatfield, n = 9)
+bench meta-regresyonuyla eşit ağırlıkta birleştirilir, yani eğri bilerek bench'e doğru çekilir. Yüksek yükte (%85 ve
+üstü) serbest ağırlık verisi yok; kısa setlerin şişmemesi için bütün eğrilerde p ≥ 1 şartı var. Aşağıdaki aile
+karşılaştırması bu değişiklikten öncedir; güncel sayılar `python -m gymml.models.e1rm` çıktısındadır.
 
 **Ağırlık.** Kaynak içinde ters varyans (log tekrarın SE'si; %95 GA'dan ya da SD/√n'den, Hatfield'deki ± SD
-kabul edildi). Kategori içinde her kaynağın toplam ağırlığı eşittir. Kayıp: `log f(r_gözlenen) − log %1RM`
+kabul edildi; Hackett'te iki yarının farkı da SD'ye katıldı). Kategori içinde her kaynağın toplam ağırlığı eşittir. Kayıp: `log f(r_gözlenen) − log %1RM`
 (≈ göreli e1RM hatası).
 
 **Aile karşılaştırması** (ağırlıklı log-RMSE ≈ göreli e1RM hatası; uydurulmuş parametreyle. Parantez içi:
@@ -79,13 +89,14 @@ yaygın sabitlerle — bu sabitlerin birincil kaynağı okunmadı, yalnızca kı
 
 | Kategori | k | p | RMSE | en büyük |hata| | nokta | kaynak | %90 / %80 / %70 / %60'ta tekrar |
 |---|---|---|---|---|---|---|---|
-| lower_compound | 34.47 | 1.323 | 0.007 | 0.044 | 8 | Nuzzo (leg press) | 7.5 / 13.1 / 19.2 / 26.4 |
+| lower_compound | 38.57 | 1.000 | 0.039 | 0.094 | 14 | Nuzzo (leg press) + Hatfield, Kravitz, Hackett, sakız (squat, deadlift) | 5.3 / 10.6 / 17.5 / 26.7 |
 | upper_push | 26.46 | 1.148 | 0.011 | 0.023 | 10 | Nuzzo (bench) | 4.9 / 8.9 / 13.6 / 19.6 |
+| vertical_push | 24.21 | 1.000 | 0.062 | 0.081 | 12 | Hatfield (shoulder press) + Nuzzo (bench) | 3.7 / 7.1 / 11.4 / 17.1 |
 | upper_pull | 22.66 | 1.220 | 0.011 | 0.027 | 6 | Ferrari karşıtlığı (row) | 4.7 / 8.3 / 12.3 / 17.3 |
 | isolation | 27.72 | 1.115 | 0.018 | 0.031 | 12 | Ferrari karşıtlığı (triceps ext., elbow flexion) | 4.9 / 9.0 / 14.0 / 20.3 |
 | general | 25.17 | 1.352 | 0.010 | 0.027 | 10 | Nuzzo (tüm hareketler) | 6.0 / 10.0 / 14.5 / 19.7 |
 
-**Çapraz denetim (Hatfield 2006, uydurmaya girmedi):** back squat `lower_compound` eğrisine göre %60'ta +0.050,
+**Önceki eğrinin çapraz denetimi (değişikliğin gerekçesi):** back squat `lower_compound` eğrisine göre %60'ta +0.050,
 %80'de +0.024 log fark → squat e1RM'i ~%2–5 düşük tahmin edilir (leg press makinede daha çok tekrar). Shoulder
 press `upper_push` eğrisine göre %60'ta +0.145, %80'de +0.085 → OHP e1RM'i ~%8–14 düşük tahmin edilir; dikey
 itiş için ayrı kategori gerekebilir (tek çalışma, n = 9; Ertelenenler).
@@ -107,6 +118,7 @@ içinde buluyor (testler). Gerçek veriyle P094'te çalışacak.
 
 - `upper_pull` tek çalışmanın tek hareketine (dumbbell row) dayanıyor; lat pulldown/barbell row verisi bulunamadı.
 - `isolation` yalnızca üst vücut tek eklem (triceps, elbow flexion); knee extension/leg curl verisi okunamadı.
-- Deadlift (`hip_hinge`) leg press eğrisini kullanıyor; doğrudan veri yok.
+- Deadlift (`hip_hinge`) alt vücut eğrisini kullanıyor; doğrudan veri tek noktadır (Kravitz, %80).
+- Squat çalışmaları aynı yükte 13 ile 17 tekrar arasında değişiyor; kategorideki kalan hata bu farktır.
 - Nuzzo leg press tablosunun yüksek yük uçları çok belirsiz (%95: GA 1.67–29.75); ters varyans ağırlığı bunları
   bastırıyor ama `lower_compound` eğrisinin 1–5 tekrar bölgesi en zayıf kısmı.

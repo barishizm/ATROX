@@ -50,6 +50,8 @@ final class TodayModel {
     private(set) var plan: Plan = .none
     /// Every day of the active program (P096: the choices of the "Start workout" shortcut).
     private(set) var programDays: [PlannedDay] = []
+    /// What the weekly plan puts on each weekday (1 = Sunday); empty without one.
+    private(set) var plannedWeek: [Int: PlannedDay] = [:]
     private(set) var unavailable: ScoreUnavailable?
     /// The exercise that would cover a missing pattern of a provisional score.
     private(set) var hintName: String?
@@ -148,6 +150,9 @@ final class TodayModel {
         }
         let known = Set(routines.flatMap(\.days).map(\.id))
         let week = planStore.dayByWeekday.filter { known.contains($0.value) }
+        plannedWeek = week.compactMapValues { id in
+            routines.lazy.compactMap { routine in routine.days.first { $0.id == id && !$0.exercises.isEmpty }.map { PlannedDay($0, of: routine) } }.first
+        }
         let weekday = calendar.component(.weekday, from: Date())
         if let plan = planned(NextWorkout.planned(week, weekday: weekday, trainedToday: facts?.trainedToday == true)) { return plan }
         let active = routines.first { $0.id == planStore.activeRoutineId }

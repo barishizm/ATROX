@@ -1,3 +1,4 @@
+import DataKit
 import DesignSystem
 import StrengthKit
 import SwiftUI
@@ -151,6 +152,7 @@ struct LevelRow: View {
 /// The whole ladder of one milestone: every rung, ticked once reached, and how far the next one is.
 struct MilestoneSheet: View {
     let item: MilestoneLadderKind
+    var streak: WeekStreak?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
@@ -167,6 +169,7 @@ struct MilestoneSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine)
+                    if item.kind == .streak { RestWeeksCard(streak: streak ?? WeekStreak()) }
                     ProfileGroup {
                         ForEach(Array(item.ladder.enumerated()), id: \.offset) { index, rung in
                             if index > 0 { ProfileDivider(inset: 56) }
@@ -216,5 +219,41 @@ struct MilestoneSheet: View {
         .frame(minHeight: HitTarget.minimum + 4)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(reached ? .isSelected : [])
+    }
+}
+
+/// The rest weeks behind the weekly streak: how many are ready, when the next one comes and what they do.
+private struct RestWeeksCard: View {
+    let streak: WeekStreak
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm) {
+                Text("streak.rest.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: Spacing.sm)
+                ForEach(0..<WeekStreak.maxRestWeeks, id: \.self) { index in
+                    let ready = index < streak.restWeeks
+                    Image(systemName: ready ? "moon.fill" : "moon")
+                        .font(DSFont.callout.weight(.semibold))
+                        .foregroundStyle(ready ? DSColor.highlight : DSColor.textTertiary)
+                }
+                .accessibilityHidden(true)
+            }
+            Group {
+                let ready = streak.restWeeks > 0 ? Text("streak.rest.ready \(streak.restWeeks)") : Text("streak.rest.none")
+                if let weeks = streak.weeksToNextRest {
+                    Text("\(ready) · \(Text("streak.rest.next \(weeks)"))")
+                } else { ready }
+            }
+            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+            Text("streak.rest.explain \(WeekStreak.weeksPerRest) \(WeekStreak.maxRestWeeks)")
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("streak-rest-weeks")
     }
 }

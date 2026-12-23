@@ -127,6 +127,7 @@ extension AppContainer {
         do {
             if DebugShowcase.isOn { try await DebugShowcase.seed(store, userId: userId) }
             try await TrainingFixtures.seed(store, userId: userId)
+            if ProcessInfo.processInfo.arguments.contains("-uitest-demo-missed-week") { Self.dropLastWeek(in: store) }
             let routines = SwiftDataRoutineRepository(modelContainer: store)
             let arms = try await routines.create(name: "Arms", notes: nil, userId: userId)
             let day = try await routines.addDay(routineId: arms.id, name: "Arms")
@@ -141,16 +142,28 @@ extension AppContainer {
         await refreshScores()
     }
 
-    /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async).
+    /// `-uitest-demo-missed-week`: no training in the week before this one, so a rest week is used.
+    private static func dropLastWeek(in store: ModelContainer) {
+        let context = ModelContext(store)
+        let end = WeekPeriod.containing(Date(), calendar: .current).start, start = end.addingTimeInterval(-7 * 86_400)
+        for workout in (try? context.fetch(FetchDescriptor<Workout>())) ?? [] where workout.startedAt >= start && workout.startedAt < end {
+            workout.deletedAt = Date()
+        }
+        try? context.save()
+    }
+
+    /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async). `-debug-man`: a heavier man,
+    /// whom the demo lifts put in the middle of the score.
     private static func seedUITestData(in container: ModelContainer, userId: UUID) {
         let context = ModelContext(container)
         let now = Date()
         let birth = Calendar.current.date(byAdding: .year, value: -28, to: now) ?? now
+        let isMan = ProcessInfo.processInfo.arguments.contains("-debug-man")
         context.insert(UserProfile(userId: userId, input: ProfileInput(
-            firstName: "Ada", lastName: "Lovelace", birthDate: birth, sex: .female, heightCm: 170,
+            firstName: "Ada", lastName: "Lovelace", birthDate: birth, sex: isMan ? .male : .female, heightCm: isMan ? 180 : 170,
             experience: .twoToFiveYears, goal: .strength, weeklyFrequency: 4, equipmentAccess: .fullGym
         )))
-        for (days, kg) in [(14.0, 62.0), (0.0, 61.0)] {
+        for (days, kg) in isMan ? [(14.0, 85.5), (0.0, 85.0)] : [(14.0, 62.0), (0.0, 61.0)] {
             let date = now.addingTimeInterval(-days * 86_400)
             context.insert(BodyMeasurement(userId: userId, input: MeasurementInput(date: date, weightKg: kg)))
         }

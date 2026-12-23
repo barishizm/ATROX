@@ -40,7 +40,7 @@ public struct WorkoutHistoryEditor: Sendable {
         let workout = try await existing(workoutId)
         guard let exercise = workout.exercises.first(where: { $0.id == exerciseId }) else { throw DataError.notFound }
         var input = WorkoutPrefill.nextSet(after: exercise.sets.map(\.input))
-        input.isCompleted = input.reps > 0
+        input.isCompleted = input.hasWork
         let added = try await workouts.addSet(workoutExerciseId: exerciseId, input: input)
         try await recordsChanged(exercise.ref)
         return added
@@ -83,12 +83,13 @@ public struct WorkoutHistoryEditor: Sendable {
     /// Adds an exercise with last time's sets, marked as done. One that was never done gets empty sets that do not count
     /// until they are filled in.
     @discardableResult
-    public func addExercise(workoutId: UUID, ref: ExerciseRef) async throws -> WorkoutExerciseSnapshot {
+    public func addExercise(workoutId: UUID, ref: ExerciseRef, isTimed: Bool = false) async throws -> WorkoutExerciseSnapshot {
         _ = try await existing(workoutId)
         let last = try await workouts.lastSets(userId: userId, ref: ref).map(\.input)
         let row = try await workouts.addExercise(workoutId: workoutId, ref: ref, supersetGroup: nil)
-        for var input in WorkoutPrefill.sets(target: nil, last: last) {
-            input.isCompleted = input.reps > 0
+        for var input in isTimed ? WorkoutPrefill.holds(target: nil, last: last) : WorkoutPrefill.sets(target: nil, last: last) {
+            // A hold that was never done before has a suggested time, not one that was held.
+            input.isCompleted = input.hasWork && !last.isEmpty
             try await workouts.addSet(workoutExerciseId: row.id, input: input)
         }
         try await recordsChanged(ref)
@@ -163,8 +164,8 @@ extension SetInput {
     /// A finished working set as the "Add Set" sheet logs it. `rir` may be a half step (0.5 … 4.5, the last stop
     /// meaning "4+"): the whole-number part goes to `rir`, rounded down so the 1RM estimate stays conservative, and
     /// a half step is also kept as `rpe` (10 − RiR) so it can be shown back unchanged.
-    public static func logged(weightKg: Double, reps: Int, rir: Double?, tag: SetTag? = nil) -> SetInput {
-        var input = SetInput(weightKg: weightKg, reps: reps, setType: .working, isCompleted: true, tag: tag)
+    public static func logged(weightKg: Double, reps: Int, seconds: Int? = nil, rir: Double?, tag: SetTag? = nil) -> SetInput {
+        var input = SetInput(weightKg: weightKg, reps: reps, setType: .working, isCompleted: true, tag: tag, durationSeconds: seconds)
         if let rir {
             let clamped = min(max(rir, 0), 9)
             input.rir = Int(clamped.rounded(.down))

@@ -29,6 +29,8 @@ import Testing
     let key = Curve25519.Signing.PrivateKey()
     var publicKey: String { key.publicKey.rawRepresentation.base64EncodedString() }
     let source = FakeSource()
+    /// The version that ships inside the app.
+    let embedded = (try? ModelBundle.embedded(appVersion: "1.0.0").manifest.version) ?? "missing"
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent("updater-\(UUID().uuidString)")
 
     func updater(deviceId: String = "device-1", now: @escaping @Sendable () -> Date = { Date() }) -> ModelUpdater {
@@ -69,9 +71,9 @@ import Testing
     @Test func installsNewerVersionAndRecordsTheChange() async throws {
         try publish("1.1.0")
         let updater = updater()
-        #expect(await updater.check() == .updated(from: "1.0.0", to: "1.1.0"))
+        #expect(await updater.check() == .updated(from: embedded, to: "1.1.0"))
         #expect(try await updater.currentBundle().manifest.version == "1.1.0")
-        #expect(await updater.pendingChange() == ModelUpdater.Change(from: "1.0.0", to: "1.1.0"))
+        #expect(await updater.pendingChange() == ModelUpdater.Change(from: embedded, to: "1.1.0"))
         await updater.acknowledgeChange()
         #expect(await updater.pendingChange() == nil)
         #expect(await updater.check() == .upToDate)
@@ -84,7 +86,7 @@ import Testing
         source.put("\(record.storagePath)/taxonomy.json", Data("{}".utf8))
         let updater = updater()
         guard case .failed = await updater.check() else { Issue.record("expected failure"); return }
-        #expect(try await updater.currentBundle().manifest.version == "1.0.0")
+        #expect(try await updater.currentBundle().manifest.version == embedded)
         #expect(await updater.activeVersion == nil)
     }
 
@@ -92,7 +94,7 @@ import Testing
         try publish("1.1.0", signer: Curve25519.Signing.PrivateKey())
         let updater = updater()
         guard case .failed = await updater.check() else { Issue.record("expected failure"); return }
-        #expect(try await updater.currentBundle().manifest.version == "1.0.0")
+        #expect(try await updater.currentBundle().manifest.version == embedded)
     }
 
     @Test func manifestDigestMustMatchTheRow() async throws {
@@ -125,11 +127,11 @@ import Testing
         try publish("1.1.0")
         try publish("1.2.0")
         let updater = updater()
-        #expect(await updater.check() == .updated(from: "1.0.0", to: "1.2.0"))
+        #expect(await updater.check() == .updated(from: embedded, to: "1.2.0"))
         source.records = source.records.map { var row = $0; row.isActive = row.version != "1.2.0"; return row }
         #expect(await updater.check() == .rolledBack(from: "1.2.0", to: "1.1.0"))
         source.records = source.records.map { var row = $0; row.isActive = false; return row }
-        #expect(await updater.check() == .rolledBack(from: "1.1.0", to: "1.0.0"))
+        #expect(await updater.check() == .rolledBack(from: "1.1.0", to: embedded))
         #expect(try await updater.currentBundle().directory.standardizedFileURL == EmbeddedModelBundle.directory?.standardizedFileURL)
     }
 
@@ -142,7 +144,7 @@ import Testing
         let buckets = Set((0..<500).map { ModelUpdater.rolloutBucket(deviceId: "d\($0)", version: "1.1.0") })
         #expect(buckets.count > 90)
         source.records = source.records.map { var row = $0; row.rolloutPercent = bucket + 1; return row }
-        #expect(await updater().check() == .updated(from: "1.0.0", to: "1.1.0"))
+        #expect(await updater().check() == .updated(from: embedded, to: "1.1.0"))
     }
 
     @Test func checksAtMostOncePerInterval() async throws {

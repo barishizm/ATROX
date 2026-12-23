@@ -139,6 +139,7 @@ import Testing
 
     @Test func categoriesFollowMovementPattern() {
         #expect(model.category(for: "squat") == "lower_compound")
+        #expect(model.category(for: "vertical_push") == "vertical_push")
         #expect(model.category(for: "isolation_biceps") == "isolation")
         #expect(model.category(for: "core") == model.params.defaultCategory)
         #expect(model.category(for: nil) == model.params.defaultCategory)

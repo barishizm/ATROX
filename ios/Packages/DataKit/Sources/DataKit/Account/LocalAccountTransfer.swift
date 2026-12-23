@@ -24,6 +24,12 @@ public struct LocalAccountTransfer: Sendable {
         return try await Worker(modelContainer: modelContainer).move(from: guest, to: user, accountIsNew: accountIsNew, now: clock())
     }
 
+    /// Exercises `userId` holds records in. Noted before a move: were the app closed in the middle of it, nobody would know
+    /// afterwards which records to work out again.
+    public func recordedExercises(userId: UUID) async throws -> Set<ExerciseRef> {
+        try await Worker(modelContainer: modelContainer).recordedExercises(userId: userId)
+    }
+
     /// What someone logged here.
     public struct Contents: Sendable, Equatable {
         public var workouts: Int
@@ -50,8 +56,8 @@ public struct LocalAccountTransfer: Sendable {
         private static let derived: Set<SyncTable> = [.scoreSnapshots, .insights]
 
         func move(from guest: UUID, to user: UUID, accountIsNew: Bool, now: Date) throws -> Set<ExerciseRef> {
-            let records = accountIsNew ? [] : try modelContext.fetch(PersonalRecord.syncDescriptor(.user(guest)))
-            let stale = Set(records.filter { $0.deletedAt == nil }.compactMap { ExerciseRef(exerciseId: $0.exerciseId, customExerciseId: $0.customExerciseId) })
+            let stale = accountIsNew ? [] : try recordedExercises(userId: guest)
+            if !accountIsNew { try dropPersonal(of: guest) }
             for table in SyncTable.allCases {
                 if table == .personalRecords, !accountIsNew {
                     try delete(table.modelType, userId: guest)
@@ -71,6 +77,11 @@ public struct LocalAccountTransfer: Sendable {
             return stale
         }
 
+        func recordedExercises(userId: UUID) throws -> Set<ExerciseRef> {
+            Set(try modelContext.fetch(PersonalRecord.syncDescriptor(.user(userId))).filter { $0.deletedAt == nil }
+                .compactMap { ExerciseRef(exerciseId: $0.exerciseId, customExerciseId: $0.customExerciseId) })
+        }
+
         func erase(userId: UUID) throws {
             for table in SyncTable.allCases { try delete(table.modelType, userId: userId) }
             for consent in try modelContext.fetch(FetchDescriptor<ConsentRecord>(predicate: #Predicate { $0.userId == userId })) {
@@ -80,11 +91,14 @@ public struct LocalAccountTransfer: Sendable {
         }
 
         func contents(userId: UUID) throws -> Contents {
-            let workouts = try modelContext.fetchCount(FetchDescriptor<Workout>(predicate: #Predicate {
-                $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil
+            // Sets told in the first questions are an answer, not something that was logged.
+            let told = WorkoutSource.onboarding.rawValue
+            let logged = try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate {
+                $0.userId == userId && $0.deletedAt == nil && $0.sourceRaw != told
             }))
-            let others: [SyncTable] = [.workouts, .routines, .customExercises, .foodEntries, .diaryLogs]
-            let hasOther = try others.contains { try live($0.modelType, userId: userId) > 0 }
+            let workouts = logged.count { $0.endedAt != nil }
+            let others: [SyncTable] = [.routines, .customExercises, .foodEntries, .diaryLogs]
+            let hasOther = try logged.count > workouts || others.contains { try live($0.modelType, userId: userId) > 0 }
                 || live(BodyMeasurement.self, userId: userId) > 1
             return Contents(workouts: workouts, hasOther: hasOther)
         }
@@ -106,6 +120,25 @@ public struct LocalAccountTransfer: Sendable {
                 if row.deletedAt == nil { modelContext.insert(NutritionTarget(userId: user, input: row.input, now: now)) }
                 modelContext.delete(row)
             }
+        }
+
+        /// An account in use has its own weight plan and its own first sets: the guest's would replace the one and pass for
+        /// "last time" in the other.
+        private func dropPersonal(of guest: UUID) throws {
+            let goal = DiaryLogKind.goalWeight.rawValue
+            for row in try modelContext.fetch(FetchDescriptor<DiaryLog>(predicate: #Predicate { $0.userId == guest && $0.kindRaw == goal })) {
+                modelContext.delete(row)
+            }
+            let told = WorkoutSource.onboarding.rawValue
+            let workouts = try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { $0.userId == guest && $0.sourceRaw == told }))
+            let workoutIds = workouts.map(\.id)
+            let exercises = try modelContext.fetch(FetchDescriptor<WorkoutExercise>(predicate: #Predicate { workoutIds.contains($0.workoutId) }))
+            let exerciseIds = exercises.map(\.id)
+            for set in try modelContext.fetch(FetchDescriptor<SetEntry>(predicate: #Predicate { exerciseIds.contains($0.workoutExerciseId) })) {
+                modelContext.delete(set)
+            }
+            exercises.forEach(modelContext.delete)
+            workouts.forEach(modelContext.delete)
         }
 
         private func delete<M: SyncableModel>(_ type: M.Type, userId: UUID) throws {

@@ -36,7 +36,9 @@ PARAMS_DRAFT = ML_ROOT / "params_draft/e1rm.json"
 # (Brzycki r = a + 1'de sıfırlanır).
 R_MAX = 30.0
 
-CATEGORIES = ("lower_compound", "upper_push", "upper_pull", "isolation", "general")
+CATEGORIES = (
+    "lower_compound", "upper_push", "vertical_push", "upper_pull", "isolation", "general",
+)
 DEFAULT_CATEGORY = "general"
 
 # Katalog `movement_pattern` (schema_4) -> eğri kategorisi. Listede olmayan desenler `general` alır.
@@ -44,7 +46,7 @@ PATTERN_CATEGORY: dict[str, str] = {
     "squat": "lower_compound",
     "hip_hinge": "lower_compound",
     "horizontal_push": "upper_push",
-    "vertical_push": "upper_push",
+    "vertical_push": "vertical_push",
     "horizontal_pull": "upper_pull",
     "vertical_pull": "upper_pull",
 }
@@ -107,7 +109,9 @@ class Family:
 
 
 FAMILIES: dict[str, Family] = {
-    "general": Family("general", _general, ("k", "p"), (30.0, 1.0), ((1.0, 500.0), (0.3, 3.0))),
+    # p >= 1: ilk ek tekrarlar sonrakilerden pahalı olamaz. Yüksek yükte (<= 5 tekrar) verisi
+    # olmayan kategorilerde eğrinin kısa setleri şişirmesini önler.
+    "general": Family("general", _general, ("k", "p"), (30.0, 1.0), ((1.0, 500.0), (1.0, 3.0))),
     "epley": Family("epley", _epley, ("k",), (30.0,), ((1.0, 500.0),)),
     "brzycki": Family("brzycki", _brzycki, ("a",), (36.0,), ((R_MAX + 0.5, 500.0),)),
     "lombardi": Family("lombardi", _lombardi, ("b",), (0.10,), ((0.001, 1.0),)),
@@ -307,9 +311,15 @@ def point_weights(df: pl.DataFrame) -> np.ndarray:
 #   Nuzzo bench'ten ~%20 az tekrar). Bu yüzden yalnızca ÇALIŞMA İÇİ KARŞITLIK olarak girerler:
 #   hareketin tekrarı, aynı çalışmadaki referans hareketin (bench) tekrarına oranlanır ve Nuzzo
 #   bench ile ölçeklenir.
-# - Diğer tek çalışma satırları (Hatfield 2006) uydurmaya girmez; çapraz denetim olarak raporlanır.
+# - Serbest ağırlık squat ve deadlift çalışmaları (istemli hız) `lower_compound`'a leg press ile
+#   eşit kaynak ağırlığıyla girer: skorlanan alt vücut hareketlerinin çoğu serbest ağırlıktır,
+#   leg press tek başına bu hareketlerin 1RM'ini düşük tahmin ediyordu (D35).
+# - `vertical_push`un tek çalışması var (Hatfield 2006, n = 9). Tek başına uydurulmaz; bench
+#   meta-regresyonu ikinci kaynak olarak eklenir, yani eğri bench'e doğru büzülür (BORROWED).
 REFERENCE_SOURCE = "nuzzo2024"
 CONTRAST_SOURCES = {"ferrari2017": "bench_press"}
+DIRECT_SOURCES = ("hatfield2006", "kravitz2003", "hackett2022", "gum2025")
+BORROWED = {"vertical_push": "upper_push"}  # kategori -> referans satırları ödünç alınan kategori
 
 
 def fit_table(df: pl.DataFrame) -> pl.DataFrame:
@@ -340,6 +350,11 @@ def fit_table(df: pl.DataFrame) -> pl.DataFrame:
         if derived.height != study.filter(pl.col("exercise") != ref_ex).height:
             raise ValueError(f"{src}: karşıtlık satırları referansla eşleşmedi")
         out.append(derived.select(df.columns))
+    out.append(df.filter(pl.col("source").is_in(DIRECT_SOURCES)))
+    for cat, donor in BORROWED.items():
+        out.append(
+            ref.filter(pl.col("category") == donor).with_columns(pl.lit(cat).alias("category"))
+        )
     cols = ["category", "source", "exercise", "group", "pct_1rm", "mean_reps", "se_log"]
     return pl.concat([d.select(cols) for d in out]).filter(pl.col("mean_reps") <= R_MAX)
 

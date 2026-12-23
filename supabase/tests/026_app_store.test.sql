@@ -1,6 +1,6 @@
 -- P090 · entitlements (completed), billing.app_account_tokens, appstore_apply / record_event, entitlement_tier.
 begin;
-select plan(30);
+select plan(34);
 
 select tests.create_two_users();
 select tests.create_user('00000000-0000-0000-0000-000000000001', 'vector@example.test');
@@ -85,6 +85,20 @@ select is(public.appstore_apply(tests.user_a(), 'abf9a940-2ac0-5214-8cc8-1df578d
 select is((select status from public.entitlements where original_transaction_id = 'otx-6'), 'grace_period',
   'apply: a restore does not end the grace period');
 delete from public.entitlements where original_transaction_id in ('otx-5', 'otx-6');
+
+-- A refund nobody owned yet, then the old receipt.
+select public.appstore_record_event('notification', '7d4c1c1e-1f2a-4a8b-9c3d-000000000009', 'REFUND', null, 'sandbox',
+  'otx-7', null, false, 'no_token', now());
+select is(public.appstore_apply(tests.user_a(), null, 'atrox.pro.yearly', 'active', now() + interval '5 days', 'otx-7',
+  'sandbox', true, now() - interval '1 minute') ->> 'kept_status', 'refunded', 'apply: the old receipt does not undo the refund');
+select is((select count(*) from public.entitlements where original_transaction_id = 'otx-7'), 0::bigint, 'apply: and writes nothing');
+select is((public.appstore_apply(tests.user_a(), null, 'atrox.pro.yearly', 'active', now() + interval '5 days', 'otx-7',
+  'sandbox', true, now() + interval '1 minute') ->> 'applied')::boolean, true, 'apply: a purchase signed later counts');
+update public.entitlements set status = 'refunded', signed_at = now() + interval '3 minutes' where original_transaction_id = 'otx-7';
+select is(public.appstore_apply(tests.user_a(), null, 'atrox.pro.yearly', 'active', now() + interval '5 days', 'otx-7',
+  'sandbox', true, now() + interval '2 minutes') ->> 'kept_status', 'refunded', 'apply: an older receipt is answered with what is stored');
+delete from public.entitlements where original_transaction_id = 'otx-7';
+delete from billing.app_store_events where original_transaction_id = 'otx-7';
 
 -- Idempotency log.
 select public.appstore_record_event('notification', '7d4c1c1e-1f2a-4a8b-9c3d-000000000001', 'SUBSCRIBED', null, 'sandbox',

@@ -74,11 +74,13 @@ final class NutritionModel {
     @ObservationIgnored let now: @Sendable () -> Date
     /// Called after the user logged food, water or a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
+    /// Called after a weigh-in: other screens calculate with it.
+    @ObservationIgnored var onBodyChanged: (@MainActor () -> Void)?
 
     init(
         userId: UUID, repository: any NutritionRepository, diary: (any DiaryRepository)? = nil,
         measurements: (any MeasurementRepository)? = nil, health: (any HealthService)? = nil,
-        healthConnection: HealthConnection = HealthConnection(), calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() },
+        healthConnection: HealthConnection = HealthConnection(), calendar: Calendar = .autoupdatingCurrent, now: @escaping @Sendable () -> Date = { Date() },
         loadProfile: @escaping @Sendable () async -> NutritionProfile?
     ) {
         self.userId = userId
@@ -94,7 +96,6 @@ final class NutritionModel {
     }
 
     var isToday: Bool { calendar.isDate(day, inSameDayAs: now()) }
-    var canGoForward: Bool { !isToday }
 
     /// Days in a row with food logged, ending today (or yesterday while today is still open).
     var streak: Int { NutritionStreak.current(trackedDays: trackedDays, now: now(), calendar: calendar) }
@@ -103,9 +104,6 @@ final class NutritionModel {
     var mealBudgets: [MealType: Int]? { target.map { MealBudget.calories(total: $0.values.calories) } }
 
     func calories(for meal: MealType) -> Double { entries(for: meal).reduce(0) { $0 + $1.input.calories } }
-
-    /// Calories left to the target (negative = over); nil without a target.
-    var caloriesLeft: Double? { target.map { Double($0.values.calories) - summary.calories } }
 
     func entries(for meal: MealType) -> [FoodEntrySnapshot] { summary.entries.filter { $0.input.meal == meal } }
 
@@ -126,19 +124,8 @@ final class NutritionModel {
         isLoading = false
     }
 
-    func shiftDay(by days: Int) async {
-        guard let next = calendar.date(byAdding: .day, value: days, to: day), next <= now() || days < 0 else { return }
-        day = next
-        try? await reloadDay()
-    }
-
     func select(day newDay: Date) async {
         day = min(newDay, now())
-        try? await reloadDay()
-    }
-
-    func goToToday() async {
-        day = now()
         try? await reloadDay()
     }
 

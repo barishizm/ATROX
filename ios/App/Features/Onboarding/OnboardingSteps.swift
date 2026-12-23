@@ -16,6 +16,7 @@ struct NameStepView: View {
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .submitLabel(.continue)
+                    .textLimit(OnboardingRules.nameLimit, $model.firstName)
                     .onSubmit { Task { await model.advance() } }
                     .focused($isFocused)
                     .font(DSFont.display)

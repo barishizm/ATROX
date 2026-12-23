@@ -17,8 +17,8 @@ BLUE, ORANGE, INK, QUIET = (142, 170, 255), (240, 145, 70), (255, 255, 255), (17
 # raw picture, photograph, accent, {language: (headline lines, second line)}
 PAGES = [
     ("analysis", "TrainChalk", ORANGE, {
-        "en": (["Know how strong", "you really are"], "Your Strength Score, 0 to 100, among gym-goers\nof your sex, age and body weight."),
-        "tr": (["Gerçekte ne kadar", "güçlüsün?"], "0–100 arası Güç Skorun: cinsiyetin, yaşın ve\nkilondaki salon kullanıcıları arasında."),
+        "en": (["Know how strong", "you really are"], "Your Strength Score, 0 to 100, among lifters\nof your sex, age and body weight."),
+        "tr": (["Gerçekte ne kadar", "güçlüsün?"], "0–100 arası Güç Skorun: cinsiyetin, yaşın ve\nkilondaki ağırlık çalışanlar arasında."),
     }),
     ("workout-live-rest", "TrainPush", BLUE, {
         "en": (["One tap", "per set"], "Your next target is already filled in,\nand the rest starts by itself."),

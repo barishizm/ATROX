@@ -22,10 +22,16 @@ extension ActiveWorkoutModel {
         return assessment.hasOpenSets ? .openSets(assessment.incompleteSets) : .confirm
     }
 
-    /// Records the finished workout really broke: hits whose set is still completed in the stored workout.
-    func summaryRecords(for workout: WorkoutSnapshot) -> [PersonalRecordHit] {
-        let completed = Set(workout.exercises.flatMap(\.sets).filter(\.input.isCompleted).map(\.id))
-        return recordHits.filter { completed.contains($0.setId) }
+    /// Records the finished workout really broke, asked of the history once more: a set corrected after it was ticked no
+    /// longer counts with its first value, and a record broken before the app was closed is not forgotten. A jump the
+    /// person said "yes" to is a record like any other.
+    func summaryRecords(for workout: WorkoutSnapshot) async -> [PersonalRecordHit] {
+        guard let hits = await session.recordsBroken(in: workout) else { return [] }
+        let inputs = Dictionary(workout.exercises.flatMap(\.sets).map { ($0.id, $0.input) }, uniquingKeysWith: { first, _ in first })
+        return hits.map { hit in
+            guard hit.needsConfirmation, let said = confirmedSets[hit.setId], said == inputs[hit.setId] else { return hit }
+            return PersonalRecordHit(ref: hit.ref, kind: hit.kind, value: hit.value, setId: hit.setId, previousValue: hit.previousValue)
+        }
     }
 
     /// Display names of the workout's exercises (for the summary screen).

@@ -362,6 +362,12 @@ struct WorkoutSettingsView: View {
             Section {
                 Toggle("settings.workout.rir", isOn: $showsRir).accessibilityIdentifier("settings-workout-rir")
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake).accessibilityIdentifier("settings-workout-awake")
+                Toggle("settings.workout.liveActivity", isOn: $liveActivity)
+                    .accessibilityIdentifier("settings-workout-live-activity")
+                    .onChange(of: liveActivity) { Task { await container.liveActivity?.preferenceChanged() } }
+            }
+            .workoutListRow()
+            Section {
                 Toggle("settings.workout.restAuto", isOn: $restAutoStart).accessibilityIdentifier("settings-workout-rest")
                 Picker("settings.workout.rest", selection: $restSeconds) {
                     ForEach(Set(WorkoutPreferences.restChoices).union([restSeconds]).sorted(), id: \.self) { seconds in
@@ -369,9 +375,6 @@ struct WorkoutSettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("settings-workout-rest-seconds")
-                Toggle("settings.workout.liveActivity", isOn: $liveActivity)
-                    .accessibilityIdentifier("settings-workout-live-activity")
-                    .onChange(of: liveActivity) { Task { await container.liveActivity?.preferenceChanged() } }
             } footer: {
                 Text("settings.workout.rest.footer")
             }

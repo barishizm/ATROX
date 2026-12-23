@@ -5,9 +5,15 @@
 --   4. The shared weekly workout count is counted from the workouts instead of a number that was only sent together
 --      with a shared score.
 --   5. Weights keep three decimals of a kilogram. With two, 135 lb came back from a restore as 135.01 lb.
+--   6. A purchase that was refunded before its account was known cannot be brought back with the old receipt.
 -- Not deployed by the run that wrote it; see docs/BLOCKED.md.
+-- Rewrites two tables once; give up instead of queueing behind a long transaction, the migration can be run again.
+set local lock_timeout = '10s';
 
 -- ================================================================= 1 + 2 · App Store entitlements
+create index if not exists app_store_events_refund_idx on billing.app_store_events (original_transaction_id)
+  where notification_type in ('REFUND', 'REVOKE');
+
 create or replace function public.appstore_apply(
   p_user uuid, p_token uuid, p_product text, p_status text, p_expires_at timestamptz, p_original_transaction_id text,
   p_environment text, p_will_renew boolean, p_signed_at timestamptz)
@@ -60,6 +66,16 @@ begin
       return jsonb_build_object('matched', true, 'reason', null, 'user_id', v_user, 'applied', false,
         'kept_status', v_row.status, 'kept_expires_at', v_row.expires_at);
     end if;
+    -- Apple told about a refund while nobody was known to own the purchase, so there is no row that says so. The receipt
+    -- on the phone is older than that and still looks paid.
+    if v_row.user_id is null and exists (
+      select 1 from billing.app_store_events ev
+       where ev.original_transaction_id = p_original_transaction_id and ev.environment = p_environment
+         and ev.notification_type in ('REFUND', 'REVOKE') and ev.signed_at >= p_signed_at
+    ) then
+      return jsonb_build_object('matched', true, 'reason', null, 'user_id', v_user, 'applied', false,
+        'kept_status', 'refunded', 'kept_expires_at', p_expires_at);
+    end if;
   else
     v_user := coalesce(v_token_user, v_row.user_id);
     if v_user is null then
@@ -78,6 +94,16 @@ begin
          will_renew = excluded.will_renew, signed_at = excluded.signed_at
    where public.entitlements.signed_at is null or excluded.signed_at >= public.entitlements.signed_at;
   get diagnostics v_rows = row_count;
+  if v_rows = 0 then
+    -- What is stored is newer than what was sent: the answer is what is stored.
+    select e.* into v_row from public.entitlements e
+     where e.original_transaction_id = p_original_transaction_id and e.environment = p_environment;
+    if p_user is not null and v_row.user_id <> p_user then
+      return jsonb_build_object('matched', false, 'reason', 'owned_by_other', 'user_id', null, 'applied', false);
+    end if;
+    return jsonb_build_object('matched', true, 'reason', null, 'user_id', v_row.user_id, 'applied', false,
+      'kept_status', v_row.status, 'kept_expires_at', v_row.expires_at);
+  end if;
   return jsonb_build_object('matched', true, 'reason', null, 'user_id', v_user, 'applied', v_rows > 0);
 end
 $$;
@@ -85,10 +111,10 @@ $$;
 -- ================================================================= 3 · blocks have a direction
 -- One row per pair still holds for requests and friendships; a block is a row of the person who made it, so both sides
 -- can block each other and neither can delete the other's row.
-drop index public.friendships_pair_key;
+drop index if exists public.friendships_pair_key;
 create unique index friendships_pair_key
   on public.friendships (least(requester_id, addressee_id), greatest(requester_id, addressee_id)) where status <> 'blocked';
-create unique index friendships_block_key on public.friendships (requester_id, addressee_id) where status = 'blocked';
+create unique index if not exists friendships_block_key on public.friendships (requester_id, addressee_id) where status = 'blocked';
 
 create or replace function public.block_user(p_other uuid)
 returns void
@@ -125,9 +151,9 @@ end
 $$;
 
 -- ================================================================= 4 · weekly workouts
--- Finished workouts since Monday 00:00 UTC, without the sets told in the first questions. Internal: only the definer functions below call it, after their own
--- visibility rules.
-create function public.social_weekly_workouts(p_user uuid)
+-- Finished workouts since Monday 00:00 UTC, without the sets told in the first questions. Internal: only the definer
+-- functions below call it, after their own visibility rules.
+create or replace function public.social_weekly_workouts(p_user uuid)
 returns integer
 language sql
 stable
@@ -398,7 +424,5 @@ end
 $function$;
 
 -- ================================================================= 5 · weights to the gram
--- Rewrites both tables once; give up instead of queueing behind a long transaction, the migration can be run again.
-set local lock_timeout = '10s';
 alter table public.sets alter column weight_kg type numeric(7, 3);
 alter table public.personal_records alter column value type numeric(11, 3);

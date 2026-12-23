@@ -21,12 +21,16 @@ struct ManualFoodView: View {
     @State private var grams: Double
     /// The portion ruler of an entry with a weight; nil for the others and for a new food.
     @State private var portion: Int?
+    /// One serving as it stands now: the entry's, with what was typed over it.
+    @State private var base: FoodEntryInput?
     private let scale: PortionScale?
+    /// What a new food was called before this page opened.
+    private let initialName: String
     @State private var saving = false
     @State private var failure: LocalizedStringKey?
 
     init(
-        editing: FoodEntrySnapshot? = nil, meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
+        editing: FoodEntrySnapshot? = nil, name initialName: String = "", meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
         onDelete: (() async -> Bool)? = nil, onSave: @escaping (FoodEntryInput) async -> Bool, onClose: @escaping () -> Void
     ) {
         self.editing = editing
@@ -37,7 +41,8 @@ struct ManualFoodView: View {
         let scale = input?.grams.flatMap { $0 > 0 ? PortionScale(grams: $0) : nil }
         self.scale = scale
         _portion = State(initialValue: scale?.start)
-        _name = State(initialValue: input?.name ?? "")
+        self.initialName = String(initialName.prefix(TextLimit.food))
+        _name = State(initialValue: input?.name ?? self.initialName)
         _meal = State(initialValue: input?.meal ?? initialMeal ?? MealType.suggested(for: Date()))
         _eatenAt = State(initialValue: input?.eatenAt ?? initialTime)
         _calories = State(initialValue: input?.calories ?? 0)
@@ -49,7 +54,7 @@ struct ManualFoodView: View {
 
     /// Something was typed that a stray swipe would throw away.
     private var isDirty: Bool {
-        guard let input = editing?.input else { return !name.isEmpty || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
+        guard let input = editing?.input else { return name != initialName || calories > 0 || protein > 0 || carbs > 0 || fat > 0 || grams > 0 }
         return name != input.name || calories != input.calories || protein != input.proteinG || carbs != input.carbsG || fat != input.fatG
             || grams != (input.grams ?? 0) || meal != input.meal || eatenAt != input.eatenAt
     }
@@ -64,7 +69,7 @@ struct ManualFoodView: View {
                     Section { PortionRuler(scale: scale, tick: portion, set: setPortion).padding(.vertical, Spacing.sm) }
                 }
                 Section {
-                    TextField("nutrition.manual.name", text: $name).accessibilityIdentifier("manual-name")
+                    TextField("nutrition.manual.name", text: $name).textLimit(TextLimit.food, $name).accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {
                         ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
                     }
@@ -106,11 +111,21 @@ struct ManualFoodView: View {
         .screenIdentifier("manual-food")
     }
 
-    /// Everything follows the amount, from what the entry said when it was opened.
+    /// Everything follows the amount, from what the entry said when it was opened, or from what was typed over it since.
     private func setPortion(_ tick: Int) {
-        guard let scale, let editing else { return }
-        portion = tick
-        let scaled = editing.input.scaled(by: scale.factor(tick))
+        guard let scale, let portion, var one = base ?? editing?.input else { return }
+        let shown = one.scaled(by: scale.factor(portion))
+        if calories != shown.calories || protein != shown.proteinG || carbs != shown.carbsG || fat != shown.fatG || grams != (shown.grams ?? 0) {
+            let factor = scale.factor(portion)
+            one.calories = calories / factor
+            one.proteinG = protein / factor
+            one.carbsG = carbs / factor
+            one.fatG = fat / factor
+            one.grams = grams / factor
+        }
+        base = one
+        self.portion = tick
+        let scaled = one.scaled(by: scale.factor(tick))
         calories = scaled.calories
         protein = scaled.proteinG
         carbs = scaled.carbsG

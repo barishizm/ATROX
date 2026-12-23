@@ -18,6 +18,7 @@ struct ActiveWorkoutView: View {
     @AppStorage(WorkoutPreferences.showRirKey) var showsRir = true
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.locale) var locale
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppContainer.self) private var container
     @State private var finishPrompt: FinishPrompt?
     /// Saving drops the sets that were not done; the log is gone from sight before it falls together.
@@ -70,12 +71,12 @@ struct ActiveWorkoutView: View {
                         // Back from the bar above the tabs, or after a restart: open where the workout is.
                         .task {
                             guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
-                            proxy.scrollTo(next, anchor: .center)
+                            show(next, with: proxy)
                         }
                         // The next set of a superset, or of the next exercise, can be off the screen.
                         .onChange(of: nextSetId) { old, new in
                             guard let old, let new, model.exerciseId(ofSet: old) != model.exerciseId(ofSet: new) else { return }
-                            withMotion(DSMotion.move) { proxy.scrollTo(new, anchor: .center) }
+                            withMotion(DSMotion.move) { show(new, with: proxy) }
                         }
                         .opacity(isClosing ? 0 : 1)
                         .dsAnimation(DSMotion.state, value: isClosing)
@@ -104,6 +105,7 @@ struct ActiveWorkoutView: View {
             get: { model.rest.showsPermissionPrimer }, set: { if !$0 { model.rest.declinePrimer() } }
         )) { RestNotificationPrimerView(timer: model.rest) }
         .sheet(isPresented: $showsRest) { RestStageView(timer: model.rest, next: model.restNext, unit: model.unit) }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { Task { await model.saveTyped() } } }
         .onChange(of: model.rest.isRunning) { _, isRunning in if !isRunning { showsRest = false } }
         .onChange(of: isWide) { if isWide { showsRest = false } }
         .onAppear { applyKeepAwake() }
@@ -207,6 +209,15 @@ struct ActiveWorkoutView: View {
         .environment(\.defaultMinListRowHeight, 1)
         .contentMargins(.top, Spacing.sm, for: .scrollContent)
         .scrollContentBackground(.hidden)
+    }
+
+    /// Brings a set into view with its exercise from the name down. Centred on the set alone, the exercise before stayed
+    /// pinned above it as a header without its sets. A set far down a long exercise is centred all the same.
+    private func show(_ setId: UUID, with proxy: ScrollViewProxy) {
+        guard let rows = model.cards.first(where: { $0.rows.contains { $0.id == setId } })?.rows, let first = rows.first,
+              let index = rows.firstIndex(where: { $0.id == setId }), index < 5, !typeSize.isAccessibilitySize
+        else { return proxy.scrollTo(setId, anchor: .center) }
+        proxy.scrollTo(first.id, anchor: .top)
     }
 
     /// The set to do now.
@@ -418,6 +429,7 @@ extension ActiveWorkoutView {
     // MARK: Finishing
 
     private func finish() {
+        guard !isClosing else { return }
         isClosing = true
         Task {
             // As long as `DSMotion.state`: the log is dark by the time the open sets go.
@@ -471,6 +483,7 @@ extension ActiveWorkoutView {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
+                .disabled(isClosing)
                 .accessibilityLabel("workout.minimize")
                 .accessibilityIdentifier("workout-minimize")
         }
@@ -505,12 +518,7 @@ extension ActiveWorkoutView {
                 Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
             } label: { Image(systemName: "ellipsis.circle") }
                 .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
-                    Button("workout.cancel.action", role: .destructive) {
-                        Task {
-                            await model.cancel()
-                            presenter.ended()
-                        }
-                    }
+                    Button("workout.cancel.action", role: .destructive) { discard() }
                 }
                 .accessibilityLabel("workout.more")
                 .accessibilityIdentifier("workout-more")

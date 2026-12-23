@@ -140,7 +140,8 @@ def test_invalid_sets_rejected(w: float, r: int, rir: float | None) -> None:
 def test_category_for_pattern() -> None:
     assert m.category_for_pattern("squat") == "lower_compound"
     assert m.category_for_pattern("hip_hinge") == "lower_compound"
-    assert m.category_for_pattern("vertical_push") == "upper_push"
+    assert m.category_for_pattern("horizontal_push") == "upper_push"
+    assert m.category_for_pattern("vertical_push") == "vertical_push"
     assert m.category_for_pattern("horizontal_pull") == "upper_pull"
     assert m.category_for_pattern("isolation_biceps") == "isolation"
     assert m.category_for_pattern("carry") == "general"
@@ -159,10 +160,16 @@ def test_fit_rep_table_recovers_known_curve(family: str) -> None:
     assert fit.rmse_log < 1e-6
 
 
-def test_fit_table_uses_contrasts_and_reference_only() -> None:
+def test_fit_table_uses_reference_contrasts_and_direct_studies() -> None:
     raw = m.load_rep_tables()
     ft = m.fit_table(raw)
-    assert set(ft["source"]) == {"nuzzo2024", "ferrari2017"}
+    assert set(ft["source"]) == {m.REFERENCE_SOURCE, *m.CONTRAST_SOURCES, *m.DIRECT_SOURCES}
+    # Serbest ağırlık, leg press'in yanında; omuz presi, bench'in yanında (D35).
+    lower = ft.filter(ft["category"] == "lower_compound")
+    assert {"leg_press", "back_squat", "deadlift"} == set(lower["exercise"])
+    overhead = ft.filter(ft["category"] == "vertical_push")
+    assert {"bench_press", "shoulder_press"} == set(overhead["exercise"])
+    assert set(ft.filter(ft["category"] == "upper_push")["source"]) == {"nuzzo2024"}
     # Ferrari bench, karşıtlığın referansıdır; uydurmaya ayrıca girmez.
     assert ft.filter(ft["source"] == "ferrari2017")["exercise"].to_list().count("bench_press") == 0
     assert (ft["mean_reps"] <= m.R_MAX).all()
@@ -173,9 +180,25 @@ def test_every_category_fitted_with_low_error() -> None:
     df = m.fit_table(m.load_rep_tables())
     fits = m.fit_categories(df)
     assert set(fits) == set(m.CATEGORIES)
-    for fit in fits.values():
-        assert fit.rmse_log < 0.03  # ağırlıklı göreli e1RM hatası < %3
+    for cat, fit in fits.items():
+        # Tek referanslı kategoride ağırlıklı göreli e1RM hatası < %3. Birbirinden bağımsız
+        # çalışmaların birleştirildiği iki kategoride kalan fark çalışmaların kendi arasındadır.
+        limit = {"lower_compound": 0.045, "vertical_push": 0.07}.get(cat, 0.03)
+        assert fit.rmse_log < limit, cat
         assert fit.n_points >= 6
+
+
+def test_overhead_press_curve_lies_between_the_bench_and_its_own_study() -> None:
+    c = _fitted_curves()
+    for pct, reps in ((0.6, 14), (0.8, 6)):  # Hatfield 2006 shoulder press
+        assert reps < c["vertical_push"].reps_at(pct) < c["upper_push"].reps_at(pct)
+
+
+@pytest.mark.parametrize("cat", m.CATEGORIES)
+def test_first_extra_reps_never_cost_more_than_later_ones(cat: str) -> None:
+    c = _fitted_curves()[cat]
+    gain = np.diff(1 / c.fraction(np.arange(1.0, 13.0)))
+    assert np.all(np.diff(gain) >= -1e-9)
 
 
 def test_lower_body_allows_more_reps_than_upper_at_same_load() -> None:

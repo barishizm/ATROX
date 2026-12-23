@@ -169,7 +169,7 @@ struct ProgramSetupSheet: View {
                                     .frame(width: 44, alignment: .leading)
                                 TextField(
                                     defaultName(index),
-                                    text: Binding(get: { names[day] ?? "" }, set: { names[day] = $0 })
+                                    text: Binding(get: { names[day] ?? "" }, set: { names[day] = $0.clipped(to: TextLimit.name) })
                                 )
                                 .textInputAutocapitalization(.words)
                                 .accessibilityIdentifier("setup-name-\(day)")

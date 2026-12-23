@@ -18,6 +18,9 @@ final class AppRootModel {
     /// Counts sessions that ended from outside (revoked, or swapped to another account by a link). The root view
     /// rebuilds on it, so a swap that happens within one render pass still tears the old session down.
     private(set) var epoch = 0
+    /// The account was made just now: it had not been through the first questions when it signed in, so the server holds
+    /// nothing of it to bring back.
+    private(set) var isNewAccount = false
 
     /// True while someone uses the app without an account: what the server says about its session does not concern them,
     /// not even an event that was already on its way when they started.
@@ -64,8 +67,9 @@ final class AppRootModel {
 
     /// The open session belongs to someone else from now on (a guest got an account): everything built for the old one is
     /// torn down and rebuilt.
-    func sessionWasReplaced(onboardingComplete: Bool) {
+    func sessionWasReplaced(onboardingComplete: Bool, isNewAccount: Bool) {
         epoch += 1
+        self.isNewAccount = isNewAccount
         state = onboardingComplete ? .ready : .needsOnboarding
     }
 
@@ -105,7 +109,9 @@ final class AppRootModel {
     private func apply(_ status: SessionStatus) {
         switch status {
         case .signedOut: state = .signedOut
-        case .signedIn(let complete): state = complete ? .ready : .needsOnboarding
+        case .signedIn(let complete):
+            isNewAccount = !complete
+            state = complete ? .ready : .needsOnboarding
         }
     }
 }

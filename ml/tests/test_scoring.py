@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import itertools
+import json
 from dataclasses import replace
 from datetime import date, timedelta
-from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -268,12 +268,29 @@ def test_params_have_no_missing_sections():
     assert P.correlation.shape == (3, 3) and np.allclose(P.correlation, P.correlation.T)
 
 
-PICKLES = Path(__file__).resolve().parents[1] / "runs/bakeoff/model_A_bench.pkl"
+def _shipped_model() -> AnchorModel:
+    from gymml.export.anchor_tables import table_models
+    from gymml.export.bundle import EMBEDDED
+
+    tables = json.loads((EMBEDDED / "anchor_tables.json").read_text(encoding="utf-8"))
+    return AnchorModel(table_models(tables), P)
 
 
-@pytest.mark.skipif(not PICKLES.exists(), reason="P053 model pickle yok (bakeoff all --cand A)")
 def test_real_anchor_model_typical_user():
-    model = AnchorModel.load(P)
+    model = _shipped_model()
     cs = current_strength(BENCH, sessions(80, reps=1, rir=0), MAN, TODAY, P)
     s = exercise_score(BENCH, cs, MAN, model, P, "gym")
-    assert 15 <= s.score <= 40  # P055: 80 kg erkek, bench 80 → salon ≈ 26
+    assert 25 <= s.score <= 45  # 80 kg erkek, bench 80 → salon ≈ 35
+
+
+def test_calibration_uses_the_same_z_as_the_app():
+    """D35: δ/κ log-normal bir z ile kestirilip uygulamada başka bir z ile kullanılamaz."""
+    from gymml.calibration.reference import BAND_AGE, REF_BAND, ModelReference
+    from gymml.export.bundle import EMBEDDED
+
+    model, ref = _shipped_model(), ModelReference.from_tables(EMBEDDED / "anchor_tables.json")
+    for lift, kgs in (("bench", (40, 80, 140)), ("squat", (60, 120, 200))):
+        for kg in kgs:
+            z, _ = model.z_and_scale(lift, "M", BAND_AGE[REF_BAND], 85, kg)
+            assert ref.z_score("M", lift, REF_BAND, 85, kg) == pytest.approx(z, abs=1e-6)
+            assert ref.value_at("M", lift, REF_BAND, 85, z) == pytest.approx(kg, rel=1e-3)

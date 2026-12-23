@@ -6,6 +6,8 @@ import SwiftUI
 /// The food camera: photo and barcode in one place, and everything up to "saved" without leaving it.
 struct FoodCaptureView: View {
     @Bindable var model: FoodCaptureModel
+    /// Made with the page's model, so it can get ready while the page is still opening.
+    let camera: CameraModel
     let suggestions: [FoodEntryInput]
     let onSave: (FoodEntryInput) async -> Bool
     let onAgreeAgain: () async -> Void
@@ -14,7 +16,6 @@ struct FoodCaptureView: View {
     /// `true` once something was saved.
     let onClose: (Bool) -> Void
 
-    @State private var camera = CameraModel()
     /// Not for a photo from the library, until the person wants to take one.
     @State private var needsCamera = false
     @State private var libraryItem: PhotosPickerItem?
@@ -123,19 +124,22 @@ struct FoodCaptureView: View {
     }
 
     private var viewfinder: some View {
+        ViewfinderShape(isFree: model.mode == .barcode) { picture }.layoutPriority(model.mode == .barcode ? -1 : 1)
+    }
+
+    private var picture: some View {
         CameraViewfinder(camera: camera)
             .overlay { AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode) }
             .overlay(alignment: .bottom) { if camera.state == .running, !isFound { CameraZoomBar(camera: camera).padding(.bottom, Spacing.sm) } }
             .overlay { Color.white.opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
             .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
-            .modifier(ViewfinderShape(isFree: model.mode == .barcode))
     }
 
     private var isFound: Bool { if case .found = model.product { true } else { false } }
 
     @ViewBuilder private var message: some View {
         if loadsLibrary {
-            ProgressView("nutrition.photo.loading").tint(.white).font(DSFont.footnote)
+            ProgressView("nutrition.photo.loading").foregroundStyle(.white).font(DSFont.footnote)
         } else if model.photoFailed {
             Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning)
                 .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("capture-failed")
@@ -231,7 +235,7 @@ struct FoodCaptureView: View {
                 }
             case .looking:
                 HStack(spacing: Spacing.sm) {
-                    ProgressView().tint(.white)
+                    ProgressView().foregroundStyle(.white)
                     Text("nutrition.capture.looking").font(DSFont.callout).foregroundStyle(.white)
                 }
                 .frame(minHeight: HitTarget.button)
@@ -404,15 +408,22 @@ struct FoodCaptureView: View {
 }
 
 /// A photo shows exactly what it will contain; a barcode only needs the width, so the picture gives its height away.
-private struct ViewfinderShape: ViewModifier {
+/// A layout and not an `if`: with one, changing the mode threw the camera's picture away and made another.
+struct ViewfinderShape: Layout {
     let isFree: Bool
 
-    func body(content: Content) -> some View {
-        if isFree {
-            content.frame(minHeight: 130, maxHeight: .infinity).layoutPriority(-1)
-        } else {
-            content.aspectRatio(3 / 4, contentMode: .fit).layoutPriority(1)
-        }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        Self.size(isFree: isFree, width: proposal.width ?? 300, height: proposal.height)
+    }
+
+    static func size(isFree: Bool, width: CGFloat, height: CGFloat?) -> CGSize {
+        if isFree { return CGSize(width: width, height: max(height ?? 0, 130)) }
+        let fitting = min(width, (height ?? .infinity) * 3 / 4)
+        return CGSize(width: fitting, height: fitting * 4 / 3)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

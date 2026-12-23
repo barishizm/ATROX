@@ -133,7 +133,7 @@ def sanity_gate(new_scores: np.ndarray, cand: Candidate, kappa_bounds, ratio_pro
         problems.append("candidate scores outside the clip or not finite")
     for pop, sexes in cand.params.calibration["kappa"].items():
         for sex, k in sexes.items():
-            if not kappa_bounds[0] <= k <= kappa_bounds[1]:
+            if not kappa_bounds[pop][0] <= k <= kappa_bounds[pop][1]:
                 problems.append(f"kappa {pop}/{sex} = {k}")
     for ex in (e for e in cand.catalog.values() if e.is_anchor):
         for sex in ("M", "F"):

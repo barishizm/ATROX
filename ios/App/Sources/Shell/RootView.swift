@@ -16,7 +16,11 @@ struct RootView: View {
             case .signedOut: AuthFlowView(model: container.authFlow)
             case .needsOnboarding: OnboardingFlowView()
             case .ready:
-                MainTabView().overlay { if let sync = container.sync { RestoreOverlay(sync: sync) } }
+                MainTabView().overlay {
+                    if let sync = container.sync, !container.isGuest {
+                        if root.isNewAccount { NewAccountOverlay(sync: sync) } else { RestoreOverlay(sync: sync) }
+                    }
+                }
             }
         }
         .id(root.epoch)

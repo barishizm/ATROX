@@ -182,13 +182,31 @@ struct NutritionModelTests {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let model = try make(now: now)
         await model.load()
-        #expect(model.target == nil && model.caloriesLeft == nil)
+        #expect(model.target == nil)
         #expect(await model.useTyped(NutritionTargetValues(calories: 2600, proteinG: 150, carbsG: 300, fatG: 80)))
         #expect(await model.save(entry("Oats", kcal: 400, at: now)))
         #expect(await model.save(entry("Chicken", kcal: 600, at: now.addingTimeInterval(-600))))
         #expect(model.summary.calories == 1000)
-        #expect(model.caloriesLeft == 1600)
+        #expect(model.target?.values.calories == 2600)
         #expect(model.entries(for: .lunch).count == 2)
+    }
+
+    /// The day's list is in the order of the hours; what is taken back is what was added last.
+    @Test func takingBackWaterTakesTheGlassAddedLast() async throws {
+        let clock = TestClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let container = try DataStore.inMemory()
+        let diary = SwiftDataDiaryRepository(modelContainer: container, clock: { clock.now })
+        let model = NutritionModel(
+            userId: user, repository: SwiftDataNutritionRepository(modelContainer: container), diary: diary, calendar: calendar, now: { clock.now }
+        ) { nil }
+        await model.load()
+        await model.addWater(ml: 250)
+        clock.now += 60
+        _ = try await diary.add(DiaryLogInput(kind: .water, at: clock.now.addingTimeInterval(-3600), amount: 500), userId: user)
+        await model.load()
+        #expect(model.waterMl == 750)
+        await model.removeWater()
+        #expect(model.waterMl == 250)
     }
 
     @Test func deleteRemovesTheEntry() async throws {
@@ -205,12 +223,12 @@ struct NutritionModelTests {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let model = try make(now: now)
         await model.load()
-        #expect(model.isToday && !model.canGoForward)
-        await model.shiftDay(by: 1)
+        #expect(model.isToday)
+        await model.select(day: now.addingTimeInterval(86_400))
         #expect(model.isToday, "cannot go into the future")
-        await model.shiftDay(by: -1)
-        #expect(!model.isToday && model.canGoForward)
-        await model.goToToday()
+        await model.select(day: now.addingTimeInterval(-1 * 86_400))
+        #expect(!model.isToday)
+        await model.select(day: now)
         #expect(model.isToday)
     }
 
@@ -227,7 +245,7 @@ struct NutritionModelTests {
         #expect(model.isToday && model.summary.calories == 0, "a new day starts empty")
         #expect(calendar.isDate(model.moment(), inSameDayAs: clock.now))
 
-        await model.shiftDay(by: -1)
+        await model.select(day: clock.now.addingTimeInterval(-1 * 86_400))
         clock.now += 86_400
         await model.load()
         #expect(!model.isToday && model.summary.calories == 700, "a day somebody opened stays open")
@@ -249,12 +267,12 @@ struct NutritionModelTests {
         await model.load()
         #expect(model.streak == 0)
         #expect(await model.save(entry("Yesterday", kcal: 300, at: now.addingTimeInterval(-86_400))))
-        await model.goToToday()
+        await model.select(day: now)
         #expect(await model.save(entry("Today", kcal: 400, at: now)))
         #expect(model.streak == 2)
-        await model.shiftDay(by: -3)
+        await model.select(day: now.addingTimeInterval(-3 * 86_400))
         #expect(model.streak == 2, "moving between days keeps the streak")
-        await model.goToToday()
+        await model.select(day: now)
         let id = try #require(model.summary.entries.first?.id)
         await model.delete(id: id)
         #expect(model.streak == 1, "yesterday still counts while today is open")

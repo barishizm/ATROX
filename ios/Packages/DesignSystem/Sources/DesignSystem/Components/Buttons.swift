@@ -60,7 +60,7 @@ private struct ButtonLabel: View {
     var body: some View {
         HStack(spacing: Spacing.sm) {
             if isLoading {
-                ProgressView().tint(.primary)
+                LogoSpinner(size: 20)
             } else if let icon {
                 icon.resizable().scaledToFit().frame(width: 20, height: 20).accessibilityHidden(true)
             } else if let systemImage {

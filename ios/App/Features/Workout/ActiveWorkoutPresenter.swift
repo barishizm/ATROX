@@ -12,6 +12,8 @@ final class ActiveWorkoutPresenter {
     /// A restored workout that nobody touched for hours: the shell asks whether to finish or discard it.
     var asksAboutStaleWorkout = false
     private var askedAt: Date?
+    @ObservationIgnored private var preparing: Task<Void, Never>?
+    @ObservationIgnored private var isRepeating = false
     /// The program day a link or shortcut pointed to no longer exists.
     var routineUnavailable = false
     /// The workout could not be started for another reason (the store refused it).
@@ -24,10 +26,17 @@ final class ActiveWorkoutPresenter {
 
     /// Loads the shared session (restoring a workout that survived an app kill). Safe to call repeatedly.
     func prepare(container: AppContainer) async {
+        // The launch and a link can both ask: the second waits for the same model instead of making another one.
+        if let preparing { return await preparing.value }
         guard model == nil else { return }
-        model = await container.makeActiveWorkoutModel()
-        await model?.load()
-        checkStale()
+        let task = Task {
+            model = await container.makeActiveWorkoutModel()
+            await model?.load()
+            checkStale()
+        }
+        preparing = task
+        await task.value
+        preparing = nil
     }
 
     /// At launch and whenever the app comes back: a workout left open overnight is finished at its last set, not at the
@@ -41,13 +50,16 @@ final class ActiveWorkoutPresenter {
 
     /// "Finish" for a forgotten workout: ends it at its last set.
     func finishStale(container: AppContainer) async {
-        guard let model, let result = try? await model.session.finishAtLastActivity() else { return }
+        guard let model else { return }
+        await model.dismissKeypad()
+        model.undo = nil
+        guard let result = try? await model.session.finishAtLastActivity() else { return }
         await finished(result, model: model, container: container)
     }
 
     /// "Discard" for a forgotten workout.
     func discardStale() async {
-        try? await model?.session.cancel()
+        await model?.cancel()
         ended()
     }
 
@@ -69,6 +81,10 @@ final class ActiveWorkoutPresenter {
     /// "Repeat" from the history: starts a copy of a finished workout. False when a workout is already running or the
     /// copy could not be started.
     func startRepeating(_ workout: WorkoutSnapshot, container: AppContainer) async -> Bool {
+        // A second touch while the first is being answered.
+        guard !isRepeating, !isPresented else { return true }
+        isRepeating = true
+        defer { isRepeating = false }
         await prepare(container: container)
         guard let model, !model.isActive else { return false }
         do { try await model.session.startRepeating(workout) } catch { return false }
@@ -84,7 +100,8 @@ final class ActiveWorkoutPresenter {
                 routineUnavailable = true
                 await container.refreshWidgets()
             } catch {
-                startFailed = true
+                // A workout that was still in the store is picked up instead: that one opens, nothing failed.
+                startFailed = !model.isActive
             }
         }
         isPresented = model.isActive
@@ -100,9 +117,9 @@ final class ActiveWorkoutPresenter {
         // Read first: the scores are worked out again soon after the last save.
         let before = container.scoreCenterState?.center.overview
         AppAnalytics.shared.send(.firstWorkoutFinished)
-        let records = model.summaryRecords(for: workout)
+        let records = await model.summaryRecords(for: workout)
         let names = model.exerciseNames(of: workout)
-        model.recordHits = []
+        model.confirmedSets = [:]
         if let recorder = container.workoutHealthRecorder() { Task { await recorder.record(workoutId: workout.id) } }
         // A forgotten workout finished from the alert has no open screen to show a summary on: its moments play straight
         // away, and no summary is left behind for the next workout's screen.
@@ -120,11 +137,12 @@ final class ActiveWorkoutPresenter {
         made?.after = await container.afterWorkout(workout)
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
         if let made { followScore(of: made, workout: workout, names: names, before: before, container: container) }
-        summary = made
-        if summary == nil {
+        // Closed or left through a link meanwhile: the summary must not wait for the next workout's screen.
+        guard let made, isPresented else {
             container.rewards.release(droppingXP: false)
-            ended()
+            return ended()
         }
+        summary = made
     }
 
     /// The score is worked out while the page opens; the summary shows how far this workout moved it.

@@ -34,11 +34,11 @@ public enum WorkoutPrefill {
                 }
                 return SetInput(weightKg: suggestion.weightKg, reps: reps, rir: rir, setType: .working)
             }
-            return warmups.map { SetInput(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir, setType: .warmup) } + planned
+            return warmups.map(\.planned) + planned
         }
         guard let target else {
             guard !last.isEmpty else { return Array(repeating: SetInput(), count: defaultSetCount) }
-            return last.map { SetInput(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir, setType: $0.setType) }
+            return last.map(\.planned)
         }
         let working = last.filter { $0.setType != .warmup }
         let targetReps = target.targetRepsMax ?? target.targetRepsMin ?? 0
@@ -54,6 +54,22 @@ public enum WorkoutPrefill {
     /// The set appended by "add set": a copy of the exercise's last set, not completed.
     public static func nextSet(after existing: [SetInput]) -> SetInput {
         guard let last = existing.last else { return SetInput() }
-        return SetInput(weightKg: last.weightKg, reps: last.reps, rir: last.rir, setType: last.setType == .warmup ? .working : last.setType)
+        var next = last.planned
+        if next.setType == .warmup { next.setType = .working }
+        return next
+    }
+
+    /// Seconds of the first hold nobody has a last time for.
+    public static let defaultHold = 30
+
+    /// The sets of an exercise that is held: as long as last time, set by set. Repetitions logged before times existed say
+    /// nothing about how long.
+    public static func holds(target: RoutineExerciseInput?, last: [SetInput]) -> [SetInput] {
+        let held = last.filter { $0.isTimed && $0.setType != .warmup }
+        let count = target?.targetSets ?? (held.isEmpty ? defaultSetCount : held.count)
+        return (0..<count).map { index in
+            let base = held.indices.contains(index) ? held[index] : held.last
+            return SetInput(weightKg: base?.weightKg ?? 0, durationSeconds: base?.durationSeconds ?? defaultHold)
+        }
     }
 }

@@ -33,7 +33,8 @@ struct WeekStrip: View {
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
                     .font(DSFont.numericMedium)
                     .foregroundStyle(isSelected ? DSColor.background : (day.planned == nil && !day.isToday ? DSColor.textSecondary : DSColor.textPrimary))
-                mark(day, isSelected: isSelected).frame(height: 14)
+                // The label says it; the check mark's own trait would call every trained day "selected".
+                mark(day, isSelected: isSelected).frame(height: 14).accessibilityHidden(true)
             }
             .padding(.vertical, Spacing.sm + 2)
             .frame(maxWidth: .infinity)
@@ -82,6 +83,25 @@ struct WeekStrip: View {
     }
 }
 
+/// After a week below the goal: a rest week was used and the streak goes on.
+struct RestWeekNote: View {
+    let weeks: Int
+
+    var body: some View {
+        Label {
+            Text("streak.rest.used \(weeks)").foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "moon.fill").foregroundStyle(DSColor.highlight)
+        }
+        .font(DSFont.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("workout-rest-week")
+    }
+}
+
 /// The words on the picture of the day the strip points at: its name as the screen's one large element, how long it is, and
 /// one button to start. Tapping the name opens the day to edit it.
 struct DayHeadline: View {
@@ -96,6 +116,7 @@ struct DayHeadline: View {
     /// Opens the day's page, where an exercise is picked and its sets are logged.
     let onStart: () -> Void
     @Environment(\.locale) private var locale
+    @Environment(ActiveWorkoutPresenter.self) private var presenter: ActiveWorkoutPresenter?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -142,7 +163,9 @@ struct DayHeadline: View {
 
     @ViewBuilder
     private var action: some View {
-        if isDone {
+        if let presenter, presenter.hasActiveWorkout {
+            ResumeWorkoutButton(presenter: presenter)
+        } else if isDone {
             WorkoutQuietButton(title: "workout.start.again", systemImage: "arrow.counterclockwise", action: onStart)
                 .disabled(day.exercises.isEmpty)
                 .accessibilityIdentifier("today-start")
@@ -152,6 +175,16 @@ struct DayHeadline: View {
                 .opacity(day.exercises.isEmpty ? 0.45 : 1)
                 .accessibilityIdentifier("today-start")
         }
+    }
+}
+
+/// One workout at a time: the large button leads back into it instead of offering another start.
+private struct ResumeWorkoutButton: View {
+    let presenter: ActiveWorkoutPresenter
+
+    var body: some View {
+        WorkoutActionButton("workout.resume", systemImage: "play.fill") { presenter.resume() }
+            .accessibilityIdentifier("today-resume")
     }
 }
 
@@ -253,11 +286,14 @@ struct RestDayHeadline: View {
     let next: WorkoutWeek.Day?
     let onNext: (WorkoutWeek.Day) -> Void
     @Environment(\.locale) private var locale
+    @Environment(ActiveWorkoutPresenter.self) private var presenter: ActiveWorkoutPresenter?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HeroWords(title: "workout.rest.day", message: "workout.rest.message \(date.formatted(.dateTime.weekday(.wide).locale(locale)))")
-            if let next, let planned = next.planned {
+            if let presenter, presenter.hasActiveWorkout {
+                ResumeWorkoutButton(presenter: presenter)
+            } else if let next, let planned = next.planned {
                 let weekday = next.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
                 WorkoutActionButton(verbatim: Text("workout.rest.next \(planned.name) \(weekday)"), systemImage: "arrow.right") {
                     onNext(next)

@@ -51,6 +51,8 @@ struct WorkoutRootView: View {
         }
         // Programs that came with a sync or from the coach.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
+        // A new day opens on itself, not on the weekday picked yesterday.
+        .onChange(of: container.today) { pickedWeekday = nil }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
         .screenIdentifier("workout-root")
@@ -239,6 +241,7 @@ struct WorkoutRootView: View {
         } } second: {
             if let selected {
                 WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+                if let streak = today?.facts?.streak, streak.restedLastWeek { RestWeekNote(weeks: streak.weeks).padding(.horizontal, Spacing.md) }
                 if let hero, !hero.day.exercises.isEmpty {
                     DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
                         .padding(.horizontal, Spacing.md)

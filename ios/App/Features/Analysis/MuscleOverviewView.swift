@@ -173,9 +173,9 @@ struct MuscleOverviewView: View {
     /// One sentence on what needs attention: the weakest muscles.
     @ViewBuilder
     private var focusLine: some View {
-        let weak = model.rows.filter(\.isWeak).map { $0.muscle.localizedName(locale: locale) }
+        let weak = model.rows.filter(\.isWeak).map(\.muscle)
         if !weak.isEmpty {
-            focus(icon: "arrow.down.right", tint: DSColor.warning, text: Text("analysis.focus.weak \(weak.formatted(.list(type: .and).locale(locale)))"))
+            focus(icon: "arrow.down.right", tint: DSColor.warning, text: Text("analysis.focus.weak \(weak.phrase(locale: locale))"))
         }
     }
 

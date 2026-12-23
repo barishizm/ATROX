@@ -34,6 +34,7 @@ extension AppContainer {
             health: health
         ) { await Self.nutritionProfile(userId: userId, in: modelContainer) }
         model.onLogged = { [weak self] in self?.rewardsDidLog() }
+        model.onBodyChanged = { [weak self] in self?.bodyChanged() }
         model.onHealthConnected = { [weak self] in await self?.healthConnected() }
         return model
     }

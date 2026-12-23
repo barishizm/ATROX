@@ -28,6 +28,7 @@ extension TodayModel {
                 )
             },
             next: next,
+            week: plannedWeek.isEmpty ? nil : plannedWeek.mapValues(widgetDay),
             days: Array(programDays.prefix(14).map(widgetDay)),
             weeklyDone: facts.workoutsThisWeek,
             weeklyGoal: facts.goal,

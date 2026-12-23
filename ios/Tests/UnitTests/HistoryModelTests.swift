@@ -86,6 +86,23 @@ import Testing
         #expect(Set(model.workouts.map(\.id)).count == 70)
     }
 
+    /// An import can hold many workouts that start in the same second.
+    @Test func workoutsWithTheSameStartAreNotLostBetweenPages() async throws {
+        let env = try makeEnv()
+        let start = Date(timeIntervalSinceNow: -86_400)
+        for _ in 0..<(HistoryModel.pageSize + 5) {
+            _ = try await env.repo.start(WorkoutDraft(startedAt: start, endedAt: start.addingTimeInterval(60)), userId: user)
+        }
+        let older = try await env.repo.start(
+            WorkoutDraft(startedAt: start.addingTimeInterval(-60), endedAt: start), userId: user
+        )
+        let model = HistoryModel(context: env.context, events: env.events)
+        await model.load()
+        for _ in 0..<4 { if let last = model.workouts.last { await model.loadMoreIfNeeded(current: last) } }
+        #expect(Set(model.workouts.map(\.id)).count == model.workouts.count)
+        #expect(model.workouts.contains { $0.id == older.id })
+    }
+
     @Test func monthShowsTotalsAndMarksTrainedDays() async throws {
         let env = try makeEnv()
         try await seed(env, count: 3)

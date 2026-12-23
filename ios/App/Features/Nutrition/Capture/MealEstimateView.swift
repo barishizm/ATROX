@@ -109,6 +109,7 @@ struct MealEstimateView: View {
     @ViewBuilder private var result: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             TextField("nutrition.editor.name", text: $model.mealName, axis: .vertical).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                .textLimit(TextLimit.food, $model.mealName)
                 .accessibilityIdentifier("food-name-field")
             HStack {
                 Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
@@ -377,6 +378,7 @@ private struct MissedFoodSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var query = ""
+    @State private var isAdded = false
 
     private var foods: [FoodEntryInput] {
         let common = CommonFood.filter(CommonFood.all, query: query, name: { $0.name(in: locale) })
@@ -391,6 +393,8 @@ private struct MissedFoodSheet: View {
         NavigationStack {
             List(Array(foods.enumerated()), id: \.offset) { _, food in
                 Button {
+                    guard !isAdded else { return }
+                    isAdded = true
                     Haptics.play(.light)
                     onAdd(food)
                     dismiss()

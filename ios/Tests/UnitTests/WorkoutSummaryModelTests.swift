@@ -67,17 +67,36 @@ private final class Clock: @unchecked Sendable {
         #expect(model.finishPrompt() == .confirm)
     }
 
-    @Test func summaryRecordsKeepOnlyHitsOfSetsStillCompleted() async throws {
+    /// A jump far above everything before it counts only once the person said "yes", and only for the values they saw.
+    @Test func aConfirmedJumpIsARecordOnlyWithTheValuesItWasConfirmedWith() async throws {
         let clock = Clock()
-        let model = try await makeModel(clock: clock)
-        try await completeFirstSet(model)
-        let workout = try #require(model.session.workout)
-        let kept = try #require(workout.exercises.first?.sets.first?.id)
-        model.recordHits = [
-            PersonalRecordHit(ref: bench, kind: .weight, value: 60, setId: kept),
-            PersonalRecordHit(ref: bench, kind: .weight, value: 99, setId: UUID()),
-        ]
-        #expect(model.summaryRecords(for: workout).map(\.setId) == [kept])
+        let container = try DataStore.inMemory()
+        let repo = SwiftDataWorkoutRepository(modelContainer: container)
+        let records = SwiftDataPersonalRecordService(modelContainer: container)
+        let user = UUID()
+        try await repo.start(WorkoutDraft(startedAt: clock.now.addingTimeInterval(-90_000), endedAt: clock.now.addingTimeInterval(-86_400), exercises: [
+            WorkoutExerciseDraft(ref: bench, sets: [SetInput(weightKg: 60, reps: 5, isCompleted: true)]),
+        ]), userId: user)
+        try await records.exerciseChanged(ref: bench, userId: user)
+        let session = WorkoutSession(userId: user, workouts: repo, records: records, clock: { clock.now })
+        try await session.startEmpty()
+        _ = try await session.addExercise(bench)
+        let model = ActiveWorkoutModel(session: session, unit: .kilograms, itemsProvider: { [] })
+        await model.load()
+        let setId = try #require(session.workout?.exercises.first?.sets.first?.id)
+        try await session.setReps(setId, reps: 5)
+        try await session.setWeight(setId, kg: 100)
+        try await session.completeSet(setId)
+        let workout = try #require(session.workout)
+        func strength() async -> PersonalRecordHit? { await model.summaryRecords(for: workout).first { $0.kind == .e1rm } }
+        #expect(await strength()?.needsConfirmation == true)
+        let input = try #require(workout.exercises.first?.sets.first?.input)
+        model.confirmedSets[setId] = input
+        #expect(await strength()?.needsConfirmation == false)
+        var other = input
+        other.weightKg = 140
+        model.confirmedSets[setId] = other
+        #expect(await strength()?.needsConfirmation == true)
     }
 }
 
@@ -97,7 +116,7 @@ private final class Clock: @unchecked Sendable {
     }
 
     private func makeModel(
-        unit: ATROX.WeightUnit = .kilograms, previousKg: Double? = nil
+        unit: ATROX.WeightUnit = .kilograms, previousKg: Double? = nil, records: [PersonalRecordHit]? = nil
     ) async throws -> (WorkoutSummaryModel, SwiftDataWorkoutRepository) {
         let repo = SwiftDataWorkoutRepository(modelContainer: try DataStore.inMemory())
         let day = Date(timeIntervalSince1970: 1_800_000_000)
@@ -106,7 +125,7 @@ private final class Clock: @unchecked Sendable {
         let workout = try await finishedWorkout(repo: repo, start: day.addingTimeInterval(86_400), kg: 100)
         let summary = WorkoutSummary(
             workout: workout, previous: previous, muscles: [bench: ExerciseMuscles(primary: ["chest"], secondary: ["triceps"])],
-            records: [PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: UUID())]
+            records: records ?? [PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: UUID())]
         )
         let model = WorkoutSummaryModel(
             workout: workout, summary: summary, unit: unit, names: [bench: "Bench Press"], repository: repo,
@@ -121,6 +140,16 @@ private final class Clock: @unchecked Sendable {
         #expect(model.durationText == "30:00")
         #expect(model.recordRows.map(\.exercise) == ["Bench Press"])
         #expect(model.recordRows.first?.valueText == "100 kg")
+    }
+
+    /// The weight and the estimated 1RM of one set: two rows, not the first one twice.
+    @Test func oneSetCanBreakTwoRecords() async throws {
+        let set = UUID()
+        let (model, _) = try await makeModel(records: [
+            PersonalRecordHit(ref: bench, kind: .weight, value: 100, setId: set), PersonalRecordHit(ref: bench, kind: .e1rm, value: 120, setId: set),
+        ])
+        #expect(Set(model.recordRows.map(\.id)).count == 2)
+        #expect(Set(model.recordRows.map(\.valueText)) == ["100 kg", "120 kg"])
     }
 
     @Test func volumeFollowsTheDisplayUnit() async throws {
@@ -260,6 +289,18 @@ private final class Clock: @unchecked Sendable {
         #expect(next?.date.map { calendar.component(.weekday, from: $0) } == 6)
         let wrapped = AfterWorkout.next(routines: [routine], week: [4: push], done: push, today: today, calendar: calendar)
         #expect(wrapped?.name == "Push" && wrapped?.date == calendar.date(byAdding: .day, value: 7, to: today))
+    }
+
+    /// Wednesday's workout that ends after midnight: Thursday's is still ahead. Finished on Saturday, Friday's is over.
+    @Test func afterMidnightTheNewDaysWorkoutIsNext() async throws {
+        let routine = try await program()
+        let (push, pull) = (try day("Push", of: routine), try day("Pull", of: routine))
+        let after = try #require(calendar.date(byAdding: .day, value: 1, to: today))
+        let next = AfterWorkout.next(routines: [routine], week: [4: push, 5: pull], done: push, today: today, now: after, calendar: calendar)
+        #expect(next?.name == "Pull" && next?.date == after)
+        let late = try #require(calendar.date(byAdding: .day, value: 3, to: today))
+        let over = AfterWorkout.next(routines: [routine], week: [4: push, 6: pull], done: push, today: today, now: late, calendar: calendar)
+        #expect(over?.name == "Push")
     }
 
     @Test func aDayWithoutExercisesIsNotAWorkout() async throws {

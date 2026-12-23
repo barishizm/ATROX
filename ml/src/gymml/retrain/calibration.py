@@ -84,7 +84,7 @@ def update(obs: pl.DataFrame, p: Params, cfg: Mapping) -> tuple[dict, dict]:
     pop = cfg["population"]
     cal = copy.deepcopy(p.calibration)
     report: dict = {"population": pop, "cells": [], "kappa": {}}
-    lo_k, hi_k = cfg["kappa_bounds"]
+    lo_k, hi_k = cfg["kappa_bounds"][pop]
     for sex in ("M", "F"):
         sx = obs.filter(pl.col("msex") == sex)
         resid, n_sex = [], 0
