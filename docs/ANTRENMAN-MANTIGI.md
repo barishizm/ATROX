@@ -42,7 +42,7 @@ Oturum başarımı = oturumun en iyi e1RM'i (geçici Epley; tamamen vücut ağı
 | 4 | Son iki karşılaştırma gerileme | aynı ağırlık, en zayıf setin tekrarı (≤ `repMax`) | `recovery` |
 | 5 | Ort. RIR ≤ hedef − 1 (hedefe göre zor) | aynı ağırlık, en zayıf setin tekrarı | `holdHard` |
 | 6 | Tüm setler en ağır ağırlıkta ve ≥ `repMax` | ağırlık + artış, `repMin`; RIR ≥ hedef + 2 ise artış **2 katı** | `addWeight` / `addWeightFast` |
-| 7 | Diğer | aynı ağırlık, en zayıf set + 1 tekrar (RIR ≥ hedef + 2 ise **+2**), `repMax` ile sınırlı | `addRep` / `addRepsFast` |
+| 7 | Diğer | aynı ağırlık, en zayıf set + 1 tekrar (RIR ≥ hedef + 2 ise **+2**), `repMax` ile sınırlı; aynı ağırlıkta geçen sefer daha çok yapan set o sayıda kalır (7, 6, 5 → 7, 6, 6) | `addRep` / `addRepsFast` |
 
 Notlar:
 - RIR kuralları yalnızca RIR girilmiş setlerin ortalamasına bakar; hiç RIR yoksa "hedefte" sayılır.

@@ -102,3 +102,6 @@ read them with `git show 18dc082:docs/<file>`.
 | C39 | The weekly plan is only tidied up once the account's programs are on the device (`SyncCoordinator.hasEverything`). | Signing out and in again found no programs yet and deleted the plan, which is not synced. |
 | C40 | A set added to a past day never joins "Where you started". | On the first day it vanished into the told sets and counted as no workout. |
 | C41 | Widgets draw their buttons on a veil when the Home Screen is tinted or clear. | The system turns the blue into white there, and the white word on it was gone. |
+| C42 | One week everywhere: Monday to Sunday in every region (strip, goal, streak, charts, widgets, day pickers), like the weekly summary and the server. | A US user who trained on Sunday read "1 this week" on Today and "no workouts this week" in the summary. |
+| C43 | "+1 rep on your weakest set" leaves a stronger set at what it did last time. | After 7, 6, 5 the boxes said 6, 6, 6: the first set was asked for less. |
+| C44 | Muscle bars take the colour of the level; the weakest are named in words. Privacy and sharing shows what there is to share, and that nobody sees it, before there is a profile. | The "weak" brown was the colour of another level, and a page called privacy held only an invitation. |

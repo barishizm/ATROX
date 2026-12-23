@@ -161,7 +161,11 @@ struct WorkoutRootView: View {
         Button { router.push(.weeklySummary) } label: {
             Group {
                 if streak > 0 {
-                    Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.highlight)
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "calendar").font(DSFont.footnote.weight(.bold))
+                        Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
+                    }
+                    .foregroundStyle(DSColor.highlight)
                 } else {
                     // "0 weeks" says nothing; the button still opens the week.
                     Image(systemName: "calendar")
@@ -372,7 +376,7 @@ struct WorkoutRootView: View {
         var calendar = Calendar.current
         calendar.locale = locale
         let weekdays = Set(routine.days.flatMap { plan.weekdays(of: $0.id) })
-        let ordered = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }.filter(weekdays.contains)
+        let ordered = (0..<7).map { ($0 + 1) % 7 + 1 }.filter(weekdays.contains)
         let names = ordered.map { calendar.shortWeekdaySymbols[$0 - 1] }
         // Template programs are already named "Push · Mon"; don't repeat the day underneath.
         guard !names.isEmpty, !names.allSatisfy({ routine.name.localizedCaseInsensitiveContains($0) }) else { return count }
@@ -381,11 +385,10 @@ struct WorkoutRootView: View {
 
     /// Programs in the order the week meets them (first planned weekday); unplanned ones keep their order at the end.
     private func weekOrdered(_ routines: [RoutineSnapshot], plan: RoutinePlanStore) -> [RoutineSnapshot] {
-        var calendar = Calendar.current
-        calendar.locale = locale
+        // Monday first, like the strip of the week.
         func position(_ routine: RoutineSnapshot) -> Int {
             let weekdays = routine.days.flatMap { plan.weekdays(of: $0.id) }
-            return weekdays.map { ($0 - calendar.firstWeekday + 7) % 7 }.min() ?? 7
+            return weekdays.map { ($0 + 5) % 7 }.min() ?? 7
         }
         return routines.enumerated()
             .sorted { (position($0.element), $0.offset) < (position($1.element), $1.offset) }

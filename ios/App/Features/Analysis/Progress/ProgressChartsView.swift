@@ -164,7 +164,7 @@ private struct E1RMCard: View {
         switch model.range.bucket {
         case .day: return model.dateText(date)
         case .week:
-            guard let week = model.calendar.dateInterval(of: .weekOfYear, for: date) else { return model.dateText(date) }
+            guard let week = WeekPeriod.mondayCalendar(model.calendar).dateInterval(of: .weekOfYear, for: date) else { return model.dateText(date) }
             return intervalText(week.start, week.end)
         case .month: return date.formatted(.dateTime.month(.wide).year().locale(model.locale))
         }

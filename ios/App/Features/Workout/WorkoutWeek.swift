@@ -46,7 +46,8 @@ struct WorkoutWeek: Equatable {
     static func make(
         today: Date, calendar: Calendar, routines: [RoutineSnapshot], dayByWeekday: [Int: UUID], trainedDays: Set<Int>
     ) -> WorkoutWeek {
-        let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? calendar.startOfDay(for: today)
+        // Monday to Sunday everywhere: the same week the goal, the streak and the Sunday summary count.
+        let start = WeekPeriod.containing(today, calendar: calendar).start
         let days = (0..<7).compactMap { offset -> Day? in
             guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
             let weekday = calendar.component(.weekday, from: date)

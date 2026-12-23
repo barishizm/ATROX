@@ -161,7 +161,7 @@ final class FakeStoreClient: StoreClient, @unchecked Sendable {
 
     static let defaultCatalog = [
         PurchaseProduct(id: ProProduct.yearly, displayName: "Pro Yearly", displayPrice: "$59.99", price: 59.99, period: .year, trialDays: 7,
-            isTrialEligible: true),
+            isTrialEligible: true, priceStyle: .currency(code: "USD").locale(Locale(identifier: "en_US"))),
         PurchaseProduct(id: ProProduct.monthly, displayName: "Pro Monthly", displayPrice: "$9.99", price: 9.99, period: .month, trialDays: nil,
             isTrialEligible: false)
     ]

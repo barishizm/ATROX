@@ -46,6 +46,7 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
     /// The span the chart shows, in whole buckets ending with the one holding `now`: the last 7 or 30 days, the last
     /// 13 or 26 weeks, the last 12 months.
     public func window(endingAt now: Date, calendar: Calendar = .current) -> DateInterval {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let (count, component): (Int, Calendar.Component) = switch self {
         case .week: (7, .day)
         case .month: (30, .day)
@@ -61,6 +62,7 @@ public enum ChartRange: String, Sendable, CaseIterable, Identifiable {
     /// Where the vertical grid lines and their labels go: every day over a week, every week start over a month,
     /// every month start over three months and longer.
     public func ticks(in window: DateInterval, calendar: Calendar = .current) -> [Date] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         let component: Calendar.Component = switch self {
         case .week: .day
         case .month: .weekOfYear
@@ -101,6 +103,7 @@ public enum SeriesTools {
     public static func bucketMax<T>(
         _ items: [T], by bucket: ChartBucket, date: (T) -> Date, value: (T) -> Double, calendar: Calendar = .current
     ) -> [T] {
+        let calendar = WeekPeriod.mondayCalendar(calendar)
         var out: [T] = []
         var currentStart: Date?
         for item in items {

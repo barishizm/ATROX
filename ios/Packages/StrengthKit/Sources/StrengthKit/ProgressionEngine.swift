@@ -82,6 +82,14 @@ public enum ProgressionRationale: Sendable, Equatable {
     case deload
     /// Bodyweight: one more rep than last time.
     case addRepBodyweight
+
+    /// The weight stays and the repetitions grow from the weakest set up.
+    public var addsReps: Bool {
+        switch self {
+        case .addRep, .addRepsFast, .addRepBodyweight: true
+        default: false
+        }
+    }
 }
 
 /// The next session's target for one exercise: every working set is `weightKg × reps`.

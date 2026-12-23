@@ -164,7 +164,7 @@ struct PaywallView: View {
                     .minimumScaleFactor(0.7).lineLimit(1)
                 Group {
                     if product.period == .year, let equivalent = model.yearlyMonthlyEquivalent {
-                        Text("paywall.plan.perMonth \(equivalent.formatted(.currency(code: product.currencyCode).locale(locale)))")
+                        Text("paywall.plan.perMonth \(product.text(for: equivalent, locale: locale))")
                     } else {
                         Text("paywall.plan.everyMonth")
                     }

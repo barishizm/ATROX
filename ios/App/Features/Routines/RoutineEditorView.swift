@@ -341,8 +341,8 @@ struct RoutineEditorView: View {
     // MARK: Helpers
 
     private var weekdayOrder: [Int] {
-        let first = Calendar.current.firstWeekday
-        return (0..<7).map { (first - 1 + $0) % 7 + 1 }
+        // Monday first, like the strip of the week the days land in.
+        (0..<7).map { ($0 + 1) % 7 + 1 }
     }
 
     private func weekdayName(_ weekday: Int, short: Bool = false) -> String {

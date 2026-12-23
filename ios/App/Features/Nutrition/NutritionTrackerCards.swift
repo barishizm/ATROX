@@ -86,14 +86,13 @@ struct WaterCard: View {
                 proxy.bounds(of: .scrollView).map { $0.intersects(CGRect(origin: .zero, size: proxy.size)) } ?? true
             }, action: { isOnScreen = $0 })
             VStack(spacing: Spacing.sm) {
-                Label("nutrition.water.title", systemImage: "drop.fill").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: amount(model.waterMl)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: model.waterMl))
                     .dsAnimation(DSMotion.move, value: model.waterMl)
-                // Drawn over the water as it rises, so it is lightened from the primary text rather than greyed.
+                // Drawn over the water as it rises, so it keeps the full strength of the text.
                 Text("nutrition.water.goal \(amount(model.waterGoalMl))").padding(.top, Spacing.xs)
-                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary.opacity(0.78))
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

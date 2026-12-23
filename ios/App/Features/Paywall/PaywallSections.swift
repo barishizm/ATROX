@@ -66,7 +66,7 @@ struct TrialTimeline: View {
 struct PlanComparison: View {
     /// The locked thing that was tapped stands on top.
     let asked: ProFeature?
-    @ScaledMetric(relativeTo: .callout) private var column: CGFloat = 58
+    @ScaledMetric(relativeTo: .callout) private var column: CGFloat = 70
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Two columns of numbers leave no room for the words at the accessibility sizes: the values go below them.
     private var isStacked: Bool { typeSize.isAccessibilitySize }

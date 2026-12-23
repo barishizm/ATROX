@@ -25,8 +25,14 @@ public enum WorkoutPrefill {
             let count = target?.targetSets ?? max(working.count, 1)
             let rir = target?.targetRir
             let warmups = target == nil ? last.filter { $0.setType == .warmup } : []
-            let planned = (0..<count).map { _ in
-                SetInput(weightKg: suggestion.weightKg, reps: suggestion.reps, rir: rir, setType: .working)
+            let planned = (0..<count).map { index in
+                var reps = suggestion.reps
+                // "One more on your weakest set" never asks the first set for less than it did at this weight last time.
+                if suggestion.rationale.addsReps, working.indices.contains(index),
+                    abs(working[index].weightKg - suggestion.weightKg) < RecordMath.weightTolerance {
+                    reps = max(reps, working[index].reps)
+                }
+                return SetInput(weightKg: suggestion.weightKg, reps: reps, rir: rir, setType: .working)
             }
             return warmups.map { SetInput(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir, setType: .warmup) } + planned
         }

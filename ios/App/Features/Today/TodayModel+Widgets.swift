@@ -33,7 +33,7 @@ extension TodayModel {
             weeklyGoal: facts.goal,
             streakWeeks: facts.streakWeeks,
             trainedToday: facts.trainedToday,
-            weekEndsAt: calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? now.addingTimeInterval(7 * 86_400)
+            weekEndsAt: WeekPeriod.containing(now, calendar: calendar).end
         )
     }
 }

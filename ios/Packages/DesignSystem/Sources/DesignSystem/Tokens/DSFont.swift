@@ -37,6 +37,8 @@ private struct HeroType: ViewModifier {
         content.font(.system(size: min(size, largest), weight: weight).width(.condensed).monospacedDigit())
             // Two lines of heavy condensed letters read as one title only when they stand close.
             .lineHeight(.multiple(factor: 1.06))
+            // That leaves no room under the last one: "ç", "p" and "/" would touch the text below.
+            .padding(.bottom, min(size, largest) * 0.09)
     }
 }
 

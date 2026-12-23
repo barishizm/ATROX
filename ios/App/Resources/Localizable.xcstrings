@@ -403,7 +403,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld kastan %1$lld tanesi skorlu"
+            "value" : "%1$lld/%2$lld kas skorlandı"
           }
         }
       }
@@ -10381,7 +10381,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güç Skorun, aynı cinsiyet, yaş ve kiloda salon kullanıcılarına göre nerede durduğunu gösterir. İşte beş adımda nasıl hesaplandığı."
+            "value" : "Güç Skorun, aynı cinsiyet, yaş ve kilodaki salon kullanıcılarına göre nerede durduğunu gösterir. İşte beş adımda nasıl hesaplandığı."
           }
         }
       }
@@ -10833,7 +10833,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yakın antrenmanlar eskilerden daha ağır basar; böylece tahmin güçlendikçe ya da ara verdikçe seni takip eder."
+            "value" : "Son antrenmanların daha çok sayılır; tahmin güçlendikçe de ara verince de sana ayak uydurur."
           }
         }
       }
@@ -10918,7 +10918,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nüfus ayarı"
+            "value" : "Karşılaştırma grubu"
           }
         }
       }
@@ -21327,7 +21327,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin yaşında ve kilondaki yarışmacı sporcuların %%%1$lld%2$@ güçlüsün."
+            "value" : "Seninle aynı yaş ve kilodaki yarışmacı sporcuların %%%1$lld%2$@ güçlüsün."
           }
         }
       }
@@ -21344,7 +21344,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin yaşında ve kilondaki genel nüfusun %%%1$lld%2$@ güçlüsün."
+            "value" : "Seninle aynı yaş ve kilodaki genel nüfusun %%%1$lld%2$@ güçlüsün."
           }
         }
       }
@@ -21361,7 +21361,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin yaşında ve kilondaki salon kullanıcılarının %%%1$lld%2$@ güçlüsün."
+            "value" : "Seninle aynı yaş ve kilodaki salon kullanıcılarının %%%1$lld%2$@ güçlüsün."
           }
         }
       }
@@ -32476,6 +32476,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sen seçene kadar hiçbir şey paylaşılmaz. Değişiklikler hemen geçerli olur; seni zaten takip edenler için de."
+          }
+        }
+      }
+    },
+    "social.setting.preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is shared now. When you set up a profile it starts private like this, and you decide what followers see."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda hiçbir şey paylaşılmıyor. Profil oluşturduğunda da böyle gizli başlar; takipçilerinin ne göreceğine sen karar verirsin."
           }
         }
       }
