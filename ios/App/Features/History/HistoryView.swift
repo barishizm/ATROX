@@ -60,7 +60,7 @@ struct HistoryView: View {
                             .task { await model.loadMoreIfNeeded(current: workout) }
                             .swipeActions {
                                 Button("history.delete", role: .destructive) {
-                                    Task { await model.delete(workout, title: model.title(of: workout, fallback: defaultTitle)) }
+                                    Task { await model.delete(workout, title: model.context.title(of: workout)) }
                                 }
                             }
                     }
@@ -79,8 +79,6 @@ struct HistoryView: View {
         .task(id: container.historyEvents.version) { if model.didLoad { await model.refresh() } }
         .accessibilityIdentifier("history-list")
     }
-
-    private var defaultTitle: String { LocalizedText.text("workout.title.default", locale: locale) }
 
     private func calendarCard(_ model: HistoryModel) -> some View {
         Card {
@@ -146,15 +144,21 @@ struct HistoryView: View {
     private func rowText(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack {
-                Text(verbatim: model.title(of: workout, fallback: defaultTitle)).font(DSFont.headline)
+                Text(verbatim: model.context.title(of: workout)).font(DSFont.headline)
                 Spacer()
                 Text(workout.startedAt, format: .dateTime.day().month(.abbreviated))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
                 .foregroundStyle(DSColor.textSecondary).lineLimit(1)
-            Text(verbatim: "\(model.context.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
-                .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
+            Group {
+                if workout.isTold {
+                    Text("history.told")
+                } else {
+                    Text(verbatim: "\(model.context.durationText(workout.duration ?? 0)) · \(model.volumeText(of: workout))")
+                }
+            }
+            .font(DSFont.footnote.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
         }
     }
 

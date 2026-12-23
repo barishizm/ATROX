@@ -106,10 +106,12 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try snapshots(of: modelContext.fetch(descriptor))
     }
 
+    /// Without the sets told in the first questions: those are no day of training.
     public func finishedDates(userId: UUID) throws -> [Date] {
-        try modelContext.fetch(
+        let told = WorkoutSource.onboarding.rawValue
+        return try modelContext.fetch(
             FetchDescriptor<Workout>(
-                predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil },
+                predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.sourceRaw != told },
                 sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
             )
         ).map(\.startedAt)

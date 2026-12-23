@@ -86,6 +86,21 @@ extension StrengthModel {
         return CurrentStrength(e1rmKg: value, confidence: level, stale: stale, sessionsInWindow: window.count, flaggedDays: flagged)
     }
 
+    /// Marks jumps nobody has to be asked about, so `currentStrength` does not hold them back for ever: a level reached
+    /// again on another day is no typing mistake. A jump seen on one day only stays as it is.
+    public func confirmingRepeatedJumps(_ ex: TaxonomyExercise, sets: [ScoringSet], user: ScoringUser) throws(StrengthModelError) -> [ScoringSet] {
+        let sessions = try sessionValues(ex, sets, user: user)
+        let reach = 1 + params.currentStrength.outlierJump
+        let repeated = Set(sessions.filter { value in
+            sessions.contains { $0.day != value.day && $0.e1rmKg * reach >= value.e1rmKg }
+        }.map(\.day))
+        return sets.map { set in
+            var set = set
+            if repeated.contains(set.day) { set.confirmed = true }
+            return set
+        }
+    }
+
     private func confidenceLevel(sessions: Int, daysSinceLast: Int, meanConfidence: Double) -> ScoreConfidence {
         for level in [ScoreConfidence.high, .medium] {
             guard let rule = params.currentStrength.confidenceLevels[level.rawValue] else { continue }

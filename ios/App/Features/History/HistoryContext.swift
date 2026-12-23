@@ -27,6 +27,10 @@ struct HistoryContext: Sendable {
     }
 
     /// "5,400 kg", or "90 reps" for a workout of bodyweight exercises, whose volume in kilograms would read 0.
+    func title(of workout: WorkoutSnapshot) -> String {
+        workout.name ?? LocalizedText.text(workout.isTold ? "workout.title.told" : "workout.title.default", locale: locale)
+    }
+
     func volumeText(of workout: WorkoutSnapshot) -> String {
         let volume = WorkoutSummary.volume(of: workout)
         guard volume == 0 else { return totalText(volume) }

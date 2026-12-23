@@ -115,6 +115,16 @@ struct OnboardingLiftsTests {
         #expect(workout.scoringSets.map(\.input.weightKg) == [80] && workout.scoringSets.map(\.input.reps) == [1])
     }
 
+    /// The ruler goes on rolling for a moment after the button was pressed.
+    @Test func aRulerStillRollingDoesNotChangeTheStoredSet() async throws {
+        let env = try Base.harness(asksBestSets: true)
+        await Self.atLifts(env)
+        env.model.setLiftWeight(.benchPress, value: 70)
+        await env.model.advance()
+        env.model.setLiftWeight(.benchPress, value: 95)
+        #expect(env.model.entry(for: .benchPress).weightKg == 70)
+    }
+
     @Test func unfinishedCardsAreIgnored() async throws {
         let env = try Base.harness(asksBestSets: true)
         await Self.atLifts(env)

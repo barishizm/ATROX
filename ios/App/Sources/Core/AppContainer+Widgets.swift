@@ -45,10 +45,12 @@ extension AppContainer {
         defer { isRefreshingWidgets = false }
         repeat {
             widgetsDirty = false
-            guard await currentUser() != nil, let model = await makeTodayModel(forWidgets: true) else { return }
+            guard let userId = await currentUser()?.id, let model = await makeTodayModel(forWidgets: true) else { return }
             await model.load()
             let pictures = await dayPictures(items: exerciseItems())
             guard let snapshot = model.widgetSnapshot(pictures: pictures) else { return }
+            // Signed out while this was being worked out: the widgets were just emptied.
+            guard await currentUser()?.id == userId, !Task.isCancelled else { return }
             if store.write(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
         } while widgetsDirty
     }

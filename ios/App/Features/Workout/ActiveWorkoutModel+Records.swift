@@ -22,6 +22,7 @@ extension ActiveWorkoutModel {
     func confirmRecord() {
         guard let hit = recordToConfirm, let input = session.set(hit.setId)?.input else { recordToConfirm = nil; return }
         recordToConfirm = nil
+        confirmed(hit.setId, input)
         recordHits.append(
             PersonalRecordHit(
                 ref: hit.ref, kind: hit.kind, value: hit.value, setId: hit.setId, previousValue: hit.previousValue

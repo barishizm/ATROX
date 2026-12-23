@@ -10049,6 +10049,38 @@
         }
       }
     },
+    "history.told" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your first questions"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulumda söylediğin setler"
+          }
+        }
+      }
+    },
+    "history.told.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sets you told us when you set up the app. They count for your score, not as a workout."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamayı kurarken söylediğin setler. Skoruna sayılır, antrenman sayılmaz."
+          }
+        }
+      }
+    },
     "how.confidence.high" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27272,6 +27304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antrenman"
+          }
+        }
+      }
+    },
+    "workout.title.told" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where you started"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç noktan"
           }
         }
       }

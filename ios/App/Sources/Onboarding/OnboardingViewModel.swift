@@ -350,7 +350,10 @@ final class OnboardingViewModel {
         update(lift) { $0.skipped = skipped }
     }
 
+    /// The ruler may still be rolling when the score is asked for: what counts is the weight it showed then, or the page
+    /// after it would score another weight than the one that was stored.
     private func update(_ lift: BasicLift, _ change: (inout LiftEntry) -> Void) {
+        guard !isSaving, draft.step != .result else { return }
         var entries = liftEntries
         guard let index = entries.firstIndex(where: { $0.lift == lift }) else { return }
         change(&entries[index])

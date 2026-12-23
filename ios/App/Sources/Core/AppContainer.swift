@@ -103,7 +103,7 @@ final class AppContainer {
     @ObservationIgnored var coachConsentState: CoachConsentModel?
     /// The user's food-photo AI decision, shared by the nutrition screen and its menu.
     @ObservationIgnored var foodConsentState: FoodConsentModel?
-    @ObservationIgnored private var planStores: [UUID: RoutinePlanStore] = [:]
+    @ObservationIgnored var planStores: [UUID: RoutinePlanStore] = [:]
     @ObservationIgnored var goalStores: [UUID: LiftGoalStore] = [:]
     @ObservationIgnored var workoutSession: WorkoutSession?
     @ObservationIgnored var isRefreshingWidgets = false
@@ -248,6 +248,7 @@ final class AppContainer {
         workoutEventsTask?.cancel()
         workoutEventsTask = nil
         workoutSession = nil
+        RecapSeen.forget()
         #if DEBUG
         debugUser = nil
         #endif
@@ -553,6 +554,7 @@ final class AppContainer {
             return entries
         }
         model.restTimes = RestTimes(userId: userId)
+        model.confirmed = { ConfirmedSets.insert($0, weightKg: $1.weightKg, reps: $1.reps, userId: userId, defaults: .device) }
         let coordinator = LiveActivityCoordinator(
             session: session, rest: restTimer, service: ActivityKitLiveActivityService(),
             fallbackName: LocalizedText.text("liveactivity.workout.fallback", locale: locale),
@@ -675,16 +677,6 @@ final class AppContainer {
         let store = RoutinePlanStore(userId: userId)
         planStores[userId] = store
         return store
-    }
-
-    func makeAccountModel(userId: UUID) -> AccountModel {
-        AccountModel(
-            userId: userId,
-            service: accountService,
-            confirmationWord: DeleteConfirmation.word(for: language.effectiveLocale()),
-            beforeDeletion: { [contribution] in try? await contribution?.withdraw(userId: userId) },
-            onDeleted: { [weak self] in await self?.signOut() }
-        )
     }
 }
 

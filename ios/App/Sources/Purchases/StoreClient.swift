@@ -132,10 +132,10 @@ struct StoreKitClient: StoreClient {
 
     private static func record(from status: Product.SubscriptionInfo.Status) -> SubscriptionRecord? {
         guard case .verified(let transaction) = status.transaction, ProProduct.all.contains(transaction.productID) else { return nil }
-        var willRenew = false
+        var willRenew = false, renewalIsKnown = false
         var grace: Date?
         if case .verified(let renewal) = status.renewalInfo {
-            willRenew = renewal.willAutoRenew
+            (willRenew, renewalIsKnown) = (renewal.willAutoRenew, true)
             grace = renewal.gracePeriodExpirationDate
         }
         let state: SubscriptionRecord.State
@@ -146,7 +146,7 @@ struct StoreKitClient: StoreClient {
         case .revoked: state = .revoked
         default: state = .expired
         }
-        return record(from: transaction, state: state, willRenew: willRenew, grace: grace)
+        return record(from: transaction, state: state, willRenew: willRenew, grace: grace, renewalIsKnown: renewalIsKnown)
     }
 
     private static func record(

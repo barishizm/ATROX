@@ -232,9 +232,10 @@ extension TrainingStats {
         userId: UUID, period: RecapPeriod, population: ReferencePopulation, estimate: @Sendable (String, SetInput) -> Double?
     ) -> TrainingRecap {
         let context = ModelContext(modelContainer)
-        let from = period.start, to = period.end
+        let from = period.start, to = period.end, told = WorkoutSource.onboarding.rawValue
         let rows = (try? context.fetch(FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.startedAt >= from && $0.startedAt < to }
+            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.startedAt >= from && $0.startedAt < to
+                && $0.sourceRaw != told }
         ))) ?? []
         // A year is thousands of sets: joined here, not with an identifier list that long in the query.
         let ids = Set(rows.map(\.id))

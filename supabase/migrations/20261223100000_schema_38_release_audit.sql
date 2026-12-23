@@ -124,7 +124,7 @@ end
 $$;
 
 -- ================================================================= 4 · weekly workouts
--- Finished workouts since Monday 00:00 UTC. Internal: only the definer functions below call it, after their own
+-- Finished workouts since Monday 00:00 UTC, without the sets told in the first questions. Internal: only the definer functions below call it, after their own
 -- visibility rules.
 create function public.social_weekly_workouts(p_user uuid)
 returns integer
@@ -135,7 +135,7 @@ set search_path = ''
 as $$
   select least(count(*), 50)::integer
     from public.workouts w
-   where w.user_id = p_user and w.deleted_at is null and w.ended_at is not null
+   where w.user_id = p_user and w.deleted_at is null and w.ended_at is not null and w.source <> 'onboarding'
      and w.started_at >= date_trunc('week', now() at time zone 'utc') at time zone 'utc'
 $$;
 revoke all on function public.social_weekly_workouts(uuid) from public, anon, authenticated;
@@ -200,7 +200,7 @@ begin
       'score', case when v_self or v_p.share_score then v_p.shared_overall_score end,
       'score_provisional', case when v_self or v_p.share_score then v_p.shared_score_provisional else false end,
       'workouts_total', case when v_state ->> 'activity' = 'visible' then (select count(*) from public.workouts w
-                          where w.user_id = v_owner and w.deleted_at is null and w.ended_at is not null) else 0 end);
+                          where w.user_id = v_owner and w.deleted_at is null and w.ended_at is not null and w.source <> 'onboarding') else 0 end);
   end if;
 
   if v_state ->> 'activity' = 'visible' then
@@ -215,7 +215,7 @@ begin
                          join public.workout_exercises we on we.id = s.workout_exercise_id
                         where we.workout_id = w.id and s.deleted_at is null and s.is_completed and s.set_type <> 'warmup'), 0) as volume_kg
         from public.workouts w
-       where w.user_id = v_owner and w.deleted_at is null and w.ended_at is not null
+       where w.user_id = v_owner and w.deleted_at is null and w.ended_at is not null and w.source <> 'onboarding'
        order by w.started_at desc
        limit 10
     ) a;

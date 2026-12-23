@@ -39,6 +39,8 @@ public actor ScoreService {
         var population: ReferencePopulation
     }
 
+    private let confirmedSets: @Sendable (UUID) -> ConfirmedSets
+
     private struct Cached {
         var asOfDay: Int
         var modelVersion: String
@@ -51,8 +53,10 @@ public actor ScoreService {
 
     public init(
         modelContainer: ModelContainer, scoringModel: @escaping @Sendable () async -> ScoringModel?,
-        clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current
+        clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
+        confirmedSets: @escaping @Sendable (UUID) -> ConfirmedSets = { _ in ConfirmedSets() }
     ) {
+        self.confirmedSets = confirmedSets
         self.modelContainer = modelContainer
         self.scoringModel = scoringModel
         self.clock = clock
@@ -434,6 +438,8 @@ public actor ScoreService {
             FetchDescriptor<Workout>(predicate: #Predicate { workoutIds.contains($0.id) && $0.deletedAt == nil && $0.endedAt != nil })
         )
         let starts = Dictionary(uniqueKeysWithValues: workouts.map { ($0.id, $0.startedAt) })
+        let told = Set(workouts.filter { $0.sourceRaw == WorkoutSource.onboarding.rawValue }.map(\.id))
+        let confirmed = confirmedSets(userId)
         let live = exercises.filter { starts[$0.workoutId] != nil }
         let rowIds = Set(live.map(\.id))
         // The whole history reads the user's sets directly (one indexed-by-user scan) instead of binding thousands of
@@ -471,8 +477,11 @@ public actor ScoreService {
                 day = ScoreCalculator.dayNumber(started, calendar: calendar)
                 days[parent.workoutId] = day
             }
-            let set = ScoringSet(day: day, weightKg: row.weightKg, reps: row.reps, rir: row.rir.map(Double.init), isWarmup: row.isWarmup)
-            out[ScoreCalculator.scoringId(rawId), default: []].append(ScoredSet(setId: row.id, set: set))
+            let set = ScoringSet(
+                day: day, weightKg: row.weightKg, reps: row.reps, rir: row.rir.map(Double.init), isWarmup: row.isWarmup,
+                confirmed: confirmed.contains(row.id, weightKg: row.weightKg, reps: row.reps)
+            )
+            out[ScoreCalculator.scoringId(rawId), default: []].append(ScoredSet(setId: row.id, set: set, isTold: told.contains(parent.workoutId)))
         }
         return out
     }

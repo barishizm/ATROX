@@ -14,6 +14,8 @@ select (public.update_my_social_profile('bob', 'Bob', '', '💪', 'ember', false
   null, null)).username;
 select tests.clear_authentication();
 -- Two finished workouts this week, one still running, one from long ago: only the first two count (schema_38).
+-- The sets told in the first questions are no workout either.
+insert into public.workouts (id, user_id, started_at, ended_at, source) values (gen_random_uuid(), tests.user_a(), now(), now(), 'onboarding');
 insert into public.workouts (id, user_id, started_at, ended_at) values
   (gen_random_uuid(), tests.user_a(), now(), now()),
   (gen_random_uuid(), tests.user_a(), now(), now()),

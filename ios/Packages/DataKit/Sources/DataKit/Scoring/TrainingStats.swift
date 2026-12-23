@@ -173,19 +173,22 @@ public actor TrainingStats {
         var routineDayId: UUID?
     }
 
-    /// Finished, non-deleted workouts, newest first.
+    /// Finished, non-deleted workouts, newest first. The sets told in the first questions are strength, not training:
+    /// nothing that counts workouts or volume includes them.
     func finishedWorkouts(context: ModelContext, userId: UUID) -> [FinishedWorkout] {
+        let told = WorkoutSource.onboarding.rawValue
         let rows = (try? context.fetch(FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.sourceRaw != told },
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         ))) ?? []
         return rows.map { FinishedWorkout(id: $0.id, startedAt: $0.startedAt, routineId: $0.routineId, routineDayId: $0.routineDayId) }
     }
 
     /// Completed working sets (warm-ups excluded) of catalog exercises per workout day and exercise.
     func volumeEntries(context: ModelContext, userId: UUID, sinceDay: Int) -> [VolumeEntry] {
-        let since = ScoreCalculator.date(ofDay: sinceDay - 1, calendar: calendar)
+        let since = ScoreCalculator.date(ofDay: sinceDay - 1, calendar: calendar), told = WorkoutSource.onboarding.rawValue
         let workouts = (try? context.fetch(FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.startedAt >= since }
+            predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.startedAt >= since && $0.sourceRaw != told }
         ))) ?? []
         guard !workouts.isEmpty else { return [] }
         let days = Dictionary(uniqueKeysWithValues: workouts.map { ($0.id, ScoreCalculator.dayNumber($0.startedAt, calendar: calendar)) })

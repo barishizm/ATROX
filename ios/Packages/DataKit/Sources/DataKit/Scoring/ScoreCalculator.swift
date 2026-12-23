@@ -16,10 +16,13 @@ public struct ScoringModel: Sendable {
 public struct ScoredSet: Sendable, Equatable {
     public var setId: UUID?
     public var set: ScoringSet
+    /// Told in the first questions, not lifted in the app.
+    public var isTold: Bool
 
-    public init(setId: UUID? = nil, set: ScoringSet) {
+    public init(setId: UUID? = nil, set: ScoringSet, isTold: Bool = false) {
         self.setId = setId
         self.set = set
+        self.isTold = isTold
     }
 }
 
@@ -72,12 +75,25 @@ public enum ScoreCalculator {
         guard let ex = try? model.exercise(exerciseId), !sets.isEmpty else { return nil }
         let usable = sets.filter { $0.set.day <= asOfDay }
         guard !usable.isEmpty,
-              let strength = try? model.currentStrength(ex, sets: usable.map(\.set), user: user, asOfDay: asOfDay) else { return nil }
+              let strength = try? model.currentStrength(ex, sets: trusted(ex, usable, model: model, user: user), user: user, asOfDay: asOfDay)
+        else { return nil }
         let recent = usable.map(\.set).filter { !$0.isWarmup && asOfDay - $0.day <= 90 }
         let bestReps = recent.map { Double($0.reps) }.max()
         guard let score = try? model.exerciseScore(ex, strength: strength, user: user, population: population, reps: bestReps)
         else { return nil }
         return ExerciseEvaluation(score: score, strength: strength, basis: basis(ex, usable, strength: strength, model: model, user: user), bestReps: bestReps)
+    }
+
+    /// The sets with their jumps cleared where the history itself answers the question: a level reached on two days, and
+    /// the first day lifted in the app, which a number told from memory is no measure for.
+    private static func trusted(_ ex: TaxonomyExercise, _ sets: [ScoredSet], model: StrengthModel, user: ScoringUser) -> [ScoringSet] {
+        let firstLifted = sets.contains(where: \.isTold) ? sets.filter { !$0.isTold }.map(\.set.day).min() : nil
+        let marked = sets.map { item in
+            var set = item.set
+            if set.day == firstLifted { set.confirmed = true }
+            return set
+        }
+        return (try? model.confirmingRepeatedJumps(ex, sets: marked, user: user)) ?? marked
     }
 
     /// The set whose e1RM is closest to the current strength (exact unless the value is a stale decayed one).

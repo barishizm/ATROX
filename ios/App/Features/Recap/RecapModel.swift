@@ -156,5 +156,9 @@ extension AppContainer {
 enum RecapSeen {
     private static func key(_ period: RecapPeriod) -> String { "recap.seen.\(period.id)" }
     static func contains(_ period: RecapPeriod, defaults: UserDefaults = .device) -> Bool { defaults.bool(forKey: key(period)) }
+    /// The next person on this iPhone has their own year.
+    static func forget(defaults: UserDefaults = .device) {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("recap.seen.") { defaults.removeObject(forKey: key) }
+    }
     static func insert(_ period: RecapPeriod, defaults: UserDefaults = .device) { defaults.set(true, forKey: key(period)) }
 }

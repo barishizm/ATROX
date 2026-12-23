@@ -184,17 +184,22 @@ struct WorkoutDetailView: View {
         if !model.isEditing {
             Section {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(verbatim: workout.name ?? LocalizedText.text("workout.title.default", locale: locale))
+                    Text(verbatim: model.context.title(of: workout))
                         .dsHero(size: 60, weight: .black).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(2).minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     Text(workout.startedAt, format: .dateTime.weekday().day().month().year().hour().minute())
                         .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                    HStack(alignment: .top, spacing: Spacing.xl) {
-                        WorkoutFigure(value: model.durationText, label: "summary.duration")
-                        WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                    if workout.isTold {
+                        Text("history.told.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(alignment: .top, spacing: Spacing.xl) {
+                            WorkoutFigure(value: model.durationText, label: "summary.duration")
+                            WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                        }
+                        .padding(.top, Spacing.sm)
                     }
-                    .padding(.top, Spacing.sm)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 168)
@@ -219,22 +224,26 @@ struct WorkoutDetailView: View {
             } else if let notes = workout.notes {
                 Text(verbatim: notes).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
             }
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-            layout {
-                Text("summary.feeling")
-                if !typeSize.isAccessibilitySize { Spacer() }
-                HStack(spacing: Spacing.xs) { ForEach(1...5, id: \.self) { value in
-                    Button {
-                        Task { await model.setRating(workout.rating == value ? nil : value) }
-                    } label: {
-                        Image(systemName: (workout.rating ?? 0) >= value ? "star.fill" : "star")
-                            .foregroundStyle((workout.rating ?? 0) >= value ? DSColor.accent : DSColor.textTertiary)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!model.isEditing)
-                    .accessibilityLabel("summary.feeling.value \(value)")
-                } }
-            }
+            if !workout.isTold { feelingRow(workout, model: model) }
+        }
+    }
+
+    private func feelingRow(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
+            Text("summary.feeling")
+            if !typeSize.isAccessibilitySize { Spacer() }
+            HStack(spacing: Spacing.xs) { ForEach(1...5, id: \.self) { value in
+                Button {
+                    Task { await model.setRating(workout.rating == value ? nil : value) }
+                } label: {
+                    Image(systemName: (workout.rating ?? 0) >= value ? "star.fill" : "star")
+                        .foregroundStyle((workout.rating ?? 0) >= value ? DSColor.accent : DSColor.textTertiary)
+                }
+                .buttonStyle(.plain)
+                .disabled(!model.isEditing)
+                .accessibilityLabel("summary.feeling.value \(value)")
+            } }
         }
     }
 
@@ -312,17 +321,19 @@ struct WorkoutDetailView: View {
 
     private func actionsSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         Section {
-            Button("history.repeat", systemImage: "arrow.counterclockwise") {
-                Task {
-                    if await presenter.startRepeating(workout, container: container) == false { repeatBlocked = true }
+            if !workout.isTold {
+                Button("history.repeat", systemImage: "arrow.counterclockwise") {
+                    Task {
+                        if await presenter.startRepeating(workout, container: container) == false { repeatBlocked = true }
+                    }
                 }
+                .accessibilityIdentifier("history-repeat")
+                Button("history.convert", systemImage: "list.bullet.rectangle") {
+                    programName = workout.name ?? ""
+                    naming = true
+                }
+                .accessibilityIdentifier("history-convert")
             }
-            .accessibilityIdentifier("history-repeat")
-            Button("history.convert", systemImage: "list.bullet.rectangle") {
-                programName = workout.name ?? ""
-                naming = true
-            }
-            .accessibilityIdentifier("history-convert")
             Button(role: .destructive) { confirmsDelete = true } label: {
                 Label {
                     Text("history.delete")
@@ -332,7 +343,7 @@ struct WorkoutDetailView: View {
             }
             .confirmationDialog("history.delete.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
                 Button("history.delete", role: .destructive) {
-                    Task { await model.delete(title: workout.name ?? LocalizedText.text("workout.title.default", locale: locale)) }
+                    Task { await model.delete(title: model.context.title(of: workout)) }
                 }
             } message: {
                 Text("history.delete.message")

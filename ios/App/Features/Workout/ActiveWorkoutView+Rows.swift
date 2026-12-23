@@ -189,7 +189,7 @@ extension ActiveWorkoutView {
     }
 
     private func weightField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
-        let shown = isEditing ? liveText(model.editing) : (row.isBlank && row.weightText == "0" ? "–" : row.weightText)
+        let shown = isEditing ? liveText(model.editing) : ((row.isBlank && row.weightText == "0") || row.lacksWeight ? "–" : row.weightText)
         return field(shown, active: isEditing, ink: ink, width: Column.weight)
             .onTapGesture { Task { await model.beginEditing(row.id, field: .weight) } }
             .onLongPressGesture(minimumDuration: 0.4) { showPlates(row) }
@@ -270,7 +270,7 @@ extension ActiveWorkoutView {
             if model.willComplete(row.id) { Haptics.play(.success) } else if row.isCompleted { Haptics.play(.light) }
             Task { await model.toggleComplete(row.id) }
         } label: {
-            SetCheck(isDone: row.isCompleted, isNext: isNext, isReady: !row.isBlank)
+            SetCheck(isDone: row.isCompleted, isNext: isNext, isReady: !row.isBlank && !row.lacksWeight)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .frame(width: Column.check, height: HitTarget.button)
                 .contentShape(Rectangle())

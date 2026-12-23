@@ -87,7 +87,7 @@ final class HistoryModel {
     private func loadMonth() async throws {
         let range = HistoryMath.monthRange(containing: month, calendar: calendar)
         let inMonth = try await context.workouts.workouts(userId: context.userId, from: range.lowerBound, to: range.upperBound)
-        monthSummary = HistoryMath.monthSummary(of: inMonth, month: month, calendar: calendar)
+        monthSummary = HistoryMath.monthSummary(of: inMonth.filter { !$0.isTold }, month: month, calendar: calendar)
     }
 
     // MARK: Delete and undo
@@ -116,8 +116,6 @@ final class HistoryModel {
     }
 
     // MARK: Display
-
-    func title(of workout: WorkoutSnapshot, fallback: String) -> String { workout.name ?? fallback }
 
     /// The first exercise and how many follow it: a list of names never fits the row.
     func exerciseNames(of workout: WorkoutSnapshot) -> String {

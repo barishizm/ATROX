@@ -88,6 +88,8 @@ private struct RecapPlayer: View {
         .offset(y: pull)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         .task(id: isRunning) { await run() }
+        // A call or a system gesture ends a touch without telling: the page must not stand still for ever.
+        .onChange(of: scenePhase) { _, _ in (heldSince, pull) = (nil, 0) }
         .sensoryFeedback(.selection, trigger: model.index)
         .sheet(isPresented: $isSharing) { ShareCardSheet(content: model.shareContent) }
     }

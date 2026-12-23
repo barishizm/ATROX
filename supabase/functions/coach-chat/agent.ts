@@ -92,6 +92,19 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / 3);
 }
 
+/** What a photo costs about, whatever its size as base64: the provider scales it down before reading it. */
+const IMAGE_TOKENS = 1_500;
+
+export function estimatePrompt(messages: ChatInput[]): number {
+  let photos = 0;
+  const words = messages.map(({ content }) => {
+    if (!Array.isArray(content)) return content;
+    photos += content.filter((part) => part.type === "image_url").length;
+    return content.map((part) => part.type === "text" ? part.text : "");
+  });
+  return estimateTokens(JSON.stringify(words)) + photos * IMAGE_TOKENS;
+}
+
 async function runTool(call: ToolCall, tools: Map<string, CoachTool>, context: ToolContext): Promise<ToolResult> {
   const tool = tools.get(call.function.name);
   if (!tool) return { ok: false, error: { code: "invalid_arguments", message: `Unknown tool ${call.function.name}.` } };
@@ -123,7 +136,7 @@ export async function* runAgent(messages: ChatInput[], deps: AgentDeps): AsyncGe
   const estimated = (call: { text: string; usage: Usage }): Usage =>
     call.usage.prompt_tokens > 0 ? call.usage : {
       ...call.usage,
-      prompt_tokens: estimateTokens(JSON.stringify(conversation.map((message) => message.content))),
+      prompt_tokens: estimatePrompt(conversation),
       completion_tokens: estimateTokens(call.text),
     };
 

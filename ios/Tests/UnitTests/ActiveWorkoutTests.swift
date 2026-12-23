@@ -78,7 +78,7 @@ import Testing
         try await session.startEmpty()
         let exercise = try await session.addExercise(bench)
         for set in session.exercise(exercise)?.sets ?? [] where reps > 0 {
-            try await session.editSet(set.id) { $0.reps = reps }
+            try await session.editSet(set.id) { $0.weightKg = 60; $0.reps = reps }
         }
         let entries = items.map { ActiveWorkoutModel.CatalogEntry(item: $0, pattern: "push") }
         let model = ActiveWorkoutModel(session: session, unit: unit, itemsProvider: { entries })
@@ -311,7 +311,7 @@ import Testing
         await model.replaceExercise(try #require(model.cards.first).id, with: .catalog("fly"))
         #expect(model.undo != nil)
         let set = try #require(model.cards.first?.rows.first).id
-        try await model.session.editSet(set) { $0.reps = 8 }
+        try await model.session.editSet(set) { $0.weightKg = 60; $0.reps = 8 }
         await model.toggleComplete(set)
         #expect(model.undo == nil)
     }
@@ -364,7 +364,7 @@ import Testing
             session: session, unit: .kilograms, autoStartsRest: autoStart, rest: rest, itemsProvider: { [entry] }
         )
         await model.load()
-        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.reps = 8 } }
+        for set in model.cards.flatMap(\.rows) { try await session.editSet(set.id) { $0.weightKg = 60; $0.reps = 8 } }
         return (model, service)
     }
 
@@ -372,8 +372,15 @@ import Testing
     @Test func anExerciseWithoutAWeightIsNotOfferedOnTheLockScreen() async throws {
         let (model, _) = try await makeModel(mechanic: "compound")
         let set = try #require(model.cards.first?.rows.first).id
-        try await model.session.editSet(set) { $0.reps = 8 }
+        try await model.session.editSet(set) { $0.weightKg = 0; $0.reps = 8 }
         #expect(model.lockScreenTarget(try #require(model.session.set(set))) == nil)
+        // In the app the tap asks for it; a zero that was looked at is taken at its word.
+        #expect(!model.willComplete(set))
+        await model.toggleComplete(set)
+        #expect(model.completedSetCount == 0 && model.editing?.setId == set && model.editing?.keypad.field == .weight)
+        await model.toggleComplete(set)
+        #expect(model.completedSetCount == 1)
+        await model.toggleComplete(set)
         try await model.session.editSet(set) { $0.weightKg = 60 }
         #expect(model.lockScreenTarget(try #require(model.session.set(set))) == "60 kg × 8")
     }

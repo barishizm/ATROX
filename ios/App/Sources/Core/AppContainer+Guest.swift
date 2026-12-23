@@ -72,6 +72,7 @@ extension AppContainer {
             ProgressPhotoStore.shared.deleteAll(userId: guest.userId)
         }
         if keepingRows { guestStore.moveSettings(from: guest.userId, to: account.id) } else { guestStore.removeSettings(of: guest.userId) }
+        forgetStores(of: account.id)
         guestStore.save(nil)
         self.guest = nil
         let isReady = account.onboardingComplete || guest.onboardingComplete
