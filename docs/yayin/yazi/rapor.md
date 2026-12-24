@@ -7,7 +7,7 @@ Yazılar küçüldü, sakinleşti ve metinler kısaldı. 139 ekranın hepsi Tür
 | | Önce | Sonra |
 |---|---|---|
 | Ekranda görünen kelime, 139 ekran (TR) | 5481 | 5048 |
-| Ekranda görünen kelime, 139 ekran (EN) | 6140 | 5551 |
+| Ekranda görünen kelime, 139 ekran (EN) | 6140 | 5548 |
 | Ekranda görünen uzun metin (TR / EN) | 98 / 96 | 63 / 58 |
 | Katalogda 60 karakterden uzun metin (TR / EN) | 286 / 285 | 141 / 137 |
 | Katalogda 100 karakterden uzun metin (TR / EN) | 114 / 114 | 58 / 55 |
@@ -65,7 +65,7 @@ yazı belirteçleri düzeltildi ama ekranda görülerek kontrol edilmedi. Gerek�
 ## Bilinen kalanlar
 
 - Açık görünümde, koyu fotoğraflı giriş ve kurulum sayfalarında durum çubuğundaki saat siyah kalıyor. Bu çalışmadan önce de böyleydi.
-- `ProgressSeriesTests.twoYearHistoryPreparesQuickly` CI makinesi yavaşken 5 saniyelik sınırı aşabiliyor (iki kez: 5,25 ve 5,04 sn). Bu dal o koda
+- `ProgressSeriesTests.twoYearHistoryPreparesQuickly` CI makinesi yavaşken 5 saniyelik sınırı aşabiliyor (üç kez: 5,25, 5,04 ve 6,08 sn). Bu dal o koda
   dokunmuyor; test gevşetilmedi, iş yeniden koşuldu.
 - `NutritionUITests.testAFoodEnteredForAnotherDayStaysOnThatDay` bir koşuda, takvime dokunuş işlenmediği için düştü; aynı kodla önceki ve
   sonraki koşularda geçti.

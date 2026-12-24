@@ -16,10 +16,10 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | Antrenman | 32 | 1196 → 1163 | 1254 → 1193 | 6 → 2 | 6 → 1 |
 | Kalori ve tarifler | 30 | 1363 → 1321 | 1584 → 1498 | 28 → 18 | 29 → 19 |
 | Analiz | 14 | 582 → 500 | 621 → 544 | 13 → 3 | 14 → 3 |
-| Koç | 6 | 241 | 297 → 308 | 9 | 6 → 7 |
+| Koç | 6 | 241 | 297 → 305 | 9 | 6 → 7 |
 | Profil | 30 | 1354 → 1222 | 1533 → 1343 | 32 → 24 | 33 → 25 |
 | Özet hikâyesi | 2 | 18 → 8 | 18 → 8 | 0 | 0 |
-| **Toplam** | 139 | 5481 → 5048 | 6140 → 5551 | 98 → 63 | 96 → 58 |
+| **Toplam** | 139 | 5481 → 5048 | 6140 → 5548 | 98 → 63 | 96 → 58 |
 
 ## Giriş
 
@@ -155,7 +155,7 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | coach-attach | 15 → 14 | 15 → 14 | 0 | 0 | 20 → 8 |
 | coach-consent-1 | 123 → 125 | 146 → 159 | 6 | 4 → 5 | 9 → 6 |
 | coach-declined | 27 → 26 | 36 | 1 | 1 | 9 → 6 |
-| coach-empty | 24 → 26 | 33 → 34 | 0 | 0 | 20 → 8 |
+| coach-empty | 24 → 26 | 33 → 31 | 0 | 0 | 20 → 8 |
 | coach-threads | 13 → 11 | 17 → 15 | 0 | 0 | 2 |
 
 ## Profil

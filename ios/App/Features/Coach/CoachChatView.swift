@@ -47,10 +47,6 @@ struct CoachChatView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea.background { WorkoutBottomFade() } }
         // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
         .overlay(alignment: .bottomLeading) { attachLayer }
-        .background(alignment: .top) {
-            if session.messages.isEmpty, model.threadPage == nil { CoachBackdrop().transition(.opacity) }
-        }
-        .barsOnPhoto(session.messages.isEmpty && model.threadPage == nil)
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")
@@ -107,12 +103,12 @@ struct CoachChatView: View {
     // MARK: Toolbar
 
     /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). White over the photograph of an empty chat, blue after that.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome).
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(session.messages.isEmpty ? .white : DSColor.accent)
+                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -123,7 +119,7 @@ struct CoachChatView: View {
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
-                .tint(session.messages.isEmpty ? .white : DSColor.accent)
+                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -174,10 +170,12 @@ struct CoachChatView: View {
 
     /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
-        // Scrolls only when large text leaves no room for all of it.
+        // The logo is smaller on a short phone and steps aside where the keyboard or large text leaves no room for it; then the page scrolls.
         ViewThatFits(in: .vertical) {
-            starterList
-            ScrollView { starterList.padding(.vertical, Spacing.lg) }
+            starterList(logo: 96)
+            starterList(logo: 56)
+            starterList(logo: nil)
+            ScrollView { starterList(logo: nil).padding(.vertical, Spacing.lg) }
         }
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
@@ -187,15 +185,17 @@ struct CoachChatView: View {
         }
     }
 
-    private var starterList: some View {
+    private func starterList(logo: CGFloat?) -> some View {
         VStack(spacing: Spacing.lg) {
-            Spacer()
+            Spacer(minLength: 0)
+            if let logo { LogoMark(size: logo).foregroundStyle(DSColor.textPrimary) }
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
                 // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
                 .font(DSFont.handwriting)
                 .foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
+            if logo != nil { Spacer(minLength: 0) }
             VStack(spacing: Spacing.sm) {
                 ForEach(starters) { suggestionRow($0) }
             }
