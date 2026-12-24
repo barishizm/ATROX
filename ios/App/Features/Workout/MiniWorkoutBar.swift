@@ -15,7 +15,7 @@ struct MiniWorkoutBar: View {
                     Group {
                         if let name = model.currentExerciseName { Text(verbatim: name) } else { Text("workout.mini.title") }
                     }
-                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
                     Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }

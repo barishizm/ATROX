@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Conversation list: open, rename, delete one or all (P078 deletes are permanent, also on the server).
 struct CoachThreadsView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let model: CoachModel
     let close: () -> Void
     @State private var renaming: CoachThread?
@@ -84,7 +85,7 @@ struct CoachThreadsView: View {
     private func row(_ thread: CoachThread) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             if let title = thread.title, !title.isEmpty {
-                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
             } else {
                 Text("coach.threads.untitled").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             }

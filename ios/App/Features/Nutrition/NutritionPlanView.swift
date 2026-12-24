@@ -409,7 +409,7 @@ struct MacroSplit: View {
                     figure {
                         Text(verbatim: "\(parts[index].grams) g").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                             .contentTransition(.numericText(value: Double(parts[index].grams)))
-                        Text(parts[index].title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        Text(parts[index].title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)

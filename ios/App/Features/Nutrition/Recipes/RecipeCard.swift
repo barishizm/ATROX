@@ -74,6 +74,8 @@ struct RecipeCard: View {
         Label("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock.fill")
             .font(DSFont.footnote.weight(.semibold))
             .foregroundStyle(.white)
+            .lineLimit(1).fixedSize()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))

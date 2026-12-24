@@ -167,17 +167,19 @@ struct MealEstimateView: View {
         let totals = model.totals
         return VStack(spacing: Spacing.sm) {
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     Text(Int(totals.calories.rounded()), format: .number).dsHero(.number).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: totals.calories)).dsAnimation(DSMotion.state, value: totals.calories)
                     Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 MacroLine(protein: totals.proteinG, carbs: totals.carbsG, fat: totals.fatG).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("food-totals")
+            // Fixed under the list: the words stop growing before they take its room.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             PrimaryButton("nutrition.estimate.save", systemImage: "checkmark", isLoading: saving, action: save)
                 .disabled(!model.canSave).accessibilityIdentifier("food-save")
         }

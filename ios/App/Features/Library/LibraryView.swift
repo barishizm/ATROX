@@ -209,15 +209,18 @@ struct LibraryView: View {
             .accessibilityAddTraits(onAdd == nil ? [] : .isButton)
             .accessibilityAddTraits(selected ? .isSelected : [])
             Spacer(minLength: Spacing.sm)
-            Button {
-                model.toggleFavorite(item.id)
-            } label: {
-                Image(systemName: favorite ? "star.fill" : "star")
-                    .foregroundStyle(favorite ? DSColor.warning : DSColor.textTertiary)
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+            // While picking at the largest text the name needs its place.
+            if !(selecting && typeSize.isAccessibilitySize) {
+                Button {
+                    model.toggleFavorite(item.id)
+                } label: {
+                    Image(systemName: favorite ? "star.fill" : "star")
+                        .foregroundStyle(favorite ? DSColor.warning : DSColor.textTertiary)
+                        .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("library-row-\(item.id)")

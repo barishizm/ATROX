@@ -333,6 +333,8 @@ struct CoachChatView: View {
             )
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
+        // A bubble of fixed width over the page: larger, its words would be cut off.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: 280, alignment: .leading)
         .dsSurface(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))

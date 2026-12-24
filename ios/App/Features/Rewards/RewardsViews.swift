@@ -219,7 +219,7 @@ private struct GoalRing: View {
             .frame(width: 50, height: 50)
             .symbolEffect(.bounce, value: done)
             Text(kind.title).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .lineLimit(1).minimumScaleFactor(0.5)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -243,7 +243,7 @@ struct RewardsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    HStack(alignment: .bottom, spacing: Spacing.sm) {
+                    AdaptiveRow(alignment: .bottom, spacing: Spacing.sm) {
                         MascotView(pose: line.pose, size: 116, hopTrigger: hop, popsIn: true)
                         MascotBubble(text: line.text)
                             .padding(.bottom, 54)
@@ -277,16 +277,16 @@ struct RewardsSheet: View {
 
     private func rankCard(_ snapshot: ProgressionSnapshot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 CountUpText(to: snapshot.ledger.total, duration: 0.8) { "\($0) XP" }
                     .font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
             }
             GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.accent, height: 12)
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("rewards.rank.next \(snapshot.rank.remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             if snapshot.ledger.today > 0 {
@@ -309,7 +309,7 @@ struct RewardsSheet: View {
                 Text("rewards.streak.unit").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                 Spacer(minLength: Spacing.sm)
                 Text("rewards.streak.longest \(snapshot.longestStreak)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.5)
             }
             WeekDots(week: snapshot.week.map(\.active), spread: true)
         }

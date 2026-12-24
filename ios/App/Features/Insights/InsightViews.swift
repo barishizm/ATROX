@@ -12,7 +12,7 @@ struct InsightCardView: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Image(systemName: item.icon).font(DSFont.headline).foregroundStyle(DSColor.accent).accessibilityHidden(true)
                         Text(verbatim: item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)

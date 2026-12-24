@@ -62,7 +62,7 @@ struct HowItWorksView: View {
             VStack(spacing: Spacing.sm) {
                 ForEach(Self.steps) { step in
                     Card {
-                        HStack(alignment: .top, spacing: Spacing.md) {
+                        AdaptiveRow(alignment: .top, spacing: Spacing.md) {
                             ZStack {
                                 Circle().fill(DSColor.accent.opacity(0.15)).frame(width: 44, height: 44)
                                 Image(systemName: step.icon).foregroundStyle(DSColor.accent)

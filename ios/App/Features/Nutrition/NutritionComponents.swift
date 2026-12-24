@@ -171,6 +171,7 @@ struct MacroLine: View {
             Text(verbatim: "·")
             pair("nutrition.macro.short.fat", fat)
         }
+        .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
     }

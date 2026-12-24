@@ -201,7 +201,7 @@ struct BodyStepView: View {
             Haptics.play(.selection)
             withMotion(DSMotion.state) { model.setUnitSystem(system) }
         } label: {
-            Text(verbatim: title).font(DSFont.subheadline.weight(.semibold))
+            Text(verbatim: title).font(DSFont.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)

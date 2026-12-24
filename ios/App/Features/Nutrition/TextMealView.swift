@@ -74,6 +74,8 @@ struct TextMealView: View {
             }
             .padding(Spacing.sm)
         }
+        // Page, field and keyboard share one screen that does not scroll.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var micButton: some View {

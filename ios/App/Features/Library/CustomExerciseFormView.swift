@@ -27,6 +27,8 @@ struct CustomExerciseFormView: View {
                             Text(equipmentKey(raw)).tag(Optional(raw))
                         }
                     }
+                    // The system cuts a long choice off instead of wrapping it.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("custom-equipment")
                 }
                 Section {
@@ -63,6 +65,7 @@ struct CustomExerciseFormView: View {
                             Text(LocalizedStringKey.dynamic("exercise.load.\(raw)")).tag(raw)
                         }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("custom-load")
                 } footer: {
                     Text("custom.form.load.footer")

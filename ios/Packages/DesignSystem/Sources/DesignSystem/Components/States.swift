@@ -10,6 +10,14 @@ private struct StateLayout: View {
     let action: (@MainActor () -> Void)?
 
     var body: some View {
+        // At the largest text a long message does not fit beside a page's own bars; it scrolls instead of being cut.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: Spacing.md) {
             Image(systemName: systemImage)
                 .font(DSFont.icon(.huge))

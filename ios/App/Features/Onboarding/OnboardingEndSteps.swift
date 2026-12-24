@@ -195,7 +195,7 @@ struct KeepProgressView: View {
     }
 
     private func reason(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+        AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.md) {
             Image(systemName: symbol).foregroundStyle(DSColor.accent).frame(width: 28).accessibilityHidden(true)
             Text(text).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
         }

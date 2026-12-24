@@ -111,6 +111,7 @@ struct AddSetSheet: View {
             Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary).padding(.bottom, Spacing.sm)
             field(isTimed ? "workout.field.seconds" : "addset.reps", text: $repsText, keyboard: .numberPad, which: .reps)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.md)
     }
 
@@ -164,11 +165,13 @@ struct AddSetSheet: View {
     static func stopIndex(_ value: Double) -> Int { min(max(Int((value * 2).rounded()), 0), stops.count - 1) }
 
     private var tagRow: some View {
-        HStack(spacing: Spacing.sm) {
-            Text("addset.tag").font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).fixedSize()
-            tagButton(nil)
-            ForEach(SetTag.allCases, id: \.self) { tagButton($0) }
-            Spacer(minLength: 0)
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+            Text("addset.tag").font(DSFont.body).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Spacing.sm) {
+                tagButton(nil)
+                ForEach(SetTag.allCases, id: \.self) { tagButton($0) }
+                Spacer(minLength: 0)
+            }
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.md)
     }
@@ -247,6 +250,8 @@ private struct RirSlider: View {
                     Text(verbatim: Self.label(stops[i]))
                         .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                         .fixedSize()
+                        // Half a stop apart at the end: larger labels would lie on each other.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .position(x: x(i), y: 10)
                 }
                 Capsule()

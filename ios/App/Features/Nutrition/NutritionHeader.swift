@@ -29,8 +29,9 @@ struct NutritionHeader<Options: View>: View {
         HStack(spacing: Spacing.sm) {
             ViewThatFits(in: .horizontal) {
                 title.lineLimit(1)
-                shortTitle.lineLimit(1)
-                shortTitle.lineLimit(1).minimumScaleFactor(0.5)
+                // Shortened for the eye only.
+                shortTitle.lineLimit(1).accessibilityLabel(title)
+                shortTitle.lineLimit(1).minimumScaleFactor(0.5).accessibilityLabel(title)
             }
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)

@@ -30,10 +30,10 @@ struct AnalysisCard<Accessory: View, Content: View>: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .center, spacing: Spacing.sm) {
+                AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                     Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Spacing.sm)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     accessory()
                 }
                 content()

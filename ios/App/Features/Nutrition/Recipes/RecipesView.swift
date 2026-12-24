@@ -13,7 +13,8 @@ struct RecipesView: View {
     @State private var editing = false
     @State private var fixingFood = false
 
-    private let columns = [GridItem(.flexible(), spacing: Spacing.md), GridItem(.flexible(), spacing: Spacing.md)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: typeSize.isAccessibilitySize ? 1 : 2) }
 
     var body: some View {
         ScrollView {

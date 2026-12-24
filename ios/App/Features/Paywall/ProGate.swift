@@ -9,13 +9,13 @@ struct LockedFeatureCard: View {
 
     var body: some View {
         Button { showsPaywall = true } label: {
-            HStack(spacing: Spacing.sm) {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Image(systemName: "lock.fill").foregroundStyle(DSColor.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(Self.title(feature)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     Text(Self.detail(feature)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
-                Spacer(minLength: Spacing.sm)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text("paywall.seePro").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
             }
             .padding(Spacing.md)

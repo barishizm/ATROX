@@ -134,16 +134,16 @@ private struct E1RMCard: View {
         if isLocked {
             if hasProContent { LockedFeatureCard(feature: .forecast) }
         } else {
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text("progress.forecast.row").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: Spacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 let value = model.progress?.forecast.last.map { model.weightText($0.e1rmKg) }
                 Text(verbatim: value ?? LocalizedText.text("progress.forecast.none", locale: model.locale))
                     .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
             }
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
-            .overlay(Capsule().stroke(DSColor.separator, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).stroke(DSColor.separator, lineWidth: 1))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("progress-forecast")
         }

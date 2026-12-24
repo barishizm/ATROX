@@ -189,6 +189,8 @@ struct AddFoodView: View {
                 }
             Text(title).font(DSFont.footnote).foregroundStyle(selected ? DSColor.textPrimary : DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
+        // Five tiles share the width of the phone.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
         .contentShape(Rectangle())
