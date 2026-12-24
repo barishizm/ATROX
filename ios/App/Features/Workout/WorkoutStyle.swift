@@ -249,16 +249,24 @@ struct WorkoutFigure: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // The largest text stacks the figures, so each reads as one line: "4 exercises".
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm))
-            : AnyLayout(VStackLayout(alignment: alignment, spacing: Spacing.xxs))
-        layout {
-            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .contentTransition(.numericText())
-            Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // The largest text stacks the figures, so each reads as one line where it fits: "4 exercises".
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) { parts }
+                    VStack(alignment: alignment, spacing: Spacing.xxs) { parts }
+                }
+            } else {
+                VStack(alignment: alignment, spacing: Spacing.xxs) { parts }
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var parts: some View {
+        Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+            .contentTransition(.numericText())
+        Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
 }
 

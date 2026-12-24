@@ -48,11 +48,12 @@ struct AnalysisCard<Accessory: View, Content: View>: View {
 struct ChipMenu<Items: View>: View {
     let label: Text
     @ViewBuilder var items: () -> Items
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Menu { items() } label: {
             HStack(spacing: Spacing.xxs) {
-                label.lineLimit(1)
+                label.lineLimit(typeSize.isAccessibilitySize ? 3 : 1).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
             }
             .font(DSFont.footnote.weight(.semibold))

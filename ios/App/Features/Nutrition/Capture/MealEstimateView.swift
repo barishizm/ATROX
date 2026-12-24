@@ -106,16 +106,23 @@ struct MealEstimateView: View {
 
     // MARK: Result
 
+    private var mealPicker: some View {
+        Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
+            .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
+    }
+
+    private var timePicker: some View {
+        DatePicker("nutrition.editor.time", selection: $model.eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+    }
+
     @ViewBuilder private var result: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             TextField("nutrition.editor.name", text: $model.mealName, axis: .vertical).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .textLimit(TextLimit.food, $model.mealName)
                 .accessibilityIdentifier("food-name-field")
-            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
-                Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
-                    .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                DatePicker("nutrition.editor.time", selection: $model.eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) { mealPicker; Spacer(minLength: 0); timePicker }
+                VStack(alignment: .leading, spacing: Spacing.sm) { mealPicker; timePicker }
             }
             // Both are the system's own fields, which leave the page instead of wrapping.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
