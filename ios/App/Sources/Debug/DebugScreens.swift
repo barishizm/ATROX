@@ -121,18 +121,13 @@ struct DebugScreens {
         if let page, let route = routes[page] { return workout.push(route) }
         guard let routine = await firstRoutine() else { return }
         let day = routine.days.first
-        if page == "live-rest", let day { return await restAfterTwoSets(routine: routine, day: day.id) }
-        if page == "live-keypad", let day {
-            await restAfterTwoSets(routine: routine, day: day.id)
-            if let model = presenter.model, let id = model.currentSetId { await model.beginEditing(id, field: .weight) }
-            return
+        if page == "live-rest" || page == "live-keypad", let day {
+            return await restAfterTwoSets(routine: routine, day: day.id, keypad: page == "live-keypad")
         }
         switch page {
         case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
-        case "detail":
-            for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
-            if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
+        case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
         case "goals": await setTwoGoals()
         case "live":
             for _ in 0..<60 where DebugShowcase.isOn && container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
@@ -152,7 +147,7 @@ struct DebugScreens {
 
     /// Two sets done and the rest running, with the weights the history suggests.
     @MainActor
-    private func restAfterTwoSets(routine: RoutineSnapshot, day: UUID) async {
+    private func restAfterTwoSets(routine: RoutineSnapshot, day: UUID, keypad: Bool) async {
         for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
         await presenter.start(routineId: routine.id, dayId: day, container: container)
         for _ in 0..<2 {
@@ -160,6 +155,7 @@ struct DebugScreens {
             if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
         }
         await declinePrimer()
+        if keypad, let model = presenter.model, let id = model.currentSetId { await model.beginEditing(id, field: .weight) }
     }
 
     @MainActor
@@ -297,7 +293,9 @@ struct DebugScreens {
         return all.first { $0.name.hasPrefix("Upper") } ?? all.first
     }
 
+    @MainActor
     private func newestWorkout() async -> UUID? {
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
         guard let store = container.modelContainer, let user = await container.currentUser() else { return nil }
         return try? await SwiftDataWorkoutRepository(modelContainer: store).finishedWorkouts(userId: user.id, before: nil, limit: 1).first?.id
     }
