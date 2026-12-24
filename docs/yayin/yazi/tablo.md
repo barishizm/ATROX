@@ -14,12 +14,12 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | Giriş | 8 | 200 → 185 | 209 → 178 | 3 → 1 | 3 → 0 |
 | Kurulum | 17 | 527 → 408 | 624 → 479 | 7 → 6 | 5 → 3 |
 | Antrenman | 32 | 1196 → 1163 | 1254 → 1193 | 6 → 2 | 6 → 1 |
-| Kalori ve tarifler | 30 | 1363 → 1320 | 1584 → 1498 | 28 → 18 | 29 → 19 |
+| Kalori ve tarifler | 30 | 1363 → 1321 | 1584 → 1498 | 28 → 18 | 29 → 19 |
 | Analiz | 14 | 582 → 500 | 621 → 544 | 13 → 3 | 14 → 3 |
-| Koç | 6 | 241 → 237 | 297 → 299 | 9 | 6 → 7 |
-| Profil | 30 | 1354 → 1221 | 1533 → 1343 | 32 → 24 | 33 → 25 |
+| Koç | 6 | 241 | 297 → 308 | 9 | 6 → 7 |
+| Profil | 30 | 1354 → 1222 | 1533 → 1343 | 32 → 24 | 33 → 25 |
 | Özet hikâyesi | 2 | 18 → 8 | 18 → 8 | 0 | 0 |
-| **Toplam** | 139 | 5481 → 5042 | 6140 → 5542 | 98 → 63 | 96 → 58 |
+| **Toplam** | 139 | 5481 → 5048 | 6140 → 5551 | 98 → 63 | 96 → 58 |
 
 ## Giriş
 
@@ -100,7 +100,7 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | capture-barcode | 20 → 14 | 28 → 19 | 0 | 1 → 0 | 12 → 10 |
 | capture-estimate | 35 | 34 → 35 | 0 | 0 | 12 → 10 |
 | capture-photo | 20 → 17 | 29 → 20 | 1 → 0 | 1 → 0 | 12 → 10 |
-| nutrition | 36 → 37 | 34 → 35 | 0 | 0 | 13 → 11 |
+| nutrition | 36 → 38 | 34 → 35 | 0 | 0 | 13 → 11 |
 | nutrition-1 | 19 → 20 | 18 | 0 | 0 | 13 → 11 |
 | nutrition-addfood | 63 → 62 | 58 | 0 | 0 | 14 → 10 |
 | nutrition-calendar | 60 | 59 → 58 | 0 | 0 | 4 |
@@ -154,7 +154,7 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | coach | 39 | 50 | 2 | 1 | 20 → 8 |
 | coach-attach | 15 → 14 | 15 → 14 | 0 | 0 | 20 → 8 |
 | coach-consent-1 | 123 → 125 | 146 → 159 | 6 | 4 → 5 | 9 → 6 |
-| coach-declined | 27 → 22 | 36 → 27 | 1 | 1 | 9 → 6 |
+| coach-declined | 27 → 26 | 36 | 1 | 1 | 9 → 6 |
 | coach-empty | 24 → 26 | 33 → 34 | 0 | 0 | 20 → 8 |
 | coach-threads | 13 → 11 | 17 → 15 | 0 | 0 | 2 |
 
@@ -180,7 +180,7 @@ oynamasıdır. Metnin gerçekte ne kadar kısaldığını `rapor.md`'deki katalo
 | profile-measurements | 48 → 33 | 49 → 35 | 1 → 0 | 1 → 0 | 3 → 2 |
 | profile-milestone | 25 | 24 → 25 | 0 | 0 | 21 → 13 |
 | profile-paywall | 50 → 61 | 60 → 67 | 0 → 2 | 1 | 13 → 11 |
-| profile-paywall-1 | 69 → 95 | 77 → 114 | 0 → 3 | 0 → 3 | 13 → 11 |
+| profile-paywall-1 | 69 → 96 | 77 → 114 | 0 → 3 | 0 → 3 | 13 → 11 |
 | profile-paywall-coach | 45 → 54 | 53 → 64 | 0 → 1 | 0 → 1 | 13 → 11 |
 | profile-people | 26 → 15 | 28 → 15 | 1 → 0 | 1 → 0 | 2 |
 | profile-privacy | 47 → 46 | 55 → 54 | 2 | 2 | 7 → 5 |
