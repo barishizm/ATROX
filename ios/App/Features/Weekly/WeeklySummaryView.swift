@@ -66,6 +66,7 @@ struct WeeklySummaryView: View {
                 Label { Text(verbatim: week.title) } icon: { Image(systemName: "calendar") }
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .frame(minHeight: HitTarget.minimum)
                     // Room for the share button on the right.
                     .padding(.horizontal, HitTarget.minimum + Spacing.md)
@@ -176,7 +177,7 @@ private struct StoryCardView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Spacer(minLength: 0)
             Label { Text(verbatim: card.title) } icon: { Image(systemName: card.icon).foregroundStyle(DSColor.highlight) }
-                .font(DSFont.headline).foregroundStyle(.white)
+                .font(DSFont.headline).foregroundStyle(.white).lineLimit(3).minimumScaleFactor(0.6)
             if !card.value.isEmpty {
                 Text(verbatim: card.value).dsHero(.clock).foregroundStyle(.white)
                     .minimumScaleFactor(0.35).lineLimit(1)
@@ -191,6 +192,8 @@ private struct StoryCardView: View {
                 Text(verbatim: line).font(DSFont.body).foregroundStyle(.white.opacity(0.85)).minimumScaleFactor(0.6)
             }
         }
+        // One card is one page and cannot scroll, so its words stop growing where the longest card still fits.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(Spacing.lg)
         .padding(.bottom, Spacing.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

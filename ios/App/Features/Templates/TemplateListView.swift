@@ -174,7 +174,7 @@ struct TemplateDetailView: View {
                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             Text(verbatim: template.audience.resolve(languageCode: languageCode))
                 .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-            HStack(alignment: .top, spacing: Spacing.xl) {
+            AdaptiveRow {
                 WorkoutFigure(value: "\(template.daysPerWeek)", label: "workout.figure.daysPerWeek")
                 WorkoutFigure(value: "~\(template.estimatedMinutes)", label: "workout.figure.minutes")
                 VStack(alignment: .leading, spacing: Spacing.xxs) {

@@ -19,6 +19,7 @@ struct ExerciseDetailView: View {
     /// Status and navigation bar: the picture starts behind them.
     @State private var topInset: CGFloat = 0
     @State private var isUnderBars = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isWide) private var isWide
     /// On wide windows the picture keeps to the column and the bar's buttons stand beside it.
     private var hasPhotoBehindBars: Bool { isUnderBars && !isWide }
@@ -227,7 +228,7 @@ struct ExerciseDetailView: View {
     private var yourDataSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("exercise.detail.yourData")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: Spacing.sm) {
                 stat("exercise.detail.score", scoreText)
                 stat("exercise.detail.bestSet", history?.heaviestText)
                 if history?.progress.isBodyweightOnly == true {

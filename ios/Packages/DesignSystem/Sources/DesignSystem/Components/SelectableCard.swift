@@ -14,6 +14,7 @@ public struct SelectableCard: View {
     private let indicator: Indicator
     private let action: () -> Void
     @Environment(\.dsGlassSurfaces) private var glass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         _ title: LocalizedStringKey,
@@ -45,7 +46,7 @@ public struct SelectableCard: View {
             action()
         } label: {
             HStack(spacing: Spacing.md) {
-                if let systemImage {
+                if let systemImage, !typeSize.isAccessibilitySize {
                     Image(systemName: systemImage)
                         .font(DSFont.headline)
                         .foregroundStyle(isSelected ? DSColor.accent : DSColor.textSecondary)

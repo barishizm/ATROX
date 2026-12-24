@@ -264,6 +264,7 @@ struct PhotoCard: View {
     let subtitle: String
     var badge: LocalizedStringKey?
     var titleFont = DSFont.title
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -273,9 +274,9 @@ struct PhotoCard: View {
                     .background(DSColor.accentFill, in: Capsule())
             }
             Spacer(minLength: 0)
-            Text(verbatim: title).font(titleFont).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
+            Text(verbatim: title).font(titleFont).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
             if !subtitle.isEmpty {
-                Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                Text(verbatim: subtitle).font(DSFont.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             }
         }
         .padding(Spacing.md)

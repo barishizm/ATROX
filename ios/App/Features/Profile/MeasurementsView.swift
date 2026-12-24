@@ -10,6 +10,7 @@ struct MeasurementsView: View {
     @State private var showingAdd = false
     @State private var deletingWithPhotos: UUID?
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
 
     var body: some View {
@@ -74,7 +75,7 @@ struct MeasurementsView: View {
         let unit = model.weightUnit
         return Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .top) {
+                AdaptiveRow(spacing: Spacing.sm) {
                     if let latest = model.measurements.first {
                         AnalysisReadout(
                             value: unit.value(fromKilograms: latest.input.weightKg)
@@ -83,7 +84,7 @@ struct MeasurementsView: View {
                             caption: latest.input.date.formatted(.dateTime.day().month(.wide).year().locale(locale))
                         )
                     }
-                    Spacer(minLength: Spacing.sm)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                     if let change = model.weightChangeKg { changeChip(change) }
                 }
                 if model.trendPoints.count > 1 {
@@ -105,7 +106,7 @@ struct MeasurementsView: View {
         let unit = model.weightUnit
         let value = unit.value(fromKilograms: kilograms)
             .formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale))
-        return VStack(alignment: .trailing, spacing: Spacing.xxs) {
+        return VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xxs) {
                 Image(systemName: kilograms > 0.05 ? "arrow.up.right" : (kilograms < -0.05 ? "arrow.down.right" : "arrow.right"))
                     .font(DSFont.icon(.small, weight: .bold)).accessibilityHidden(true)

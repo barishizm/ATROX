@@ -71,9 +71,10 @@ struct AboutView: View {
     private func infoRow(_ title: LocalizedStringKey, systemImage: String, value: Text) -> some View {
         HStack(spacing: Spacing.md) {
             ProfileIcon(systemImage: systemImage, tint: DSColor.textSecondary)
-            Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-            Spacer(minLength: Spacing.sm)
-            value.font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
+                value.font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            }
         }
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: HitTarget.button)

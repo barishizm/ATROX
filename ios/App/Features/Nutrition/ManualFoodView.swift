@@ -73,6 +73,8 @@ struct ManualFoodView: View {
                     Picker("nutrition.editor.meal", selection: $meal) {
                         ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
                     }
+                    // The system cuts the chosen meal off instead of wrapping it.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     DatePicker("nutrition.editor.time", selection: $eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 }
                 Section {

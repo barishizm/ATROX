@@ -187,9 +187,10 @@ private struct ResumeWorkoutButton: View {
 /// "5 exercises | 18 sets | 64 min" as three large numbers.
 struct DayFigures: View {
     let day: RoutineDaySnapshot
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Spacing.lg) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.lg) {
             WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
             rule
             WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
@@ -198,8 +199,8 @@ struct DayFigures: View {
         }
     }
 
-    private var rule: some View {
-        Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true)
+    @ViewBuilder private var rule: some View {
+        if !typeSize.isAccessibilitySize { Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true) }
     }
 }
 
@@ -270,7 +271,7 @@ struct DayExercises: View {
     @ViewBuilder private func target(of exercise: RoutineExerciseSnapshot) -> some View {
         if let target = targets[exercise.id] {
             Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .lineLimit(1).fixedSize()
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 .accessibilityLabel(Text("workout.target.value \(target)"))
         }
     }

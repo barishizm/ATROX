@@ -233,7 +233,7 @@ struct ActiveWorkoutView: View {
                     .overlay(alignment: .bottomTrailing) { doneMark(card) }
                 }
                 Text(verbatim: card.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2).textCase(nil).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 exerciseMenu(card)
             }

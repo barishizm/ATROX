@@ -145,7 +145,7 @@ struct SocialJoinCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .top, spacing: Spacing.md) {
+            AdaptiveRow(spacing: Spacing.md) {
                 Image(systemName: "person.2.fill")
                     .font(DSFont.icon(.regular))
                     .foregroundStyle(DSColor.accent)

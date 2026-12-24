@@ -5,6 +5,10 @@ struct DSButtonStyle: ButtonStyle {
     let kind: Kind
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dsGlassSurfaces) private var glass
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The largest text needs the room for its words.
+    private var inset: CGFloat { typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg }
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = DSButtonShape()
@@ -13,7 +17,7 @@ struct DSButtonStyle: ButtonStyle {
                 .font(DSFont.headline)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                .padding(.horizontal, Spacing.lg)
+                .padding(.horizontal, inset)
                 .foregroundStyle(kind == .primary ? DSColor.onAccent : Color.white)
                 .glassEffect(
                     kind == .primary ? Glass.regular.tint(DSColor.accentFill).interactive() : Glass.regular.tint(dsGlassDim).interactive(),
@@ -31,7 +35,7 @@ struct DSButtonStyle: ButtonStyle {
             .font(DSFont.headline)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .padding(.horizontal, Spacing.lg)
+            .padding(.horizontal, inset)
             .foregroundStyle(kind == .primary ? DSColor.onAccent : DSColor.textPrimary)
             .modifier(ButtonGround(isPrimary: kind == .primary, shape: shape))
             .opacity(isEnabled ? 1 : 0.4)

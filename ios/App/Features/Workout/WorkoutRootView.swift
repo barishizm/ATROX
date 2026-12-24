@@ -149,6 +149,8 @@ struct WorkoutRootView: View {
                 .environment(\.colorScheme, besidePhoto)
             }
         }
+        // A bar, like the system's: past this size the day, the streak and the tabs no longer fit beside each other.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.

@@ -189,7 +189,7 @@ struct LibraryView: View {
                     .font(DSFont.icon(.large, weight: .regular))
                     .accessibilityHidden(true)
             }
-            ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
+            if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md) }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name(languageCode: model.languageCode))
                     .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)

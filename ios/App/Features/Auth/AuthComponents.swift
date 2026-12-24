@@ -214,10 +214,11 @@ struct AppleSignInButton: View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "apple.logo").accessibilityHidden(true)
-                Text("auth.apple.continue")
+                Text("auth.apple.continue").lineLimit(1).minimumScaleFactor(0.5)
             }
             .font(DSFont.icon(.regular))
             .foregroundStyle(foreground)
+            .padding(.horizontal, Spacing.sm)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(background, in: DSButtonShape())
         }

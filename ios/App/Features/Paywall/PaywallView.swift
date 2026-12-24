@@ -223,6 +223,8 @@ struct PaywallView: View {
             .font(DSFont.footnote)
             .multilineTextAlignment(.center)
         }
+        // Fixed under the page: larger than this it covers what is offered. The same terms stand in the page at full size.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     static func text(for message: PaywallModel.Message) -> LocalizedStringKey {

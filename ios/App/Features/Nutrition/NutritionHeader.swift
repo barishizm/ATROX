@@ -67,7 +67,8 @@ struct NutritionTabPicker: View {
         HStack(spacing: 0) {
             ForEach(NutritionTab.allCases) { tab in
                 Button { withMotion(DSMotion.move) { selection = tab } } label: {
-                    Text(tab.titleKey).font(DSFont.headline)
+                    Text(tab.titleKey).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {

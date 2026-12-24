@@ -54,7 +54,7 @@ struct NutritionStreakSheet: View {
     }
 
     private var summary: some View {
-        HStack(spacing: Spacing.md) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.md) {
             stat(value: current, title: "nutrition.streak.current", symbol: "flame.fill", tint: DSColor.highlight)
             stat(value: StreakHistory.longest(runs), title: "nutrition.streak.longest", symbol: "trophy.fill", tint: DSColor.highlight)
             stat(value: trackedDays.count, title: "nutrition.streak.total", symbol: "checkmark.circle.fill", tint: DSColor.success)
@@ -74,7 +74,7 @@ struct NutritionStreakSheet: View {
     }
 
     private var legend: some View {
-        HStack(spacing: Spacing.md) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.md) {
             legendItem(color: DSColor.highlight, filled: true, "nutrition.streak.legend.logged")
             legendItem(color: DSColor.error, filled: false, "nutrition.streak.legend.broken")
         }

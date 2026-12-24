@@ -112,6 +112,8 @@ struct RecipeCookingView: View {
                     .accessibilityIdentifier("recipe-cooking-next")
             }
         }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
     }
 

@@ -113,8 +113,9 @@ struct WorkoutSummaryView: View {
             PrimaryButton("summary.done", isLoading: isSaving) { save(then: done) }
             .accessibilityIdentifier("summary-done")
         }
-        // Two short words side by side: at the largest text they shrink instead of breaking in the middle.
+        // A bar with two short words side by side: they grow up to a point and never break in the middle.
         .lineLimit(1).minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
         .frame(maxWidth: Self.column).frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm + 4)
@@ -155,7 +156,7 @@ struct WorkoutSummaryView: View {
                     Text(same.text).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            HStack(alignment: .top, spacing: Spacing.md) {
+            AdaptiveRow(spacing: Spacing.md) {
                 figure(model.durationText, "summary.duration")
                 figure("\(model.summary.setCount)", "summary.sets")
                 figure("\(model.summary.exerciseCount)", "summary.exercises")
@@ -253,6 +254,8 @@ struct WorkoutSummaryView: View {
                     .accessibilityIdentifier("summary-feeling-\(value)")
                 }
             }
+            // Five stars are one line; larger they are wider than the phone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 

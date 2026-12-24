@@ -5,6 +5,7 @@ import SwiftUI
 /// Today's water: a tank that fills toward the goal, and one centred row of cup sizes that log with a tap.
 struct WaterCard: View {
     let model: NutritionModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(\.diaryTint) private var tint
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -129,9 +130,13 @@ struct WaterCard: View {
                 .frame(width: 52, height: 52)
                 .background(done ? DSColor.success : DSColor.surfaceRaised, in: Circle())
                 .accessibilityHidden(true)
-                Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
-                Text(verbatim: label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1, reservesSpace: typeSize.isAccessibilitySize).minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                Text(verbatim: label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             }
+            // Four cups share the width of the page.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

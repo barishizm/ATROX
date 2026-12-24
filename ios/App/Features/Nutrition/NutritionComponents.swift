@@ -125,17 +125,20 @@ struct NumberField: View {
     @Environment(\.locale) private var locale
     @State private var text = ""
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack {
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
             Text(title).foregroundStyle(DSColor.textPrimary).accessibilityHidden(true)
-            Spacer()
-            TextField("0", text: $text)
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($focused)
-                .frame(maxWidth: 90)
-                .accessibilityLabel(Text(title))
-                .onChange(of: text) { if focused { value = typed } }
-            Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                TextField("0", text: $text)
+                    .keyboardType(.decimalPad).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing).focused($focused)
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 90)
+                    .accessibilityLabel(Text(title))
+                    .onChange(of: text) { if focused { value = typed } }
+                Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+            }
         }
         .onAppear { text = Self.format(value, locale: locale) }
         // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once. Not in a field just

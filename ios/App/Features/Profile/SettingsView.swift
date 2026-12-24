@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var makesFile = false
     @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var unsyncedCount = 0
 
     var body: some View {
@@ -97,7 +98,8 @@ struct SettingsView: View {
                     if container.isGuest {
                         Text("guest.settings.none").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                     } else if let email = model.email {
-                        Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
                     } else {
                         Text(verbatim: "—").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                     }

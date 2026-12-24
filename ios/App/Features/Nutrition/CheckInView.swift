@@ -95,6 +95,8 @@ struct CheckInView: View {
                             .contentTransition(.numericText(value: Double(result.plan.values.calories)))
                         Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("nutrition.checkin.oldnew \(old) \(result.plan.values.calories)"))
                     Text(reason(result)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)

@@ -195,7 +195,7 @@ struct WorkoutDetailView: View {
                         Text("history.told.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        HStack(alignment: .top, spacing: Spacing.xl) {
+                        AdaptiveRow {
                             WorkoutFigure(value: model.durationText, label: "summary.duration")
                             WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
                         }

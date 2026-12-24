@@ -115,7 +115,7 @@ struct ExerciseHistoryView: View {
     private func summary(_ model: ExerciseHistoryModel) -> some View {
         let unit = model.metric.hasWeightUnit ? model.context.unit.symbol : ""
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .top, spacing: Spacing.xl) {
+            AdaptiveRow {
                 figure("exprogress.current", value: model.currentValue, unit: unit, signed: false)
                 figure("exprogress.difference", value: model.difference, unit: unit, signed: true)
             }

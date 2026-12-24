@@ -183,7 +183,7 @@ private struct WeightJourney: View {
                 .dsAnimation(DSMotion.draw, value: share)
             }
             .frame(height: 8)
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text("nutrition.plan.journey.start \(text(startKg))")
                 Spacer(minLength: Spacing.sm)
                 Text("nutrition.plan.journey.now \(text(flow.weightKg))").foregroundStyle(DSColor.textPrimary)
@@ -339,6 +339,9 @@ struct PaceDial: View {
                 }
                 Text("nutrition.plan.dial.gain").frame(maxWidth: .infinity, alignment: .trailing)
             }
+            // The three words stand under the ends and the middle of the dial.
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
@@ -379,6 +382,7 @@ struct PaceDial: View {
 /// Protein, carbohydrates and fat: one bar cut into three, with the grams under it.
 struct MacroSplit: View {
     let values: NutritionTargetValues
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var parts: [(title: LocalizedStringKey, grams: Int, kcal: Double, color: Color)] {
         [
@@ -400,9 +404,9 @@ struct MacroSplit: View {
             }
             .frame(height: 8)
             .accessibilityHidden(true)
-            HStack(alignment: .top) {
+            AdaptiveRow(spacing: Spacing.sm) {
                 ForEach(parts.indices, id: \.self) { index in
-                    VStack(alignment: .leading, spacing: 0) {
+                    figure {
                         Text(verbatim: "\(parts[index].grams) g").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                             .contentTransition(.numericText(value: Double(parts[index].grams)))
                         Text(parts[index].title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -413,6 +417,13 @@ struct MacroSplit: View {
             }
         }
         .dsAnimation(DSMotion.move, value: values)
+    }
+
+    /// Grams over their name; in one line with it where the three stand under each other.
+    private func figure(@ViewBuilder _ content: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        return layout { content() }
     }
 }
 

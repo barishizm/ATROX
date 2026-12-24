@@ -8,7 +8,7 @@ Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.m
 
 **Night gym.** (Since 22 December 2026, decision B11; it replaces "an athlete's logbook" and 16b/16d.) A dark room, one cool lamp
 from the left, one warm lamp from the right. A photograph opens every page that is about a training day; under it the
-numbers stand large, in condensed black type, on graphite surfaces that catch light on their upper edge. One blue button
+numbers stand first, in plain SF Pro, on graphite surfaces that catch light on their upper edge. One blue button
 glows: the next thing to do.
 
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
@@ -57,7 +57,8 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | `Radius` | 10, 14, 16, 24, 32, continuous | field 10, button up to 14, control 16, card 24, hero and sheet 32 |
 | `DSButtonShape` | corner = a quarter of the height, at most 14 | every button, chip and switch; capsules only for bars and badges |
 | `HitTarget` | 44 minimum, 54 button | nothing tappable is smaller than 44 × 44 |
-| `DSFont` | text styles only, numbers condensed and monospaced | `dsHero` once per screen: the number or name the screen is about |
+| `DSFont` | text 20, 17, 15, 13, 11; numbers 28, 20, 15 (at the default text size) | every text; SwiftLint (`free_font`) refuses a font named anywhere else |
+| `DSHero` | title 28, number 40, stage 56, clock 88 | `dsHero` once per screen: the number or name the screen is about |
 | `DSColor` | `Palette`, AA tested | see below |
 | `DSMotion` | five curves | see Motion |
 | `Haptics` | by meaning | see Haptics |
@@ -69,8 +70,18 @@ Calories has its own set (16a), the 1RM chart is purple (16c); both stay on thei
 **Surfaces.** Black first, then the photograph, then cards. A card holds one thing: an exercise, a figure, a list. Never a card in
 a card.
 
-**Text.** Titles and numbers condensed, sentences not. No label over a title. Nothing under 11 pt. Turkish is the longest
-language here: design with it.
+**Type.** (Since 24 December 2026, decision D44; compared in `yayin/yazi/secenekler.md`.) One family, SF Pro at its normal width,
+semibold for names and bold for numbers; no condensed, heavy or black cut. Sizes come from the system text styles and follow
+Dynamic Type; nothing is under 11 pt. What is read at arm's length between sets (weight, repetitions, rest) keeps the size it had or
+is larger than the text around it. Labels are written like a sentence, never in capitals.
+
+**Large text.** From the first accessibility size on, columns become rows (`AdaptiveRow`, `WorkoutFigure`) and pictures in lists
+step aside. Bars, tabs and pages that cannot scroll stop growing at `accessibility1` or `accessibility2`; everything that scrolls grows to the end.
+
+**Copy.** A clear title has nothing under it. A sentence stays only when it changes what the person does next; an explanation goes
+behind "ⓘ" or to the page that is about it. Buttons have one to three words, titles one line, an empty page says what to do.
+Consent, prices, health warnings and deletion keep every word they need. Turkish and English are each written on their own; Turkish is
+usually the longer one, so it is the one to check for room.
 
 ## Motion
 
