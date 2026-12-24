@@ -89,7 +89,10 @@ struct FirstProgramView: View {
                         count.lineLimit(1)
                     }
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        HStack(spacing: Spacing.sm) { weekday; name }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Spacing.sm) { weekday; name }
+                            VStack(alignment: .leading, spacing: 0) { weekday; name }
+                        }
                         count
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

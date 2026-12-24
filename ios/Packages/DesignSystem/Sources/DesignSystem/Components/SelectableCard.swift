@@ -45,7 +45,7 @@ public struct SelectableCard: View {
             Haptics.play(.selection)
             action()
         } label: {
-            HStack(spacing: Spacing.md) {
+            HStack(spacing: typeSize.isAccessibilitySize ? Spacing.xs : Spacing.md) {
                 if let systemImage, !typeSize.isAccessibilitySize {
                     Image(systemName: systemImage)
                         .font(DSFont.headline)
@@ -64,6 +64,8 @@ public struct SelectableCard: View {
                 Image(systemName: indicatorName)
                     .foregroundStyle(isSelected ? DSColor.accent : DSColor.textTertiary)
                     .accessibilityHidden(true)
+                    // The largest text needs the width for the words.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)

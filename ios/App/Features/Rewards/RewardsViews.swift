@@ -186,7 +186,7 @@ struct DailyGoalsRow: View {
     let goals: DailyGoals
 
     var body: some View {
-        HStack(spacing: Spacing.sm) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
             ForEach(ProgressionChange.Goal.allCases, id: \.self) { goal in
                 GoalRing(kind: DailyGoalKind(goal), goals: goals)
             }
@@ -197,10 +197,13 @@ struct DailyGoalsRow: View {
 private struct GoalRing: View {
     let kind: DailyGoalKind
     let goals: DailyGoals
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let done = kind.isDone(goals)
-        VStack(spacing: Spacing.xs) {
+        // Three names do not fit side by side at the largest text: there each goal is a row, with its name beside the ring.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: Spacing.md)) : AnyLayout(VStackLayout(spacing: Spacing.xs))
+        layout {
             ZStack {
                 Circle().stroke(kind.tint.opacity(0.18), lineWidth: 5)
                 Circle()
@@ -217,11 +220,12 @@ private struct GoalRing: View {
                     .dsAnimation(DSMotion.celebrate, value: done)
             }
             .frame(width: 50, height: 50)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .symbolEffect(.bounce, value: done)
             Text(kind.title).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.5)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(kind.title))
         .accessibilityValue(Text(done ? "rewards.goal.done" : "rewards.goal.open"))

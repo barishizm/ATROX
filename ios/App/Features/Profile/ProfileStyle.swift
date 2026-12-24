@@ -35,6 +35,7 @@ struct ProfileIcon: View {
     var body: some View {
         Image(systemName: systemImage)
             .font(DSFont.icon(.small))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(tint)
             .frame(width: 30, height: 30)
             .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
@@ -69,7 +70,8 @@ struct ProfileRowLabel<Trailing: View>: View {
         // At the largest text the value goes under the title instead of breaking letter by letter beside it.
         let isLarge = typeSize.isAccessibilitySize
         HStack(spacing: Spacing.md) {
-            ProfileIcon(systemImage: systemImage, tint: tint)
+            // The largest text needs the width for the words.
+            if !isLarge { ProfileIcon(systemImage: systemImage, tint: tint) }
             VStack(alignment: .leading, spacing: 2) {
                 title.font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 if let subtitle { subtitle.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }

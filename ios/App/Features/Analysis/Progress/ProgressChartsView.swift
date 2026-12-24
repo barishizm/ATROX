@@ -183,7 +183,7 @@ private struct PaceFooter: View {
                 Text("progress.pace.unknown").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             case .faster, .onTrack, .slower:
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
                     Text(headline).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
