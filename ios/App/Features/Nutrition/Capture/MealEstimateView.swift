@@ -95,7 +95,7 @@ struct MealEstimateView: View {
                 ProgressView()
                 Text("nutrition.analyzing").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
-            Text("nutrition.analyzing.detail").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            Text("nutrition.analyzing.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             SecondaryButton(photo == nil ? "nutrition.error.edit" : "camera.retake", systemImage: "arrow.counterclockwise") { onAgain() }
                 .accessibilityIdentifier("estimate-again")
         }
@@ -106,17 +106,26 @@ struct MealEstimateView: View {
 
     // MARK: Result
 
+    private var mealPicker: some View {
+        Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
+            .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
+    }
+
+    private var timePicker: some View {
+        DatePicker("nutrition.editor.time", selection: $model.eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+    }
+
     @ViewBuilder private var result: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             TextField("nutrition.editor.name", text: $model.mealName, axis: .vertical).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .textLimit(TextLimit.food, $model.mealName)
                 .accessibilityIdentifier("food-name-field")
-            HStack {
-                Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
-                    .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
-                Spacer(minLength: Spacing.sm)
-                DatePicker("nutrition.editor.time", selection: $model.eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) { mealPicker; Spacer(minLength: 0); timePicker }
+                VStack(alignment: .leading, spacing: Spacing.sm) { mealPicker; timePicker }
             }
+            // Both are the system's own fields, which leave the page instead of wrapping.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         VStack(spacing: Spacing.sm) {
             ForEach(model.items) { item in
@@ -127,7 +136,7 @@ struct MealEstimateView: View {
             }
             if let removed = model.removed {
                 HStack {
-                    Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                    Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).lineLimit(1)
                     Spacer()
                     Button("workout.undo") { withMotion(DSMotion.move) { model.putBack() } }
                         .font(DSFont.headline).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
@@ -145,7 +154,7 @@ struct MealEstimateView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if let notes = model.notes { Label(notes, systemImage: "info.circle") }
             if photo != nil, model.remaining != 0 {
-                Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("estimate-correct")
             }
             if let error = model.correctionError {
@@ -153,7 +162,7 @@ struct MealEstimateView: View {
                     .foregroundStyle(DSColor.warning).accessibilityIdentifier("estimate-correct-failed")
                 if error == .consentRequired {
                     Button("nutrition.error.consent.again") { Task { await onAgreeAgain(); retry() } }
-                        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
                 }
             }
             if let remaining = model.remaining, let limit = model.limit { Text("nutrition.estimate.left \(remaining) \(limit)") }
@@ -167,17 +176,19 @@ struct MealEstimateView: View {
         let totals = model.totals
         return VStack(spacing: Spacing.sm) {
             if saveFailed { Text("nutrition.save.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text(Int(totals.calories.rounded()), format: .number).dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    Text(Int(totals.calories.rounded()), format: .number).dsHero(.number).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: totals.calories)).dsAnimation(DSMotion.state, value: totals.calories)
-                    Text("nutrition.unit.kcal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 MacroLine(protein: totals.proteinG, carbs: totals.carbsG, fat: totals.fatG).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("food-totals")
+            // Fixed under the list: the words stop growing before they take its room.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             PrimaryButton("nutrition.estimate.save", systemImage: "checkmark", isLoading: saving, action: save)
                 .disabled(!model.canSave).accessibilityIdentifier("food-save")
         }
@@ -208,19 +219,21 @@ private struct EstimateRow: View {
         VStack(spacing: Spacing.md) {
             Button(action: onToggle) {
                 HStack(spacing: Spacing.sm) {
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: item.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                        HStack(spacing: Spacing.xs) {
-                            Text(verbatim: "\(Int(item.grams.rounded())) g")
-                            if model.unsure.contains(item.id) {
-                                Label("nutrition.estimate.unsure", systemImage: "questionmark.circle").foregroundStyle(DSColor.warning)
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: item.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                            HStack(spacing: Spacing.xs) {
+                                Text(verbatim: "\(Int(item.grams.rounded())) g")
+                                if model.unsure.contains(item.id) {
+                                    Label("nutrition.estimate.unsure", systemImage: "questionmark.circle").foregroundStyle(DSColor.warning)
+                                }
                             }
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("nutrition.addfood.kcal \(Int(item.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText(value: item.calories))
                     }
-                    Spacer(minLength: Spacing.sm)
-                    Text("nutrition.addfood.kcal \(Int(item.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: item.calories))
                     Image(systemName: "chevron.down").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.textTertiary)
                         .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }
@@ -295,9 +308,9 @@ private struct EstimateFailure: View {
     var body: some View {
         let texts = Self.texts(for: error)
         VStack(spacing: Spacing.md) {
-            Image(systemName: texts.icon).font(.largeTitle).foregroundStyle(DSColor.warning).accessibilityHidden(true)
+            Image(systemName: texts.icon).font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.warning).accessibilityHidden(true)
             Text(LocalizedStringKey(texts.title)).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            Text(LocalizedStringKey(texts.message)).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text(LocalizedStringKey(texts.message)).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             VStack(spacing: Spacing.sm) {
                 switch error {
                 case .quotaExceeded(let limit): if (limit ?? 0) <= 3 { PrimaryButton("paywall.seePro") { onPro() } }

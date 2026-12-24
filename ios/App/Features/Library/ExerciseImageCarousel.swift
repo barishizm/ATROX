@@ -30,7 +30,7 @@ struct ExerciseImageCarousel: View {
             }
             if images.isEmpty {
                 Image(systemName: "figure.strengthtraining.traditional")
-                    .font(.system(size: 48)).foregroundStyle(DSColor.textTertiary)
+                    .font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.textTertiary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -63,7 +63,7 @@ struct ExerciseImageCarousel: View {
 
     private var indicator: some View {
         HStack(spacing: Spacing.sm) {
-            if paused, frames.count > 1 { Image(systemName: "pause.fill").font(.caption2) }
+            if paused, frames.count > 1 { Image(systemName: "pause.fill").font(DSFont.icon(.tiny, weight: .regular)) }
             ForEach(frames.indices, id: \.self) { offset in
                 Circle().fill(offset == index ? DSColor.accent : DSColor.textTertiary).frame(width: 6, height: 6)
             }

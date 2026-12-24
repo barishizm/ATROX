@@ -27,6 +27,8 @@ struct CustomExerciseFormView: View {
                             Text(equipmentKey(raw)).tag(Optional(raw))
                         }
                     }
+                    // The system cuts a long choice off instead of wrapping it.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("custom-equipment")
                 }
                 Section {
@@ -63,6 +65,7 @@ struct CustomExerciseFormView: View {
                             Text(LocalizedStringKey.dynamic("exercise.load.\(raw)")).tag(raw)
                         }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("custom-load")
                 } footer: {
                     Text("custom.form.load.footer")
@@ -72,8 +75,6 @@ struct CustomExerciseFormView: View {
                         .lineLimit(3...8)
                 } header: {
                     Text("custom.form.steps")
-                } footer: {
-                    Text("custom.form.steps.footer")
                 }
                 scoringSection
                 if model.saveFailed {
@@ -114,7 +115,7 @@ struct CustomExerciseFormView: View {
             if let similar = model.similar {
                 HStack {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text("custom.form.similar.current").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text("custom.form.similar.current").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         Text(verbatim: similar.name(languageCode: locale.language.languageCode?.identifier == "tr" ? "tr" : "en"))
                     }
                     Spacer()

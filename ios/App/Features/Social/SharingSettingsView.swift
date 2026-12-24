@@ -46,11 +46,12 @@ struct SharingSettingsView: View {
                     Text("social.setting.visible").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
                     VStack(spacing: 0) {
                         ForEach(Self.previewed, id: \.self) { key in
-                            LabeledContent {
-                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                            } label: {
-                                Text(LocalizedStringKey.dynamic(key)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                                Text(LocalizedStringKey.dynamic(key)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             }
+                            .accessibilityElement(children: .combine)
                             .frame(minHeight: HitTarget.minimum + Spacing.xs)
                             .accessibilityElement(children: .combine)
                             if key != Self.previewed.last { Divider().overlay(DSColor.separator) }
@@ -77,7 +78,7 @@ struct SharingSettingsView: View {
                     AvatarView(avatar: profile.avatar)
                     VStack(alignment: .leading) {
                         Text(verbatim: profile.displayName).font(DSFont.headline)
-                        Text(verbatim: "@\(profile.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text(verbatim: "@\(profile.username)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer()
                     Button("social.edit") { editing = true }.accessibilityIdentifier("social-edit")
@@ -106,7 +107,7 @@ struct SharingSettingsView: View {
             }
             .workoutListRow()
             if let key = model.errorKey {
-                Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error)
+                Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error)
             }
             Section("social.blocked.title") {
                 if model.blockedFailed {

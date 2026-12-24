@@ -15,9 +15,9 @@ struct MiniWorkoutBar: View {
                     Group {
                         if let name = model.currentExerciseName { Text(verbatim: name) } else { Text("workout.mini.title") }
                     }
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
                     Text("workout.mini.sets \(model.completedSetCount) \(model.totalSetCount)")
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 Spacer(minLength: 0)
                 TimelineView(.periodic(from: .now, by: 1)) { context in clock(at: context.date) }
@@ -68,7 +68,8 @@ struct MiniWorkoutTile: View {
     private func tile(_ clock: String) -> some View {
         Button(action: open) {
             VStack(spacing: Spacing.xs) {
-                Image(systemName: model.rest.isRunning ? "timer" : "figure.strengthtraining.traditional").font(.title3).accessibilityHidden(true)
+                Image(systemName: model.rest.isRunning ? "timer" : "figure.strengthtraining.traditional")
+                    .font(DSFont.icon(.large, weight: .regular)).accessibilityHidden(true)
                 Text(verbatim: clock).font(DSFont.numericSmall).lineLimit(1).minimumScaleFactor(0.6)
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)

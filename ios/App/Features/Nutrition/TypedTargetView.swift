@@ -69,7 +69,7 @@ struct TypedTargetView: View {
                             NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 1000)
                         }
                     }
-                    HStack(spacing: Spacing.xs) {
+                    AdaptiveRow(alignment: .center, spacing: Spacing.xs) {
                         Text(verbatim: "\(Int(macroCalories.rounded())) / \(Int(calories)) kcal")
                         Text("nutrition.target.macrosum")
                     }

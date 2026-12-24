@@ -102,7 +102,7 @@ struct ShareCardSheet: View {
             .overlay(shape.strokeBorder(DSColor.separator, lineWidth: 1))
             .overlay(alignment: .bottomTrailing) {
                 if style.isPro, !container.purchases.isPro {
-                    Label("share.style.pro", systemImage: "lock.fill").font(DSFont.caption.weight(.bold))
+                    Label("share.style.pro", systemImage: "lock.fill").font(DSFont.footnote.weight(.bold))
                         .foregroundStyle(DSColor.onAccent)
                         .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                         .background(DSColor.accentFill, in: Capsule())
@@ -121,7 +121,7 @@ struct ShareCardSheet: View {
     private var yourPhoto: some View {
         TrainingArt.locker.image.resizable().scaledToFill().blur(radius: 6).opacity(0.55).background(.black)
             .overlay {
-                Text("share.style.clear.hint").font(DSFont.callout.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                Text("share.style.clear.hint").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center).padding(Spacing.md)
             }
     }
@@ -131,7 +131,9 @@ struct ShareCardSheet: View {
             ForEach(content.styles) { style in
                 let isOn = options.style == style
                 Button { withMotion(DSMotion.move) { page = style } } label: {
-                    Text(Self.title(style)).font(DSFont.callout.weight(isOn ? .bold : .regular))
+                    Text(Self.title(style)).font(DSFont.subheadline.weight(isOn ? .bold : .regular)).lineLimit(1)
+                        // Four names share one line.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(isOn ? DSColor.textPrimary : DSColor.textSecondary)
                         .frame(minHeight: HitTarget.minimum)
                         .overlay(alignment: .bottom) {

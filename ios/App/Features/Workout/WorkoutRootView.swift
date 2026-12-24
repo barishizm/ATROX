@@ -149,6 +149,8 @@ struct WorkoutRootView: View {
                 .environment(\.colorScheme, besidePhoto)
             }
         }
+        // A bar, like the system's: past this size the day, the streak and the tabs no longer fit beside each other.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.
@@ -296,7 +298,7 @@ struct WorkoutRootView: View {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: program.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     Text("template.summary \(program.daysPerWeek) \(program.minutes)")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 WorkoutActionButton("workout.suggested.open") { router.push(.template(id: program.templateId)) }
@@ -304,7 +306,7 @@ struct WorkoutRootView: View {
                 WorkoutQuietButton(title: "workout.suggested.own", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             } else {
-                HeroWords(title: "workout.empty.title", message: "workout.empty.message")
+                HeroWords(title: "workout.empty.title")
                 WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
             }
@@ -361,7 +363,7 @@ struct WorkoutRootView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(.body, weight: .semibold)).foregroundStyle(.white)
+                .font(DSFont.icon(.regular)).foregroundStyle(.white)
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .background(.black.opacity(0.35), in: Circle())
         }
@@ -407,10 +409,10 @@ struct WorkoutRootView: View {
 
     private func undoBar(_ model: RoutineListModel) -> some View {
         HStack {
-            Text("routine.deleted.message").font(DSFont.callout)
+            Text("routine.deleted.message").font(DSFont.subheadline)
             Spacer()
             Button("routine.action.undo") { Task { await model.undoDelete() } }
-                .font(DSFont.callout.weight(.semibold))
+                .font(DSFont.subheadline.weight(.semibold))
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)

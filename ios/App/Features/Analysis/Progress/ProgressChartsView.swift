@@ -31,7 +31,7 @@ struct ProgressChartsView: View {
                 Card {
                     HStack(alignment: .top, spacing: Spacing.sm) {
                         Image(systemName: "chart.xyaxis.line").foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                        Text(emptyMessage).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text(emptyMessage).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -134,16 +134,16 @@ private struct E1RMCard: View {
         if isLocked {
             if hasProContent { LockedFeatureCard(feature: .forecast) }
         } else {
-            HStack {
-                Text("progress.forecast.row").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: Spacing.sm)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text("progress.forecast.row").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 let value = model.progress?.forecast.last.map { model.weightText($0.e1rmKg) }
                 Text(verbatim: value ?? LocalizedText.text("progress.forecast.none", locale: model.locale))
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
             }
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
-            .overlay(Capsule().stroke(DSColor.separator, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).stroke(DSColor.separator, lineWidth: 1))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("progress-forecast")
         }
@@ -180,20 +180,18 @@ private struct PaceFooter: View {
             Text("progress.pace.title").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
             switch model.pace {
             case .unknown:
-                Text("progress.pace.unknown").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("progress.pace.unknown").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             case .faster, .onTrack, .slower:
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
-                    Text(headline).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    Text(headline).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let observed = model.observedPercentText, let expected = model.expectedPercentText {
                     Text("progress.pace.detail \(observed) \(expected)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("progress.pace.explain").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -369,7 +367,7 @@ private struct VolumeCard: View {
             ForEach(VolumeBucket.allCases) { bucket in
                 HStack(spacing: Spacing.xxs) {
                     RoundedRectangle(cornerRadius: 2).fill(DSColor.accent.opacity(Self.shades[bucket] ?? 0.5)).frame(width: 10, height: 10)
-                    Text(LocalizedStringKey.dynamic("progress.bucket.\(bucket.rawValue)")).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(LocalizedStringKey.dynamic("progress.bucket.\(bucket.rawValue)")).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }
@@ -398,11 +396,11 @@ private struct FrequencyCard: View {
                     grid
                     if let picked { detail(picked) }
                     HStack(spacing: Spacing.xxs) {
-                        Text("analysis.legend.less").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        Text("analysis.legend.less").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                         ForEach([0, 1, 2], id: \.self) { count in
                             RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color(count)).frame(width: 9, height: 9)
                         }
-                        Text("analysis.legend.moreDays").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        Text("analysis.legend.moreDays").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     }
                     .accessibilityHidden(true)
                 }
@@ -458,9 +456,9 @@ private struct FrequencyCard: View {
 
     private func detail(_ cell: CalendarCell) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(cell.date, format: .dateTime.weekday(.wide).day().month(.wide)).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+            Text(cell.date, format: .dateTime.weekday(.wide).day().month(.wide)).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: 0)
-            Text(cell.workouts == 0 ? "progress.day.rest" : "progress.day.workouts \(cell.workouts)").font(DSFont.callout)
+            Text(cell.workouts == 0 ? "progress.day.rest" : "progress.day.workouts \(cell.workouts)").font(DSFont.subheadline)
                 .foregroundStyle(cell.workouts == 0 ? DSColor.textSecondary : DSColor.accent)
         }
         .padding(.horizontal, Spacing.sm + 4)

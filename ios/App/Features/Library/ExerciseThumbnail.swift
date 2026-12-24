@@ -71,7 +71,7 @@ struct ExerciseThumbnail: View {
                 Image(uiImage: image).resizable().scaledToFill().nightGraded()
             } else {
                 Image(systemName: "figure.strengthtraining.traditional")
-                    .font(.system(size: size * 0.4))
+                    .font(DSFont.fitted(size * 0.4, weight: .regular))
                     .foregroundStyle(DSColor.textTertiary)
             }
         }

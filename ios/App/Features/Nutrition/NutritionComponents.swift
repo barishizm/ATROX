@@ -9,7 +9,7 @@ struct CalorieRing: View {
     let target: Int?
     var size: CGFloat = 150
 
-    private var numberFont: Font { .system(size: size * 0.26, weight: .black).width(.condensed).monospacedDigit() }
+    private var numberFont: Font { DSFont.fitted(size * 0.23) }
 
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
@@ -26,11 +26,11 @@ struct CalorieRing: View {
                     let left = Int((allowance - consumed).rounded())
                     Text(abs(left), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: Double(left)))
-                    Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 } else {
                     Text(Int(consumed.rounded()), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
                         .contentTransition(.numericText(value: consumed))
-                    Text("nutrition.ring.eaten").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("nutrition.ring.eaten").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
             .dsAnimation(DSMotion.move, value: consumed)
@@ -54,7 +54,7 @@ struct MacroBar: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.xxs + 2) {
                 Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             }
             Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
@@ -125,17 +125,20 @@ struct NumberField: View {
     @Environment(\.locale) private var locale
     @State private var text = ""
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack {
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
             Text(title).foregroundStyle(DSColor.textPrimary).accessibilityHidden(true)
-            Spacer()
-            TextField("0", text: $text)
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($focused)
-                .frame(maxWidth: 90)
-                .accessibilityLabel(Text(title))
-                .onChange(of: text) { if focused { value = typed } }
-            Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                TextField("0", text: $text)
+                    .keyboardType(.decimalPad).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing).focused($focused)
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 90)
+                    .accessibilityLabel(Text(title))
+                    .onChange(of: text) { if focused { value = typed } }
+                Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+            }
         }
         .onAppear { text = Self.format(value, locale: locale) }
         // A value that is not what was typed came from elsewhere ("Suggest macros") and is shown at once. Not in a field just
@@ -161,13 +164,22 @@ struct MacroLine: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: Spacing.xs) {
-            pair("nutrition.macro.short.protein", protein)
-            Text(verbatim: "·")
-            pair("nutrition.macro.short.carbs", carbs)
-            Text(verbatim: "·")
-            pair("nutrition.macro.short.fat", fat)
+        // Digits must never be dropped: when the line is too narrow for the text size, the three stand under each other.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) {
+                pair("nutrition.macro.short.protein", protein)
+                Text(verbatim: "·")
+                pair("nutrition.macro.short.carbs", carbs)
+                Text(verbatim: "·")
+                pair("nutrition.macro.short.fat", fat)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                pair("nutrition.macro.short.protein", protein)
+                pair("nutrition.macro.short.carbs", carbs)
+                pair("nutrition.macro.short.fat", fat)
+            }
         }
+        .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
     }

@@ -67,7 +67,7 @@ struct NutritionPlanView: View {
     @ViewBuilder private var page: some View {
         switch flow.step {
         case .weight:
-            OnboardingPage(title: "nutrition.quiz.weight.title", subtitle: "nutrition.quiz.weight.detail") {
+            OnboardingPage(title: "nutrition.quiz.weight.title") {
                 WeightRuler(
                     title: "nutrition.weight.field", tick: flow.scale.weightTick(kg: flow.weightKg), ticks: flow.scale.weightTicks,
                     scale: flow.scale, id: "plan-weight"
@@ -118,7 +118,7 @@ struct NutritionPlanView: View {
                 }
                 .accessibilityIdentifier("plan-use")
                 Button("nutrition.target.manual.title") { typing = true }
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("plan-type")
             } else {
@@ -183,7 +183,7 @@ private struct WeightJourney: View {
                 .dsAnimation(DSMotion.draw, value: share)
             }
             .frame(height: 8)
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text("nutrition.plan.journey.start \(text(startKg))")
                 Spacer(minLength: Spacing.sm)
                 Text("nutrition.plan.journey.now \(text(flow.weightKg))").foregroundStyle(DSColor.textPrimary)
@@ -209,7 +209,7 @@ private struct PlanPage: View {
                 Text("nutrition.target.title").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
                     .accessibilityAddTraits(.isHeader)
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                    Text(plan.values.calories, format: .number.locale(locale)).dsHero(size: 84, weight: .black)
+                    Text(plan.values.calories, format: .number.locale(locale)).dsHero(.stage)
                         .contentTransition(.numericText(value: Double(plan.values.calories)))
                         .dsAnimation(DSMotion.move, value: plan.values.calories)
                         .lineLimit(1).minimumScaleFactor(0.6)
@@ -222,7 +222,7 @@ private struct PlanPage: View {
             }
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 PaceDial(stop: flow.stop, stops: flow.stops) { flow.setStop($0) }
-                Text(verbatim: paceText(plan)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: paceText(plan)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.opacity)
                     .accessibilityIdentifier("plan-pace-text")
                 ForEach(notes(plan), id: \.self) { note in
@@ -339,6 +339,9 @@ struct PaceDial: View {
                 }
                 Text("nutrition.plan.dial.gain").frame(maxWidth: .infinity, alignment: .trailing)
             }
+            // The three words stand under the ends and the middle of the dial.
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
@@ -379,6 +382,7 @@ struct PaceDial: View {
 /// Protein, carbohydrates and fat: one bar cut into three, with the grams under it.
 struct MacroSplit: View {
     let values: NutritionTargetValues
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var parts: [(title: LocalizedStringKey, grams: Int, kcal: Double, color: Color)] {
         [
@@ -400,12 +404,12 @@ struct MacroSplit: View {
             }
             .frame(height: 8)
             .accessibilityHidden(true)
-            HStack(alignment: .top) {
+            AdaptiveRow(spacing: Spacing.sm) {
                 ForEach(parts.indices, id: \.self) { index in
-                    VStack(alignment: .leading, spacing: 0) {
+                    figure {
                         Text(verbatim: "\(parts[index].grams) g").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                             .contentTransition(.numericText(value: Double(parts[index].grams)))
-                        Text(parts[index].title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text(parts[index].title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
@@ -413,6 +417,13 @@ struct MacroSplit: View {
             }
         }
         .dsAnimation(DSMotion.move, value: values)
+    }
+
+    /// Grams over their name; in one line with it where the three stand under each other.
+    private func figure(@ViewBuilder _ content: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        return layout { content() }
     }
 }
 
@@ -523,11 +534,13 @@ struct EnergyBreakdown: View {
             Button { toggle(part) } label: {
                 HStack(spacing: Spacing.sm) {
                     RoundedRectangle(cornerRadius: 3).fill(part.color).frame(width: 12, height: 12).accessibilityHidden(true)
-                    Text(part.title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                    Spacer(minLength: Spacing.sm)
-                    Text(verbatim: number(part)).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: amount(part)))
-                    Image(systemName: "chevron.down").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        Text(part.title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(verbatim: number(part)).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText(value: amount(part)))
+                    }
+                    Image(systemName: "chevron.down").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                         .rotationEffect(.degrees(open == part ? 180 : 0)).accessibilityHidden(true)
                 }
                 .frame(minHeight: HitTarget.minimum)
@@ -540,7 +553,7 @@ struct EnergyBreakdown: View {
                     explanation(part).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
                     if part == .everyday, let onMovement { movement(onMovement) }
                     if part == .learned, let onForget {
-                        Button("nutrition.plan.part.learned.forget") { onForget() }.font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                        Button("nutrition.plan.part.learned.forget") { onForget() }.font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                             .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("plan-forget-learned")
                     }
                 }
@@ -582,7 +595,7 @@ struct EnergyBreakdown: View {
                         Spacer()
                         if isChosen(level) { Image(systemName: "checkmark").accessibilityHidden(true) }
                     }
-                    .font(DSFont.callout).foregroundStyle(isChosen(level) ? DSColor.accent : DSColor.textPrimary)
+                    .font(DSFont.subheadline).foregroundStyle(isChosen(level) ? DSColor.accent : DSColor.textPrimary)
                     .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

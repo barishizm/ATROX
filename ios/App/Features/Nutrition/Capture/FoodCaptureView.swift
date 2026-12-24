@@ -120,6 +120,8 @@ struct FoodCaptureView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // The page cannot scroll: words larger than this take the room of the picture.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
     }
 
@@ -129,7 +131,12 @@ struct FoodCaptureView: View {
 
     private var picture: some View {
         CameraViewfinder(camera: camera)
-            .overlay { AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode) }
+            .overlay {
+                // Without a picture there is nothing to aim at, and the message stands in its place.
+                if camera.state == .running || camera.state == .starting {
+                    AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode)
+                }
+            }
             .overlay(alignment: .bottom) { if camera.state == .running, !isFound { CameraZoomBar(camera: camera).padding(.bottom, Spacing.sm) } }
             .overlay { Color.white.opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
             .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
@@ -141,7 +148,7 @@ struct FoodCaptureView: View {
         if loadsLibrary {
             ProgressView("nutrition.photo.loading").foregroundStyle(.white).font(DSFont.footnote)
         } else if model.photoFailed {
-            Text("camera.capture.failed").font(DSFont.callout).foregroundStyle(DSColor.warning)
+            Text("camera.capture.failed").font(DSFont.subheadline).foregroundStyle(DSColor.warning)
                 .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("capture-failed")
         } else if model.mode == .photo, editsHint || !model.hint.isEmpty {
             HintField(text: $model.hint)
@@ -154,7 +161,7 @@ struct FoodCaptureView: View {
     private var photoControls: some View {
         HStack {
             PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
-                Image(systemName: "photo.on.rectangle").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large)).foregroundStyle(.white)
                     .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
             }
             .buttonStyle(PressScaleStyle()).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
@@ -190,7 +197,7 @@ struct FoodCaptureView: View {
                 Label(title, systemImage: icon)
                 Text(title)
             }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                 .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: DSButtonShape())
                 .contentShape(Rectangle())
@@ -230,31 +237,31 @@ struct FoodCaptureView: View {
             switch model.product {
             case .none:
                 VStack(spacing: Spacing.xs) {
-                    Text("nutrition.scan.hint").font(DSFont.callout).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
+                    Text("nutrition.scan.hint").font(DSFont.subheadline).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
                     typeButton
                 }
             case .looking:
                 HStack(spacing: Spacing.sm) {
                     ProgressView().foregroundStyle(.white)
-                    Text("nutrition.capture.looking").font(DSFont.callout).foregroundStyle(.white)
+                    Text("nutrition.capture.looking").font(DSFont.subheadline).foregroundStyle(.white)
                 }
                 .frame(minHeight: HitTarget.button)
             case .found(let food): productCard(food)
             case .missing:
                 VStack(spacing: Spacing.sm) {
-                    Text("nutrition.barcode.notfound").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                    Text("nutrition.barcode.notfound").font(DSFont.subheadline).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
                     SecondaryButton("nutrition.add.manual", systemImage: "square.and.pencil") { typesByHand = true }.accessibilityIdentifier("capture-manual")
                     typeButton
                 }
             case .mistyped:
                 VStack(spacing: Spacing.xs) {
-                    Text("nutrition.barcode.mistyped").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                    Text("nutrition.barcode.mistyped").font(DSFont.subheadline).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
                         .accessibilityIdentifier("capture-mistyped")
                     typeButton
                 }
             case .failed(let code):
                 VStack(spacing: Spacing.sm) {
-                    Text("nutrition.barcode.error").font(DSFont.callout).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
+                    Text("nutrition.barcode.error").font(DSFont.subheadline).foregroundStyle(DSColor.warning).multilineTextAlignment(.center)
                     SecondaryButton("common.retry", systemImage: "arrow.clockwise") { model.read(code) }.accessibilityIdentifier("capture-retry")
                     typeButton
                 }
@@ -271,7 +278,7 @@ struct FoodCaptureView: View {
                 other
             }
         }
-        .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
     }
 
     private var other: some View {
@@ -320,7 +327,7 @@ struct FoodCaptureView: View {
                     other
                 }
             }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
         }
         .padding(Spacing.md)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))

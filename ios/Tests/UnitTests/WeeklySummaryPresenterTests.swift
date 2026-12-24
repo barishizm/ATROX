@@ -37,7 +37,7 @@ import Testing
     @Test func workoutCardShowsProgressAgainstTheGoal() {
         let cards = WeeklySummaryPresenter.cards(for: summary(workouts: 3), names: names, locale: en, insight: nil)
         #expect(cards.first?.value == "3/4")
-        #expect(cards.first?.lines == ["1 more to reach your goal."])
+        #expect(cards.first?.lines == ["1 to go"])
         let scores = cards.first { $0.kind == .scores }
         #expect(scores?.value == "+3")
         #expect(scores?.lines.contains("Bench Press: +3") == true)
@@ -46,7 +46,7 @@ import Testing
     @Test func emptyWeekShowsOnlyAGentleRestart() {
         let cards = WeeklySummaryPresenter.cards(for: summary(workouts: 0, records: 0), names: names, locale: tr, insight: nil)
         #expect(cards.map(\.kind) == [.restart])
-        #expect(cards[0].title == "Yeniden başlamak için güzel bir an")
+        #expect(cards[0].title == "Yeniden başla")
     }
 
     @Test func theCoachCardAppearsOnlyWhileLoadingOrWithAComment() {
@@ -60,9 +60,9 @@ import Testing
 
     @Test func notificationTextFollowsTheWeek() {
         #expect(WeeklySummaryPresenter.notification(for: summary(workouts: 3, records: 2), locale: en).body == "3 of 4 workouts and 2 new records this week.")
-        #expect(WeeklySummaryPresenter.notification(for: summary(workouts: 3, records: 0), locale: tr).body == "Bu hafta 3/4 antrenman tamamlandı.")
+        #expect(WeeklySummaryPresenter.notification(for: summary(workouts: 3, records: 0), locale: tr).body == "Bu hafta 3/4 antrenman.")
         let empty = WeeklySummaryPresenter.notification(for: summary(workouts: 0, records: 0), locale: en)
-        #expect(empty.body == "A quiet week. Open your summary and plan a short restart.")
+        #expect(empty.body == "A quiet week. See your summary.")
         #expect(WeeklySummaryPresenter.notification(for: nil, locale: en).body == empty.body)
     }
 }

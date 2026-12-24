@@ -24,7 +24,7 @@ struct RestTimerView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
-                    RestClock(timer: timer, size: 56, counts: true)
+                    RestClock(timer: timer, hero: .stage, counts: true)
                         .contentShape(Rectangle()).onTapGesture(perform: open)
                     Spacer(minLength: Spacing.sm)
                     stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus").padding(.trailing, Spacing.sm)
@@ -45,8 +45,8 @@ struct RestTimerView: View {
                 if let next {
                     Button(action: open) {
                         HStack(spacing: Spacing.sm) {
-                            Text(verbatim: next).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                                .lineLimit(1).truncationMode(.tail)
+                            Text(verbatim: next).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                                .lineLimit(2).multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.up").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.textSecondary)
                                 .accessibilityHidden(true)
@@ -86,7 +86,8 @@ struct RestTimerView: View {
 /// The seconds that are left, in the rest bar and in the keypad's header.
 struct RestClock: View {
     let timer: RestTimerController
-    let size: CGFloat
+    /// Nil in the keypad's header, where it is one value among others.
+    let hero: DSHero?
     /// Taps out the last three seconds; for one clock at a time.
     var counts = false
     /// The time at which the bar leaves: the last picture stays instead of jumping to zero.
@@ -96,7 +97,7 @@ struct RestClock: View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let text = timer.isRunning ? ActiveWorkoutFormat.clock(timer.remaining(at: context.date).rounded(.up)) : last
             Text(verbatim: text)
-                .dsHero(size: size).foregroundStyle(isEnding(at: context.date) ? DSColor.accent : DSColor.textPrimary)
+                .dsHero(hero).foregroundStyle(isEnding(at: context.date) ? DSColor.accent : DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .onChange(of: text, initial: true) {
                     last = text
@@ -136,7 +137,7 @@ struct RestNotificationPrimerView: View {
 
     private var content: some View {
         VStack(spacing: Spacing.lg) {
-            Image(systemName: "bell.badge.fill").font(.system(size: 56)).foregroundStyle(DSColor.accent)
+            Image(systemName: "bell.badge.fill").font(DSFont.icon(.huge)).foregroundStyle(DSColor.accent)
                 .accessibilityHidden(true)
             Text("workout.rest.primer.title").font(DSFont.title).multilineTextAlignment(.center)
             Text("workout.rest.primer.body").font(DSFont.body).foregroundStyle(DSColor.textSecondary)

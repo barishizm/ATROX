@@ -109,7 +109,7 @@ struct GuestAccountCard: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("guest.card.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("guest.card.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("guest.card.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             WorkoutActionButton("guest.create") { showsSheet = true }

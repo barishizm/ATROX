@@ -62,7 +62,7 @@ struct HowItWorksView: View {
             VStack(spacing: Spacing.sm) {
                 ForEach(Self.steps) { step in
                     Card {
-                        HStack(alignment: .top, spacing: Spacing.md) {
+                        AdaptiveRow(alignment: .top, spacing: Spacing.md) {
                             ZStack {
                                 Circle().fill(DSColor.accent.opacity(0.15)).frame(width: 44, height: 44)
                                 Image(systemName: step.icon).foregroundStyle(DSColor.accent)
@@ -83,7 +83,6 @@ struct HowItWorksView: View {
 
     private var groupsSection: some View {
         section("how.groups.title") {
-            text("how.groups.intro")
             ForEach(["competitor", "gym", "general"], id: \.self) { group in
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -99,7 +98,6 @@ struct HowItWorksView: View {
 
     private var confidenceSection: some View {
         section("how.confidence.title") {
-            text("how.confidence.intro")
             ForEach(["high", "medium", "low"], id: \.self) { level in
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -127,7 +125,6 @@ struct HowItWorksView: View {
 
     private var sourcesSection: some View {
         section("how.sources.title") {
-            text("how.sources.intro")
             ForEach(SourceCredit.all) { credit in
                 Link(destination: credit.url) {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -161,7 +158,7 @@ struct HowItWorksView: View {
                     }
                     if let model, model.canCheck { updateControls(model) }
                 }
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
             }
         }
     }

@@ -13,8 +13,7 @@ public struct LogoSpinner: View {
     public var body: some View {
         TimelineView(.animation) { context in
             let progress = Self.progress(at: context.date.timeIntervalSinceReferenceDate)
-            Image("LogoMark", bundle: .module).resizable().scaledToFit()
-                .frame(width: size, height: size)
+            LogoMark(size: size)
                 .rotationEffect(.degrees(reduceMotion ? 0 : 360 * Self.eased(progress)))
                 // Without movement it breathes instead.
                 .opacity(reduceMotion ? 0.65 + 0.35 * cos(2 * .pi * progress) : 1)

@@ -117,14 +117,14 @@ private struct Podium: View {
                 AvatarView(avatar: entry.avatar, size: first ? 64 : 52)
                     .overlay(Circle().strokeBorder(tint, lineWidth: first ? 3 : 2))
                 if first {
-                    Image(systemName: "crown.fill").font(.system(size: 18)).foregroundStyle(DSColor.highlight)
+                    Image(systemName: "crown.fill").font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.highlight)
                         .offset(y: -18).accessibilityHidden(true)
                 }
             }
             Text(verbatim: entry.displayName).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.8)
             VStack(spacing: Spacing.xxs) {
-                Text(verbatim: "\(entry.rank)").font(.system(.title2, weight: .heavy).width(.condensed)).foregroundStyle(tint)
+                Text(verbatim: "\(entry.rank)").font(DSFont.numericMedium).foregroundStyle(tint)
                 if let value = entry.value {
                     Text(verbatim: SocialRankingModel.valueText(value, period: period))
                         .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
@@ -154,7 +154,7 @@ struct RankingRow: View {
             AvatarView(avatar: entry.avatar, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                Text(verbatim: "@\(entry.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                Text(verbatim: "@\(entry.username)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1)
             }
             Spacer(minLength: Spacing.sm)
             if let value = entry.value {
@@ -162,7 +162,7 @@ struct RankingRow: View {
                     Text(verbatim: SocialRankingModel.valueText(value, period: period)).font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
                     if entry.isProvisional {
                         // A provisional score is still settling: too few lifts for the full picture.
-                        Text("social.ranking.provisional").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text("social.ranking.provisional").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                 }
             }

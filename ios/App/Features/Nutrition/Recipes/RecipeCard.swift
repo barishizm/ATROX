@@ -55,11 +55,10 @@ struct RecipeCard: View {
                         Text(verbatim: "·")
                         Text(recipe.difficulty.titleKey)
                     }
-                    .font(DSFont.overline)
-                    .textCase(.uppercase)
+                    .font(DSFont.footnote)
                     .foregroundStyle(.white.opacity(0.75))
                     Text(verbatim: name)
-                        .font(.system(.title3, weight: .bold).width(.condensed))
+                        .font(DSFont.headline)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -73,8 +72,10 @@ struct RecipeCard: View {
     /// Cooking time on a dark pill, readable on any photo.
     private var timeBadge: some View {
         Label("nutrition.recipes.minutes \(recipe.activeMinutes)", systemImage: "clock.fill")
-            .font(DSFont.caption.weight(.semibold))
+            .font(DSFont.footnote.weight(.semibold))
             .foregroundStyle(.white)
+            .lineLimit(1).fixedSize()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
@@ -84,10 +85,20 @@ struct RecipeCard: View {
         HStack(spacing: Spacing.sm) {
             Label("nutrition.recipes.kcal \(recipe.perServing.kcal)", systemImage: "flame.fill")
                 .labelStyle(TintedIconLabelStyle(tint: DSColor.highlight))
-            Label("nutrition.recipes.protein \(Int(recipe.perServing.proteinG.rounded()))", systemImage: "bolt.fill")
-                .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
+            let protein = Int(recipe.perServing.proteinG.rounded())
+            ViewThatFits(in: .horizontal) {
+                Label("nutrition.recipes.protein \(protein)", systemImage: "bolt.fill")
+                // On a small phone, as in the diary: "P 14".
+                Label {
+                    HStack(spacing: Spacing.xxs) { Text("nutrition.macro.short.protein"); Text(verbatim: "\(protein)") }
+                } icon: {
+                    Image(systemName: "bolt.fill")
+                }
+                    .accessibilityLabel("nutrition.recipes.protein \(protein)")
+            }
+            .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
         }
-        .font(DSFont.caption.weight(.semibold))
+        .font(DSFont.footnote.weight(.semibold))
         .foregroundStyle(color)
         .lineLimit(1)
         .minimumScaleFactor(0.75)

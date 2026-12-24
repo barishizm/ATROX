@@ -31,7 +31,7 @@ struct MonthCalendarView: View {
         Grid(horizontalSpacing: 0, verticalSpacing: Spacing.xs) {
             GridRow {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(verbatim: symbol).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).frame(maxWidth: .infinity)
+                    Text(verbatim: symbol).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).frame(maxWidth: .infinity)
                 }
             }
             ForEach(Array(stride(from: 0, to: days.count, by: 7)), id: \.self) { start in
@@ -49,7 +49,7 @@ struct MonthCalendarView: View {
     private func cell(_ day: Int?) -> some View {
         if let day {
             VStack(spacing: 2) {
-                Text(verbatim: "\(day)").font(DSFont.callout).monospacedDigit()
+                Text(verbatim: "\(day)").font(DSFont.subheadline).monospacedDigit()
                     .foregroundStyle(trainedDays.contains(day) ? DSColor.textPrimary : DSColor.textSecondary)
                 Circle().fill(trainedDays.contains(day) ? DSColor.highlight : .clear).frame(width: 5, height: 5)
             }

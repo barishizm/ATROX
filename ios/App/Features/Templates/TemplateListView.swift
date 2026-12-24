@@ -68,9 +68,7 @@ struct TemplateListView: View {
                 art: template.art,
                 title: template.name.resolve(languageCode: languageCode),
                 subtitle: LocalizedText.text("template.summary \(template.daysPerWeek) \(template.estimatedMinutes)", locale: locale),
-                detail: template.audience.resolve(languageCode: languageCode),
-                badge: highlighted ? "template.badge.fit" : nil,
-                titleFont: highlighted ? .system(size: 34, weight: .black).width(.condensed) : DSFont.title
+                badge: highlighted ? "template.badge.fit" : nil
             )
             .frame(minHeight: highlighted ? 236 : 168)
         }
@@ -169,20 +167,20 @@ struct TemplateDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: template.name.resolve(languageCode: languageCode))
-                .dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: template.summary.resolve(languageCode: languageCode))
                 .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             Text(verbatim: template.audience.resolve(languageCode: languageCode))
-                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-            HStack(alignment: .top, spacing: Spacing.xl) {
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+            AdaptiveRow {
                 WorkoutFigure(value: "\(template.daysPerWeek)", label: "workout.figure.daysPerWeek")
                 WorkoutFigure(value: "~\(template.estimatedMinutes)", label: "workout.figure.minutes")
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(template.level == .beginner ? "template.level.beginner" : "template.level.intermediate")
                         .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    Text("workout.figure.level").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text("workout.figure.level").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -207,7 +205,7 @@ struct TemplateDetailView: View {
                             .accessibilityIdentifier("template-use-alternatives")
                     }
                 }
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textPrimary)
             }
         }
@@ -234,7 +232,7 @@ struct TemplateDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: model.exerciseName(shownId, languageCode: languageCode))
-                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 Text(verbatim: "\(target.sets) × " + (target.repsMin == target.repsMax ? "\(target.repsMin)" : "\(target.repsMin)–\(target.repsMax)"))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
@@ -244,14 +242,14 @@ struct TemplateDetailView: View {
                     Label {
                         Text("template.exercise.alternative \(model.exerciseName(alternative, languageCode: languageCode))")
                     } icon: { Image(systemName: "exclamationmark.triangle") }
-                        .font(DSFont.caption).foregroundStyle(DSColor.warning)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.warning)
                 } else {
                     Label("template.exercise.flagged", systemImage: "exclamationmark.triangle")
-                        .font(DSFont.caption).foregroundStyle(DSColor.warning)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.warning)
                 }
             } else if exercise.replacedId != nil {
                 Label("template.exercise.replaced", systemImage: "arrow.triangle.swap")
-                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)

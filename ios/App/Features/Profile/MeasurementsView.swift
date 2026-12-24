@@ -10,6 +10,7 @@ struct MeasurementsView: View {
     @State private var showingAdd = false
     @State private var deletingWithPhotos: UUID?
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppContainer.self) private var container
 
     var body: some View {
@@ -74,7 +75,7 @@ struct MeasurementsView: View {
         let unit = model.weightUnit
         return Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .top) {
+                AdaptiveRow(spacing: Spacing.sm) {
                     if let latest = model.measurements.first {
                         AnalysisReadout(
                             value: unit.value(fromKilograms: latest.input.weightKg)
@@ -83,7 +84,7 @@ struct MeasurementsView: View {
                             caption: latest.input.date.formatted(.dateTime.day().month(.wide).year().locale(locale))
                         )
                     }
-                    Spacer(minLength: Spacing.sm)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                     if let change = model.weightChangeKg { changeChip(change) }
                 }
                 if model.trendPoints.count > 1 {
@@ -91,7 +92,7 @@ struct MeasurementsView: View {
                 } else {
                     // One reading is a dot, not a trend: say what unlocks the chart instead.
                     Label("measurements.chart.needMore", systemImage: "chart.line.uptrend.xyaxis")
-                        .font(DSFont.caption)
+                        .font(DSFont.footnote)
                         .foregroundStyle(DSColor.textSecondary)
                         .padding(.top, Spacing.xs)
                 }
@@ -105,16 +106,16 @@ struct MeasurementsView: View {
         let unit = model.weightUnit
         let value = unit.value(fromKilograms: kilograms)
             .formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale))
-        return VStack(alignment: .trailing, spacing: Spacing.xxs) {
+        return VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xxs) {
                 Image(systemName: kilograms > 0.05 ? "arrow.up.right" : (kilograms < -0.05 ? "arrow.down.right" : "arrow.right"))
-                    .font(.caption.weight(.bold)).accessibilityHidden(true)
+                    .font(DSFont.icon(.small, weight: .bold)).accessibilityHidden(true)
                 Text(verbatim: "\(value) \(unit.symbol)").font(DSFont.numericSmall)
             }
             .foregroundStyle(DSColor.textPrimary)
             .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
             .background(DSColor.textPrimary.opacity(0.08), in: Capsule())
-            Text("measurements.change").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text("measurements.change").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -138,7 +139,7 @@ struct MeasurementsView: View {
                     Spacer(minLength: Spacing.sm)
                     if let step = row.step, abs(step) >= 0.05 {
                         Text(verbatim: (inches ? step / 2.54 : step).formatted(format.sign(strategy: .always())))
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Text(verbatim: "\((inches ? row.value / 2.54 : row.value).formatted(format)) \(inches ? "in" : "cm")")
                         .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
@@ -179,8 +180,6 @@ struct MeasurementsView: View {
                 .disabled(model.isConnectingHealth)
                 .accessibilityIdentifier("measurements-health-connect")
             }
-        } footer: {
-            Text("measurements.health.footer")
         }
         .workoutListRow()
     }
@@ -196,7 +195,7 @@ struct MeasurementsView: View {
                 let step = unit.value(fromKilograms: measurement.input.weightKg - previous.input.weightKg)
                 if abs(step) >= 0.05 {
                     Text(verbatim: step.formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale)))
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
             Text(verbatim: WeightFormat.string(kilograms: measurement.input.weightKg, unit: unit, locale: locale))

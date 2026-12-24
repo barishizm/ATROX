@@ -67,11 +67,11 @@ private struct RecapPlayer: View {
             VStack(spacing: Spacing.xs) {
                 RecapSegments(model: model)
                 HStack {
-                    Text(verbatim: "ATROX").font(.system(.headline, weight: .black).width(.condensed)).tracking(3).foregroundStyle(.white)
+                    Text(verbatim: "ATROX").font(DSFont.headline).foregroundStyle(.white)
                         .accessibilityHidden(true)
                     Spacer()
                     Button(action: close) {
-                        Image(systemName: "xmark").font(.headline).foregroundStyle(.white)
+                        Image(systemName: "xmark").font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(.white)
                             .frame(width: HitTarget.minimum, height: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text("common.close"))
@@ -194,13 +194,13 @@ struct RecapInvite: View {
         return Button { opened = period } label: {
             HStack(alignment: .bottom, spacing: Spacing.md) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: RecapWords.title(period, locale: locale)).dsHero(size: 64, weight: .black).foregroundStyle(.white)
+                    Text(verbatim: RecapWords.title(period, locale: locale)).dsHero(.number).foregroundStyle(.white)
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text(period.kind == .year ? "recap.invite.year" : "recap.invite.month").font(DSFont.headline).foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "play.fill").font(.title3).foregroundStyle(.black)
+                Image(systemName: "play.fill").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(.black)
                     .frame(width: 52, height: 52).background(.white, in: Circle()).accessibilityHidden(true)
             }
             .padding(Spacing.md)
@@ -235,15 +235,15 @@ struct RecapButtons: View {
 
     var body: some View {
         if !periods.isEmpty {
-            HStack(spacing: Spacing.sm) {
+            AdaptiveRow(spacing: Spacing.sm) {
                 ForEach(periods) { period in
                     Button { opened = period } label: {
                         HStack(spacing: Spacing.xs) {
-                            Image(systemName: "play.fill").font(DSFont.caption).accessibilityHidden(true)
-                            Text("recap.open \(RecapWords.title(period, locale: locale))").font(DSFont.callout.weight(.semibold))
+                            Image(systemName: "play.fill").font(DSFont.footnote).accessibilityHidden(true)
+                            Text("recap.open \(RecapWords.title(period, locale: locale))").font(DSFont.subheadline.weight(.semibold))
                         }
                             .foregroundStyle(DSColor.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .lineLimit(1).minimumScaleFactor(0.5)
                             .padding(.horizontal, Spacing.sm)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background(DSColor.surfaceOverlay, in: DSButtonShape())

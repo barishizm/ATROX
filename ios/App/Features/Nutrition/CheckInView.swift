@@ -72,11 +72,11 @@ struct CheckInView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("nutrition.checkin.used").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                    Text(rounded(result.measured), format: .number.locale(locale)).dsHero(size: 76, weight: .black)
+                    Text(rounded(result.measured), format: .number.locale(locale)).dsHero(.stage)
                         .contentTransition(.numericText(value: result.measured)).lineLimit(1).minimumScaleFactor(0.6)
                     Text("nutrition.unit.kcal").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
                 }
-                Text("nutrition.checkin.margin \(rounded(result.margin))").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("nutrition.checkin.margin \(rounded(result.margin))").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("check-in-used")
@@ -93,24 +93,26 @@ struct CheckInView: View {
                         Image(systemName: "arrow.right").foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
                         Text(result.plan.values.calories, format: .number.locale(locale)).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                             .contentTransition(.numericText(value: Double(result.plan.values.calories)))
-                        Text("nutrition.unit.kcal").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text("nutrition.unit.kcal").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     }
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("nutrition.checkin.oldnew \(old) \(result.plan.values.calories)"))
-                    Text(reason(result)).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                    Text(result.plan.values.calories < old ? "nutrition.checkin.down" : "nutrition.checkin.up").font(DSFont.callout)
+                    Text(reason(result)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                    Text(result.plan.values.calories < old ? "nutrition.checkin.down" : "nutrition.checkin.up").font(DSFont.subheadline)
                         .foregroundStyle(DSColor.textPrimary)
                 } else if result.isLosingTooFast {
                     EmptyView()
                 } else if result.isHeld {
                     Label("nutrition.checkin.held.title", systemImage: "shield.fill").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text("nutrition.checkin.held.message").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text("nutrition.checkin.held.message").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 } else {
                     Label("nutrition.checkin.keep.title", systemImage: "checkmark.circle.fill").font(DSFont.headline).foregroundStyle(DSColor.success)
-                    Text("nutrition.checkin.keep.message").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text("nutrition.checkin.keep.message").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 }
                 if result.isLosingTooFast {
-                    Label("nutrition.checkin.toofast", systemImage: "exclamationmark.triangle.fill").font(DSFont.callout).foregroundStyle(DSColor.warning)
+                    Label("nutrition.checkin.toofast", systemImage: "exclamationmark.triangle.fill").font(DSFont.subheadline).foregroundStyle(DSColor.warning)
                 }
                 if result.plan.guards.contains(.floor), !result.isHeld {
                     Text("nutrition.checkin.floor").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -137,11 +139,11 @@ struct CheckInView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if let until = waiting(look) {
                 Text("nutrition.checkin.wait.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-                Text("nutrition.checkin.wait.message \(until.formatted(.dateTime.day().month(.wide).locale(locale)))").font(DSFont.callout)
+                Text("nutrition.checkin.wait.message \(until.formatted(.dateTime.day().month(.wide).locale(locale)))").font(DSFont.subheadline)
                     .foregroundStyle(DSColor.textSecondary)
             } else {
                 Text("nutrition.checkin.notyet.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-                Text("nutrition.checkin.notyet.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("nutrition.checkin.notyet.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             needed("nutrition.checkin.need.days", have: look.countedDays.count, of: EnergyCheckIn.neededDays)
             needed("nutrition.checkin.need.weighins", have: look.weighIns.count, of: EnergyCheckIn.neededWeighIns)
@@ -158,13 +160,13 @@ struct CheckInView: View {
     }
 
     private func note(_ text: LocalizedStringKey) -> some View {
-        Label(text, systemImage: "info.circle").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+        Label(text, systemImage: "info.circle").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
     }
 
     private func needed(_ title: LocalizedStringKey, have: Int, of total: Int) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 Text(verbatim: "\(min(have, total)) / \(total)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(have)))
@@ -227,9 +229,9 @@ private struct CheckInWeights: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Text("nutrition.checkin.weight").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Spacer(minLength: Spacing.sm)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: caption).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                         .contentTransition(.numericText())
                 }
@@ -250,6 +252,8 @@ private struct CheckInWeights: View {
                 .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(locale)) } }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine().foregroundStyle(DSColor.separator); AxisValueLabel() } }
                 .frame(height: 150)
+                // The labels of the axes stand side by side.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .sensoryFeedback(.selection, trigger: nearest)
             }
         }
@@ -290,9 +294,10 @@ private struct CheckInDays: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text("nutrition.checkin.days").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Spacing.sm)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: "\(look.countedDays.count) / \(look.days.count)").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     .contentTransition(.numericText(value: Double(look.countedDays.count)))
                     .accessibilityIdentifier("check-in-counted")
@@ -310,7 +315,7 @@ private struct CheckInDays: View {
         let share = (day.calories ?? 0) / fullest
         return Button { toggle(day.date) } label: {
             VStack(spacing: 0) {
-                Text(day.date, format: .dateTime.weekday(.narrow).locale(locale)).font(DSFont.caption)
+                Text(day.date, format: .dateTime.weekday(.narrow).locale(locale)).font(DSFont.footnote)
                 Text(day.date, format: .dateTime.day().locale(locale)).font(DSFont.numericSmall)
             }
             .foregroundStyle(day.counts ? DSColor.textPrimary : DSColor.textTertiary)

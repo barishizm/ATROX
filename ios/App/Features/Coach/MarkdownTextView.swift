@@ -45,7 +45,7 @@ struct MarkdownTextView: View {
             table(header: header, rows: rows)
         case .code(let value):
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(verbatim: value).font(.system(.callout, design: .monospaced)).padding(Spacing.sm)
+                Text(verbatim: value).font(DSFont.code).padding(Spacing.sm)
             }
             .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm))
         }
@@ -56,13 +56,13 @@ struct MarkdownTextView: View {
             Grid(alignment: .leading, horizontalSpacing: Spacing.md, verticalSpacing: Spacing.xs) {
                 GridRow {
                     ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                        inline(cell).font(DSFont.callout.weight(.semibold))
+                        inline(cell).font(DSFont.subheadline.weight(.semibold))
                     }
                 }
                 Divider()
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
-                        ForEach(Array(row.enumerated()), id: \.offset) { _, cell in inline(cell).font(DSFont.callout) }
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, cell in inline(cell).font(DSFont.subheadline) }
                     }
                 }
             }

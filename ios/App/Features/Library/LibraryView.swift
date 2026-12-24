@@ -88,7 +88,7 @@ struct LibraryView: View {
                         }
                     } label: {
                         Text(verbatim: muscle.localizedName(locale: locale))
-                            .font(DSFont.callout.weight(.semibold))
+                            .font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
@@ -111,9 +111,9 @@ struct LibraryView: View {
             if model.isEquipmentSuggestion {
                 Section {
                     HStack {
-                        Label("library.filter.suggestion", systemImage: "dumbbell").font(DSFont.callout)
+                        Label("library.filter.suggestion", systemImage: "dumbbell").font(DSFont.subheadline)
                         Spacer()
-                        Button("library.filter.showAll") { model.clearFilters() }.font(DSFont.callout.weight(.semibold))
+                        Button("library.filter.showAll") { model.clearFilters() }.font(DSFont.subheadline.weight(.semibold))
                     }
                     .accessibilityIdentifier("library-suggestion")
                 }
@@ -186,10 +186,10 @@ struct LibraryView: View {
             if selecting {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? DSColor.accent : DSColor.textTertiary)
-                    .font(.title3)
+                    .font(DSFont.icon(.large, weight: .regular))
                     .accessibilityHidden(true)
             }
-            ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md)
+            if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: item.thumbnailName, size: 68, radius: Radius.md) }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: item.name(languageCode: model.languageCode))
                     .font(DSFont.body.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
@@ -202,22 +202,25 @@ struct LibraryView: View {
                     }
                     if item.isCustom { TagChip("library.badge.custom", style: .accent) }
                 }
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             // Picking: name and muscle are one button that says whether it is picked; the star stays its own.
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(onAdd == nil ? [] : .isButton)
             .accessibilityAddTraits(selected ? .isSelected : [])
             Spacer(minLength: Spacing.sm)
-            Button {
-                model.toggleFavorite(item.id)
-            } label: {
-                Image(systemName: favorite ? "star.fill" : "star")
-                    .foregroundStyle(favorite ? DSColor.warning : DSColor.textTertiary)
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+            // While picking at the largest text the name needs its place.
+            if !(selecting && typeSize.isAccessibilitySize) {
+                Button {
+                    model.toggleFavorite(item.id)
+                } label: {
+                    Image(systemName: favorite ? "star.fill" : "star")
+                        .foregroundStyle(favorite ? DSColor.warning : DSColor.textTertiary)
+                        .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(favorite ? "library.favorite.remove" : "library.favorite.add")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("library-row-\(item.id)")
@@ -315,7 +318,7 @@ struct LibraryFilterSheet: View {
                     Toggle(isOn: $model.filter.scorableOnly) {
                         VStack(alignment: .leading) {
                             Text("library.filter.scorableOnly")
-                            Text("library.filter.scorableOnly.detail").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            Text("library.filter.scorableOnly.detail").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
                     }
                     .flatFilterRow()
@@ -358,7 +361,8 @@ struct FlowChips: View {
                     if on { selection.remove(option.id) } else { selection.insert(option.id) }
                 } label: {
                     option.label
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.leading)
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: HitTarget.minimum)
                         .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)
@@ -381,23 +385,25 @@ struct FlowLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = arrange(bounds.width, subviews)
-        for (index, origin) in result.origins.enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: .unspecified)
+        let frames = arrange(bounds.width, subviews).frames
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
         }
     }
 
-    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (size: CGSize, origins: [CGPoint]) {
-        var origins: [CGPoint] = []
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        var frames: [CGRect] = []
         var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, maxX: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            var size = subview.sizeThatFits(.unspecified)
+            // A name wider than the page wraps inside its chip; at its full width it pushed every chip off the screen.
+            if size.width > width { size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
             if x > 0, x + size.width > width { x = 0; y += rowHeight + spacing; rowHeight = 0 }
-            origins.append(CGPoint(x: x, y: y))
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
             maxX = max(maxX, x - spacing)
         }
-        return (CGSize(width: maxX, height: y + rowHeight), origins)
+        return (CGSize(width: maxX, height: y + rowHeight), frames)
     }
 }

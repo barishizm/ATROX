@@ -26,7 +26,8 @@ struct CoachSuggestionTests {
             }
             let prompt = LocalizedText.string(suggestion.promptKey, locale: locale, arguments: [])
             #expect(prompt != suggestion.promptKey, "\(language) \(suggestion.promptKey)")
-            #expect(prompt.count > 150, "a starter sends a detailed prompt")
+            // Shown as the user's own message, so a few sentences: enough to say what to look at, short enough to read.
+            #expect((100...400).contains(prompt.count), "\(language) \(suggestion.promptKey): \(prompt.count) characters")
         }
     }
 }

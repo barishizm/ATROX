@@ -93,6 +93,8 @@ public struct RulerDial: View {
                 .frame(width: 2, height: isMajor ? 34 : 18)
             if isMajor {
                 Text(verbatim: label(index)).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary).fixedSize()
+                    // The ticks keep their distance, so larger labels would run into each other. The value itself grows beside the ruler.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
         }
         .frame(width: Self.pitch, height: 74, alignment: .top)
@@ -115,7 +117,7 @@ private struct RulerDialDemo: View {
     @State private var tick = 32
     var body: some View {
         VStack(spacing: Spacing.md) {
-            Text(verbatim: "\(Double(tick) * 2.5)").dsHero()
+            Text(verbatim: "\(Double(tick) * 2.5)").dsHero(.stage)
             RulerDial(tick: $tick, in: 0...120, majorEvery: 4, value: "\(tick)") { "\(Int(Double($0) * 2.5))" }
         }
     }

@@ -54,7 +54,7 @@ struct NutritionStreakSheet: View {
     }
 
     private var summary: some View {
-        HStack(spacing: Spacing.md) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.md) {
             stat(value: current, title: "nutrition.streak.current", symbol: "flame.fill", tint: DSColor.highlight)
             stat(value: StreakHistory.longest(runs), title: "nutrition.streak.longest", symbol: "trophy.fill", tint: DSColor.highlight)
             stat(value: trackedDays.count, title: "nutrition.streak.total", symbol: "checkmark.circle.fill", tint: DSColor.success)
@@ -65,7 +65,7 @@ struct NutritionStreakSheet: View {
         VStack(spacing: Spacing.xs) {
             Image(systemName: symbol).foregroundStyle(tint)
             Text(verbatim: "\(value)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
@@ -74,11 +74,11 @@ struct NutritionStreakSheet: View {
     }
 
     private var legend: some View {
-        HStack(spacing: Spacing.md) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.md) {
             legendItem(color: DSColor.highlight, filled: true, "nutrition.streak.legend.logged")
             legendItem(color: DSColor.error, filled: false, "nutrition.streak.legend.broken")
         }
-        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
 
     private func legendItem(color: Color, filled: Bool, _ title: LocalizedStringKey) -> some View {
@@ -97,13 +97,13 @@ struct NutritionStreakSheet: View {
                     Image(systemName: run.isCurrent ? "flame.fill" : "flame").foregroundStyle(run.isCurrent ? DSColor.highlight : DSColor.textTertiary)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("nutrition.streak.run.days \(run.length)").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                        Text(verbatim: range(run)).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text(verbatim: range(run)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer()
                     if run.isCurrent {
-                        Text("nutrition.streak.run.active").font(DSFont.caption).foregroundStyle(DSColor.highlight)
+                        Text("nutrition.streak.run.active").font(DSFont.footnote).foregroundStyle(DSColor.highlight)
                     } else {
-                        Text("nutrition.streak.run.broken").font(DSFont.caption).foregroundStyle(DSColor.error)
+                        Text("nutrition.streak.run.broken").font(DSFont.footnote).foregroundStyle(DSColor.error)
                     }
                 }
                 .padding(Spacing.md)
@@ -154,7 +154,7 @@ private struct StreakMonth: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
                 ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol).font(DSFont.overline).foregroundStyle(DSColor.textTertiary).frame(maxWidth: .infinity)
+                    Text(symbol).font(DSFont.axis).foregroundStyle(DSColor.textTertiary).frame(maxWidth: .infinity)
                 }
             }
             let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
@@ -196,7 +196,7 @@ private struct StreakDayCell: View {
             }
             if isToday { Circle().stroke(DSColor.textPrimary, lineWidth: 1.5).frame(width: 38, height: 38) }
             if state == .broken {
-                Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(DSColor.error)
+                Image(systemName: "xmark").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.error)
             } else {
                 Text(verbatim: "\(calendar.component(.day, from: date))")
                     .font(DSFont.numericSmall).foregroundStyle(textColor)

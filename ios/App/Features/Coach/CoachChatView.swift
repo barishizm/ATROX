@@ -47,10 +47,6 @@ struct CoachChatView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomArea.background { WorkoutBottomFade() } }
         // Above the composer, and above the keyboard when it is up: the safe area here already ends at either.
         .overlay(alignment: .bottomLeading) { attachLayer }
-        .background(alignment: .top) {
-            if session.messages.isEmpty, model.threadPage == nil { CoachBackdrop().transition(.opacity) }
-        }
-        .barsOnPhoto(session.messages.isEmpty && model.threadPage == nil)
         // The keyboard is not part of the safe area for this fill, so nothing black shows behind it.
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle("shell.tabbar.coach")
@@ -107,12 +103,12 @@ struct CoachChatView: View {
     // MARK: Toolbar
 
     /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome). White over the photograph of an empty chat, blue after that.
+    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome).
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(session.messages.isEmpty ? .white : DSColor.accent)
+                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -123,7 +119,7 @@ struct CoachChatView: View {
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
-                .tint(session.messages.isEmpty ? .white : DSColor.accent)
+                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
         .sharedBackgroundVisibility(.hidden)
@@ -174,10 +170,12 @@ struct CoachChatView: View {
 
     /// A fresh conversation: one quiet line and three starter prompts; a tap sends the full prompt at once.
     private var emptyConversation: some View {
-        // Scrolls only when large text leaves no room for all of it.
+        // The logo is smaller on a short phone and steps aside where the keyboard or large text leaves no room for it; then the page scrolls.
         ViewThatFits(in: .vertical) {
-            starterList
-            ScrollView { starterList.padding(.vertical, Spacing.lg) }
+            starterList(logo: 96)
+            starterList(logo: 56)
+            starterList(logo: nil)
+            ScrollView { starterList(logo: nil).padding(.vertical, Spacing.lg) }
         }
         .contentShape(Rectangle())
         .onTapGesture { inputFocused = false }
@@ -187,19 +185,19 @@ struct CoachChatView: View {
         }
     }
 
-    private var starterList: some View {
+    private func starterList(logo: CGFloat?) -> some View {
         VStack(spacing: Spacing.lg) {
-            Spacer()
+            Spacer(minLength: 0)
+            if let logo { LogoMark(size: logo).foregroundStyle(DSColor.textPrimary) }
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
                 // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
-                .font(.custom("Noteworthy-Bold", size: 30, relativeTo: .title))
+                .font(DSFont.handwriting)
                 .foregroundStyle(DSColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
+            if logo != nil { Spacer(minLength: 0) }
             VStack(spacing: Spacing.sm) {
-                ForEach(starters) { suggestion in
-                    suggestionRow(suggestion)
-                }
+                ForEach(starters) { suggestionRow($0) }
             }
         }
         .padding(.bottom, Spacing.lg)
@@ -214,19 +212,20 @@ struct CoachChatView: View {
             model.sendSuggestion(suggestion)
         } label: {
             HStack(spacing: Spacing.md) {
-                Image(systemName: suggestion.systemImage)
-                    .font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
-                    .frame(width: 24)
-                    .accessibilityHidden(true)
+                // The largest text needs the whole width for the words.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: suggestion.systemImage).font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
+                        .frame(width: 24).accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(suggestion.titleKey).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    Text(suggestion.titleKey).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
+                Image(systemName: "arrow.up.right").font(DSFont.icon(.small))
                     .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
@@ -253,7 +252,7 @@ struct CoachChatView: View {
 
     private var offlineBanner: some View {
         Label("coach.offline", systemImage: "wifi.slash")
-            .font(DSFont.callout).foregroundStyle(DSColor.warning)
+            .font(DSFont.subheadline).foregroundStyle(DSColor.warning)
             .frame(maxWidth: .infinity).padding(Spacing.sm)
             .background(DSColor.surface)
             .accessibilityIdentifier("coach-offline")
@@ -268,7 +267,7 @@ struct CoachChatView: View {
     private var attachMenu: some View {
         Button { setAttachPanel(!showsAttachOptions) } label: {
             Image(systemName: "plus")
-                .font(.system(size: 18, weight: .regular))
+                .font(DSFont.icon(.regular, weight: .regular))
                 .foregroundStyle(DSColor.textPrimary)
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
@@ -333,6 +332,8 @@ struct CoachChatView: View {
             )
         }
         .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
+        // A bubble of fixed width over the page: larger, its words would be cut off.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: 280, alignment: .leading)
         .dsSurface(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
         .lightRim(RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous))
@@ -361,16 +362,16 @@ struct CoachChatView: View {
         Button(action: action) {
             HStack(spacing: Spacing.md + Spacing.xs) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .regular))
+                    .font(DSFont.icon(.large, weight: .regular))
                     .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                     .frame(width: 48, height: 48)
                     // No circle at rest; it fills with the accent only while the option is on.
                     .background(isOn ? DSColor.accentFill : .clear, in: Circle())
-                Text(title).font(.system(size: 20, weight: .regular)).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if isOn {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(DSColor.accentFill)
+                    Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accentFill)
                         .accessibilityHidden(true)
                 }
             }
@@ -385,9 +386,9 @@ struct CoachChatView: View {
     private var thinkChip: some View {
         Button { model.thinkHarder = false } label: {
             HStack(spacing: Spacing.xs) {
-                Image(systemName: "brain").font(.footnote.weight(.semibold))
+                Image(systemName: "brain").font(DSFont.icon(.small))
                 Text("coach.attach.think").font(DSFont.footnote.weight(.semibold))
-                Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(DSColor.textSecondary)
+                Image(systemName: "xmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.textSecondary)
             }
             .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
@@ -421,9 +422,11 @@ struct CoachChatView: View {
                 }
             }
             .padding(Self.inset)
+            // Between three buttons; larger, not even the prompt fits. The conversation itself has no such limit.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             if model.characterCount >= CoachSession.maxMessageLength - 300 {
                 Text(verbatim: "\(model.characterCount)/\(CoachSession.maxMessageLength)")
-                    .font(DSFont.caption).monospacedDigit()
+                    .font(DSFont.footnote).monospacedDigit()
                     .foregroundStyle(model.isOverLimit ? DSColor.error : DSColor.textTertiary)
                     .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
                     .accessibilityIdentifier("coach-counter")
@@ -439,7 +442,7 @@ struct CoachChatView: View {
     private var dictationControl: some View {
         Button(action: toggleDictation) {
             Image(systemName: dictation.isListening ? "waveform" : "mic")
-                .font(.system(size: 17, weight: .regular))
+                .font(DSFont.icon(.regular, weight: .regular))
                 .foregroundStyle(dictation.isListening ? DSColor.onAccent : DSColor.textPrimary)
                 .symbolEffect(.variableColor.iterative, isActive: dictation.isListening)
                 .frame(width: Self.controlSize, height: Self.controlSize)
@@ -476,7 +479,7 @@ struct CoachChatView: View {
     /// `resting`: nothing to send yet. A soft tint of the accent, not a faded white, so the button still reads as send.
     private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
-            .font(.system(size: 15, weight: .bold))
+            .font(DSFont.icon(.small, weight: .bold))
             .foregroundStyle(resting ? DSColor.textPrimary.opacity(0.75) : DSColor.background)
             .frame(width: Self.controlSize, height: Self.controlSize)
             .background(Circle().fill(resting ? DSColor.accentFill.opacity(0.55) : DSColor.textPrimary).padding(Self.circleInset))
@@ -499,7 +502,7 @@ struct CoachChatView: View {
             }
             if model.photoCount > 0 {
                 Text("coach.attach.photos.count \(model.photoCount) \(model.maxPhotos)")
-                    .font(DSFont.caption).monospacedDigit().foregroundStyle(DSColor.textTertiary)
+                    .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textTertiary)
                     .padding(.horizontal, Spacing.md)
                     .accessibilityIdentifier("coach-attach-count")
             }
@@ -524,8 +527,8 @@ struct CoachChatView: View {
             .accessibilityLabel(Text("coach.attach.photo.sent"))
         case .document(let name, _):
             HStack(spacing: Spacing.sm) {
-                Image(systemName: "doc.text").font(.title3).foregroundStyle(DSColor.accent)
-                Text(verbatim: name).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1).truncationMode(.middle)
+                Image(systemName: "doc.text").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.accent)
+                Text(verbatim: name).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(1).truncationMode(.middle)
             }
             .padding(.horizontal, Spacing.md)
             .frame(maxWidth: 200, minHeight: 64)
@@ -535,7 +538,7 @@ struct CoachChatView: View {
 
     private func removeButton(_ index: Int) -> some View {
         Button { withMotion(DSMotion.move) { model.removeAttachment(at: index) } } label: {
-            Image(systemName: "xmark.circle.fill").font(.body).symbolRenderingMode(.palette)
+            Image(systemName: "xmark.circle.fill").font(DSFont.icon(.regular, weight: .regular)).symbolRenderingMode(.palette)
                 .foregroundStyle(DSColor.onAccent, Color.black.opacity(0.65))
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
         }
@@ -550,7 +553,7 @@ struct CoachChatView: View {
             Label("coach.quota.exhausted.title", systemImage: "hourglass").font(DSFont.headline)
             if let reset = resetDate {
                 Text("coach.quota.exhausted.reset \(reset.formatted(date: .omitted, time: .shortened))")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if isFree {
                 Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
@@ -653,7 +656,7 @@ struct CoachChatView: View {
             }
                 .foregroundStyle(DSColor.textTertiary).accessibilityLabel(Text("coach.banner.dismiss"))
         }
-        .font(DSFont.callout)
+        .font(DSFont.subheadline)
         .padding(.leading, Spacing.md).padding(.trailing, Spacing.xs)
         .coachPanel(Capsule())
         .screenIdentifier("coach-banner")
@@ -667,7 +670,7 @@ struct CoachChatView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(alignment: .top, spacing: Spacing.sm) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(DSColor.error).accessibilityHidden(true)
-                    Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
                         Button("coach.retry") { model.retry() }.buttonStyle(.bordered).buttonBorderShape(.dsButton).accessibilityIdentifier("coach-retry")

@@ -205,7 +205,7 @@ struct NutritionRootView: View {
                 Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
             }
         } label: {
-            Image(systemName: "ellipsis").font(.title3.weight(.semibold))
+            Image(systemName: "ellipsis").font(DSFont.icon(.large))
                 .frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
         }
         .accessibilityLabel(Text("nutrition.options"))

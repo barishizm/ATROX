@@ -19,7 +19,7 @@ struct AdminMacroPreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).dsOverline()
+                Text(title).dsLabel()
                 Spacer()
                 Text("admin.preview.kcal \(Int(kcal.rounded()))")
                     .font(DSFont.numericLarge)
@@ -63,13 +63,13 @@ struct AdminMacroPreview: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xs) {
                 Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             Text("admin.preview.grams \(grams.formatted(.number.precision(.fractionLength(0...1))))")
                 .font(DSFont.numericSmall)
                 .foregroundStyle(DSColor.textPrimary)
             Text("admin.preview.share \(Int((energy / max(1, estimate) * 100).rounded()))")
-                .font(DSFont.caption)
+                .font(DSFont.footnote)
                 .foregroundStyle(DSColor.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,7 +138,7 @@ struct AdminNumberRow: View {
                 .multilineTextAlignment(.trailing)
                 .font(DSFont.numericSmall)
                 .frame(minWidth: 44, maxWidth: 72)
-            if let unit { Text(unit).font(DSFont.caption).foregroundStyle(DSColor.textTertiary).frame(minWidth: 24, alignment: .leading) }
+            if let unit { Text(unit).font(DSFont.footnote).foregroundStyle(DSColor.textTertiary).frame(minWidth: 24, alignment: .leading) }
             nudge("plus", by: step).disabled(value >= range.upperBound)
         }
     }
@@ -150,7 +150,7 @@ struct AdminNumberRow: View {
             value = min(range.upperBound, max(range.lowerBound, ((value + delta) * 10).rounded() / 10))
         } label: {
             Image(systemName: symbol)
-                .font(.caption.weight(.bold))
+                .font(DSFont.icon(.small, weight: .bold))
                 .frame(width: 28, height: 28)
                 .background(DSColor.surfaceRaised, in: Circle())
         }

@@ -43,6 +43,9 @@ struct SexSquareCards: View {
                         .accessibilityHidden(true)
                         Text(title)
                             .font(DSFont.headline)
+                            // A square of fixed size: larger, the word leaves it.
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                             .foregroundStyle(DSColor.textPrimary)
                     }
                 }

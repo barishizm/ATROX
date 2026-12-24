@@ -58,13 +58,13 @@ struct FindPeopleView: View {
                     }
                 }
                 if model.searched, model.results.isEmpty {
-                    Text("social.search.none").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("social.search.none").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .padding(.vertical, Spacing.md).accessibilityIdentifier("social-search-none")
                 }
                 if let key = model.errorKey {
-                    Text(LocalizedStringKey(key)).font(DSFont.callout).foregroundStyle(DSColor.error).padding(.top, Spacing.sm)
+                    Text(LocalizedStringKey(key)).font(DSFont.subheadline).foregroundStyle(DSColor.error).padding(.top, Spacing.sm)
                 }
-                Text("social.search.footer").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).padding(.top, Spacing.md)
+                Text("social.search.footer").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary).padding(.top, Spacing.md)
             }
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.sm)

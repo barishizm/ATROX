@@ -113,8 +113,9 @@ struct WorkoutSummaryView: View {
             PrimaryButton("summary.done", isLoading: isSaving) { save(then: done) }
             .accessibilityIdentifier("summary-done")
         }
-        // Two short words side by side: at the largest text they shrink instead of breaking in the middle.
+        // A bar with two short words side by side: they grow up to a point and never break in the middle.
         .lineLimit(1).minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
         .frame(maxWidth: Self.column).frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm + 4)
@@ -135,7 +136,7 @@ struct WorkoutSummaryView: View {
             .frame(minHeight: HitTarget.minimum)
             .accessibilityIdentifier("summary-name")
             Text("summary.headline")
-                .dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -146,16 +147,16 @@ struct WorkoutSummaryView: View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CountUpText(to: model.total, duration: 1.0, delay: 0.25) { model.totalText($0) }
-                    .dsHero(size: 104, weight: .black).foregroundStyle(DSColor.accent)
+                    .dsHero(.stage).foregroundStyle(DSColor.accent)
                     .lineLimit(1).minimumScaleFactor(0.4)
                     .padding(.bottom, Spacing.sm + 4)  // room for the comma of 3,351
                     .accessibilityIdentifier("summary-total")
                 Text(model.liftsWeight ? "summary.lifted" : "summary.reps.done").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 if let same = model.sameWeight {
-                    Text(same.text).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text(same.text).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            HStack(alignment: .top, spacing: Spacing.md) {
+            AdaptiveRow(spacing: Spacing.md) {
                 figure(model.durationText, "summary.duration")
                 figure("\(model.summary.setCount)", "summary.sets")
                 figure("\(model.summary.exerciseCount)", "summary.exercises")
@@ -166,7 +167,7 @@ struct WorkoutSummaryView: View {
     private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Rectangle().fill(DSColor.separator).frame(height: 1).padding(.bottom, Spacing.xs)
-            Text(verbatim: value).dsHero(size: 34).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+            Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
             Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,13 +182,15 @@ struct WorkoutSummaryView: View {
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
                             .symbolEffect(.bounce.up, options: .nonRepeating, value: model.recordRows.count)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: row.exercise).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
-                            Text(ActiveWorkoutView.recordName(row.kind))
-                                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(verbatim: row.exercise).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                                Text(ActiveWorkoutView.recordName(row.kind))
+                                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: row.valueText).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                         }
-                        Spacer(minLength: Spacing.sm)
-                        Text(verbatim: row.valueText).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                         RecordShareButton(exercise: row.exercise, kind: row.kind, value: row.valueText)
                     }
                     .padding(.vertical, Spacing.sm)
@@ -203,7 +206,7 @@ struct WorkoutSummaryView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("summary.muscles")
             if model.muscleIntensities.isEmpty {
-                Text("summary.muscles.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("summary.muscles.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             } else {
                 Card {
                     AnatomyFigureView(intensities: model.muscleIntensities)
@@ -223,12 +226,12 @@ struct WorkoutSummaryView: View {
                     Label(change.text, systemImage: icon(change.direction))
                         .font(DSFont.numericLarge).foregroundStyle(color(change.direction))
                     Text("summary.comparison.since \(comparison.previousDate.formatted(date: .abbreviated, time: .omitted))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     Text("summary.comparison.sets \(signed(comparison.setDelta))")
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 } }
             } else {
-                Text("summary.comparison.first").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("summary.comparison.first").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
         }
         .accessibilityIdentifier("summary-comparison")
@@ -245,7 +248,7 @@ struct WorkoutSummaryView: View {
                         model.rating = model.rating == value ? nil : value
                     } label: {
                         Image(systemName: (model.rating ?? 0) >= value ? "star.fill" : "star")
-                            .font(.title2)
+                            .font(DSFont.icon(.large, weight: .regular))
                             .foregroundStyle((model.rating ?? 0) >= value ? DSColor.accent : DSColor.textTertiary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                     }
@@ -253,6 +256,8 @@ struct WorkoutSummaryView: View {
                     .accessibilityIdentifier("summary-feeling-\(value)")
                 }
             }
+            // Five stars are one line; larger they are wider than the phone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
@@ -279,15 +284,15 @@ struct WorkoutSummaryView: View {
         case .loading:
             Card {
                 Text(verbatim: "Placeholder comment text that stands in while the coach writes, spanning two lines.")
-                    .font(DSFont.callout).redacted(reason: .placeholder)
+                    .font(DSFont.subheadline).redacted(reason: .placeholder)
             }
             .accessibilityIdentifier("summary-coach-loading")
         case .ready(let comment):
             Card {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Label("summary.coach.title", systemImage: "bubble.left.and.text.bubble.right")
-                        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary)
-                    Text(verbatim: comment.text).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                        .dsLabel()
+                    Text(verbatim: comment.text).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     if comment.onDevice {
                         Label("summary.coach.onDevice", systemImage: "iphone")
                             .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)

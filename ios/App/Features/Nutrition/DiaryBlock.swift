@@ -59,7 +59,7 @@ struct DiaryNextStrip: View {
         Button(action: onTap) {
             VStack(spacing: Spacing.xxs) {
                 Image(systemName: goesBack ? "chevron.compact.up" : "chevron.compact.down")
-                    .font(.title3.weight(.semibold)).accessibilityHidden(true)
+                    .font(DSFont.icon(.large)).accessibilityHidden(true)
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: next.symbol).accessibilityHidden(true)
                     Text(next.titleKey).font(DSFont.headline)

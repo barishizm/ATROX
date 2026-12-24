@@ -99,9 +99,9 @@ struct PaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(feature.map(Self.headline) ?? "paywall.headline").dsHero(size: 46, weight: .black).foregroundStyle(DSColor.textPrimary)
+            Text(feature.map(Self.headline) ?? "paywall.headline").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("paywall.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("paywall.subtitle").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -125,7 +125,7 @@ struct PaywallView: View {
             if model.isLoadingProducts {
                 LoadingState()
             } else {
-                Text("paywall.plans.unavailable").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("paywall.plans.unavailable").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .accessibilityIdentifier("paywall-plans-unavailable")
                 SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await model.load() } }
             }
@@ -154,10 +154,12 @@ struct PaywallView: View {
                 }
                 .overlay(alignment: .trailing) {
                     if product.period == .year, let percent = model.yearlySavingsPercent {
-                        Text("paywall.plan.save \(percent)").font(DSFont.caption.weight(.bold)).foregroundStyle(DSColor.onHighlight)
+                        Text("paywall.plan.save \(percent)").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.onHighlight)
                             .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xxs)
                             .background(DSColor.highlightFill, in: Capsule())
                             .fixedSize()
+                            // On the line of the plan's name; the price below grows.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
                 }
                 Text(verbatim: product.displayPrice).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
@@ -169,7 +171,7 @@ struct PaywallView: View {
                         Text("paywall.plan.everyMonth")
                     }
                 }
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -185,10 +187,10 @@ struct PaywallView: View {
     private var guestNote: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("guest.paywall").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("guest.paywall").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("guest.create") { showsAccountSheet = true }
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("paywall-create-account")
             }
@@ -223,6 +225,8 @@ struct PaywallView: View {
             .font(DSFont.footnote)
             .multilineTextAlignment(.center)
         }
+        // Fixed under the page: larger than this it covers what is offered. The same terms stand in the page at full size.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     static func text(for message: PaywallModel.Message) -> LocalizedStringKey {
@@ -261,11 +265,11 @@ struct PaywallView: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Label("paywall.pro.active", systemImage: "checkmark.seal.fill").font(DSFont.headline).foregroundStyle(DSColor.success)
-                if model.entitlements.isTrial { Text("paywall.pro.trial").font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+                if model.entitlements.isTrial { Text("paywall.pro.trial").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
                 if let end = model.entitlements.expiresAt {
                     Text(model.entitlements.willRenew ? "paywall.pro.renews \(end.formatted(date: .abbreviated, time: .omitted))"
                          : "paywall.pro.ends \(end.formatted(date: .abbreviated, time: .omitted))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 Button("paywall.manage") { Task { await model.manageSubscription() } }
                     .accessibilityIdentifier("paywall-manage")

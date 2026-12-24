@@ -20,10 +20,10 @@ struct WeekdayPicker: View {
                 } label: {
                     VStack(spacing: Spacing.sm) {
                         Text(verbatim: WeekdayNames.short(day, locale: locale))
-                            .font(DSFont.callout.weight(.semibold))
+                            .font(DSFont.subheadline.weight(.semibold))
                             .lineLimit(1).minimumScaleFactor(0.6)
                         Image(systemName: isOn ? "checkmark" : "circle.fill")
-                            .font(isOn ? DSFont.footnote.weight(.bold) : .system(size: 5))
+                            .font(isOn ? DSFont.footnote.weight(.bold) : DSFont.icon(.dot))
                             .frame(height: 16)
                             .accessibilityHidden(true)
                     }

@@ -5,6 +5,7 @@ import SwiftUI
 /// Today's water: a tank that fills toward the goal, and one centred row of cup sizes that log with a tap.
 struct WaterCard: View {
     let model: NutritionModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(\.diaryTint) private var tint
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -86,7 +87,7 @@ struct WaterCard: View {
                 proxy.bounds(of: .scrollView).map { $0.intersects(CGRect(origin: .zero, size: proxy.size)) } ?? true
             }, action: { isOnScreen = $0 })
             VStack(spacing: Spacing.sm) {
-                Text(verbatim: amount(model.waterMl)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: amount(model.waterMl)).dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: model.waterMl))
                     .dsAnimation(DSMotion.move, value: model.waterMl)
@@ -98,7 +99,7 @@ struct WaterCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if model.waterMl > 0 {
                 Button { Task { await model.removeWater(); announceTotal() } } label: {
-                    Image(systemName: "arrow.uturn.backward").font(.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "arrow.uturn.backward").font(DSFont.icon(.regular)).foregroundStyle(DSColor.textPrimary)
                         .frame(width: 34, height: 34).dsChromeSurface(Circle(), interactive: true)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 }
@@ -118,7 +119,7 @@ struct WaterCard: View {
             VStack(spacing: Spacing.xs) {
                 ZStack {
                     if done {
-                        Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                        Image(systemName: "checkmark").font(DSFont.icon(.large)).foregroundStyle(DSColor.textPrimary)
                             .transition(.scale.combined(with: .opacity))
                     } else {
                         Image(cup.image).resizable().scaledToFit().frame(width: 36, height: 36)
@@ -129,9 +130,13 @@ struct WaterCard: View {
                 .frame(width: 52, height: 52)
                 .background(done ? DSColor.success : DSColor.surfaceRaised, in: Circle())
                 .accessibilityHidden(true)
-                Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
-                Text(verbatim: label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(cup.name).font(DSFont.footnote).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1, reservesSpace: typeSize.isAccessibilitySize).minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                Text(verbatim: label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             }
+            // Four cups share the width of the page.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }
@@ -223,10 +228,9 @@ struct FastingCard: View {
         VStack(spacing: Spacing.md) {
             Text("nutrition.fasting.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             ring(progress: 0) {
-                Image(systemName: "hourglass").font(.system(size: 44)).foregroundStyle(tint).accessibilityHidden(true)
+                Image(systemName: "hourglass").font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(tint).accessibilityHidden(true)
                     .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 4)), isActive: !reduceMotion)
             }
-            Text("nutrition.fasting.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
             if let last = model.lastFinishedFast, let end = last.input.endedAt {
                 Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at), locale: locale))")
                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -247,7 +251,7 @@ struct FastingCard: View {
                             .minimumScaleFactor(0.6).lineLimit(1).padding(.horizontal, Spacing.md)
                     }
                     Text(elapsed >= planned ? "nutrition.fasting.done" : "nutrition.fasting.remaining \(Self.duration(planned - elapsed, locale: locale))")
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
             DiaryActionButton("nutrition.fasting.end", tint: tint) {

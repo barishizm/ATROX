@@ -116,17 +116,18 @@ struct AddMeasurementView: View {
     // MARK: Rows
 
     private func numberRow(_ title: LocalizedStringKey, text: Binding<String>, unit: String, id: String) -> some View {
-        HStack(spacing: Spacing.sm) {
-            Text(title).foregroundStyle(DSColor.textPrimary)
-            Spacer(minLength: Spacing.sm)
-            TextField(text: text, prompt: Text(verbatim: "–")) { Text(title) }
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .font(DSFont.body.monospacedDigit())
-                .frame(maxWidth: 120)
-                .focused($focusedField, equals: id)
-                .accessibilityIdentifier(id)
-            Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+            Text(title).foregroundStyle(DSColor.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Spacing.sm) {
+                TextField(text: text, prompt: Text(verbatim: "–")) { Text(title) }
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(DSFont.body.monospacedDigit())
+                    .frame(maxWidth: 120)
+                    .focused($focusedField, equals: id)
+                    .accessibilityIdentifier(id)
+                Text(verbatim: unit).foregroundStyle(DSColor.textSecondary)
+            }
         }
         .frame(minHeight: HitTarget.minimum)
     }
@@ -143,6 +144,7 @@ struct AddMeasurementView: View {
                 VStack(spacing: Spacing.sm) {
                     Text(LocalizedStringKey.dynamic("measurements.pose.\(pose.rawValue)"))
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     Menu {
                         if CameraPicker.isAvailable {
                             Button("measurements.photo.camera", systemImage: "camera") { cameraPose = pose }

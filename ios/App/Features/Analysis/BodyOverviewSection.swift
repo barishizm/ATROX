@@ -21,12 +21,12 @@ struct BodyOverviewSection: View {
                 tile("body.stat.ffmi", value: number(ffmi), unit: nil, caption: nil, id: "ffmi")
             }
             NavigationLink(value: AnalysisRoute.measurements) {
-                BodyLinkRow(systemImage: "ruler", title: "body.measurements", subtitle: "body.measurements.subtitle")
+                BodyLinkRow(systemImage: "ruler", title: "body.measurements")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("body-measurements")
             Button(action: onIdealPath) {
-                BodyLinkRow(systemImage: "chart.line.uptrend.xyaxis", title: "body.ideal", subtitle: "body.ideal.subtitle")
+                BodyLinkRow(systemImage: "chart.line.uptrend.xyaxis", title: "body.ideal")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("body-ideal-path")
@@ -79,11 +79,11 @@ struct BodyOverviewSection: View {
         NavigationLink(value: AnalysisRoute.measurements) {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(1)
+                    Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                         Text(verbatim: value ?? "--").font(DSFont.numericMedium)
                             .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
-                        if let unit { Text(verbatim: unit).font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+                        if let unit { Text(verbatim: unit).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
                     }
                     HStack(alignment: .firstTextBaseline) {
                         // One line always, so every tile keeps the same height.
@@ -107,21 +107,20 @@ struct BodyOverviewSection: View {
 struct BodyLinkRow: View {
     let systemImage: String
     let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey
     @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Card {
             HStack(spacing: Spacing.md) {
-                Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                    .frame(width: iconSize, height: iconSize)
-                    .background(DSColor.surfaceOverlay, in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text(subtitle).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                // The largest text needs the width for the word.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
+                        .frame(width: iconSize, height: iconSize)
+                        .background(DSColor.surfaceOverlay, in: Circle())
+                        .accessibilityHidden(true)
                 }
+                Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
@@ -203,7 +202,7 @@ struct ProgressPhotosStrip: View {
             Image(systemName: "photo.on.rectangle.angled").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
                 .frame(width: 56, height: 56).background(DSColor.surfaceOverlay, in: Circle())
                 .accessibilityHidden(true)
-            Text("body.photos.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("body.photos.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .padding(Spacing.lg)
@@ -226,7 +225,7 @@ struct ProgressPhotosStrip: View {
                 }
             }
             Text(set.input.date, format: .dateTime.day().month(.abbreviated).year().locale(locale))
-                .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
     }
 }

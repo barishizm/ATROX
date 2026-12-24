@@ -2,7 +2,7 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-// One world for the whole app (docs/00-KARARLAR.md 16b): a black ground, hairlines and space, condensed numbers first.
+// One world for the whole app (docs/00-KARARLAR.md 16b): a black ground, hairlines and space, numbers first.
 // The brand blue is for actions; apricot (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
@@ -64,6 +64,22 @@ struct StageLight: View {
     }
 }
 
+/// Side by side, or one under the other when the largest text no longer leaves room for two columns.
+struct AdaptiveRow<Content: View>: View {
+    var alignment: VerticalAlignment = .top
+    var spacing: CGFloat = Spacing.xl
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.sm) { content() }
+        } else {
+            HStack(alignment: alignment, spacing: spacing) { content() }
+        }
+    }
+}
+
 /// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.
 struct WorkoutHeader<Controls: View>: View {
     let title: Text
@@ -75,14 +91,15 @@ struct WorkoutHeader<Controls: View>: View {
         HStack(spacing: Spacing.sm) {
             ViewThatFits(in: .horizontal) {
                 title.lineLimit(1)
-                shortTitle.lineLimit(1)
-                shortTitle.lineLimit(1).minimumScaleFactor(0.5)
+                // Shortened for the eye only.
+                shortTitle.lineLimit(1).accessibilityLabel(title)
+                shortTitle.lineLimit(1).minimumScaleFactor(0.5).accessibilityLabel(title)
             }
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
             HStack(spacing: Spacing.xs) { controls() }
-                .font(.title3.weight(.semibold))
+                .font(DSFont.icon(.large))
                 .foregroundStyle(DSColor.textPrimary)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
@@ -103,7 +120,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
                 let selected = selection == item
                 Button { withMotion(DSMotion.move) { selection = item } } label: {
                     Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .padding(.horizontal, Spacing.xs)
                         .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
@@ -130,6 +147,7 @@ struct WorkoutActionButton: View {
     var systemImage: String?
     var isLoading = false
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ title: LocalizedStringKey, systemImage: String? = nil, isLoading: Bool = false, action: @escaping () -> Void) {
         self.title = Text(title)
@@ -155,10 +173,11 @@ struct WorkoutActionButton: View {
                 } else if let systemImage {
                     Image(systemName: systemImage).accessibilityHidden(true)
                 }
-                title.lineLimit(1).minimumScaleFactor(0.6)
+                title.lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.6)
             }
             .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
-            .padding(.horizontal, Spacing.lg)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg)
+            .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
             .frame(maxWidth: .infinity, minHeight: HitTarget.button)
             .dsAccentSurface(DSButtonShape())
             .contentShape(DSButtonShape())
@@ -188,14 +207,16 @@ struct WorkoutQuietButton: View {
 struct WorkoutQuietLabel: View {
     let title: LocalizedStringKey
     var systemImage: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
             if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
-            Text(title).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.6)
         }
         .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-        .padding(.horizontal, Spacing.lg)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg)
+        .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
         .frame(maxWidth: .infinity, minHeight: HitTarget.button)
         .dsChromeSurface(DSButtonShape(), interactive: true)
         .contentShape(DSButtonShape())
@@ -225,14 +246,27 @@ struct WorkoutFigure: View {
     let value: String
     let label: LocalizedStringKey
     var alignment: HorizontalAlignment = .leading
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: alignment, spacing: Spacing.xxs) {
-            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .contentTransition(.numericText())
-            Text(label).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // The largest text stacks the figures, so each reads as one line where it fits: "4 exercises".
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) { parts }
+                    VStack(alignment: alignment, spacing: Spacing.xxs) { parts }
+                }
+            } else {
+                VStack(alignment: alignment, spacing: Spacing.xxs) { parts }
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var parts: some View {
+        Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+            .contentTransition(.numericText())
+        Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
 }
 

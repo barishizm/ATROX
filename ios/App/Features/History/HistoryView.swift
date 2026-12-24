@@ -126,7 +126,7 @@ struct HistoryView: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                 .minimumScaleFactor(0.6).lineLimit(1)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -134,7 +134,8 @@ struct HistoryView: View {
 
     private func row(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         HStack(spacing: Spacing.sm + 4) {
-            TrainingThumb(art: TrainingArt.of(workout, items: items, days: dayPictures))
+            // The largest text needs the width for the words.
+            if !typeSize.isAccessibilitySize { TrainingThumb(art: TrainingArt.of(workout, items: items, days: dayPictures)) }
             rowText(workout, model: model)
         }
         .padding(.vertical, Spacing.xs)
@@ -144,14 +145,14 @@ struct HistoryView: View {
 
     private func rowText(_ workout: WorkoutSnapshot, model: HistoryModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text(verbatim: model.context.title(of: workout)).font(DSFont.headline)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(workout.startedAt, format: .dateTime.day().month(.abbreviated))
                     .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
-            Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.callout)
-                .foregroundStyle(DSColor.textSecondary).lineLimit(1)
+            Text(verbatim: model.exerciseNames(of: workout)).font(DSFont.subheadline)
+                .foregroundStyle(DSColor.textSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             Group {
                 if workout.isTold {
                     Text("history.told")
@@ -167,7 +168,7 @@ struct HistoryView: View {
     private func undoBanner(_ model: HistoryModel) -> some View {
         if let pending = container.historyEvents.undo {
             HStack {
-                Text("history.deleted \(pending.title)").font(DSFont.callout).lineLimit(1)
+                Text("history.deleted \(pending.title)").font(DSFont.subheadline).lineLimit(1)
                 Spacer()
                 Button("history.undo") { Task { await model.undoDelete() } }
                     .fontWeight(.semibold)

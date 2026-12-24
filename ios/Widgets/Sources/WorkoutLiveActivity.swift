@@ -30,7 +30,7 @@ struct WorkoutLiveActivity: Widget {
                     } else if let setId = context.state.setId {
                         CompleteButton(setId: setId)
                     } else if context.state.isFinished {
-                        Text(verbatim: summary(context.state)).font(.footnote).foregroundStyle(.secondary)
+                        Text(verbatim: summary(context.state)).font(DSFont.footnote).foregroundStyle(.secondary)
                     }
                 }
             } compactLeading: {
@@ -95,15 +95,15 @@ private struct ExerciseLabel: View {
 
     var body: some View {
         if state.isFinished {
-            Text("liveactivity.finished").font(.headline).foregroundStyle(LiveStyle.accent)
+            Text("liveactivity.finished").font(DSFont.headline).foregroundStyle(LiveStyle.accent)
         } else {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: state.exerciseName).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                Text(verbatim: state.exerciseName).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 6) {
                     Text(verbatim: "\(state.setNumber)/\(state.setCount)").foregroundStyle(.secondary)
                     if let target = state.target { Text(verbatim: target).fontWeight(.semibold) }
                 }
-                .font(.subheadline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.8)
+                .font(DSFont.subheadline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
     }
@@ -131,10 +131,10 @@ private struct TrailingClock: View {
     var body: some View {
         if let rest {
             Text(timerInterval: rest.range, countsDown: true, showsHours: false)
-                .font(.title2.monospacedDigit().weight(.semibold)).foregroundStyle(LiveStyle.accent)
+                .font(DSFont.numericMedium).foregroundStyle(LiveStyle.accent)
                 .multilineTextAlignment(.trailing)
         } else {
-            ElapsedClock(attributes: attributes, state: state).font(.title3)
+            ElapsedClock(attributes: attributes, state: state).font(DSFont.numericMedium)
         }
     }
 }
@@ -229,7 +229,7 @@ private struct LockScreenView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: attributes.workoutName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: attributes.workoutName).font(DSFont.footnote).foregroundStyle(.secondary).lineLimit(1)
                     ExerciseLabel(state: state)
                 }
                 // A running clock asks for all the width it can get; the name needs it more.
@@ -237,17 +237,17 @@ private struct LockScreenView: View {
                 Spacer(minLength: 8)
                 if let rest {
                     VStack(alignment: .trailing, spacing: 0) {
-                        Text("liveactivity.rest").font(.caption).foregroundStyle(.secondary)
+                        Text("liveactivity.rest").font(DSFont.footnote).foregroundStyle(.secondary)
                         Text(timerInterval: rest.range, countsDown: true, showsHours: false)
-                            .font(.title.monospacedDigit().weight(.bold)).foregroundStyle(LiveStyle.accent)
+                            .font(DSFont.numericLarge).foregroundStyle(LiveStyle.accent)
                             .multilineTextAlignment(.trailing)
                     }
                 } else {
                     VStack(alignment: .trailing, spacing: 0) {
                         if state.isFinished {
-                            Text(verbatim: summary(state)).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: summary(state)).font(DSFont.footnote).foregroundStyle(.secondary)
                         }
-                        ElapsedClock(attributes: attributes, state: state).font(.title2.weight(.semibold))
+                        ElapsedClock(attributes: attributes, state: state).font(DSFont.numericMedium)
                     }
                 }
             }

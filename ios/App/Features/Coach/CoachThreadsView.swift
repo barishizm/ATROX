@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Conversation list: open, rename, delete one or all (P078 deletes are permanent, also on the server).
 struct CoachThreadsView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let model: CoachModel
     let close: () -> Void
     @State private var renaming: CoachThread?
@@ -45,7 +46,9 @@ struct CoachThreadsView: View {
             .sharedBackgroundVisibility(.hidden)
             if !model.threads.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(role: .destructive) { confirmsDeleteAll = true } label: { Text("coach.threads.deleteAll") }
+                    // An icon: with words on both sides the title does not fit on a small phone. The question that follows says it in full.
+                    Button(role: .destructive) { confirmsDeleteAll = true } label: { Image(systemName: "trash") }
+                        .accessibilityLabel("coach.threads.deleteAll")
                         .confirmationDialog("coach.threads.deleteAll.confirm", isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
                             Button("coach.threads.deleteAll", role: .destructive) {
                                 Task {
@@ -84,11 +87,11 @@ struct CoachThreadsView: View {
     private func row(_ thread: CoachThread) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             if let title = thread.title, !title.isEmpty {
-                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             } else {
                 Text("coach.threads.untitled").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             }
-            Text(thread.updatedAt, style: .relative).font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+            Text(thread.updatedAt, style: .relative).font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         }
         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
     }

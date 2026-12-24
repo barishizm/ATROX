@@ -11,6 +11,7 @@ struct CoachConsentView: View {
     let model: CoachConsentModel
     /// Where the page was opened on top of another one: called when a choice has been saved.
     var onDecision: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Apple 5.1.2(i) and GDPR Art. 7(3)/13 ask, before consent, for: what is shared, with which third-party AI, why,
     /// and that it can be withdrawn. Those four stay here; everything else lives behind "Read the details".
@@ -19,13 +20,15 @@ struct CoachConsentView: View {
             ScrollView {
                 VStack(spacing: Spacing.xl) {
                     VStack(spacing: Spacing.md) {
+                        // The largest text needs the page for the words.
+                        if !typeSize.isAccessibilitySize { LogoMark(size: proxy.size.height < 480 ? 48 : 96).foregroundStyle(DSColor.textPrimary) }
                         // Scales with Dynamic Type like the text below it, so the page keeps its proportions.
                         Text(verbatim: "ATROX")
-                            .dsHero(size: 56, weight: .black).tracking(4)
+                            .dsHero(.title)
                             .foregroundStyle(DSColor.textPrimary)
                             .accessibilityLabel(Text("coach.consent.short.title"))
                             .accessibilityAddTraits(.isHeader)
-                        Text("coach.consent.short.intro").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        Text("coach.consent.short.intro").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .multilineTextAlignment(.center)
                     }
                     // Each point is kept to two lines at the default text size.
@@ -37,21 +40,20 @@ struct CoachConsentView: View {
                     NavigationLink { CoachConsentDetailView() } label: {
                         HStack(spacing: Spacing.xs) {
                             Text("coach.consent.details")
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                            Image(systemName: "chevron.right").font(DSFont.icon(.small))
                         }
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.accent)
                         .frame(minHeight: HitTarget.minimum)
                     }
                     .accessibilityIdentifier("coach-consent-details")
                 }
                 .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.lg)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(alignment: .top) { CoachBackdrop(lift: 84, lightHeight: 0.5) }
-        .barsOnPhoto(true)
+        .background(DSColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .screenIdentifier("coach-consent")
     }
@@ -65,7 +67,7 @@ struct CoachConsentView: View {
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(DSColor.accent)
+            Image(systemName: symbol).font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
                 .frame(width: 24).accessibilityHidden(true)
             Text(text).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -127,8 +129,8 @@ struct CoachConsentDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             ForEach(lines.indices, id: \.self) { index in
-                Label { Text(lines[index]).font(DSFont.callout).foregroundStyle(DSColor.textPrimary) } icon: {
-                    Image(systemName: "circle.fill").font(.system(size: 5)).foregroundStyle(DSColor.textSecondary)
+                Label { Text(lines[index]).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary) } icon: {
+                    Image(systemName: "circle.fill").font(DSFont.icon(.dot)).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

@@ -131,16 +131,16 @@ struct FoodEditorView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "barcode")
-                    .font(.title2.weight(.semibold))
+                    .font(DSFont.icon(.large))
                     .foregroundStyle(DSColor.accent)
                     .frame(width: 48, height: 48)
                     .background(DSColor.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("admin.food.barcode").dsOverline()
+                    Text("admin.food.barcode").dsLabel()
                     TextField("admin.food.barcode.placeholder", text: $values.barcode)
                         .keyboardType(.numberPad)
-                        .font(.system(.title3, design: .monospaced, weight: .semibold))
+                        .font(DSFont.numericMedium)
                         .focused($barcodeFocused)
                         .onChange(of: values.barcode) { _, new in
                             let digits = String(new.filter(\.isNumber).prefix(14))
@@ -232,7 +232,7 @@ struct FoodEditorView: View {
             Text(verbatim: was.formatted(.number.precision(.fractionLength(0...1))))
                 .strikethrough(changed, color: DSColor.textTertiary)
                 .foregroundStyle(DSColor.textTertiary)
-            Image(systemName: "arrow.right").font(.caption).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+            Image(systemName: "arrow.right").font(DSFont.icon(.small, weight: .regular)).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
             Text(verbatim: now.formatted(.number.precision(.fractionLength(0...1))))
                 .foregroundStyle(changed ? DSColor.accent : DSColor.textPrimary)
                 .fontWeight(changed ? .bold : .regular)

@@ -81,7 +81,8 @@ struct PortionRuler: View {
                         set(scale.tick(factor: serving))
                         jumps += 1
                     } label: {
-                        Text(verbatim: "\(serving.formatted(.number.locale(locale))) ×").font(DSFont.callout.weight(.semibold))
+                        Text(verbatim: "\(serving.formatted(.number.locale(locale))) ×").font(DSFont.subheadline.weight(.semibold))
+                            .lineLimit(1).minimumScaleFactor(0.5)
                             .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: DSButtonShape())
@@ -123,7 +124,7 @@ struct PortionSheet: View {
                     Text(verbatim: food.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                        Text(verbatim: "\(Int(portion.calories.rounded()))").dsHero(size: 64, weight: .black)
+                        Text(verbatim: "\(Int(portion.calories.rounded()))").dsHero(.stage)
                             .contentTransition(.numericText(value: portion.calories))
                             .dsAnimation(DSMotion.press, value: tick)
                         Text("nutrition.unit.kcal").font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
@@ -132,7 +133,7 @@ struct PortionSheet: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("portion-calories")
                     MacroLine(protein: portion.proteinG, carbs: portion.carbsG, fat: portion.fatG)
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
                 PortionRuler(scale: scale, tick: tick) { tick = $0 }
                 PrimaryButton("nutrition.addfood.add", systemImage: "plus") {
@@ -164,7 +165,7 @@ struct FoodUndoBar: View {
             Image(systemName: undo.isAddition ? "checkmark.circle.fill" : "trash.fill")
                 .foregroundStyle(undo.isAddition ? DSColor.success : DSColor.textSecondary).accessibilityHidden(true)
             Text(undo.hasFailed ? "nutrition.undo.failed" : undo.isAddition ? "nutrition.undo.added \(undo.name)" : "nutrition.undo.deleted \(undo.name)")
-                .font(DSFont.callout).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
             Spacer(minLength: 0)
             Button {
                 Haptics.play(.light)

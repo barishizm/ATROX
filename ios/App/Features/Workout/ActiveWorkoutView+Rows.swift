@@ -20,7 +20,7 @@ extension ActiveWorkoutView {
     /// The unit, and what is weighed where that is not the whole load: the score counts one dumbbell, and one side of a
     /// plate-loaded leg press.
     private func weightHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
-        let unit = model.unit.symbol.uppercased()
+        let unit = model.unit.symbol
         return switch model.item(of: card.ref)?.loadConvention {
         case "per_side": Text("workout.col.weight.side \(unit)")
         case "per_hand": Text("workout.col.weight.hand \(unit)")
@@ -53,7 +53,7 @@ extension ActiveWorkoutView {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
         }
-        .font(DSFont.overline).foregroundStyle(DSColor.textSecondary).textCase(nil)
+        .dsLabel()
     }
 
     /// Two exercises done in turns share one line down the side, as on the program's page.
@@ -83,7 +83,7 @@ extension ActiveWorkoutView {
                         checkButton(row, index: index, isNext: isNext)
                     }
                     HStack(spacing: Spacing.md) {
-                        previous(row).fixedSize()
+                        previous(row).lineLimit(1).minimumScaleFactor(0.6)
                         if showsRir { rirMenu(row, ink: ink) }
                     }
                     .padding(.leading, HitTarget.minimum + Spacing.sm)
@@ -148,7 +148,7 @@ extension ActiveWorkoutView {
                 Image(systemName: "plus").accessibilityHidden(true)
                 Text("workout.set.add")
             }
-            .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -258,6 +258,7 @@ extension ActiveWorkoutView {
         } label: {
             // Without the column head above it, the number says what it is.
             Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (row.rir.map(String.init) ?? "–"))
+                .lineLimit(1).fixedSize()
                 .font(DSFont.numericSmall).foregroundStyle(ink.isOpen ? DSColor.textPrimary : DSColor.textSecondary)
                 .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : 0)
                 .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)

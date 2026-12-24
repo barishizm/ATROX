@@ -50,7 +50,7 @@ struct StoreUnavailableView: View {
             ErrorState(title: "store.unavailable.title", message: "store.unavailable.message", retry: retry)
             if let support = LegalLinks.current.support {
                 Link(destination: support) {
-                    Text("store.unavailable.support").font(DSFont.callout).foregroundStyle(DSColor.accent)
+                    Text("store.unavailable.support").font(DSFont.subheadline).foregroundStyle(DSColor.accent)
                         .frame(minHeight: HitTarget.minimum)
                 }
                 .accessibilityIdentifier("store-support")

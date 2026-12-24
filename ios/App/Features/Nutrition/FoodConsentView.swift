@@ -11,7 +11,7 @@ struct FoodConsentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Image(systemName: "camera.viewfinder").font(.largeTitle).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                    Image(systemName: "camera.viewfinder").font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
                     Text("food.consent.title").font(DSFont.title)
                     Text("food.consent.intro").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                 }
@@ -47,8 +47,8 @@ struct FoodConsentView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(title).font(DSFont.headline)
             ForEach(lines.indices, id: \.self) { index in
-                Label { Text(lines[index]).font(DSFont.callout) } icon: {
-                    Image(systemName: "circle.fill").font(.system(size: 5)).foregroundStyle(DSColor.textSecondary)
+                Label { Text(lines[index]).font(DSFont.subheadline) } icon: {
+                    Image(systemName: "circle.fill").font(DSFont.icon(.dot)).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

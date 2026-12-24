@@ -49,7 +49,7 @@ struct GoalsSection: View {
             Spacer(minLength: Spacing.sm)
             if model.store.open.count < LiftGoalStore.limit, model.lifts.contains(where: { model.store.goal(for: $0.id) == nil }) {
                 Button { edited = Edited(exerciseId: nil) } label: {
-                    Image(systemName: "plus").font(.title3.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    Image(systemName: "plus").font(DSFont.icon(.large)).foregroundStyle(DSColor.accent)
                         .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("goal.set"))
@@ -65,14 +65,14 @@ private struct GoalInvite: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: "flag.checkered").font(.title2.weight(.semibold)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                Image(systemName: "flag.checkered").font(DSFont.icon(.large)).foregroundStyle(DSColor.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("goal.invite.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text("goal.invite.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("goal.invite.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: Spacing.sm)
-                Image(systemName: "chevron.right").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                Image(systemName: "chevron.right").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
                     .accessibilityHidden(true)
             }
             .padding(Spacing.md)
@@ -107,7 +107,7 @@ struct GoalCard: View {
                         GoalRuler(fraction: row.fraction, isReached: isReached).frame(height: 34)
                         if let reached = row.goal.reachedAt {
                             Text("goal.reached.on \(reached.formatted(.dateTime.day().month(.wide).locale(model.locale)))")
-                                .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                                .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         }
                     }
                     .contentShape(Rectangle())
@@ -123,7 +123,7 @@ struct GoalCard: View {
     }
 
     @ViewBuilder private var figures: some View {
-        Text(verbatim: model.weightText(isReached ? row.goal.targetKg : row.currentKg, isAdded: row.isAdded)).dsHero(size: 44, weight: .black)
+        Text(verbatim: model.weightText(isReached ? row.goal.targetKg : row.currentKg, isAdded: row.isAdded)).dsHero(.number)
             .foregroundStyle(isReached ? DSColor.highlight : DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
         Spacer(minLength: Spacing.sm)
         if !isReached {
@@ -137,7 +137,7 @@ struct GoalCard: View {
         if case .around(let date) = row.outlook, FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) {
             // Shown only when there is a date behind the lock.
             Button { showsPaywall = true } label: {
-                Label("goal.outlook.locked", systemImage: "lock.fill").font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                Label("goal.outlook.locked", systemImage: "lock.fill").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
             }
             .buttonStyle(PressScaleStyle())
@@ -145,7 +145,7 @@ struct GoalCard: View {
             .accessibilityIdentifier("goal-outlook-locked")
             .id(date)
         } else {
-            Text(outlookText).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+            Text(outlookText).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -212,8 +212,8 @@ struct GoalReachedCard: View {
             MascotView(pose: .trophy, size: 104, popsIn: true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("goal.reached").font(DSFont.headline).foregroundStyle(DSColor.highlight)
-                Text(verbatim: target).dsHero(size: 48, weight: .black).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
-                Text(verbatim: name).font(DSFont.callout).foregroundStyle(DSColor.textSecondary).lineLimit(2)
+                Text(verbatim: target).dsHero(.number).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+                Text(verbatim: name).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).lineLimit(2)
             }
             Spacer(minLength: 0)
         }
@@ -254,7 +254,7 @@ struct LiftGoalSheet: View {
                         Text(verbatim: lift.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary).padding(.horizontal, Spacing.md)
                     }
                     if let lift { dial(lift) } else if exerciseId != nil {
-                        Text("goal.noEstimate").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).padding(.horizontal, Spacing.md)
+                        Text("goal.noEstimate").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).padding(.horizontal, Spacing.md)
                     }
                 }
                 .padding(.vertical, Spacing.md)
@@ -285,7 +285,7 @@ struct LiftGoalSheet: View {
                         Haptics.play(.selection)
                         withMotion(DSMotion.state) { pick(item.id) }
                     } label: {
-                        Text(verbatim: item.name).font(DSFont.callout.weight(.semibold))
+                        Text(verbatim: item.name).font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.minimum)
                             .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
@@ -303,13 +303,13 @@ struct LiftGoalSheet: View {
         let first = scale.tick(kilograms: lift.currentKg) + 1
         return VStack(alignment: .leading, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: model.weightText(targetKg, isAdded: lift.isAdded)).dsHero(size: 84, weight: .black).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: model.weightText(targetKg, isAdded: lift.isAdded)).dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: Double(tick)))
                     .dsAnimation(DSMotion.press, value: tick)
                     .padding(.bottom, Spacing.sm)  // the g of "kg" hangs into the next line
                 Text("goal.gap \(model.weightText(targetKg - lift.currentKg)) \(model.weightText(lift.currentKg, isAdded: lift.isAdded))")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 if let level = levels.last(where: { $0.kg <= targetKg })?.level {
                     Text("goal.level \(level.localizedName(locale: model.locale))").font(DSFont.headline).foregroundStyle(DSColor.level(level))
                         .padding(.top, Spacing.xs)
@@ -332,7 +332,7 @@ struct LiftGoalSheet: View {
     private var actions: some View {
         VStack(spacing: Spacing.xs) {
             if isFull {
-                Text("goal.full").font(DSFont.callout).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+                Text("goal.full").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             PrimaryButton(existing == nil ? "goal.save" : "common.save", isLoading: isSaving) {
@@ -352,7 +352,7 @@ struct LiftGoalSheet: View {
                         dismiss()
                     }
                 }
-                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.error).frame(minHeight: HitTarget.minimum)
+                .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.error).frame(minHeight: HitTarget.minimum)
                 .accessibilityIdentifier("goal-remove")
             }
         }

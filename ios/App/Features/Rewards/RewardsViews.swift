@@ -68,7 +68,7 @@ struct RankChip: View {
                     .rotationEffect(.degrees(-90))
                     .dsAnimation(DSMotion.draw, value: snapshot.rank.fraction)
                 Text(verbatim: "\(snapshot.rank.rank)")
-                    .font(.system(size: size * 0.36, weight: .heavy).width(.condensed).monospacedDigit())
+                    .font(DSFont.fitted(size * 0.34))
                     .foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(snapshot.rank.rank)))
             }
@@ -106,17 +106,17 @@ struct ProgressCard: View {
                 HStack(alignment: .center, spacing: Spacing.sm) {
                     MascotView(pose: line.pose, size: 64, reactsToTap: false)
                     line.text
-                        .font(DSFont.callout)
+                        .font(DSFont.subheadline)
                         .foregroundStyle(DSColor.textPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                    Image(systemName: "chevron.right").font(DSFont.icon(.small)).foregroundStyle(DSColor.textTertiary)
                 }
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(alignment: .firstTextBaseline) {
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        Spacer()
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP")
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     }
@@ -186,7 +186,7 @@ struct DailyGoalsRow: View {
     let goals: DailyGoals
 
     var body: some View {
-        HStack(spacing: Spacing.sm) {
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
             ForEach(ProgressionChange.Goal.allCases, id: \.self) { goal in
                 GoalRing(kind: DailyGoalKind(goal), goals: goals)
             }
@@ -197,10 +197,13 @@ struct DailyGoalsRow: View {
 private struct GoalRing: View {
     let kind: DailyGoalKind
     let goals: DailyGoals
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let done = kind.isDone(goals)
-        VStack(spacing: Spacing.xs) {
+        // Three names do not fit side by side at the largest text: there each goal is a row, with its name beside the ring.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: Spacing.md)) : AnyLayout(VStackLayout(spacing: Spacing.xs))
+        layout {
             ZStack {
                 Circle().stroke(kind.tint.opacity(0.18), lineWidth: 5)
                 Circle()
@@ -209,7 +212,7 @@ private struct GoalRing: View {
                     .rotationEffect(.degrees(-90))
                     .dsAnimation(DSMotion.draw, value: kind.fraction(goals))
                 Image(systemName: done ? "checkmark" : kind.systemImage)
-                    .font(.system(size: done ? 17 : 15, weight: .bold))
+                    .font(DSFont.icon(done ? .regular : .small, weight: .bold))
                     .foregroundStyle(done ? DSColor.background : kind.tint)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 34, height: 34)
@@ -217,11 +220,12 @@ private struct GoalRing: View {
                     .dsAnimation(DSMotion.celebrate, value: done)
             }
             .frame(width: 50, height: 50)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .symbolEffect(.bounce, value: done)
-            Text(kind.title).font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            Text(kind.title).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.5)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(kind.title))
         .accessibilityValue(Text(done ? "rewards.goal.done" : "rewards.goal.open"))
@@ -243,7 +247,7 @@ struct RewardsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    HStack(alignment: .bottom, spacing: Spacing.sm) {
+                    AdaptiveRow(alignment: .bottom, spacing: Spacing.sm) {
                         MascotView(pose: line.pose, size: 116, hopTrigger: hop, popsIn: true)
                         MascotBubble(text: line.text)
                             .padding(.bottom, 54)
@@ -277,16 +281,16 @@ struct RewardsSheet: View {
 
     private func rankCard(_ snapshot: ProgressionSnapshot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 CountUpText(to: snapshot.ledger.total, duration: 0.8) { "\($0) XP" }
                     .font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
             }
             GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.accent, height: 12)
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("rewards.rank.next \(snapshot.rank.remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             if snapshot.ledger.today > 0 {
@@ -304,12 +308,12 @@ struct RewardsSheet: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 FlickerFlame(size: 24, lit: snapshot.streak > 0)
-                Text(verbatim: "\(snapshot.streak)").font(DSFont.numericLarge.weight(.heavy))
+                Text(verbatim: "\(snapshot.streak)").font(DSFont.numericLarge)
                     .foregroundStyle(snapshot.streak > 0 ? DSColor.highlight : DSColor.textTertiary)
                 Text("rewards.streak.unit").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                 Spacer(minLength: Spacing.sm)
                 Text("rewards.streak.longest \(snapshot.longestStreak)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.5)
             }
             WeekDots(week: snapshot.week.map(\.active), spread: true)
         }
@@ -341,13 +345,13 @@ struct RewardsSheet: View {
     private func earnRow(_ symbol: String, _ tint: Color, _ title: LocalizedStringKey, _ xp: Int, total: Int?, last: Bool = false) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint).frame(width: 24)
-                Text(title).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Image(systemName: symbol).font(DSFont.icon(.small)).foregroundStyle(tint).frame(width: 24)
+                Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(verbatim: "+\(xp) XP").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                     if let total, total > 0 {
-                        Text("rewards.earn.total \(total)").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                        Text("rewards.earn.total \(total)").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     }
                 }
             }

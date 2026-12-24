@@ -13,7 +13,8 @@ struct RecipesView: View {
     @State private var editing = false
     @State private var fixingFood = false
 
-    private let columns = [GridItem(.flexible(), spacing: Spacing.md), GridItem(.flexible(), spacing: Spacing.md)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: typeSize.isAccessibilitySize ? 1 : 2) }
 
     var body: some View {
         ScrollView {
@@ -30,7 +31,7 @@ struct RecipesView: View {
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
                         Text("nutrition.recipes.count \(model.visible.count)")
-                            .font(DSFont.callout.weight(.semibold))
+                            .font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(DSColor.textSecondary)
                             .contentTransition(.numericText(value: Double(model.visible.count)))
                     }
@@ -78,7 +79,7 @@ struct RecipesView: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("nutrition.recipes.forYou").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("nutrition.recipes.forYou.subtitle").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("nutrition.recipes.forYou.subtitle").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             .padding(.horizontal, Spacing.md)
             ScrollView(.horizontal) {
@@ -103,7 +104,7 @@ struct RecipesView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Label("nutrition.recipes.quiz.title", systemImage: "sparkles")
                     .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text("nutrition.recipes.quiz.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("nutrition.recipes.quiz.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 SecondaryButton("nutrition.recipes.quiz.action", systemImage: "frying.pan") { onKitchen() }
                     .accessibilityIdentifier("recipes-kitchen")
             }
@@ -143,7 +144,7 @@ struct RecipesView: View {
                 }
                 if !model.filter.isEmpty {
                     Button("nutrition.recipes.filter.reset") { model.filter = RecipeFilter() }
-                        .font(DSFont.callout.weight(.semibold))
+                        .font(DSFont.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.accent)
                 }
             }
@@ -160,9 +161,9 @@ struct RecipesView: View {
         } label: {
             HStack(spacing: Spacing.xs) {
                 Text(value ?? title)
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                Image(systemName: "chevron.down").font(DSFont.icon(.tiny, weight: .bold))
             }
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             .foregroundStyle(value == nil ? DSColor.textPrimary : DSColor.onAccent)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)

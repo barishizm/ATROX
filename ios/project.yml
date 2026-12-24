@@ -183,6 +183,9 @@ targets:
       - path: Widgets/Resources
         optional: true
       - path: Shared
+      # The type tokens alone; the extension does not link DesignSystem.
+      - path: Packages/DesignSystem/Sources/DesignSystem/Tokens/DSFont.swift
+        group: Widgets
     info:
       path: Widgets/Info.plist
       properties:

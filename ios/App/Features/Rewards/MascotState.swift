@@ -16,7 +16,7 @@ struct MascotState<Action: View>: View {
                 .accessibilityHidden(true)
             VStack(spacing: Spacing.xs) {
                 Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                if let message { Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary) }
+                if let message { Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

@@ -13,7 +13,7 @@ struct DeleteAccountView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 30, weight: .semibold))
+                    .font(DSFont.icon(.huge))
                     .foregroundStyle(DSColor.error)
                     .frame(width: 64, height: 64)
                     .background(DSColor.error.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
@@ -39,9 +39,9 @@ struct DeleteAccountView: View {
             Text("account.delete.explain.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Text("account.delete.explain.body").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("account.delete.subscription").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("account.delete.subscription").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 Button("account.delete.manageSubscription") { showsSubscriptions = true }
-                    .font(DSFont.callout)
+                    .font(DSFont.subheadline)
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("delete-manage-subscription")
             }

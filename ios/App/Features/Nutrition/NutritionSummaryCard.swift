@@ -71,7 +71,7 @@ struct NutritionSummaryCard: View {
                         Image(systemName: "heart.fill").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                             .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                             .background(DSColor.surfaceRaised, in: Circle())
-                        Text("nutrition.summary.connect").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        Text("nutrition.summary.connect").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                             .multilineTextAlignment(.center)
                     }
                     .frame(minWidth: 56, minHeight: HitTarget.minimum)
@@ -86,7 +86,7 @@ struct NutritionSummaryCard: View {
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("nutrition-burned")
                 .popover(isPresented: $explainsBurned) {
-                    Text("nutrition.summary.burned.why").font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    Text("nutrition.summary.burned.why").font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true).frame(width: 260).padding(Spacing.md)
                         .presentationCompactAdaptation(.popover)
                         .accessibilityIdentifier("nutrition-burned-why")
@@ -98,7 +98,7 @@ struct NutritionSummaryCard: View {
     private func figure(_ value: String, _ title: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xxs) {
             Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-            Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .frame(minWidth: 56)
         .accessibilityElement(children: .combine)
@@ -150,7 +150,7 @@ struct NutritionSummaryCard: View {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: news?.icon ?? (target.mode == .auto ? "wand.and.stars" : "slider.horizontal.3")).accessibilityHidden(true)
                     Text(news?.text ?? (target.mode == .auto ? "nutrition.target.fromprofile" : "nutrition.target.fromyou"))
-                    Image(systemName: "chevron.right").font(DSFont.caption).accessibilityHidden(true)
+                    Image(systemName: "chevron.right").font(DSFont.footnote).accessibilityHidden(true)
                 }
                 .font(news?.stands == true ? DSFont.footnote.weight(.semibold) : DSFont.footnote)
                 .padding(.horizontal, news?.stands == true ? Spacing.md : 0)

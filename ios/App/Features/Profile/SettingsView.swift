@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var makesFile = false
     @State private var confirmsErase = false
     /// Rows that have not reached the server; signing out deletes the device's copy (P045).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var unsyncedCount = 0
 
     var body: some View {
@@ -93,11 +94,12 @@ struct SettingsView: View {
             HStack(spacing: Spacing.md) {
                 ProfileIcon(systemImage: "person.crop.circle.fill")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    Text(container.isGuest ? "settings.section.account" : "settings.account.email").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     if container.isGuest {
                         Text("guest.settings.none").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                     } else if let email = model.email {
-                        Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(verbatim: email).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
                     } else {
                         Text(verbatim: "—").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
                     }
@@ -184,7 +186,7 @@ struct SettingsView: View {
             ProfileRowLabel(title, systemImage: systemImage, showsChevron: false) {
                 HStack(spacing: Spacing.xxs) {
                     value
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                    Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
                 }
             }
         }
@@ -646,7 +648,7 @@ struct SettingsInfoHeader<Info: View>: View {
             .accessibilityLabel("settings.info.label")
             .popover(isPresented: $isShown) {
                 VStack(alignment: .leading, spacing: 8) { info }
-                    .font(.subheadline)
+                    .font(DSFont.subheadline)
                     .textCase(nil)
                     .padding()
                     .frame(idealWidth: 280)

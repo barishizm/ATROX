@@ -24,7 +24,7 @@ struct RecipeIngredientRow: View {
         } label: {
             HStack(alignment: .center, spacing: Spacing.md) {
                 Image(systemName: checked ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
+                    .font(DSFont.icon(.large, weight: .regular))
                     .foregroundStyle(checked ? DSColor.accent : DSColor.textTertiary)
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
@@ -33,7 +33,7 @@ struct RecipeIngredientRow: View {
                         .font(DSFont.body.weight(.medium))
                         .foregroundStyle(checked ? DSColor.textTertiary : DSColor.textPrimary)
                         .strikethrough(checked, color: DSColor.textTertiary)
-                    if let secondary { secondary.font(DSFont.caption).foregroundStyle(DSColor.textSecondary) }
+                    if let secondary { secondary.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
                 }
                 Spacer(minLength: Spacing.sm)
                 amountLabel

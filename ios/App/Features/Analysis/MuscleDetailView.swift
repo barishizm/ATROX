@@ -61,16 +61,16 @@ struct MuscleDetailView: View {
             if let score = model.score {
                 let level = ScoreLevel(score: score)
                 HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
-                    Text(verbatim: "\(Int(score.rounded()))").dsHero(size: 128, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: "\(Int(score.rounded()))").dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                     Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
                 }
                 .accessibilityElement(children: .combine)
                 PopulationField(score: score)
             } else {
-                Text("muscles.detail.noScore").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("muscles.detail.noScore").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(alignment: .top, spacing: Spacing.sm) {
+            AdaptiveRow(alignment: .top, spacing: Spacing.sm) {
                 Card { WorkoutFigure(value: MuscleFormat.sets(model.last7Days, locale: locale), label: "analysis.detail.week") }
                 Card { WorkoutFigure(value: changeText(model.change), label: "analysis.detail.change") }
                     .accessibilityIdentifier("muscle-trend")
@@ -88,7 +88,7 @@ struct MuscleDetailView: View {
     private func restedSection(_ model: MuscleDetailModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("muscles.detail.rested")
-            Text("muscles.detail.rested.message").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("muscles.detail.rested.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !model.suggestions.isEmpty {
                 Card(padding: 0) {
@@ -98,10 +98,10 @@ struct MuscleDetailView: View {
                             NavigationLink(value: AnalysisRoute.exerciseDetail(catalogId: suggestion.id)) {
                                 HStack(spacing: Spacing.md) {
                                     ExerciseThumbnail(fileName: suggestion.thumbnail, size: 56)
-                                    Text(verbatim: suggestion.name).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                                    Text(verbatim: suggestion.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                                         .multilineTextAlignment(.leading)
                                     Spacer(minLength: Spacing.sm)
-                                    Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold))
+                                    Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
                                         .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
                                 }
                                 .padding(Spacing.md)
@@ -134,13 +134,13 @@ struct MuscleDetailView: View {
                 .foregroundStyle(bar.weeksAgo == 0 ? DSColor.accent : DSColor.accent.opacity(0.45))
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .annotation(position: .top) {
-                    Text(verbatim: MuscleFormat.sets(bar.sets, locale: locale)).font(DSFont.caption.weight(.semibold))
+                    Text(verbatim: MuscleFormat.sets(bar.sets, locale: locale)).font(DSFont.footnote.weight(.semibold))
                         .foregroundStyle(DSColor.textSecondary)
                 }
         }
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks { _ in AxisValueLabel().font(DSFont.caption).foregroundStyle(DSColor.textSecondary) }
+            AxisMarks { _ in AxisValueLabel().font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
         }
         .frame(height: 150)
         .accessibilityElement(children: .ignore)
@@ -149,7 +149,7 @@ struct MuscleDetailView: View {
             Text("muscles.detail.weekAxis")
             Text("muscles.detail.rule")
         }
-        .font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+        .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -170,7 +170,7 @@ struct MuscleDetailView: View {
             WorkoutSectionTitle("muscles.detail.contributions")
             if items.isEmpty {
                 Card {
-                    Text("muscles.detail.noContributions").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("muscles.detail.noContributions").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             } else {
                 Card(padding: 0) {
@@ -181,7 +181,7 @@ struct MuscleDetailView: View {
                         }
                     }
                 }
-                Text("muscles.detail.shareNote").font(DSFont.caption).foregroundStyle(DSColor.textTertiary)
+                Text("muscles.detail.shareNote").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -192,20 +192,20 @@ struct MuscleDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: model.name(of: item.exerciseId)).font(DSFont.callout.weight(.semibold))
+                        Text(verbatim: model.name(of: item.exerciseId)).font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
                         Text(LocalizedStringKey.dynamic("muscles.role.\(item.role.rawValue)"))
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer(minLength: Spacing.sm)
                     Text(verbatim: "\(Int(item.score.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                    Image(systemName: "chevron.right").font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                    Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
                         .accessibilityHidden(true)
                 }
                 HStack(spacing: Spacing.sm) {
                     MeterBar(fraction: item.share, height: 4)
                     Text(verbatim: item.share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
-                        .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         .frame(minWidth: 36, alignment: .trailing)
                 }
             }

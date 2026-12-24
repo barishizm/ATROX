@@ -56,6 +56,23 @@ struct DebugScreens {
         return draft
     }
 
+    /// `auth/methods`, `auth/signup`, `auth/verify` … and the taps of the first setup: pages before the tabs.
+    @MainActor
+    static func openSignedOut(_ container: AppContainer) async {
+        guard let name = requested, name.hasPrefix("auth/") || name.hasPrefix("onboarding/") else { return }
+        try? await Task.sleep(for: .seconds(1.5))
+        let mail = "ada@example.com"
+        let routes: [String: [AuthRoute]] = [
+            "auth/methods": [.methods(.signUp)], "auth/signin-methods": [.methods(.signIn)], "auth/signup": [.signUp], "auth/signin": [.signIn(email: mail)],
+            "auth/verify": [.verify(email: mail)], "auth/reset": [.reset(email: mail)],
+        ]
+        if let path = routes[name] { container.authFlow.path = path }
+        await DebugTaps.run()
+        guard scroll > 0 else { return }
+        try? await Task.sleep(for: .seconds(1))
+        scrollDown(scroll)
+    }
+
     private static let bench = "barbell-bench-press-medium-grip"
 
     @MainActor
@@ -74,6 +91,7 @@ struct DebugScreens {
         case "analysis": openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
+        case "sheet": await openSheet(page)
         case "capture": await openCapture(page)
         case "mascots":
             Self.root?.present(UIHostingController(rootView: MascotGallery()), animated: false)
@@ -83,6 +101,7 @@ struct DebugScreens {
             Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.logo).modifier(DebugWindow())), animated: false)
         default: break
         }
+        await DebugTaps.run()
         guard Self.scroll > 0 else { return }
         try? await Task.sleep(for: .seconds(2.5))
         Self.scrollDown(Self.scroll)
@@ -102,7 +121,9 @@ struct DebugScreens {
         if let page, let route = routes[page] { return workout.push(route) }
         guard let routine = await firstRoutine() else { return }
         let day = routine.days.first
-        if page == "live-rest", let day { return await restAfterTwoSets(routine: routine, day: day.id) }
+        if page == "live-rest" || page == "live-keypad", let day {
+            return await restAfterTwoSets(routine: routine, day: day.id, keypad: page == "live-keypad")
+        }
         switch page {
         case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
@@ -126,7 +147,7 @@ struct DebugScreens {
 
     /// Two sets done and the rest running, with the weights the history suggests.
     @MainActor
-    private func restAfterTwoSets(routine: RoutineSnapshot, day: UUID) async {
+    private func restAfterTwoSets(routine: RoutineSnapshot, day: UUID, keypad: Bool) async {
         for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
         await presenter.start(routineId: routine.id, dayId: day, container: container)
         for _ in 0..<2 {
@@ -134,6 +155,7 @@ struct DebugScreens {
             if let model = presenter.model, let id = model.currentSetId { await model.toggleComplete(id) }
         }
         await declinePrimer()
+        if keypad, let model = presenter.model, let id = model.currentSetId { await model.beginEditing(id, field: .weight) }
     }
 
     @MainActor
@@ -173,6 +195,32 @@ struct DebugScreens {
         cover.modalPresentationStyle = .fullScreen
         Self.root?.present(cover, animated: false)
         if page == "estimate" { await model.use(ScriptedCamera.photo) }
+    }
+
+    /// Pages that open from a menu, which `-debug-tap` cannot reach.
+    @MainActor
+    private func openSheet(_ page: String?) async {
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+        let made = await container.makeNutritionModel()
+        await made?.load()
+        let view: AnyView? = switch page {
+        case "sources": AnyView(NutritionSourcesSheet())
+        case "how": AnyView(HowItWorksSheet())
+        case "account": AnyView(AccountSheet())
+        case "rewards": AnyView(RewardsSheet())
+        case "manual-food": AnyView(ManualFoodView(editing: nil, meal: .lunch, onDelete: nil, onSave: { _ in false }, onClose: {}))
+        case "food-promo": AnyView(FoodProPromoView())
+        case "check-in": made.map { AnyView(CheckInView(model: $0)) }
+        case "target-change": made.map { AnyView(TargetChangeSheet(model: $0)) }
+        case "fast-plan": AnyView(FastPlanSheet { _, _ in false })
+        case "paywall-coach": AnyView(PaywallSheet(feature: .coachUnlimited))
+        case "paywall-food": AnyView(PaywallSheet(feature: .foodAnalysisUnlimited))
+        case "import": AnyView(ImportView(file: nil))
+        default: nil
+        }
+        guard let view else { return }
+        let localized = view.environment(container).environment(\.locale, container.language.effectiveLocale())
+        Self.root?.present(UIHostingController(rootView: localized), animated: false)
     }
 
     @MainActor
@@ -245,7 +293,9 @@ struct DebugScreens {
         return all.first { $0.name.hasPrefix("Upper") } ?? all.first
     }
 
+    @MainActor
     private func newestWorkout() async -> UUID? {
+        for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
         guard let store = container.modelContainer, let user = await container.currentUser() else { return nil }
         return try? await SwiftDataWorkoutRepository(modelContainer: store).finishedWorkouts(userId: user.id, before: nil, limit: 1).first?.id
     }
@@ -276,7 +326,6 @@ private struct MascotGallery: View {
         }
     }
 }
-#endif
 
 /// `-debug-open loading`: the turning logo in every size and on every ground it is used on.
 private struct LoadingGallery: View {
@@ -297,3 +346,4 @@ private struct LoadingGallery: View {
         .background(DSColor.background)
     }
 }
+#endif

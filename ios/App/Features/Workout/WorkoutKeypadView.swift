@@ -67,20 +67,22 @@ struct WorkoutKeypadView: View {
     private var header: some View {
         HStack(spacing: Spacing.sm) {
             Text(fieldName)
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(DSColor.textSecondary)
             if model.rest.isRunning {
                 HStack(spacing: Spacing.xs) {
-                    Image(systemName: "timer").font(DSFont.callout).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                    RestClock(timer: model.rest, size: 20, counts: true)
+                    Image(systemName: "timer").font(DSFont.subheadline).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                    RestClock(timer: model.rest, hero: nil, counts: true)
                 }
                 .padding(.leading, Spacing.sm)
                 .dsTransition(.opacity)
             }
-            Spacer()
+            Spacer(minLength: 0)
             Text(verbatim: editing.keypad.displayText(decimalSeparator: model.decimalSeparator))
-                .dsHero(size: 40)
+                .dsHero(.number)
                 .monospacedDigit()
+                .fixedSize()
                 .accessibilityIdentifier("keypad-value")
             Button { Task { await model.dismissKeypad() } } label: {
                 Image(systemName: "keyboard.chevron.compact.down").foregroundStyle(DSColor.textSecondary)
@@ -90,6 +92,9 @@ struct WorkoutKeypadView: View {
             .accessibilityLabel("workout.keypad.close")
             .accessibilityIdentifier("keypad-close")
         }
+        .lineLimit(1)
+        // Name, rest clock and value share one line; the value starts at 40 points and must stay whole.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private var fieldName: LocalizedStringKey {
@@ -119,7 +124,7 @@ struct WorkoutKeypadView: View {
             Haptics.play(.selection)
             action()
         } label: {
-            title.font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
+            title.font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, Spacing.xxs)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
         }
         .buttonStyle(KeypadKeyStyle())

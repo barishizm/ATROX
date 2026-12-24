@@ -34,6 +34,8 @@ struct TextMealView: View {
             .accessibilityIdentifier("text-meal-analyze")
         }
         .padding(Spacing.md)
+        // Title, field, button and keyboard share one screen that does not scroll.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DSColor.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -64,7 +66,7 @@ struct TextMealView: View {
                     .padding(.horizontal, Spacing.sm + 4).padding(.top, Spacing.sm + 2).allowsHitTesting(false)
             }
         }
-        .frame(height: 220)
+        .frame(minHeight: 130, maxHeight: 220)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .overlay(alignment: .bottom) {
             HStack {
@@ -84,7 +86,7 @@ struct TextMealView: View {
             }
             Task { await dictation.toggle(locale: locale) }
         } label: {
-            Image(systemName: dictation.isListening ? "stop.fill" : "mic.fill").font(.title3).foregroundStyle(DSColor.accent)
+            Image(systemName: dictation.isListening ? "stop.fill" : "mic.fill").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.accent)
                 .frame(width: 44, height: 44).background(dictation.isListening ? DSColor.accentFill : DSColor.surfaceRaised, in: Circle())
                 .symbolEffect(.pulse, isActive: dictation.isListening)
         }

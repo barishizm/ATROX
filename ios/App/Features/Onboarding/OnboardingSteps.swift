@@ -9,7 +9,7 @@ struct NameStepView: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        OnboardingPage(title: "onboarding.name.title", subtitle: "onboarding.name.subtitle") {
+        OnboardingPage(title: "onboarding.name.title") {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 TextField("", text: $model.firstName, prompt: Text("onboarding.name.first").foregroundStyle(DSColor.textTertiary))
                     .textContentType(.givenName)
@@ -19,7 +19,7 @@ struct NameStepView: View {
                     .textLimit(OnboardingRules.nameLimit, $model.firstName)
                     .onSubmit { Task { await model.advance() } }
                     .focused($isFocused)
-                    .font(DSFont.display)
+                    .font(DSFont.numericLarge)
                     .foregroundStyle(DSColor.textPrimary)
                     .frame(minHeight: HitTarget.button)
                     .accessibilityLabel("onboarding.name.first")
@@ -42,7 +42,7 @@ struct BirthDateStepView: View {
         OnboardingPage(title: "onboarding.birth.title", subtitle: "onboarding.birth.subtitle") {
             VStack(spacing: Spacing.sm) {
                 Text("onboarding.birth.age \(model.ageForDisplay)")
-                    .dsHero(size: 64, weight: .black)
+                    .dsHero(.stage)
                     .foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(model.ageForDisplay)))
                     .dsAnimation(DSMotion.move, value: model.ageForDisplay)
@@ -76,7 +76,7 @@ struct UnderAgeView: View {
         VStack(spacing: Spacing.lg) {
             Spacer()
             Image(systemName: "heart.circle")
-                .font(.system(size: 64))
+                .font(DSFont.icon(.huge, weight: .regular))
                 .foregroundStyle(DSColor.textSecondary)
                 .accessibilityHidden(true)
             Text("onboarding.blocked.title")
@@ -84,7 +84,7 @@ struct UnderAgeView: View {
                 .foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text("onboarding.blocked.message")
-                .font(DSFont.callout)
+                .font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
             Spacer()
@@ -92,14 +92,14 @@ struct UnderAgeView: View {
                 .accessibilityIdentifier("onboarding-blocked-change")
             if let signOut {
                 Button("account.signOut", action: signOut)
-                    .font(DSFont.callout)
+                    .font(DSFont.subheadline)
                     .foregroundStyle(DSColor.textSecondary)
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("onboarding-blocked-signout")
             }
             if let deleteAccount {
                 Button("account.delete.title", role: .destructive, action: deleteAccount)
-                    .font(DSFont.callout)
+                    .font(DSFont.subheadline)
                     .foregroundStyle(DSColor.error)
                     .frame(minHeight: HitTarget.minimum)
                     .accessibilityIdentifier("onboarding-blocked-delete")
@@ -135,7 +135,7 @@ struct SexStepView: View {
                     if model.draft.declinesSex == true { Image(systemName: "checkmark").accessibilityHidden(true) }
                     Text("onboarding.sex.unspecified")
                 }
-                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 .background(DSColor.surfaceRaised, in: DSButtonShape())
                 .overlay(DSButtonShape().strokeBorder(model.draft.declinesSex == true ? DSColor.accent : DSColor.separator, lineWidth: 1))
@@ -145,6 +145,7 @@ struct SexStepView: View {
             .accessibilityIdentifier("onboarding-sex-unspecified")
             Text("onboarding.sex.why")
                 .font(DSFont.footnote)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(DSColor.textSecondary)
                 .accessibilityIdentifier("onboarding-sex-why")
         }
@@ -201,7 +202,7 @@ struct BodyStepView: View {
             Haptics.play(.selection)
             withMotion(DSMotion.state) { model.setUnitSystem(system) }
         } label: {
-            Text(verbatim: title).font(DSFont.callout.weight(.semibold))
+            Text(verbatim: title).font(DSFont.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)
@@ -229,7 +230,7 @@ struct BodyStepView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
                 Spacer(minLength: Spacing.sm)
-                Text(verbatim: value).dsHero(size: 52, weight: .black).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: value).dsHero(.number).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(tick)))
                     .dsAnimation(DSMotion.press, value: tick)
                     .lineLimit(1).minimumScaleFactor(0.6)

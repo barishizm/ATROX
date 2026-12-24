@@ -64,7 +64,7 @@ struct NutritionSourcesSheet: View {
                     source("nutrition.sources.water", "nutrition.sources.open.water", "https://doi.org/10.2903/j.efsa.2010.1459")
                     Text("nutrition.sources.disclaimer").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
-                .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
             }
             .background(DSColor.background.ignoresSafeArea())
@@ -81,7 +81,7 @@ struct NutritionSourcesSheet: View {
             Text(text)
             if let url = URL(string: link) {
                 Link(destination: url) { Label(title, systemImage: "arrow.up.right.square") }
-                    .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                     .frame(minHeight: HitTarget.minimum)
             }
         }

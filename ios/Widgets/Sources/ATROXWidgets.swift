@@ -7,7 +7,7 @@ import WidgetKit
 private struct Caption: View {
     let key: LocalizedStringKey
     var body: some View {
-        Text(key).font(.caption2.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary).lineLimit(1)
+        Text(key).font(DSFont.footnote).foregroundStyle(.secondary).lineLimit(1)
     }
 }
 
@@ -18,7 +18,7 @@ private struct Placeholder: View {
             Image("MascotWelcome").resizable().widgetAccentedRenderingMode(.fullColor).scaledToFit().frame(height: 72)
                 .accessibilityHidden(true)
             Text(state == .signedOut ? "widget.state.signedout" : "widget.state.noscore")
-                .font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                .font(DSFont.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -81,27 +81,27 @@ struct ScoreWidgetView: View {
                     Gauge(value: Double(score.value), in: 0...100) {
                         Text("widget.score.short")
                     } currentValueLabel: {
-                        Text(verbatim: "\(score.value)").font(.title3.bold().monospacedDigit())
+                        Text(verbatim: "\(score.value)").font(DSFont.numericMedium)
                     }
                     .gaugeStyle(.accessoryCircularCapacity)
                 }
             } else if family == .accessoryRectangular {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(verbatim: "\(score.value)").font(.system(size: 26, weight: .black).width(.condensed).monospacedDigit())
-                        Text(verbatim: score.levelName ?? "").font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(verbatim: "\(score.value)").font(DSFont.numericMedium)
+                        Text(verbatim: score.levelName ?? "").font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Crowd(score: score.value, color: .white.opacity(0.65)).widgetAccentable()
                 }
             } else if family == .systemMedium {
                 HStack(spacing: 16) {
-                    numbers(score, size: 72).fixedSize(horizontal: true, vertical: false)
+                    numbers(score, size: 60).fixedSize(horizontal: true, vertical: false)
                     Crowd(score: score.value, color: LiveStyle.level(score.level)).frame(maxWidth: .infinity)
                 }
                 .foregroundStyle(.white)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    numbers(score, size: 46).layoutPriority(1)
+                    numbers(score, size: 40).layoutPriority(1)
                     Spacer(minLength: 2)
                     Crowd(score: score.value, color: LiveStyle.level(score.level))
                 }
@@ -113,7 +113,7 @@ struct ScoreWidgetView: View {
                 Image(systemName: "gauge.with.dots.needle.0percent")
             }
         } else if family == .accessoryRectangular {
-            Text(entry.state == .signedOut ? "widget.state.signedout" : "widget.state.noscore").font(.caption)
+            Text(entry.state == .signedOut ? "widget.state.signedout" : "widget.state.noscore").font(DSFont.footnote)
         } else {
             Placeholder(state: entry.state).foregroundStyle(.white)
         }
@@ -122,7 +122,7 @@ struct ScoreWidgetView: View {
     private func numbers(_ score: WidgetSnapshot.Score, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Caption(key: "widget.score.name")
-            Text(verbatim: "\(score.value)").font(.system(size: size, weight: .black).width(.condensed).monospacedDigit())
+            Text(verbatim: "\(score.value)").font(DSFont.fitted(size))
                 .minimumScaleFactor(0.6).lineLimit(1)
             HStack(spacing: 6) {
                 if let name = score.levelName { Text(verbatim: name).foregroundStyle(LiveStyle.level(score.level)) }
@@ -132,7 +132,7 @@ struct ScoreWidgetView: View {
                     Text(verbatim: change > 0 ? "+\(change)" : "−\(abs(change))").monospacedDigit().foregroundStyle(.secondary)
                 }
             }
-            .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .font(DSFont.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 }
@@ -219,7 +219,7 @@ struct TodayWorkoutView: View {
         Group {
             if let day { Text(verbatim: day.dayName) } else { Text("widget.today.noplan") }
         }
-        .font(.system(size: day == nil ? size * 0.55 : size, weight: .black).width(.condensed))
+        .font(DSFont.fitted(day == nil ? size * 0.75 : size))
         .lineLimit(2).minimumScaleFactor(0.6)
     }
 
@@ -227,13 +227,13 @@ struct TodayWorkoutView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Spacer(minLength: 0)
-                Image(systemName: "play.fill").font(.footnote.weight(.bold))
+                Image(systemName: "play.fill").font(DSFont.footnote.weight(.bold))
                     .frame(width: 32, height: 32).buttonGround(Circle())
                     .accessibilityLabel(Text("widget.today.start"))
             }
             Spacer(minLength: 0)
-            name(size: 30)
-            if let day { Text("widget.today.exercises \(day.exerciseCount)").font(.caption.weight(.medium)).opacity(0.75) }
+            name(size: 22)
+            if let day { Text("widget.today.exercises \(day.exerciseCount)").font(DSFont.footnote.weight(.medium)).opacity(0.75) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -241,9 +241,9 @@ struct TodayWorkoutView: View {
     private var medium: some View {
         VStack(alignment: .leading, spacing: 2) {
             caption
-            name(size: 32)
+            name(size: 24)
             if let exercises = day?.exercises, !exercises.isEmpty {
-                Text(verbatim: exercises.prefix(2).joined(separator: "\n")).font(.footnote).opacity(0.75).lineLimit(2)
+                Text(verbatim: exercises.prefix(2).joined(separator: "\n")).font(DSFont.footnote).opacity(0.75).lineLimit(2)
             }
             Spacer(minLength: 4)
             StartPill()
@@ -256,13 +256,13 @@ struct TodayWorkoutView: View {
         VStack(alignment: .leading, spacing: 4) {
             Spacer(minLength: 0)
             caption
-            name(size: 44)
+            name(size: 32)
             if let day {
                 ForEach(Array((day.exercises ?? []).prefix(4).enumerated()), id: \.offset) { _, exercise in
-                    Text(verbatim: exercise).font(.subheadline.weight(.medium)).opacity(0.85).lineLimit(1)
+                    Text(verbatim: exercise).font(DSFont.subheadline.weight(.medium)).opacity(0.85).lineLimit(1)
                 }
                 if day.exerciseCount > 4 {
-                    Text("widget.today.exercises \(day.exerciseCount)").font(.caption).opacity(0.6)
+                    Text("widget.today.exercises \(day.exerciseCount)").font(DSFont.footnote).opacity(0.6)
                 }
             }
             HStack(spacing: 12) {
@@ -270,7 +270,7 @@ struct TodayWorkoutView: View {
                 Spacer(minLength: 0)
                 if let snapshot = entry.snapshot {
                     VStack(alignment: .trailing, spacing: 5) {
-                        Text("widget.weekly.progress \(entry.weeklyDone) \(snapshot.weeklyGoal)").font(.caption.weight(.semibold)).opacity(0.85)
+                        Text("widget.weekly.progress \(entry.weeklyDone) \(snapshot.weeklyGoal)").font(DSFont.footnote.weight(.semibold)).opacity(0.85)
                         WeekSegments(done: entry.weeklyDone, goal: snapshot.weeklyGoal).frame(width: 110)
                     }
                 }
@@ -299,7 +299,7 @@ private struct ButtonGround<S: Shape>: ViewModifier {
 private struct StartPill: View {
     var body: some View {
         Label("widget.today.start", systemImage: "play.fill")
-            .font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
+            .font(DSFont.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 16).padding(.vertical, 9)
             .buttonGround(Capsule())
     }
@@ -370,7 +370,7 @@ struct WeeklyGoalView: View {
                     Gauge(value: entry.weeklyProgress) {
                         Image(systemName: "dumbbell.fill")
                     } currentValueLabel: {
-                        Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)").font(.caption.bold().monospacedDigit())
+                        Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)").font(DSFont.numericSmall)
                     }
                     .gaugeStyle(.accessoryCircularCapacity)
                 } else {
@@ -380,26 +380,28 @@ struct WeeklyGoalView: View {
         case .accessoryRectangular:
             if let snapshot = entry.snapshot {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("widget.weekly.name").font(.caption2.weight(.semibold)).textCase(.uppercase)
-                    Text("widget.weekly.progress \(entry.weeklyDone) \(snapshot.weeklyGoal)").font(.headline)
+                    Text("widget.weekly.name").font(DSFont.footnote)
+                    Text("widget.weekly.progress \(entry.weeklyDone) \(snapshot.weeklyGoal)").font(DSFont.headline)
                     Gauge(value: entry.weeklyProgress) { EmptyView() }.gaugeStyle(.accessoryLinearCapacity)
-                    Text("widget.weekly.streak \(snapshot.streakWeeks)").font(.caption2)
+                    Text("widget.weekly.streak \(snapshot.streakWeeks)").font(DSFont.axis)
                 }
             } else {
-                Text("widget.state.signedout").font(.caption)
+                Text("widget.state.signedout").font(DSFont.footnote)
             }
         default:
             if let snapshot = entry.snapshot { small(snapshot) } else { Placeholder(state: .signedOut).foregroundStyle(.white) }
         }
     }
 
+    private let numberSize: CGFloat = 40
+
     private func small(_ snapshot: WidgetSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "\(entry.weeklyDone)/\(snapshot.weeklyGoal)")
-                .font(.system(size: 44, weight: .black).width(.condensed).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-            Text("widget.weekly.workouts").font(.caption.weight(.medium)).opacity(0.7)
+                .font(DSFont.fitted(numberSize)).lineLimit(1).minimumScaleFactor(0.6)
+            Text("widget.weekly.workouts").font(DSFont.footnote.weight(.medium)).opacity(0.7)
             Spacer(minLength: 0)
-            Text("widget.weekly.streak \(snapshot.streakWeeks)").font(.caption.weight(.semibold)).monospacedDigit()
+            Text("widget.weekly.streak \(snapshot.streakWeeks)").font(DSFont.footnote.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(LiveStyle.level(4)).lineLimit(2)
                 .frame(maxWidth: 62, alignment: .leading)
                 .opacity(snapshot.streakWeeks > 0 ? 1 : 0)

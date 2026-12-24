@@ -29,14 +29,14 @@ public struct StatTile: View {
     public var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(title).dsOverline()
+                Text(title).dsLabel()
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     Text(verbatim: value)
                         .font(DSFont.numericLarge)
                         .foregroundStyle(DSColor.textPrimary)
                     if let unit {
                         Text(verbatim: unit)
-                            .font(DSFont.callout)
+                            .font(DSFont.subheadline)
                             .foregroundStyle(DSColor.textSecondary)
                     }
                 }

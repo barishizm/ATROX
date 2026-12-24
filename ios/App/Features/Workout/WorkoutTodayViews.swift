@@ -28,7 +28,7 @@ struct WeekStrip: View {
         return Button { onSelect(day) } label: {
             VStack(spacing: Spacing.xs) {
                 Text(verbatim: day.date.formatted(.dateTime.weekday(.narrow).locale(locale)))
-                    .font(DSFont.caption.weight(.semibold))
+                    .font(DSFont.footnote.weight(.semibold))
                     .foregroundStyle(isSelected ? DSColor.background.opacity(0.65) : DSColor.textSecondary)
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
                     .font(DSFont.numericMedium)
@@ -55,7 +55,7 @@ struct WeekStrip: View {
     @ViewBuilder
     private func mark(_ day: WorkoutWeek.Day, isSelected: Bool) -> some View {
         if day.trained {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 14, weight: .bold))
+            Image(systemName: "checkmark.circle.fill").font(DSFont.icon(.small, weight: .bold))
                 .foregroundStyle(DSColor.onHighlight, DSColor.highlightFill)
         } else {
             Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.accentFill : DSColor.accent)).frame(width: 6, height: 6)
@@ -71,15 +71,11 @@ struct WeekStrip: View {
 
     @ViewBuilder
     private var progress: some View {
-        Group {
-            if week.plannedCount > 0 {
-                Text("workout.week.progress \(week.trainedCount) \(week.plannedCount)")
-            } else {
-                Text("workout.week.count \(week.trainedCount)")
-            }
+        if week.plannedCount > 0 {
+            Text("workout.week.progress \(week.trainedCount) \(week.plannedCount)")
+                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .accessibilityIdentifier("workout-week-progress")
         }
-        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-        .accessibilityIdentifier("workout-week-progress")
     }
 }
 
@@ -93,7 +89,7 @@ struct RestWeekNote: View {
         } icon: {
             Image(systemName: "moon.fill").foregroundStyle(DSColor.highlight)
         }
-        .font(DSFont.callout)
+        .font(DSFont.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
@@ -142,9 +138,9 @@ struct DayHeadline: View {
                 }
                 Text(verbatim: subtitle).foregroundStyle(DSColor.textSecondary)
             }
-            .font(DSFont.callout.weight(.semibold))
+            .font(DSFont.subheadline.weight(.semibold))
             Text(verbatim: day.name.isEmpty ? title : day.name)
-                .dsHero(size: 64, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(2).minimumScaleFactor(0.5)
                 .multilineTextAlignment(.leading)
                 .accessibilityAddTraits(.isHeader)
@@ -191,19 +187,22 @@ private struct ResumeWorkoutButton: View {
 /// "5 exercises | 18 sets | 64 min" as three large numbers.
 struct DayFigures: View {
     let day: RoutineDaySnapshot
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Spacing.lg) {
-            WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
+        let exercises = day.exercises.count
+        let sets = day.exercises.reduce(0) { $0 + $1.input.targetSets }
+        AdaptiveRow(alignment: .center, spacing: Spacing.lg) {
+            WorkoutFigure(value: "\(exercises)", label: exercises == 1 ? "workout.figure.exercises.one" : "workout.figure.exercises")
             rule
-            WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
+            WorkoutFigure(value: "\(sets)", label: sets == 1 ? "workout.figure.sets.one" : "workout.figure.sets")
             rule
             WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
         }
     }
 
-    private var rule: some View {
-        Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true)
+    @ViewBuilder private var rule: some View {
+        if !typeSize.isAccessibilitySize { Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true) }
     }
 }
 
@@ -240,7 +239,7 @@ struct DayExercises: View {
                         WorkoutHairline()
                         NavigationLink(value: WorkoutRoute.routineDay(routineId: routine.id, dayId: day.id)) {
                             Text("workout.day.more \(hidden)")
-                                .font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.accent)
+                                .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
                                 .frame(maxWidth: .infinity, minHeight: HitTarget.button)
                                 .contentShape(Rectangle())
                         }
@@ -274,7 +273,7 @@ struct DayExercises: View {
     @ViewBuilder private func target(of exercise: RoutineExerciseSnapshot) -> some View {
         if let target = targets[exercise.id] {
             Text(verbatim: target).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .lineLimit(1).fixedSize()
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 .accessibilityLabel(Text("workout.target.value \(target)"))
         }
     }
@@ -309,14 +308,14 @@ struct RestDayHeadline: View {
 /// A large title and a sentence on a picture.
 struct HeroWords: View {
     let title: LocalizedStringKey
-    let message: LocalizedStringKey
+    var message: LocalizedStringKey?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title).dsHero(size: 56, weight: .black).foregroundStyle(DSColor.textPrimary)
+            Text(title).dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(message).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            if let message { Text(message).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -355,6 +354,8 @@ struct DayPickerList: View {
                                     title: entry.day.name.isEmpty ? entry.routine.name : entry.day.name,
                                     subtitle: RoutineDayView.summary(entry.day, locale: locale)
                                 )
+                                // A card of fixed size; the page of the day says it in full.
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                 .frame(width: 172, height: 216)
                             }
                             .buttonStyle(PressScaleStyle())

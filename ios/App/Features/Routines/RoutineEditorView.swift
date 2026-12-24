@@ -72,7 +72,7 @@ struct RoutineEditorView: View {
                     Section {
                         ForEach(model.emptyDays) { day in
                             Label("routine.warning.emptyDay \(day.name)", systemImage: "exclamationmark.triangle.fill")
-                                .font(DSFont.callout).foregroundStyle(DSColor.warning)
+                                .font(DSFont.subheadline).foregroundStyle(DSColor.warning)
                         }
                     }
                     .accessibilityIdentifier("routine-empty-day-warning")
@@ -82,8 +82,6 @@ struct RoutineEditorView: View {
                 Section {
                     Toggle("routine.editor.active", isOn: Binding(get: { model.isActive }, set: { model.setActive($0) }))
                         .accessibilityIdentifier("routine-active-toggle")
-                } footer: {
-                    Text("routine.editor.active.footer")
                 }
                 volumeSection(model)
             }
@@ -140,7 +138,7 @@ struct RoutineEditorView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 TextField("routine.new.namePrompt", text: $name, axis: .vertical)
-                    .dsHero(size: 48, weight: .black).foregroundStyle(DSColor.textPrimary)
+                    .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1...2)
                     .focused($nameFocused)
                     .submitLabel(.done)
@@ -159,7 +157,7 @@ struct RoutineEditorView: View {
             Text(verbatim: [
                 LocalizedText.text("template.chip.days \(routine.days.count)", locale: locale),
                 LocalizedText.text("routine.day.exerciseCount \(routine.exerciseCount)", locale: locale),
-            ].joined(separator: " · ")).font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            ].joined(separator: " · ")).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 150)
@@ -190,12 +188,16 @@ struct RoutineEditorView: View {
                     RoutineDayView(routineId: routine.id, dayId: day.id)
                 } label: {
                     HStack(spacing: Spacing.sm + 4) {
-                        TrainingThumb(art: art[day.id] ?? .full)
+                        // The largest text needs the width for the words.
+                        if !typeSize.isAccessibilitySize { TrainingThumb(art: art[day.id] ?? .full) }
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             Text(verbatim: day.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                             if day.exercises.isEmpty {
-                                Label("routine.day.empty", systemImage: "exclamationmark.triangle.fill")
-                                    .font(DSFont.footnote).foregroundStyle(DSColor.warning)
+                                Label { Text("routine.day.empty") } icon: {
+                                    // The largest text needs the width for the words.
+                                    if !typeSize.isAccessibilitySize { Image(systemName: "exclamationmark.triangle.fill") }
+                                }
+                                .font(DSFont.footnote).foregroundStyle(DSColor.warning)
                             } else {
                                 Text("routine.day.exerciseCount \(day.exercises.count)")
                                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -287,20 +289,20 @@ struct RoutineEditorView: View {
             weekdayPicker(weekday, routine: routine, model: model) { EmptyView() }.pickerStyle(.inline)
         } label: {
             VStack(spacing: Spacing.xs) {
-                Text(verbatim: weekdayName(weekday, short: true)).font(DSFont.caption.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+                Text(verbatim: weekdayName(weekday, short: true)).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                 ZStack {
                     if let day {
                         Color.black.overlay { FocusedPicture(art: art[day.id] ?? .full) }
                     } else {
                         DSColor.field
-                        Image(systemName: plan == .elsewhere ? "ellipsis" : "moon.zzz").font(DSFont.callout).foregroundStyle(DSColor.textTertiary)
+                        Image(systemName: plan == .elsewhere ? "ellipsis" : "moon.zzz").font(DSFont.subheadline).foregroundStyle(DSColor.textTertiary)
                     }
                 }
                 .frame(height: 64)
                 .clipShape(shape)
                 .overlay(shape.strokeBorder(DSColor.separator, lineWidth: 1))
                 if weekdayOrder.contains(where: { model.weekdayPlan($0) != .rest && model.weekdayPlan($0) != .elsewhere }) {
-                    Text(verbatim: day?.name ?? " ").font(DSFont.caption).foregroundStyle(DSColor.textPrimary)
+                    Text(verbatim: day?.name ?? " ").font(DSFont.footnote).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).minimumScaleFactor(0.7)
                 }
             }
@@ -318,12 +320,13 @@ struct RoutineEditorView: View {
     private func volumeSection(_ model: RoutineEditorModel) -> some View {
         Section {
             if model.weeklySets.isEmpty {
-                Text("routine.volume.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("routine.volume.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             } else {
                 let peak = model.weeklySets.map(\.sets).max() ?? 1
                 ForEach(model.weeklySets) { count in
-                    HStack(spacing: Spacing.sm) {
-                        Text(verbatim: muscleName(count.muscle)).font(DSFont.callout).frame(width: 110, alignment: .leading)
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        Text(verbatim: muscleName(count.muscle)).font(DSFont.subheadline)
+                            .frame(width: typeSize.isAccessibilitySize ? nil : 110, alignment: .leading)
                         GeometryReader { proxy in
                             Capsule().fill(DSColor.accentFill)
                                 .frame(width: max(4, proxy.size.width * count.sets / peak), height: 8)
@@ -331,7 +334,7 @@ struct RoutineEditorView: View {
                         }
                         .frame(height: 16)
                         Text(verbatim: count.sets.formatted(.number.precision(.fractionLength(0...1))))
-                            .font(DSFont.callout.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.subheadline.monospacedDigit()).foregroundStyle(DSColor.textSecondary)
                             .frame(minWidth: 32, alignment: .trailing)
                     }
                     .accessibilityElement(children: .combine)

@@ -96,8 +96,8 @@ struct WorkoutNextSection: View {
 
     private func workout(_ next: AfterWorkout.Next) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: when(next.date)).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
-            Text(verbatim: next.name).dsHero(size: 34, weight: .black).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+            Text(verbatim: when(next.date)).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+            Text(verbatim: next.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
             Text("summary.next.exercises \(next.exerciseCount)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .bottomLeading)
@@ -140,7 +140,7 @@ struct WorkoutNextSection: View {
                     .dsAnimation(DSMotion.draw, value: isRevealed)
                     .accessibilityHidden(true)
                 Text(protein.left > 0 ? "summary.protein.left \(protein.left)" : "summary.protein.done")
-                    .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 if protein.left > 0 {
                     SecondaryButton("summary.protein.add", systemImage: "fork.knife") { onFood() }.accessibilityIdentifier("summary-add-food")
                 }

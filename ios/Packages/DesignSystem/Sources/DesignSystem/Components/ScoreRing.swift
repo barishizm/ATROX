@@ -34,7 +34,7 @@ public struct ScoreRing: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: Spacing.xxs) {
                 AnimatedNumber(value: shown)
-                    .font(DSFont.display)
+                    .font(DSFont.numericLarge)
                     .foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1)
                 if showsLevel {

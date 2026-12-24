@@ -153,14 +153,14 @@ struct ProfileRootView: View {
                         Text(verbatim: name)
                     } else { Text("profile.summary.noName") }
                 }
-                .dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center).lineLimit(2)
                 .accessibilityAddTraits(.isHeader)
                 subtitle
             }
             if let person, !person.bio.isEmpty {
-                Text(verbatim: person.bio).font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: person.bio).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             if let view = social?.view, isSocialOn {
@@ -194,7 +194,7 @@ struct ProfileRootView: View {
                 Text("profile.joined.since \(year)")
             }
         }
-        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         .lineLimit(1).minimumScaleFactor(0.8)
     }
 
@@ -223,10 +223,10 @@ struct ProfileRootView: View {
             case .loading: ProgressView().frame(maxWidth: .infinity)
             case .failed:
                 HStack(spacing: Spacing.sm) {
-                    Text("social.profile.failed").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("social.profile.failed").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     Spacer(minLength: 0)
                     Button("common.retry") { Task { await social.load() } }
-                        .font(DSFont.callout.weight(.semibold)).tint(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                        .font(DSFont.subheadline.weight(.semibold)).tint(DSColor.accent).frame(minHeight: HitTarget.minimum)
                 }
                 .accessibilityElement(children: .contain).accessibilityIdentifier("profile-social-failed")
             case .on: EmptyView()
@@ -352,7 +352,7 @@ struct ProfileRootView: View {
         if let view = social.view, let profile = social.profile {
             ProfileSections(view: view, unit: model.weightUnit, ownProfile: profile, showsStats: false)
         } else if social.viewFailed {
-            Text("social.error.generic").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+            Text("social.error.generic").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 .frame(maxWidth: .infinity)
         }
     }
@@ -369,7 +369,7 @@ struct ProfileRootView: View {
                         Text(verbatim: model.weightUnit.value(fromKilograms: kg)
                             .formatted(.number.precision(.fractionLength(0...1)).locale(locale)))
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        Text(verbatim: model.weightUnit.symbol).font(DSFont.caption)
+                        Text(verbatim: model.weightUnit.symbol).font(DSFont.footnote)
                     }
                 }
             }

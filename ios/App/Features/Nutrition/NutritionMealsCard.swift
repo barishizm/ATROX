@@ -45,13 +45,15 @@ struct NutritionMealsGrid: View {
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 0)
                 Text(meal.titleKey).font(DSFont.headline.weight(.bold)).foregroundStyle(.white)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .lineLimit(1).minimumScaleFactor(typeSize.isAccessibilitySize ? 0.5 : 0.8)
+                    // The largest text reaches up to the add button.
+                    .padding(.trailing, typeSize.isAccessibilitySize ? HitTarget.minimum : 0)
                 Text(verbatim: budget.map { "\(eaten) / \($0) kcal" } ?? "\(eaten) kcal")
                     .font(DSFont.footnote.weight(.medium)).monospacedDigit().foregroundStyle(.white.opacity(0.8))
                     .contentTransition(.numericText(value: Double(eaten)))
             }
             .padding(.horizontal, Spacing.sm + 4).padding(.vertical, Spacing.sm + 2)
-            .frame(maxWidth: .infinity, minHeight: compact ? 92 : 102, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 150 : compact ? 92 : 102, alignment: .leading)
             .background {
                 Color.black
                     .overlay { Image(meal.photoName).resizable().scaledToFill().offset(y: -Spacing.sm).scaleEffect(1.12) }
@@ -73,7 +75,8 @@ struct NutritionMealsGrid: View {
 
     private func addButton(_ meal: MealType) -> some View {
         Button { onAdd(meal) } label: {
-            Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(.black)
+            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold)).foregroundStyle(.black)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: 34, height: 34).background(.white, in: Circle())
                 .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
                 .contentShape(Rectangle())
@@ -100,21 +103,26 @@ struct FoodEntryRow: View {
     let entry: FoodEntrySnapshot
     let onEdit: () -> Void
     let onDelete: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let input = entry.input
         return Button(action: onEdit) {
             Card(padding: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
+                AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                     thumbnail(input)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(input.name).font(DSFont.callout.weight(.semibold)).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                        Text(input.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
                         MacroLine(protein: input.proteinG, carbs: input.carbsG, fat: input.fatG)
-                            .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
-                    Spacer()
-                    Text(verbatim: "\(Int(input.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                    Text("nutrition.unit.kcal").font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: Spacing.sm) {
+                        Text(verbatim: "\(Int(input.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                        Text("nutrition.unit.kcal").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    }
+                    .lineLimit(1).fixedSize()
                 }
             }
         }

@@ -29,8 +29,9 @@ struct NutritionHeader<Options: View>: View {
         HStack(spacing: Spacing.sm) {
             ViewThatFits(in: .horizontal) {
                 title.lineLimit(1)
-                shortTitle.lineLimit(1)
-                shortTitle.lineLimit(1).minimumScaleFactor(0.5)
+                // Shortened for the eye only.
+                shortTitle.lineLimit(1).accessibilityLabel(title)
+                shortTitle.lineLimit(1).minimumScaleFactor(0.5).accessibilityLabel(title)
             }
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)
@@ -47,7 +48,7 @@ struct NutritionHeader<Options: View>: View {
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
-                Button(action: onCalendar) { Image(systemName: "calendar").font(.title3.weight(.semibold)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
+                Button(action: onCalendar) { Image(systemName: "calendar").font(DSFont.icon(.large)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
                     .accessibilityLabel(Text("nutrition.calendar.open"))
                     .accessibilityIdentifier("nutrition-calendar")
                 options()
@@ -67,7 +68,8 @@ struct NutritionTabPicker: View {
         HStack(spacing: 0) {
             ForEach(NutritionTab.allCases) { tab in
                 Button { withMotion(DSMotion.move) { selection = tab } } label: {
-                    Text(tab.titleKey).font(DSFont.headline)
+                    Text(tab.titleKey).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {

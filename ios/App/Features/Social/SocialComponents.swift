@@ -68,7 +68,7 @@ struct FollowButton: View {
             if person.iFollow == .following { confirmsUnfollow = true } else { action() }
         } label: {
             Text(label)
-                .font(DSFont.callout.weight(.semibold))
+                .font(DSFont.subheadline.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, Spacing.xs)
                 .frame(minHeight: 28)
@@ -126,9 +126,9 @@ struct PersonRow: View {
             AvatarView(avatar: person.avatar)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: person.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                Text(verbatim: "@\(person.username)").font(DSFont.caption).foregroundStyle(DSColor.textSecondary).lineLimit(1)
+                Text(verbatim: "@\(person.username)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1)
                 if showsFollowsYou, person.followsMe, !person.isMe {
-                    Text("social.followsyou").font(DSFont.caption).foregroundStyle(DSColor.textTertiary).lineLimit(1)
+                    Text("social.followsyou").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -145,16 +145,16 @@ struct SocialJoinCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .top, spacing: Spacing.md) {
+            AdaptiveRow(spacing: Spacing.md) {
                 Image(systemName: "person.2.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(DSFont.icon(.regular))
                     .foregroundStyle(DSColor.accent)
                     .frame(width: 44, height: 44)
                     .background(DSColor.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("social.off.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text("social.off.body").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                    Text("social.off.body").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

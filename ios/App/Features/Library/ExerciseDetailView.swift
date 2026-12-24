@@ -19,6 +19,7 @@ struct ExerciseDetailView: View {
     /// Status and navigation bar: the picture starts behind them.
     @State private var topInset: CGFloat = 0
     @State private var isUnderBars = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isWide) private var isWide
     /// On wide windows the picture keeps to the column and the bar's buttons stand beside it.
     private var hasPhotoBehindBars: Bool { isUnderBars && !isWide }
@@ -147,7 +148,7 @@ struct ExerciseDetailView: View {
     private func header(_ detail: ExerciseDetail, model: ExerciseDetailModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(verbatim: detail.name(languageCode: model.languageCode))
-                .dsHero(size: 40, weight: .black).foregroundStyle(DSColor.textPrimary)
+                .dsHero(.title).foregroundStyle(DSColor.textPrimary)
                 .lineLimit(3).minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -188,9 +189,9 @@ struct ExerciseDetailView: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             Circle().fill(tint).frame(width: 10, height: 10).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(title).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 Text(verbatim: muscles.map { $0.localizedName(locale: locale) }.joined(separator: ", "))
-                    .font(DSFont.callout).foregroundStyle(DSColor.textPrimary)
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -201,7 +202,7 @@ struct ExerciseDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("exercise.detail.instructions")
             if steps.isEmpty {
-                Text("exercise.detail.instructions.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("exercise.detail.instructions.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             } else {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.md) {
@@ -227,7 +228,7 @@ struct ExerciseDetailView: View {
     private var yourDataSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("exercise.detail.yourData")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: Spacing.sm) {
                 stat("exercise.detail.score", scoreText)
                 stat("exercise.detail.bestSet", history?.heaviestText)
                 if history?.progress.isBodyweightOnly == true {
@@ -251,7 +252,7 @@ struct ExerciseDetailView: View {
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("open-exercise-history")
             } else {
-                Text("exercise.detail.yourData.empty").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("exercise.detail.yourData.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 AddSetButton(exerciseID: exerciseID)
             }
         }
@@ -276,10 +277,10 @@ struct ExerciseDetailView: View {
                 Image(systemName: note == .notScored ? "minus.circle" : "info.circle")
                     .foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("exercise.scorenote.title").font(DSFont.callout.weight(.semibold))
+                    Text("exercise.scorenote.title").font(DSFont.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.textPrimary)
                     Text(LocalizedStringKey.dynamic("exercise.scorenote.\(note.rawValue)"))
-                        .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
             }
         }

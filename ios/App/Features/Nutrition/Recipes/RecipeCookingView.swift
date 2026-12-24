@@ -47,13 +47,13 @@ struct RecipeCookingView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("nutrition.recipes.cook.title").dsOverline()
+                    Text("nutrition.recipes.cook.title").dsLabel()
                     Text(verbatim: name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                 }
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(.body.weight(.bold))
+                        .font(DSFont.icon(.regular, weight: .bold))
                         .foregroundStyle(DSColor.textPrimary)
                         .frame(width: 40, height: 40)
                         .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
@@ -78,13 +78,13 @@ struct RecipeCookingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 Text("nutrition.recipes.cook.step \(number) \(steps.count)")
-                    .font(DSFont.callout.weight(.semibold))
+                    .font(DSFont.subheadline.weight(.semibold))
                     .foregroundStyle(DSColor.accent)
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.xs + 2)
                     .background(DSColor.accent.opacity(0.15), in: Capsule())
                 Text(verbatim: text)
-                    .font(.system(.title, weight: .semibold).width(.condensed))
+                    .font(DSFont.title)
                     .foregroundStyle(DSColor.textPrimary)
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
@@ -112,6 +112,8 @@ struct RecipeCookingView: View {
                     .accessibilityIdentifier("recipe-cooking-next")
             }
         }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md)
     }
 

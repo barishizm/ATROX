@@ -14,6 +14,7 @@ public struct SelectableCard: View {
     private let indicator: Indicator
     private let action: () -> Void
     @Environment(\.dsGlassSurfaces) private var glass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         _ title: LocalizedStringKey,
@@ -44,8 +45,8 @@ public struct SelectableCard: View {
             Haptics.play(.selection)
             action()
         } label: {
-            HStack(spacing: Spacing.md) {
-                if let systemImage {
+            HStack(spacing: typeSize.isAccessibilitySize ? Spacing.xs : Spacing.md) {
+                if let systemImage, !typeSize.isAccessibilitySize {
                     Image(systemName: systemImage)
                         .font(DSFont.headline)
                         .foregroundStyle(isSelected ? DSColor.accent : DSColor.textSecondary)
@@ -63,6 +64,8 @@ public struct SelectableCard: View {
                 Image(systemName: indicatorName)
                     .foregroundStyle(isSelected ? DSColor.accent : DSColor.textTertiary)
                     .accessibilityHidden(true)
+                    // The largest text needs the width for the words.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)

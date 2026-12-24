@@ -78,11 +78,7 @@ struct DGLineChart: UIViewRepresentable {
     nonisolated static func date(_ x: Double) -> Date { Date(timeIntervalSinceReferenceDate: x * 86_400) }
 
     private static func style(_ chart: LineChartView) {
-        let caption = UIFont.preferredFont(
-            // Larger labels run into each other; the figures above the chart grow with the text size.
-            forTextStyle: .caption1,
-            compatibleWith: UITraitCollection(preferredContentSizeCategory: min(UITraitCollection.current.preferredContentSizeCategory, .extraExtraLarge))
-        )
+        let caption = DSFont.chartTick
         let rule = UIColor(DSColor.separator)
         chart.backgroundColor = .clear
         chart.noDataText = ""

@@ -33,7 +33,7 @@ private struct CardDemo: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Bench Press").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text("Son set: 80 kg × 8").font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                Text("Son set: 80 kg × 8").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
         }
     }

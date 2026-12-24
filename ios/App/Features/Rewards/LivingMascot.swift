@@ -338,7 +338,7 @@ private struct MascotPainter {
                 x: (0.80 + 0.12 * life + 0.012 * sin(life * 9)) * size.width, y: (0.30 - 0.24 * life) * size.height
             )
             letter.draw(
-                Text(verbatim: "z").font(.system(size: size.width * (0.05 + 0.055 * life), weight: .heavy, design: .rounded)).foregroundStyle(MascotInk.water),
+                Text(verbatim: "z").font(DSFont.fitted(size.width * (0.05 + 0.055 * life))).foregroundStyle(MascotInk.water),
                 at: point
             )
         }

@@ -22,7 +22,7 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     Text("auth.welcome.title")
-                        .dsHero(size: 52, weight: .black)
+                        .dsHero(.title)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -37,7 +37,7 @@ struct WelcomeView: View {
                                 .dsAnimation(DSMotion.press, value: tick)
                         }
                         Text("auth.welcome.example \(example.bodyweight(locale: locale)) \(PopulationField.passed(score))")
-                            .font(DSFont.callout).foregroundStyle(DSColor.textSecondary)
+                            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .contentTransition(.numericText(value: score))
                             .dsAnimation(DSMotion.state, value: score)
                             .fixedSize(horizontal: false, vertical: true)
@@ -75,7 +75,7 @@ struct WelcomeView: View {
             PrimaryButton("auth.intro.getStarted") { container.startGuest() }
                 .accessibilityIdentifier("welcome-start")
             Button { model.path.append(.methods(.signIn)) } label: {
-                Text("auth.welcome.haveAccount").font(DSFont.callout.weight(.semibold)).foregroundStyle(.white)
+                Text("auth.welcome.haveAccount").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())
             }
             .buttonStyle(PressScaleStyle())
@@ -132,7 +132,7 @@ struct AuthMethodsView: View {
         ScrollView {
             VStack(spacing: Spacing.xl) {
                 Text(mode == .signUp ? "auth.methods.signUp" : "auth.methods.signIn")
-                    .dsHero(size: 44, weight: .black).foregroundStyle(.white)
+                    .dsHero(.number).foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
@@ -196,7 +196,7 @@ struct AuthMethodsView: View {
                 .disabled(model.isBusy)
                 .accessibilityIdentifier(mode == .signUp ? "welcome-signin" : "welcome-signup")
             }
-            .font(DSFont.callout)
+            .font(DSFont.subheadline)
             .frame(minHeight: HitTarget.minimum)
         }
     }
@@ -241,7 +241,7 @@ private struct AuthDebugTools: View {
             Button("debug.menu.open") { showDebugMenu = true }
                 .accessibilityIdentifier("auth-debug-menu")
         }
-        .font(DSFont.caption)
+        .font(DSFont.footnote)
         .sheet(isPresented: $showDebugMenu) { DebugMenuView() }
     }
 }

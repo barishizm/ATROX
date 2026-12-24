@@ -62,7 +62,7 @@ extension RecipeEditorView {
                     .lineLimit(1)
                 if !item.detailEN.isEmpty || !item.detailTR.isEmpty {
                     Text(verbatim: language == "tr" && !item.detailTR.isEmpty ? item.detailTR : item.detailEN)
-                        .font(DSFont.caption)
+                        .font(DSFont.footnote)
                         .foregroundStyle(DSColor.textSecondary)
                         .lineLimit(1)
                 }
@@ -142,7 +142,7 @@ extension RecipeEditorView {
     private func stepRow(_ text: Binding<RecipeDraft.Text>, index: Int) -> some View {
         HStack(alignment: .center, spacing: Spacing.sm) {
             Text(verbatim: "\(index + 1)")
-                .font(DSFont.caption.weight(.bold))
+                .font(DSFont.footnote.weight(.bold))
                 .foregroundStyle(.white)
                 .frame(width: 24, height: 24)
                 .background(DSColor.accentFill, in: Circle())
