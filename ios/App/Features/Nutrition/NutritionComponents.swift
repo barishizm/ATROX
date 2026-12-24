@@ -164,12 +164,20 @@ struct MacroLine: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: Spacing.xs) {
-            pair("nutrition.macro.short.protein", protein)
-            Text(verbatim: "·")
-            pair("nutrition.macro.short.carbs", carbs)
-            Text(verbatim: "·")
-            pair("nutrition.macro.short.fat", fat)
+        // Digits must never be dropped: when the line is too narrow for the text size, the three stand under each other.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) {
+                pair("nutrition.macro.short.protein", protein)
+                Text(verbatim: "·")
+                pair("nutrition.macro.short.carbs", carbs)
+                Text(verbatim: "·")
+                pair("nutrition.macro.short.fat", fat)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                pair("nutrition.macro.short.protein", protein)
+                pair("nutrition.macro.short.carbs", carbs)
+                pair("nutrition.macro.short.fat", fat)
+            }
         }
         .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityElement(children: .ignore)

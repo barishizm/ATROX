@@ -87,7 +87,7 @@ struct CoachThreadsView: View {
     private func row(_ thread: CoachThread) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             if let title = thread.title, !title.isEmpty {
-                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                Text(verbatim: title).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             } else {
                 Text("coach.threads.untitled").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
             }
