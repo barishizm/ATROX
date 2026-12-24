@@ -2,7 +2,7 @@
 
 These scripts produce the anatomical figure on the Muscles section of the Analysis tab
 (`ios/Packages/DesignSystem/Sources/DesignSystem/AnatomyFigure`, drawn by `AnatomyFigureView`).
-They run headless in Blender 5.3. The source meshes and the intermediate `.blend` files stay outside the repository.
+The model is built headless in Blender 5.3. The source meshes and the intermediate `.blend` files stay outside the repository.
 
 ## Source
 
@@ -43,4 +43,5 @@ The helper scripts handle measuring and checking:
 - `measure.py`, `measure2.py`, `contour.py`: proportions, widths and the hip outline.
 - `ray.py`, `rayscan.py`: name the object under a pixel.
 - `preview.py`, `sheet.py`: quick renders and contact sheets.
+- `figure_demo.py`: puts render and masks together the way the app does, to check them without a build.
 - `verify_*.py`, `usdprev_fibre.py`: USDZ checks.

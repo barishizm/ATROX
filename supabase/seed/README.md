@@ -1,12 +1,15 @@
 # supabase/seed/
 
-Local and test seed data. `supabase db reset` applies every `*.sql` file here (alphabetical order) after the
-migrations, as configured in `config.toml` (`[db.seed] sql_paths`).
+Seed data for the local database. There is none at the moment: the tests create their own users and rows.
 
-Rules:
+`supabase db reset` applies every `*.sql` file in this folder after the migrations, in alphabetical order (`[db.seed]` in
+[`config.toml`](../config.toml)).
 
-- Seed files run **only locally** (`db reset`). They are never pushed to staging or production.
-- Idempotent and deterministic: fixed UUIDs, `on conflict do nothing`.
-- No real user data and no secrets. Test accounts use obviously fake emails (`*@example.test`).
-- Name files with a numeric prefix to control order: `01_exercises.sql`, `02_test_users.sql`.
-- The exercise catalog itself ships as a migration or a tools/ import, not as seed data (decided in a later step).
+When you add a file:
+
+- Give it a numeric prefix, for example `01_test_users.sql`.
+- Make it repeatable: fixed UUIDs and `on conflict do nothing`.
+- Use no real user data and no secrets. Test accounts get addresses under `example.test`.
+- Never apply it to staging or production.
+
+The exercise catalogue does not belong here. It is published with `catalog-seed` from [`tools/catalog`](../../tools/README.md).

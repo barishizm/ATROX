@@ -1,14 +1,20 @@
 # ios/Widgets/
 
-WidgetKit extension (`ATROXWidgets`): the workout Live Activity and Dynamic Island (P038) and the home-screen,
-Lock Screen and Control Center surfaces (P096).
+The WidgetKit extension `ATROXWidgets`: Home Screen and Lock Screen widgets, the workout Live Activity with Dynamic Island, and a control.
 
-- `Sources/WorkoutLiveActivity.swift` — the activity's views (Lock Screen, compact, minimal, expanded).
-- `Sources/ATROXWidgets.swift` — Strength Score, Today's workout and Weekly goal widgets.
-- `Sources/SnapshotProvider.swift` — timeline provider shared by the three widgets; reads the snapshot, never SwiftData.
-- `Sources/StartWorkoutControl.swift` — "Start workout" control (Control Center, Action Button).
-- `Resources/` — String Catalog of the extension (en + tr) and `Widgets.xcassets`, small copies of the app's day photographs
-  and mascot made by `tools/widgets/build_assets.py`.
-- `../Shared/` — compiled into both the app and the extension: `WorkoutActivityAttributes`, the rest intents,
-  `WidgetSnapshot` (the JSON the app writes into the app group), and the App Intents (`ATROXIntents.swift`).
-- Manual verification steps: `docs/TEST-NOTLARI.md`.
+| Path | Contents |
+|---|---|
+| `Sources/ATROXWidgetsBundle.swift` | Entry point |
+| `Sources/ATROXWidgets.swift` | The widgets |
+| `Sources/SnapshotProvider.swift` | Timeline provider shared by the widgets |
+| `Sources/WorkoutLiveActivity.swift` | Live Activity: Lock Screen, compact, minimal and expanded |
+| `Sources/StartWorkoutControl.swift` | "Start workout" for Control Center and the Action button |
+| `Resources/` | String Catalog (English and Turkish), privacy manifest, `Widgets.xcassets` |
+
+Widgets never open the database. The app writes a small JSON snapshot (`WidgetSnapshot`) into the app group and the widgets read it.
+The snapshot, the activity attributes and the App Intents live in `../Shared/`, which is compiled into both targets.
+
+The pictures in `Widgets.xcassets` are small copies of the app's artwork, because a widget has little memory. Make them again with
+`python3 tools/widgets/build_assets.py`.
+
+Checks made by hand are listed in [`docs/TEST-NOTLARI.md`](../../docs/TEST-NOTLARI.md).
