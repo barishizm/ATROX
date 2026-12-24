@@ -1,4 +1,4 @@
-# tools/musclemap
+# tools/musclemap/
 
 One-off converter that turns the react-native-body-highlighter SVG paths into `MuscleMapData.swift` for
 `DesignSystem.MuscleMapView`. Python 3.9+, standard library only. Provenance: [SOURCES.md](SOURCES.md).

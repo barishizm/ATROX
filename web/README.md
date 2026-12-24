@@ -1,9 +1,36 @@
-# ATROX web (P088)
+# web/
 
-Static site for universal links. Deploy the `web/` folder as-is (for example on Vercel: project root `web`, no build).
+The site at [atrox.online](https://atrox.online): plain HTML, CSS and JavaScript, no build step. Pages are in English and Turkish.
 
-- `/.well-known/apple-app-site-association`: `TEAMID` is replaced by the Team ID (5222NFFPX7). Served as `application/json`
-  without redirects (see `vercel.json`).
-- `/u/<username>`: friend invite. With the app installed iOS opens it directly; otherwise this page shows the invite and the
-  App Store button (replace the `id0000000000` placeholder with the real App Store ID once the app exists).
-- The domain must match `APP_LINK_HOST` in `ios/Config/Base.xcconfig`. - `/privacy`, `/terms`, `/support` (P101): bilingual (EN + TR on one page) **drafts**; the `[…]` fields (controller, contact, dates, regions, retention) and a lawyer's review are required before publishing (`docs/HUKUK-TASLAKLARI.md`). Point `LEGAL_PRIVACY_URL` / `LEGAL_TERMS_URL` in `ios/Config/*.xcconfig` at them.
+| Path | Contents |
+|---|---|
+| `index.html`, `home.css`, `home.js` | Home page |
+| `privacy/`, `terms/`, `support/` | Legal and support pages, linked from the app; styled by `site.css` |
+| `u/index.html` | Friend invites, `/u/<username>`. With the app installed iOS opens the app instead |
+| `.well-known/apple-app-site-association` | Universal links for `/u/*` |
+| `vercel.json` | Rewrites and security headers |
+| `fonts/` | Archivo (SIL Open Font License) |
+
+Third-party notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The design system of the site is the [`DESIGN.md`](../DESIGN.md) in the
+repository root.
+
+## Preview
+
+```bash
+python3 -m http.server 8000 --directory web
+```
+
+The rewrites and headers of `vercel.json` apply only on Vercel, so open an invite locally at `/u/`.
+
+## Deploying
+
+Vercel serves this folder as it is and is connected to the repository, so a merge to `main` can publish the site.
+
+- The domain must match `APP_LINK_HOST` in [`ios/Config/Base.xcconfig`](../ios/Config/Base.xcconfig). The addresses of the legal pages are set
+  there too.
+- `apple-app-site-association` must be served as JSON without a redirect.
+- The security policy allows inline scripts by hash. After changing the script in `u/index.html`, update the hash in `vercel.json`;
+  `python3 tools/test_web_csp.py` checks it, also in CI.
+- When the data handling of the app changes, update `privacy/` in both languages and its date.
+
+Open: the App Store button in `u/index.html` still points to the placeholder `id0000000000`.

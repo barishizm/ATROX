@@ -160,6 +160,14 @@ struct OnboardingViewModelTests {
         #expect(first > 0 && env.model.progress < 1)
     }
 
+    /// The wheel is handed its date on every redraw: within a day it has to be the same one.
+    @Test func theDateWheelStartsOnAWholeDay() {
+        let morning = Self.date(2026, 6, 15), evening = morning.addingTimeInterval(6 * 3600)
+        let first = OnboardingRules.defaultBirthDate(now: morning, calendar: Self.calendar)
+        #expect(first == OnboardingRules.defaultBirthDate(now: evening, calendar: Self.calendar))
+        #expect(OnboardingRules.age(birthDate: first, now: evening, calendar: Self.calendar) == 25)
+    }
+
     // MARK: Under 16
 
     @Test func underSixteenIsBlockedAndNothingIsKept() async throws {

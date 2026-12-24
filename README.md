@@ -1,66 +1,71 @@
 # ATROX
 
-iOS için yapay zekâ destekli antrenman takip ve kuvvet analiz uygulaması.
+An iOS workout tracker that tells you how strong you are compared with people like you.
 
-- **Güç Skoru:** Kendi eğittiğimiz model, her hareket için aynı cinsiyet/yaş/kilodaki salon kullanıcılarına göre
-  0–100 yüzdelik skor üretir; kas grubu ısı haritası, genel skor, gelişim hızı ve dengesizlik analiziyle birlikte.
-- **AI Spor Koçu:** DeepSeek V4.1 Flash tabanlı ajan; verini okur, program önerir, onayınla uygular.
-- **Antrenman takibi:** Çevrimdışı öncelikli hızlı set girişi, dinlenme sayacı, Live Activity, HealthKit.
+- **Strength Score:** our own model gives every lift a score from 0 to 100, a percentile among gym lifters of the same sex, age and
+  body weight. Muscle group scores, an overall score, rate of progress and imbalances are built on it. Everything is computed on the device.
+- **Workout tracking:** offline first, with fast set entry, rest timer, Live Activity, plate and warm-up suggestions, programs, records
+  and history. Imports from Strong and Hevy.
+- **AI Coach:** reads your training through server-side tools and proposes changes; nothing is applied without your tap. It runs on DeepSeek
+  through our own Edge Function, and only after consent.
+- **Nutrition:** food diary, calorie and macro targets, barcode scanning, recipes, water and fasting. Photo and text analysis are optional and
+  need a consent of their own.
+- **Friends (optional):** follow people, with private profiles by default.
 
-## Durum
+Turkish and English. iOS 26 or later. Works without an account; the coach, food analysis and friends need one.
 
-Planlama tamamlandı; geliştirme [`docs/prompts/`](docs/prompts/README.md) içindeki 104 adımla ilerliyor.
-Güncel durum: [`docs/ILERLEME.md`](docs/ILERLEME.md).
+## Status
 
-## Depo yapısı
+Preparing the first public beta on TestFlight. The app is not on the App Store yet. What is left before release is in
+[`docs/YAYIN-KONTROL.md`](docs/YAYIN-KONTROL.md) and [`docs/BLOCKED.md`](docs/BLOCKED.md); progress by step is in
+[`docs/ILERLEME.md`](docs/ILERLEME.md).
 
-| Dizin | İçerik |
+## Repository
+
+| Folder | Contents |
 |---|---|
-| [`ios/`](ios/README.md) | XcodeGen projesi, uygulama hedefi, yerel Swift paketleri, widget'lar |
-| [`ml/`](ml/README.md) | Güç Skoru modeli eğitim hattı (Python, uv) |
-| [`supabase/`](supabase/README.md) | Şema göçleri, RLS, Edge Functions, tohum verisi, testler |
-| [`tools/`](tools/README.md) | Katalog ve görsel işleme betikleri |
-| [`docs/`](docs/README.md) | Tasarım dokümanları ve prompt listesi |
+| [`ios/`](ios/README.md) | The app, its widgets and four local Swift packages (XcodeGen project) |
+| [`ml/`](ml/README.md) | Training pipeline of the Strength Score model (Python, uv) |
+| [`supabase/`](supabase/README.md) | Database migrations, row level security, Edge Functions, tests |
+| [`web/`](web/README.md) | Static site at [atrox.online](https://atrox.online): home page, legal pages, invite links |
+| [`tools/`](tools/README.md) | Exercise catalogue, artwork, store pictures and repository checks |
+| [`docs/`](docs/README.md) | Decisions, architecture, design system and release notes (mostly Turkish) |
 
-## Hızlı başlangıç
+## Getting started
 
-Gereksinimler: macOS, Xcode 27, Homebrew ile `xcodegen`, `swiftlint`, `swiftformat`, `uv`, `deno`, `supabase`.
-Hesap ve anahtar kurulumu için [`docs/KURULUM.md`](docs/KURULUM.md).
+You need macOS with Xcode 27 and, from Homebrew, `xcodegen`, `swiftlint` and `swiftformat`. Work outside `ios/` also needs `uv`, `deno`
+or the `supabase` CLI (with Docker).
 
 ```bash
-# iOS projesini üret (P003'ten sonra)
-cd ios && xcodegen generate
-
-# Testler (ilgili adımlar tamamlandıkça geçerli olur)
-swift test --package-path ios/Packages/StrengthKit
-cd ml && uv run pytest
-supabase db reset && supabase test db
-deno test supabase/functions/
-
-# Biçim ve lint
-swiftformat ios && swiftlint
+cd ios
+cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # then fill in your own values
+xcodegen generate
+open ATROX.xcodeproj
 ```
 
-Gizli anahtarlar depoya girmez: `.env*` ve `Secrets.xcconfig` git dışıdır.
+Choose the `ATROX` scheme and an iPhone simulator. Accounts and keys, and where each one is stored, are described in
+[`docs/KURULUM.md`](docs/KURULUM.md). Secrets never enter the repository: `Secrets.xcconfig` and `.env*` are ignored by Git, and server
+keys live only in Edge Function secrets.
 
-## Dokümanlar
+## Tests
 
-| Dosya | İçerik |
+GitHub Actions runs the tests:
+
+| Workflow | Covers |
 |---|---|
-| [`docs/00-KARARLAR.md`](docs/00-KARARLAR.md) | Kesinleşmiş kararlar, araştırma bulguları, riskler, kaynaklar |
-| [`docs/01-YOL-HARITASI.md`](docs/01-YOL-HARITASI.md) | 12 faz, kilometre taşları, bağımlılıklar |
-| [`docs/02-MIMARI.md`](docs/02-MIMARI.md) | Uygulama, veri modeli, senkronizasyon, backend, güvenlik |
-| [`docs/03-ML-MODEL.md`](docs/03-ML-MODEL.md) | Güç Skoru modelinin tasarımı ve eğitim hattı |
-| [`docs/04-AI-KOC.md`](docs/04-AI-KOC.md) | AI Koç mimarisi, araçlar, güvenlik, maliyet |
-| [`docs/KURULUM.md`](docs/KURULUM.md) | Hesaplar ve anahtar saklama tablosu |
-| [`docs/prompts/`](docs/prompts/README.md) | P001–P104 prompt listesi ve kullanım kılavuzu |
-| [`docs/ILERLEME.md`](docs/ILERLEME.md) | Adım adım ilerleme kontrol listesi |
+| [`core.yml`](.github/workflows/core.yml) | Secret scan, web security headers, StrengthKit on Linux, ML pipeline, Edge Functions, database and RLS |
+| [`ios.yml`](.github/workflows/ios.yml) | SwiftLint, localization, privacy manifest and recipe checks, package tests, app unit and UI tests (pull requests only) |
 
-## Teknoloji
+The commands behind each job are in the README of the folder it covers.
 
-Swift 6 · SwiftUI · SwiftData · iOS 26+ · XcodeGen · Supabase (Postgres, Auth, Edge Functions, Storage) ·
-Python (PyTorch, LightGBM, Optuna, coremltools) · Core ML · StoreKit 2 · HealthKit · ActivityKit
+## Technology
 
-## Lisans
+Swift 6 · SwiftUI · SwiftData · StoreKit 2 · HealthKit · ActivityKit · WidgetKit · Supabase (Postgres, Auth, Edge Functions, Storage) ·
+Deno · Python (Polars, PyTorch, LightGBM, Optuna)
 
-Bkz. [`LICENSE`](LICENSE).
+## Licence
+
+[GNU General Public License v3.0](LICENSE). Third-party data and artwork keep their own licences; see the sources named in
+[`ml/data/SOURCES.md`](ml/data/SOURCES.md), [`tools/catalog/SOURCES.md`](tools/catalog/SOURCES.md),
+[`tools/musclemap/SOURCES.md`](tools/musclemap/SOURCES.md), [`tools/anatomy/README.md`](tools/anatomy/README.md) and
+[`web/THIRD_PARTY_NOTICES.md`](web/THIRD_PARTY_NOTICES.md).
