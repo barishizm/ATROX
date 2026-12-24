@@ -33416,6 +33416,23 @@
         }
       }
     },
+    "workout.figure.exercises.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercise"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hareket"
+          }
+        }
+      }
+    },
     "workout.figure.level" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33457,6 +33474,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sets"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set"
+          }
+        }
+      }
+    },
+    "workout.figure.sets.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set"
           }
         },
         "tr" : {

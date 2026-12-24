@@ -190,10 +190,12 @@ struct DayFigures: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let exercises = day.exercises.count
+        let sets = day.exercises.reduce(0) { $0 + $1.input.targetSets }
         AdaptiveRow(alignment: .center, spacing: Spacing.lg) {
-            WorkoutFigure(value: "\(day.exercises.count)", label: "workout.figure.exercises")
+            WorkoutFigure(value: "\(exercises)", label: exercises == 1 ? "workout.figure.exercises.one" : "workout.figure.exercises")
             rule
-            WorkoutFigure(value: "\(day.exercises.reduce(0) { $0 + $1.input.targetSets })", label: "workout.figure.sets")
+            WorkoutFigure(value: "\(sets)", label: sets == 1 ? "workout.figure.sets.one" : "workout.figure.sets")
             rule
             WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
         }
