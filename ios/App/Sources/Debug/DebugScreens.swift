@@ -326,7 +326,6 @@ private struct MascotGallery: View {
         }
     }
 }
-#endif
 
 /// `-debug-open loading`: the turning logo in every size and on every ground it is used on.
 private struct LoadingGallery: View {
@@ -347,3 +346,4 @@ private struct LoadingGallery: View {
         .background(DSColor.background)
     }
 }
+#endif
