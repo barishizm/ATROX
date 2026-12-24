@@ -164,6 +164,8 @@ extension View {
                     }
                 }
             }
+            // The numbers stand side by side; the card's own figure says the value in large text.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
@@ -210,7 +212,9 @@ struct TextTabs<Item: Hashable & Identifiable>: View {
                     VStack(spacing: Spacing.xxs) {
                         Text(title(item)).font(DSFont.footnote.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.textPrimary : DSColor.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(1).fixedSize()
+                            // Up to five of them share one line.
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         ZStack {
                             if isOn { Capsule().fill(DSColor.accent).matchedGeometryEffect(id: "bar", in: bar) }
                         }

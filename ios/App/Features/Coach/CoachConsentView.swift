@@ -50,7 +50,7 @@ struct CoachConsentView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(alignment: .top) { CoachBackdrop(lift: 84, lightHeight: 0.5) }
+        .background(alignment: .top) { CoachBackdrop(lift: 84, lightHeight: 0.5, lightShortHeight: 0.15) }
         .barsOnPhoto(true)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .screenIdentifier("coach-consent")

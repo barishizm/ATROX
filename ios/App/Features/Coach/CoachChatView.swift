@@ -197,9 +197,7 @@ struct CoachChatView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
             VStack(spacing: Spacing.sm) {
-                ForEach(starters) { suggestion in
-                    suggestionRow(suggestion)
-                }
+                ForEach(starters) { suggestionRow($0) }
             }
         }
         .padding(.bottom, Spacing.lg)
@@ -214,10 +212,11 @@ struct CoachChatView: View {
             model.sendSuggestion(suggestion)
         } label: {
             HStack(spacing: Spacing.md) {
-                Image(systemName: suggestion.systemImage)
-                    .font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
-                    .frame(width: 24)
-                    .accessibilityHidden(true)
+                // The largest text needs the whole width for the words.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: suggestion.systemImage).font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
+                        .frame(width: 24).accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(suggestion.titleKey).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                     Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -423,6 +422,8 @@ struct CoachChatView: View {
                 }
             }
             .padding(Self.inset)
+            // Between three buttons; larger, not even the prompt fits. The conversation itself has no such limit.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             if model.characterCount >= CoachSession.maxMessageLength - 300 {
                 Text(verbatim: "\(model.characterCount)/\(CoachSession.maxMessageLength)")
                     .font(DSFont.footnote).monospacedDigit()

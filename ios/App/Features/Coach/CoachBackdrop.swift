@@ -8,7 +8,10 @@ struct CoachBackdrop: View {
     var lift: CGFloat = 0
     /// Height of the picture in the light appearance, as a part of the page's width.
     var lightHeight: CGFloat = 0.8
+    /// The same on a short phone, as a part of the page's height: the words are dark in light and must start below the picture.
+    var lightShortHeight: CGFloat = 0.36
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { proxy in
@@ -22,11 +25,18 @@ struct CoachBackdrop: View {
                 let share = proxy.size.width > proxy.size.height ? 0.28 : 1
                 Color.black
                     .overlay { TrainingArt.chalk.image.resizable().scaledToFill() }
-                    .frame(width: proxy.size.width, height: min(proxy.size.width * lightHeight, proxy.size.height * share))
+                    .frame(width: proxy.size.width, height: lightHeight(in: proxy, share: share))
                     .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous))
             }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    private func lightHeight(in proxy: GeometryProxy, share: CGFloat) -> CGFloat {
+        // The largest text fills the page from the top: the picture is only the ground of the bars.
+        if typeSize.isAccessibilitySize { return proxy.safeAreaInsets.top + HitTarget.minimum + Spacing.md }
+        let height = min(proxy.size.width * lightHeight, proxy.size.height * share)
+        return proxy.size.height < 700 ? min(height, proxy.size.height * lightShortHeight) : height
     }
 }

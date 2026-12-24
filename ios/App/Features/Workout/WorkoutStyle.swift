@@ -120,7 +120,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
                 let selected = selection == item
                 Button { withMotion(DSMotion.move) { selection = item } } label: {
                     Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .padding(.horizontal, Spacing.xs)
                         .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
