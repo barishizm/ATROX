@@ -131,7 +131,9 @@ struct ShareCardSheet: View {
             ForEach(content.styles) { style in
                 let isOn = options.style == style
                 Button { withMotion(DSMotion.move) { page = style } } label: {
-                    Text(Self.title(style)).font(DSFont.subheadline.weight(isOn ? .bold : .regular))
+                    Text(Self.title(style)).font(DSFont.subheadline.weight(isOn ? .bold : .regular)).lineLimit(1)
+                        // Four names share one line.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(isOn ? DSColor.textPrimary : DSColor.textSecondary)
                         .frame(minHeight: HitTarget.minimum)
                         .overlay(alignment: .bottom) {

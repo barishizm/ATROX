@@ -114,9 +114,9 @@ struct ProgressCard: View {
                     Image(systemName: "chevron.right").font(DSFont.icon(.small)).foregroundStyle(DSColor.textTertiary)
                 }
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(alignment: .firstTextBaseline) {
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        Spacer()
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP")
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     }

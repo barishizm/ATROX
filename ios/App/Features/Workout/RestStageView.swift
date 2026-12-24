@@ -140,7 +140,7 @@ struct RestStage: View {
                     ExerciseThumbnail(fileName: next.thumbnail, size: 60)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text("workout.rest.next.set \(next.number) \(next.count)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                        Text(verbatim: next.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                        Text(verbatim: next.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(4)
                     }
                     Spacer(minLength: 0)
                 }

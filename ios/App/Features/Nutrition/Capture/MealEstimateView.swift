@@ -111,12 +111,14 @@ struct MealEstimateView: View {
             TextField("nutrition.editor.name", text: $model.mealName, axis: .vertical).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                 .textLimit(TextLimit.food, $model.mealName)
                 .accessibilityIdentifier("food-name-field")
-            HStack {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
                     .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
-                Spacer(minLength: Spacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 DatePicker("nutrition.editor.time", selection: $model.eatenAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
             }
+            // Both are the system's own fields, which leave the page instead of wrapping.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         VStack(spacing: Spacing.sm) {
             ForEach(model.items) { item in
@@ -210,19 +212,21 @@ private struct EstimateRow: View {
         VStack(spacing: Spacing.md) {
             Button(action: onToggle) {
                 HStack(spacing: Spacing.sm) {
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: item.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                        HStack(spacing: Spacing.xs) {
-                            Text(verbatim: "\(Int(item.grams.rounded())) g")
-                            if model.unsure.contains(item.id) {
-                                Label("nutrition.estimate.unsure", systemImage: "questionmark.circle").foregroundStyle(DSColor.warning)
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: item.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                            HStack(spacing: Spacing.xs) {
+                                Text(verbatim: "\(Int(item.grams.rounded())) g")
+                                if model.unsure.contains(item.id) {
+                                    Label("nutrition.estimate.unsure", systemImage: "questionmark.circle").foregroundStyle(DSColor.warning)
+                                }
                             }
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("nutrition.addfood.kcal \(Int(item.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText(value: item.calories))
                     }
-                    Spacer(minLength: Spacing.sm)
-                    Text("nutrition.addfood.kcal \(Int(item.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: item.calories))
                     Image(systemName: "chevron.down").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.textTertiary)
                         .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }

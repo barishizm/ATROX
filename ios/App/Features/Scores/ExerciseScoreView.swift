@@ -161,9 +161,12 @@ struct ExerciseScoreView: View {
     private func levelRow(_ level: ScoreLevel, weight: String) -> some View {
         HStack(spacing: Spacing.sm) {
             Circle().fill(DSColor.level(level)).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(verbatim: level.localizedName(locale: locale)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-            Spacer(minLength: Spacing.sm)
-            Text(verbatim: weight).font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(verbatim: level.localizedName(locale: locale)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: weight).font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.6)
+            }
         }
         .frame(minHeight: HitTarget.minimum)
         .overlay(alignment: .bottom) { WorkoutHairline() }
@@ -176,7 +179,7 @@ struct ExerciseScoreView: View {
                 .frame(width: 8).accessibilityHidden(true)
             Text("scorescreen.distribution.you").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)
-            Text(verbatim: weight).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: weight).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(minHeight: HitTarget.button)
         .overlay(alignment: .bottom) { WorkoutHairline() }

@@ -144,6 +144,7 @@ struct AddMeasurementView: View {
                 VStack(spacing: Spacing.sm) {
                     Text(LocalizedStringKey.dynamic("measurements.pose.\(pose.rawValue)"))
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     Menu {
                         if CameraPicker.isAvailable {
                             Button("measurements.photo.camera", systemImage: "camera") { cameraPose = pose }

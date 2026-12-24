@@ -534,10 +534,12 @@ struct EnergyBreakdown: View {
             Button { toggle(part) } label: {
                 HStack(spacing: Spacing.sm) {
                     RoundedRectangle(cornerRadius: 3).fill(part.color).frame(width: 12, height: 12).accessibilityHidden(true)
-                    Text(part.title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
-                    Spacer(minLength: Spacing.sm)
-                    Text(verbatim: number(part)).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: amount(part)))
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        Text(part.title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(verbatim: number(part)).font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                            .contentTransition(.numericText(value: amount(part)))
+                    }
                     Image(systemName: "chevron.down").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                         .rotationEffect(.degrees(open == part ? 180 : 0)).accessibilityHidden(true)
                 }

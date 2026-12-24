@@ -98,9 +98,11 @@ struct WorkoutScoreSection: View {
 
     private func row(_ lift: ScoreChange.Lift) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(verbatim: lift.name).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
-            Spacer(minLength: Spacing.sm)
-            if let change = lift.delta { delta(change, font: DSFont.footnote.weight(.semibold)) }
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(verbatim: lift.name).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let change = lift.delta { delta(change, font: DSFont.footnote.weight(.semibold)) }
+            }
             Text(verbatim: "\(Int(lift.after.rounded()))").font(DSFont.numericMedium)
                 .foregroundStyle(DSColor.level(ScoreLevel(score: lift.after)))
                 .frame(minWidth: 34, alignment: .trailing)

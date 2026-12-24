@@ -188,11 +188,13 @@ struct RoutineEditorView: View {
                     RoutineDayView(routineId: routine.id, dayId: day.id)
                 } label: {
                     HStack(spacing: Spacing.sm + 4) {
-                        TrainingThumb(art: art[day.id] ?? .full)
+                        // The largest text needs the width for the words.
+                        if !typeSize.isAccessibilitySize { TrainingThumb(art: art[day.id] ?? .full) }
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             Text(verbatim: day.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                             if day.exercises.isEmpty {
                                 Label("routine.day.empty", systemImage: "exclamationmark.triangle.fill")
+                                    .lineLimit(1).minimumScaleFactor(0.6)
                                     .font(DSFont.footnote).foregroundStyle(DSColor.warning)
                             } else {
                                 Text("routine.day.exerciseCount \(day.exercises.count)")
@@ -320,8 +322,9 @@ struct RoutineEditorView: View {
             } else {
                 let peak = model.weeklySets.map(\.sets).max() ?? 1
                 ForEach(model.weeklySets) { count in
-                    HStack(spacing: Spacing.sm) {
-                        Text(verbatim: muscleName(count.muscle)).font(DSFont.subheadline).frame(width: 110, alignment: .leading)
+                    AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                        Text(verbatim: muscleName(count.muscle)).font(DSFont.subheadline)
+                            .frame(width: typeSize.isAccessibilitySize ? nil : 110, alignment: .leading)
                         GeometryReader { proxy in
                             Capsule().fill(DSColor.accentFill)
                                 .frame(width: max(4, proxy.size.width * count.sets / peak), height: 8)

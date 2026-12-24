@@ -171,7 +171,7 @@ struct FirstSetStepView: View {
                 Text(verbatim: "\(reps)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
                     .contentTransition(.numericText(value: Double(reps)))
                     .dsAnimation(DSMotion.state, value: reps)
-                Text("onboarding.lifts.reps").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                Text("onboarding.lifts.reps").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.5)
             }
             .frame(minWidth: 52)
             .accessibilityElement(children: .combine)
@@ -352,11 +352,13 @@ struct FirstScoreRevealView: View {
 
     private func row(_ result: LiftResult) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(LiftNames.title(result.lift, implement: model.liftImplement)).font(DSFont.subheadline)
-            Spacer(minLength: Spacing.sm)
-            if let kg = model.entry(for: result.lift).weightKg, let reps = model.entry(for: result.lift).reps {
-                Text(verbatim: "\(WeightFormat.string(kilograms: kg, unit: model.weightUnit, locale: locale)) × \(reps)")
-                    .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(LiftNames.title(result.lift, implement: model.liftImplement)).font(DSFont.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let kg = model.entry(for: result.lift).weightKg, let reps = model.entry(for: result.lift).reps {
+                    Text(verbatim: "\(WeightFormat.string(kilograms: kg, unit: model.weightUnit, locale: locale)) × \(reps)")
+                        .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
+                }
             }
             Text(verbatim: "\(Int(result.score.rounded()))").font(DSFont.numericMedium)
                 .foregroundStyle(DSColor.level(ScoreLevel(score: result.score)))

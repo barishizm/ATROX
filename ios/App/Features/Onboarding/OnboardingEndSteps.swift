@@ -53,6 +53,8 @@ struct FirstProgramView: View {
                         subtitle: LocalizedText.text("template.summary \(choice.daysPerWeek) \(choice.estimatedMinutes)", locale: locale),
                         titleFont: DSFont.numericLarge
                     )
+                    // A card of fixed height that the next one looks in beside.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .containerRelativeFrame(.horizontal) { length, _ in choices.count > 1 ? length * 0.86 : length }
                     // Room for a name of two lines.
                     .frame(height: typeSize.isAccessibilitySize ? 240 : 144)

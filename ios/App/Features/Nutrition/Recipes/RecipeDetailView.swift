@@ -157,6 +157,8 @@ struct RecipeDetailView: View {
             factDivider
             fact("person.2.fill", value: Text(verbatim: "\(recipe.servings)"), label: "nutrition.recipes.fact.servings")
         }
+        // Four figures share one line.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.vertical, Spacing.md)
         .dsGlassFill(cornerRadius: Radius.lg)
         .accessibilityIdentifier("recipe-facts")
@@ -205,6 +207,7 @@ struct RecipeDetailView: View {
                     macro("nutrition.recipes.macro.carbs", grams: serving.carbsG, share: carbs / total, color: DSColor.nutritionCarbs)
                     macro("nutrition.recipes.macro.fat", grams: serving.fatG, share: fat / total, color: DSColor.nutritionFat)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .accessibilityIdentifier("recipe-macros")
@@ -229,14 +232,14 @@ struct RecipeDetailView: View {
 
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .center) {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     sectionTitle("nutrition.recipes.ingredients")
                     Text("nutrition.recipes.ingredients.count \(recipe.ingredients.count)")
                         .font(DSFont.footnote)
                         .foregroundStyle(DSColor.textSecondary)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 servingsControl
             }
             VStack(spacing: 0) {

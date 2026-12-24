@@ -352,6 +352,8 @@ struct DayPickerList: View {
                                     title: entry.day.name.isEmpty ? entry.routine.name : entry.day.name,
                                     subtitle: RoutineDayView.summary(entry.day, locale: locale)
                                 )
+                                // A card of fixed size; the page of the day says it in full.
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                 .frame(width: 172, height: 216)
                             }
                             .buttonStyle(PressScaleStyle())

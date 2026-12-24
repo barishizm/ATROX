@@ -235,7 +235,7 @@ struct RecapButtons: View {
 
     var body: some View {
         if !periods.isEmpty {
-            HStack(spacing: Spacing.sm) {
+            AdaptiveRow(spacing: Spacing.sm) {
                 ForEach(periods) { period in
                     Button { opened = period } label: {
                         HStack(spacing: Spacing.xs) {
@@ -243,7 +243,7 @@ struct RecapButtons: View {
                             Text("recap.open \(RecapWords.title(period, locale: locale))").font(DSFont.subheadline.weight(.semibold))
                         }
                             .foregroundStyle(DSColor.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .lineLimit(1).minimumScaleFactor(0.5)
                             .padding(.horizontal, Spacing.sm)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background(DSColor.surfaceOverlay, in: DSButtonShape())

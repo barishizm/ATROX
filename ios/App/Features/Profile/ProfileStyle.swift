@@ -151,7 +151,7 @@ struct ProfileStatTile: View {
                 .dsHero(.number).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
-            label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.5)
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)

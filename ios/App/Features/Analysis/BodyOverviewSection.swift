@@ -108,14 +108,18 @@ struct BodyLinkRow: View {
     let systemImage: String
     let title: LocalizedStringKey
     @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Card {
             HStack(spacing: Spacing.md) {
-                Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                    .frame(width: iconSize, height: iconSize)
-                    .background(DSColor.surfaceOverlay, in: Circle())
-                    .accessibilityHidden(true)
+                // The largest text needs the width for the word.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
+                        .frame(width: iconSize, height: iconSize)
+                        .background(DSColor.surfaceOverlay, in: Circle())
+                        .accessibilityHidden(true)
+                }
                 Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Spacer(minLength: Spacing.sm)
                 Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))

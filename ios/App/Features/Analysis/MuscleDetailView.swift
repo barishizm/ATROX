@@ -70,7 +70,7 @@ struct MuscleDetailView: View {
                 Text("muscles.detail.noScore").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(alignment: .top, spacing: Spacing.sm) {
+            AdaptiveRow(alignment: .top, spacing: Spacing.sm) {
                 Card { WorkoutFigure(value: MuscleFormat.sets(model.last7Days, locale: locale), label: "analysis.detail.week") }
                 Card { WorkoutFigure(value: changeText(model.change), label: "analysis.detail.change") }
                     .accessibilityIdentifier("muscle-trend")

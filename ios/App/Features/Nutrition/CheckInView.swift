@@ -229,9 +229,9 @@ private struct CheckInWeights: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Text("nutrition.checkin.weight").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Spacer(minLength: Spacing.sm)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: caption).font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                         .contentTransition(.numericText())
                 }
@@ -252,6 +252,8 @@ private struct CheckInWeights: View {
                 .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(locale)) } }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine().foregroundStyle(DSColor.separator); AxisValueLabel() } }
                 .frame(height: 150)
+                // The labels of the axes stand side by side.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .sensoryFeedback(.selection, trigger: nearest)
             }
         }
@@ -292,9 +294,10 @@ private struct CheckInDays: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text("nutrition.checkin.days").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Spacing.sm)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: "\(look.countedDays.count) / \(look.days.count)").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     .contentTransition(.numericText(value: Double(look.countedDays.count)))
                     .accessibilityIdentifier("check-in-counted")

@@ -145,6 +145,7 @@ struct SexStepView: View {
             .accessibilityIdentifier("onboarding-sex-unspecified")
             Text("onboarding.sex.why")
                 .font(DSFont.footnote)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(DSColor.textSecondary)
                 .accessibilityIdentifier("onboarding-sex-why")
         }

@@ -294,10 +294,11 @@ struct RoutineDayView: View {
         let joinsPrevious = group != nil && group == previous
         let joinsNext = group != nil && group == next
         return HStack(spacing: Spacing.md) {
-            ExerciseThumbnail(fileName: model.item(for: exercise.ref)?.thumbnailName, size: 60)
+            // The largest text needs the width for the name.
+            if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: model.item(for: exercise.ref)?.thumbnailName, size: 60) }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: model.name(of: exercise.ref))
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
+                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 5 : 2)
                 targetSummary(exercise)
                 if let letter = model.supersetLetter(of: exercise, in: day), !joinsPrevious {
                     TagChip("routine.superset.badge \(letter)", style: .accent)

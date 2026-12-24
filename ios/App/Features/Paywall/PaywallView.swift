@@ -158,6 +158,8 @@ struct PaywallView: View {
                             .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xxs)
                             .background(DSColor.highlightFill, in: Capsule())
                             .fixedSize()
+                            // On the line of the plan's name; the price below grows.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
                 }
                 Text(verbatim: product.displayPrice).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)

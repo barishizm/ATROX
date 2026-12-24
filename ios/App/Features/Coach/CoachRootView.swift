@@ -33,6 +33,7 @@ struct CoachRootView: View {
                 LoadingState()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.background)
         .navigationTitle("shell.tabbar.coach")
         .navigationBarTitleDisplayMode(.inline)

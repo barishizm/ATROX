@@ -47,6 +47,7 @@ struct MilestoneLadderKind: Identifiable, Hashable {
 
 /// One milestone: a badge with the rungs reached, the title, "7 / 10" and the meter to the next rung.
 struct MilestoneRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let item: MilestoneLadderKind
     @Environment(\.locale) private var locale
 
@@ -56,9 +57,9 @@ struct MilestoneRow: View {
         HStack(spacing: Spacing.md) {
             MilestoneBadge(systemImage: item.systemImage, tier: milestone.tier, earned: earned)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                    Spacer(minLength: Spacing.sm)
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Text(item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     if milestone.isComplete {
                         Text("profile.milestone.complete").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
                     } else {
@@ -123,10 +124,10 @@ struct LevelRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 if let progress {
-                    HStack(alignment: .firstTextBaseline) {
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text(verbatim: progress.level.localizedName(locale: locale))
                             .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        Spacer(minLength: Spacing.sm)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         if let next = progress.next, let points = progress.pointsToNext {
                             Text("profile.level.toNext \(points) \(next.localizedName(locale: locale))")
                                 .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
@@ -205,14 +206,16 @@ struct MilestoneSheet: View {
                 .foregroundStyle(reached ? DSColor.highlight : (isNext ? DSColor.textPrimary : DSColor.textTertiary))
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Text(item.rungLabel(rung))
-                .font(isNext ? DSFont.headline : DSFont.body)
-                .foregroundStyle(reached || isNext ? DSColor.textPrimary : DSColor.textSecondary)
-            Spacer(minLength: Spacing.sm)
-            if reached {
-                Text("profile.milestone.reached").font(DSFont.footnote).foregroundStyle(DSColor.highlight)
-            } else if isNext {
-                Text("profile.milestone.toGo \(rung - milestone.value)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(item.rungLabel(rung))
+                    .font(isNext ? DSFont.headline : DSFont.body)
+                    .foregroundStyle(reached || isNext ? DSColor.textPrimary : DSColor.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if reached {
+                    Text("profile.milestone.reached").font(DSFont.footnote).foregroundStyle(DSColor.highlight)
+                } else if isNext {
+                    Text("profile.milestone.toGo \(rung - milestone.value)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
             }
         }
         .padding(.horizontal, Spacing.md)

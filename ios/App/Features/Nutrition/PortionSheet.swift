@@ -82,6 +82,7 @@ struct PortionRuler: View {
                         jumps += 1
                     } label: {
                         Text(verbatim: "\(serving.formatted(.number.locale(locale))) ×").font(DSFont.subheadline.weight(.semibold))
+                            .lineLimit(1).minimumScaleFactor(0.5)
                             .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                             .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: DSButtonShape())

@@ -228,17 +228,18 @@ struct MuscleOverviewView: View {
 /// a larger part gets a quiet heading with how many of its muscles are scored.
 private struct MuscleGroupBlock: View {
     let group: MuscleAnalysisModel.BodyGroup
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
 
     var body: some View {
         // The rows bring their own height: a finger's worth each.
         VStack(alignment: .leading, spacing: 0) {
             if group.members.count > 1 {
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Text(LocalizedStringKey.dynamic("progress.bucket.\(group.bucket.rawValue)"))
                         .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                         .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Spacing.sm)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text("analysis.group.scored \(group.scoredCount) \(group.members.count)")
                         .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                 }
@@ -257,15 +258,20 @@ private struct MuscleGroupBlock: View {
 
     private func line(_ row: MuscleAnalysisModel.Row) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
-                .lineLimit(1)
-            if row.isWeak {
-                Text("muscles.weak").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).accessibilityHidden(true)
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                Text(verbatim: row.muscle.localizedName(locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                if row.isWeak {
+                    Text("muscles.weak").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).accessibilityHidden(true)
+                }
             }
             Spacer(minLength: Spacing.sm)
-            MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
-                .frame(width: 72)
-                .accessibilityHidden(true)
+            // The largest text needs the width for the name; the number says the same.
+            if !typeSize.isAccessibilitySize {
+                MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
+                    .frame(width: 72)
+                    .accessibilityHidden(true)
+            }
             Text(verbatim: row.score.map { "\(Int($0.rounded()))" } ?? "—")
                 .font(DSFont.numericSmall).foregroundStyle(row.score == nil ? DSColor.textTertiary : DSColor.textPrimary)
                 .contentTransition(.numericText())

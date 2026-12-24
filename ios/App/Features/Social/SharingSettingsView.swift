@@ -46,11 +46,12 @@ struct SharingSettingsView: View {
                     Text("social.setting.visible").font(DSFont.title).foregroundStyle(DSColor.textPrimary).accessibilityAddTraits(.isHeader)
                     VStack(spacing: 0) {
                         ForEach(Self.previewed, id: \.self) { key in
-                            LabeledContent {
-                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                            } label: {
+                            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                                 Text(LocalizedStringKey.dynamic(key)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Label("social.audience.off", systemImage: "lock.fill").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             }
+                            .accessibilityElement(children: .combine)
                             .frame(minHeight: HitTarget.minimum + Spacing.xs)
                             .accessibilityElement(children: .combine)
                             if key != Self.previewed.last { Divider().overlay(DSColor.separator) }

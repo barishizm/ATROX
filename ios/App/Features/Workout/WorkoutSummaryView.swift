@@ -182,13 +182,15 @@ struct WorkoutSummaryView: View {
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight).accessibilityHidden(true)
                             .symbolEffect(.bounce.up, options: .nonRepeating, value: model.recordRows.count)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: row.exercise).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
-                            Text(ActiveWorkoutView.recordName(row.kind))
-                                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(verbatim: row.exercise).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                                Text(ActiveWorkoutView.recordName(row.kind))
+                                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: row.valueText).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                         }
-                        Spacer(minLength: Spacing.sm)
-                        Text(verbatim: row.valueText).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                         RecordShareButton(exercise: row.exercise, kind: row.kind, value: row.valueText)
                     }
                     .padding(.vertical, Spacing.sm)

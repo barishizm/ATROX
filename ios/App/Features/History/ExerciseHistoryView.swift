@@ -217,6 +217,8 @@ struct ExerciseHistoryView: View {
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
+        // The labels of the axes stand side by side.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(height: 230)
         .accessibilityLabel(title(of: model.metric))
         .dsChartDescriptor(ChartAccessibility.descriptor(
