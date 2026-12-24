@@ -4699,13 +4699,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The coach needs your permission to share your training data with its AI provider. Nothing is sent without it."
+            "value" : "The coach needs your permission to share your training data with its AI provider. Nothing is sent without it, and the rest of the app is not affected."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koç, antrenman verini yapay zekâ sağlayıcısıyla paylaşmak için iznini ister. İzin olmadan hiçbir şey gönderilmez."
+            "value" : "Koç, antrenman verini yapay zekâ sağlayıcısıyla paylaşmak için iznini ister. İzin olmadan hiçbir şey gönderilmez; uygulamanın geri kalanı etkilenmez."
           }
         }
       }
@@ -16600,13 +16600,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts, programs, history"
+            "value" : "Unlimited workouts, programs, history"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antrenman, program, geçmiş"
+            "value" : "Sınırsız antrenman, program, geçmiş"
           }
         }
       }
@@ -42523,13 +42523,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're losing over one percent of your weight a week. Eat a little more."
+            "value" : "You're losing over one percent of your weight a week. Eat a little more to keep muscle and energy."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haftada kilonun yüzde birinden fazlasını veriyorsun. Biraz daha ye."
+            "value" : "Haftada kilonun yüzde birinden fazlasını veriyorsun. Kasını ve enerjini korumak için biraz daha ye."
           }
         }
       }
