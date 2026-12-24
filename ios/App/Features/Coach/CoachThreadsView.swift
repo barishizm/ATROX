@@ -46,7 +46,9 @@ struct CoachThreadsView: View {
             .sharedBackgroundVisibility(.hidden)
             if !model.threads.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(role: .destructive) { confirmsDeleteAll = true } label: { Text("coach.threads.deleteAll") }
+                    // An icon: with words on both sides the title does not fit on a small phone. The question that follows says it in full.
+                    Button(role: .destructive) { confirmsDeleteAll = true } label: { Image(systemName: "trash") }
+                        .accessibilityLabel("coach.threads.deleteAll")
                         .confirmationDialog("coach.threads.deleteAll.confirm", isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
                             Button("coach.threads.deleteAll", role: .destructive) {
                                 Task {

@@ -34,6 +34,8 @@ struct TextMealView: View {
             .accessibilityIdentifier("text-meal-analyze")
         }
         .padding(Spacing.md)
+        // Title, field, button and keyboard share one screen that does not scroll.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DSColor.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -64,7 +66,7 @@ struct TextMealView: View {
                     .padding(.horizontal, Spacing.sm + 4).padding(.top, Spacing.sm + 2).allowsHitTesting(false)
             }
         }
-        .frame(height: 220)
+        .frame(minHeight: 130, maxHeight: 220)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .overlay(alignment: .bottom) {
             HStack {
@@ -74,8 +76,6 @@ struct TextMealView: View {
             }
             .padding(Spacing.sm)
         }
-        // Page, field and keyboard share one screen that does not scroll.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var micButton: some View {

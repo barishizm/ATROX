@@ -125,6 +125,9 @@ struct RestStage: View {
                         .foregroundStyle(DSColor.textSecondary)
                 }
             }
+            .lineLimit(1)
+            // The ring is as wide as the phone: only the clock may grow in it.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(Spacing.xxl)
         }
         .frame(maxWidth: 320)

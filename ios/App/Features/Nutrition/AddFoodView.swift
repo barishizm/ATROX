@@ -364,12 +364,12 @@ struct AddFoodView: View {
 
     /// The whole row but the "+" opens the amount.
     private func portionButton(
-        _ id: String, food: @escaping () -> FoodEntryInput, calories: Double, @ViewBuilder title: () -> some View
+        _ id: String, food: @escaping () -> FoodEntryInput, calories: Double, @ViewBuilder title: @escaping () -> some View
     ) -> some View {
         Button { sheet = .portion(food()) } label: {
-            HStack(spacing: Spacing.sm) {
+            AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 VStack(alignment: .leading, spacing: Spacing.xxs, content: title)
-                Spacer(minLength: Spacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("nutrition.addfood.kcal \(Int(calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
             }
             .frame(minHeight: HitTarget.minimum)

@@ -369,7 +369,7 @@ struct CoachChatView: View {
                     // No circle at rest; it fills with the accent only while the option is on.
                     .background(isOn ? DSColor.accentFill : .clear, in: Circle())
                 Text(title).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if isOn {
                     Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accentFill)

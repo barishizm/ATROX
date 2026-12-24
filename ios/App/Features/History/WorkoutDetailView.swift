@@ -247,9 +247,11 @@ struct WorkoutDetailView: View {
                 .disabled(!model.isEditing)
                 .accessibilityLabel("summary.feeling.value \(value)")
             } }
-            // Five stars are one line; larger they are wider than the phone.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+        // Said here: a list hands its rows a font of its own, which does not follow the limit below.
+        .font(DSFont.body)
+        // Five stars are one line; larger they are wider than the card.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func exerciseSection(_ exercise: WorkoutExerciseSnapshot, model: WorkoutDetailModel) -> some View {
@@ -302,17 +304,20 @@ struct WorkoutDetailView: View {
             HStack {
                 Text(verbatim: working ? "\(number)" : set.input.setType.letter(locale)).font(DSFont.numericSmall)
                     .foregroundStyle(DSColor.textSecondary).frame(minWidth: 24, alignment: .leading)
-                Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium)
-                    .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
-                if let rir = set.input.rir {
-                    Text("history.rir \(rir)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+                    Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
+                        .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
+                    if let rir = set.input.rir {
+                        Text("history.rir \(rir)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if let kind = model.recordKinds[set.id]?.first {
+                        Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill")
+                            .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
+                            .accessibilityIdentifier("history-set-record")
+                    }
                 }
-                Spacer()
-                if let kind = model.recordKinds[set.id]?.first {
-                    Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill")
-                        .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
-                        .accessibilityIdentifier("history-set-record")
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .contentShape(Rectangle())
         }
