@@ -46,7 +46,7 @@ struct RestTimerView: View {
                     Button(action: open) {
                         HStack(spacing: Spacing.sm) {
                             Text(verbatim: next).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
-                                .lineLimit(1).truncationMode(.tail)
+                                .lineLimit(2).multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.up").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.textSecondary)
                                 .accessibilityHidden(true)

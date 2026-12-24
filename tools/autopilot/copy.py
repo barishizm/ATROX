@@ -29,6 +29,7 @@ for line in (l for path in sys.argv[1:] for l in open(path) if l.strip()):
     key, en, tr = line.rstrip("\n").replace("\\n", "\n").split("\t")
     if key not in strings: sys.exit(f"no such key: {key}")
     was = strings[key]["localizations"]
+    if "variations" in was["en"] and "||" not in en: sys.exit(f"{key}: has plural forms, write one||other")
     for lang, new in (("en", en), ("tr", tr)):
         for a, b in ((values(was[lang])[-1], new.split("||")[-1]), (en.split("||")[-1], tr.split("||")[-1])):
             if not compatible(a, b): sys.exit(f"{key} [{lang}]: other placeholders: {a!r} -> {b!r}")

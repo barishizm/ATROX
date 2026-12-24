@@ -83,7 +83,7 @@ extension ActiveWorkoutView {
                         checkButton(row, index: index, isNext: isNext)
                     }
                     HStack(spacing: Spacing.md) {
-                        previous(row).fixedSize()
+                        previous(row).lineLimit(1).minimumScaleFactor(0.6)
                         if showsRir { rirMenu(row, ink: ink) }
                     }
                     .padding(.leading, HitTarget.minimum + Spacing.sm)
@@ -258,6 +258,7 @@ extension ActiveWorkoutView {
         } label: {
             // Without the column head above it, the number says what it is.
             Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (row.rir.map(String.init) ?? "–"))
+                .lineLimit(1).fixedSize()
                 .font(DSFont.numericSmall).foregroundStyle(ink.isOpen ? DSColor.textPrimary : DSColor.textSecondary)
                 .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : 0)
                 .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)

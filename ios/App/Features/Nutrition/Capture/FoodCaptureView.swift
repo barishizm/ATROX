@@ -120,6 +120,8 @@ struct FoodCaptureView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // The page cannot scroll: words larger than this take the room of the picture.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
     }
 

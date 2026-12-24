@@ -247,6 +247,8 @@ struct WorkoutDetailView: View {
                 .disabled(!model.isEditing)
                 .accessibilityLabel("summary.feeling.value \(value)")
             } }
+            // Five stars are one line; larger they are wider than the phone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
