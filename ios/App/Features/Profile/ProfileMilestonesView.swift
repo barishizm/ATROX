@@ -58,7 +58,7 @@ struct MilestoneRow: View {
             MilestoneBadge(systemImage: item.systemImage, tier: milestone.tier, earned: earned)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                    Text(item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    Text(item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if milestone.isComplete {
                         Text("profile.milestone.complete").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
