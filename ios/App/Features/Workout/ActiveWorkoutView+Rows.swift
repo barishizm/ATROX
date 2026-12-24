@@ -20,7 +20,7 @@ extension ActiveWorkoutView {
     /// The unit, and what is weighed where that is not the whole load: the score counts one dumbbell, and one side of a
     /// plate-loaded leg press.
     private func weightHead(_ card: ActiveWorkoutModel.ExerciseCard) -> Text {
-        let unit = model.unit.symbol.uppercased()
+        let unit = model.unit.symbol
         return switch model.item(of: card.ref)?.loadConvention {
         case "per_side": Text("workout.col.weight.side \(unit)")
         case "per_hand": Text("workout.col.weight.hand \(unit)")

@@ -20753,13 +20753,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EXERCISE SCORE"
+            "value" : "Exercise score"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HAREKET SKORU"
+            "value" : "Hareket skoru"
           }
         }
       }
@@ -20770,13 +20770,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRENGTH SCORE"
+            "value" : "Strength Score"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GÜÇ SKORU"
+            "value" : "Güç Skoru"
           }
         }
       }
@@ -20787,13 +20787,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NEW RECORD"
+            "value" : "New record"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YENİ REKOR"
+            "value" : "Yeni rekor"
           }
         }
       }
@@ -20804,13 +20804,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MY WEEK"
+            "value" : "My week"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HAFTAM"
+            "value" : "Haftam"
           }
         }
       }
@@ -23436,13 +23436,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COACH"
+            "value" : "Coach"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KOÇ"
+            "value" : "Koç"
           }
         }
       }
@@ -23453,13 +23453,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "INSIGHT OF THE WEEK"
+            "value" : "Insight of the week"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HAFTANIN İÇGÖRÜSÜ"
+            "value" : "Haftanın içgörüsü"
           }
         }
       }
@@ -23470,13 +23470,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MUSCLES"
+            "value" : "Muscles"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KASLAR"
+            "value" : "Kaslar"
           }
         }
       }
@@ -23487,13 +23487,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NEW RECORDS"
+            "value" : "New records"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YENİ REKORLAR"
+            "value" : "Yeni rekorlar"
           }
         }
       }
@@ -23504,13 +23504,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRENGTH SCORE"
+            "value" : "Strength Score"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GÜÇ SKORU"
+            "value" : "Güç Skoru"
           }
         }
       }
@@ -23521,13 +23521,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VOLUME"
+            "value" : "Volume"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HACİM"
+            "value" : "Hacim"
           }
         }
       }
@@ -23538,13 +23538,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WORKOUTS"
+            "value" : "Workouts"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ANTRENMAN"
+            "value" : "Antrenman"
           }
         }
       }
@@ -24112,13 +24112,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PREVIOUS"
+            "value" : "Previous"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GEÇEN"
+            "value" : "Geçen"
           }
         }
       }
@@ -24128,13 +24128,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "REPS"
+            "value" : "Reps"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TEKRAR"
+            "value" : "Tekrar"
           }
         }
       }
@@ -24144,13 +24144,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SET"
+            "value" : "Set"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SET"
+            "value" : "Set"
           }
         }
       }
@@ -43046,16 +43046,16 @@
     "workout.col.time" : {
       "extractionState" : "manual",
       "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SÜRE"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TIME"
+            "value" : "Time"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
           }
         }
       }

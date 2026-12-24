@@ -122,10 +122,17 @@ struct DebugScreens {
         guard let routine = await firstRoutine() else { return }
         let day = routine.days.first
         if page == "live-rest", let day { return await restAfterTwoSets(routine: routine, day: day.id) }
+        if page == "live-keypad", let day {
+            await restAfterTwoSets(routine: routine, day: day.id)
+            if let model = presenter.model, let id = model.currentSetId { await model.beginEditing(id, field: .weight) }
+            return
+        }
         switch page {
         case "program": workout.push(.routine(id: routine.id))
         case "day": if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
-        case "detail": if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
+        case "detail":
+            for _ in 0..<60 where container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
+            if let id = await newestWorkout() { workout.push(.workoutDetail(id: id)) }
         case "goals": await setTwoGoals()
         case "live":
             for _ in 0..<60 where DebugShowcase.isOn && container.historyEvents.version == 0 { try? await Task.sleep(for: .milliseconds(250)) }
