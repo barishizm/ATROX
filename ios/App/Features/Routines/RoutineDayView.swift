@@ -371,6 +371,7 @@ struct RoutineDayView: View {
             .font(DSFont.footnote).monospacedDigit().foregroundStyle(DSColor.textSecondary)
             if let target = targets[exercise.id] {
                 Text("workout.target.value \(target)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
