@@ -230,8 +230,9 @@ final class OnboardingViewModel {
     /// The date shown by the wheel: the chosen one, or the starting point.
     var birthDateForDisplay: Date { draft.birthDate ?? OnboardingRules.defaultBirthDate(now: now(), calendar: calendar) }
 
+    /// Whole days, like the starting point: the same range all day.
     var birthDateRange: ClosedRange<Date> {
-        let today = now()
+        let today = calendar.startOfDay(for: now())
         let oldest = calendar.date(byAdding: .year, value: -(OnboardingRules.maximumAge + 1), to: today) ?? today
         return oldest...today
     }

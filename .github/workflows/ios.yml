@@ -100,14 +100,15 @@ jobs:
           # StrengthKit is tested on Linux by core.yml; no need to run it again here.
           for pkg in DataKit CoachKit; do
             echo "::group::swift test $pkg"
-            swift test --package-path "ios/Packages/$pkg" --skip PerformanceBudgetTests --skip aLongHistoryIsQuick
+            swift test --package-path "ios/Packages/$pkg" --skip PerformanceBudgetTests --skip aLongHistoryIsQuick \
+              --skip twoYearHistoryPreparesQuickly
             echo "::endgroup::"
           done
 
       # Alone: next to 600 other tests the same import measured anything from 1.5 to 4.1 s, and the import of 600
       # workouts up to 22 s. Same budgets.
       - name: Performance budgets (DataKit)
-        run: swift test --package-path ios/Packages/DataKit --filter "PerformanceBudgetTests|aLongHistoryIsQuick"
+        run: swift test --package-path ios/Packages/DataKit --filter "PerformanceBudgetTests|aLongHistoryIsQuick|twoYearHistoryPreparesQuickly"
 
       # DesignSystem ships a String Catalog (.xcstrings). `swift test` does not compile
       # catalogs on the runner's toolchain, so its localization tests fail there; xcodebuild does.

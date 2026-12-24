@@ -37,9 +37,11 @@ enum OnboardingRules {
         return years > maximumAge ? .implausible : .valid
     }
 
-    /// A sensible starting point for the date wheel: 25 years ago.
+    /// A sensible starting point for the date wheel: 25 years ago. A whole day, so that the wheel is not handed a new date
+    /// every time the page is drawn.
     static func defaultBirthDate(now: Date, calendar: Calendar) -> Date {
-        calendar.date(byAdding: .year, value: -25, to: now) ?? now
+        let today = calendar.startOfDay(for: now)
+        return calendar.date(byAdding: .year, value: -25, to: today) ?? today
     }
 
     static func isValidHeight(cm: Double) -> Bool { heightRangeCm.contains(cm) }
