@@ -193,9 +193,11 @@ struct RoutineEditorView: View {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             Text(verbatim: day.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                             if day.exercises.isEmpty {
-                                Label("routine.day.empty", systemImage: "exclamationmark.triangle.fill")
-                                    .lineLimit(1).minimumScaleFactor(0.6)
-                                    .font(DSFont.footnote).foregroundStyle(DSColor.warning)
+                                Label { Text("routine.day.empty") } icon: {
+                                    // The largest text needs the width for the words.
+                                    if !typeSize.isAccessibilitySize { Image(systemName: "exclamationmark.triangle.fill") }
+                                }
+                                .font(DSFont.footnote).foregroundStyle(DSColor.warning)
                             } else {
                                 Text("routine.day.exerciseCount \(day.exercises.count)")
                                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
