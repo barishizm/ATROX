@@ -131,7 +131,12 @@ struct FoodCaptureView: View {
 
     private var picture: some View {
         CameraViewfinder(camera: camera)
-            .overlay { AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode) }
+            .overlay {
+                // Without a picture there is nothing to aim at, and the message stands in its place.
+                if camera.state == .running || camera.state == .starting {
+                    AimFrame(isBarcode: model.mode == .barcode, isFound: isFound).dsAnimation(DSMotion.move, value: model.mode)
+                }
+            }
             .overlay(alignment: .bottom) { if camera.state == .running, !isFound { CameraZoomBar(camera: camera).padding(.bottom, Spacing.sm) } }
             .overlay { Color.white.opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
             .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))

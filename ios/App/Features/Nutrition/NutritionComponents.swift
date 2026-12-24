@@ -54,7 +54,7 @@ struct MacroBar: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.xxs + 2) {
                 Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             }
             Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
                 .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)

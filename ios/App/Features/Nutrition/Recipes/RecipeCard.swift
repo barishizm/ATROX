@@ -85,8 +85,18 @@ struct RecipeCard: View {
         HStack(spacing: Spacing.sm) {
             Label("nutrition.recipes.kcal \(recipe.perServing.kcal)", systemImage: "flame.fill")
                 .labelStyle(TintedIconLabelStyle(tint: DSColor.highlight))
-            Label("nutrition.recipes.protein \(Int(recipe.perServing.proteinG.rounded()))", systemImage: "bolt.fill")
-                .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
+            let protein = Int(recipe.perServing.proteinG.rounded())
+            ViewThatFits(in: .horizontal) {
+                Label("nutrition.recipes.protein \(protein)", systemImage: "bolt.fill")
+                // On a small phone, as in the diary: "P 14".
+                Label {
+                    HStack(spacing: Spacing.xxs) { Text("nutrition.macro.short.protein"); Text(verbatim: "\(protein)") }
+                } icon: {
+                    Image(systemName: "bolt.fill")
+                }
+                    .accessibilityLabel("nutrition.recipes.protein \(protein)")
+            }
+            .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
         }
         .font(DSFont.footnote.weight(.semibold))
         .foregroundStyle(color)
