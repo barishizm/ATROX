@@ -153,7 +153,7 @@ struct NutritionRootView: View {
             VStack(spacing: Spacing.sm) {
                 switch item {
                 case .calories: caloriesBlock(model)
-                case .water: WaterCard(model: model)
+                case .water: WaterCard(model: model, onGoal: { sheet = .waterGoal })
                 case .fasting: FastingCard(model: model, onStart: { sheet = .fastPlan })
                 }
             }
@@ -235,6 +235,8 @@ struct NutritionRootView: View {
             if let model { TargetChangeSheet(model: model) }
         case .checkIn:
             if let model { CheckInView(model: model) }
+        case .waterGoal:
+            if let model { WaterGoalSheet(model: model) }
         }
     }
 
@@ -258,7 +260,7 @@ struct AnalyzeLaunch: Identifiable {
 enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
-    case fastPlan, sources, targetChange, checkIn
+    case fastPlan, sources, targetChange, checkIn, waterGoal
 
     var id: String {
         switch self {
@@ -268,6 +270,7 @@ enum NutritionSheet: Identifiable {
         case .sources: "sources"
         case .targetChange: "target-change"
         case .checkIn: "check-in"
+        case .waterGoal: "water-goal"
         }
     }
 }

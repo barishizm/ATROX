@@ -1,18 +1,15 @@
 import DataKit
 import Foundation
 
-/// Water, notes, fasting and weight of the nutrition diary.
+/// Water logs, notes, fasting and weight of the nutrition diary.
 extension NutritionModel {
-    nonisolated static let glassMl = 250.0
+    nonisolated static let glassMl = 200.0
 
     // MARK: Derived
 
     private func logs(_ kind: DiaryLogKind) -> [DiaryLogSnapshot] { dayLogs.filter { $0.input.kind == kind } }
 
     var waterMl: Double { logs(.water).reduce(0) { $0 + $1.input.amount } }
-
-    /// Also what the XP for "water goal reached" is measured against.
-    var waterGoalMl: Double { WaterNeed.drinksMl(sex: profile?.sex) }
 
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
 
@@ -64,6 +61,7 @@ extension NutritionModel {
     func addWater(ml: Double = glassMl) async {
         let input = DiaryLogInput(kind: .water, at: moment(), amount: ml)
         guard let saved = await add(input) else { return }
+        recordWater()
         await health?.saveWater(id: saved.id, milliliters: ml, date: input.at)
         onLogged?()
     }

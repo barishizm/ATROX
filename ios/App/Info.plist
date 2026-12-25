@@ -104,6 +104,10 @@
 	<string>ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile, and your weigh-ins to keep your weight up to date. With an account they are saved there like entries you type, to calculate your strength scores and, if you turn it on, to inform the AI Coach. The active calories shown next to your food stay on your device. Nothing is used for advertising or sold.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>ATROX saves your weigh-ins, workouts and the water you log to Apple Health.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ATROX uses your approximate location to read the weather from Apple Weather, so your water goal can rise on hot days. ATROX does not store your location.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>ATROX uses the microphone only while you dictate a meal or a message to the coach. ATROX stores no audio; Apple may process your speech on its servers to turn it into text.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

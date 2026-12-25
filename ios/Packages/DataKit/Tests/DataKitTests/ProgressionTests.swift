@@ -44,6 +44,18 @@ import Testing
         #expect(snapshot.ledger.today == 0)
     }
 
+    @Test func everyDayIsMeasuredAgainstItsOwnWaterGoal() {
+        let start = { (days: Int) in calendar.startOfDay(for: daysAgo(days)) }
+        let history = ActivityHistory(
+            water: [.init(at: daysAgo(0), ml: 2000), .init(at: daysAgo(1), ml: 2000), .init(at: daysAgo(2), ml: 2000)],
+            waterGoals: [start(0): 3000, start(1): 2000]
+        )
+        let snapshot = Progression.snapshot(history, waterGoalMl: 1750, now: now, calendar: calendar)
+        // Today asks for more, yesterday was met, and the day without a goal of its own has the old one.
+        #expect(snapshot.goals.waterGoalMl == 3000)
+        #expect(snapshot.ledger.bySource[.water] == (8 + 8 + 7) * XPRules.waterGlass + 2 * XPRules.waterGoal)
+    }
+
     @Test func waterPaysPerGlassUpToTheGoalPlusAGoalBonus() {
         let tea = ActivityHistory(water: [.init(at: daysAgo(0), ml: 125)])
         #expect(Progression.snapshot(tea, waterGoalMl: 2000, now: now, calendar: calendar).ledger.bySource[.water] == XPRules.waterGlass / 2)

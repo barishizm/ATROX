@@ -36,9 +36,20 @@ Harris–Benedict (1918, 2489) bilerek kullanılmadı: dinlenme enerjisini ortal
    (bizim seçimimiz). Kuvvet ve sağlık amacı "koru" ile başlar.
 5. **Makrolar.** Protein 1,6 g/kg, açıkta 2,0 g/kg (Morton; ISSN açıkta daha yükseğini destekliyor), enerjinin en çok %35'i; BMI 30'un üstünde
    BMI 30'daki kilo sayılır (bizim seçimimiz). Yağ enerjinin %25'i (DRI aralığı %20–35). Kalan karbonhidrat.
-6. **Su.** EFSA günde kadın 2,0 L, erkek 2,5 L toplam su; yaklaşık beşte biri yiyecekten. İçecek hedefi 1,75 L ve 2,0 L (bardağa yuvarlandı).
-   Eskideki 35 ml/kg'ın sağlam bir kaynağı yoktu. Antrenman için sabit bir ek verilmez: ACSM 2007
-   ([10.1249/mss.0b013e31802ca597](https://doi.org/10.1249/mss.0b013e31802ca597), 2597) terlemenin kişiden kişiye çok değiştiğini söylüyor.
+6. **Su** (2026-12-26, `WaterPlan.swift`). Üç parça toplanır, her biri 50 ml'ye yuvarlanır:
+   - **Beden ve gün.** Yamada ve ark. 2022, Science ([10.1126/science.abm8668](https://doi.org/10.1126/science.abm8668)), 5.604 kişi, denklem 1,
+     R² = 0,47: `1076·PAL + 14,34·kg + 374,9·erkek + 5,823·nem − 0,3529·yaş² + 24,78·yaş + 1,865·°C² − 19,66·°C − 713,1`. PAL olarak
+     antrenman hariç gündelik hareket girer. Sonuç bedenin günlük su döngüsüdür, içilecek su değildir: %85'i yenip içilir (Yamada), bunun
+     beşte biri yiyecekten sayılır (EFSA varsayımı; Yamada bu payın iyi ölçülmediğini, %20–50 bildirildiğini yazıyor). Yani × 0,68. Taban: kadın
+     1,6 L, erkek 2,0 L (EFSA 2,0 / 2,5 L'nin %80'i). Yaş 18–65 aralığında tutulur; EFSA yaşlıya daha az su önermez (bizim seçimimiz).
+   - **Bugünkü antrenman.** 7 ml/kg/saat; 6 MET ve üstü kardiyoda 12 ml/kg/saat. 70 kg'da 0,5 ve 0,84 L/saat. NATA 2017
+     ([10.4085/1062-6050-52.9.02](https://doi.org/10.4085/1062-6050-52.9.02)) yetişkinde 0,5–4,0 L/saat veriyor; ikinci sayı Barnes ve ark. 2019'daki
+     takım sporlarının (yaklaşık 0,83–0,95 L/saat) yanında. Ağırlık antrenmanında ölçülmüş bir ter hızı bulunamadı; alt uç bizim seçimimiz.
+     Eskiden sabit ek yoktu, çünkü terleme kişiden kişiye çok değişir; ekran bunun tahmin olduğunu söyler.
+   - **Hava.** Aynı denklemde günün ortalama sıcaklığı ile ılıman gün (15 °C, %50 nem, bizim seçimimiz) arasındaki fark, × 0,68. Soğuk eksiltmez,
+     nem sıcaklıkla birlikte sayılır, en çok 1 L. Klimalı ortamda yaşayanda etki daha küçüktür (Yamada).
+   - **Üst sınır** 4 L (elle en çok 5 L): fazla su da tehlikelidir (hiponatremi, NATA). Eski günler 1,75 / 2,0 L hedefini korur, XP değişmesin diye.
+   - Ekleme boyutları: 200 ml su bardağı, 330 ve 500 ml pet şişe, 750 ml spor kapaklı şişe (Türkiye'de satılan ambalajlar); fl oz: 8, 12, 16,9, 24.
 
 ## Güvenlik sınırları
 

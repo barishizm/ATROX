@@ -137,7 +137,7 @@ private func calories(_ input: EnergyPlanner.Input, _ direction: WeightDirection
         #expect(WeightDirection(goal: .fatLoss) == .lose)
     }
 
-    @Test func waterFollowsEFSA() {
+    @Test func daysBeforeThePersonalWaterGoalKeepTheOldOne() {
         #expect(WaterNeed.drinksMl(sex: .female) == 1750)
         #expect(WaterNeed.drinksMl(sex: .male) == 2000)
         #expect(WaterNeed.drinksMl(sex: nil) == 2000)

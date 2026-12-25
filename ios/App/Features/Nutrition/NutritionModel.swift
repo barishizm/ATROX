@@ -15,6 +15,8 @@ struct NutritionProfile: Sendable, Equatable {
     var training: TrainingLoad?
     /// Start-of-day of the days with a workout in the last four weeks.
     var trainedDays: Set<Date> = []
+    /// Workouts and cardio finished today, for the water goal.
+    var todaysExercise: [WaterPlanner.Exercise] = []
 
     var isMinor: Bool { ageYears < EnergyPlanner.adultAge }
 
@@ -47,6 +49,18 @@ final class NutritionModel {
     var checkIn: EnergyCheckIn?
     /// The shown day's water and note logs, oldest first.
     var dayLogs: [DiaryLogSnapshot] = []
+    /// Today's calculated water goal; nil without a profile.
+    var waterPlan: WaterPlan?
+    /// The number that counts today: `waterPlan`, or the person's own.
+    var todaysWaterGoalMl = WaterNeed.drinksMl(sex: nil)
+    /// What `water` remembers, as the page shows it.
+    var customWaterGoalMl: Double?
+    var usesWeather = false
+    var todaysWeather: WaterPlanner.Weather?
+    var chosenWaterEveryday: ActivityLevel?
+    /// Why the weather is missing although the person wants it.
+    var weatherProblem: WeatherAnswer?
+    var isLoadingWeather = false
     /// Recent fasts, newest first.
     var fasts: [DiaryLogSnapshot] = []
     /// Weigh-ins, newest day first.
@@ -68,19 +82,25 @@ final class NutritionModel {
     @ObservationIgnored let healthConnection: HealthConnection
     /// Called once the user connected Health, so the first import runs at once.
     @ObservationIgnored var onHealthConnected: (@MainActor () async -> Void)?
+    @ObservationIgnored let water: WaterGoalStore
+    @ObservationIgnored let weather: (any DayWeatherService)?
     @ObservationIgnored let measurementRepository: (any MeasurementRepository)?
     @ObservationIgnored let loadProfile: @Sendable () async -> NutritionProfile?
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored let now: @Sendable () -> Date
     /// Called after the user logged food, water or a weigh-in, so the rewards can count it.
     @ObservationIgnored var onLogged: (@MainActor () -> Void)?
+    /// Called when the water goal moved without anything being logged.
+    @ObservationIgnored var onWaterGoalChanged: (@MainActor () -> Void)?
+    @ObservationIgnored var lastWeatherTry: Date?
     /// Called after a weigh-in: other screens calculate with it.
     @ObservationIgnored var onBodyChanged: (@MainActor () -> Void)?
 
     init(
         userId: UUID, repository: any NutritionRepository, diary: (any DiaryRepository)? = nil,
         measurements: (any MeasurementRepository)? = nil, health: (any HealthService)? = nil,
-        healthConnection: HealthConnection = HealthConnection(), calendar: Calendar = .autoupdatingCurrent, now: @escaping @Sendable () -> Date = { Date() },
+        healthConnection: HealthConnection = HealthConnection(), waterStore: WaterGoalStore? = nil, weather: (any DayWeatherService)? = nil,
+        calendar: Calendar = .autoupdatingCurrent, now: @escaping @Sendable () -> Date = { Date() },
         loadProfile: @escaping @Sendable () async -> NutritionProfile?
     ) {
         self.userId = userId
@@ -89,6 +109,8 @@ final class NutritionModel {
         self.measurementRepository = measurements
         self.health = health
         self.healthConnection = healthConnection
+        water = waterStore ?? WaterGoalStore(userId: userId, calendar: calendar)
+        self.weather = weather
         self.calendar = calendar
         self.now = now
         self.loadProfile = loadProfile
@@ -116,12 +138,15 @@ final class NutritionModel {
         do {
             try await reloadTarget()
             await reloadCheckIn()
+            reloadWaterGoal()
             try await reloadDay()
             try await reloadTrackedDays()
         } catch {
             failed = true
         }
         isLoading = false
+        recordWater()
+        await refreshWeather()
     }
 
     func select(day newDay: Date) async {

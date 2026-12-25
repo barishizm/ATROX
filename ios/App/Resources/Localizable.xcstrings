@@ -26553,13 +26553,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drinks: 1.75 L for women, 2 L for everyone else. More when you sweat."
+            "value" : "Water: from your weight, sex, age, everyday movement and the weather, with an equation from 5,604 people (Yamada et al. 2022). We take 68% of the result as drinks; the rest comes from food and the body itself."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İçecek: kadınlarda 1,75 L, diğer herkeste 2 L. Terlediğinde daha fazla."
+            "value" : "Su: kilo, cinsiyet, yaş, gündelik hareket ve havadan, 5.604 kişiyle kurulan denklemle (Yamada ve ark. 2022). Sonucun %68’ini içecek sayarız; kalanı yiyecekten ve bedenin kendisinden gelir."
           }
         }
       }
@@ -26615,17 +26615,18 @@
       }
     },
     "nutrition.sources.open.water" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EFSA reference values for water, 2010"
+            "value" : "Yamada et al., 2022"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EFSA su referans değerleri, 2010"
+            "value" : "Yamada ve ark., 2022"
           }
         }
       }
@@ -28102,23 +28103,6 @@
         }
       }
     },
-    "nutrition.water.cup.tea" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tea glass"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çay bardağı"
-          }
-        }
-      }
-    },
     "nutrition.water.cup.glass" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28132,40 +28116,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su bardağı"
-          }
-        }
-      }
-    },
-    "nutrition.water.cup.large" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large glass"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Büyük su bardağı"
-          }
-        }
-      }
-    },
-    "nutrition.water.cup.jug" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jug"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sürahi"
           }
         }
       }
@@ -44115,6 +44065,448 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dünya Sağlık Örgütü haftada en az %lld dk orta tempolu kardiyo öneriyor."
+          }
+        }
+      }
+    },
+    "nutrition.water.cup.small" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small bottle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küçük şişe"
+          }
+        }
+      }
+    },
+    "nutrition.water.cup.bottle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şişe"
+          }
+        }
+      }
+    },
+    "nutrition.water.cup.sport" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports bottle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spor şişesi"
+          }
+        }
+      }
+    },
+    "nutrition.water.goal.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su hedefi"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your body and day"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedenin ve günün"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.body.noweight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh in to make it yours"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sana göre olması için kilonu gir"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's training"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü antrenman"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.training.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added once you log a workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman kaydedince eklenir"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.training.minutes %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.weather" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds water on hot days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıcak günlerde su ekler"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the weather…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava durumu alınıyor…"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is off for ATROX"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX için konum kapalı"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weather can't be read right now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava durumu şu an alınamıyor"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar'ı aç"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden dene"
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your approximate location goes only to Apple Weather. ATROX does not store it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık konumun yalnızca Apple Weather’a gider. ATROX konumunu saklamaz."
+          }
+        }
+      }
+    },
+    "nutrition.water.weather.legal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data sources"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri kaynakları"
+          }
+        }
+      }
+    },
+    "nutrition.water.limited %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capped at %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla %@ önerilir."
+          }
+        }
+      }
+    },
+    "nutrition.water.custom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set my own goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefimi kendim belirleyeyim"
+          }
+        }
+      }
+    },
+    "nutrition.water.advice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An estimate for healthy adults. Spread it over the day. If you are pregnant, breastfeeding, or have a heart or kidney condition, ask your doctor and set your own goal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlıklı yetişkinler için bir tahmindir. Suyu güne yay. Hamileysen, emziriyorsan, kalp veya böbrek hastalığın varsa doktoruna danış ve hedefini kendin belirle."
+          }
+        }
+      }
+    },
+    "nutrition.sources.water.floor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The part for your body is never below 1.6 L for women, 2 L for men and 1.8 L without a sex."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedenin için hesaplanan pay kadınlarda 1,6 L, erkeklerde 2 L, cinsiyet belirtilmediğinde 1,8 L’nin altına inmez."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.water.floor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFSA reference values for water, 2010"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFSA su referans değerleri, 2010"
+          }
+        }
+      }
+    },
+    "nutrition.sources.water.sweat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training adds 7 ml per kg and hour, 12 ml when it is vigorous. People sweat very differently: 0.5 to 4 L an hour."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman kilo başına saatte 7 ml, yoğunsa 12 ml ekler. Terleme kişiden kişiye çok değişir: saatte 0,5–4 L."
+          }
+        }
+      }
+    },
+    "nutrition.sources.open.water.sweat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Athletic Trainers' Association, 2017"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NATA (ABD Atletik Antrenörler Birliği), 2017"
+          }
+        }
+      }
+    },
+    "nutrition.water.part.weather.values %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ on average, %2$@ humidity"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama %1$@, nem %2$@"
           }
         }
       }

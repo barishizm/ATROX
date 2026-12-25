@@ -61,7 +61,9 @@ struct NutritionSourcesSheet: View {
                     source("nutrition.sources.forecast", "nutrition.sources.open.forecast", "https://doi.org/10.1016/S0140-6736(11)60812-X")
                     source("nutrition.sources.checkin", "nutrition.sources.open.checkin", "https://doi.org/10.3945/ajcn.111.014399")
                     Text("nutrition.sources.meals")
-                    source("nutrition.sources.water", "nutrition.sources.open.water", "https://doi.org/10.2903/j.efsa.2010.1459")
+                    source("nutrition.sources.water", "nutrition.sources.open.water", "https://doi.org/10.1126/science.abm8668")
+                    source("nutrition.sources.water.floor", "nutrition.sources.open.water.floor", "https://doi.org/10.2903/j.efsa.2010.1459")
+                    source("nutrition.sources.water.sweat", "nutrition.sources.open.water.sweat", "https://doi.org/10.4085/1062-6050-52.9.02")
                     Text("nutrition.sources.disclaimer").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
