@@ -116,15 +116,15 @@ final class AppContainer {
     @ObservationIgnored var widgetsDirty = false
     /// Version counter and pending undo of the workout history (P042).
     let historyEvents = HistoryEvents()
+    let cardio = CardioCenter()
     /// XP, rank, streak and the celebration queue (`AppContainer+Rewards`).
     let rewards = AppContainer.makeRewardCenter()
     @ObservationIgnored let catalogCache = CatalogCache()
     /// Moves when the display unit changes; screens that captured the unit when they were built rebuild their models.
     var unitRevision = 0
-    /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts
-    /// and sync passes that brought something (a restore on a new device, a workout from another device), and data Apple
-    /// Health brought in (weigh-ins, burned energy). A new day moves it too: the app stays in memory overnight, and what
-    /// it calls today would be yesterday in the morning.
+    /// Moves whenever data the Today and Analysis tabs show may have changed: history edits, finished workouts, sync passes that
+    /// brought something (a restore, a workout from another device) and data Apple Health brought in (weigh-ins, burned energy).
+    /// A new day moves it too: the app stays in memory overnight, and what it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
         DataRevision(
             history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, body: bodyRevision, day: today, programs: programRevision

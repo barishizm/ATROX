@@ -10,6 +10,7 @@ struct WorkoutCreateView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var settingUp = false
+    @State private var cardioRequest: CardioRequest?
 
     var body: some View {
         ScrollView {
@@ -29,6 +30,8 @@ struct WorkoutCreateView: View {
                         dismiss()
                     }
                 }
+                WorkoutQuietButton(title: "cardio.add", systemImage: "figure.run") { cardioRequest = CardioRequest() }
+                    .accessibilityIdentifier("create-cardio")
             }
             .padding(Spacing.md)
         }
@@ -38,6 +41,8 @@ struct WorkoutCreateView: View {
         .sheet(isPresented: $settingUp) {
             ProgramSetupSheet(source: .scratch)
         }
+        // Started or logged, it shows on the Workout home.
+        .cardioSheet($cardioRequest) { dismiss() }
         .screenIdentifier("workout-create-root")
     }
 

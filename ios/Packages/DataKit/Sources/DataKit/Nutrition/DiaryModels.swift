@@ -5,7 +5,7 @@ import Foundation
 /// | kind        | amount          | quantity        | label        | text      |
 /// |-------------|-----------------|-----------------|--------------|-----------|
 /// | water       | millilitres     |                 |              |           |
-/// | activity    | kcal burned     | minutes         | activity     |           |
+/// | activity    | kcal, estimated | minutes         | cardio kind  | details, see `CardioInput` |
 /// | steps       | kcal burned     | steps           |              |           |
 /// | note        |                 |                 | mood         | the note  |
 /// | fast        |                 | planned hours   | plan name    | (`endedAt` is when it ended)  |

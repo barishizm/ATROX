@@ -135,6 +135,7 @@ final class ActiveWorkoutPresenter {
         made?.reward = container.rewards.lastChange
         made?.rank = container.rewards.snapshot.rank
         made?.after = await container.afterWorkout(workout)
+        await container.loadCardio()
         if let day = workout.routineDayId { made?.dayArt = await container.dayPictures(items: container.exerciseItems())[day] }
         if let made { followScore(of: made, workout: workout, names: names, before: before, container: container) }
         // Closed or left through a link meanwhile: the summary must not wait for the next workout's screen.

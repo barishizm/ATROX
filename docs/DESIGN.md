@@ -37,7 +37,7 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 - **Live workout**: the next set is the only filled row. A check is drawn, a light runs over the line once, gold for a record. A
   lift that needs a weight and has none shows a dash and asks for it. The rest opens large on request (`RestStageView`): sixty
   marks, the next set, the plates.
-- **Summary**: one large total that counts up, records, what the session did to the score, then details. Done and Share at the thumb.
+- **Summary**: one large total that counts up, the offer of cardio (it only helps while the person is still there), records, what the session did to the score, then details. Done and Share at the thumb.
 - **Goal**: where I am, where I want to be, a bar between them. One sentence about the date, only when there is one.
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.

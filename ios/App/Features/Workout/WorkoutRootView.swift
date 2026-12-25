@@ -18,6 +18,7 @@ struct WorkoutRootView: View {
     /// The weekday picked in the strip; nil follows today.
     @State private var pickedWeekday: Int?
     @State private var showsHowItWorks = false
+    @State private var cardioRequest: CardioRequest?
     /// What to load next on the exercises of the day on screen, by routine row.
     @State private var targets: [UUID: String] = [:]
     /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece instead of
@@ -55,6 +56,7 @@ struct WorkoutRootView: View {
         .onChange(of: container.today) { pickedWeekday = nil }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
         .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
+        .cardioSheet($cardioRequest)
         .screenIdentifier("workout-root")
     }
 
@@ -107,6 +109,7 @@ struct WorkoutRootView: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if model.routines.isEmpty {
                     PhotoHero(art: .full, topInset: headerBottom, hasPinnedHeader: true) { emptyBlock }
+                    CardioSection().padding(.horizontal, Spacing.md)
                     scoreCard
                 } else {
                     switch tab {
@@ -191,6 +194,7 @@ struct WorkoutRootView: View {
         .accessibilityIdentifier("workout-history")
         Menu {
             Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
+            Button { cardioRequest = CardioRequest() } label: { Label("cardio.add", systemImage: "figure.run") }
             Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
             Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
             Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
@@ -254,6 +258,7 @@ struct WorkoutRootView: View {
                             targets = await container.nextTargets(for: hero.day)
                         }
                 }
+                CardioSection().padding(.horizontal, Spacing.md)
                 if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
             }
             RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)

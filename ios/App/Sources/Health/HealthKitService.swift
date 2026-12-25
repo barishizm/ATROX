@@ -3,7 +3,7 @@ import Foundation
 import HealthKit
 
 /// Real Apple Health access. Reads: height, body mass, date of birth, biological sex, active energy burned.
-/// Writes: body mass, workouts (strength training, P041) and water intake.
+/// Writes: body mass, workouts (strength training, P041; cardio) and water intake.
 final class HealthKitService: HealthService, @unchecked Sendable {
     // HKHealthStore is thread-safe; the type itself is not marked Sendable.
     private let store = HKHealthStore()
@@ -153,6 +153,51 @@ final class HealthKitService: HealthService, @unchecked Sendable {
         } catch {
             Log.app.error("Health workout save failed: \(error)")
             return nil
+        }
+    }
+
+    func saveCardio(id: UUID, input: CardioInput, version: Int) async -> Bool {
+        guard isAvailable, store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized else { return false }
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = Self.activity(of: input.kind)
+        // A swim needs a place: open water or a pool.
+        if input.kind == .swim { configuration.swimmingLocationType = .unknown }
+        let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
+        do {
+            try await builder.beginCollection(at: input.startedAt)
+            try await builder.addMetadata([HKMetadataKeySyncIdentifier: id.uuidString, HKMetadataKeySyncVersion: version])
+            try await builder.endCollection(at: input.startedAt.addingTimeInterval(Double(input.minutes) * 60))
+            return try await builder.finishWorkout() != nil
+        } catch {
+            Log.app.error("Health cardio save failed: \(error)")
+            return false
+        }
+    }
+
+    func deleteCardio(id: UUID) async -> Bool {
+        guard isAvailable else { return false }
+        let written = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [id.uuidString])
+        let descriptor = HKSampleQueryDescriptor(predicates: [.workout(written)], sortDescriptors: [], limit: nil)
+        do {
+            for workout in try await descriptor.result(for: store) { try await store.delete(workout) }
+            return true
+        } catch {
+            Log.app.error("Health cardio delete failed: \(error)")
+            return false
+        }
+    }
+
+    private static func activity(of kind: CardioKind) -> HKWorkoutActivityType {
+        switch kind {
+        case .walk: .walking
+        case .run: .running
+        case .bike: .cycling
+        case .elliptical: .elliptical
+        case .row: .rowing
+        case .stairs: .stairClimbing
+        case .rope: .jumpRope
+        case .swim: .swimming
+        case .other: .mixedCardio
         }
     }
 
