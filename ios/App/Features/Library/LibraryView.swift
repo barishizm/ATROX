@@ -236,6 +236,7 @@ struct LibraryView: View {
             .accessibilityIdentifier("library-filter-button")
         }
         if model.canCreateCustom {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             DSToolbarItem(placement: .topBarTrailing) {
                 Button { startCreating(model) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("library.custom.add")

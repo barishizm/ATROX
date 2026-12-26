@@ -188,7 +188,7 @@ struct ScrubTag: View {
 /// The soft fill under a line chart: the line's hue fading to nothing at the baseline.
 enum ChartFill {
     static func under(_ tint: Color) -> LinearGradient {
-        LinearGradient(colors: [tint.opacity(0.28), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom)
+        LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.01)], startPoint: .top, endPoint: .bottom)
     }
 }
 

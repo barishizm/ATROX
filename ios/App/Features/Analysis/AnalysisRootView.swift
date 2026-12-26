@@ -90,14 +90,14 @@ struct AnalysisRootView: View {
         .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
     }
 
-    /// The section switch alone, on opaque black: content scrolling up passes under it instead of showing through.
+    /// The section switch alone, on the page colour: content scrolling up fades out under it instead of being cut.
     private var pinnedHeader: some View {
         CapsulePicker(items: Section.allCases, selection: $section, title: \.titleKey) { "analysis-section-\($0.rawValue)" }
             .accessibilityIdentifier("analysis-section-picker")
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.sm)
-            .background(DSColor.background.ignoresSafeArea(edges: .top))
+            .background { WorkoutHeaderFade() }
     }
 
     /// The overall score's curve under Progress, with its pace against what is expected for the level.

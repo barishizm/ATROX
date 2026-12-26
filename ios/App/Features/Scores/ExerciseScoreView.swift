@@ -31,7 +31,10 @@ struct ExerciseScoreView: View {
         .workoutScreen()
         .navigationTitle("scorescreen.title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { DSToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) } }
+        .toolbar {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            DSToolbarItem(placement: .topBarTrailing) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) }
+        }
         .howItWorksButton()
         .sheet(item: $lockedFeature) { feature in PaywallSheet(feature: feature) }
         .task { await prepare() }

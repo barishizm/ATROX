@@ -109,6 +109,7 @@ struct RoutineEditorView: View {
                     .accessibilityLabel("routine.action.undo")
                     .accessibilityIdentifier("routine-undo")
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             DSToolbarItem(placement: .topBarTrailing) {
                 Button(editMode.isEditing ? "routine.action.finishEdit" : "routine.action.reorder") {
                     editMode = editMode.isEditing ? .inactive : .active

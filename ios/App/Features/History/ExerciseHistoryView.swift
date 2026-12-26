@@ -167,7 +167,7 @@ struct ExerciseHistoryView: View {
         return Chart {
             ForEach(points, id: \.date) { point in
                 AreaMark(x: .value("Date", point.date), yStart: .value("Floor", floor), yEnd: .value("Value", point.value))
-                    .foregroundStyle(LinearGradient(colors: [DSColor.accent.opacity(0.28), DSColor.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Date", point.date), y: .value("Value", point.value))
                     .foregroundStyle(DSColor.accent)
