@@ -114,10 +114,11 @@ public struct AnatomyFigureView: View {
                 Rectangle().fill(color.opacity(0.45)).mask { picture(mask).luminanceToAlpha() }.blendMode(.softLight)
             }
         } else if level > 0 {
+            // White has no hue to lend, so a colour blend would leave the muscle as grey as the rest: it is lit instead
+            // (inked on the light ground). Thin enough that the shading of the picture still shows.
             Rectangle()
-                .fill(MuscleMapView.fill(level: level, highlight: highlight))
+                .fill(highlight.opacity(0.02 + 0.56 * level))
                 .mask { picture(mask).luminanceToAlpha() }
-                .blendMode(.color)
             Rectangle()
                 .fill(highlight.opacity(0.15 + 0.35 * level))
                 .mask { picture(mask).luminanceToAlpha() }

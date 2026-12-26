@@ -92,7 +92,7 @@ struct RestClock: View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let text = timer.isRunning ? ActiveWorkoutFormat.clock(timer.remaining(at: context.date).rounded(.up)) : last
             Text(verbatim: text)
-                .dsHero(hero).foregroundStyle(isEnding(at: context.date) ? DSColor.accent : DSColor.textPrimary)
+                .dsHero(hero).foregroundStyle(isEnding(at: context.date) ? DSColor.warning : DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .onChange(of: text, initial: true) {
                     last = text

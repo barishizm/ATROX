@@ -442,7 +442,8 @@ private struct AimFrame: View {
         GeometryReader { proxy in
             let width = proxy.size.width * (isBarcode ? 0.8 : 0.86)
             let height = isBarcode ? min(width * 0.5, proxy.size.height * 0.78) : proxy.size.height * 0.72
-            Corners().stroke(isFound ? DSColor.success : .white.opacity(0.9), style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            Corners()
+                .stroke(.white.opacity(isFound ? 1 : 0.7), style: .init(lineWidth: isFound ? 8 : 4, lineCap: .round, lineJoin: .round))
                 .frame(width: width, height: height)
                 .position(x: proxy.size.width / 2, y: proxy.size.height * (isBarcode ? 0.45 : 0.46))
         }

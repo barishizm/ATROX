@@ -327,7 +327,9 @@ struct LibraryFilterSheet: View {
                 DSToolbarItem(placement: .topBarLeading) {
                     Button("library.filter.clear") { model.clearFilters() }.disabled(!model.filter.isActive)
                 }
-                DSToolbarItem(placement: .topBarTrailing, role: .primary) { Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done") }
+                DSToolbarItem(placement: .topBarTrailing, role: .primary) {
+                    Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done")
+                }
             }
         }
         .flatSheet([.medium, .large])

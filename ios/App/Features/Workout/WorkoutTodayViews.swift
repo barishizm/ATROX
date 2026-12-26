@@ -58,7 +58,7 @@ struct WeekStrip: View {
             Image(systemName: "checkmark.circle.fill").font(DSFont.icon(.small, weight: .bold))
                 .foregroundStyle(DSColor.onHighlight, DSColor.highlightFill)
         } else {
-            Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.accentFill : DSColor.accent)).frame(width: 6, height: 6)
+            Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.background : DSColor.accent)).frame(width: 6, height: 6)
         }
     }
 

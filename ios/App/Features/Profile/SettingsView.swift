@@ -38,7 +38,7 @@ struct SettingsView: View {
                 section("settings.section.preferences") { preferences }
                 section("settings.section.app") {
                     ProfileNavRow(
-                        "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings, tint: DSColor.highlight,
+                        "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings,
                         identifier: "settings-workout"
                     )
                     if container.coach != nil, !container.isGuest {
@@ -49,7 +49,7 @@ struct SettingsView: View {
                     }
                     ProfileDivider()
                     ProfileNavRow(
-                        "settings.row.data", systemImage: "hand.raised", route: .privacySettings, tint: DSColor.success,
+                        "settings.row.data", systemImage: "hand.raised", route: .privacySettings,
                         identifier: "settings-privacy"
                     )
                     ProfileDivider()

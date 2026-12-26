@@ -328,11 +328,11 @@ struct RecipeDetailView: View {
             HStack(alignment: .top, spacing: Spacing.md) {
                 VStack(spacing: 0) {
                     ZStack {
-                        Circle().fill(done ? DSColor.success : DSColor.accentFill)
+                        Circle().fill(done ? DSColor.success : DSColor.surfaceOverlay)
                         if done {
                             Image(systemName: "checkmark").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.onAccent)
                         } else {
-                            Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.onAccent)
+                            Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                         }
                     }
                     .frame(width: 30, height: 30)
