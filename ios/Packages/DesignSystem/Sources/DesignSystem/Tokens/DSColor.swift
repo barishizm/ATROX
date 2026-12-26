@@ -46,6 +46,8 @@ public enum DSColor {
     public static let surface = pair(\.surface)
     public static let surfaceRaised = pair(\.surfaceRaised)
     public static let surfaceOverlay = pair(\.surfaceOverlay)
+    /// The ground of a sheet: a step above the page in the dark, the page's own grey in the light, so white cards still show on it.
+    public static let sheet = Color(light: Palette.light.background, dark: Palette.dark.surface)
     /// A field to type in, straight on the background: raised in the dark appearance, white in the light one, where
     /// `surfaceRaised` can hardly be told from the ground.
     public static let field = Color(light: Palette.light.surface, dark: Palette.dark.surfaceRaised)

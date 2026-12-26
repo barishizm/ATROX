@@ -66,9 +66,9 @@ struct AddSetSheet: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            saveButton.background(DSColor.surface)
+            saveButton.background(DSColor.sheet)
         }
-        .background(DSColor.surface)
+        .background(DSColor.sheet)
         .flatSheet([.fraction(0.82)])
         .presentationDragIndicator(.visible)
         .onAppear { focus = .weight }

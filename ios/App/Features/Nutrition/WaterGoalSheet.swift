@@ -44,7 +44,7 @@ struct WaterGoalSheet: View {
                 }
                 .padding(Spacing.md)
             }
-            .background(DSColor.background.ignoresSafeArea())
+            .background(DSColor.sheet.ignoresSafeArea())
             .navigationTitle("nutrition.water.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

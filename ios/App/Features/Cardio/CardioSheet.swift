@@ -61,7 +61,7 @@ struct CardioSheet: View {
                 .fadesIntoFooter()
                 dock
             }
-            .background(DSColor.surface.ignoresSafeArea())
+            .background(DSColor.sheet.ignoresSafeArea())
             .navigationTitle(edited == nil ? "cardio.add" : "cardio.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

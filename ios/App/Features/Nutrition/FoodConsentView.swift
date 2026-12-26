@@ -37,6 +37,7 @@ struct FoodConsentView: View {
                 .disabled(model.isSaving)
             }
             .padding(Spacing.md)
+            .padding(.top, Spacing.md)
         }
         .background(DSColor.background)
         .screenIdentifier("food-consent")

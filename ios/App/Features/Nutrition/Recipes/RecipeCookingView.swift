@@ -35,6 +35,8 @@ struct RecipeCookingView: View {
         }
         .padding(.vertical, Spacing.md)
         .background(DSColor.background.ignoresSafeArea())
+        // The recipe behind it stands on a photograph; this page does not.
+        .barsOnPhoto(false)
         .onAppear {
             idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
             UIApplication.shared.isIdleTimerDisabled = true

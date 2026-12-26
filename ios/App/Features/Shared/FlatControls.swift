@@ -40,6 +40,6 @@ struct FlatSearchField: View {
 extension View {
     /// A sheet that covers part of the screen, on the app's own surface instead of the system's glass.
     func flatSheet(_ detents: Set<PresentationDetent>) -> some View {
-        presentationDetents(detents).presentationBackground(DSColor.surface)
+        presentationDetents(detents).presentationBackground(DSColor.sheet)
     }
 }

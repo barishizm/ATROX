@@ -111,7 +111,7 @@ struct NutritionCalendarSheet: View {
                 .datePickerStyle(.graphical)
                 .padding(Spacing.md)
                 .frame(maxHeight: .infinity, alignment: .top)
-                .background(DSColor.background.ignoresSafeArea())
+                .background(DSColor.sheet.ignoresSafeArea())
                 .navigationTitle("nutrition.calendar.open")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
