@@ -28,6 +28,7 @@ struct NutritionPlanView: View {
         }
         .background { OnboardingBackdrop(picture: .rack, extraDim: flow.step == .plan ? 0.86 : 0.35) }
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .sheet(isPresented: $typing) {
             TypedTargetView(model: model, start: flow.plan.values, input: flow.input, beforeSaving: { await flow.keepWeight(on: model) }) { onClose() }
         }

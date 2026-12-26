@@ -84,7 +84,7 @@ struct RecipeCard: View {
     private func stats(color: Color) -> some View {
         HStack(spacing: Spacing.sm) {
             Label("nutrition.recipes.kcal \(recipe.perServing.kcal)", systemImage: "flame.fill")
-                .labelStyle(TintedIconLabelStyle(tint: DSColor.highlight))
+                .labelStyle(TintedIconLabelStyle(tint: DSColor.textSecondary))
             let protein = Int(recipe.perServing.proteinG.rounded())
             ViewThatFits(in: .horizontal) {
                 Label("nutrition.recipes.protein \(protein)", systemImage: "bolt.fill")

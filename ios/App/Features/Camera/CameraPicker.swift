@@ -46,6 +46,7 @@ struct CameraPicker: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .task { await camera.run() }
         .onChange(of: libraryItem) { _, item in load(item) }
         .onDisappear {

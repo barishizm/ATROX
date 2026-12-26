@@ -164,10 +164,9 @@ struct RecipesView: View {
                 Image(systemName: "chevron.down").font(DSFont.icon(.tiny, weight: .bold))
             }
             .font(DSFont.subheadline.weight(.semibold))
-            .foregroundStyle(value == nil ? DSColor.textPrimary : DSColor.onAccent)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)
-            .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: DSButtonShape())
+            .dsGlassChip(isOn: value != nil)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

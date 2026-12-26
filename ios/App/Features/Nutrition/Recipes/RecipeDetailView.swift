@@ -82,6 +82,8 @@ struct RecipeDetailView: View {
                 Button(meal.titleKey) { Task { await add(to: meal) } }
             }
         }
+        .barsOnPhoto(!titleVisible)
+        .photoScroll()
         .accessibilityIdentifier("recipe-detail-\(recipe.id)")
     }
 
@@ -165,7 +167,7 @@ struct RecipeDetailView: View {
 
     private func fact(_ systemImage: String, value: Text, label: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: systemImage).font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+            Image(systemName: systemImage).font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
             value.font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -361,19 +363,18 @@ struct RecipeDetailView: View {
         HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: "lightbulb.max.fill")
                 .font(DSFont.icon(.large, weight: .regular))
-                .foregroundStyle(DSColor.highlight)
+                .foregroundStyle(DSColor.textPrimary)
                 .frame(width: 40, height: 40)
-                .background(DSColor.highlight.opacity(0.15), in: Circle())
+                .background(DSColor.surfaceOverlay, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.highlight)
+                Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: tip).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.highlight.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(DSColor.highlight.opacity(0.3), lineWidth: 1))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     private func sectionTitle(_ key: LocalizedStringKey) -> some View {

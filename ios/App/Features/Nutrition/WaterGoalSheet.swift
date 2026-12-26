@@ -44,7 +44,7 @@ struct WaterGoalSheet: View {
                 }
                 .padding(Spacing.md)
             }
-            .background(DSColor.surface.ignoresSafeArea())
+            .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.water.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -89,7 +89,7 @@ struct WaterGoalSheet: View {
                 weather(plan)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
-            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             if plan.isLimited {
                 Text("nutrition.water.limited \(amount(WaterPlanner.mostMl))").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }

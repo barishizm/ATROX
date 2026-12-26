@@ -43,6 +43,7 @@ struct FoodCaptureView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .task(id: needsCamera) { if needsCamera { await camera.run() } }
         .onAppear {
             needsCamera = needsCamera || model.isLive

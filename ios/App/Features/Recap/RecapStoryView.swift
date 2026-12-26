@@ -28,6 +28,7 @@ struct RecapStoryView: View {
             }
         }
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .preferredColorScheme(.dark)
         .task { await load() }
         .accessibilityIdentifier("recap")
