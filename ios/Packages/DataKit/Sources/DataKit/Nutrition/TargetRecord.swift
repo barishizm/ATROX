@@ -206,8 +206,3 @@ public enum TargetKeeper {
         return found.filter { $0.1 >= 10 || $0.0 == .goalReached }.sorted { $0.1 > $1.1 }.map(\.0)
     }
 }
-
-/// How much to drink. EFSA 2010: 2.0 l of water a day for women and 2.5 l for men, about a fifth of it from food.
-public enum WaterNeed {
-    public static func drinksMl(sex: Sex?) -> Double { sex == .female ? 1750 : 2000 }
-}

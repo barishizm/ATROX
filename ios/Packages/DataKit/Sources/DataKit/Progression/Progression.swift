@@ -14,6 +14,9 @@ public struct ActivityHistory: Sendable, Equatable {
     public var water: [WaterSip]
     /// Date of every weigh-in.
     public var weighIns: [Date]
+    /// What had to be drunk on a day, by start of day. The goal moves with the training and the weather, so every day keeps
+    /// its own: a hot day today must not take the XP of last week back.
+    public var waterGoals: [Date: Double]
 
     public struct WaterSip: Sendable, Equatable {
         public var at: Date
@@ -24,11 +27,12 @@ public struct ActivityHistory: Sendable, Equatable {
         }
     }
 
-    public init(workouts: [Date] = [], foods: [Date] = [], water: [WaterSip] = [], weighIns: [Date] = []) {
+    public init(workouts: [Date] = [], foods: [Date] = [], water: [WaterSip] = [], weighIns: [Date] = [], waterGoals: [Date: Double] = [:]) {
         self.workouts = workouts
         self.foods = foods
         self.water = water
         self.weighIns = weighIns
+        self.waterGoals = waterGoals
     }
 
     public static let empty = ActivityHistory()
@@ -155,12 +159,13 @@ public struct ProgressionSnapshot: Sendable, Equatable {
 }
 
 public enum Progression {
-    /// Computes everything from the history. `waterGoalMl` is today's goal and is used for past days too.
+    /// Computes everything from the history. `waterGoalMl` counts for days without a goal of their own.
     public static func snapshot(
         _ history: ActivityHistory, waterGoalMl: Double, now: Date, calendar: Calendar = .current
     ) -> ProgressionSnapshot {
         let today = calendar.startOfDay(for: now)
         func day(_ date: Date) -> Date { calendar.startOfDay(for: date) }
+        func waterGoal(_ date: Date) -> Double { history.waterGoals[date] ?? waterGoalMl }
         func counts(_ dates: [Date]) -> [Date: Int] {
             dates.reduce(into: [:]) { $0[day($1), default: 0] += 1 }
         }
@@ -183,17 +188,18 @@ public enum Progression {
         for (date, count) in foodsByDay { add(.meal, min(count, XPRules.mealsPerDay) * XPRules.meal, on: date) }
         for date in weighDays { add(.weighIn, XPRules.weighIn, on: date) }
         for (date, ml) in waterByDay {
-            let counted = waterGoalMl > 0 ? min(ml, waterGoalMl) : ml
+            let needed = waterGoal(date)
+            let counted = needed > 0 ? min(ml, needed) : ml
             // Paid per half glass, so a 125 ml tea glass counts too.
             let glassXP = Int((counted * Double(XPRules.waterGlass) / XPRules.waterGlassMl).rounded(.down))
-            let goal = waterGoalMl > 0 && ml >= waterGoalMl ? XPRules.waterGoal : 0
+            let goal = needed > 0 && ml >= needed ? XPRules.waterGoal : 0
             add(.water, glassXP + goal, on: date)
         }
 
         let goalDays = Set(workoutsByDay.keys).union(foodsByDay.keys).union(waterByDay.keys)
         for date in goalDays {
             let goals = DailyGoals(
-                meals: foodsByDay[date] ?? 0, waterMl: waterByDay[date] ?? 0, waterGoalMl: waterGoalMl,
+                meals: foodsByDay[date] ?? 0, waterMl: waterByDay[date] ?? 0, waterGoalMl: waterGoal(date),
                 workouts: workoutsByDay[date] ?? 0
             )
             if goals.isPerfect { add(.perfectDay, XPRules.perfectDay, on: date) }
@@ -222,7 +228,7 @@ public enum Progression {
             longestStreak: StreakHistory.longest(runs),
             activeToday: activeDays.contains(today),
             goals: DailyGoals(
-                meals: foodsByDay[today] ?? 0, waterMl: waterByDay[today] ?? 0, waterGoalMl: waterGoalMl,
+                meals: foodsByDay[today] ?? 0, waterMl: waterByDay[today] ?? 0, waterGoalMl: waterGoal(today),
                 workouts: workoutsByDay[today] ?? 0
             ),
             week: week

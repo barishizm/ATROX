@@ -25,6 +25,7 @@ struct HistoryView: View {
         .workoutScreen()
         .navigationTitle("history.title")
         .task { await prepare() }
+        .task(id: container.dataRevision) { await container.loadCardio() }
         .screenIdentifier("history-root")
     }
 
@@ -48,6 +49,9 @@ struct HistoryView: View {
             Section { calendarCard(model) }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            if !container.cardio.sessions.isEmpty {
+                Section { CardioMonthRow(month: model.month, calendar: model.calendar) }.workoutListRow()
+            }
             if model.workouts.isEmpty, model.didLoad {
                 Section {
                     MascotState(pose: .lift, title: "history.empty.title", message: "history.empty.message")

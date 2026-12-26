@@ -99,6 +99,23 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX uses your approximate location to read the weather from Apple Weather, so your water goal can rise on hot days. ATROX does not store your location."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ATROX, su hedefin sıcak günlerde artsın diye yaklaşık konumunla Apple Weather’dan hava durumunu okur. ATROX konumunu saklamaz."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

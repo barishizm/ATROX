@@ -134,6 +134,9 @@ targets:
         # HealthKit (P023). English defaults; TR/EN translations live in App/Resources/InfoPlist.xcstrings.
         NSHealthShareUsageDescription: ATROX reads your height, weight, birth date and sex from Apple Health to fill in your profile, and your weigh-ins to keep your weight up to date. With an account they are saved there like entries you type, to calculate your strength scores and, if you turn it on, to inform the AI Coach. The active calories shown next to your food stay on your device. Nothing is used for advertising or sold.
         NSHealthUpdateUsageDescription: ATROX saves your weigh-ins, workouts and the water you log to Apple Health.
+        # Weather for the water goal (WeatherKit). A rough location is enough, so the exact one is never asked for.
+        NSLocationWhenInUseUsageDescription: ATROX uses your approximate location to read the weather from Apple Weather, so your water goal can rise on hot days. ATROX does not store your location.
+        NSLocationDefaultAccuracyReduced: true
         # Meal photos and barcode scanning (food tracking). English default; TR/EN in App/Resources/InfoPlist.xcstrings.
         NSCameraUsageDescription: ATROX uses the camera to photograph meals for calorie estimates, to scan product barcodes, to take photos you send to the AI Coach, and to take progress photos. A meal or Coach photo is only sent when you tap to analyze or send it; progress photos stay on your device.
         # Dictating a meal description. English defaults; TR/EN in App/Resources/InfoPlist.xcstrings.

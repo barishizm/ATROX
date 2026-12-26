@@ -71,6 +71,13 @@ protocol HealthService: HealthWorkoutWriting {
     /// Removes the water sample written for `id`; true when nothing is left in Health for it.
     @discardableResult
     func deleteWater(id: UUID) async -> Bool
+    /// Writes a cardio session as a workout of its kind, without energy (it is only an estimate). `id` is the app's log id;
+    /// a higher `version` replaces what was written before. Never prompts.
+    @discardableResult
+    func saveCardio(id: UUID, input: CardioInput, version: Int) async -> Bool
+    /// Removes the workout written for `id`; true when nothing is left in Health for it.
+    @discardableResult
+    func deleteCardio(id: UUID) async -> Bool
     /// Every change to the kinds in `HealthDataKind` while the stream is consumed (one consumer). Health also reports
     /// once per kind when the stream starts. Empty and finished where Health does not exist.
     func changes() -> AsyncStream<HealthChange>
@@ -90,6 +97,8 @@ struct UnavailableHealthService: HealthService {
     func activeEnergyBurned(on day: Date) async -> Double? { nil }
     func saveWater(id: UUID, milliliters: Double, date: Date) async -> Bool { false }
     func deleteWater(id: UUID) async -> Bool { true }
+    func saveCardio(id: UUID, input: CardioInput, version: Int) async -> Bool { false }
+    func deleteCardio(id: UUID) async -> Bool { true }
     func saveWorkout(id: UUID, start: Date, end: Date) async -> UUID? { nil }
     func deleteWorkout(uuid: UUID) async -> Bool { false }
     func changes() -> AsyncStream<HealthChange> { AsyncStream { $0.finish() } }
@@ -109,6 +118,8 @@ actor FakeHealthService: HealthService {
     private let activeEnergy: Double
     /// App water log id -> ml written to Health.
     private(set) var waters: [UUID: Double] = [:]
+    /// App cardio log id -> what was written to Health.
+    private(set) var cardio: [UUID: CardioInput] = [:]
     private(set) var backgroundDeliveryEnabled = false
     /// One per `changes()` call still being consumed, as Health runs one set of observer queries per call.
     private nonisolated let listeners = ChangeListeners()
@@ -182,6 +193,17 @@ actor FakeHealthService: HealthService {
 
     func deleteWater(id: UUID) async -> Bool {
         waters[id] = nil
+        return true
+    }
+
+    func saveCardio(id: UUID, input: CardioInput, version: Int) async -> Bool {
+        guard isAvailable, authorizationGranted else { return false }
+        cardio[id] = input
+        return true
+    }
+
+    func deleteCardio(id: UUID) async -> Bool {
+        cardio[id] = nil
         return true
     }
 

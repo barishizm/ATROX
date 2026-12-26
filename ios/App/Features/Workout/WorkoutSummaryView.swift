@@ -27,6 +27,7 @@ struct WorkoutSummaryView: View {
                     PhotoHero(art: model.art, topInset: topInset, opening: 190, column: Self.column - 2 * Spacing.md) { header }
                     Group {
                         lifted
+                        CardioAfterWorkout(workoutId: model.workout.id) { save(then: done) }
                         ForEach(model.reachedGoals) { goal in
                             GoalReachedCard(name: goal.name, target: WeightFormat.string(kilograms: goal.targetKg, unit: model.unit, locale: locale))
                                 .dsTransition(.scale(scale: 0.9).combined(with: .opacity))

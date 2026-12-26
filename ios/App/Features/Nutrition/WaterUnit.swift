@@ -8,11 +8,12 @@ enum WaterUnit {
 
     init(weightUnit: WeightUnit?) { self = weightUnit == .pounds ? .fluidOunces : .liters }
 
-    /// Tea glass, glass, large glass, jug.
+    /// Glass, small bottle, bottle, sports bottle: what water is really sold and poured in. In ounces a cup, a small bottle, the
+    /// standard 16.9 oz bottle and a sports bottle.
     var cupsMl: [Double] {
         switch self {
-        case .liters: [125, 250, 500, 1000]
-        case .fluidOunces: [4, 8, 16, 32].map { $0 * Self.mlPerFluidOunce }
+        case .liters: [200, 330, 500, 750]
+        case .fluidOunces: [8, 12, 16.9, 24].map { $0 * Self.mlPerFluidOunce }
         }
     }
 
@@ -24,15 +25,23 @@ enum WaterUnit {
         }
     }
 
-    /// "250 ml", "1 L" or "8 fl oz".
-    func cup(ml: Double, locale: Locale) -> String {
+    /// A number on the ruler, without its unit: "2.5" or "85".
+    func dial(ml: Double, locale: Locale) -> String {
         switch self {
-        case .liters: ml >= 1000 ? "\(Int(ml / 1000)) L" : "\(Int(ml)) ml"
-        case .fluidOunces: ounces(ml, locale: locale)
+        case .liters: (ml / 1000).formatted(.number.precision(.fractionLength(1)).locale(locale))
+        case .fluidOunces: (ml / Self.mlPerFluidOunce).formatted(.number.precision(.fractionLength(0)).locale(locale))
         }
     }
 
-    private func ounces(_ ml: Double, locale: Locale) -> String {
-        (ml / Self.mlPerFluidOunce).formatted(.number.precision(.fractionLength(0)).locale(locale)) + " fl oz"
+    /// "250 ml", "1 L" or "16.9 fl oz".
+    func cup(ml: Double, locale: Locale) -> String {
+        switch self {
+        case .liters: ml >= 1000 ? "\(Int(ml / 1000)) L" : "\(Int(ml)) ml"
+        case .fluidOunces: ounces(ml, locale: locale, digits: 0...1)
+        }
+    }
+
+    private func ounces(_ ml: Double, locale: Locale, digits: ClosedRange<Int> = 0...0) -> String {
+        (ml / Self.mlPerFluidOunce).formatted(.number.precision(.fractionLength(digits)).locale(locale)) + " fl oz"
     }
 }

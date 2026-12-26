@@ -62,6 +62,10 @@ enum DebugShowcase {
             ), userId: userId)
         }
         let diary = SwiftDataDiaryRepository(modelContainer: store)
+        for (hours, cardio) in [(1.0, CardioKind.walk), (26, .bike), (74, .run)] {
+            let input = CardioInput(kind: cardio, startedAt: Date.now.addingTimeInterval(-hours * 3_600), minutes: cardio == .run ? 25 : 30)
+            _ = try await diary.add(input.log(weightKg: 80), userId: userId)
+        }
         for glass in 0..<5 {
             _ = try await diary.add(DiaryLogInput(kind: .water, at: morning.addingTimeInterval(Double(glass) * 60), amount: 300), userId: userId)
         }

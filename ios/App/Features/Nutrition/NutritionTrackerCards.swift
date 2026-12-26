@@ -5,6 +5,7 @@ import SwiftUI
 /// Today's water: a tank that fills toward the goal, and one centred row of cup sizes that log with a tap.
 struct WaterCard: View {
     let model: NutritionModel
+    let onGoal: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(\.diaryTint) private var tint
@@ -27,8 +28,8 @@ struct WaterCard: View {
 
     private var cups: [Cup] {
         zip(unit.cupsMl, [
-            ("WaterTea", "nutrition.water.cup.tea"), ("WaterGlass", "nutrition.water.cup.glass"),
-            ("WaterLarge", "nutrition.water.cup.large"), ("WaterJug", "nutrition.water.cup.jug")
+            ("WaterGlass", "nutrition.water.cup.glass"), ("WaterBottleSmall", "nutrition.water.cup.small"),
+            ("WaterBottle", "nutrition.water.cup.bottle"), ("WaterBottleSport", "nutrition.water.cup.sport")
         ] as [(String, LocalizedStringKey)]).map { Cup(ml: $0, image: $1.0, name: $1.1) }
     }
 
@@ -92,8 +93,21 @@ struct WaterCard: View {
                     .contentTransition(.numericText(value: model.waterMl))
                     .dsAnimation(DSMotion.move, value: model.waterMl)
                 // Drawn over the water as it rises, so it keeps the full strength of the text.
-                Text("nutrition.water.goal \(amount(model.waterGoalMl))").padding(.top, Spacing.xs)
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                if model.isToday {
+                    Button(action: onGoal) {
+                        HStack(spacing: Spacing.xs) {
+                            goalText
+                            Image(systemName: "chevron.right").font(DSFont.icon(.small)).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(DSColor.textPrimary)
+                        .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("nutrition.water.goal.title"))
+                    .accessibilityIdentifier("water-goal")
+                } else {
+                    goalText.padding(.top, Spacing.xs)
+                }
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -110,6 +124,12 @@ struct WaterCard: View {
         }
         .frame(maxHeight: .infinity)
         .frame(minHeight: 150)
+    }
+
+    private var goalText: some View {
+        Text("nutrition.water.goal \(amount(model.waterGoalMl))").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+            .contentTransition(.numericText(value: model.waterGoalMl))
+            .dsAnimation(DSMotion.move, value: model.waterGoalMl)
     }
 
     private func cupButton(_ cup: Cup) -> some View {

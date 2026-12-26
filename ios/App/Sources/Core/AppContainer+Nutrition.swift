@@ -31,12 +31,20 @@ extension AppContainer {
         let model = NutritionModel(
             userId: userId, repository: SwiftDataNutritionRepository(modelContainer: modelContainer),
             diary: SwiftDataDiaryRepository(modelContainer: modelContainer, clock: { Date() }), measurements: measurements,
-            health: health
+            health: health, weather: Self.dayWeather
         ) { await Self.nutritionProfile(userId: userId, in: modelContainer) }
         model.onLogged = { [weak self] in self?.rewardsDidLog() }
+        model.onWaterGoalChanged = { [weak self] in self?.rewards.scheduleQuietRefresh() }
         model.onBodyChanged = { [weak self] in self?.bodyChanged() }
         model.onHealthConnected = { [weak self] in await self?.healthConnected() }
         return model
+    }
+
+    private static var dayWeather: any DayWeatherService {
+        #if DEBUG
+        if ScriptedDayWeather.isOn { return ScriptedDayWeather() }
+        #endif
+        return AppleDayWeather()
     }
 
     /// What the daily target is calculated from: the profile, the latest weigh-in and four weeks of training.
@@ -54,11 +62,17 @@ extension AppContainer {
             return (workout.startedAt, isUntimed ? workout.startedAt.addingTimeInterval(3600) : end)
         }
         let first = try? await log.finishedDates(userId: userId).last
+        let today = calendar.startOfDay(for: now)
+        let lifted = done.filter { $0.start >= today }.map { WaterPlanner.Exercise(minutes: $0.end.timeIntervalSince($0.start) / 60) }
+        let cardio = ((try? await SwiftDataDiaryRepository(modelContainer: store, clock: { Date() })
+            .logs(userId: userId, kinds: [.activity], from: today, to: today.addingTimeInterval(86_400))) ?? [])
+            .compactMap { CardioInput(log: $0.input) }
+            .map { WaterPlanner.Exercise(minutes: Double($0.minutes), isVigorous: CardioMath.isVigorous($0)) }
         return NutritionProfile(
             sex: profile.sex, ageYears: max(age, 10), heightCm: profile.heightCm, weightKg: weight, goal: profile.goal,
             weeklyFrequency: profile.weeklyFrequency, weightUnit: profile.unitSystem == .imperial ? .pounds : .kilograms,
             training: .from(workouts: done, firstWorkout: first, weeklyFrequency: profile.weeklyFrequency, now: now),
-            trainedDays: Set(done.map { calendar.startOfDay(for: $0.start) })
+            trainedDays: Set(done.map { calendar.startOfDay(for: $0.start) }), todaysExercise: lifted + cardio
         )
     }
 

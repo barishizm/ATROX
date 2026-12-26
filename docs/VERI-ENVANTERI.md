@@ -55,13 +55,19 @@ Saklama sütunu: "hesap ömrü" = hesap silinene kadar (`delete-account` tüm sa
 | Veri | Amaç | Dayanak | Saklama | Alıcı |
 |---|---|---|---|---|
 | Yemek kayıtları (`food_entries`: zaman, öğün, ad, kalori, makrolar, porsiyon, kaynak, yiyecek listesi) | Günlük kalori/makro takibi, koç | **Açık rıza** önerisi (beslenme/sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
-| Günlük kayıtlar (`diary_logs`: su, not, oruç; hedef kilo, tempo, başlangıç kilosu ve hedefin nasıl hesaplandığı; `aktivite`/`adım` türleri şemada duruyor ama uygulama artık yazmıyor) | Günlük takip ekranı | Sözleşme / açık rıza (not ve oruç sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
+| Günlük kayıtlar (`diary_logs`: su, not, oruç; hedef kilo, tempo, başlangıç kilosu ve hedefin nasıl hesaplandığı; `aktivite`: kardiyo türü, süresi, temposu, mesafesi ve tahmini kalorisi; `adım` türü şemada duruyor ama uygulama artık yazmıyor) | Günlük takip ekranı | Sözleşme / açık rıza (not ve oruç sağlık verisi sayılabilir) | Hesap ömrü (yumuşak silme + gece temizliği) | Supabase |
 | Günlük hedef (`nutrition_targets`: mod, kalori, makrolar, aktivite) | Hedefle karşılaştırma | Sözleşme / açık rıza | Hesap ömrü | Supabase |
 | Analiz sayacı (`food_analyses`: zaman, tür) | Günlük hak (ücretsiz 3 / Pro 60) | Meşru menfaat | Hesap ömrü | Supabase (yalnızca servis rolü yazar) |
 | Yemek fotoğrafı | Analiz | Açık rıza (`food_ai_sharing`) | **Sunucuda saklanmaz**; cihazda yalnızca küçük önizleme (`FoodEntry.thumbnail`, senkronize edilmez) | DeepSeek (yalnızca analiz anında) |
 
 Koç yalnızca `get_nutrition_summary` ile günlük toplamları ve hedefi okur (yemek adları gitmez). Beslenme verisi dışa aktarmaya
 (`export-data`) ve hesap silmeye (`delete-account`) dahildir (`USER_TABLES`). Hedef, 18 yaş altında açık içermez; tabanlar 1500 kcal (erkek) / 1200 kcal.
+
+### Konum ve hava (su hedefi) — yalnızca kullanıcı açarsa
+
+Yaklaşık konum (tam konum istenmez), günde en çok bir başarılı sorgu, uygulama açıkken. Yalnızca Apple Weather'a (WeatherKit) gider; ATROX konumu
+ne cihazda ne sunucuda saklar. Cihazda günün ortalama sıcaklığı ve nemi, seçilen gündelik hareket, elle girilen su hedefi ve günlerin su
+hedefleri tutulur; hiçbiri senkronize edilmez.
 
 ### Apple Sağlık (HealthKit) — yalnızca cihazda
 
@@ -138,7 +144,7 @@ için k-anonimlik eşiği (k=20). Onay geri alınınca sunucudaki satırlar anah
 
 Kamera ve fotoğraf seçici **yemek fotoğrafı, barkod, koça eklenen fotoğraf ve ilerleme fotoğrafı için, kullanıcı dokununca** açılır (`NSCameraUsageDescription`; fotoğraf
 seçici izin istemez). İlerleme fotoğrafları cihazda kalır. Mikrofon yalnızca öğün veya koç mesajı söylenirken açılır; ATROX ses saklamaz, Apple konuşmayı metne
-çevirmek için kendi sunucusunda işleyebilir. Konum, kişiler, fotoğraf kitaplığına toplu erişim, reklam tanıtıcısı (IDFA), cihaz parmak izi **kullanılmıyor**.
+çevirmek için kendi sunucusunda işleyebilir. Kişiler, fotoğraf kitaplığına toplu erişim, reklam tanıtıcısı (IDFA), cihaz parmak izi **kullanılmıyor**.
 
 ## 3. Haklar ve süreçler
 

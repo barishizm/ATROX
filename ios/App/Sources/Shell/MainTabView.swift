@@ -228,6 +228,7 @@ struct MainTabView: View {
         case .routine(let id): RoutineEditorView(routineId: id)
         case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
         case .history: HistoryView()
+        case .cardio: CardioHistoryView()
         case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
         case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
         case .weeklySummary: WeeklySummaryView()
