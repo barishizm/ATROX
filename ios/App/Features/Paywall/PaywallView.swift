@@ -75,6 +75,7 @@ struct PaywallView: View {
             .padding(.bottom, Spacing.md)
         }
         .scrollIndicators(.hidden)
+        .photoScroll()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !model.isPro {
                 VStack(spacing: Spacing.sm + 4) {

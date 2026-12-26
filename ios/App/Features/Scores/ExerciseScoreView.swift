@@ -31,8 +31,10 @@ struct ExerciseScoreView: View {
         .workoutScreen()
         .navigationTitle("scorescreen.title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) }
-        .sharedBackgroundVisibility(.hidden) }
+        .toolbar {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            DSToolbarItem(placement: .topBarTrailing) { ShareCardButton(content: model?.shareContent).labelStyle(.iconOnly) }
+        }
         .howItWorksButton()
         .sheet(item: $lockedFeature) { feature in PaywallSheet(feature: feature) }
         .task { await prepare() }
@@ -160,7 +162,7 @@ struct ExerciseScoreView: View {
 
     private func levelRow(_ level: ScoreLevel, weight: String) -> some View {
         HStack(spacing: Spacing.sm) {
-            Circle().fill(DSColor.level(level)).frame(width: 8, height: 8).accessibilityHidden(true)
+            Circle().fill(DSColor.levelFill(level)).frame(width: 8, height: 8).accessibilityHidden(true)
             AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text(verbatim: level.localizedName(locale: locale)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.6)

@@ -143,7 +143,7 @@ extension RecipeEditorView {
         HStack(alignment: .center, spacing: Spacing.sm) {
             Text(verbatim: "\(index + 1)")
                 .font(DSFont.footnote.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(DSColor.onAccent)
                 .frame(width: 24, height: 24)
                 .background(DSColor.accentFill, in: Circle())
                 .accessibilityHidden(true)

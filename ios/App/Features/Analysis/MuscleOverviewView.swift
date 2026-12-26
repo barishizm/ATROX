@@ -133,7 +133,7 @@ struct MuscleOverviewView: View {
             // The figure's own untinted grey.
             keyItem(color: Color(white: 0.8), outlined: true) { Text("muscles.legend.unscored") }
             ForEach(ScoreLevel.allCases, id: \.self) { level in
-                keyItem(color: DSColor.level(level), outlined: false) { Text(verbatim: level.localizedName(locale: locale)) }
+                keyItem(color: DSColor.levelFill(level), outlined: false) { Text(verbatim: level.localizedName(locale: locale)) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -268,7 +268,7 @@ private struct MuscleGroupBlock: View {
             Spacer(minLength: Spacing.sm)
             // The largest text needs the width for the name; the number says the same.
             if !typeSize.isAccessibilitySize {
-                MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
+                MeterBar(fraction: (row.score ?? 0) / 100, tint: row.score.map { DSColor.levelFill(ScoreLevel(score: $0)) } ?? DSColor.accent, height: 4)
                     .frame(width: 72)
                     .accessibilityHidden(true)
             }

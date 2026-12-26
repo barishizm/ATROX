@@ -69,9 +69,12 @@ struct FirstSetStepView: View {
             HStack(spacing: Spacing.sm) {
                 ForEach(OnboardingLifts.order, id: \.self) { item in chip(item) }
             }
+            .dsGlassGroup()
             .padding(.horizontal, Spacing.lg)
         }
         .scrollIndicators(.hidden)
+        // The shadows reach past the row.
+        .scrollClipDisabled()
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
@@ -87,12 +90,11 @@ struct FirstSetStepView: View {
                 }
                 Text(LiftNames.short(item)).font(DSFont.subheadline.weight(.semibold))
             }
-            .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: HitTarget.minimum)
-            .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
+            .dsGlassChip(isOn: isSelected)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(LiftNames.title(item, implement: model.liftImplement)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("onboarding-lift-\(item.rawValue)")

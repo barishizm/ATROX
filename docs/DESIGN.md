@@ -1,6 +1,6 @@
 # ATROX app: design system
 
-How the iOS app looks, moves and feels. It writes down the direction settled in `00-KARARLAR.md` (16 to 16d) and
+How the iOS app looks, moves and feels. It writes down the direction settled in `00-KARARLAR.md` (16 to 16k) and
 `superpowers/specs/2026-12-22-app-redesign-design.md` and adds what was missing: motion, haptics and state changes.
 Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.md` in the root is the website's.)
 
@@ -8,15 +8,18 @@ Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.m
 
 **Night gym.** (Since 22 December 2026, decision B11; it replaces "an athlete's logbook" and 16b/16d.) A dark room, one cool lamp
 from the left, one warm lamp from the right. A photograph opens every page that is about a training day; under it the
-numbers stand first, in plain SF Pro, on graphite surfaces that catch light on their upper edge. One blue button
-glows: the next thing to do.
+numbers stand first, in plain SF Pro, on charcoal surfaces that catch light on their upper edge. One button is
+white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the colour on a page comes from the photograph and the data.)
 
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
   muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day. The first setup
   has photographs of its own, one light and one place, faces turned away.
-- **Surfaces** (`dsSurface`, `dsAccentSurface`): one graphite gradient and a lit edge for cards, chips and quiet buttons; the blue
-  one for the single main action. No glass, no card in a card.
+- **Surfaces** (`dsSurface`): one charcoal gradient and a lit edge for cards. No glass, no card in a card.
+- **Glass** (`.dsGlass`, `DSToolbarItem`, `dsControlGlass`, `dsGlassChip`): only for what is pressed; see Buttons.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
+- **Shadow**: buttons (`dsLift`, part of the glass family) and, lighter, cards (`dsSurface`, `dsCardShadow`) lie a little above the page.
+  A button's shadow is cut out under the glass, which would turn grey. None for rows, the tab bar and the thumb of a switch.
+  It ends within 8 pt, so controls stand at least that far apart; closer ones (weekdays, camera zoom) pass `lifts: false`.
 - **Tab bar**: icons only, straight on the background, no card or shadow; a soft square stands behind the selected one
   (16g). On wide windows it is a raised column with names beside the pages.
 
@@ -63,9 +66,25 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | `DSMotion` | five curves | see Motion |
 | `Haptics` | by meaning | see Haptics |
 
-**Colour carries meaning, once.** Blue: something to press or the thing to do now. Apricot: what the user did or earned
-(streak, record). Green: done. Level colours: only for a level. White: numbers. Grey: everything that explains a number.
-Calories has its own set (16a), the 1RM chart is purple (16c); both stay on their screens.
+**Colour carries meaning, once.** White (ink on the light ground): the thing to press, numbers, done. Brass: what the user earned
+(streak, record). Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
+Calories. Grey: everything that explains a number. There is no brand hue, and no green for "good". Every value lives in `Palette` and
+comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White beside white says nothing, so a state
+(chosen, done, ending) never rests on colour alone. On the body figure working muscles are lit, not tinted. Sheets stand on `DSColor.sheet`.
+
+**Buttons.** One family (`DSGlassButtonStyle`).
+
+| Kind | Look | For |
+|---|---|---|
+| `.dsGlass(.primary)` | the system's prominent glass, filled white (ink on light) | the one thing to do next; at most one on a screen |
+| `.dsGlass(.clear)` | clear glass, no tint | every other action |
+| `.dsGlass(.destructive)` | clear glass, words in the error colour | ends or deletes something |
+| `DSToolbarItem(role:)`, `MenuGlyph` | the same two in a bar | bars; the system draws the glass |
+| `dsGlassChip(isOn:)` | clear, filled when chosen | one of a few choices, round controls on a picture |
+
+Neighbours stand in a `GlassEffectContainer`. No glass on glass, and none on a card, a row, a page or the tab bar. The glass takes its shade
+from the colour scheme of the container, so a header that lies half on a photograph sets it there (`WorkoutHeader.controlsScheme`).
+Check with "Reduce Transparency", "Increase Contrast" and both ends of the iOS 27 slider (Settings, Appearance, Liquid Glass).
 
 **Surfaces.** Black first, then the photograph, then cards. A card holds one thing: an exercise, a figure, a list. Never a card in
 a card.

@@ -27,17 +27,16 @@ struct WeekdayPicker: View {
                             .frame(height: 16)
                             .accessibilityHidden(true)
                     }
-                    .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
+                    .dsGlassChip(isOn: isOn, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous), lifts: false)
+                    }
+                    .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: WeekdayNames.full(day, locale: locale)))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityIdentifier("\(idPrefix)-\(day)")
             }
         }
+        // No glass group: drawn in one pass, a clear day takes the black of a chosen neighbour into its edge.
         // Seven in a row: beyond this the names would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

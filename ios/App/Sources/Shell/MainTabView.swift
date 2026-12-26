@@ -42,7 +42,7 @@ struct MainTabView: View {
                     if visited.contains(tab) {
                         let isSelected = tab == selection
                         tabContent(tab)
-                            .environment(\.isTabSelected, isSelected)
+                            .environment(\.isTabSelected, isSelected && !workoutPresenter.isPresented)
                             .opacity(isSelected ? 1 : 0)
                             // The page comes from the side its icon is on.
                             .offset(x: isSelected || reduceMotion ? 0 : side(of: tab) * 36)
@@ -66,7 +66,6 @@ struct MainTabView: View {
         }
         .onChange(of: selection, initial: true) { _, tab in
             visited.insert(tab)
-            tab.rememberAsStart()
         }
         // Bottom: no edge effect, the bar draws its own fade. Top: a soft fade (no hard line) so scrolled content
         // stays legible behind the status bar and title.
@@ -131,7 +130,6 @@ struct MainTabView: View {
             container.rewards.scheduleQuietRefresh()
             Task { await container.followNutritionTarget() }
         }
-        .background(CelebrationWindowInstaller(container: container))
         .sheet(item: Binding(get: { container.importRequest }, set: { container.importRequest = $0 })) { ImportView(file: $0.file) }
         .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
         .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: false))

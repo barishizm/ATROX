@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-// The diary's shared ring, used by the calorie and fasting blocks.
+// The ring of the diary's fasting block.
 
 /// A progress ring: the track with a faint dial inside, and the arc in the block's colour.
 struct DiaryRing<Center: View>: View {

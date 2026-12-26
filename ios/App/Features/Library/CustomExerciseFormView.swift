@@ -84,16 +84,14 @@ struct CustomExerciseFormView: View {
             .navigationTitle(model.mode == .create ? "custom.form.title.new" : "custom.form.title.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("library.select.cancel") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
+                DSToolbarItem(placement: .topBarLeading) { Button("library.select.cancel") { dismiss() } }
+                DSToolbarItem(placement: .topBarTrailing, role: .primary) {
                     Button("custom.form.save") {
                         Task { if let saved = await model.save() { onSaved(saved) } }
                     }
                     .disabled(!model.isValid || model.isSaving)
                     .accessibilityIdentifier("custom-save")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $pickingSimilar) {
                 NavigationStack {

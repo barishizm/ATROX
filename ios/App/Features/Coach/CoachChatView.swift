@@ -102,27 +102,22 @@ struct CoachChatView: View {
 
     // MARK: Toolbar
 
-    /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome).
+    /// Past conversations on the leading side, a new chat on the trailing side.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        DSToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Button {
                 dictation.stop()
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
-                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Messages
@@ -371,7 +366,7 @@ struct CoachChatView: View {
                     .lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if isOn {
-                    Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accentFill)
+                    Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
                         .accessibilityHidden(true)
                 }
             }
@@ -390,9 +385,8 @@ struct CoachChatView: View {
                 Text("coach.attach.think").font(DSFont.footnote.weight(.semibold))
                 Image(systemName: "xmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.textSecondary)
             }
-            .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
-            .background(DSColor.accentFill.opacity(0.15), in: DSButtonShape())
+            .dsGlassChip(isOn: false)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }
@@ -476,13 +470,13 @@ struct CoachChatView: View {
         }
     }
 
-    /// `resting`: nothing to send yet. A soft tint of the accent, not a faded white, so the button still reads as send.
+    /// `resting`: nothing to send yet.
     private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
             .font(DSFont.icon(.small, weight: .bold))
-            .foregroundStyle(resting ? DSColor.textPrimary.opacity(0.75) : DSColor.background)
+            .foregroundStyle(resting ? DSColor.onGlass : DSColor.onAccent)
             .frame(width: Self.controlSize, height: Self.controlSize)
-            .background(Circle().fill(resting ? DSColor.accentFill.opacity(0.55) : DSColor.textPrimary).padding(Self.circleInset))
+            .background(Circle().fill(resting ? DSColor.surfaceOverlay : DSColor.accentFill).padding(Self.circleInset))
             .contentShape(Circle())
     }
 
@@ -556,8 +550,8 @@ struct CoachChatView: View {
                     .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if isFree {
-                Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
+                Button { showsPaywall = true } label: { Text("coach.quota.upgrade") }
+                    .buttonStyle(.dsGlass(.primary)).accessibilityIdentifier("coach-upgrade")
             }
         }
         .padding(Spacing.md)
@@ -673,14 +667,14 @@ struct CoachChatView: View {
                     Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).buttonBorderShape(.dsButton).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.dsGlass(.clear, size: .compact)).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton)
+                        .buttonStyle(.dsGlass(.primary, size: .compact))
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }

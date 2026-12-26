@@ -120,13 +120,13 @@ struct SharingSettingsView: View {
                 ForEach(model.blocked) { person in
                     HStack {
                         PersonRow(person: person)
-                        Button("social.unblock") { Task { await model.unblock(person) } }.buttonStyle(.bordered).buttonBorderShape(.dsButton)
+                        Button("social.unblock") { Task { await model.unblock(person) } }.buttonStyle(.dsGlass(.clear, size: .compact))
                     }
                 }
             }
             .workoutListRow()
             Section {
-                Button("social.turnoff", role: .destructive) { confirmsOff = true }
+                Button("social.turnoff", role: .destructive) { confirmsOff = true }.foregroundStyle(DSColor.error)
                     .confirmationDialog("social.turnoff.confirm", isPresented: $confirmsOff, titleVisibility: .visible) {
                         Button("social.turnoff", role: .destructive) { Task { await model.turnOff() } }
                     } message: { Text("social.turnoff.body") }

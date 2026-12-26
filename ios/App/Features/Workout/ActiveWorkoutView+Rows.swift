@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// The log itself. Three states of a line, told apart from an arm's length away: what was lifted is written in white with a
-/// green check, the set to do now sits on a band and is the only one with boxes, what is still planned waits in grey.
+/// white check, the set to do now sits on a band and is the only one with boxes, what is still planned waits in grey.
 extension ActiveWorkoutView {
     /// Fixed columns; what they leave over goes to "last time", which needs room for "102,5 × 12".
     private enum Column {
@@ -136,7 +136,7 @@ extension ActiveWorkoutView {
 
     /// Light on the set to do now.
     private var currentBand: some View {
-        LinearGradient(colors: [DSColor.accentFill.opacity(0.34), DSColor.accentFill.opacity(0.1)], startPoint: .leading, endPoint: .trailing)
+        LinearGradient(colors: [DSColor.textPrimary.opacity(0.13), DSColor.textPrimary.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
             .overlay(alignment: .leading) { DSColor.accentFill.frame(width: 4) }
             .padding(.horizontal, Self.cardInset)
             .accessibilityHidden(true)
@@ -148,12 +148,11 @@ extension ActiveWorkoutView {
                 Image(systemName: "plus").accessibilityHidden(true)
                 Text("workout.set.add")
             }
-            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.bottom, Spacing.xs)
+            }
+            .buttonStyle(.dsGlass(.clear, size: .compact))
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
         .liveRow(leading: Self.cardInset + Spacing.md) {
             let bottom = model.joinsNext(card.id) ? 0 : Radius.lg
             Self.cardGround(bottom: bottom).overlay(alignment: .leading) { supersetBar(card, bottom: bottom) }
@@ -184,7 +183,7 @@ extension ActiveWorkoutView {
         let isOpen: Bool
 
         var text: Color { isDone || isOpen ? DSColor.textPrimary : DSColor.textSecondary }
-        var box: Color { isOpen && !isDone ? DSColor.surfaceOverlay : .clear }
+        var box: Color { isOpen && !isDone ? DSColor.textPrimary.opacity(0.10) : .clear }
     }
 
     private func showPlates(_ row: ActiveWorkoutModel.SetRow) {

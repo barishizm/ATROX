@@ -63,6 +63,7 @@ struct NutritionMealsGrid: View {
             }
             .overlay(alignment: .bottomLeading) { if let share, share > 0 { meter(share) } }
             .clipShape(shape)
+            .dsCardShadow(Color.black, in: shape)
             .overlay(shape.strokeBorder(
                 LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1
             ))
@@ -75,13 +76,15 @@ struct NutritionMealsGrid: View {
 
     private func addButton(_ meal: MealType) -> some View {
         Button { onAdd(meal) } label: {
-            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold)).foregroundStyle(.black)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .frame(width: 34, height: 34).background(.white, in: Circle())
-                .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleStyle())
+            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(width: 36, height: 36).dsGlassChip(isOn: true, in: Circle())
+                // On a dark photograph in either appearance.
+                .environment(\.colorScheme, .dark)
+            .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         .accessibilityLabel(Text("\(Text("nutrition.add.more")), \(Text(meal.titleKey))"))
         .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
     }
@@ -176,10 +179,9 @@ struct MealDetailView: View {
         .background(DSColor.background.ignoresSafeArea())
         .navigationTitle(meal.titleKey)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            DSToolbarItem(placement: .primaryAction) {
                 Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel(Text("nutrition.add.more"))
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .accessibilityIdentifier("nutrition-meal-detail")
     }

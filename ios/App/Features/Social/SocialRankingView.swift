@@ -61,7 +61,7 @@ struct SocialRankingView: View {
         } else {
             MascotState(pose: .trophy, title: "social.ranking.empty.title", message: "social.ranking.empty") {
                 NavigationLink(value: ProfileRoute.findPeople) { WorkoutQuietLabel(title: "social.find", systemImage: "person.badge.plus") }
-                    .buttonStyle(PressScaleStyle())
+                    .buttonStyle(.dsGlass(.clear))
             }
                 .accessibilityIdentifier("ranking-empty")
         }
@@ -83,7 +83,7 @@ struct SocialRankingView: View {
     }
 }
 
-/// First, second and third on steps of three heights: the winner in the middle, apricot for first.
+/// First, second and third on steps of three heights: the winner in the middle, brass for first.
 private struct Podium: View {
     let entries: [RankingEntry]
     let period: RankingPeriod

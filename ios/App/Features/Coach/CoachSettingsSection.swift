@@ -26,7 +26,7 @@ struct CoachSettingsSection: View {
                     .accessibilityIdentifier("settings-coach-sharing")
                     if consent.isGranted, let quota { usage(quota) }
                     if consent.isGranted {
-                        Button("settings.coach.withdraw", role: .destructive) { confirmsWithdraw = true }
+                        Button("settings.coach.withdraw", role: .destructive) { confirmsWithdraw = true }.foregroundStyle(DSColor.error)
                             .accessibilityIdentifier("settings-coach-withdraw")
                 .confirmationDialog("settings.coach.withdraw.confirm", isPresented: $confirmsWithdraw, titleVisibility: .visible) {
                     Button("settings.coach.withdraw", role: .destructive) { Task { await consent.decline() } }
@@ -43,7 +43,7 @@ struct CoachSettingsSection: View {
                 Toggle("settings.coach.proactive", isOn: $proactive).accessibilityIdentifier("settings-coach-proactive")
                 NavigationLink { CoachMemoryView() } label: { Text("settings.coach.memory") }
                     .accessibilityIdentifier("settings-coach-memory")
-                Button("settings.coach.deleteChats", role: .destructive) { confirmsDelete = true }
+                Button("settings.coach.deleteChats", role: .destructive) { confirmsDelete = true }.foregroundStyle(DSColor.error)
                     .accessibilityIdentifier("settings-coach-delete-chats")
                 .confirmationDialog("settings.coach.deleteChats.confirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
                     Button("settings.coach.deleteChats", role: .destructive) {

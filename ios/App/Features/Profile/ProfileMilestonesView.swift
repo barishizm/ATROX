@@ -67,7 +67,7 @@ struct MilestoneRow: View {
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     }
                 }
-                MeterBar(fraction: milestone.fraction, tint: DSColor.highlight, height: 6)
+                MeterBar(fraction: milestone.fraction, tint: DSColor.highlightFill, height: 6)
             }
             ProfileChevron()
         }
@@ -135,7 +135,7 @@ struct LevelRow: View {
                             Text("profile.level.max").font(DSFont.footnote.weight(.semibold)).foregroundStyle(tint)
                         }
                     }
-                    MeterBar(fraction: progress.fraction, tint: tint, height: 6)
+                    MeterBar(fraction: progress.fraction, tint: DSColor.levelFill(progress.level), height: 6)
                 } else {
                     Text("profile.level.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     Text("profile.level.none").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -186,10 +186,9 @@ struct MilestoneSheet: View {
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("common.done") { dismiss() }.accessibilityIdentifier("milestone-done")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .presentationDetents([.medium, .large])

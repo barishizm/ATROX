@@ -30,18 +30,14 @@ struct RestTimerView: View {
                     stepButton(-RestTimerController.adjustStep, label: "−15", id: "rest-minus").padding(.trailing, Spacing.sm)
                     stepButton(RestTimerController.adjustStep, label: "+15", id: "rest-plus")
                     Button { Task { await timer.skip() } } label: {
-                        Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.accent)
-                            .lineLimit(1).fixedSize()
-                            .padding(.horizontal, Spacing.md)
-                            .frame(minHeight: HitTarget.minimum)
-                            .background(DSColor.surfaceOverlay, in: DSButtonShape())
-                            .frame(minHeight: HitTarget.button)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                        Text("workout.rest.skip").lineLimit(1).fixedSize()
+                        }
+                        .buttonStyle(.dsGlass(.primary, size: .compact))
+                        .frame(minHeight: HitTarget.button)
                     .padding(.leading, Spacing.sm)
                     .accessibilityIdentifier("rest-skip")
                 }
+                .dsGlassGroup()
                 if let next {
                     Button(action: open) {
                         HStack(spacing: Spacing.sm) {
@@ -72,13 +68,13 @@ struct RestTimerView: View {
 
     private func stepButton(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
-            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .frame(minWidth: HitTarget.button, minHeight: HitTarget.minimum)
-                .background(DSColor.surfaceOverlay, in: DSButtonShape())
-                .frame(minHeight: HitTarget.button)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleStyle())
+            Text(verbatim: label).font(DSFont.numericMedium)
+            .frame(minWidth: HitTarget.button, minHeight: HitTarget.minimum)
+            .dsGlassChip(isOn: false)
+            .frame(minHeight: HitTarget.button)
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         .accessibilityIdentifier(id)
     }
 }
@@ -97,7 +93,7 @@ struct RestClock: View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let text = timer.isRunning ? ActiveWorkoutFormat.clock(timer.remaining(at: context.date).rounded(.up)) : last
             Text(verbatim: text)
-                .dsHero(hero).foregroundStyle(isEnding(at: context.date) ? DSColor.accent : DSColor.textPrimary)
+                .dsHero(hero).foregroundStyle(isEnding(at: context.date) ? DSColor.warning : DSColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .onChange(of: text, initial: true) {
                     last = text

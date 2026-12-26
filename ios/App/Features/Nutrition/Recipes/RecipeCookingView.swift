@@ -35,6 +35,8 @@ struct RecipeCookingView: View {
         }
         .padding(.vertical, Spacing.md)
         .background(DSColor.background.ignoresSafeArea())
+        // The recipe behind it stands on a photograph; this page does not.
+        .barsOnPhoto(false)
         .onAppear {
             idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
             UIApplication.shared.isIdleTimerDisabled = true
@@ -53,11 +55,8 @@ struct RecipeCookingView: View {
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(DSFont.icon(.regular, weight: .bold))
-                        .foregroundStyle(DSColor.textPrimary)
-                        .frame(width: 40, height: 40)
-                        .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
-                }
+                    }
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel(Text("nutrition.recipes.cook.close"))
                 .accessibilityIdentifier("recipe-cooking-close")
             }

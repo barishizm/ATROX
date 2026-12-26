@@ -12,12 +12,10 @@ struct PaywallSheet: View {
         NavigationStack {
             PaywallView(feature: feature)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        // White on the photograph, dark once a light page has scrolled up behind the bar (`barsOnPhoto`).
-                        Button("common.close") { dismiss() }.fontWeight(.semibold).tint(DSColor.textPrimary).foregroundStyle(DSColor.textPrimary)
-                            .accessibilityIdentifier("paywall-close")
+                    // The glass is dark over the photograph and light once a light page has scrolled up behind it (`barsOnPhoto`).
+                    DSToolbarItem(placement: .cancellationAction) {
+                        Button("common.close") { dismiss() }.accessibilityIdentifier("paywall-close")
                     }
-                    .sharedBackgroundVisibility(.hidden)
                 }
         }
         .onChange(of: container.purchases.isPro) { _, isPro in if isPro { dismiss() } }

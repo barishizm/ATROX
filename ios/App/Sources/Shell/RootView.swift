@@ -26,6 +26,8 @@ struct RootView: View {
         .id(root.epoch)
         .dsAnimation(DSMotion.move, value: root.state)
         .environment(gate)
+        // Here and not on the tabs: it also draws the clock in white on the photographs before them.
+        .background(CelebrationWindowInstaller(container: container))
         .overlay { LaunchCurtain(hasRoot: root.state != .loading, waitsForPage: root.state == .ready, gate: gate) }
         .task { await root.start() }
         #if DEBUG

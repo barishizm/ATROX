@@ -262,10 +262,10 @@ private struct PhotoViewer: View {
                     .accessibilityHidden(true)
             }
             Button { dismiss() } label: {
-                Image(systemName: "xmark").font(DSFont.headline).foregroundStyle(.white)
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                    .background(Color.white.opacity(0.15), in: Circle())
-            }
+                Image(systemName: "xmark")
+                }
+                .buttonStyle(.dsGlass(.clear, size: .icon))
+                .environment(\.colorScheme, .dark)
             .accessibilityLabel(Text("common.done"))
             .padding(Spacing.md)
         }

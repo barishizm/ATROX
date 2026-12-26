@@ -66,8 +66,7 @@ struct PlateCalculatorView: View {
             .workoutScreen()
             .navigationTitle("plates.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .topBarTrailing, role: .primary) { Button("workout.ok") { dismiss() } } }
         }
         .onDisappear { Task { await container.syncDeviceSettings() } }
         .screenIdentifier("plate-calculator")

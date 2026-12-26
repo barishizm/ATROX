@@ -154,7 +154,7 @@ private struct KeypadKeyStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(isPrimary ? DSColor.onAccent : DSColor.textPrimary)
             .background {
-                if isPrimary { Color.clear.dsAccentSurface(shape, glow: false) } else { shape.fill(DSColor.surfaceOverlay) }
+                shape.fill(isPrimary ? DSColor.accentFill : DSColor.surfaceOverlay)
             }
             .overlay(shape.fill(DSColor.textPrimary.opacity(configuration.isPressed ? 0.16 : 0)))
             .opacity(isEnabled ? 1 : 0.4)

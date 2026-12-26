@@ -46,6 +46,7 @@ struct CameraPicker: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .task { await camera.run() }
         .onChange(of: libraryItem) { _, item in load(item) }
         .onDisappear {
@@ -75,10 +76,9 @@ struct CameraPicker: View {
         HStack {
             // Works without the camera too: when it is not allowed or somebody is calling.
             PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
-                Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large)).foregroundStyle(.white)
-                    .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
-            }
-            .buttonStyle(PressScaleStyle()).disabled(isBusy)
+                PhotoLibraryGlyph()
+                }
+                .buttonStyle(.plain).disabled(isBusy)
             .accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("camera-library")
             Spacer()
             CameraShutter(isBusy: isBusy, label: "nutrition.camera.shutter") { shot = Task { await take() } }

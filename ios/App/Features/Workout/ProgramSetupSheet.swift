@@ -81,14 +81,13 @@ struct ProgramSetupSheet: View {
             .navigationTitle("workout.setup.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                DSToolbarItem(placement: .cancellationAction) {
                     if case .done = phase {
                         EmptyView()
                     } else {
                         Button("routine.action.cancel") { dismiss() }.accessibilityIdentifier("setup-cancel")
                     }
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(phase != .questions)

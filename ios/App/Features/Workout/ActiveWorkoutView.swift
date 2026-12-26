@@ -194,13 +194,8 @@ struct ActiveWorkoutView: View {
                         Image(systemName: "plus").accessibilityHidden(true)
                         Text("workout.exercise.add")
                     }
-                    .font(DSFont.headline).foregroundStyle(model.cards.isEmpty ? DSColor.onAccent : DSColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: DSButtonShape())
-                    .overlay(DSButtonShape().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
-                    .contentShape(DSButtonShape())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(model.cards.isEmpty ? .primary : .clear))
                 .liveRow()
                 .accessibilityIdentifier("workout-add-exercise")
             }
@@ -391,8 +386,7 @@ extension ActiveWorkoutView {
             }
             .navigationTitle("workout.exercise.replace")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } }
-                .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } } }
         }
     }
 
@@ -416,8 +410,7 @@ extension ActiveWorkoutView {
             }
             .navigationTitle(Text(verbatim: card.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } }
-                .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .topBarTrailing, role: .primary) { Button("workout.ok") { history = nil } } }
         }
         .flatSheet([.medium])
     }
@@ -448,13 +441,13 @@ extension ActiveWorkoutView {
 
     // MARK: Toolbar
 
-    /// One mark per set, grouped by exercise: green when done, blue for the one to do now.
+    /// One mark per set, grouped by exercise: full when done, half lit for the one to do now.
     private var progressLine: some View {
         HStack(spacing: Spacing.sm) {
             ForEach(model.cards) { card in
                 HStack(spacing: 3) {
                     ForEach(card.rows) { row in
-                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent : DSColor.surfaceOverlay))
+                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent.opacity(0.5) : DSColor.surfaceOverlay))
                     }
                 }
             }
@@ -481,13 +474,12 @@ extension ActiveWorkoutView {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        DSToolbarItem(placement: .topBarLeading) {
             Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
                 .disabled(isClosing)
                 .accessibilityLabel("workout.minimize")
                 .accessibilityIdentifier("workout-minimize")
         }
-        .sharedBackgroundVisibility(.hidden)
         // At the leading edge in every state: centred, it was pushed aside by the two controls on the right.
         ToolbarItem(placement: .topBarLeading) {
             VStack(alignment: .leading, spacing: 0) {
@@ -516,7 +508,7 @@ extension ActiveWorkoutView {
             Menu {
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake)
                 Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
-            } label: { Image(systemName: "ellipsis.circle") }
+            } label: { MenuGlyph() }
                 .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
                     Button("workout.cancel.action", role: .destructive) { discard() }
                 }
@@ -524,11 +516,10 @@ extension ActiveWorkoutView {
                 .accessibilityIdentifier("workout-more")
         }
         .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing, role: .primary) {
             Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
                 .fontWeight(.semibold)
                 .accessibilityIdentifier("workout-finish")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 }

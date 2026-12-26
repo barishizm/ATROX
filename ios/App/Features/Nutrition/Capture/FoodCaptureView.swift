@@ -43,6 +43,7 @@ struct FoodCaptureView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .task(id: needsCamera) { if needsCamera { await camera.run() } }
         .onAppear {
             needsCamera = needsCamera || model.isLive
@@ -100,7 +101,7 @@ struct FoodCaptureView: View {
             HStack {
                 CameraButton(systemImage: "xmark", label: "nutrition.camera.close") { onClose(false) }.accessibilityIdentifier("capture-close")
                 Spacer()
-                Text(model.meal.titleKey).font(DSFont.headline).foregroundStyle(.white)
+                mealTitle
                 Spacer()
                 CameraButton(systemImage: "flashlight.on.fill", label: "nutrition.scan.torch", isOn: camera.torchOn) { camera.toggleTorch() }
                     .opacity(camera.traits.hasTorch ? 1 : 0).disabled(!camera.traits.hasTorch)
@@ -123,6 +124,26 @@ struct FoodCaptureView: View {
         // The page cannot scroll: words larger than this take the room of the picture.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+    }
+
+    /// The meal it goes to. Guessed, it can be corrected here: a scanned product is logged without another page.
+    @ViewBuilder private var mealTitle: some View {
+        if model.guessesMeal {
+            Menu {
+                Picker("nutrition.editor.meal", selection: Binding(get: { model.meal }, set: { model.choose($0) })) {
+                    ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
+                }
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Text(model.meal.titleKey).font(DSFont.headline)
+                    Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
+                }
+                .foregroundStyle(.white).frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("capture-meal")
+        } else {
+            Text(model.meal.titleKey).font(DSFont.headline).foregroundStyle(.white)
+        }
     }
 
     private var viewfinder: some View {
@@ -161,10 +182,9 @@ struct FoodCaptureView: View {
     private var photoControls: some View {
         HStack {
             PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
-                Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large)).foregroundStyle(.white)
-                    .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
-            }
-            .buttonStyle(PressScaleStyle()).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
+                PhotoLibraryGlyph()
+                }
+                .buttonStyle(.plain).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
             Spacer()
             CameraShutter(isBusy: camera.isCapturing || loadsLibrary, label: "nutrition.camera.shutter") { Task { await shoot() } }
                 .disabled(camera.state != .running).opacity(camera.state == .running ? 1 : 0.4)
@@ -197,12 +217,12 @@ struct FoodCaptureView: View {
                 Label(title, systemImage: icon)
                 Text(title)
             }
-            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: DSButtonShape())
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleStyle())
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(isOn ? DSColor.onGlass : DSColor.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            .background { if isOn { PickerThumb() } }
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier(mode == .photo ? "capture-mode-photo" : "capture-mode-barcode")
     }
@@ -278,11 +298,11 @@ struct FoodCaptureView: View {
                 other
             }
         }
-        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+        .buttonStyle(.dsGlass(.clear, size: .compact))
     }
 
     private var other: some View {
-        Button("nutrition.capture.other") { scanAgain() }.frame(minHeight: HitTarget.minimum).accessibilityIdentifier("capture-other")
+        Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
     }
 
     private func addMore(_ entry: FoodEntryInput) -> some View {
@@ -443,7 +463,8 @@ private struct AimFrame: View {
         GeometryReader { proxy in
             let width = proxy.size.width * (isBarcode ? 0.8 : 0.86)
             let height = isBarcode ? min(width * 0.5, proxy.size.height * 0.78) : proxy.size.height * 0.72
-            Corners().stroke(isFound ? DSColor.success : .white.opacity(0.9), style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            Corners()
+                .stroke(.white.opacity(isFound ? 1 : 0.7), style: .init(lineWidth: isFound ? 8 : 4, lineCap: .round, lineJoin: .round))
                 .frame(width: width, height: height)
                 .position(x: proxy.size.width / 2, y: proxy.size.height * (isBarcode ? 0.45 : 0.46))
         }

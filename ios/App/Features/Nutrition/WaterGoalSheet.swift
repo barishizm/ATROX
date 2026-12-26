@@ -35,8 +35,9 @@ struct WaterGoalSheet: View {
                         .dsAnimation(DSMotion.move, value: model.todaysWaterGoalMl)
                         .accessibilityIdentifier("water-goal-total")
                     if isCustom { ruler } else if let plan = model.waterPlan { parts(plan) }
-                    Toggle("nutrition.water.custom", isOn: Binding(get: { isCustom }, set: setCustom))
-                        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).tint(DSColor.accentFill)
+                    // Closures, not the methods themselves: Swift 6.3.3 (the compiler of CI) crashes on a method given to a Binding.
+                    Toggle("nutrition.water.custom", isOn: Binding(get: { isCustom }, set: { setCustom($0) }))
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).tint(DSColor.accent)
                         .frame(minHeight: HitTarget.minimum)
                         .accessibilityIdentifier("water-goal-custom")
                     Text("nutrition.water.advice").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -44,12 +45,11 @@ struct WaterGoalSheet: View {
                 }
                 .padding(Spacing.md)
             }
-            .background(DSColor.surface.ignoresSafeArea())
+            .background(DSColor.sheet.ignoresSafeArea())
             .navigationTitle("nutrition.water.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("nutrition.calendar.done") { dismiss() } }
             }
         }
         .flatSheet([.large])
@@ -90,7 +90,7 @@ struct WaterGoalSheet: View {
                 weather(plan)
             }
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
-            .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             if plan.isLimited {
                 Text("nutrition.water.limited \(amount(WaterPlanner.mostMl))").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
@@ -129,7 +129,7 @@ struct WaterGoalSheet: View {
 
     private var everydayPicker: some View {
         Menu {
-            Picker("nutrition.plan.movement.title", selection: Binding(get: { model.waterEveryday }, set: model.setWaterEveryday)) {
+            Picker("nutrition.plan.movement.title", selection: Binding(get: { model.waterEveryday }, set: { model.setWaterEveryday($0) })) {
                 ForEach(ActivityLevel.asked, id: \.self) { Text($0.titleKey).tag($0) }
             }
         } label: {
@@ -152,8 +152,8 @@ struct WaterGoalSheet: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
                 row("sun.max.fill", "nutrition.water.part.weather", detail: weatherDetail, ml: model.todaysWeather == nil ? nil : plan.weatherMl, sign: true)
-                Toggle("nutrition.water.part.weather", isOn: Binding(get: { model.usesWeather }, set: setWeather))
-                    .labelsHidden().tint(DSColor.accentFill)
+                Toggle("nutrition.water.part.weather", isOn: Binding(get: { model.usesWeather }, set: { setWeather($0) }))
+                    .labelsHidden()
                     .accessibilityIdentifier("water-goal-weather")
             }
             if model.weatherProblem == .denied {

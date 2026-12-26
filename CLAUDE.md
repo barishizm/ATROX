@@ -51,5 +51,5 @@ iOS için yapay zekâ destekli antrenman takip ve kuvvet analiz uygulaması. Ken
 - Gizli anahtarlar yalnızca Edge Function secrets'ta; uygulamaya ve depoya girmez.
 - Koç yalnızca resmi DeepSeek API'sini (`deepseek-flash`) Edge Function üzerinden kullanır; OpenRouter yok.
 - Model paketi Ed25519 imzalı güncellenir.
-- Arayüz: "gece salonu" yönü, üç marka rengi; Liquid Glass yok (istisnalar KARARLAR 16a–16e). Ölçüler
+- Arayüz: "gece salonu" yönü; ana eylem beyaz, marka rengi yok; düğmeler renksiz Liquid Glass, kartlar değil (KARARLAR 16k). Ölçüler
   `DesignSystem` belirteçlerinden ve Dynamic Type'tan gelir, sabit punto kullanma.

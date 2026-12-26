@@ -23,11 +23,8 @@ struct ShareCardSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    Picker("share.format", selection: $options.format) {
-                        Text("share.format.story").tag(ShareCardOptions.Format.story)
-                        Text("share.format.square").tag(ShareCardOptions.Format.square)
-                    }
-                    .pickerStyle(.segmented)
+                    CapsulePicker(items: ShareCardOptions.Format.allCases, selection: $options.format, title: Self.title) { "share-format-\($0.rawValue)" }
+                    .accessibilityLabel("share.format")
                     .padding(.horizontal, Spacing.md)
                     .accessibilityIdentifier("share-format")
                     carousel
@@ -41,8 +38,7 @@ struct ShareCardSheet: View {
             .navigationTitle("share.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
             }
             .task(id: options) {
                 png = nil
@@ -148,6 +144,13 @@ struct ShareCardSheet: View {
         .dsAnimation(DSMotion.state, value: options.style)
     }
 
+    private static func title(_ format: ShareCardOptions.Format) -> LocalizedStringKey {
+        switch format {
+        case .story: "share.format.story"
+        case .square: "share.format.square"
+        }
+    }
+
     private static func title(_ style: ShareCardStyle) -> LocalizedStringKey {
         switch style {
         case .photo: "share.style.photo"
@@ -169,7 +172,6 @@ struct ShareCardSheet: View {
                 Toggle("share.option.reference", isOn: $options.showsReference)
             }
         }
-        .tint(DSColor.accentFill)
     }
 
     // MARK: Sending
@@ -183,13 +185,9 @@ struct ShareCardSheet: View {
                 ShareLink(
                     item: ShareCardFile(png: png), preview: SharePreview(Text("share.title"), image: Image(uiImage: image))
                 ) {
-                    Label("share.action", systemImage: "square.and.arrow.up").font(DSFont.headline)
-                        .foregroundStyle(DSColor.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .dsAccentSurface(DSButtonShape())
-                        .contentShape(DSButtonShape())
+                    Label("share.action", systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.dsGlass(.primary))
                 .accessibilityIdentifier("share-link")
                 .simultaneousGesture(TapGesture().onEnded { AppAnalytics.shared.send(.shareCompleted(target: .shareSheet)) })
                 if InstagramStories.isAvailable {
@@ -229,8 +227,6 @@ struct ShareCardButton: View {
                 isPresented = true
             } label: {
                 Label("share.action", systemImage: "square.and.arrow.up")
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
-                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("share-card-button")
             .sheet(isPresented: $isPresented) { ShareCardSheet(content: content) }

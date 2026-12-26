@@ -49,6 +49,18 @@ import Testing
         #expect(try #require(now.items.first).id != (try #require(old.items.first)).id)
     }
 
+    @Test func theStoreTellsWhenWhichMealWasEaten() async throws {
+        let repository = SwiftDataNutritionRepository(modelContainer: try DataStore.inMemory(), clock: { Date() })
+        let user = UUID()
+        try await repository.add(entry("Soup", .dinner, daysAgo: 1), userId: user)
+        let gone = try await repository.add(entry("Rice", .lunch, daysAgo: 1), userId: user)
+        try await repository.delete(id: gone.id)
+        try await repository.add(entry("Old", .lunch, daysAgo: 40), userId: user)
+        try await repository.add(entry("Hers", .lunch, daysAgo: 1), userId: UUID())
+        let eaten = try await repository.eatenMeals(userId: user, from: t0.addingTimeInterval(-MealGuesser.window), to: t0)
+        #expect(eaten == [MealGuesser.Eaten(at: t0.addingTimeInterval(-day), meal: .dinner)])
+    }
+
     @Test func theStoreGivesTheFoodsOfTheLastWeeksWithoutPhotos() async throws {
         let repository = SwiftDataNutritionRepository(modelContainer: try DataStore.inMemory(), clock: { Date() })
         let user = UUID()

@@ -52,9 +52,9 @@ actor ThumbnailLoader {
 
 extension View {
     /// The technique pictures come from a bright red gym. Graded cool and quiet they belong to the app's own photographs, and
-    /// blue and apricot stay the only colours that mean something.
+    /// brass and the levels stay the only colours that mean something.
     func nightGraded() -> some View {
-        saturation(0.3).contrast(1.1).colorMultiply(Color(red: 0.82, green: 0.88, blue: 1))
+        saturation(0.3).contrast(1.1).colorMultiply(DSColor.photoGrade)
     }
 }
 

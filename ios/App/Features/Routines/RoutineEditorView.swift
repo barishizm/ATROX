@@ -92,11 +92,12 @@ struct RoutineEditorView: View {
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) { ListHeroPicture(art: art(of: routine, model: model), height: heroHeight, shift: shift) }
         .barsOnPhoto(shift.isUnderBars)
+        .photoScroll()
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            DSToolbarItem(placement: .topBarTrailing) {
                 Button {
                     Task {
                         await model.undo()
@@ -108,14 +109,13 @@ struct RoutineEditorView: View {
                     .accessibilityLabel("routine.action.undo")
                     .accessibilityIdentifier("routine-undo")
             }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            DSToolbarItem(placement: .topBarTrailing) {
                 Button(editMode.isEditing ? "routine.action.finishEdit" : "routine.action.reorder") {
                     editMode = editMode.isEditing ? .inactive : .active
                 }
                 .accessibilityIdentifier("routine-reorder")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .alert("routine.day.newTitle", isPresented: $addingDay) {
             TextField("routine.day.namePrompt", text: $newDayName)
@@ -216,7 +216,7 @@ struct RoutineEditorView: View {
                     Button { Task { await model.duplicateDay(day.id, name: "\(day.name) 2") } } label: {
                         Label("routine.action.duplicate", systemImage: "plus.square.on.square")
                     }
-                    .tint(DSColor.accent)
+                    .tint(DSColor.swipeAction)
                 }
             }
             .onMove { source, destination in Task { await model.moveDays(from: source, to: destination) } }

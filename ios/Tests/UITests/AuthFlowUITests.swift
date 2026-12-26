@@ -92,7 +92,7 @@ final class AuthFlowUITests: XCTestCase {
         cancel.tap()
         XCTAssertTrue(skip.waitForExistence(timeout: 10))
         skip.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["nutrition-root"].firstMatch.waitForExistence(timeout: 30), app.debugDescription)
     }
 
     @MainActor

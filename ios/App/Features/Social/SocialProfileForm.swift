@@ -99,14 +99,12 @@ struct SocialProfileForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !isEmbedded {
-                ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
             }
-            ToolbarItem(placement: .confirmationAction) {
+            DSToolbarItem(placement: .confirmationAction, role: .primary) {
                 Button("social.save") { Task { if await model.save(draft, newPhoto: pendingPhoto?.data), !isEmbedded { dismiss() } } }
                     .disabled(!canSave).accessibilityIdentifier("social-save")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             guard !loaded else { return }

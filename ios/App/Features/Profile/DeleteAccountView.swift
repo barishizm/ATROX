@@ -63,7 +63,7 @@ struct DeleteAccountView: View {
                 .focused($fieldFocused)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.button)
-                .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityLabel(Text("account.delete.confirm.field"))
                 .accessibilityIdentifier("delete-confirm-field")
             if account.deleteFailed {
@@ -76,13 +76,8 @@ struct DeleteAccountView: View {
                     if account.isDeleting { ProgressView() }
                     Text("account.delete.final")
                 }
-                .font(DSFont.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                .background(DSColor.error.opacity(account.canDelete ? 1 : 0.35), in: DSButtonShape())
-                .contentShape(DSButtonShape())
-            }
-            .buttonStyle(PressScaleStyle())
+                }
+                .buttonStyle(.dsGlass(.destructive))
             .disabled(!account.canDelete)
             .accessibilityIdentifier("delete-final")
             WorkoutQuietButton(title: "common.cancel") { dismiss() }

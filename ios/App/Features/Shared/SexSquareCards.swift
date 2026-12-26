@@ -4,7 +4,6 @@ import SwiftUI
 
 /// Two square cards with outlined (line) icons for choosing male or female.
 struct SexSquareCards: View {
-    @Environment(\.dsGlassSurfaces) private var glass
     let selection: Sex?
     let idPrefix: String
     let onSelect: (Sex) -> Void
@@ -35,7 +34,7 @@ struct SexSquareCards: View {
                                 .overlay(Circle().strokeBorder(isSelected ? Color.clear : DSColor.textPrimary.opacity(0.9), lineWidth: 1))
                                 .shadow(color: .black.opacity(isSelected ? 0 : 0.35), radius: 4, y: 2)
                             SexGlyph(isFemale: value == .female)
-                                .stroke(DSColor.textPrimary,
+                                .stroke(isSelected ? DSColor.onAccent : DSColor.textPrimary,
                                         style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                                 .frame(width: 52, height: 52)
                         }
@@ -49,7 +48,7 @@ struct SexSquareCards: View {
                             .foregroundStyle(DSColor.textPrimary)
                     }
                 }
-                .modifier(SquareSurface(glass: glass, isSelected: isSelected, tint: tint, shape: shape))
+                .modifier(SquareSurface(isSelected: isSelected, shape: shape))
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -59,21 +58,13 @@ struct SexSquareCards: View {
 }
 
 private struct SquareSurface: ViewModifier {
-    let glass: Bool
     let isSelected: Bool
-    let tint: Color
     let shape: RoundedRectangle
 
     func body(content: Content) -> some View {
-        if glass {
-            content
-                .dsGlassFill(isSelected ? tint.opacity(0.6) : nil, interactive: true)
-                .overlay(shape.strokeBorder(isSelected ? tint : Color.clear, lineWidth: 2))
-        } else {
-            content
-                .dsSurface(shape)
-                .overlay(shape.strokeBorder(isSelected ? DSColor.accent : DSColor.separator, lineWidth: isSelected ? 2 : 1))
-        }
+        content
+            .dsSurface(shape)
+            .overlay(shape.strokeBorder(isSelected ? DSColor.accent : DSColor.separator, lineWidth: isSelected ? 2 : 1))
     }
 }
 

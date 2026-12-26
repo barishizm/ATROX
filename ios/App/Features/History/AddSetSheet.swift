@@ -66,9 +66,9 @@ struct AddSetSheet: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            saveButton.background(DSColor.surface)
+            saveButton.background(DSColor.sheet)
         }
-        .background(DSColor.surface)
+        .background(DSColor.sheet)
         .flatSheet([.fraction(0.82)])
         .presentationDragIndicator(.visible)
         .onAppear { focus = .weight }
@@ -85,16 +85,17 @@ struct AddSetSheet: View {
                 focus = nil
                 withMotion { pickingDate.toggle() }
             } label: {
-                Image(systemName: "calendar").frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .foregroundStyle(pickingDate ? DSColor.accent : DSColor.textPrimary)
+                Image(systemName: "calendar").font(DSFont.icon(.regular)).frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                .dsGlassChip(isOn: pickingDate, in: Circle())
+                }
+                .buttonStyle(.plain)
             .accessibilityLabel("addset.date")
             .accessibilityValue(Text(date, format: .dateTime.day().month(.abbreviated).year()))
             .accessibilityIdentifier("add-set-date")
             Button { dismiss() } label: {
-                Image(systemName: "xmark").frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .foregroundStyle(DSColor.textPrimary)
+                Image(systemName: "xmark")
+                }
+                .buttonStyle(.dsGlass(.clear, size: .icon))
             .accessibilityLabel("addset.close")
             .accessibilityIdentifier("add-set-close")
         }

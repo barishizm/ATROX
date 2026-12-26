@@ -48,49 +48,6 @@ struct DailyGoalKind {
     }
 }
 
-// MARK: - Rank chip
-
-/// The rank in a ring that fills with XP: a round glass button that opens the progress sheet. Bounces when the rank
-/// or the XP changes.
-struct RankChip: View {
-    @Environment(AppContainer.self) private var container
-    @State private var showsSheet = false
-    var size: CGFloat = HitTarget.minimum
-
-    var body: some View {
-        let snapshot = container.rewards.snapshot
-        Button { showsSheet = true } label: {
-            ZStack {
-                Circle().stroke(DSColor.textPrimary.opacity(0.14), lineWidth: 3.5)
-                Circle()
-                    .trim(from: 0, to: max(snapshot.rank.fraction, 0.02))
-                    .stroke(DSColor.accent, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .dsAnimation(DSMotion.draw, value: snapshot.rank.fraction)
-                Text(verbatim: "\(snapshot.rank.rank)")
-                    .font(DSFont.fitted(size * 0.34))
-                    .foregroundStyle(DSColor.textPrimary)
-                    .contentTransition(.numericText(value: Double(snapshot.rank.rank)))
-            }
-            .padding(5)
-            .frame(width: size, height: size)
-            .dsChromeSurface(Circle(), interactive: true)
-        }
-        .buttonStyle(.plain)
-        .symbolEffect(.bounce, value: snapshot.ledger.total)
-        .keyframeAnimator(initialValue: 1.0, trigger: snapshot.ledger.total) { content, scale in
-            content.scaleEffect(scale)
-        } keyframes: { _ in
-            CubicKeyframe(1.18, duration: 0.14)
-            SpringKeyframe(1.0, duration: 0.45, spring: .bouncy)
-        }
-        .accessibilityLabel(Text("rewards.chip.a11y \(snapshot.rank.rank) \(snapshot.ledger.total)"))
-        .accessibilityHint(Text("rewards.chip.hint"))
-        .accessibilityIdentifier("rewards-chip")
-        .sheet(isPresented: $showsSheet) { RewardsSheet() }
-    }
-}
-
 // MARK: - Progress card
 
 /// The Profile's view of the game: the mascot's line for today, the rank meter and today's goals. Opens the sheet.
@@ -270,8 +227,7 @@ struct RewardsSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("rewards.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("rewards.done") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("rewards.done") { dismiss() } } }
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)

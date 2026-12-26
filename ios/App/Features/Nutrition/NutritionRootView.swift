@@ -19,11 +19,14 @@ struct NutritionRootView: View {
     @State private var recipes: RecipesModel?
     @State private var detailMeal: MealType?
     @State private var unavailable = false
+    @State private var estimate = FoodEstimateFlow()
+    /// For what the estimate missed: foods logged before.
+    @State private var logged: [FoodEntryInput] = []
 
     var body: some View {
         Group {
             if let model {
-                content(model).opensLaunchGate()
+                diary(model).opensLaunchGate()
             } else if unavailable {
                 EmptyState(systemImage: "fork.knife", title: "nutrition.unavailable.title", message: "nutrition.unavailable.message")
             } else {
@@ -88,30 +91,45 @@ struct NutritionRootView: View {
         }
     }
 
+    @ViewBuilder
+    private func diary(_ model: NutritionModel) -> some View {
+        if let consent {
+            content(model)
+                .overlay(alignment: .bottom) {
+                    VStack(spacing: Spacing.sm) {
+                        if estimate.loadsPhoto { ProgressView("nutrition.photo.loading").font(DSFont.footnote) }
+                        if estimate.photoFailed { Text("nutrition.photo.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
+                        // The sheets that log food have their own.
+                        if sheet == nil, let undo = model.undo, undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
+                    }
+                    .dsAnimation(DSMotion.move, value: model.undo?.id)
+                }
+                .foodEstimateFlow(estimate, model: model, consent: consent, meal: nil, suggestions: logged, onSaved: {})
+                .task(id: container.dataRevision) { logged = await model.loggedFoods(for: .suggested(for: model.now())) }
+        }
+    }
+
     private func content(_ model: NutritionModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: Spacing.sm) {
-                NutritionTabPicker(selection: $tab)
-                RankChip(size: HitTarget.minimum + 8)
-            }
-            .padding(.horizontal, Spacing.md)
+            NutritionTabPicker(selection: $tab)
+                .padding(.horizontal, Spacing.md)
             switch tab {
             case .diary: pager(model)
             case .recipes:
                 recipesTab(model)
             }
         }
-        // Pinned above the pages; they slide under a black, slightly translucent fade.
+        // Pinned above the switch, which stands still: no fade, that would lie on it, and a gap the shadow of the buttons ends in.
         .safeAreaInset(edge: .top, spacing: 0) {
             NutritionHeader(
                 title: dayTitle(model), shortTitle: shortDayTitle(model), streak: model.streak,
                 onStreak: { showsStreak = true }, onCalendar: { showsCalendar = true }
             ) { optionsMenu }
                 .padding(.horizontal, Spacing.md)
-                .padding(.vertical, Spacing.xs)
-                .background {
-                    WorkoutHeaderFade()
-                }
+                .padding(.top, Spacing.xs)
+                // The switch stands 12 pt from the buttons above and 12 pt from the page below.
+                .padding(.bottom, Spacing.sm + Spacing.xs)
+                .background { DSColor.background.ignoresSafeArea(edges: .top) }
         }
     }
 
@@ -159,7 +177,7 @@ struct NutritionRootView: View {
             }
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
-            .frame(maxHeight: .infinity)
+            .frame(maxHeight: .infinity, alignment: .top)
             let isLast = index == model.blocks.count - 1
             let target = isLast ? index - 1 : index + 1
             DiaryNextStrip(next: model.blocks[target], goesBack: isLast) { withMotion(DSMotion.move) { pageIndex = target } }
@@ -172,15 +190,17 @@ struct NutritionRootView: View {
     private func caloriesBlock(_ model: NutritionModel) -> some View {
         ViewThatFits(in: .vertical) {
             caloriesCard(model, compact: false)
+            caloriesCard(model, compact: false, showsFacts: false)
             caloriesCard(model, compact: true)
             ScrollView(.vertical) { caloriesCard(model, compact: true) }.scrollIndicators(.hidden)
         }
     }
 
-    private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
+    private func caloriesCard(_ model: NutritionModel, compact: Bool, showsFacts: Bool = true) -> some View {
         VStack(spacing: Spacing.sm + 4) {
             NutritionSummaryCard(
-                model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, onCheckIn: { sheet = .checkIn }, compact: compact
+                model: model, onTarget: { showsPlan = true }, onLog: { estimate.start($0) }, onChange: { sheet = .targetChange },
+                onCheckIn: { sheet = .checkIn }, compact: compact, showsFacts: showsFacts
             )
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
         }
@@ -205,8 +225,7 @@ struct NutritionRootView: View {
                 Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
             }
         } label: {
-            Image(systemName: "ellipsis").font(DSFont.icon(.large))
-                .frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
+            MenuGlyph()
         }
         .accessibilityLabel(Text("nutrition.options"))
     }

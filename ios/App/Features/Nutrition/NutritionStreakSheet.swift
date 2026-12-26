@@ -46,8 +46,7 @@ struct NutritionStreakSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.streak.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("nutrition.calendar.done") { dismiss() } } }
         }
         .presentationDetents([.large])
         .screenIdentifier("nutrition-streak-sheet")
@@ -75,7 +74,7 @@ struct NutritionStreakSheet: View {
 
     private var legend: some View {
         AdaptiveRow(alignment: .center, spacing: Spacing.md) {
-            legendItem(color: DSColor.highlight, filled: true, "nutrition.streak.legend.logged")
+            legendItem(color: DSColor.highlightFill, filled: true, "nutrition.streak.legend.logged")
             legendItem(color: DSColor.error, filled: false, "nutrition.streak.legend.broken")
         }
         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -186,11 +185,11 @@ private struct StreakDayCell: View {
             if case let .logged(previous, next) = state {
                 // The bar joins neighbouring logged days, so a run reads as one stripe.
                 HStack(spacing: 0) {
-                    Rectangle().fill(DSColor.highlight.opacity(0.35)).opacity(previous ? 1 : 0)
-                    Rectangle().fill(DSColor.highlight.opacity(0.35)).opacity(next ? 1 : 0)
+                    Rectangle().fill(DSColor.highlightFill.opacity(0.35)).opacity(previous ? 1 : 0)
+                    Rectangle().fill(DSColor.highlightFill.opacity(0.35)).opacity(next ? 1 : 0)
                 }
                 .frame(height: 30)
-                Circle().fill(DSColor.highlight).frame(width: 34, height: 34)
+                Circle().fill(DSColor.highlightFill).frame(width: 34, height: 34)
             } else if state == .broken {
                 Circle().stroke(DSColor.error, lineWidth: 2).frame(width: 34, height: 34)
             }

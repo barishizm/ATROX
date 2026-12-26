@@ -28,6 +28,7 @@ struct RecapStoryView: View {
             }
         }
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .preferredColorScheme(.dark)
         .task { await load() }
         .accessibilityIdentifier("recap")
@@ -71,9 +72,10 @@ private struct RecapPlayer: View {
                         .accessibilityHidden(true)
                     Spacer()
                     Button(action: close) {
-                        Image(systemName: "xmark").font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(.white)
-                            .frame(width: HitTarget.minimum, height: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
-                    }
+                        Image(systemName: "xmark")
+                        }
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
+                        .environment(\.colorScheme, .dark)
                     .accessibilityLabel(Text("common.close"))
                     .accessibilityIdentifier("recap-close")
                 }
@@ -242,14 +244,10 @@ struct RecapButtons: View {
                             Image(systemName: "play.fill").font(DSFont.footnote).accessibilityHidden(true)
                             Text("recap.open \(RecapWords.title(period, locale: locale))").font(DSFont.subheadline.weight(.semibold))
                         }
-                            .foregroundStyle(DSColor.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.5)
-                            .padding(.horizontal, Spacing.sm)
-                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background(DSColor.surfaceOverlay, in: DSButtonShape())
-                            .contentShape(DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.dsGlass(.clear, size: .compact))
                     .accessibilityIdentifier("recap-open-\(period.kind.rawValue)")
                 }
             }

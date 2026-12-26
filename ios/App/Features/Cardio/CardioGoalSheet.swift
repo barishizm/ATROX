@@ -48,12 +48,11 @@ struct CardioGoalSheet: View {
                 .accessibilityIdentifier("cardio-goal-save")
                 .padding(Spacing.md)
             }
-            .background(DSColor.surface.ignoresSafeArea())
+            .background(DSColor.sheet.ignoresSafeArea())
             .navigationTitle("cardio.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }
         }
         .flatSheet([.medium])

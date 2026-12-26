@@ -26553,13 +26553,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Water: from your weight, sex, age, everyday movement and the weather, with an equation from 5,604 people (Yamada et al. 2022). We take 68% of the result as drinks; the rest comes from food and the body itself."
+            "value" : "Water: from your weight, sex, age, everyday movement and the weather, with an equation from 5,604 people (Yamada et al. 2022). We take 68 percent of the result as drinks; the rest comes from food and the body itself."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su: kilo, cinsiyet, yaş, gündelik hareket ve havadan, 5.604 kişiyle kurulan denklemle (Yamada ve ark. 2022). Sonucun %68’ini içecek sayarız; kalanı yiyecekten ve bedenin kendisinden gelir."
+            "value" : "Su: kilo, cinsiyet, yaş, gündelik hareket ve havadan, 5.604 kişiyle kurulan denklemle (Yamada ve ark. 2022). Sonucun yüzde 68’ini içecek sayarız; kalanı yiyecekten ve bedenin kendisinden gelir."
           }
         }
       }
@@ -35099,22 +35099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni kademe: %lld"
-          }
-        }
-      }
-    },
-    "rewards.chip.a11y %lld %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rank %lld, %lld XP"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kademe %lld, %lld XP"
           }
         }
       }
@@ -44507,6 +44491,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ortalama %1$@, nem %2$@"
+          }
+        }
+      }
+    },
+    "nutrition.quick.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaz"
+          }
+        }
+      }
+    },
+    "nutrition.summary.settarget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set target"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef koy"
           }
         }
       }

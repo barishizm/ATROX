@@ -343,7 +343,7 @@ private struct VolumeCard: View {
                     }
                 } else {
                     BarMark(x: .value("week", week.date, unit: .weekOfYear), y: .value("sets", week.totalSets))
-                        .foregroundStyle(isPicked(week) ? DSColor.textPrimary : DSColor.accent)
+                        .foregroundStyle(selectedWeek == nil || isPicked(week) ? DSColor.accent : DSColor.accent.opacity(0.4))
                         .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                 }
             }
@@ -395,7 +395,7 @@ private struct FrequencyCard: View {
                     }
                     grid
                     if let picked { detail(picked) }
-                    HStack(spacing: Spacing.xxs) {
+                    HStack(spacing: Spacing.xs) {
                         Text("analysis.legend.less").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                         ForEach([0, 1, 2], id: \.self) { count in
                             RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color(count)).frame(width: 9, height: 9)

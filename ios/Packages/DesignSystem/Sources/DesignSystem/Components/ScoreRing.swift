@@ -30,7 +30,7 @@ public struct ScoreRing: View {
             Circle().stroke(DSColor.surfaceOverlay, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: shown / 100)
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(DSColor.levelFill(level), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: Spacing.xxs) {
                 AnimatedNumber(value: shown)

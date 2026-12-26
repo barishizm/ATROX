@@ -3,7 +3,7 @@ import StrengthKit
 import SwiftUI
 
 // The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, flat cards,
-// numbers first. Apricot (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
+// numbers first. Brass (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
 // only the Profile screens use; the shared ones come from WorkoutStyle and AnalysisStyle.
 
 /// A block of rows separated by hairlines; the rows bring their own padding.
@@ -14,7 +14,7 @@ struct ProfileGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -191,7 +191,7 @@ struct LevelAvatar<Picture: View>: View {
     @State private var shown: Double = 0
 
     var body: some View {
-        let tint = progress.map { DSColor.level($0.level) } ?? DSColor.textTertiary
+        let tint = progress.map { DSColor.levelFill($0.level) } ?? DSColor.textTertiary
         let ring: CGFloat = 5
         ZStack(alignment: .bottom) {
             ZStack {
@@ -208,7 +208,7 @@ struct LevelAvatar<Picture: View>: View {
             if let progress {
                 Text(verbatim: progress.level.localizedName(locale: locale))
                     .font(DSFont.footnote.weight(.bold))
-                    .foregroundStyle(DSColor.background)
+                    .foregroundStyle(DSColor.onHighlight)
                     .lineLimit(1)
                     .padding(.horizontal, Spacing.sm)
                     .padding(.vertical, 3)

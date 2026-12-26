@@ -47,22 +47,24 @@ struct WorkoutLiveActivity: Widget {
 
 // MARK: Style
 
+/// The app's dark palette: widgets and the Live Activity always stand on their own dark ground. `Palette.swift` is compiled
+/// into the extension, which does not link DesignSystem.
 enum LiveStyle {
-    /// Same values as `DSColor` on the dark palette; the extension does not link DesignSystem.
-    /// `accent` is the foreground-safe blue (#8CADFA), `accentFill` the exact brand blue (#3A6BE0), `background` the ink (#16181D).
-    static let accent = Color(red: 0x8C / 255, green: 0xAD / 255, blue: 0xFA / 255)
-    static let accentFill = Color(red: 0x3A / 255, green: 0x6B / 255, blue: 0xE0 / 255)
-    static let background = Color(red: 0x16 / 255, green: 0x18 / 255, blue: 0x1D / 255)
-    /// `Palette.dark.levels`, Beginner to Elite.
-    private static let levels: [(Double, Double, Double)] = [
-        (0x9A, 0xA3, 0xB2), (0x5B, 0xB8, 0xF0), (0x4F, 0xCD, 0xB4), (0xE9, 0xB9, 0x49), (0xF0, 0x90, 0x4A), (0xB7, 0x9A, 0xF5),
-    ]
+    static let accent = Color(Palette.dark.accent)
+    static let accentFill = Color(Palette.dark.accentFill)
+    static let onAccent = Color(Palette.dark.onAccent)
+    static let highlight = Color(Palette.dark.highlight)
+    static let background = Color(Palette.dark.surface)
+    static let night = Color(Palette.dark.background)
 
     static func level(_ index: Int?) -> Color {
-        guard let index, levels.indices.contains(index) else { return accent }
-        let (red, green, blue) = levels[index]
-        return Color(red: red / 255, green: green / 255, blue: blue / 255)
+        guard let index, Palette.dark.levels.indices.contains(index) else { return accent }
+        return Color(Palette.dark.levels[index])
     }
+}
+
+private extension Color {
+    init(_ value: RGB) { self.init(red: value.r, green: value.g, blue: value.b) }
 }
 
 // MARK: Content
@@ -162,7 +164,7 @@ private struct CompleteButton: View {
 
     var body: some View {
         Button(intent: CompleteSetIntent(setId: setId)) {
-            Label("liveactivity.complete", systemImage: "checkmark").frame(maxWidth: .infinity)
+            Label("liveactivity.complete", systemImage: "checkmark").foregroundStyle(LiveStyle.onAccent).frame(maxWidth: .infinity)
         }
         .tint(LiveStyle.accentFill)
         .buttonStyle(.borderedProminent)

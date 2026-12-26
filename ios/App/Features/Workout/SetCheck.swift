@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The ring that logs a set. Done: the green runs out from its middle and the check is written into it.
+/// The ring that logs a set. Done: the white runs out from its middle and the check is written into it.
 struct SetCheck: View {
     let isDone: Bool
     /// The set to do now.
@@ -43,7 +43,7 @@ struct SetDoneSweep: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let color = isRecord ? DSColor.highlight : DSColor.success
+            let color = isRecord ? DSColor.highlightFill : DSColor.success
             LinearGradient(colors: [color.opacity(0), color.opacity(0.4), color.opacity(0)], startPoint: .leading, endPoint: .trailing)
                 .frame(width: proxy.size.width * 0.7)
                 .offset(x: proxy.size.width * place)

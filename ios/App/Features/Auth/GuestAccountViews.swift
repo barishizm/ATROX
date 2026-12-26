@@ -117,7 +117,7 @@ struct GuestAccountCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
-        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .sheet(isPresented: $showsSheet) { AccountSheet() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("guest-card")

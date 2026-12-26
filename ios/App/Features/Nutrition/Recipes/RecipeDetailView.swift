@@ -66,10 +66,9 @@ struct RecipeDetailView: View {
         .safeAreaInset(edge: .bottom) { addBar }
         .toolbar {
             if container.isAdmin, container.contentRemote != nil {
-                ToolbarItem(placement: .primaryAction) {
+                DSToolbarItem(placement: .primaryAction) {
                     Button("admin.recipe.edit", systemImage: "pencil") { editing = true }.accessibilityIdentifier("admin-edit-recipe")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sheet(isPresented: $editing) {
@@ -83,6 +82,8 @@ struct RecipeDetailView: View {
                 Button(meal.titleKey) { Task { await add(to: meal) } }
             }
         }
+        .barsOnPhoto(!titleVisible)
+        .photoScroll()
         .accessibilityIdentifier("recipe-detail-\(recipe.id)")
     }
 
@@ -160,13 +161,13 @@ struct RecipeDetailView: View {
         // Four figures share one line.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.vertical, Spacing.md)
-        .dsGlassFill(cornerRadius: Radius.lg)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityIdentifier("recipe-facts")
     }
 
     private func fact(_ systemImage: String, value: Text, label: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: systemImage).font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.highlight).accessibilityHidden(true)
+            Image(systemName: systemImage).font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(DSColor.textSecondary).accessibilityHidden(true)
             value.font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -256,7 +257,7 @@ struct RecipeDetailView: View {
                 }
             }
             .padding(.horizontal, Spacing.md)
-            .dsGlassFill(cornerRadius: Radius.lg)
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
     }
 
@@ -272,7 +273,7 @@ struct RecipeDetailView: View {
             servingsButton("plus", label: "nutrition.recipes.servings.more", enabled: servings < 12) { servings += 1 }
         }
         .padding(Spacing.xxs)
-        .dsGlassFill(cornerRadius: Radius.lg)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipe-servings")
     }
@@ -305,13 +306,8 @@ struct RecipeDetailView: View {
                     cooking = true
                 } label: {
                     Label("nutrition.recipes.cook.start", systemImage: "play.fill")
-                        .font(DSFont.subheadline.weight(.semibold))
-                        .foregroundStyle(DSColor.onAccent)
-                        .padding(.horizontal, Spacing.md)
-                        .frame(minHeight: 36)
-                        .background(DSColor.accentFill, in: DSButtonShape())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(.primary, size: .compact))
                 .disabled(text.steps.isEmpty)
                 .accessibilityIdentifier("recipe-cook-start")
             }
@@ -334,11 +330,11 @@ struct RecipeDetailView: View {
             HStack(alignment: .top, spacing: Spacing.md) {
                 VStack(spacing: 0) {
                     ZStack {
-                        Circle().fill(done ? DSColor.success : DSColor.accentFill)
+                        Circle().fill(done ? DSColor.success : DSColor.surfaceOverlay)
                         if done {
                             Image(systemName: "checkmark").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.onAccent)
                         } else {
-                            Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.onAccent)
+                            Text(verbatim: "\(index + 1)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
                         }
                     }
                     .frame(width: 30, height: 30)
@@ -367,19 +363,18 @@ struct RecipeDetailView: View {
         HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: "lightbulb.max.fill")
                 .font(DSFont.icon(.large, weight: .regular))
-                .foregroundStyle(DSColor.highlight)
+                .foregroundStyle(DSColor.textPrimary)
                 .frame(width: 40, height: 40)
-                .background(DSColor.highlight.opacity(0.15), in: Circle())
+                .background(DSColor.surfaceOverlay, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.highlight)
+                Text("nutrition.recipes.tip").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                 Text(verbatim: tip).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.highlight.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(DSColor.highlight.opacity(0.3), lineWidth: 1))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     private func sectionTitle(_ key: LocalizedStringKey) -> some View {

@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// A DGCharts line chart laid out like Apple Health's measurement charts: a thin purple line with a hollow ring on
+/// A DGCharts line chart laid out like Apple Health's measurement charts: a thin line in the action colour with a hollow ring on
 /// every point, a framed plot with solid value lines and dashed date lines,
 /// the values on the right and the dates under the dashed lines. The line comes in from the left edge when there is
 /// a point before the window. Touching the chart draws a line through the nearest point and moves `selection` to
@@ -144,7 +144,7 @@ struct DGLineChart: UIViewRepresentable {
         points.setCircleColor(ink)
         points.drawFilledEnabled = true
         if let glow = CGGradient(
-            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.3).cgColor] as CFArray,
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.16).cgColor] as CFArray,
             locations: [0, 1]
         ) {
             points.fill = LinearGradientFill(gradient: glow, angle: 90)

@@ -106,6 +106,7 @@ struct WorkoutDetailView: View {
             }
         }
         .barsOnPhoto(!model.isEditing && shift.isUnderBars)
+        .photoScroll()
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
     }
@@ -113,14 +114,13 @@ struct WorkoutDetailView: View {
     private func loaded(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {
         page(workout, model: model)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            DSToolbarItem(placement: .topBarTrailing) {
                 Button(model.isEditing ? "history.done" : "history.edit") {
                     if model.isEditing { Task { await model.saveDetails(name: nameText, notes: notesText) } }
                     model.isEditing.toggle()
                 }
                 .accessibilityIdentifier("history-edit-toggle")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .onChange(of: model.wasDeleted) { if model.wasDeleted { dismiss() } }
         // Sets are saved as they are changed; going back without "Done" must not lose the name and the notes either.
@@ -413,13 +413,11 @@ private struct SetEditSheet: View {
             .navigationTitle("history.set.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("workout.cancel.keep") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .cancellationAction) { Button("workout.cancel.keep") { dismiss() } }
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("workout.note.save") { Task { await save(weight, reps, type) } }
                         .accessibilityIdentifier("history-set-save")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium])

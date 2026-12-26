@@ -92,7 +92,7 @@ struct PersonProfileView: View {
                     }
                     Button("social.report", systemImage: "flag") { showsReport = true }
                     Button("social.block", systemImage: "hand.raised", role: .destructive) { confirmsBlock = true }
-                } label: { Image(systemName: "ellipsis") }
+                } label: { MenuGlyph() }
                     .accessibilityLabel("social.more")
                     .accessibilityIdentifier("person-menu")
             }
@@ -118,15 +118,8 @@ struct PersonProfileView: View {
                     .accessibilityHidden(true)
                 Text(actionLabel(person)).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .font(DSFont.headline)
-            .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
-            .padding(.horizontal, Spacing.lg)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(isNew ? DSColor.accentFill : DSColor.surface, in: DSButtonShape())
-            .overlay { if !isNew { DSButtonShape().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
-            .contentShape(DSButtonShape())
-        }
-        .buttonStyle(PressScaleStyle())
+            }
+            .buttonStyle(.dsGlass(isNew ? .primary : .clear))
         .disabled(model.isBusy)
         .confirmationDialog("social.unfollow.confirm \(person.username)", isPresented: $confirmsUnfollowing, titleVisibility: .visible) {
             Button("social.unfollow", role: .destructive) { Task { await model.toggleFollow() } }
@@ -232,9 +225,8 @@ struct ReportView: View {
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .confirmationAction) {
+            DSToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
+            DSToolbarItem(placement: .confirmationAction, role: .primary) {
                 Button("social.report.send") {
                     Task {
                         if await model.report(reason: reason, note: String(note.prefix(500))) {
@@ -246,7 +238,6 @@ struct ReportView: View {
                 }
                 .disabled(sent || model.isBusy)
             }
-            .sharedBackgroundVisibility(.hidden)
         }
     }
 }

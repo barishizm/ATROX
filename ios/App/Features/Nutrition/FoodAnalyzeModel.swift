@@ -26,8 +26,9 @@ final class FoodAnalyzeModel {
     let source: Source
     private(set) var phase: Phase
     var mealName = ""
-    var meal: MealType
-    var eatenAt: Date
+    /// Set from outside or picked on the page; otherwise the guess follows the estimate and the time.
+    private(set) var meal: MealType
+    var eatenAt: Date { didSet { if eatenAt != oldValue { knowsTime = true; guessMeal() } } }
     private(set) var items: [FoodItemDetail] = []
     var hint = ""
     var description = ""
@@ -50,6 +51,8 @@ final class FoodAnalyzeModel {
     private var estimatedName = ""
     @ObservationIgnored private let service: (any FoodAnalyzeService)?
     @ObservationIgnored private let locale: String
+    @ObservationIgnored private var guesser: MealGuesser?
+    @ObservationIgnored private var knowsTime = true
     /// The answer of an analysis that was given up must not replace a newer one.
     @ObservationIgnored private var run = 0
 
@@ -60,6 +63,24 @@ final class FoodAnalyzeModel {
         meal = MealType.suggested(for: now, calendar: calendar)
         eatenAt = now
         phase = source == .text ? .input : .analyzing
+    }
+
+    func choose(_ meal: MealType) {
+        guesser = nil
+        self.meal = meal
+    }
+
+    /// - Parameter knowsTime: false when `eatenAt` only says the day.
+    func guess(with guesser: MealGuesser, knowsTime: Bool) {
+        self.guesser = guesser
+        self.knowsTime = knowsTime
+        guessMeal()
+    }
+
+    private func guessMeal() {
+        guard let guesser else { return }
+        let words = source == .text ? description : hint
+        meal = guesser.meal(at: eatenAt, calories: items.isEmpty ? nil : totals.calories, words: words, knowsTime: knowsTime)
     }
 
     var foodSource: FoodSource { source == .text ? .text : .photo }
@@ -125,6 +146,7 @@ final class FoodAnalyzeModel {
         estimates = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) }).merging(keptEstimates) { first, _ in first }
         ticks = ticks.filter { added.contains($0.key) }
         items += kept
+        guessMeal()
     }
 
     // MARK: Corrections

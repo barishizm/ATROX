@@ -42,7 +42,11 @@ final class FoodCaptureModel {
     /// The camera or the library gave nothing usable.
     private(set) var photoFailed = false
 
-    let meal: MealType
+    /// Nil until somebody says so: then it is guessed.
+    private var chosenMeal: MealType?
+    @ObservationIgnored private let guesser: MealGuesser?
+    /// False when `eatenAt` only says the day.
+    @ObservationIgnored private let knowsTime: Bool
     /// The moment food is written down for: the day on screen, not always today.
     @ObservationIgnored let eatenAt: () -> Date
     @ObservationIgnored private let service: (any FoodAnalyzeService)?
@@ -56,17 +60,33 @@ final class FoodCaptureModel {
     @ObservationIgnored private var lookup: Task<Void, Never>?
 
     init(
-        mode: Mode, meal: MealType, eatenAt: @escaping () -> Date = Date.init, service: (any FoodAnalyzeService)?,
+        mode: Mode, meal: MealType?, guesser: MealGuesser? = nil, knowsTime: Bool = true, eatenAt: @escaping () -> Date = Date.init,
+        service: (any FoodAnalyzeService)?,
         products: any PackagedFoodService, locale: String, grace: Duration = .milliseconds(900)
     ) {
         self.mode = mode
-        self.meal = meal
+        chosenMeal = meal
+        self.guesser = guesser
+        self.knowsTime = knowsTime
         self.eatenAt = eatenAt
         self.service = service
         self.products = products
         self.locale = locale
         self.grace = grace
     }
+
+    /// Nobody opened this for a meal, so the page lets the guess be corrected.
+    var guessesMeal: Bool { guesser != nil }
+
+    var meal: MealType {
+        if let chosenMeal { return chosenMeal }
+        guard let guesser else { return MealType.suggested(for: eatenAt()) }
+        var calories: Double?
+        if case .found(let food) = product { calories = food.caloriesPer100g * food.defaultGrams / 100 }
+        return guesser.meal(at: eatenAt(), calories: calories, knowsTime: knowsTime)
+    }
+
+    func choose(_ meal: MealType) { chosenMeal = meal }
 
     var isLive: Bool { if case .live = stage { true } else { false } }
 
@@ -91,9 +111,9 @@ final class FoodCaptureModel {
         let model = FoodAnalyzeModel(
             source: .photo(jpeg: photo.prepared.jpeg, thumbnail: photo.prepared.thumbnail), service: service, locale: locale
         )
-        model.meal = meal
         model.eatenAt = eatenAt()
         model.hint = hint
+        if let guesser, chosenMeal == nil { model.guess(with: guesser, knowsTime: knowsTime) } else { model.choose(meal) }
         stage = .estimate(photo, model)
         sending?.cancel()
         sending = nil

@@ -151,6 +151,32 @@ final class NutritionUITests: XCTestCase {
         XCTAssertTrue(app.buttons["add-food-banana"].waitForExistence(timeout: 5))
     }
 
+    /// The two buttons of the diary ask for no meal; what was logged can be taken back there.
+    @MainActor
+    func testAMealIsDescribedFromTheDiaryAndTakenBack() {
+        let app = launch()
+        let write = app.buttons["nutrition-log-text"]
+        XCTAssertTrue(write.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["nutrition-log-camera"].exists)
+        write.tap()
+        let accept = app.buttons["food-consent-accept"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 5), "nothing is sent before consent")
+        for _ in 0..<4 where !accept.isHittable { app.swipeUp() }
+        accept.tap()
+        let field = app.textViews["text-meal-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Rice for lunch")
+        app.buttons["text-meal-analyze"].tap()
+        let save = app.buttons["food-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 20))
+        save.tap()
+        let undo = app.buttons["food-undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+    }
+
     /// Shutter, look, save: the photo becomes a meal, and a photo taken back does not.
     @MainActor
     func testAPhotoBecomesAMealThatWasCheckedFirst() {

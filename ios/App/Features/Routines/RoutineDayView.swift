@@ -110,6 +110,7 @@ struct RoutineDayView: View {
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) { ListHeroPicture(art: art(of: day, model: model), height: heroHeight, shift: shift) }
         .barsOnPhoto(shift.isUnderBars)
+        .photoScroll()
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
         .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {
@@ -181,7 +182,7 @@ struct RoutineDayView: View {
         } header: {
             Text("summary.muscles").font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
                 .padding(.top, Spacing.md)
-                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
+                .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.xs, bottom: Spacing.sm + 4, trailing: Spacing.xs))
         }
         .listRowInsets(EdgeInsets(top: Spacing.md, leading: Spacing.md, bottom: Spacing.md, trailing: Spacing.md))
         .workoutListRow()
@@ -195,14 +196,12 @@ struct RoutineDayView: View {
             if !typeSize.isAccessibilitySize { Spacer() }
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
-                    .font(DSFont.subheadline.weight(.semibold))
-                    .frame(minHeight: HitTarget.minimum)
-            }
-            .foregroundStyle(DSColor.accent)
+                }
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
-        .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
+        .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.xs, bottom: Spacing.sm + 4, trailing: Spacing.xs))
     }
 
     /// A one-day program is shown (and renamed) by the program's name, the one its card carries.
@@ -237,14 +236,13 @@ struct RoutineDayView: View {
 
     @ToolbarContentBuilder
     private func toolbar(_ model: RoutineEditorModel, day: RoutineDaySnapshot) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Button { dayName = Self.title(of: day, routine: model.routine); renaming = true } label: {
                 Image(systemName: "pencil")
             }
                 .accessibilityLabel("routine.day.rename")
                 .accessibilityIdentifier("routine-day-rename")
         }
-        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button { editMode = editMode.isEditing ? .inactive : .active } label: {
@@ -260,7 +258,7 @@ struct RoutineDayView: View {
                 }
                 .accessibilityIdentifier("routine-program-settings")
             } label: {
-                Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                MenuGlyph()
             }
             .accessibilityLabel("routine.action.more")
         }
@@ -275,7 +273,7 @@ struct RoutineDayView: View {
                 } label: {
                     Text("routine.superset.group \(selection.count)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
+                .buttonStyle(.dsGlass(.primary, size: .compact))
                 .disabled(selection.count < 2)
                 .accessibilityIdentifier("routine-make-superset")
             }
@@ -307,7 +305,7 @@ struct RoutineDayView: View {
             Spacer(minLength: 0)
             if !editMode.isEditing {
                 Button { editing = exercise } label: {
-                    Image(systemName: "square.and.pencil").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "slider.horizontal.3").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                         .contentShape(Rectangle())
                 }
@@ -344,7 +342,7 @@ struct RoutineDayView: View {
             Button { Task { await model.duplicateExercise(exercise.id) } } label: {
                 Label("routine.action.duplicate", systemImage: "plus.square.on.square")
             }
-            .tint(DSColor.accent)
+            .tint(DSColor.swipeAction)
         }
         .contextMenu {
             Button { editing = exercise } label: { Label("routine.action.edit", systemImage: "slider.horizontal.3") }

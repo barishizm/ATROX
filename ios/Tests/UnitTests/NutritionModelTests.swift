@@ -135,6 +135,24 @@ struct FoodAnalyzeModelTests {
         #expect(model.phase == .failed(.unavailable))
     }
 
+    @Test func theMealIsGuessedUntilSomebodyPicksOne() async {
+        let calendar = Calendar.current
+        let noon = calendar.date(bySettingHour: 12, minute: 40, second: 0, of: Date()) ?? Date()
+        let evening = calendar.date(bySettingHour: 19, minute: 30, second: 0, of: Date()) ?? Date()
+        let model = FoodAnalyzeModel(source: .text, service: StubFood(result: .success(analysis)), locale: "en")
+        model.eatenAt = noon
+        model.guess(with: MealGuesser(eaten: []), knowsTime: true)
+        #expect(model.meal == .lunch)
+        model.eatenAt = evening
+        #expect(model.meal == .dinner, "the time was corrected")
+        model.description = "Chicken and rice for breakfast"
+        await model.analyze()
+        #expect(model.makeInput().meal == .breakfast, "the words say so")
+        model.choose(.snack)
+        model.eatenAt = noon
+        #expect(model.meal == .snack, "a picked meal stays")
+    }
+
     @Test func textSourceWaitsForADescriptionAndIgnoresShortOnes() async {
         let model = FoodAnalyzeModel(source: .text, service: StubFood(result: .success(analysis)), locale: "tr")
         #expect(model.phase == .input)

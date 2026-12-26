@@ -187,6 +187,14 @@ final class NutritionModel {
         (try? await repository.loggedFoods(userId: userId, since: now().addingTimeInterval(-LoggedFoods.window), for: meal)) ?? []
     }
 
+    /// Knows the last weeks and the shown day, for food that comes in without a meal.
+    func mealGuesser() async -> MealGuesser {
+        let shown = calendar.startOfDay(for: day)
+        let end = calendar.date(byAdding: .day, value: 1, to: max(shown, calendar.startOfDay(for: now()))) ?? now()
+        let eaten = try? await repository.eatenMeals(userId: userId, from: shown.addingTimeInterval(-MealGuesser.window), to: end)
+        return MealGuesser(eaten: eaten ?? [], calendar: calendar)
+    }
+
     func update(id: UUID, with input: FoodEntryInput) async -> Bool {
         do {
             _ = try await repository.update(id: id, with: input)

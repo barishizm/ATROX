@@ -40,7 +40,7 @@ struct RecipesView: View {
                 .padding(.horizontal, Spacing.md)
                 grid.padding(.horizontal, Spacing.md)
             }
-            .padding(.vertical, Spacing.sm)
+            .padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
         }
         .scrollIndicators(.hidden)
         .navigationDestination(item: $openID) { id in
@@ -95,6 +95,8 @@ struct RecipesView: View {
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
+            // The shadows reach past the row.
+            .scrollClipDisabled()
         }
         .accessibilityIdentifier("recipes-for-you")
     }
@@ -148,6 +150,7 @@ struct RecipesView: View {
                         .foregroundStyle(DSColor.accent)
                 }
             }
+            .dsGlassGroup()
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
@@ -164,10 +167,9 @@ struct RecipesView: View {
                 Image(systemName: "chevron.down").font(DSFont.icon(.tiny, weight: .bold))
             }
             .font(DSFont.subheadline.weight(.semibold))
-            .foregroundStyle(value == nil ? DSColor.textPrimary : DSColor.onAccent)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 36)
-            .background(value == nil ? AnyShapeStyle(DSColor.surfaceRaised) : AnyShapeStyle(DSColor.accent), in: DSButtonShape())
+            .dsGlassChip(isOn: value != nil)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

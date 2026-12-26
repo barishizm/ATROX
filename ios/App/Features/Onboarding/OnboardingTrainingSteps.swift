@@ -322,6 +322,7 @@ struct LimitationsStepView: View {
                         }
                     }
                 }
+                .dsGlassGroup()
                 note
             }
         }
@@ -333,12 +334,11 @@ struct LimitationsStepView: View {
             withMotion(DSMotion.state, action)
         } label: {
             Text(title).font(DSFont.subheadline.weight(.semibold))
-                .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)
-                .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
+                .dsGlassChip(isOn: isOn)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier("onboarding-limits-\(id)")
     }

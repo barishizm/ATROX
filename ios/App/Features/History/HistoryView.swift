@@ -89,12 +89,14 @@ struct HistoryView: View {
             VStack(spacing: Spacing.sm) {
                 HStack {
                     Button { Task { await model.shiftMonth(by: -1) } } label: { Image(systemName: "chevron.left") }
+     .buttonStyle(.dsGlass(.clear, size: .icon))
                         .accessibilityLabel("history.month.previous")
                         .accessibilityIdentifier("history-month-previous")
                     Spacer()
                     Text(model.month, format: .dateTime.month(.wide).year()).font(DSFont.headline)
                     Spacer()
                     Button { Task { await model.shiftMonth(by: 1) } } label: { Image(systemName: "chevron.right") }
+     .buttonStyle(.dsGlass(.clear, size: .icon))
                         .disabled(!model.canShowNextMonth)
                         .accessibilityLabel("history.month.next")
                         .accessibilityIdentifier("history-month-next")
@@ -179,7 +181,7 @@ struct HistoryView: View {
                     .accessibilityIdentifier("history-undo")
             }
             .padding(Spacing.md)
-            .dsChromeSurface(Capsule())
+            .dsSurface(Capsule())
             .padding(Spacing.md)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: pending.id) {

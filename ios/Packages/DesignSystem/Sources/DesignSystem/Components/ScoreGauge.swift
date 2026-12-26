@@ -15,7 +15,7 @@ public struct ScoreGauge<Caption: View>: View {
         self.caption = caption()
     }
 
-    private var color: Color { score.map { DSColor.level(ScoreLevel(score: $0)) } ?? DSColor.textTertiary }
+    private var color: Color { score.map { DSColor.levelFill(ScoreLevel(score: $0)) } ?? DSColor.textTertiary }
 
     public var body: some View {
         ZStack(alignment: .bottom) {

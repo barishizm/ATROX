@@ -65,7 +65,7 @@ struct ProposalCardView: View {
                 .accessibilityIdentifier("proposal-decision")
         } else if proposal.kind == .memorySaved {
             Button { run { await model.undoMemory(proposal) } } label: { Text("coach.proposal.memory.undo") }
-                .buttonStyle(.bordered).buttonBorderShape(.dsButton).disabled(isWorking).accessibilityIdentifier("coach-memory-undo")
+                .buttonStyle(.dsGlass(.clear, size: .compact)).disabled(isWorking).accessibilityIdentifier("coach-memory-undo")
         } else if proposal.kind != .unknown {
             actions
         }
@@ -143,13 +143,15 @@ struct RoutinePreviewView: View {
                     Section(day.name) {
                         ForEach(Array(day.lines.enumerated()), id: \.offset) { _, line in Text(verbatim: line) }
                     }
+                    .listRowBackground(DSColor.surface)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(DSColor.background.ignoresSafeArea())
             .navigationTitle(Text(verbatim: summary.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("coach.preview.close") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .confirmationAction) { Button("coach.preview.close") { dismiss() } }
             }
         }
         .accessibilityIdentifier("routine-preview")

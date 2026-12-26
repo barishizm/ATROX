@@ -121,6 +121,7 @@ struct WorkoutRootView: View {
             .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
+        .photoScroll()
         .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
             withMotion(DSMotion.state) { isScrolled = moved }
         }
@@ -140,16 +141,11 @@ struct WorkoutRootView: View {
         let onPhoto: ColorScheme = showsPhoto(model) && !isScrolled ? .dark : colorScheme
         let besidePhoto = isWide && !model.routines.isEmpty ? colorScheme : onPhoto
         return VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) {
-                Group { headerControls }.environment(\.colorScheme, besidePhoto)
-            }
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated), controlsScheme: besidePhoto) { headerControls }
             .environment(\.colorScheme, onPhoto)
             if !model.routines.isEmpty {
-                HStack(spacing: Spacing.sm) {
-                    CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
-                    RankChip(size: HitTarget.minimum + 8)
-                }
-                .environment(\.colorScheme, besidePhoto)
+                CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
+                    .environment(\.colorScheme, besidePhoto)
             }
         }
         // A bar, like the system's: past this size the day, the streak and the tabs no longer fit beside each other.
@@ -179,17 +175,15 @@ struct WorkoutRootView: View {
                     Image(systemName: "calendar")
                 }
             }
-            .padding(.horizontal, Spacing.sm)
-            .frame(minHeight: HitTarget.minimum)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.dsGlass(.clear, size: streak > 0 ? .compact : .icon))
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
         .accessibilityHint(streak > 0 ? Text("weekly.title") : Text(verbatim: ""))
         .accessibilityIdentifier("workout-streak")
         Button { router.push(.history) } label: {
-            Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
+            Image(systemName: "clock.arrow.circlepath")
         }
+        .buttonStyle(.dsGlass(.clear, size: .icon))
         .accessibilityLabel(Text("history.title"))
         .accessibilityIdentifier("workout-history")
         Menu {
@@ -199,7 +193,7 @@ struct WorkoutRootView: View {
             Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
             Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
         } label: {
-            Image(systemName: "ellipsis").frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
+            MenuGlyph()
         }
         .accessibilityLabel(Text("workout.more"))
         .accessibilityIdentifier("workout-menu")
@@ -367,10 +361,7 @@ struct WorkoutRootView: View {
                 Label("routine.action.delete", systemImage: "trash")
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(DSFont.icon(.regular)).foregroundStyle(.white)
-                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                .background(.black.opacity(0.35), in: Circle())
+            MenuGlyph()
         }
         .accessibilityLabel("routine.action.more")
         .accessibilityIdentifier("program-menu-\(routine.name)")
@@ -421,7 +412,7 @@ struct WorkoutRootView: View {
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)
-        .dsChromeSurface(Capsule())
+        .dsSurface(Capsule())
         .padding(.horizontal, Spacing.md)
         .task(id: model.lastDeleted?.id) {
             try? await Task.sleep(for: .seconds(6))

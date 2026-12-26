@@ -50,11 +50,10 @@ struct MeasurementsView: View {
         .navigationTitle("measurements.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            DSToolbarItem(placement: .primaryAction) {
                 Button("measurements.add", systemImage: "plus") { showingAdd = true }
                     .accessibilityIdentifier("measurements-add")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .navigationDestination(isPresented: $showingAdd) { AddMeasurementView(model: model) }
         .confirmationDialog(

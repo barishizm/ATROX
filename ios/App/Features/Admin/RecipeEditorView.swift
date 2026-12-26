@@ -77,11 +77,10 @@ struct RecipeEditorView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        DSToolbarItem(placement: .cancellationAction) {
             Button("common.cancel") { if isDirty { confirmDiscard = true } else { dismiss() } }
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .confirmationAction) {
+        DSToolbarItem(placement: .confirmationAction, role: .primary) {
             Button {
                 Task { await save() }
             } label: {
@@ -90,7 +89,6 @@ struct RecipeEditorView: View {
             .disabled(model.isSaving)
             .accessibilityIdentifier("admin-recipe-save")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Header
@@ -245,7 +243,7 @@ extension Image {
         font(.footnote.weight(.bold))
             .foregroundStyle(.white)
             .frame(width: 36, height: 36)
-            .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
+            .dsControlGlass(Circle())
     }
 }
 

@@ -1,6 +1,5 @@
 import DataKit
 import DesignSystem
-import PhotosUI
 import SwiftUI
 
 /// The "+" of a meal: search (the default) with the most logged foods one tap away, plus camera, barcode, voice/text and more.
@@ -21,11 +20,9 @@ struct AddFoodView: View {
     /// Foods that show the check mark right now (it fades back to "+" after a moment).
     @State private var added: Set<String> = []
     @State private var saveFailed = false
-    /// A library photo may have to come from iCloud first.
-    @State private var loadsPhoto = false
-    @State private var photoFailed = false
     @State private var sheet: Sheet?
-    @State private var cover: Cover?
+    /// Camera, library, barcode and description.
+    @State private var estimate = FoodEstimateFlow()
     @State private var logged: [FoodEntryInput] = []
     /// This meal on the last day it was logged, to repeat as a whole.
     @State private var previous: (day: Date, foods: [FoodEntryInput])?
@@ -33,34 +30,16 @@ struct AddFoodView: View {
     @State private var searchFailed = false
     @FocusState private var searchFocused: Bool
     @State private var addedWhileSearching = false
-    @State private var showsText = false
-    @State private var showsLibrary = false
-    @State private var description = ""
-    @State private var photoItem: PhotosPickerItem?
-    @State private var pending: AIAction?
-    /// The pending action once nothing stands in its way any more.
-    @State private var resumed: AIAction?
-    /// What happens once the full-screen camera has fully gone.
-    @State private var afterCamera: AfterCamera?
-
-    private enum AIAction { case camera, library, text }
-    private enum AfterCamera { case close, askForPhotos }
-    private struct Cover: Identifiable { let id = UUID(); let capture: FoodCaptureModel; let camera: CameraModel }
     private enum Sheet: Identifiable {
-        case promo, consent, manual, account, analyze(AnalyzeLaunch), portion(FoodEntryInput)
+        case manual, portion(FoodEntryInput)
         var id: String {
             switch self {
-            case .promo: "promo"
-            case .consent: "consent"
-            case .account: "account"
             case .manual: "manual"
-            case .analyze(let launch): "analyze-\(launch.id)"
             case .portion(let food): "portion-\(food.name)"
             }
         }
     }
 
-    private var isPro: Bool { !FeatureGate.isLocked(.foodAnalysisUnlimited, isPro: container.purchases.isPro) }
     private var languageCode: String { locale.language.languageCode?.identifier ?? "en" }
 
     /// The common foods that are not in the person's own list already.
@@ -78,8 +57,8 @@ struct AddFoodView: View {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         // The keyboard takes half the screen; what is left belongs to the results.
                         if !searchFocused { modeTiles.dsTransition(.opacity) }
-                        if loadsPhoto { ProgressView("nutrition.photo.loading").font(DSFont.footnote).frame(maxWidth: .infinity) }
-                        if photoFailed { Text("nutrition.photo.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
+                        if estimate.loadsPhoto { ProgressView("nutrition.photo.loading").font(DSFont.footnote).frame(maxWidth: .infinity) }
+                        if estimate.photoFailed { Text("nutrition.photo.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
                         searchLayout {
                             searchField
                             if searchFocused {
@@ -113,19 +92,10 @@ struct AddFoodView: View {
             .task(id: model.entries(for: meal).isEmpty) { previous = await model.previousMeal(meal) }
             .task { fixes = await container.contentStore?.commonFoodOverrides() ?? [:] }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showsText) {
-                TextMealView(text: $description, onAnalyze: startText)
-            }
         }
         .task(id: query) { await searchPackaged() }
-        .sheet(item: $sheet, onDismiss: sheetDismissed) { sheetContent($0) }
-        .fullScreenCover(item: $cover, onDismiss: coverDismissed) { coverContent($0) }
-        .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
-        .onChange(of: photoItem) { _, item in loadPhoto(item) }
-        .onChange(of: consent.state) { _, state in consentChanged(state) }
-        .onChange(of: isPro) { _, pro in if pro { subscribed() } }
-        // A typed or dictated meal is not lost to a stray swipe.
-        .interactiveDismissDisabled(showsText && !description.isEmpty)
+        .sheet(item: $sheet) { sheetContent($0) }
+        .foodEstimateFlow(estimate, model: model, consent: consent, meal: meal, suggestions: logged, onSaved: onClose)
         .accessibilityIdentifier("add-food")
     }
 
@@ -157,11 +127,11 @@ struct AddFoodView: View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             tile("magnifyingglass", "nutrition.addfood.search", selected: true) { searchFocused = true }
                 .accessibilityIdentifier("add-food-search")
-            tile("camera.fill", "nutrition.addfood.camera") { request(.camera) }.accessibilityIdentifier("add-food-camera")
-            tile("barcode.viewfinder", "nutrition.addfood.barcode") { openCamera(.barcode) }.accessibilityIdentifier("add-food-barcode")
-            tile("text.bubble.fill", "nutrition.addfood.voice") { request(.text) }.accessibilityIdentifier("add-food-text")
+            tile("camera.fill", "nutrition.addfood.camera") { estimate.start(.camera) }.accessibilityIdentifier("add-food-camera")
+            tile("barcode.viewfinder", "nutrition.addfood.barcode") { estimate.start(.barcode) }.accessibilityIdentifier("add-food-barcode")
+            tile("text.bubble.fill", "nutrition.addfood.voice") { estimate.start(.text) }.accessibilityIdentifier("add-food-text")
             Menu {
-                Button { request(.library) } label: { Label("nutrition.add.library", systemImage: "photo") }
+                Button { estimate.start(.library) } label: { Label("nutrition.add.library", systemImage: "photo") }
                 Button { sheet = .manual } label: { Label("nutrition.add.manual", systemImage: "square.and.pencil") }
             } label: {
                 tileLabel("ellipsis", "nutrition.addfood.more", selected: false)
@@ -282,8 +252,8 @@ struct AddFoodView: View {
             // A home-made dish is in no list: the words already typed are enough for an estimate.
             if !searchFailed {
                 SecondaryButton("nutrition.addfood.estimate", systemImage: "sparkles") {
-                    description = searchTerms
-                    request(.text)
+                    estimate.description = searchTerms
+                    estimate.start(.text)
                 }
                 .accessibilityIdentifier("add-food-estimate")
             }
@@ -475,151 +445,19 @@ struct AddFoodView: View {
     }
 }
 
-// MARK: - Flows
+// MARK: - Presented surfaces
 
 extension AddFoodView {
-    /// Photo analysis is Pro; every AI action needs the food-photo consent first.
-    private func request(_ action: AIAction) {
-        guard !container.isGuest else {
-            sheet = .account
-            return
-        }
-        if action != .text, !isPro {
-            pending = action
-            sheet = .promo
-            return
-        }
-        guard consent.isGranted else {
-            pending = action
-            sheet = .consent
-            return
-        }
-        run(action)
-    }
-
-    /// Goes on with what the paywall interrupted.
-    private func subscribed() {
-        guard case .promo = sheet else { return }
-        resumed = pending
-        sheet = nil
-    }
-
-    /// The next surface can only appear once the sheet in front of it has gone.
-    private func sheetDismissed() {
-        pending = nil
-        guard let action = resumed else { return }
-        resumed = nil
-        request(action)
-    }
-
-    private func run(_ action: AIAction) {
-        switch action {
-        case .camera: if CameraModel.isAvailable { openCamera(.photo) } else { showsLibrary = true }
-        case .library: showsLibrary = true
-        case .text: showsText = true
-        }
-    }
-
-    private func consentChanged(_ state: FoodConsentModel.State) {
-        guard state == .granted, case .consent = sheet else { return }
-        resumed = pending
-        sheet = nil
-    }
-
-    private func loadPhoto(_ item: PhotosPickerItem?) {
-        guard let item else { return }
-        photoItem = nil
-        Task {
-            photoFailed = false
-            loadsPhoto = true
-            defer { loadsPhoto = false }
-            let capture = makeCapture(.photo)
-            await capture.use(try? await item.loadTransferable(type: Data.self))
-            guard !capture.photoFailed else {
-                photoFailed = true
-                return
-            }
-            // The picker may still be leaving; a cover presented in the same moment would be dropped.
-            try? await Task.sleep(for: .milliseconds(450))
-            cover = Cover(capture: capture, camera: CameraModel())
-        }
-    }
-
-    private func openCamera(_ mode: FoodCaptureModel.Mode) {
-        let camera = CameraModel()
-        // Gets ready while the page slides in.
-        camera.prepare()
-        cover = Cover(capture: makeCapture(mode), camera: camera)
-    }
-
-    private func makeCapture(_ mode: FoodCaptureModel.Mode) -> FoodCaptureModel {
-        FoodCaptureModel(
-            mode: mode, meal: meal, eatenAt: { model.moment() }, service: container.coach?.food, products: container.packagedFoods,
-            locale: languageCode
-        )
-    }
-
-    private func coverDismissed() {
-        let next = afterCamera
-        afterCamera = nil
-        switch next {
-        case .close: onClose()
-        case .askForPhotos: request(.camera)
-        case nil: break
-        }
-    }
-
-    private func startText() {
-        let analysis = FoodAnalyzeModel(source: .text, service: container.coach?.food, locale: languageCode)
-        analysis.meal = meal
-        analysis.eatenAt = model.moment()
-        analysis.description = description
-        sheet = .analyze(AnalyzeLaunch(model: analysis))
-    }
-
-    // MARK: Presented surfaces
-
     @ViewBuilder
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
-        case .promo:
-            FoodProPromoView()
         case .portion(let food):
             PortionSheet(food: food) { portion in quickAdd("portion-\(UUID())") { portion } }
-        case .account:
-            AccountNeededView(pose: .eat, title: "guest.food.title", message: "guest.food.message")
-        case .consent:
-            FoodConsentView(model: consent) { if !consent.isGranted, !consent.failed { pending = nil; self.sheet = nil } }
         case .manual:
-            // The name was typed once already, in the search or the description.
+            // The name was typed once already, in the search.
             ManualFoodView(
-                editing: nil, name: showsText ? description : searchTerms, meal: meal, eatenAt: model.moment(),
-                onSave: { await model.save($0) }, onClose: { self.sheet = nil }
-            )
-        case .analyze(let launch):
-            FoodAnalyzeView(
-                model: launch.model, suggestions: logged, onSave: { await model.save($0) },
-                onSaved: { self.sheet = nil; onClose() },
-                onManual: { self.sheet = .manual },
-                onClose: { self.sheet = nil },
-                onAgreeAgain: { await consent.accept() }
+                editing: nil, name: searchTerms, meal: meal, eatenAt: model.moment(), onSave: { await model.save($0) }, onClose: { self.sheet = nil }
             )
         }
     }
-
-    private func coverContent(_ cover: Cover) -> some View {
-        FoodCaptureView(
-            model: cover.capture, camera: cover.camera, suggestions: logged, onSave: { await model.save($0) }, onAgreeAgain: { await consent.accept() },
-            onPhotoLocked: canTakePhotos ? nil : {
-                afterCamera = .askForPhotos
-                self.cover = nil
-            },
-            onClose: { saved in
-                if saved { afterCamera = .close }
-                self.cover = nil
-            }
-        )
-    }
-
-    private var canTakePhotos: Bool { !container.isGuest && isPro && consent.isGranted }
 }

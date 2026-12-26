@@ -14,10 +14,9 @@ struct CardioSection: View {
             WorkoutSectionTitle("cardio.title") {
                 if !center.sessions.isEmpty {
                     NavigationLink(value: WorkoutRoute.cardio) {
-                        Text("cardio.all").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-                            .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                        Text("cardio.all")
+                        }
+                        .buttonStyle(.dsGlass(.clear, size: .compact))
                     .accessibilityIdentifier("cardio-all")
                 }
             }
@@ -50,10 +49,9 @@ struct CardioSection: View {
                     .accessibilityElement(children: .combine)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Button { editsGoal = true } label: {
-                        Image(systemName: "pencil").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
-                            .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                        Image(systemName: "pencil")
+                        }
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
                     .accessibilityLabel("cardio.goal.title")
                     .accessibilityIdentifier("cardio-goal-edit")
                 }
@@ -106,10 +104,9 @@ private struct RunningCardioView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
                 Button { confirmsDiscard = true } label: {
-                    Image(systemName: "xmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.textSecondary)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                    Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel("cardio.discard")
                 .accessibilityIdentifier("cardio-discard")
             }

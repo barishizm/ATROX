@@ -166,9 +166,9 @@ struct HowItWorksView: View {
     @ViewBuilder
     private func updateControls(_ model: HowItWorksModel) -> some View {
         Button { Task { await model.checkForUpdate() } } label: {
-            Text("how.model.check").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm)
+            Text("how.model.check")
         }
-        .buttonStyle(.bordered).buttonBorderShape(.dsButton)
+        .buttonStyle(.dsGlass(.clear))
         .disabled(model.update == .checking)
         .accessibilityIdentifier("how-model-check")
         switch model.update {
@@ -217,8 +217,7 @@ struct HowItWorksSheet: View {
         NavigationStack {
             HowItWorksView()
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("how.done") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                    DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("how.done") { dismiss() } }
                 }
         }
     }
@@ -230,12 +229,11 @@ private struct HowItWorksButton: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                DSToolbarItem(placement: .topBarTrailing) {
                     Button { isShown = true } label: { Image(systemName: "info.circle") }
                         .accessibilityLabel(Text("how.open"))
                         .accessibilityIdentifier("how-it-works-button")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $isShown) { HowItWorksSheet() }
     }

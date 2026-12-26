@@ -38,7 +38,7 @@ struct SettingsView: View {
                 section("settings.section.preferences") { preferences }
                 section("settings.section.app") {
                     ProfileNavRow(
-                        "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings, tint: DSColor.highlight,
+                        "settings.section.workout", systemImage: "dumbbell", route: .workoutSettings,
                         identifier: "settings-workout"
                     )
                     if container.coach != nil, !container.isGuest {
@@ -49,7 +49,7 @@ struct SettingsView: View {
                     }
                     ProfileDivider()
                     ProfileNavRow(
-                        "settings.row.data", systemImage: "hand.raised", route: .privacySettings, tint: DSColor.success,
+                        "settings.row.data", systemImage: "hand.raised", route: .privacySettings,
                         identifier: "settings-privacy"
                     )
                     ProfileDivider()
@@ -562,19 +562,15 @@ private struct PlateChips: View {
                     } label: {
                         Text(verbatim: "\(PlateCalculatorView.format(plate, locale: locale)) \(symbol)")
                             .font(DSFont.numericSmall)
-                            .foregroundStyle(isOn ? DSColor.background : DSColor.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background {
-                                DSButtonShape().fill(isOn ? DSColor.textPrimary : Color.clear)
-                                DSButtonShape().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
+                            .dsGlassChip(isOn: isOn)
                             }
-                            .contentShape(DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                     .accessibilityIdentifier("settings-plate-\(PlateCalculatorView.format(plate))")
                 }
             }
+            .dsGlassGroup()
         }
         .padding(.vertical, Spacing.xs)
         .dsAnimation(DSMotion.move, value: owned)

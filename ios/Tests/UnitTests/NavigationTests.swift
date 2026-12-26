@@ -22,6 +22,11 @@ struct NavigationTests {
         #expect(AppTab.allCases == [.nutrition, .workout, .analysis, .coach, .profile])
     }
 
+    @Test func theAppOpensOnTheDiary() {
+        #expect(AppTab.start(arguments: [:]) == .nutrition)
+        #expect(AppTab.start(arguments: ["shell.tab": "workout"]) == .workout)
+    }
+
     @Test func everyLogCategoryHasALogger() {
         for category in LogCategory.allCases {
             #expect(Log.logger(for: category).category == category)

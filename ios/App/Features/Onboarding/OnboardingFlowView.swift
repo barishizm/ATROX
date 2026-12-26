@@ -67,8 +67,9 @@ private struct OnboardingContent: View {
         .dsAnimation(DSMotion.move, value: model.step)
         .dsAnimation(DSMotion.move, value: model.isBlocked)
         .background { OnboardingBackdrop(step: model.step) }
-        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
+        // Outside of it, so the clock knows the light appearance it has to stand out from.
+        .barsOnPhoto(true)
         .sheet(isPresented: $isDeleting) { deletion }
         .sheet(isPresented: $showsPaywall, onDismiss: { model.leave(.program) }, content: { PaywallSheet(feature: nil) })
         .onAppear(perform: finishIfDone)
@@ -149,12 +150,9 @@ private struct OnboardingContent: View {
                     model.back()
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(DSFont.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                        .background(.black.opacity(0.35), in: Circle())
-                }
-                .buttonStyle(PressScaleStyle())
+                    }
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
+                    .environment(\.colorScheme, .dark)
                 .opacity(model.canGoBack ? 1 : 0)
                 .disabled(!model.canGoBack)
                 .accessibilityLabel("onboarding.back")

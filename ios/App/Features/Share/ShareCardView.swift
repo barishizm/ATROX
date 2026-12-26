@@ -60,11 +60,11 @@ private struct NightShareCard: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.05, green: 0.05, blue: 0.07), Color(red: 0.11, green: 0.09, blue: 0.10)],
+                colors: [DSColor.nightGround, DSColor.nightSurface],
                 startPoint: .top, endPoint: .bottom
             )
             RadialGradient(
-                colors: [DSColor.accent.opacity(0.28), .clear], center: .top, startRadius: 40, endRadius: size.height * 0.7
+                colors: [Color.white.opacity(0.10), .clear], center: .top, startRadius: 40, endRadius: size.height * 0.7
             )
             VStack(spacing: 0) {
                 header
@@ -210,8 +210,8 @@ private struct PosterShareCard: View {
             ZStack(alignment: .top) {
                 Color.black
                 HStack(spacing: 0) {
-                    Ellipse().fill(DSColor.accentFill.opacity(0.42))
-                    Ellipse().fill(DSColor.highlightFill.opacity(0.24))
+                    Ellipse().fill(Color.white.opacity(0.15))
+                    Ellipse().fill(Color.white.opacity(0.07))
                 }
                 .frame(height: size.height * 0.62).blur(radius: 150)
                 AnatomyFigureView(intensities: content.muscles)

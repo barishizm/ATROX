@@ -83,15 +83,15 @@ struct PortionRuler: View {
                     } label: {
                         Text(verbatim: "\(serving.formatted(.number.locale(locale))) ×").font(DSFont.subheadline.weight(.semibold))
                             .lineLimit(1).minimumScaleFactor(0.5)
-                            .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .dsGlassChip(isOn: isOn)
+                            }
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                     .accessibilityIdentifier("portion-\(serving)")
                 }
             }
+            .dsGlassGroup()
         }
     }
 
@@ -171,10 +171,9 @@ struct FoodUndoBar: View {
                 Haptics.play(.light)
                 Task { await model.takeBack() }
             } label: {
-                Text("workout.undo").font(DSFont.headline).foregroundStyle(DSColor.accent)
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+                Text("workout.undo")
+                }
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("food-undo")
         }
         .padding(.horizontal, Spacing.md)

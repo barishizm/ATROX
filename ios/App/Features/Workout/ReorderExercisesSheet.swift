@@ -33,8 +33,7 @@ struct ReorderExercisesSheet: View {
             .navigationTitle("workout.exercise.reorder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("common.done") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("common.done") { dismiss() } }
             }
         }
         .flatSheet([.medium, .large])

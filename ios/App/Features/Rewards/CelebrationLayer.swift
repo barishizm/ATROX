@@ -228,7 +228,7 @@ private struct StreakCard: View {
     }
 }
 
-/// An apricot flame that never quite sits still.
+/// A brass flame that never quite sits still.
 struct FlickerFlame: View {
     var size: CGFloat = 18
     var lit = true
@@ -242,7 +242,7 @@ struct FlickerFlame: View {
                 .font(DSFont.fitted(size))
                 .foregroundStyle(
                     lit
-                        ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 0.8, blue: 0.45), DSColor.highlight], startPoint: .top, endPoint: .bottom))
+                        ? AnyShapeStyle(LinearGradient(colors: [DSColor.highlightFill, DSColor.highlight], startPoint: .top, endPoint: .bottom))
                         : AnyShapeStyle(DSColor.textTertiary)
                 )
                 .scaleEffect(x: 1 - sway * 0.04, y: 1 + sway * 0.06, anchor: .bottom)
@@ -280,7 +280,7 @@ struct WeekDots: View {
                 let filled = isLast && animateLast ? lastFilled : active
                 VStack(spacing: 3) {
                     ZStack {
-                        Circle().fill(filled ? DSColor.highlight : DSColor.textPrimary.opacity(0.1))
+                        Circle().fill(filled ? DSColor.highlightFill : DSColor.textPrimary.opacity(0.1))
                         if filled {
                             Image(systemName: "checkmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.onHighlight)
                                 .transition(.scale.combined(with: .opacity))
@@ -429,7 +429,8 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
         /// Follows the moment on screen from here: a hidden window never renders its SwiftUI content, so the layer
         /// itself cannot be the one to unhide it.
         private func observe() {
-            let current = withObservationTracking { container.rewards.current } onChange: { [weak self] in
+            // Moments belong to the tabs; the sign-in and the first setup never show one.
+            let current = withObservationTracking { container.root.state == .ready ? container.rewards.current : nil } onChange: { [weak self] in
                 Task { @MainActor in self?.observe() }
             }
             show(current)

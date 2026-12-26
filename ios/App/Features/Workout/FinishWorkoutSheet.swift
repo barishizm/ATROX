@@ -41,7 +41,6 @@ struct FinishWorkoutSheet: View {
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .dsGlassSurfaces(false)
         .flatSheet([.height(height)])
     }
 

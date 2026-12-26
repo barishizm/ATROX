@@ -48,10 +48,9 @@ struct WorkoutUndoBar: View {
             message.font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(2)
             Spacer(minLength: 0)
             Button { Task { await model.undoRemoval() } } label: {
-                Text("workout.undo").font(DSFont.headline).foregroundStyle(DSColor.accent)
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+                Text("workout.undo")
+                }
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("workout-undo")
         }
         .padding(.horizontal, Spacing.md)
