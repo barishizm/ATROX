@@ -23,6 +23,8 @@ Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
 ![Koyu 2](once-sonra-koyu-2.jpg)
 ![Açık](once-sonra-acik.jpg)
 
+Kalori halkası bu görüntülerden sonra, isteğinle, alttan açık bir göstergeye dönüştü (DECISIONS D60).
+
 ## Yapılanlar
 
 - **Cam düğmeler:** tek stil ailesi. Ana eylem dolu, diğerleri renksiz cam. Kart, satır ve sayfa zemininde cam yok. Alt menüye ve yan
@@ -46,13 +48,12 @@ Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
 
 Hiçbir test yazılmadı ve koşulmadı.
 
-- **Kesin düşer:** `PaletteTests.brandColorsAreExact`. Eski mavi, kayısı ve siyah zemini sabitliyor; yeni değerlerle güncellenmeli.
+- **Turdan sonra güncellendi:** `PaletteTests.brandColorsAreExact` artık yeni renkleri sabitliyor.
 - **Geçmesi beklenir:** aynı dosyadaki kontrast, katman ve seviye testleri. Kuralları elle hesaplandı, ihlal çıkmadı.
 - **Belirsiz:** `AccessibilityAuditUITests` (kontrast ve dokunma alanı), paylaşım kartı ve ödeme sayfasına giden arayüz testleri. Bu
   ekranlarda kontroller değişti; kimlikler duruyor, yalnızca `share-format` artık iki ayrı düğmede (`share-format-story`, `-square`).
 - SwiftLint ve gizlilik bildirimi denetimi temiz.
-- **Bu daldan bağımsız:** `tools/check_localization.py` bir hata veriyor (`nutrition.sources.water`, "%68’ini" yazımı biçim kodu sanılıyor).
-  Metin dosyalarına bu turda dokunulmadı; CI'ın aynı adımı bu hâliyle kırmızı olur.
+- **Turdan sonra düzeltildi:** `nutrition.sources.water` metnindeki yüzde işareti biçim kodu sanılıyordu.
 
 ## Denenmeyen ve açık kalanlar
 

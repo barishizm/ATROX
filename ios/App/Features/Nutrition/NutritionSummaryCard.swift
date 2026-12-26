@@ -2,7 +2,7 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The day's one large ring with what is left, eaten and burned beside it, and the three macros.
+/// The day's one large gauge with what is left, eaten and burned beside it, and the three macros.
 struct NutritionSummaryCard: View {
     let model: NutritionModel
     let onTarget: () -> Void
@@ -10,26 +10,25 @@ struct NutritionSummaryCard: View {
     let onChange: () -> Void
     /// Opens the weekly look back.
     let onCheckIn: () -> Void
-    /// A smaller ring and tighter rows, for when the page is short (small phones, or a workout bar above the tabs).
+    /// A smaller gauge and tighter rows, for when the page is short (small phones, or a workout bar above the tabs).
     var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @State private var explainsBurned = false
     @Environment(\.diaryTint) private var tint
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: Spacing.sm + 4) {
             if typeSize.isAccessibilitySize {
-                ring
+                gauge
                 leadingFigure
                 burnedFigure
                 VStack(alignment: .leading, spacing: Spacing.sm) { macros }
             } else {
                 HStack(alignment: .center, spacing: 0) {
                     leadingFigure.frame(maxWidth: .infinity)
-                    ring
-                    // Same width as the Eaten figure, so the ring stays centred.
+                    gauge
+                    // Same width as the Eaten figure, so the gauge stays centred.
                     Group { if model.showsBurned { burnedFigure } else { Color.clear.frame(height: 1).accessibilityHidden(true) } }
                         .frame(maxWidth: .infinity)
                 }
@@ -40,14 +39,11 @@ struct NutritionSummaryCard: View {
         .screenIdentifier("nutrition-summary")
     }
 
-    private var ring: some View {
-        CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 124 : 152)
-            .padding(Spacing.sm)
-            // Light on the dial, gone at the ring: spread wider it was cut off in a line under the header.
-            .background {
-                EllipticalGradient(colors: [tint.opacity(colorScheme == .dark ? 0.16 : 0), tint.opacity(0)], endRadiusFraction: 0.5)
-                    .accessibilityHidden(true)
-            }
+    private var gauge: some View {
+        CalorieGauge(
+            consumed: model.summary.calories, target: model.target?.values.calories,
+            width: typeSize.isAccessibilitySize ? 240 : compact ? 140 : 176
+        )
     }
 
     @ViewBuilder
@@ -57,7 +53,7 @@ struct NutritionSummaryCard: View {
         MacroBar(title: "nutrition.macro.fat", grams: model.summary.fatG, target: model.target?.values.fatG, tint: DSColor.nutritionFat)
     }
 
-    /// Without a target the ring itself counts what was eaten, so the side says what is missing instead of repeating it.
+    /// Without a target the gauge itself counts what was eaten, so the side says what is missing instead of repeating it.
     @ViewBuilder
     private var leadingFigure: some View {
         if model.target == nil { figure("—", "nutrition.summary.target") } else {

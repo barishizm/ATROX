@@ -79,6 +79,9 @@ public enum DSColor {
     public static let success = pair(\.success)
     public static let warning = pair(\.warning)
     public static let error = pair(\.error)
+    /// Fills of a gauge nearing its limit and at it, never text.
+    public static let nearLimit = pair(\.nearLimit)
+    public static let atLimit = pair(\.atLimit)
 
     /// Color for a score level (Beginner → Elite).
     public static func level(_ level: ScoreLevel) -> Color {

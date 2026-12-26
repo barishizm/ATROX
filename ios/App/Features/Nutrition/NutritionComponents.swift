@@ -2,44 +2,79 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Calories left in the middle of a ring that fills as the day's calories add up.
-struct CalorieRing: View {
+/// The day's calories as a speedometer: the arc fills towards the target and reddens as it gets there, with what is
+/// left in the middle.
+struct CalorieGauge: View {
     @Environment(\.diaryTint) private var tint
+    @Environment(\.locale) private var locale
     let consumed: Double
     let target: Int?
-    var size: CGFloat = 150
+    var width: CGFloat = 168
 
-    private var numberFont: Font { DSFont.fitted(size * 0.23) }
+    private var lineWidth: CGFloat { width * 0.085 }
 
     /// What is left is the target minus what was eaten.
     private var allowance: Double { Double(target ?? 0) }
 
     private var progress: Double {
         guard allowance > 0 else { return 0 }
-        return consumed / allowance
+        return min(max(consumed / allowance, 0), 1)
     }
 
     var body: some View {
-        DiaryRing(progress: progress, tint: tint, overTint: DSColor.warning) {
-            VStack(spacing: Spacing.xxs) {
-                if target != nil {
-                    let left = Int((allowance - consumed).rounded())
-                    Text(abs(left), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: Double(left)))
-                    Text(left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                } else {
-                    Text(Int(consumed.rounded()), format: .number).font(numberFont).foregroundStyle(DSColor.textPrimary)
-                        .contentTransition(.numericText(value: consumed))
-                    Text("nutrition.ring.eaten").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                }
-            }
-            .dsAnimation(DSMotion.move, value: consumed)
+        ZStack {
+            GaugeArc().stroke(DSColor.separator, lineWidth: lineWidth)
+            GaugeArc().trim(from: 0, to: progress).stroke(heat, lineWidth: lineWidth)
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: size, height: size)
+        .padding(lineWidth / 2)
+        .frame(width: width, height: width)
+        .dsAnimation(DSMotion.draw, value: progress)
+        .overlay { reading }
+        // The circle is open at the bottom; the empty part takes no room.
+        .frame(height: width * 0.86, alignment: .top)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("nutrition.ring.a11y"))
         .accessibilityValue(Text(verbatim: target.map { "\(Int(consumed.rounded())) / \($0) kcal" } ?? "\(Int(consumed.rounded())) kcal"))
+    }
+
+    /// Plain for most of the way, then warm, then red at the limit. The colour belongs to the place on the arc.
+    private var heat: AngularGradient {
+        AngularGradient(
+            stops: [
+                .init(color: tint, location: 0), .init(color: tint, location: 0.5),
+                .init(color: DSColor.nearLimit, location: 0.75), .init(color: DSColor.atLimit, location: 0.93),
+            ],
+            center: .center, startAngle: .degrees(GaugeArc.start), endAngle: .degrees(GaugeArc.start + GaugeArc.sweep)
+        )
+    }
+
+    private var reading: some View {
+        let left = Int((allowance - consumed).rounded())
+        let shown = target == nil ? Int(consumed.rounded()) : abs(left)
+        let caption: LocalizedStringKey = target == nil ? "nutrition.ring.eaten" : left >= 0 ? "nutrition.ring.left" : "nutrition.ring.over"
+        return VStack(spacing: 0) {
+            Text(shown, format: .number.locale(locale)).font(DSFont.fitted(width * 0.24)).foregroundStyle(DSColor.textPrimary)
+                .contentTransition(.numericText(value: Double(shown)))
+            Text(caption).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .dsAnimation(DSMotion.move, value: consumed)
+    }
+}
+
+/// Three quarters of a circle, open at the bottom. Stroked without caps, so both ends are cut flat.
+private struct GaugeArc: Shape {
+    /// Degrees clockwise from the right.
+    static let start = 135.0
+    static let sweep = 270.0
+
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.addArc(
+                center: CGPoint(x: rect.midX, y: rect.midY), radius: min(rect.width, rect.height) / 2,
+                startAngle: .degrees(Self.start), endAngle: .degrees(Self.start + Self.sweep), clockwise: false
+            )
+        }
     }
 }
 

@@ -106,6 +106,9 @@ public struct Palette: Sendable {
     public let success: RGB
     public let warning: RGB
     public let error: RGB
+    /// A gauge nearing its limit and at it: fills only, stronger than the text tones above.
+    public let nearLimit: RGB
+    public let atLimit: RGB
     // Calories tab: food, water (and the bottom of the tank), macros
     public let food: RGB
     public let water: RGB
@@ -145,6 +148,8 @@ public struct Palette: Sendable {
         success: RGB(hex: 0xFFFFFF),
         warning: RGB(hex: 0xF6B669),
         error: RGB(hex: 0xFB8276),
+        nearLimit: RGB(hex: 0xFFA63D),
+        atLimit: RGB(hex: 0xFF3B30),
         food: RGB(hex: 0xFFFFFF),
         water: RGB(hex: 0x6EC3EB),
         waterDeep: RGB(hex: 0x1B6A95),
@@ -177,6 +182,8 @@ public struct Palette: Sendable {
         success: RGB(hex: 0x111111),
         warning: RGB(hex: 0x825100),
         error: RGB(hex: 0x9E2D28),
+        nearLimit: RGB(hex: 0xE07A10),
+        atLimit: RGB(hex: 0xD8261C),
         food: RGB(hex: 0x111111),
         water: RGB(hex: 0x026283),
         waterDeep: RGB(hex: 0x3E88B5),

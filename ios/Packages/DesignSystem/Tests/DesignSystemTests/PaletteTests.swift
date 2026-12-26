@@ -35,14 +35,15 @@ import Testing
         }
     }
 
-    /// The three brand colors are exact: #16181D ink, #3A6BE0 blue fill, #F0904A apricot fill.
+    /// KARARLAR 16k: a white action on the dark ground, an ink one on the light, brass for what is earned.
     @Test func brandColorsAreExact() {
-        #expect(Palette.dark.background == RGB(hex: 0x000000))
-        #expect(Palette.light.textPrimary == RGB(hex: 0x16181D))
+        #expect(Palette.dark.background == RGB(hex: 0x0B0B0B))
+        #expect(Palette.light.textPrimary == RGB(hex: 0x171717))
+        #expect(Palette.dark.accentFill == RGB(hex: 0xFFFFFF))
+        #expect(Palette.light.accentFill == RGB(hex: 0x111111))
         for p in [Palette.dark, Palette.light] {
-            #expect(p.accentFill == RGB(hex: 0x3A6BE0))
-            #expect(p.highlightFill == RGB(hex: 0xF0904A))
-            #expect(p.onHighlight == RGB(hex: 0x16181D))
+            #expect(p.highlightFill == RGB(hex: 0xE6C36B))
+            #expect(p.onHighlight == RGB(hex: 0x171717))
         }
     }
 
