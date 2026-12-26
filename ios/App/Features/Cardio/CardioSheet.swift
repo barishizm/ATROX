@@ -131,6 +131,7 @@ struct CardioSheet: View {
                 .accessibilityIdentifier("cardio-kind-\(item.rawValue)")
             }
         }
+        .dsGlassGroup()
     }
 
     private var duration: some View {

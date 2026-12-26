@@ -98,6 +98,7 @@ struct LibraryView: View {
                     .accessibilityIdentifier("library-muscle-\(muscle.rawValue)")
                 }
             }
+            .dsGlassGroup()
             .padding(.horizontal, Spacing.md)
         }
         .scrollIndicators(.hidden)
@@ -360,14 +361,13 @@ struct FlowChips: View {
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, Spacing.md)
                         .frame(minHeight: HitTarget.minimum)
-                        .foregroundStyle(on ? DSColor.background : DSColor.textPrimary)
-                        .background(on ? DSColor.textPrimary : DSColor.surfaceOverlay, in: DSButtonShape())
-                        .contentShape(DSButtonShape())
+                        .dsGlassChip(isOn: on)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .dsGlassGroup()
         .padding(.vertical, Spacing.xs)
     }
 }

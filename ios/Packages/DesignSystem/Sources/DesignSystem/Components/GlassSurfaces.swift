@@ -133,3 +133,8 @@ extension View {
             .contentShape(shape)
     }
 }
+
+extension View {
+    /// Around a row or grid of glass controls: the system draws neighbours in one pass. They stay apart, the gap is wider than this.
+    public func dsGlassGroup() -> some View { GlassEffectContainer(spacing: Spacing.xxs) { self } }
+}

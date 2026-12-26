@@ -570,6 +570,7 @@ private struct PlateChips: View {
                     .accessibilityIdentifier("settings-plate-\(PlateCalculatorView.format(plate))")
                 }
             }
+            .dsGlassGroup()
         }
         .padding(.vertical, Spacing.xs)
         .dsAnimation(DSMotion.move, value: owned)

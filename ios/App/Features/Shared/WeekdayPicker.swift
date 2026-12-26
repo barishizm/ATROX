@@ -36,6 +36,7 @@ struct WeekdayPicker: View {
                 .accessibilityIdentifier("\(idPrefix)-\(day)")
             }
         }
+        .dsGlassGroup()
         // Seven in a row: beyond this the names would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

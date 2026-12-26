@@ -37,6 +37,7 @@ struct RestTimerView: View {
                     .padding(.leading, Spacing.sm)
                     .accessibilityIdentifier("rest-skip")
                 }
+                .dsGlassGroup()
                 if let next {
                     Button(action: open) {
                         HStack(spacing: Spacing.sm) {

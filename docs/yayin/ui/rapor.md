@@ -26,7 +26,8 @@ Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
 ## Yapılanlar
 
 - **Cam düğmeler:** tek stil ailesi. Ana eylem dolu, diğerleri renksiz cam. Kart, satır ve sayfa zemininde cam yok. Alt menüye ve yan
-  menüye dokunulmadı.
+  menüye dokunulmadı. Yan yana duran cam düğmeler ortak bir grupta çiziliyor (`dsGlassGroup`); filtre ve ilk kurulum seçimleri de
+  aynı aileye alındı.
 - **Beyaza geçişin bozduğu ve düzeltilenler:** vücut figüründe çalışan kaslar görünmez olmuştu; seçili hafta, seçili günün noktası,
   bulunan barkod, biten tarif adımı ve dinlenmenin son üç saniyesi ayırt edilmiyordu.
 - **Açık temada kaybolan saat:** ilk kurulum, giriş, canlı antrenman, kalori hedefi soruları ve pişirme modu.
@@ -49,12 +50,16 @@ Hiçbir test yazılmadı ve koşulmadı.
 - **Geçmesi beklenir:** aynı dosyadaki kontrast, katman ve seviye testleri. Kuralları elle hesaplandı, ihlal çıkmadı.
 - **Belirsiz:** `AccessibilityAuditUITests` (kontrast ve dokunma alanı), paylaşım kartı ve ödeme sayfasına giden arayüz testleri. Bu
   ekranlarda kontroller değişti; kimlikler duruyor, yalnızca `share-format` artık iki ayrı düğmede (`share-format-story`, `-square`).
-- SwiftLint temiz.
+- SwiftLint ve gizlilik bildirimi denetimi temiz.
+- **Bu daldan bağımsız:** `tools/check_localization.py` bir hata veriyor (`nutrition.sources.water`, "%68’ini" yazımı biçim kodu sanılıyor).
+  Metin dosyalarına bu turda dokunulmadı; CI'ın aynı adımı bu hâliyle kırmızı olur.
 
 ## Denenmeyen ve açık kalanlar
 
 - iOS 26 simülatöründe ve gerçek cihazda bakılmadı.
 - Widget'lardan yalnızca orta boy Güç Skoru görüldü; diğerleri ve kilit ekranı görülmedi. Kamera görüntüsü simülatörde yok.
 - Bulunan barkod çerçevesi, dinlenmenin son saniyeleri ve grafikte seçili hafta kodda düzeltildi, ekranda görülmedi.
+- Alttan açılan sayfaların zemini en son değişti. Sıralama, içgörü, program hareketi, set düzenleme ve bildirim izni sayfalarına
+  bu değişiklikten sonra bakılmadı.
 - `sheet/target-change` demo veriyle boş açılıyor; önceden de öyle miydi, bilinmiyor.
 - Maskot mavi kaldı. Değişmesi yeni çizim ister.

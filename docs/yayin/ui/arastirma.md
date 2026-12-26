@@ -20,6 +20,8 @@
 **Kararla çelişki, açıkça:** Apple tek renkli düğme önerir; kullanıcı düğmelerin çoğunun renkli cam olmasını istiyor. Çözüm: yalnızca ana
 eylem dolu renk, kalanlar aynı rengin düşük yoğunluğu. Böylece ailenin tamamı renkli, sıralama yine ilk bakışta belli.
 
+**Sonra değişti:** kullanıcı tur sırasında beyaz düğme ve renksiz cam istedi. Geçerli olan KARARLAR 16k; bu, Apple'ın önerisine de uyuyor.
+
 ## "Yapay zekâ yapımı" görünen renkler
 
 | Kaynak | Tarih | Bulgu |

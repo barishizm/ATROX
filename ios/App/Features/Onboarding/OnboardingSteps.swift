@@ -194,6 +194,7 @@ struct BodyStepView: View {
             unit(.metric, "cm · kg", label: "onboarding.units.metric")
             unit(.imperial, "ft · lb", label: "onboarding.units.imperial")
         }
+        .dsGlassGroup()
     }
 
     private func unit(_ system: UnitSystem, _ title: String, label: LocalizedStringKey) -> some View {
@@ -203,12 +204,11 @@ struct BodyStepView: View {
             withMotion(DSMotion.state) { model.setUnitSystem(system) }
         } label: {
             Text(verbatim: title).font(DSFont.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                .foregroundStyle(isSelected ? DSColor.background : DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.minimum)
-                .background(isSelected ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
+                .dsGlassChip(isOn: isSelected)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("onboarding-units-\(system.rawValue)")

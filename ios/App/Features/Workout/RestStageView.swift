@@ -106,6 +106,7 @@ struct RestStage: View {
                 .accessibilityIdentifier("rest-stage-skip")
                 step(RestTimerController.adjustStep, label: "+15", id: "rest-stage-plus")
             }
+            .dsGlassGroup()
             .buttonStyle(.plain)
         }
     }

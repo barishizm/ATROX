@@ -291,6 +291,7 @@ struct LiftGoalSheet: View {
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
+            .dsGlassGroup()
             .padding(.horizontal, Spacing.md)
         }
         .scrollIndicators(.hidden)

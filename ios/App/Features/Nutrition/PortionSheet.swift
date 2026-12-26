@@ -91,6 +91,7 @@ struct PortionRuler: View {
                     .accessibilityIdentifier("portion-\(serving)")
                 }
             }
+            .dsGlassGroup()
         }
     }
 

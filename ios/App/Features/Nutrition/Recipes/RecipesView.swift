@@ -148,6 +148,7 @@ struct RecipesView: View {
                         .foregroundStyle(DSColor.accent)
                 }
             }
+            .dsGlassGroup()
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
