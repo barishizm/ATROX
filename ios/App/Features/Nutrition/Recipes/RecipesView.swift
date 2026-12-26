@@ -95,6 +95,8 @@ struct RecipesView: View {
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
+            // The shadows reach past the row.
+            .scrollClipDisabled()
         }
         .accessibilityIdentifier("recipes-for-you")
     }

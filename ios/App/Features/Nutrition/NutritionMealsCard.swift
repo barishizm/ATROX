@@ -63,6 +63,7 @@ struct NutritionMealsGrid: View {
             }
             .overlay(alignment: .bottomLeading) { if let share, share > 0 { meter(share) } }
             .clipShape(shape)
+            .dsCardShadow(Color.black, in: shape)
             .overlay(shape.strokeBorder(
                 LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1
             ))

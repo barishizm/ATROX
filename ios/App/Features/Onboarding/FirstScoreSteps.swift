@@ -73,6 +73,8 @@ struct FirstSetStepView: View {
             .padding(.horizontal, Spacing.lg)
         }
         .scrollIndicators(.hidden)
+        // The shadows reach past the row.
+        .scrollClipDisabled()
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 

@@ -295,6 +295,8 @@ struct LiftGoalSheet: View {
             .padding(.horizontal, Spacing.md)
         }
         .scrollIndicators(.hidden)
+        // The shadows reach past the row.
+        .scrollClipDisabled()
     }
 
     private func dial(_ lift: GoalsModel.Lift) -> some View {

@@ -102,6 +102,8 @@ struct LibraryView: View {
             .padding(.horizontal, Spacing.md)
         }
         .scrollIndicators(.hidden)
+        // The shadows reach past the row.
+        .scrollClipDisabled()
         .padding(.bottom, Spacing.sm)
     }
 

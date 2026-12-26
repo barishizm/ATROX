@@ -114,7 +114,7 @@ struct WorkoutHeader<Controls: View>: View {
 
 /// What marks the chosen side of a switch: the tinted glass of the buttons, on a track that is no glass itself.
 struct PickerThumb: View {
-    var body: some View { Color.clear.dsControlGlass(DSButtonShape()) }
+    var body: some View { Color.clear.dsControlGlass(DSButtonShape(), lifts: false) }
 }
 
 /// Two or three choices in a button-shaped track with a glass thumb.

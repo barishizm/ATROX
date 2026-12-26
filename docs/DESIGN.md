@@ -17,6 +17,8 @@ white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the col
 - **Surfaces** (`dsSurface`): one charcoal gradient and a lit edge for cards. No glass, no card in a card.
 - **Glass** (`.dsGlass`, `DSToolbarItem`, `dsControlGlass`, `dsGlassChip`): only for what is pressed; see Buttons.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
+- **Shadow**: buttons (`dsLift`, part of the glass family) and, lighter, cards (`dsSurface`, `dsCardShadow`) lie a little above the page.
+  A button's shadow is cut out under the glass, which would turn grey. None for rows, the tab bar and the thumb of a switch.
 - **Tab bar**: icons only, straight on the background, no card or shadow; a soft square stands behind the selected one
   (16g). On wide windows it is a raised column with names beside the pages.
 

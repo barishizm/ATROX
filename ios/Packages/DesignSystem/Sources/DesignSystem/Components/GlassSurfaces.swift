@@ -48,6 +48,7 @@ public struct DSGlassButtonStyle: PrimitiveButtonStyle {
             .buttonBorderShape(border)
             .controlSize(.regular)
             .tint(DSColor.accentFill)
+            .modifier(PrimaryLift(size: size))
         } else {
             Button(role: configuration.role, action: configuration.trigger) { configuration.label }
                 .buttonStyle(ClearGlass(isDestructive: role == .destructive, size: size))
@@ -59,6 +60,15 @@ extension PrimitiveButtonStyle where Self == DSGlassButtonStyle {
     /// `.buttonStyle(.dsGlass(.primary))`; see `DSGlassButtonStyle`.
     public static func dsGlass(_ role: DSGlassButtonStyle.Role, size: DSGlassButtonStyle.Size = .full) -> DSGlassButtonStyle {
         DSGlassButtonStyle(role, size: size)
+    }
+}
+
+private struct PrimaryLift: ViewModifier {
+    let size: DSGlassButtonStyle.Size
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        if size == .icon { content.dsLift(Circle(), isOn: isEnabled) } else { content.dsLift(DSButtonShape(), isOn: isEnabled) }
     }
 }
 
@@ -121,8 +131,14 @@ private struct GlassLabel: ViewModifier {
 
 extension View {
     /// The clear glass itself, for a control that draws its own label (a menu, a round counter). Never for a card.
-    public func dsControlGlass(_ shape: some Shape) -> some View {
-        glassEffect(.regular.interactive(), in: shape).contentShape(shape)
+    /// - Parameter lifts: false for glass that lies in another control, such as the thumb of a switch.
+    public func dsControlGlass(_ shape: some Shape, lifts: Bool = true) -> some View {
+        glassEffect(.regular.interactive(), in: shape).contentShape(shape).dsLift(shape, isOn: lifts)
+    }
+
+    /// The soft shadow that lifts a button off what it lies on. Part of every button of the family.
+    public func dsLift(_ shape: some Shape, isOn: Bool = true) -> some View {
+        background { if isOn { ButtonShadow(shape: shape) } }
     }
 
     /// One of a few choices, or a small round control over a picture: clear glass at rest, the full white when chosen.
@@ -131,6 +147,28 @@ extension View {
         foregroundStyle(isOn ? DSColor.onAccent : DSColor.onGlass)
             .glassEffect(.regular.tint(isOn ? DSColor.accentFill : nil).interactive(), in: shape)
             .contentShape(shape)
+            .dsLift(shape)
+    }
+}
+
+/// Only what falls outside the shape: glass shows what is behind it, and a shadow under it would make it grey. (`.shadow` cannot do
+/// this, and in a glass group it falls from the words instead of the glass.)
+private struct ButtonShadow<S: Shape>: View {
+    let shape: S
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let isDark = colorScheme == .dark
+        shape.fill(Color.black.opacity(isDark ? 0.95 : 0.22))
+            .blur(radius: isDark ? 8 : 6)
+            .offset(y: isDark ? 4 : 3)
+            // Room for the blur, which the group would cut at the edge.
+            .padding(24)
+            .overlay { shape.padding(24).blendMode(.destinationOut) }
+            .compositingGroup()
+            .padding(-24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

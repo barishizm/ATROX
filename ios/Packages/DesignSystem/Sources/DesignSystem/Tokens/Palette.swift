@@ -128,14 +128,14 @@ public struct Palette: Sendable {
     // something about, the levels, the macros, water and the brass of what was earned. Worked out in OKLCH by
     // docs/yayin/ui/palet.py, which also moves each tone until it holds 4.5:1.
     public static let dark = Palette(
-        background: RGB(hex: 0x0B0B0B),
-        surface: RGB(hex: 0x171717),
-        surfaceRaised: RGB(hex: 0x242424),
-        surfaceOverlay: RGB(hex: 0x2E2E2E),
-        separator: RGB(hex: 0x303030),
-        surfaceTop: RGB(hex: 0x1E1E1E),
-        edgeTop: RGB(hex: 0x3E3E3E),
-        edgeBottom: RGB(hex: 0x191919),
+        background: RGB(hex: 0x151515),
+        surface: RGB(hex: 0x202020),
+        surfaceRaised: RGB(hex: 0x2B2B2B),
+        surfaceOverlay: RGB(hex: 0x353535),
+        separator: RGB(hex: 0x383838),
+        surfaceTop: RGB(hex: 0x282828),
+        edgeTop: RGB(hex: 0x484848),
+        edgeBottom: RGB(hex: 0x222222),
         textPrimary: RGB(hex: 0xF3F3F3),
         textSecondary: RGB(hex: 0xB6B6B6),
         textTertiary: RGB(hex: 0x9B9B9B),

@@ -83,7 +83,7 @@ private struct CardSurface: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(DSColor.surfaceRaised, in: shape)
+            .dsCardShadow(DSColor.surfaceRaised, in: shape)
             .overlay(shape.strokeBorder(isSelected ? DSColor.accent : DSColor.separator, lineWidth: isSelected ? 2 : 1))
     }
 }
