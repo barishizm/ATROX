@@ -101,7 +101,7 @@ struct FoodCaptureView: View {
             HStack {
                 CameraButton(systemImage: "xmark", label: "nutrition.camera.close") { onClose(false) }.accessibilityIdentifier("capture-close")
                 Spacer()
-                Text(model.meal.titleKey).font(DSFont.headline).foregroundStyle(.white)
+                mealTitle
                 Spacer()
                 CameraButton(systemImage: "flashlight.on.fill", label: "nutrition.scan.torch", isOn: camera.torchOn) { camera.toggleTorch() }
                     .opacity(camera.traits.hasTorch ? 1 : 0).disabled(!camera.traits.hasTorch)
@@ -124,6 +124,26 @@ struct FoodCaptureView: View {
         // The page cannot scroll: words larger than this take the room of the picture.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+    }
+
+    /// The meal it goes to. Guessed, it can be corrected here: a scanned product is logged without another page.
+    @ViewBuilder private var mealTitle: some View {
+        if model.guessesMeal {
+            Menu {
+                Picker("nutrition.editor.meal", selection: Binding(get: { model.meal }, set: { model.choose($0) })) {
+                    ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
+                }
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Text(model.meal.titleKey).font(DSFont.headline)
+                    Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
+                }
+                .foregroundStyle(.white).frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("capture-meal")
+        } else {
+            Text(model.meal.titleKey).font(DSFont.headline).foregroundStyle(.white)
+        }
     }
 
     private var viewfinder: some View {

@@ -107,7 +107,9 @@ struct MealEstimateView: View {
     // MARK: Result
 
     private var mealPicker: some View {
-        Picker("nutrition.editor.meal", selection: $model.meal) { ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) } }
+        Picker("nutrition.editor.meal", selection: Binding(get: { model.meal }, set: { model.choose($0) })) {
+            ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
+        }
             .pickerStyle(.menu).tint(DSColor.accent).labelsHidden().padding(.leading, -Spacing.sm)
     }
 

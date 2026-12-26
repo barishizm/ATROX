@@ -35,7 +35,8 @@ struct WaterGoalSheet: View {
                         .dsAnimation(DSMotion.move, value: model.todaysWaterGoalMl)
                         .accessibilityIdentifier("water-goal-total")
                     if isCustom { ruler } else if let plan = model.waterPlan { parts(plan) }
-                    Toggle("nutrition.water.custom", isOn: Binding(get: { isCustom }, set: setCustom))
+                    // Closures, not the methods themselves: Swift 6.3.3 (the compiler of CI) crashes on a method given to a Binding.
+                    Toggle("nutrition.water.custom", isOn: Binding(get: { isCustom }, set: { setCustom($0) }))
                         .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).tint(DSColor.accent)
                         .frame(minHeight: HitTarget.minimum)
                         .accessibilityIdentifier("water-goal-custom")
@@ -128,7 +129,7 @@ struct WaterGoalSheet: View {
 
     private var everydayPicker: some View {
         Menu {
-            Picker("nutrition.plan.movement.title", selection: Binding(get: { model.waterEveryday }, set: model.setWaterEveryday)) {
+            Picker("nutrition.plan.movement.title", selection: Binding(get: { model.waterEveryday }, set: { model.setWaterEveryday($0) })) {
                 ForEach(ActivityLevel.asked, id: \.self) { Text($0.titleKey).tag($0) }
             }
         } label: {
@@ -151,7 +152,7 @@ struct WaterGoalSheet: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
                 row("sun.max.fill", "nutrition.water.part.weather", detail: weatherDetail, ml: model.todaysWeather == nil ? nil : plan.weatherMl, sign: true)
-                Toggle("nutrition.water.part.weather", isOn: Binding(get: { model.usesWeather }, set: setWeather))
+                Toggle("nutrition.water.part.weather", isOn: Binding(get: { model.usesWeather }, set: { setWeather($0) }))
                     .labelsHidden()
                     .accessibilityIdentifier("water-goal-weather")
             }

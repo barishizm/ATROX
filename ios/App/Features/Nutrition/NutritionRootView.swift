@@ -19,11 +19,14 @@ struct NutritionRootView: View {
     @State private var recipes: RecipesModel?
     @State private var detailMeal: MealType?
     @State private var unavailable = false
+    @State private var estimate = FoodEstimateFlow()
+    /// For what the estimate missed: foods logged before.
+    @State private var logged: [FoodEntryInput] = []
 
     var body: some View {
         Group {
             if let model {
-                content(model).opensLaunchGate()
+                diary(model).opensLaunchGate()
             } else if unavailable {
                 EmptyState(systemImage: "fork.knife", title: "nutrition.unavailable.title", message: "nutrition.unavailable.message")
             } else {
@@ -85,6 +88,24 @@ struct NutritionRootView: View {
                 }
         } else {
             LoadingState().frame(maxHeight: .infinity).onAppear { recipes = RecipesModel(content: container.contentStore) }
+        }
+    }
+
+    @ViewBuilder
+    private func diary(_ model: NutritionModel) -> some View {
+        if let consent {
+            content(model)
+                .overlay(alignment: .bottom) {
+                    VStack(spacing: Spacing.sm) {
+                        if estimate.loadsPhoto { ProgressView("nutrition.photo.loading").font(DSFont.footnote) }
+                        if estimate.photoFailed { Text("nutrition.photo.failed").font(DSFont.footnote).foregroundStyle(DSColor.error) }
+                        // The sheets that log food have their own.
+                        if sheet == nil, let undo = model.undo, undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
+                    }
+                    .dsAnimation(DSMotion.move, value: model.undo?.id)
+                }
+                .foodEstimateFlow(estimate, model: model, consent: consent, meal: nil, suggestions: logged, onSaved: {})
+                .task(id: container.dataRevision) { logged = await model.loggedFoods(for: .suggested(for: model.now())) }
         }
     }
 
@@ -172,15 +193,17 @@ struct NutritionRootView: View {
     private func caloriesBlock(_ model: NutritionModel) -> some View {
         ViewThatFits(in: .vertical) {
             caloriesCard(model, compact: false)
+            caloriesCard(model, compact: false, showsFacts: false)
             caloriesCard(model, compact: true)
             ScrollView(.vertical) { caloriesCard(model, compact: true) }.scrollIndicators(.hidden)
         }
     }
 
-    private func caloriesCard(_ model: NutritionModel, compact: Bool) -> some View {
+    private func caloriesCard(_ model: NutritionModel, compact: Bool, showsFacts: Bool = true) -> some View {
         VStack(spacing: Spacing.sm + 4) {
             NutritionSummaryCard(
-                model: model, onTarget: { showsPlan = true }, onChange: { sheet = .targetChange }, onCheckIn: { sheet = .checkIn }, compact: compact
+                model: model, onTarget: { showsPlan = true }, onLog: { estimate.start($0) }, onChange: { sheet = .targetChange },
+                onCheckIn: { sheet = .checkIn }, compact: compact, showsFacts: showsFacts
             )
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
         }
