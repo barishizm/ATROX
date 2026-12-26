@@ -76,13 +76,8 @@ struct DeleteAccountView: View {
                     if account.isDeleting { ProgressView() }
                     Text("account.delete.final")
                 }
-                .font(DSFont.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                .background(DSColor.error.opacity(account.canDelete ? 1 : 0.35), in: DSButtonShape())
-                .contentShape(DSButtonShape())
-            }
-            .buttonStyle(PressScaleStyle())
+                }
+                .buttonStyle(.dsGlass(.destructive))
             .disabled(!account.canDelete)
             .accessibilityIdentifier("delete-final")
             WorkoutQuietButton(title: "common.cancel") { dismiss() }

@@ -49,9 +49,9 @@ struct GoalsSection: View {
             Spacer(minLength: Spacing.sm)
             if model.store.open.count < LiftGoalStore.limit, model.lifts.contains(where: { model.store.goal(for: $0.id) == nil }) {
                 Button { edited = Edited(exerciseId: nil) } label: {
-                    Image(systemName: "plus").font(DSFont.icon(.large)).foregroundStyle(DSColor.accent)
-                        .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
-                }
+                    Image(systemName: "plus")
+                    }
+                    .buttonStyle(.dsGlass(.tinted, size: .icon))
                 .accessibilityLabel(Text("goal.set"))
                 .accessibilityIdentifier("goal-add")
             }
@@ -137,10 +137,9 @@ struct GoalCard: View {
         if case .around(let date) = row.outlook, FeatureGate.isLocked(.forecast, isPro: container.purchases.isPro) {
             // Shown only when there is a date behind the lock.
             Button { showsPaywall = true } label: {
-                Label("goal.outlook.locked", systemImage: "lock.fill").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-                    .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
-            }
-            .buttonStyle(PressScaleStyle())
+                Label("goal.outlook.locked", systemImage: "lock.fill")
+                }
+                .buttonStyle(.dsGlass(.tinted, size: .compact))
             .accessibilityValue(Text(verbatim: ""))
             .accessibilityIdentifier("goal-outlook-locked")
             .id(date)
@@ -285,11 +284,10 @@ struct LiftGoalSheet: View {
                         withMotion(DSMotion.state) { pick(item.id) }
                     } label: {
                         Text(verbatim: item.name).font(DSFont.subheadline.weight(.semibold))
-                            .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md).frame(minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.textPrimary : DSColor.surfaceRaised, in: DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .dsGlassChip(isOn: isOn)
+                            }
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }

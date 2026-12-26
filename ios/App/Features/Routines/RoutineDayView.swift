@@ -195,10 +195,8 @@ struct RoutineDayView: View {
             if !typeSize.isAccessibilitySize { Spacer() }
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
-                    .font(DSFont.subheadline.weight(.semibold))
-                    .frame(minHeight: HitTarget.minimum)
-            }
-            .foregroundStyle(DSColor.accent)
+                }
+                .buttonStyle(.dsGlass(.tinted, size: .compact))
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
@@ -244,7 +242,7 @@ struct RoutineDayView: View {
                 .accessibilityLabel("routine.day.rename")
                 .accessibilityIdentifier("routine-day-rename")
         }
-        DSToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button { editMode = editMode.isEditing ? .inactive : .active } label: {
                     Label(editMode.isEditing ? "routine.action.finishEdit" : "routine.action.reorder",
@@ -259,10 +257,11 @@ struct RoutineDayView: View {
                 }
                 .accessibilityIdentifier("routine-program-settings")
             } label: {
-                Image(systemName: "ellipsis")
+                MenuGlyph()
             }
             .accessibilityLabel("routine.action.more")
         }
+        .sharedBackgroundVisibility(.hidden)
         if editMode.isEditing {
             ToolbarItem(placement: .bottomBar) {
                 Button {
@@ -305,7 +304,7 @@ struct RoutineDayView: View {
             Spacer(minLength: 0)
             if !editMode.isEditing {
                 Button { editing = exercise } label: {
-                    Image(systemName: "square.and.pencil").font(DSFont.icon(.large, weight: .regular)).foregroundStyle(DSColor.textPrimary)
+                    Image(systemName: "slider.horizontal.3").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                         .contentShape(Rectangle())
                 }

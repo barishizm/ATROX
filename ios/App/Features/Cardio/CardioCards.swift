@@ -14,10 +14,9 @@ struct CardioSection: View {
             WorkoutSectionTitle("cardio.title") {
                 if !center.sessions.isEmpty {
                     NavigationLink(value: WorkoutRoute.cardio) {
-                        Text("cardio.all").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-                            .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                        Text("cardio.all")
+                        }
+                        .buttonStyle(.dsGlass(.tinted, size: .compact))
                     .accessibilityIdentifier("cardio-all")
                 }
             }
@@ -50,10 +49,9 @@ struct CardioSection: View {
                     .accessibilityElement(children: .combine)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Button { editsGoal = true } label: {
-                        Image(systemName: "pencil").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
-                            .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                        Image(systemName: "pencil")
+                        }
+                        .buttonStyle(.dsGlass(.tinted, size: .icon))
                     .accessibilityLabel("cardio.goal.title")
                     .accessibilityIdentifier("cardio-goal-edit")
                 }

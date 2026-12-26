@@ -91,12 +91,12 @@ struct ExerciseDetailView: View {
                 .accessibilityIdentifier("exercise-ask-coach")
             }
             if model.canManage {
-                DSToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("exercise.detail.edit", systemImage: "pencil") { Task { await startEditing(model) } }
                         Button("exercise.detail.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
-                        Image(systemName: "ellipsis.circle").foregroundStyle(hasPhotoBehindBars ? .white : DSColor.accent)
+                        MenuGlyph().foregroundStyle(hasPhotoBehindBars ? .white : DSColor.accent)
                     }
                     .confirmationDialog("exercise.detail.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
                         Button("exercise.detail.delete", role: .destructive) {
@@ -110,6 +110,7 @@ struct ExerciseDetailView: View {
                     .accessibilityLabel("exercise.detail.menu")
                     .accessibilityIdentifier("exercise-detail-menu")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("exercise.detail.delete.failed", isPresented: $deleteFailed) {

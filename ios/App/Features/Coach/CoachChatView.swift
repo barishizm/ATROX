@@ -366,7 +366,7 @@ struct CoachChatView: View {
                     .lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if isOn {
-                    Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accentFill)
+                    Image(systemName: "checkmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
                         .accessibilityHidden(true)
                 }
             }
@@ -385,9 +385,8 @@ struct CoachChatView: View {
                 Text("coach.attach.think").font(DSFont.footnote.weight(.semibold))
                 Image(systemName: "xmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.textSecondary)
             }
-            .foregroundStyle(DSColor.accentFill)
             .padding(.horizontal, Spacing.sm + 2).padding(.vertical, Spacing.xs + 2)
-            .background(DSColor.accentFill.opacity(0.15), in: DSButtonShape())
+            .dsGlassChip(isOn: false)
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

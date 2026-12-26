@@ -85,17 +85,18 @@ struct PersonProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await model.load() }
         .toolbar {
-            DSToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if person.followsMe {
                         Button("social.removefollower", systemImage: "person.fill.xmark") { confirmsRemove = true }
                     }
                     Button("social.report", systemImage: "flag") { showsReport = true }
                     Button("social.block", systemImage: "hand.raised", role: .destructive) { confirmsBlock = true }
-                } label: { Image(systemName: "ellipsis") }
+                } label: { MenuGlyph() }
                     .accessibilityLabel("social.more")
                     .accessibilityIdentifier("person-menu")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .confirmationDialog("social.block.confirm", isPresented: $confirmsBlock, titleVisibility: .visible) {
             Button("social.block", role: .destructive) { Task { if await model.block() { dismiss() } } }
@@ -117,15 +118,8 @@ struct PersonProfileView: View {
                     .accessibilityHidden(true)
                 Text(actionLabel(person)).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .font(DSFont.headline)
-            .foregroundStyle(isNew ? DSColor.onAccent : DSColor.textPrimary)
-            .padding(.horizontal, Spacing.lg)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .background(isNew ? DSColor.accentFill : DSColor.surface, in: DSButtonShape())
-            .overlay { if !isNew { DSButtonShape().strokeBorder(DSColor.separator.opacity(0.6), lineWidth: 1) } }
-            .contentShape(DSButtonShape())
-        }
-        .buttonStyle(PressScaleStyle())
+            }
+            .buttonStyle(.dsGlass(isNew ? .primary : .tinted))
         .disabled(model.isBusy)
         .confirmationDialog("social.unfollow.confirm \(person.username)", isPresented: $confirmsUnfollowing, titleVisibility: .visible) {
             Button("social.unfollow", role: .destructive) { Task { await model.toggleFollow() } }

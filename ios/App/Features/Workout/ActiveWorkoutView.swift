@@ -504,17 +504,18 @@ extension ActiveWorkoutView {
             .fixedSize()
         }
         .sharedBackgroundVisibility(.hidden)
-        DSToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake)
                 Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
-            } label: { Image(systemName: "ellipsis") }
+            } label: { MenuGlyph() }
                 .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
                     Button("workout.cancel.action", role: .destructive) { discard() }
                 }
                 .accessibilityLabel("workout.more")
                 .accessibilityIdentifier("workout-more")
         }
+        .sharedBackgroundVisibility(.hidden)
         DSToolbarItem(placement: .topBarTrailing, role: .primary) {
             Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
                 .fontWeight(.semibold)

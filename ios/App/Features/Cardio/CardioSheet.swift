@@ -122,13 +122,11 @@ struct CardioSheet: View {
                         Image(systemName: item.symbol).font(DSFont.icon(.large)).frame(minHeight: 24).accessibilityHidden(true)
                         Text(item.title).font(DSFont.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
                     }
-                    .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textPrimary)
                     .padding(.horizontal, Spacing.xs)
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
+                    .dsGlassChip(isOn: isOn, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityIdentifier("cardio-kind-\(item.rawValue)")
             }

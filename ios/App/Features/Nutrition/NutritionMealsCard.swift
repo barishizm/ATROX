@@ -75,13 +75,13 @@ struct NutritionMealsGrid: View {
 
     private func addButton(_ meal: MealType) -> some View {
         Button { onAdd(meal) } label: {
-            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold)).foregroundStyle(.black)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .frame(width: 34, height: 34).background(.white, in: Circle())
-                .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleStyle())
+            Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(width: 36, height: 36).dsGlassChip(isOn: true, in: Circle())
+            .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         .accessibilityLabel(Text("\(Text("nutrition.add.more")), \(Text(meal.titleKey))"))
         .accessibilityIdentifier("nutrition-add-\(meal.rawValue)")
     }

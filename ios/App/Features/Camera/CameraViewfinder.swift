@@ -98,12 +98,12 @@ struct CameraZoomBar: View {
                         camera.setZoom(step)
                     } label: {
                         Text(verbatim: "\((isOn ? camera.zoom : step).formatted(.number.precision(.fractionLength(0...1)).locale(locale)))×")
-                            .font(DSFont.numericSmall).foregroundStyle(isOn ? .black : .white)
+                            .font(DSFont.numericSmall)
                             .frame(minWidth: HitTarget.minimum, minHeight: 36)
-                            .background(isOn ? .white : .black.opacity(0.5), in: DSButtonShape())
+                            .dsGlassChip(isOn: isOn)
                             .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            }
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
@@ -121,13 +121,21 @@ struct CameraButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemImage).font(DSFont.icon(.large)).foregroundStyle(isOn ? .black : .white)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 48, height: 48).background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(DSColor.surfaceRaised), in: DSButtonShape())
-        }
-        .buttonStyle(PressScaleStyle())
+            Image(systemName: systemImage).font(DSFont.icon(.large))
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: 48, height: 48).dsGlassChip(isOn: isOn, in: Circle())
+            }
+            .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// The label of the button that opens the photo library, beside the shutter.
+struct PhotoLibraryGlyph: View {
+    var body: some View {
+        Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large))
+            .frame(width: 48, height: 48).dsGlassChip(isOn: false, in: Circle())
     }
 }
 

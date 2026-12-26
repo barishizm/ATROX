@@ -54,11 +54,10 @@ struct NutritionPlanView: View {
 
     private func circle(_ icon: String, _ label: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(DSFont.headline).foregroundStyle(.white)
-                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                .background(.black.opacity(0.35), in: Circle())
-        }
-        .buttonStyle(PressScaleStyle())
+            Image(systemName: icon)
+            }
+            .buttonStyle(.dsGlass(.tinted, size: .icon))
+            .environment(\.colorScheme, .dark)
         .accessibilityLabel(Text(label))
         .accessibilityIdentifier(id)
     }
@@ -310,7 +309,7 @@ struct PaceDial: View {
                     }
                     Circle().fill(.white).frame(width: knob, height: knob)
                         .overlay {
-                            Image(systemName: symbol).font(DSFont.headline).foregroundStyle(DSColor.accentFill)
+                            Image(systemName: symbol).font(DSFont.headline).foregroundStyle(DSColor.accent)
                                 .contentTransition(.symbolEffect(.replace))
                         }
                         .shadow(color: DSColor.accentFill.opacity(0.7), radius: 12)

@@ -242,14 +242,10 @@ struct RecapButtons: View {
                             Image(systemName: "play.fill").font(DSFont.footnote).accessibilityHidden(true)
                             Text("recap.open \(RecapWords.title(period, locale: locale))").font(DSFont.subheadline.weight(.semibold))
                         }
-                            .foregroundStyle(DSColor.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.5)
-                            .padding(.horizontal, Spacing.sm)
-                            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background(DSColor.surfaceOverlay, in: DSButtonShape())
-                            .contentShape(DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.dsGlass(.tinted, size: .compact))
                     .accessibilityIdentifier("recap-open-\(period.kind.rawValue)")
                 }
             }

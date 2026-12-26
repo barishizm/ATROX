@@ -27,12 +27,10 @@ struct WeekdayPicker: View {
                             .frame(height: 16)
                             .accessibilityHidden(true)
                     }
-                    .foregroundStyle(isOn ? DSColor.onAccent : DSColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(isOn ? DSColor.accentFill : DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
+                    .dsGlassChip(isOn: isOn, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: WeekdayNames.full(day, locale: locale)))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityIdentifier("\(idPrefix)-\(day)")

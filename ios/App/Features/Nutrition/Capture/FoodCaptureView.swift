@@ -161,10 +161,9 @@ struct FoodCaptureView: View {
     private var photoControls: some View {
         HStack {
             PhotosPicker(selection: $libraryItem, matching: .images, preferredItemEncoding: .compatible) {
-                Image(systemName: "photo.on.rectangle").font(DSFont.icon(.large)).foregroundStyle(.white)
-                    .frame(width: 48, height: 48).background(DSColor.surfaceRaised, in: DSButtonShape())
-            }
-            .buttonStyle(PressScaleStyle()).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
+                PhotoLibraryGlyph()
+                }
+                .buttonStyle(.plain).accessibilityLabel(Text("nutrition.add.library")).accessibilityIdentifier("capture-library")
             Spacer()
             CameraShutter(isBusy: camera.isCapturing || loadsLibrary, label: "nutrition.camera.shutter") { Task { await shoot() } }
                 .disabled(camera.state != .running).opacity(camera.state == .running ? 1 : 0.4)
@@ -197,12 +196,12 @@ struct FoodCaptureView: View {
                 Label(title, systemImage: icon)
                 Text(title)
             }
-            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(isOn ? .black : .white)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: DSButtonShape())
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleStyle())
+            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(isOn ? DSColor.onGlass : DSColor.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            .background { if isOn { PickerThumb() } }
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier(mode == .photo ? "capture-mode-photo" : "capture-mode-barcode")
     }
@@ -278,11 +277,11 @@ struct FoodCaptureView: View {
                 other
             }
         }
-        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+        .buttonStyle(.dsGlass(.tinted, size: .compact))
     }
 
     private var other: some View {
-        Button("nutrition.capture.other") { scanAgain() }.frame(minHeight: HitTarget.minimum).accessibilityIdentifier("capture-other")
+        Button("nutrition.capture.other") { scanAgain() }.accessibilityIdentifier("capture-other")
     }
 
     private func addMore(_ entry: FoodEntryInput) -> some View {

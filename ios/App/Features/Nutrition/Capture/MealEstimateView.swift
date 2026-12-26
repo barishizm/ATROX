@@ -139,32 +139,31 @@ struct MealEstimateView: View {
                     Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).lineLimit(1)
                     Spacer()
                     Button("workout.undo") { withMotion(DSMotion.move) { model.putBack() } }
-                        .font(DSFont.headline).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
+                        .buttonStyle(.dsGlass(.tinted, size: .compact))
                         .accessibilityIdentifier("estimate-put-back")
                 }
                 .padding(.horizontal, Spacing.sm)
             }
             Button { addsFood = true } label: {
-                Label("nutrition.estimate.add", systemImage: "plus").font(DSFont.headline).foregroundStyle(DSColor.accent)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button).contentShape(Rectangle())
-            }
-            .buttonStyle(PressScaleStyle())
+                Label("nutrition.estimate.add", systemImage: "plus")
+                }
+                .buttonStyle(.dsGlass(.tinted))
             .accessibilityIdentifier("estimate-add")
         }
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if let notes = model.notes { Label(notes, systemImage: "info.circle") }
             if photo != nil, model.remaining != 0 {
-                Button("nutrition.estimate.correct") { correcting = true }.font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-                    .frame(minHeight: HitTarget.minimum).accessibilityIdentifier("estimate-correct")
+                Button("nutrition.estimate.correct") { correcting = true }.buttonStyle(.dsGlass(.tinted, size: .compact))
+                .accessibilityIdentifier("estimate-correct")
             }
             if let error = model.correctionError {
                 Label { Text(LocalizedStringKey(EstimateFailure.texts(for: error).message)) } icon: { Image(systemName: "exclamationmark.triangle") }
                     .foregroundStyle(DSColor.warning).accessibilityIdentifier("estimate-correct-failed")
                 if error == .consentRequired {
                     Button("nutrition.error.consent.again") { Task { await onAgreeAgain(); retry() } }
-                        .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent).frame(minHeight: HitTarget.minimum)
-                }
-            }
+                        .buttonStyle(.dsGlass(.tinted, size: .compact))
+                        }
+                        }
             if let remaining = model.remaining, let limit = model.limit { Text("nutrition.estimate.left \(remaining) \(limit)") }
             Text("nutrition.estimate.disclaimer")
         }
@@ -250,10 +249,9 @@ private struct EstimateRow: View {
                         .font(DSFont.body).padding(.horizontal, Spacing.sm).frame(minHeight: HitTarget.minimum)
                         .background(DSColor.surfaceRaised, in: DSButtonShape())
                     Button { withMotion(DSMotion.move) { model.remove(item.id) } } label: {
-                        Image(systemName: "trash").foregroundStyle(DSColor.error).frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                            .background(DSColor.surfaceRaised, in: DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                        Image(systemName: "trash")
+                        }
+                        .buttonStyle(.dsGlass(.destructive, size: .icon))
                     .accessibilityLabel(Text("nutrition.item.remove"))
                     .accessibilityIdentifier("estimate-remove")
                 }

@@ -100,14 +100,13 @@ struct RestStage: View {
             HStack(spacing: Spacing.sm) {
                 step(-RestTimerController.adjustStep, label: "−15", id: "rest-stage-minus")
                 Button { Task { await timer.skip() } } label: {
-                    Text("workout.rest.skip").font(DSFont.headline).foregroundStyle(DSColor.background)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .background(DSColor.textPrimary, in: DSButtonShape()).contentShape(DSButtonShape())
-                }
+                    Text("workout.rest.skip")
+                    }
+                    .buttonStyle(.dsGlass(.primary))
                 .accessibilityIdentifier("rest-stage-skip")
                 step(RestTimerController.adjustStep, label: "+15", id: "rest-stage-plus")
             }
-            .buttonStyle(PressScaleStyle())
+            .buttonStyle(.plain)
         }
     }
 
@@ -167,9 +166,9 @@ struct RestStage: View {
 
     private func step(_ seconds: TimeInterval, label: String, id: String) -> some View {
         Button { Task { await timer.adjust(by: seconds) } } label: {
-            Text(verbatim: label).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.button).background(DSColor.surfaceOverlay, in: DSButtonShape()).contentShape(DSButtonShape())
-        }
+            Text(verbatim: label).font(DSFont.numericMedium)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.button).dsGlassChip(isOn: false)
+            }
         .accessibilityIdentifier(id)
     }
 }

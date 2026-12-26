@@ -125,3 +125,12 @@ extension View {
         glassEffect(.regular.tint(tint).interactive(), in: shape).contentShape(shape)
     }
 }
+
+extension View {
+    /// One of a few choices, or a small round control over a picture: the thin tint at rest, the full colour when chosen.
+    /// It draws the glass and the colour of the words; the button around it stays `.plain`, the glass answers the finger.
+    public func dsGlassChip(isOn: Bool, in shape: some Shape = DSButtonShape()) -> some View {
+        foregroundStyle(isOn ? DSColor.onAccent : DSColor.onGlass)
+            .dsControlGlass(shape, tint: isOn ? DSColor.accentFill : DSColor.glassTint)
+    }
+}

@@ -562,15 +562,10 @@ private struct PlateChips: View {
                     } label: {
                         Text(verbatim: "\(PlateCalculatorView.format(plate, locale: locale)) \(symbol)")
                             .font(DSFont.numericSmall)
-                            .foregroundStyle(isOn ? DSColor.background : DSColor.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                            .background {
-                                DSButtonShape().fill(isOn ? DSColor.textPrimary : Color.clear)
-                                DSButtonShape().strokeBorder(isOn ? Color.clear : DSColor.separator, lineWidth: 1)
+                            .dsGlassChip(isOn: isOn)
                             }
-                            .contentShape(DSButtonShape())
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                     .accessibilityIdentifier("settings-plate-\(PlateCalculatorView.format(plate))")
                 }

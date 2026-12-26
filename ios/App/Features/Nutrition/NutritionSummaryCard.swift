@@ -68,9 +68,9 @@ struct NutritionSummaryCard: View {
             if model.needsHealthConnect {
                 Button { Task { await model.connectHealthEnergy() } } label: {
                     VStack(spacing: Spacing.xxs) {
-                        Image(systemName: "heart.fill").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                            .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                            .background(DSColor.surfaceRaised, in: Circle())
+                        Image(systemName: "heart.fill").font(DSFont.icon(.regular))
+                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                        .dsGlassChip(isOn: false, in: Circle())
                         Text("nutrition.summary.connect").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                             .multilineTextAlignment(.center)
                     }

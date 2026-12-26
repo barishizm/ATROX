@@ -36,7 +36,7 @@ struct WaterGoalSheet: View {
                         .accessibilityIdentifier("water-goal-total")
                     if isCustom { ruler } else if let plan = model.waterPlan { parts(plan) }
                     Toggle("nutrition.water.custom", isOn: Binding(get: { isCustom }, set: setCustom))
-                        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).tint(DSColor.accentFill)
+                        .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).tint(DSColor.accent)
                         .frame(minHeight: HitTarget.minimum)
                         .accessibilityIdentifier("water-goal-custom")
                     Text("nutrition.water.advice").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)

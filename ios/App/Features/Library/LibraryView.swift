@@ -89,13 +89,11 @@ struct LibraryView: View {
                     } label: {
                         Text(verbatim: muscle.localizedName(locale: locale))
                             .font(DSFont.subheadline.weight(.semibold))
-                            .foregroundStyle(isOn ? DSColor.background : DSColor.textPrimary)
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: HitTarget.minimum)
-                            .background(isOn ? DSColor.textPrimary : DSColor.field, in: DSButtonShape())
-                            .overlay(DSButtonShape().strokeBorder(DSColor.separator, lineWidth: isOn ? 0 : 1))
-                    }
-                    .buttonStyle(PressScaleStyle())
+                            .dsGlassChip(isOn: isOn)
+                            }
+                            .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                     .accessibilityIdentifier("library-muscle-\(muscle.rawValue)")
                 }

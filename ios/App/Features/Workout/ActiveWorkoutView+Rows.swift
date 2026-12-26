@@ -148,12 +148,11 @@ extension ActiveWorkoutView {
                 Image(systemName: "plus").accessibilityHidden(true)
                 Text("workout.set.add")
             }
-            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.accent)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.bottom, Spacing.xs)
+            }
+            .buttonStyle(.dsGlass(.tinted, size: .compact))
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
         .liveRow(leading: Self.cardInset + Spacing.md) {
             let bottom = model.joinsNext(card.id) ? 0 : Radius.lg
             Self.cardGround(bottom: bottom).overlay(alignment: .leading) { supersetBar(card, bottom: bottom) }
