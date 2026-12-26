@@ -91,7 +91,7 @@ struct ManualFoodView: View {
                 }
                 if let onDelete {
                     Section {
-                        Button("nutrition.entry.delete", role: .destructive) { delete(onDelete) }
+                        Button("nutrition.entry.delete", role: .destructive) { delete(onDelete) }.foregroundStyle(DSColor.error)
                             .disabled(saving).accessibilityIdentifier("manual-delete")
                     }
                 }

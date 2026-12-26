@@ -144,7 +144,7 @@ struct DGLineChart: UIViewRepresentable {
         points.setCircleColor(ink)
         points.drawFilledEnabled = true
         if let glow = CGGradient(
-            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.3).cgColor] as CFArray,
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.16).cgColor] as CFArray,
             locations: [0, 1]
         ) {
             points.fill = LinearGradientFill(gradient: glow, angle: 90)

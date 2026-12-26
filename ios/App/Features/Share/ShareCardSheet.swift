@@ -23,11 +23,8 @@ struct ShareCardSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    Picker("share.format", selection: $options.format) {
-                        Text("share.format.story").tag(ShareCardOptions.Format.story)
-                        Text("share.format.square").tag(ShareCardOptions.Format.square)
-                    }
-                    .pickerStyle(.segmented)
+                    CapsulePicker(items: ShareCardOptions.Format.allCases, selection: $options.format, title: Self.title) { "share-format-\($0.rawValue)" }
+                    .accessibilityLabel("share.format")
                     .padding(.horizontal, Spacing.md)
                     .accessibilityIdentifier("share-format")
                     carousel
@@ -145,6 +142,13 @@ struct ShareCardSheet: View {
             }
         }
         .dsAnimation(DSMotion.state, value: options.style)
+    }
+
+    private static func title(_ format: ShareCardOptions.Format) -> LocalizedStringKey {
+        switch format {
+        case .story: "share.format.story"
+        case .square: "share.format.square"
+        }
     }
 
     private static func title(_ style: ShareCardStyle) -> LocalizedStringKey {

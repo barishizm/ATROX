@@ -126,7 +126,7 @@ struct SharingSettingsView: View {
             }
             .workoutListRow()
             Section {
-                Button("social.turnoff", role: .destructive) { confirmsOff = true }
+                Button("social.turnoff", role: .destructive) { confirmsOff = true }.foregroundStyle(DSColor.error)
                     .confirmationDialog("social.turnoff.confirm", isPresented: $confirmsOff, titleVisibility: .visible) {
                         Button("social.turnoff", role: .destructive) { Task { await model.turnOff() } }
                     } message: { Text("social.turnoff.body") }

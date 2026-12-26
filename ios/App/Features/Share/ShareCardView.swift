@@ -211,7 +211,7 @@ private struct PosterShareCard: View {
                 Color.black
                 HStack(spacing: 0) {
                     Ellipse().fill(Color.white.opacity(0.15))
-                    Ellipse().fill(DSColor.highlightFill.opacity(0.24))
+                    Ellipse().fill(Color.white.opacity(0.07))
                 }
                 .frame(height: size.height * 0.62).blur(radius: 150)
                 AnatomyFigureView(intensities: content.muscles)
