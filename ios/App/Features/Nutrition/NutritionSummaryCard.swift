@@ -43,8 +43,11 @@ struct NutritionSummaryCard: View {
     private var ring: some View {
         CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 124 : 152)
             .padding(Spacing.sm)
-            // The ring lights the ground it stands on.
-            .background { Circle().fill(tint.opacity(colorScheme == .dark ? 0.14 : 0)).blur(radius: 48).scaleEffect(1.1).accessibilityHidden(true) }
+            // Light on the dial, gone at the ring: spread wider it was cut off in a line under the header.
+            .background {
+                EllipticalGradient(colors: [tint.opacity(colorScheme == .dark ? 0.16 : 0), tint.opacity(0)], endRadiusFraction: 0.5)
+                    .accessibilityHidden(true)
+            }
     }
 
     @ViewBuilder
