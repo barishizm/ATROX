@@ -40,7 +40,7 @@ struct RecipesView: View {
                 .padding(.horizontal, Spacing.md)
                 grid.padding(.horizontal, Spacing.md)
             }
-            .padding(.vertical, Spacing.sm)
+            .padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
         }
         .scrollIndicators(.hidden)
         .navigationDestination(item: $openID) { id in

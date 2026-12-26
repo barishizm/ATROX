@@ -127,7 +127,8 @@ struct NutritionRootView: View {
             ) { optionsMenu }
                 .padding(.horizontal, Spacing.md)
                 .padding(.top, Spacing.xs)
-                .padding(.bottom, Spacing.sm)
+                // The switch stands 12 pt from the buttons above and 12 pt from the page below.
+                .padding(.bottom, Spacing.sm + Spacing.xs)
                 .background { DSColor.background.ignoresSafeArea(edges: .top) }
         }
     }
@@ -176,7 +177,7 @@ struct NutritionRootView: View {
             }
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
-            .frame(maxHeight: .infinity)
+            .frame(maxHeight: .infinity, alignment: .top)
             let isLast = index == model.blocks.count - 1
             let target = isLast ? index - 1 : index + 1
             DiaryNextStrip(next: model.blocks[target], goesBack: isLast) { withMotion(DSMotion.move) { pageIndex = target } }
