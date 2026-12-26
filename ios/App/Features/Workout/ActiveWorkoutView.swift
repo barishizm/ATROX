@@ -447,7 +447,7 @@ extension ActiveWorkoutView {
             ForEach(model.cards) { card in
                 HStack(spacing: 3) {
                     ForEach(card.rows) { row in
-                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent : DSColor.surfaceOverlay))
+                        Capsule().fill(row.isCompleted ? DSColor.success : (row.id == nextSetId ? DSColor.accent.opacity(0.5) : DSColor.surfaceOverlay))
                     }
                 }
             }

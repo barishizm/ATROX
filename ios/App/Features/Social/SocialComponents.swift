@@ -143,6 +143,7 @@ struct SocialJoinCard: View {
                 Image(systemName: "person.2.fill")
                     .font(DSFont.icon(.regular))
                     .foregroundStyle(DSColor.accent)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .frame(width: 44, height: 44)
                     .background(DSColor.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                     .accessibilityHidden(true)

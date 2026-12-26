@@ -18,7 +18,7 @@ struct LoadedBar: View {
                 ForEach(Array(plates.enumerated()), id: \.offset) { index, weight in
                     VStack(spacing: Spacing.xs) {
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(LinearGradient(colors: [DSColor.accent, DSColor.accentFill], startPoint: .top, endPoint: .bottom))
+                            .fill(LinearGradient(colors: [DSColor.accent, DSColor.textSecondary], startPoint: .top, endPoint: .bottom))
                             .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(DSColor.surface.opacity(0.5), lineWidth: 1))
                             .frame(width: Self.plate, height: 38 + 62 * weight / heaviest)
                             .frame(height: Self.height)

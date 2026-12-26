@@ -429,7 +429,8 @@ struct CelebrationWindowInstaller: UIViewRepresentable {
         /// Follows the moment on screen from here: a hidden window never renders its SwiftUI content, so the layer
         /// itself cannot be the one to unhide it.
         private func observe() {
-            let current = withObservationTracking { container.rewards.current } onChange: { [weak self] in
+            // Moments belong to the tabs; the sign-in and the first setup never show one.
+            let current = withObservationTracking { container.root.state == .ready ? container.rewards.current : nil } onChange: { [weak self] in
                 Task { @MainActor in self?.observe() }
             }
             show(current)

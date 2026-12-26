@@ -183,7 +183,7 @@ extension ActiveWorkoutView {
         let isOpen: Bool
 
         var text: Color { isDone || isOpen ? DSColor.textPrimary : DSColor.textSecondary }
-        var box: Color { isOpen && !isDone ? DSColor.surfaceOverlay : .clear }
+        var box: Color { isOpen && !isDone ? DSColor.textPrimary.opacity(0.10) : .clear }
     }
 
     private func showPlates(_ row: ActiveWorkoutModel.SetRow) {

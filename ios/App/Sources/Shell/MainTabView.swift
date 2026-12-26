@@ -131,7 +131,6 @@ struct MainTabView: View {
             container.rewards.scheduleQuietRefresh()
             Task { await container.followNutritionTarget() }
         }
-        .background(CelebrationWindowInstaller(container: container))
         .sheet(item: Binding(get: { container.importRequest }, set: { container.importRequest = $0 })) { ImportView(file: $0.file) }
         .modifier(GuestLinkDialogs(isActive: !container.isAccountSheetOpen))
         .modifier(StaleWorkoutAlert(presenter: workoutPresenter, onWorkoutScreen: false))

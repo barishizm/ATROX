@@ -63,6 +63,8 @@ struct WelcomeView: View {
         }
         .background { OnboardingBackdrop(picture: .welcome) }
         .environment(\.colorScheme, .dark)
+        // Outside of it, so the clock knows the light appearance it has to stand out from.
+        .barsOnPhoto(true)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.clearError() }
         // A container: without it the identifier would replace the ones on the buttons inside.
@@ -168,6 +170,7 @@ struct AuthMethodsView: View {
             .accessibilityHidden(true)
         }
         .environment(\.colorScheme, .dark)
+        .barsOnPhoto(true)
         .toolbar(isRoot && onCancel == nil ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             if let onCancel {

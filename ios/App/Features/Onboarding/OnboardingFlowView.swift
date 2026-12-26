@@ -68,6 +68,8 @@ private struct OnboardingContent: View {
         .dsAnimation(DSMotion.move, value: model.isBlocked)
         .background { OnboardingBackdrop(step: model.step) }
         .environment(\.colorScheme, .dark)
+        // Outside of it, so the clock knows the light appearance it has to stand out from.
+        .barsOnPhoto(true)
         .sheet(isPresented: $isDeleting) { deletion }
         .sheet(isPresented: $showsPaywall, onDismiss: { model.leave(.program) }, content: { PaywallSheet(feature: nil) })
         .onAppear(perform: finishIfDone)
