@@ -119,17 +119,16 @@ struct NutritionRootView: View {
                 recipesTab(model)
             }
         }
-        // Pinned above the pages; they slide under a black, slightly translucent fade.
+        // Pinned above the switch, which stands still: no fade, that would lie on it, and a gap the shadow of the buttons ends in.
         .safeAreaInset(edge: .top, spacing: 0) {
             NutritionHeader(
                 title: dayTitle(model), shortTitle: shortDayTitle(model), streak: model.streak,
                 onStreak: { showsStreak = true }, onCalendar: { showsCalendar = true }
             ) { optionsMenu }
                 .padding(.horizontal, Spacing.md)
-                .padding(.vertical, Spacing.xs)
-                .background {
-                    WorkoutHeaderFade()
-                }
+                .padding(.top, Spacing.xs)
+                .padding(.bottom, Spacing.sm)
+                .background { DSColor.background.ignoresSafeArea(edges: .top) }
         }
     }
 

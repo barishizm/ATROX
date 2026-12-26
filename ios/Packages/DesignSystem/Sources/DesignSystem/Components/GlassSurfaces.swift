@@ -143,14 +143,17 @@ extension View {
 
     /// One of a few choices, or a small round control over a picture: clear glass at rest, the full white when chosen.
     /// It draws the glass and the colour of the words; the button around it stays `.plain`, the glass answers the finger.
-    public func dsGlassChip(isOn: Bool, in shape: some Shape = DSButtonShape()) -> some View {
+    /// - Parameter lifts: false where the chips stand closer than 8 pt: the shadow of one would lie on the next.
+    public func dsGlassChip(isOn: Bool, in shape: some Shape = DSButtonShape(), lifts: Bool = true) -> some View {
         foregroundStyle(isOn ? DSColor.onAccent : DSColor.onGlass)
             .glassEffect(.regular.tint(isOn ? DSColor.accentFill : nil).interactive(), in: shape)
             .contentShape(shape)
-            .dsLift(shape)
+            .dsLift(shape, isOn: lifts)
     }
 }
 
+/// Ends within 8 pt, the smallest gap between two controls: a longer one would lie on the neighbour.
+///
 /// Only what falls outside the shape: glass shows what is behind it, and a shadow under it would make it grey. (`.shadow` cannot do
 /// this, and in a glass group it falls from the words instead of the glass.)
 private struct ButtonShadow<S: Shape>: View {
@@ -160,13 +163,13 @@ private struct ButtonShadow<S: Shape>: View {
     var body: some View {
         let isDark = colorScheme == .dark
         shape.fill(Color.black.opacity(isDark ? 0.95 : 0.22))
-            .blur(radius: isDark ? 8 : 6)
-            .offset(y: isDark ? 4 : 3)
+            .blur(radius: 3.5)
+            .offset(y: 2)
             // Room for the blur, which the group would cut at the edge.
-            .padding(24)
-            .overlay { shape.padding(24).blendMode(.destinationOut) }
+            .padding(16)
+            .overlay { shape.padding(16).blendMode(.destinationOut) }
             .compositingGroup()
-            .padding(-24)
+            .padding(-16)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

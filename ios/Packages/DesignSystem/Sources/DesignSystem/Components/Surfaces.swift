@@ -20,7 +20,7 @@ extension View {
             )
     }
 
-    /// An opaque ground with the shadow of a card, for cards that paint their own.
+    /// An opaque ground with the shadow of a card (it ends within the gap to the next one), for cards that paint their own.
     public func dsCardShadow(_ ground: some ShapeStyle, in shape: some Shape) -> some View { modifier(CardShadow(ground: ground, shape: shape)) }
 }
 
@@ -31,6 +31,6 @@ private struct CardShadow<Ground: ShapeStyle, S: Shape>: ViewModifier {
 
     func body(content: Content) -> some View {
         let isDark = colorScheme == .dark
-        content.background(ground.shadow(.drop(color: .black.opacity(isDark ? 0.6 : 0.1), radius: isDark ? 9 : 8, y: isDark ? 4 : 3)), in: shape)
+        content.background(ground.shadow(.drop(color: .black.opacity(isDark ? 0.6 : 0.1), radius: 5, y: 2)), in: shape)
     }
 }

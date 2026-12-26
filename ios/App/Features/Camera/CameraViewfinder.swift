@@ -100,7 +100,7 @@ struct CameraZoomBar: View {
                         Text(verbatim: "\((isOn ? camera.zoom : step).formatted(.number.precision(.fractionLength(0...1)).locale(locale)))×")
                             .font(DSFont.numericSmall)
                             .frame(minWidth: HitTarget.minimum, minHeight: 36)
-                            .dsGlassChip(isOn: isOn)
+                            .dsGlassChip(isOn: isOn, lifts: false)
                             .frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)

@@ -28,7 +28,7 @@ struct WeekdayPicker: View {
                             .accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity, minHeight: 72)
-                    .dsGlassChip(isOn: isOn, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                    .dsGlassChip(isOn: isOn, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous), lifts: false)
                     }
                     .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: WeekdayNames.full(day, locale: locale)))
@@ -36,7 +36,7 @@ struct WeekdayPicker: View {
                 .accessibilityIdentifier("\(idPrefix)-\(day)")
             }
         }
-        .dsGlassGroup()
+        // No glass group: drawn in one pass, a clear day takes the black of a chosen neighbour into its edge.
         // Seven in a row: beyond this the names would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

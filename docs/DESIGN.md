@@ -19,6 +19,7 @@ white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the col
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
 - **Shadow**: buttons (`dsLift`, part of the glass family) and, lighter, cards (`dsSurface`, `dsCardShadow`) lie a little above the page.
   A button's shadow is cut out under the glass, which would turn grey. None for rows, the tab bar and the thumb of a switch.
+  It ends within 8 pt, so controls stand at least that far apart; closer ones (weekdays, camera zoom) pass `lifts: false`.
 - **Tab bar**: icons only, straight on the background, no card or shadow; a soft square stands behind the selected one
   (16g). On wide windows it is a raised column with names beside the pages.
 
