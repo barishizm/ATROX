@@ -148,12 +148,9 @@ private struct OnboardingContent: View {
                     model.back()
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(DSFont.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                        .background(.black.opacity(0.35), in: Circle())
-                }
-                .buttonStyle(PressScaleStyle())
+                    }
+                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .environment(\.colorScheme, .dark)
                 .opacity(model.canGoBack ? 1 : 0)
                 .disabled(!model.canGoBack)
                 .accessibilityLabel("onboarding.back")

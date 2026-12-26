@@ -242,7 +242,7 @@ struct FlickerFlame: View {
                 .font(DSFont.fitted(size))
                 .foregroundStyle(
                     lit
-                        ? AnyShapeStyle(LinearGradient(colors: [DSColor.highlight.mix(with: .white, by: 0.35), DSColor.highlight], startPoint: .top, endPoint: .bottom))
+                        ? AnyShapeStyle(LinearGradient(colors: [DSColor.highlightFill, DSColor.highlight], startPoint: .top, endPoint: .bottom))
                         : AnyShapeStyle(DSColor.textTertiary)
                 )
                 .scaleEffect(x: 1 - sway * 0.04, y: 1 + sway * 0.06, anchor: .bottom)
@@ -280,7 +280,7 @@ struct WeekDots: View {
                 let filled = isLast && animateLast ? lastFilled : active
                 VStack(spacing: 3) {
                     ZStack {
-                        Circle().fill(filled ? DSColor.highlight : DSColor.textPrimary.opacity(0.1))
+                        Circle().fill(filled ? DSColor.highlightFill : DSColor.textPrimary.opacity(0.1))
                         if filled {
                             Image(systemName: "checkmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.onHighlight)
                                 .transition(.scale.combined(with: .opacity))

@@ -71,9 +71,10 @@ private struct RecapPlayer: View {
                         .accessibilityHidden(true)
                     Spacer()
                     Button(action: close) {
-                        Image(systemName: "xmark").font(DSFont.icon(.regular, weight: .regular)).foregroundStyle(.white)
-                            .frame(width: HitTarget.minimum, height: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
-                    }
+                        Image(systemName: "xmark")
+                        }
+                        .buttonStyle(.dsGlass(.tinted, size: .icon))
+                        .environment(\.colorScheme, .dark)
                     .accessibilityLabel(Text("common.close"))
                     .accessibilityIdentifier("recap-close")
                 }

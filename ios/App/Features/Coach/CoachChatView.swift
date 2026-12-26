@@ -474,9 +474,9 @@ struct CoachChatView: View {
     private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
             .font(DSFont.icon(.small, weight: .bold))
-            .foregroundStyle(resting ? DSColor.textPrimary.opacity(0.75) : DSColor.background)
+            .foregroundStyle(resting ? DSColor.onGlass : DSColor.onAccent)
             .frame(width: Self.controlSize, height: Self.controlSize)
-            .background(Circle().fill(resting ? DSColor.accentFill.opacity(0.55) : DSColor.textPrimary).padding(Self.circleInset))
+            .background(Circle().fill(resting ? DSColor.glassTint : DSColor.accentFill).padding(Self.circleInset))
             .contentShape(Circle())
     }
 

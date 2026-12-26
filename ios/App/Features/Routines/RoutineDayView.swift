@@ -181,7 +181,7 @@ struct RoutineDayView: View {
         } header: {
             Text("summary.muscles").font(DSFont.title).foregroundStyle(DSColor.textPrimary).textCase(nil)
                 .padding(.top, Spacing.md)
-                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
+                .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.xs, bottom: Spacing.sm + 4, trailing: Spacing.xs))
         }
         .listRowInsets(EdgeInsets(top: Spacing.md, leading: Spacing.md, bottom: Spacing.md, trailing: Spacing.md))
         .workoutListRow()
@@ -200,7 +200,7 @@ struct RoutineDayView: View {
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
-        .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.xs, trailing: Spacing.xs))
+        .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.xs, bottom: Spacing.sm + 4, trailing: Spacing.xs))
     }
 
     /// A one-day program is shown (and renamed) by the program's name, the one its card carries.
@@ -341,7 +341,7 @@ struct RoutineDayView: View {
             Button { Task { await model.duplicateExercise(exercise.id) } } label: {
                 Label("routine.action.duplicate", systemImage: "plus.square.on.square")
             }
-            .tint(DSColor.accent)
+            .tint(DSColor.accentFill)
         }
         .contextMenu {
             Button { editing = exercise } label: { Label("routine.action.edit", systemImage: "slider.horizontal.3") }

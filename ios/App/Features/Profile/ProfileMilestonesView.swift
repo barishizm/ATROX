@@ -67,7 +67,7 @@ struct MilestoneRow: View {
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     }
                 }
-                MeterBar(fraction: milestone.fraction, tint: DSColor.highlight, height: 6)
+                MeterBar(fraction: milestone.fraction, tint: DSColor.highlightFill, height: 6)
             }
             ProfileChevron()
         }

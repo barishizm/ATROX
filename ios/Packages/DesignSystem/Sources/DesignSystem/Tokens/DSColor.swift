@@ -103,6 +103,14 @@ extension View {
         self
             .preferredColorScheme(preference.colorScheme)
             .tint(DSColor.accent)
+            .toggleStyle(FilledSwitch())
             .background(DSColor.background.ignoresSafeArea())
+    }
+}
+
+/// The system switch in the fill colour: the pale tone meant for words would leave the white knob without an edge.
+private struct FilledSwitch: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration).toggleStyle(.switch).tint(DSColor.accentFill)
     }
 }

@@ -85,16 +85,17 @@ struct AddSetSheet: View {
                 focus = nil
                 withMotion { pickingDate.toggle() }
             } label: {
-                Image(systemName: "calendar").frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .foregroundStyle(pickingDate ? DSColor.accent : DSColor.textPrimary)
+                Image(systemName: "calendar").font(DSFont.icon(.regular)).frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                .dsGlassChip(isOn: pickingDate, in: Circle())
+                }
+                .buttonStyle(.plain)
             .accessibilityLabel("addset.date")
             .accessibilityValue(Text(date, format: .dateTime.day().month(.abbreviated).year()))
             .accessibilityIdentifier("add-set-date")
             Button { dismiss() } label: {
-                Image(systemName: "xmark").frame(width: HitTarget.minimum, height: HitTarget.minimum)
-            }
-            .foregroundStyle(DSColor.textPrimary)
+                Image(systemName: "xmark")
+                }
+                .buttonStyle(.dsGlass(.tinted, size: .icon))
             .accessibilityLabel("addset.close")
             .accessibilityIdentifier("add-set-close")
         }

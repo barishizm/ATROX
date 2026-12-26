@@ -214,7 +214,7 @@ struct RoutineEditorView: View {
                     Button { Task { await model.duplicateDay(day.id, name: "\(day.name) 2") } } label: {
                         Label("routine.action.duplicate", systemImage: "plus.square.on.square")
                     }
-                    .tint(DSColor.accent)
+                    .tint(DSColor.accentFill)
                 }
             }
             .onMove { source, destination in Task { await model.moveDays(from: source, to: destination) } }

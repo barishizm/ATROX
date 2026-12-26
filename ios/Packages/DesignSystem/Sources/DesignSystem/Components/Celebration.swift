@@ -71,7 +71,7 @@ public struct ConfettiBurst: View {
 
     static func pieces(count: Int, seed: Int) -> [Piece] {
         var rng = SplitMix(seed: UInt64(truncatingIfNeeded: seed &* 2_654_435_761 &+ 17))
-        let colors = [DSColor.accent, DSColor.accent, DSColor.highlight, DSColor.highlight, Color.white, DSColor.accentFill]
+        let colors = [DSColor.accent, DSColor.accent, DSColor.highlightFill, DSColor.highlightFill, Color.white, DSColor.accentFill]
         return (0..<count).map { _ in
             let angle = Double.random(in: -Double.pi * 0.92 ... -Double.pi * 0.08, using: &rng)
             let speed = Double.random(in: 380...900, using: &rng)

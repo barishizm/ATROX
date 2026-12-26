@@ -89,12 +89,14 @@ struct HistoryView: View {
             VStack(spacing: Spacing.sm) {
                 HStack {
                     Button { Task { await model.shiftMonth(by: -1) } } label: { Image(systemName: "chevron.left") }
+     .buttonStyle(.dsGlass(.tinted, size: .icon))
                         .accessibilityLabel("history.month.previous")
                         .accessibilityIdentifier("history-month-previous")
                     Spacer()
                     Text(model.month, format: .dateTime.month(.wide).year()).font(DSFont.headline)
                     Spacer()
                     Button { Task { await model.shiftMonth(by: 1) } } label: { Image(systemName: "chevron.right") }
+     .buttonStyle(.dsGlass(.tinted, size: .icon))
                         .disabled(!model.canShowNextMonth)
                         .accessibilityLabel("history.month.next")
                         .accessibilityIdentifier("history-month-next")

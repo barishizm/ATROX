@@ -53,11 +53,8 @@ struct RecipeCookingView: View {
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(DSFont.icon(.regular, weight: .bold))
-                        .foregroundStyle(DSColor.textPrimary)
-                        .frame(width: 40, height: 40)
-                        .dsControlGlass(Circle())
-                }
+                    }
+                    .buttonStyle(.dsGlass(.tinted, size: .icon))
                 .accessibilityLabel(Text("nutrition.recipes.cook.close"))
                 .accessibilityIdentifier("recipe-cooking-close")
             }

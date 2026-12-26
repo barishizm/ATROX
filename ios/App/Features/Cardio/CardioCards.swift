@@ -104,10 +104,9 @@ private struct RunningCardioView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
                 Button { confirmsDiscard = true } label: {
-                    Image(systemName: "xmark").font(DSFont.icon(.regular)).foregroundStyle(DSColor.textSecondary)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                    Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.dsGlass(.tinted, size: .icon))
                 .accessibilityLabel("cardio.discard")
                 .accessibilityIdentifier("cardio-discard")
             }
