@@ -1,69 +1,127 @@
 import SwiftUI
 
-private struct GlassSurfacesKey: EnvironmentKey {
-    static let defaultValue = false
+// Liquid Glass belongs to what is pressed, never to a card, a row or a page (docs/DESIGN.md, Buttons). One family: the main
+// action is `.primary`, filled with the action colour; everything else is the same colour as a thin tint.
+
+/// How a button of the family looks: what it does and how much room it takes.
+public struct DSGlassButtonStyle: PrimitiveButtonStyle {
+    public enum Role: Sendable {
+        /// The one thing to do next on a screen: the system's prominent glass, filled.
+        case primary
+        /// Every other action.
+        case tinted
+        /// Ends or deletes something.
+        case destructive
+    }
+
+    public enum Size: Sendable {
+        /// A whole line, `HitTarget.button` high.
+        case full
+        /// As wide as its words, 44 pt high.
+        case compact
+        /// A symbol alone in a circle.
+        case icon
+    }
+
+    private let role: Role
+    private let size: Size
+
+    public init(_ role: Role, size: Size = .full) {
+        self.role = role
+        self.size = size
+    }
+
+    private var border: ButtonBorderShape {
+        switch size {
+        case .full: .roundedRectangle(radius: Radius.button)
+        case .compact: .roundedRectangle(radius: HitTarget.minimum * DSButtonShape.cornerRatio)
+        case .icon: .circle
+        }
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        if role == .primary {
+            Button(role: configuration.role, action: configuration.trigger) {
+                configuration.label.modifier(GlassLabel(size: size, systemInset: true)).foregroundStyle(DSColor.onAccent)
+            }
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(border)
+            .controlSize(.regular)
+            .tint(DSColor.accentFill)
+        } else {
+            Button(role: configuration.role, action: configuration.trigger) { configuration.label }
+                .buttonStyle(TintedGlass(isDestructive: role == .destructive, size: size))
+        }
+    }
 }
 
-extension EnvironmentValues {
-    /// When true, DesignSystem buttons, cards and selectable cards draw as Liquid Glass instead of opaque surfaces.
-    /// Set it on a screen that sits over a photo or illustration (e.g. onboarding), never on plain app chrome.
-    public var dsGlassSurfaces: Bool {
-        get { self[GlassSurfacesKey.self] }
-        set { self[GlassSurfacesKey.self] = newValue }
+extension PrimitiveButtonStyle where Self == DSGlassButtonStyle {
+    /// `.buttonStyle(.dsGlass(.primary))`; see `DSGlassButtonStyle`.
+    public static func dsGlass(_ role: DSGlassButtonStyle.Role, size: DSGlassButtonStyle.Size = .full) -> DSGlassButtonStyle {
+        DSGlassButtonStyle(role, size: size)
+    }
+}
+
+private struct TintedGlass: ButtonStyle {
+    let isDestructive: Bool
+    let size: DSGlassButtonStyle.Size
+    @Environment(\.isEnabled) private var isEnabled
+
+    private var tint: Color { isDestructive ? DSColor.glassTintError : DSColor.glassTint }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let label = configuration.label
+            .modifier(GlassLabel(size: size, systemInset: false))
+            .foregroundStyle(isDestructive ? DSColor.error : DSColor.onGlass)
+        Group {
+            if size == .icon {
+                label.dsControlGlass(Circle(), tint: tint)
+            } else {
+                label.dsControlGlass(DSButtonShape(), tint: tint)
+            }
+        }
+        .opacity(isEnabled ? 1 : 0.45)
+    }
+}
+
+/// Type and room of the words, the same for both looks. The system's prominent style adds an inset of its own.
+private struct GlassLabel: ViewModifier {
+    /// What `.glassProminent` puts around a label at the regular control size.
+    static let system = EdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 12)
+
+    let size: DSGlassButtonStyle.Size
+    let systemInset: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var font: Font {
+        switch size {
+        case .full: DSFont.headline
+        case .compact: DSFont.subheadline.weight(.semibold)
+        case .icon: DSFont.icon(.regular)
+        }
+    }
+
+    func body(content: Content) -> some View {
+        let height = size == .full ? HitTarget.button : HitTarget.minimum
+        // The largest text needs the room for its words.
+        let side: CGFloat = size == .icon ? 0 : (size == .full && !typeSize.isAccessibilitySize ? Spacing.lg : Spacing.md)
+        let inset = systemInset ? Self.system : EdgeInsets()
+        content
+            .font(font)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, typeSize.isAccessibilitySize && size != .icon ? Spacing.sm : 0)
+            .padding(.horizontal, max(side - inset.leading, 0))
+            .frame(
+                minWidth: size == .icon ? height - inset.leading - inset.trailing : nil,
+                maxWidth: size == .full ? .infinity : nil,
+                minHeight: height - inset.top - inset.bottom
+            )
     }
 }
 
 extension View {
-    /// Draws DesignSystem controls below as Liquid Glass; see `EnvironmentValues.dsGlassSurfaces`.
-    public func dsGlassSurfaces(_ enabled: Bool = true) -> some View {
-        environment(\.dsGlassSurfaces, enabled)
-    }
-
-    /// The surface of a custom control (a capsule switch, a chip): Liquid Glass where `dsGlassSurfaces` is on, else
-    /// the flat look of the 2026-12-14 design: the `surface` fill and a hairline, no blur and no shadow.
-    public func dsChromeSurface<S: InsettableShape>(_ shape: S, interactive: Bool = false) -> some View {
-        modifier(ChromeSurface(shape: shape, interactive: interactive))
-    }
-
-    /// Fill of a custom control, with an optional tint for a selected or focused state: Liquid Glass where
-    /// `dsGlassSurfaces` is on (over a photo), else the flat surface with a hairline.
-    public func dsGlassFill(_ tint: Color? = nil, cornerRadius: CGFloat = Radius.md, interactive: Bool = false) -> some View {
-        modifier(TintedSurface(tint: tint, shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous), interactive: interactive))
+    /// The tinted glass itself, for a control that draws its own label (a menu, a round counter). Never for a card.
+    public func dsControlGlass(_ shape: some Shape, tint: Color = DSColor.glassTint) -> some View {
+        glassEffect(.regular.tint(tint).interactive(), in: shape).contentShape(shape)
     }
 }
-
-private struct TintedSurface: ViewModifier {
-    let tint: Color?
-    let shape: RoundedRectangle
-    let interactive: Bool
-    @Environment(\.dsGlassSurfaces) private var glass
-
-    func body(content: Content) -> some View {
-        if glass {
-            let effect = Glass.regular.tint(tint ?? dsGlassDim)
-            content.glassEffect(interactive ? effect.interactive() : effect, in: shape)
-        } else {
-            content
-                .background { if let tint { shape.fill(tint) } }
-                .background(DSColor.surface, in: shape)
-                .overlay(shape.strokeBorder(tint ?? DSColor.separator.opacity(0.6), lineWidth: 1))
-        }
-    }
-}
-
-private struct ChromeSurface<S: InsettableShape>: ViewModifier {
-    let shape: S
-    let interactive: Bool
-    @Environment(\.dsGlassSurfaces) private var glass
-
-    func body(content: Content) -> some View {
-        if glass {
-            content.glassEffect(interactive ? Glass.regular.tint(dsGlassDim).interactive() : Glass.regular.tint(dsGlassDim), in: shape)
-        } else {
-            content.dsSurface(shape)
-        }
-    }
-}
-
-/// The darker tint every glass surface over a photo gets, so text on it stays readable.
-public let dsGlassDim = Color.black.opacity(0.4)

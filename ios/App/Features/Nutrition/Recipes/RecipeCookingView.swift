@@ -56,7 +56,7 @@ struct RecipeCookingView: View {
                         .font(DSFont.icon(.regular, weight: .bold))
                         .foregroundStyle(DSColor.textPrimary)
                         .frame(width: 40, height: 40)
-                        .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
+                        .dsControlGlass(Circle())
                 }
                 .accessibilityLabel(Text("nutrition.recipes.cook.close"))
                 .accessibilityIdentifier("recipe-cooking-close")

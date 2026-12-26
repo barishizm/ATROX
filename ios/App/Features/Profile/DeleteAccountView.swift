@@ -63,7 +63,7 @@ struct DeleteAccountView: View {
                 .focused($fieldFocused)
                 .padding(.horizontal, Spacing.md)
                 .frame(minHeight: HitTarget.button)
-                .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .accessibilityLabel(Text("account.delete.confirm.field"))
                 .accessibilityIdentifier("delete-confirm-field")
             if account.deleteFailed {

@@ -2,8 +2,8 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The seven days of this week as seven tall pills. The picked day is white, a trained one apricot with a tick, a planned one
-/// carries a blue dot. One tap shows that day in the picture above.
+/// The seven days of this week as seven tall pills. The picked day is white, a trained one brass with a tick, a planned one
+/// carries a dot in the action colour. One tap shows that day in the picture above.
 struct WeekStrip: View {
     let week: WorkoutWeek
     let selected: Int?

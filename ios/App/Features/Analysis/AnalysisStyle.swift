@@ -57,10 +57,10 @@ struct ChipMenu<Items: View>: View {
                 Image(systemName: "chevron.up.chevron.down").font(DSFont.icon(.tiny)).accessibilityHidden(true)
             }
             .font(DSFont.footnote.weight(.semibold))
-            .foregroundStyle(DSColor.textPrimary)
-            .padding(.horizontal, Spacing.sm)
+            .foregroundStyle(DSColor.onGlass)
+            .padding(.horizontal, Spacing.sm + Spacing.xxs)
             .frame(minHeight: 32)
-            .dsChromeSurface(DSButtonShape(), interactive: true)
+            .dsControlGlass(DSButtonShape())
             .frame(minHeight: HitTarget.minimum)
             .contentShape(Rectangle())
         }

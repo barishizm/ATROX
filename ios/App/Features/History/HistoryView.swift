@@ -179,7 +179,7 @@ struct HistoryView: View {
                     .accessibilityIdentifier("history-undo")
             }
             .padding(Spacing.md)
-            .dsChromeSurface(Capsule())
+            .dsSurface(Capsule())
             .padding(Spacing.md)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: pending.id) {

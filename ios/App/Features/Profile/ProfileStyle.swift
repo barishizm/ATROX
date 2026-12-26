@@ -3,7 +3,7 @@ import StrengthKit
 import SwiftUI
 
 // The Profile tab lives in the Workout tab's world (`workoutScreen()`): black ground, flat cards,
-// numbers first. Apricot (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
+// numbers first. Brass (`highlight`) marks what the user earned (streak, milestones reached). These are the pieces
 // only the Profile screens use; the shared ones come from WorkoutStyle and AnalysisStyle.
 
 /// A block of rows separated by hairlines; the rows bring their own padding.
@@ -14,7 +14,7 @@ struct ProfileGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 

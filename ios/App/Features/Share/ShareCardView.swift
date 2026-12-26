@@ -60,7 +60,7 @@ private struct NightShareCard: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.05, green: 0.05, blue: 0.07), Color(red: 0.11, green: 0.09, blue: 0.10)],
+                colors: [DSColor.nightGround, DSColor.nightSurface],
                 startPoint: .top, endPoint: .bottom
             )
             RadialGradient(

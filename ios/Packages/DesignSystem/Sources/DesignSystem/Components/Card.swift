@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Content container on the `surface` layer. Opaque (no glass) — glass is reserved for chrome.
+/// Content container on the `surface` layer. Never glass: that is for controls.
 public struct Card<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
-    @Environment(\.dsGlassSurfaces) private var glass
 
     public init(padding: CGFloat = Spacing.md, @ViewBuilder content: () -> Content) {
         self.padding = padding
@@ -13,14 +12,10 @@ public struct Card<Content: View>: View {
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-        let padded = content
+        content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-        if glass {
-            padded.glassEffect(Glass.regular.tint(dsGlassDim), in: shape)
-        } else {
-            padded.dsSurface(shape)
-        }
+            .dsSurface(shape)
     }
 }
 

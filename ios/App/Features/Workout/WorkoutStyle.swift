@@ -3,13 +3,12 @@ import DesignSystem
 import SwiftUI
 
 // One world for the whole app (docs/00-KARARLAR.md 16b): a black ground, hairlines and space, numbers first.
-// The brand blue is for actions; apricot (`highlight`) only marks what the user did (trained days, records).
+// Pine is for actions; brass (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
     /// The app's ground: plain black (a light grey in the light appearance), DesignSystem cards and buttons drawn flat.
     func workoutScreen() -> some View {
         self
-            .dsGlassSurfaces(false)
             .scrollContentBackground(.hidden)
             .background(DSColor.background.ignoresSafeArea())
     }
@@ -80,7 +79,7 @@ struct AdaptiveRow<Content: View>: View {
     }
 }
 
-/// Title on the left, plain icon controls on the right; every tab root with a date or a name uses it.
+/// Title on the left, round glass controls on the right; every tab root with a date or a name uses it.
 struct WorkoutHeader<Controls: View>: View {
     let title: Text
     /// Used when `title` does not fit on one line.
@@ -98,15 +97,20 @@ struct WorkoutHeader<Controls: View>: View {
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.sm)
-            HStack(spacing: Spacing.xs) { controls() }
-                .font(DSFont.icon(.large))
-                .foregroundStyle(DSColor.textPrimary)
+            GlassEffectContainer(spacing: Spacing.xs) {
+                HStack(spacing: Spacing.sm) { controls() }
+            }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 }
 
-/// Two or three choices in a button-shaped track with a white thumb.
+/// What marks the chosen side of a switch: the tinted glass of the buttons, on a track that is no glass itself.
+struct PickerThumb: View {
+    var body: some View { Color.clear.dsControlGlass(DSButtonShape()) }
+}
+
+/// Two or three choices in a button-shaped track with a glass thumb.
 struct CapsulePicker<Item: Hashable & Identifiable>: View {
     let items: [Item]
     @Binding var selection: Item
@@ -122,10 +126,10 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
                     Text(title(item)).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .padding(.horizontal, Spacing.xs)
-                        .foregroundStyle(selected ? DSColor.background : DSColor.textPrimary)
+                        .foregroundStyle(selected ? DSColor.onGlass : DSColor.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
-                            if selected { DSButtonShape().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill) }
+                            if selected { PickerThumb().matchedGeometryEffect(id: "pill", in: pill) }
                         }
                         .contentShape(DSButtonShape())
                 }
@@ -135,13 +139,13 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
             }
         }
         .padding(Spacing.xxs)
-        .dsChromeSurface(DSButtonShape())
+        .dsSurface(DSButtonShape())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
     }
 }
 
-/// The one filled action of a Workout block: brand blue, in the button shape.
+/// The one filled action of a Workout block.
 struct WorkoutActionButton: View {
     let title: Text
     var systemImage: String?
@@ -175,18 +179,12 @@ struct WorkoutActionButton: View {
                 }
                 title.lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.6)
             }
-            .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
-            .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg)
-            .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .dsAccentSurface(DSButtonShape())
-            .contentShape(DSButtonShape())
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.dsGlass(.primary))
     }
 }
 
-/// A quiet outlined button for the second action next to a `WorkoutActionButton`.
+/// The thinly tinted button for the second action next to a `WorkoutActionButton`.
 struct WorkoutQuietButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
@@ -199,11 +197,11 @@ struct WorkoutQuietButton: View {
         } label: {
             WorkoutQuietLabel(title: title, systemImage: systemImage)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.dsGlass(.tinted))
     }
 }
 
-/// The face of `WorkoutQuietButton`, for navigation links.
+/// The words of `WorkoutQuietButton`, for navigation links; they take `.buttonStyle(.dsGlass(.tinted))`.
 struct WorkoutQuietLabel: View {
     let title: LocalizedStringKey
     var systemImage: String?
@@ -214,12 +212,15 @@ struct WorkoutQuietLabel: View {
             if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
             Text(title).lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.6)
         }
-        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-        .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg)
-        .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
-        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-        .dsChromeSurface(DSButtonShape(), interactive: true)
-        .contentShape(DSButtonShape())
+    }
+}
+
+/// The round "…" that opens a menu, the same glass as an icon button.
+struct MenuGlyph: View {
+    var body: some View {
+        Image(systemName: "ellipsis").font(DSFont.icon(.regular)).foregroundStyle(DSColor.onGlass)
+            .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+            .dsControlGlass(Circle())
     }
 }
 

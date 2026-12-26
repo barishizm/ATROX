@@ -82,12 +82,8 @@ struct CoachConsentView: View {
             }
             Button { decide { await model.accept() } } label: {
                 ConsentButtonLabel(title: "coach.consent.accept", isSaving: model.isSaving)
-                    .font(DSFont.headline).foregroundStyle(DSColor.onAccent)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .dsAccentSurface(DSButtonShape())
-                    .contentShape(DSButtonShape())
             }
-            .buttonStyle(PressScaleStyle())
+            .buttonStyle(.dsGlass(.primary))
             .accessibilityIdentifier("coach-consent-accept")
             Button { decide { await model.decline() } } label: {
                 Text("coach.consent.decline").frame(maxWidth: .infinity, minHeight: HitTarget.minimum).contentShape(Rectangle())

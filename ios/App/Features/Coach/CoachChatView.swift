@@ -556,8 +556,8 @@ struct CoachChatView: View {
                     .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             }
             if isFree {
-                Button { showsPaywall = true } label: { Text("coach.quota.upgrade").frame(maxWidth: .infinity, minHeight: HitTarget.minimum - Spacing.sm) }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill).accessibilityIdentifier("coach-upgrade")
+                Button { showsPaywall = true } label: { Text("coach.quota.upgrade") }
+                    .buttonStyle(.dsGlass(.primary)).accessibilityIdentifier("coach-upgrade")
             }
         }
         .padding(Spacing.md)
@@ -673,14 +673,14 @@ struct CoachChatView: View {
                     Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.bordered).buttonBorderShape(.dsButton).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.dsGlass(.tinted, size: .compact)).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {
                     // The app has the consent but the server does not (for example it never synced): agree again and
                     // the message that failed goes out again.
                     Button("coach.consent.again") { model.reconsentAndResend() }
-                        .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton)
+                        .buttonStyle(.dsGlass(.primary, size: .compact))
                         .accessibilityIdentifier("coach-consent-again")
                 }
             }

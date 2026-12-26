@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// A DGCharts line chart laid out like Apple Health's measurement charts: a thin purple line with a hollow ring on
+/// A DGCharts line chart laid out like Apple Health's measurement charts: a thin line in the action colour with a hollow ring on
 /// every point, a framed plot with solid value lines and dashed date lines,
 /// the values on the right and the dates under the dashed lines. The line comes in from the left edge when there is
 /// a point before the window. Touching the chart draws a line through the nearest point and moves `selection` to

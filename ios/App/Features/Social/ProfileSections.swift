@@ -77,10 +77,10 @@ struct ProfileSections: View {
                         Image(systemName: Self.symbol(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                         Text(Self.audience(section.level(in: ownProfile), isPrivate: ownProfile.isPrivate))
                     }
-                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
-                    .padding(.horizontal, Spacing.sm)
-                    .frame(minHeight: 28)
-                    .dsChromeSurface(DSButtonShape(), interactive: true)
+                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.onGlass)
+                    .padding(.horizontal, Spacing.sm + Spacing.xxs)
+                    .frame(minHeight: 32)
+                    .dsControlGlass(DSButtonShape())
                     .frame(minHeight: HitTarget.minimum)
                     .contentShape(Rectangle())
                 }
@@ -129,7 +129,7 @@ private struct GroupedRows<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -137,7 +137,7 @@ private struct EmptySection: View {
     var body: some View {
         Text("social.section.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 }
 
@@ -146,7 +146,7 @@ private struct LockedRow: View {
         Label("social.section.locked", systemImage: "lock.fill")
             .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading).padding(Spacing.md)
-            .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .screenIdentifier("section-locked")
     }
 }
@@ -172,7 +172,7 @@ private struct StatsStrip: View {
         }
         .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity)
-        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("profile-stats")
     }
@@ -327,7 +327,7 @@ private struct BodyWeightBlock: View {
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 

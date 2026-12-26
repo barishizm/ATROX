@@ -74,7 +74,7 @@ struct RankChip: View {
             }
             .padding(5)
             .frame(width: size, height: size)
-            .dsChromeSurface(Circle(), interactive: true)
+            .dsControlGlass(Circle())
         }
         .buttonStyle(.plain)
         .symbolEffect(.bounce, value: snapshot.ledger.total)

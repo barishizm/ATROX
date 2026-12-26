@@ -107,19 +107,15 @@ struct ProfileRootView: View {
             if container.social != nil {
                 NavigationLink(value: ProfileRoute.findPeople) {
                     Image(systemName: "person.badge.plus")
-                        .frame(minWidth: 28, minHeight: HitTarget.minimum)
-                        .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(.tinted, size: .icon))
                 .accessibilityLabel(Text("social.find"))
                 .accessibilityIdentifier("profile-find")
             }
             NavigationLink(value: ProfileRoute.settings) {
                 Image(systemName: "gearshape")
-                    .frame(minWidth: 28, minHeight: HitTarget.minimum)
-                    .contentShape(Rectangle().inset(by: -(HitTarget.minimum - 28) / 2))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.dsGlass(.tinted, size: .icon))
             .accessibilityLabel(Text("profile.row.settings"))
             .accessibilityIdentifier("profile-settings")
         }
@@ -207,14 +203,9 @@ struct ProfileRootView: View {
                     .accessibilityIdentifier("profile-edit-social")
                 ShareLink(item: FindPeopleView.invitation(for: profile.username, locale: locale)) {
                     Label("social.invite", systemImage: "square.and.arrow.up")
-                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .padding(.horizontal, Spacing.lg)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .dsChromeSurface(DSButtonShape(), interactive: true)
-                        .contentShape(DSButtonShape())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(.tinted))
                 .accessibilityIdentifier("profile-invite")
             }
         } else if let social {

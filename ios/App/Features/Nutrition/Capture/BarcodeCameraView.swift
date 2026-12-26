@@ -31,7 +31,7 @@ struct BarcodeCameraView: View {
                 TextField("nutrition.barcode.number", text: $typedCode).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("barcode-number")
                 Button("nutrition.barcode.find") { model.type(typedCode) }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.dsButton).tint(DSColor.accentFill)
+                    .buttonStyle(.dsGlass(.primary, size: .compact))
                     .disabled(ProductCode.normalized(typedCode) == nil).accessibilityIdentifier("barcode-find")
             }
             Spacer(minLength: 0)

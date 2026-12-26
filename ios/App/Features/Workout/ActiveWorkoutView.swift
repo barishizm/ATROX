@@ -194,13 +194,8 @@ struct ActiveWorkoutView: View {
                         Image(systemName: "plus").accessibilityHidden(true)
                         Text("workout.exercise.add")
                     }
-                    .font(DSFont.headline).foregroundStyle(model.cards.isEmpty ? DSColor.onAccent : DSColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .background(model.cards.isEmpty ? DSColor.accentFill : .clear, in: DSButtonShape())
-                    .overlay(DSButtonShape().strokeBorder(model.cards.isEmpty ? .clear : DSColor.separator, lineWidth: 1))
-                    .contentShape(DSButtonShape())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(model.cards.isEmpty ? .primary : .tinted))
                 .liveRow()
                 .accessibilityIdentifier("workout-add-exercise")
             }
@@ -448,7 +443,7 @@ extension ActiveWorkoutView {
 
     // MARK: Toolbar
 
-    /// One mark per set, grouped by exercise: green when done, blue for the one to do now.
+    /// One mark per set, grouped by exercise: green when done, the action colour for the one to do now.
     private var progressLine: some View {
         HStack(spacing: Spacing.sm) {
             ForEach(model.cards) { card in

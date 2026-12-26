@@ -27,7 +27,6 @@ struct NutritionPlanView: View {
             if flow.step != .movement { footer }
         }
         .background { OnboardingBackdrop(picture: .rack, extraDim: flow.step == .plan ? 0.86 : 0.35) }
-        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $typing) {
             TypedTargetView(model: model, start: flow.plan.values, input: flow.input, beforeSaving: { await flow.keepWeight(on: model) }) { onClose() }

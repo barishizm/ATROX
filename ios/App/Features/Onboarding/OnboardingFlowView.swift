@@ -67,7 +67,6 @@ private struct OnboardingContent: View {
         .dsAnimation(DSMotion.move, value: model.step)
         .dsAnimation(DSMotion.move, value: model.isBlocked)
         .background { OnboardingBackdrop(step: model.step) }
-        .dsGlassSurfaces(false)
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $isDeleting) { deletion }
         .sheet(isPresented: $showsPaywall, onDismiss: { model.leave(.program) }, content: { PaywallSheet(feature: nil) })

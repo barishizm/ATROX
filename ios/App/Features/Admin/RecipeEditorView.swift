@@ -245,7 +245,7 @@ extension Image {
         font(.footnote.weight(.bold))
             .foregroundStyle(.white)
             .frame(width: 36, height: 36)
-            .dsGlassFill(cornerRadius: Radius.lg, interactive: true)
+            .dsControlGlass(Circle())
     }
 }
 

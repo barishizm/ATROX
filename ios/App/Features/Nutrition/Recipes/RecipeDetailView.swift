@@ -160,7 +160,7 @@ struct RecipeDetailView: View {
         // Four figures share one line.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.vertical, Spacing.md)
-        .dsGlassFill(cornerRadius: Radius.lg)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityIdentifier("recipe-facts")
     }
 
@@ -256,7 +256,7 @@ struct RecipeDetailView: View {
                 }
             }
             .padding(.horizontal, Spacing.md)
-            .dsGlassFill(cornerRadius: Radius.lg)
+            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
     }
 
@@ -272,7 +272,7 @@ struct RecipeDetailView: View {
             servingsButton("plus", label: "nutrition.recipes.servings.more", enabled: servings < 12) { servings += 1 }
         }
         .padding(Spacing.xxs)
-        .dsGlassFill(cornerRadius: Radius.lg)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipe-servings")
     }
@@ -305,13 +305,8 @@ struct RecipeDetailView: View {
                     cooking = true
                 } label: {
                     Label("nutrition.recipes.cook.start", systemImage: "play.fill")
-                        .font(DSFont.subheadline.weight(.semibold))
-                        .foregroundStyle(DSColor.onAccent)
-                        .padding(.horizontal, Spacing.md)
-                        .frame(minHeight: 36)
-                        .background(DSColor.accentFill, in: DSButtonShape())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(.primary, size: .compact))
                 .disabled(text.steps.isEmpty)
                 .accessibilityIdentifier("recipe-cook-start")
             }

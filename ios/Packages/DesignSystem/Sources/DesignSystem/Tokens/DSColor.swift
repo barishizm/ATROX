@@ -7,18 +7,21 @@ import AppKit
 #endif
 
 extension Color {
-    /// Dynamic color resolving to `light` or `dark` with the current appearance.
-    init(light: RGB, dark: RGB) {
+    /// Dynamic color resolving to `light` or `dark` with the current appearance. With "Increase Contrast" on it takes the
+    /// second pair, where one is given.
+    init(light: RGB, dark: RGB, highContrast: (light: RGB, dark: RGB)? = nil, alpha: (light: Double, dark: Double) = (1, 1)) {
         #if canImport(UIKit)
         self = Color(uiColor: UIColor { traits in
-            let v = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: v.r, green: v.g, blue: v.b, alpha: 1)
+            let isDark = traits.userInterfaceStyle == .dark
+            let strong = traits.accessibilityContrast == .high ? highContrast : nil
+            let v = isDark ? strong?.dark ?? dark : strong?.light ?? light
+            return UIColor(red: v.r, green: v.g, blue: v.b, alpha: isDark ? alpha.dark : alpha.light)
         })
         #else
         self = Color(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let v = isDark ? dark : light
-            return NSColor(srgbRed: v.r, green: v.g, blue: v.b, alpha: 1)
+            return NSColor(srgbRed: v.r, green: v.g, blue: v.b, alpha: isDark ? alpha.dark : alpha.light)
         })
         #endif
     }
@@ -26,8 +29,16 @@ extension Color {
 
 /// Semantic color tokens (adapt to light/dark automatically). Never use raw hex in features.
 public enum DSColor {
-    private static func pair(_ keyPath: KeyPath<Palette, RGB>) -> Color {
+    static func pair(_ keyPath: KeyPath<Palette, RGB>) -> Color {
         Color(light: Palette.light[keyPath: keyPath], dark: Palette.dark[keyPath: keyPath])
+    }
+
+    /// For words and thin lines: with "Increase Contrast" on they move `share` of the way to the main text colour.
+    private static func pair(_ keyPath: KeyPath<Palette, RGB>, contrast share: Double) -> Color {
+        let light = Palette.light[keyPath: keyPath], dark = Palette.dark[keyPath: keyPath]
+        return Color(light: light, dark: dark, highContrast: (
+            Palette.light.textPrimary.blended(over: light, alpha: share), Palette.dark.textPrimary.blended(over: dark, alpha: share)
+        ))
     }
 
     // Backgrounds
@@ -38,19 +49,30 @@ public enum DSColor {
     /// A field to type in, straight on the background: raised in the dark appearance, white in the light one, where
     /// `surfaceRaised` can hardly be told from the ground.
     public static let field = Color(light: Palette.light.surface, dark: Palette.dark.surfaceRaised)
-    public static let separator = pair(\.separator)
+    public static let separator = pair(\.separator, contrast: 0.3)
     // Text
     public static let textPrimary = pair(\.textPrimary)
-    public static let textSecondary = pair(\.textSecondary)
-    public static let textTertiary = pair(\.textTertiary)
-    // Brand blue: `accent` for text/icons/strokes, `accentFill` for fills with `onAccent` on top.
-    public static let accent = pair(\.accent)
+    public static let textSecondary = pair(\.textSecondary, contrast: 0.6)
+    public static let textTertiary = pair(\.textTertiary, contrast: 0.6)
+    // Action: `accent` for text/icons/strokes, `accentFill` for fills with `onAccent` on top.
+    public static let accent = pair(\.accent, contrast: 0.35)
     public static let accentFill = pair(\.accentFill)
     public static let onAccent = pair(\.onAccent)
-    // Brand orange: `highlight` for text/icons, `highlightFill` for fills with `onHighlight` on top.
+    // Earned: `highlight` for text/icons, `highlightFill` for fills with `onHighlight` on top.
     public static let highlight = pair(\.highlight)
     public static let highlightFill = pair(\.highlightFill)
     public static let onHighlight = pair(\.onHighlight)
+    /// Tint of the glass under every button that is not the main one: the action colour, thin enough to let the page through.
+    public static let glassTint = Color(light: Palette.light.accentFill, dark: Palette.dark.accentFill, alpha: (0.16, 0.42))
+    /// The same for something that is deleted or ended.
+    public static let glassTintError = Color(light: Palette.light.error, dark: Palette.dark.error, alpha: (0.14, 0.26))
+    /// Words on that glass.
+    public static let onGlass = Color(light: Palette.light.accent, dark: Palette.dark.textPrimary, highContrast: (Palette.light.textPrimary, Palette.dark.textPrimary))
+    /// The night ground in either appearance: share cards and other pictures that are always dark.
+    public static let nightGround = Color(light: Palette.dark.background, dark: Palette.dark.background)
+    public static let nightSurface = Color(light: Palette.dark.surfaceRaised, dark: Palette.dark.surfaceRaised)
+    /// Multiplied over the technique pictures: a cool, slightly green light, like the app's own photographs.
+    public static let photoGrade = Color(light: RGB(hex: 0xD6EBE4), dark: RGB(hex: 0xD6EBE4))
     // Status
     public static let success = pair(\.success)
     public static let warning = pair(\.warning)

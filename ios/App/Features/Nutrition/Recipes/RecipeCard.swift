@@ -37,7 +37,7 @@ struct RecipeCard: View {
             .padding(.bottom, Spacing.xxs)
         }
         .padding(Spacing.sm)
-        .dsGlassFill(cornerRadius: Radius.lg)
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     private var featuredBody: some View {

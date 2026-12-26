@@ -325,7 +325,6 @@ struct LibraryFilterSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .dsGlassSurfaces(false)
             .navigationTitle("library.filter.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

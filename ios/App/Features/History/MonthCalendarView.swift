@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// One month as a grid; days with a workout carry an apricot dot, as in the Workout tab's week strip.
+/// One month as a grid; days with a workout carry a brass dot, as in the Workout tab's week strip.
 struct MonthCalendarView: View {
     let month: Date
     let trainedDays: Set<Int>

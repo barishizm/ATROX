@@ -183,13 +183,9 @@ struct ShareCardSheet: View {
                 ShareLink(
                     item: ShareCardFile(png: png), preview: SharePreview(Text("share.title"), image: Image(uiImage: image))
                 ) {
-                    Label("share.action", systemImage: "square.and.arrow.up").font(DSFont.headline)
-                        .foregroundStyle(DSColor.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                        .dsAccentSurface(DSButtonShape())
-                        .contentShape(DSButtonShape())
+                    Label("share.action", systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.dsGlass(.primary))
                 .accessibilityIdentifier("share-link")
                 .simultaneousGesture(TapGesture().onEnded { AppAnalytics.shared.send(.shareCompleted(target: .shareSheet)) })
                 if InstagramStories.isAvailable {

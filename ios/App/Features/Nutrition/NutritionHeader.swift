@@ -35,31 +35,30 @@ struct NutritionHeader<Options: View>: View {
             }
             .font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             Spacer(minLength: Spacing.sm)
-            HStack(spacing: Spacing.md) {
+            GlassEffectContainer(spacing: Spacing.xs) { HStack(spacing: Spacing.sm) {
                 Button(action: onStreak) {
                     HStack(spacing: Spacing.xxs) {
                         Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
                         Text(verbatim: "\(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                     }
-                    .frame(minHeight: HitTarget.minimum)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.dsGlass(.tinted, size: .compact))
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
-                Button(action: onCalendar) { Image(systemName: "calendar").font(DSFont.icon(.large)).frame(minWidth: 36, minHeight: HitTarget.minimum) }
+                Button(action: onCalendar) { Image(systemName: "calendar") }
+                    .buttonStyle(.dsGlass(.tinted, size: .icon))
                     .accessibilityLabel(Text("nutrition.calendar.open"))
                     .accessibilityIdentifier("nutrition-calendar")
                 options()
-            }
+            } }
             .foregroundStyle(DSColor.textPrimary)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 }
 
-/// Diary | Recipes switch under the header, drawn in the button shape with a neutral thumb, so it sits with every block colour.
+/// Diary | Recipes switch under the header, drawn in the button shape with the same glass thumb as every other switch.
 struct NutritionTabPicker: View {
     @Binding var selection: NutritionTab
     @Namespace private var pill
@@ -70,11 +69,11 @@ struct NutritionTabPicker: View {
                 Button { withMotion(DSMotion.move) { selection = tab } } label: {
                     Text(tab.titleKey).font(DSFont.headline).lineLimit(1).minimumScaleFactor(0.6)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .foregroundStyle(selection == tab ? DSColor.background : DSColor.textPrimary)
+                        .foregroundStyle(selection == tab ? DSColor.onGlass : DSColor.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                         .background {
                             if selection == tab {
-                                DSButtonShape().fill(DSColor.textPrimary).matchedGeometryEffect(id: "pill", in: pill)
+                                PickerThumb().matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
                         .contentShape(DSButtonShape())
@@ -85,7 +84,7 @@ struct NutritionTabPicker: View {
             }
         }
         .padding(Spacing.xxs)
-        .dsChromeSurface(DSButtonShape())
+        .dsSurface(DSButtonShape())
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")

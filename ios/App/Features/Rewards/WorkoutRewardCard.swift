@@ -32,7 +32,7 @@ struct WorkoutRewardCard: View {
             Spacer(minLength: 0)
         }
         .padding(Spacing.md)
-        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("summary-reward")
         .onScrollVisibilityChange(threshold: 0.5) { visible in

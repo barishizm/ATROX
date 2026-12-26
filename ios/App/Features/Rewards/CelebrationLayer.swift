@@ -228,7 +228,7 @@ private struct StreakCard: View {
     }
 }
 
-/// An apricot flame that never quite sits still.
+/// A brass flame that never quite sits still.
 struct FlickerFlame: View {
     var size: CGFloat = 18
     var lit = true
@@ -242,7 +242,7 @@ struct FlickerFlame: View {
                 .font(DSFont.fitted(size))
                 .foregroundStyle(
                     lit
-                        ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 0.8, blue: 0.45), DSColor.highlight], startPoint: .top, endPoint: .bottom))
+                        ? AnyShapeStyle(LinearGradient(colors: [DSColor.highlight.mix(with: .white, by: 0.35), DSColor.highlight], startPoint: .top, endPoint: .bottom))
                         : AnyShapeStyle(DSColor.textTertiary)
                 )
                 .scaleEffect(x: 1 - sway * 0.04, y: 1 + sway * 0.06, anchor: .bottom)

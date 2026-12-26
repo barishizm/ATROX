@@ -68,15 +68,9 @@ struct FollowButton: View {
             if person.iFollow == .following { confirmsUnfollow = true } else { action() }
         } label: {
             Text(label)
-                .font(DSFont.subheadline.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, Spacing.xs)
-                .frame(minHeight: 28)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(person.iFollow == .none ? DSColor.accentFill : DSColor.surfaceOverlay)
-        .foregroundStyle(person.iFollow == .none ? DSColor.onAccent : DSColor.textPrimary)
-        .buttonBorderShape(.dsButton)
+        .buttonStyle(.dsGlass(person.iFollow == .none ? .primary : .tinted, size: .compact))
         .disabled(isBusy)
         .confirmationDialog(
             Text("social.unfollow.confirm \(person.username)"), isPresented: $confirmsUnfollow, titleVisibility: .visible
@@ -163,7 +157,7 @@ struct SocialJoinCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
-        .dsChromeSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .sheet(isPresented: $showsForm) { NavigationStack { SocialProfileForm(model: model, isNew: true) } }
         .accessibilityIdentifier("social-off")
     }

@@ -1,60 +1,5 @@
 import SwiftUI
 
-struct DSButtonStyle: ButtonStyle {
-    enum Kind { case primary, secondary }
-    let kind: Kind
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.dsGlassSurfaces) private var glass
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// The largest text needs the room for its words.
-    private var inset: CGFloat { typeSize.isAccessibilitySize ? Spacing.sm : Spacing.lg }
-
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = DSButtonShape()
-        if glass {
-            configuration.label
-                .font(DSFont.headline)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                .padding(.horizontal, inset)
-                .foregroundStyle(kind == .primary ? DSColor.onAccent : Color.white)
-                .glassEffect(
-                    kind == .primary ? Glass.regular.tint(DSColor.accentFill).interactive() : Glass.regular.tint(dsGlassDim).interactive(),
-                    in: shape
-                )
-                .opacity(isEnabled ? 1 : 0.45)
-                .contentShape(shape)
-        } else {
-            plain(configuration, shape: shape)
-        }
-    }
-
-    private func plain(_ configuration: Configuration, shape: DSButtonShape) -> some View {
-        configuration.label
-            .font(DSFont.headline)
-            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-            .padding(.horizontal, inset)
-            .foregroundStyle(kind == .primary ? DSColor.onAccent : DSColor.textPrimary)
-            .modifier(ButtonGround(isPrimary: kind == .primary, shape: shape))
-            .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .brightness(configuration.isPressed ? -0.05 : 0)
-            .dsAnimation(DSMotion.press, value: configuration.isPressed)
-            .contentShape(shape)
-    }
-}
-
-private struct ButtonGround: ViewModifier {
-    let isPrimary: Bool
-    let shape: DSButtonShape
-
-    func body(content: Content) -> some View {
-        if isPrimary { content.dsAccentSurface(shape) } else { content.dsSurface(shape) }
-    }
-}
-
 private struct ButtonLabel: View {
     let title: Text
     let systemImage: String?
@@ -72,10 +17,11 @@ private struct ButtonLabel: View {
             }
             title
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Main call-to-action: filled with the single accent color. One per screen section.
+/// Main call-to-action: glass filled with the action colour. One per screen section.
 public struct PrimaryButton: View {
     private let title: Text
     private let systemImage: String?
@@ -101,12 +47,12 @@ public struct PrimaryButton: View {
         } label: {
             ButtonLabel(title: title, systemImage: systemImage, isLoading: isLoading)
         }
-        .buttonStyle(DSButtonStyle(kind: .primary))
+        .buttonStyle(.dsGlass(.primary))
         .disabled(isLoading)
     }
 }
 
-/// Secondary action: neutral raised surface with a hairline border.
+/// Any other action: the same glass with a thin tint.
 public struct SecondaryButton: View {
     private let title: Text
     private let systemImage: String?
@@ -157,7 +103,7 @@ public struct SecondaryButton: View {
         } label: {
             ButtonLabel(title: title, systemImage: systemImage, icon: icon, isLoading: isLoading)
         }
-        .buttonStyle(DSButtonStyle(kind: .secondary))
+        .buttonStyle(.dsGlass(.tinted))
         .disabled(isLoading)
     }
 }

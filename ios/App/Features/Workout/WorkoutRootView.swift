@@ -179,17 +179,15 @@ struct WorkoutRootView: View {
                     Image(systemName: "calendar")
                 }
             }
-            .padding(.horizontal, Spacing.sm)
-            .frame(minHeight: HitTarget.minimum)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.dsGlass(.tinted, size: streak > 0 ? .compact : .icon))
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
         .accessibilityHint(streak > 0 ? Text("weekly.title") : Text(verbatim: ""))
         .accessibilityIdentifier("workout-streak")
         Button { router.push(.history) } label: {
-            Image(systemName: "clock.arrow.circlepath").frame(minWidth: 40, minHeight: HitTarget.minimum).contentShape(Rectangle())
+            Image(systemName: "clock.arrow.circlepath")
         }
+        .buttonStyle(.dsGlass(.tinted, size: .icon))
         .accessibilityLabel(Text("history.title"))
         .accessibilityIdentifier("workout-history")
         Menu {
@@ -199,7 +197,7 @@ struct WorkoutRootView: View {
             Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
             Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
         } label: {
-            Image(systemName: "ellipsis").frame(minWidth: 40, minHeight: HitTarget.minimum, alignment: .trailing).contentShape(Rectangle())
+            MenuGlyph()
         }
         .accessibilityLabel(Text("workout.more"))
         .accessibilityIdentifier("workout-menu")
@@ -367,10 +365,7 @@ struct WorkoutRootView: View {
                 Label("routine.action.delete", systemImage: "trash")
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(DSFont.icon(.regular)).foregroundStyle(.white)
-                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                .background(.black.opacity(0.35), in: Circle())
+            MenuGlyph()
         }
         .accessibilityLabel("routine.action.more")
         .accessibilityIdentifier("program-menu-\(routine.name)")
@@ -421,7 +416,7 @@ struct WorkoutRootView: View {
                 .accessibilityIdentifier("routine-undo-delete")
         }
         .padding(Spacing.md)
-        .dsChromeSurface(Capsule())
+        .dsSurface(Capsule())
         .padding(.horizontal, Spacing.md)
         .task(id: model.lastDeleted?.id) {
             try? await Task.sleep(for: .seconds(6))

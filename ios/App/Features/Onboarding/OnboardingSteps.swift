@@ -57,7 +57,7 @@ struct BirthDateStepView: View {
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
-                .dsGlassFill(cornerRadius: Radius.lg)
+                .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .accessibilityIdentifier("onboarding-birth-date")
             }
         }

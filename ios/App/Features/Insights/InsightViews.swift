@@ -41,13 +41,8 @@ struct InsightCardView: View {
                         Text(verbatim: item.actionTitle).lineLimit(1).minimumScaleFactor(0.8)
                         Image(systemName: "arrow.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
                     }
-                    .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                    .padding(.horizontal, Spacing.md)
-                    .frame(minHeight: HitTarget.minimum)
-                    .dsChromeSurface(DSButtonShape(), interactive: true)
-                    .contentShape(DSButtonShape())
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.dsGlass(.tinted, size: .compact))
                 .accessibilityIdentifier("insight-action")
             }
         }

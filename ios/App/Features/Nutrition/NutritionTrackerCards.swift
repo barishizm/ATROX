@@ -114,7 +114,7 @@ struct WaterCard: View {
             if model.waterMl > 0 {
                 Button { Task { await model.removeWater(); announceTotal() } } label: {
                     Image(systemName: "arrow.uturn.backward").font(DSFont.icon(.regular)).foregroundStyle(DSColor.textPrimary)
-                        .frame(width: 34, height: 34).dsChromeSurface(Circle(), interactive: true)
+                        .frame(width: 34, height: 34).dsControlGlass(Circle())
                         .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 }
                 .padding(Spacing.xxs)

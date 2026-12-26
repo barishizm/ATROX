@@ -285,7 +285,7 @@ private extension View {
     func buttonGround(_ shape: some Shape) -> some View { modifier(ButtonGround(shape: shape)) }
 }
 
-/// The blue of a button. A tinted or clear Home Screen turns every full colour into white, and the white word on it would be
+/// The full colour of a button. A tinted or clear Home Screen turns every full colour into white, and the white word on it would be
 /// gone; there the ground is only a veil.
 private struct ButtonGround<S: Shape>: ViewModifier {
     let shape: S
@@ -338,15 +338,15 @@ struct WeeklyGoalWidget: Widget {
     }
 }
 
-/// The two lights of the app's stage, blue and apricot, on black.
+/// The two lights of the app's stage, pine and brass, on its night ground.
 private struct NightLight: View {
     var glow = LiveStyle.accentFill.opacity(0.55)
 
     var body: some View {
         ZStack {
-            Color(red: 0.03, green: 0.035, blue: 0.05)
+            LiveStyle.night
             RadialGradient(colors: [glow, .clear], center: UnitPoint(x: 0.9, y: 0.9), startRadius: 0, endRadius: 150)
-            RadialGradient(colors: [Color(red: 0.94, green: 0.56, blue: 0.29).opacity(0.16), .clear], center: .topLeading, startRadius: 0, endRadius: 130)
+            RadialGradient(colors: [LiveStyle.highlight.opacity(0.14), .clear], center: .topLeading, startRadius: 0, endRadius: 130)
         }
     }
 }
@@ -402,7 +402,7 @@ struct WeeklyGoalView: View {
             Text("widget.weekly.workouts").font(DSFont.footnote.weight(.medium)).opacity(0.7)
             Spacer(minLength: 0)
             Text("widget.weekly.streak \(snapshot.streakWeeks)").font(DSFont.footnote.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(LiveStyle.level(4)).lineLimit(2)
+                .foregroundStyle(LiveStyle.highlight).lineLimit(2)
                 .frame(maxWidth: 62, alignment: .leading)
                 .opacity(snapshot.streakWeeks > 0 ? 1 : 0)
             WeekSegments(done: entry.weeklyDone, goal: snapshot.weeklyGoal).padding(.top, 8)
