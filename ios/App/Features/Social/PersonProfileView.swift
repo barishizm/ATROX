@@ -119,7 +119,7 @@ struct PersonProfileView: View {
                 Text(actionLabel(person)).lineLimit(1).minimumScaleFactor(0.8)
             }
             }
-            .buttonStyle(.dsGlass(isNew ? .primary : .tinted))
+            .buttonStyle(.dsGlass(isNew ? .primary : .clear))
         .disabled(model.isBusy)
         .confirmationDialog("social.unfollow.confirm \(person.username)", isPresented: $confirmsUnfollowing, titleVisibility: .visible) {
             Button("social.unfollow", role: .destructive) { Task { await model.toggleFollow() } }

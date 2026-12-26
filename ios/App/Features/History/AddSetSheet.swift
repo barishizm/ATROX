@@ -95,7 +95,7 @@ struct AddSetSheet: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .icon))
+                .buttonStyle(.dsGlass(.clear, size: .icon))
             .accessibilityLabel("addset.close")
             .accessibilityIdentifier("add-set-close")
         }

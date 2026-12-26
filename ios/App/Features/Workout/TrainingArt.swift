@@ -272,6 +272,7 @@ struct PhotoCard: View {
                 Text(badge).font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.onAccent)
                     .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                     .background(DSColor.accentFill, in: Capsule())
+                        .environment(\.colorScheme, .dark)
             }
             Spacer(minLength: 0)
             Text(verbatim: title).font(titleFont).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)

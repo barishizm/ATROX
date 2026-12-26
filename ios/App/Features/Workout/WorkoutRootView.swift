@@ -180,14 +180,14 @@ struct WorkoutRootView: View {
                 }
             }
         }
-        .buttonStyle(.dsGlass(.tinted, size: streak > 0 ? .compact : .icon))
+        .buttonStyle(.dsGlass(.clear, size: streak > 0 ? .compact : .icon))
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
         .accessibilityHint(streak > 0 ? Text("weekly.title") : Text(verbatim: ""))
         .accessibilityIdentifier("workout-streak")
         Button { router.push(.history) } label: {
             Image(systemName: "clock.arrow.circlepath")
         }
-        .buttonStyle(.dsGlass(.tinted, size: .icon))
+        .buttonStyle(.dsGlass(.clear, size: .icon))
         .accessibilityLabel(Text("history.title"))
         .accessibilityIdentifier("workout-history")
         Menu {

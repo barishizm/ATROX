@@ -73,7 +73,7 @@ private struct RecapPlayer: View {
                     Button(action: close) {
                         Image(systemName: "xmark")
                         }
-                        .buttonStyle(.dsGlass(.tinted, size: .icon))
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
                         .environment(\.colorScheme, .dark)
                     .accessibilityLabel(Text("common.close"))
                     .accessibilityIdentifier("recap-close")
@@ -246,7 +246,7 @@ struct RecapButtons: View {
                             .lineLimit(1).minimumScaleFactor(0.5)
                             .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.dsGlass(.tinted, size: .compact))
+                            .buttonStyle(.dsGlass(.clear, size: .compact))
                     .accessibilityIdentifier("recap-open-\(period.kind.rawValue)")
                 }
             }

@@ -52,6 +52,7 @@ struct WorkoutLiveActivity: Widget {
 enum LiveStyle {
     static let accent = Color(Palette.dark.accent)
     static let accentFill = Color(Palette.dark.accentFill)
+    static let onAccent = Color(Palette.dark.onAccent)
     static let highlight = Color(Palette.dark.highlight)
     static let background = Color(Palette.dark.surface)
     static let night = Color(Palette.dark.background)
@@ -163,7 +164,7 @@ private struct CompleteButton: View {
 
     var body: some View {
         Button(intent: CompleteSetIntent(setId: setId)) {
-            Label("liveactivity.complete", systemImage: "checkmark").frame(maxWidth: .infinity)
+            Label("liveactivity.complete", systemImage: "checkmark").foregroundStyle(LiveStyle.onAccent).frame(maxWidth: .infinity)
         }
         .tint(LiveStyle.accentFill)
         .buttonStyle(.borderedProminent)

@@ -62,17 +62,17 @@ public enum DSColor {
     public static let highlight = pair(\.highlight)
     public static let highlightFill = pair(\.highlightFill)
     public static let onHighlight = pair(\.onHighlight)
-    /// Tint of the glass under every button that is not the main one: the action colour, thin enough to let the page through.
-    public static let glassTint = Color(light: Palette.light.accentFill, dark: Palette.dark.accentFill, alpha: (0.16, 0.42))
-    /// The same for something that is deleted or ended.
-    public static let glassTintError = Color(light: Palette.light.error, dark: Palette.dark.error, alpha: (0.14, 0.26))
-    /// Words on that glass.
-    public static let onGlass = Color(light: Palette.light.accent, dark: Palette.dark.textPrimary, highContrast: (Palette.light.textPrimary, Palette.dark.textPrimary))
+    /// Words on the glass of a button. The glass itself carries no colour.
+    public static let onGlass = pair(\.textPrimary)
+    /// Behind the white symbol of a swipe action that deletes nothing.
+    public static let swipeAction = Color(light: Palette.light.textTertiary, dark: Palette.dark.surfaceOverlay)
+    /// A switch that is on. Its knob is white, so on the dark ground the track is a mid grey instead of the white of the action.
+    static let switchOn = Color(light: Palette.light.accentFill, dark: Palette.dark.textTertiary)
     /// The night ground in either appearance: share cards and other pictures that are always dark.
     public static let nightGround = Color(light: Palette.dark.background, dark: Palette.dark.background)
     public static let nightSurface = Color(light: Palette.dark.surfaceRaised, dark: Palette.dark.surfaceRaised)
-    /// Multiplied over the technique pictures: a cool, slightly green light, like the app's own photographs.
-    public static let photoGrade = Color(light: RGB(hex: 0xD6EBE4), dark: RGB(hex: 0xD6EBE4))
+    /// Multiplied over the technique pictures: a cool light, like the app's own photographs.
+    public static let photoGrade = Color(light: RGB(hex: 0xDDE2EC), dark: RGB(hex: 0xDDE2EC))
     // Status
     public static let success = pair(\.success)
     public static let warning = pair(\.warning)
@@ -108,9 +108,9 @@ extension View {
     }
 }
 
-/// The system switch in the fill colour: the pale tone meant for words would leave the white knob without an edge.
+/// The system switch without a hue; see `DSColor.switchOn`.
 private struct FilledSwitch: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Toggle(configuration).toggleStyle(.switch).tint(DSColor.accentFill)
+        Toggle(configuration).toggleStyle(.switch).tint(DSColor.switchOn)
     }
 }

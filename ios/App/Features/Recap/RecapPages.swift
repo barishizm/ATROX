@@ -81,7 +81,7 @@ struct RecapPageView: View {
         GeometryReader { proxy in
             ZStack {
                 Color.black
-                Ellipse().fill(DSColor.accentFill.opacity(0.4)).frame(width: proxy.size.width * 1.1, height: proxy.size.height * 0.4)
+                Ellipse().fill(Color.white.opacity(0.14)).frame(width: proxy.size.width * 1.1, height: proxy.size.height * 0.4)
                     .blur(radius: 110).offset(x: -proxy.size.width * 0.3, y: -proxy.size.height * 0.3)
                 Ellipse().fill(DSColor.highlightFill.opacity(0.2)).frame(width: proxy.size.width * 0.8, height: proxy.size.height * 0.3)
                     .blur(radius: 110).offset(x: proxy.size.width * 0.4, y: proxy.size.height * 0.05)

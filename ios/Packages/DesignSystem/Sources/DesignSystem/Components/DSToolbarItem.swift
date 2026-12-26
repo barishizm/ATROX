@@ -1,17 +1,17 @@
 import SwiftUI
 
 /// A bar button of the glass family. The system draws the glass, so it keeps its size, its spacing and the morph between
-/// screens; the family only gives it the colour: filled for the action that finishes the screen, a thin tint for the rest.
+/// screens; only the action that finishes the screen is filled.
 public struct DSToolbarItem<Content: View>: ToolbarContent {
     public enum Role: Sendable {
-        case primary, tinted
+        case primary, clear
     }
 
     private let placement: ToolbarItemPlacement
     private let role: Role
     private let content: Content
 
-    public init(placement: ToolbarItemPlacement = .automatic, role: Role = .tinted, @ViewBuilder content: () -> Content) {
+    public init(placement: ToolbarItemPlacement = .automatic, role: Role = .clear, @ViewBuilder content: () -> Content) {
         self.placement = placement
         self.role = role
         self.content = content()
@@ -19,22 +19,22 @@ public struct DSToolbarItem<Content: View>: ToolbarContent {
 
     public var body: some ToolbarContent {
         ToolbarItem(placement: placement) {
-            content
-                .menuStyle(.button)
-                .buttonStyle(BarGlass(isPrimary: role == .primary))
+            if role == .primary {
+                content.buttonStyle(BarFill())
+            } else {
+                content.tint(DSColor.onGlass)
+            }
         }
     }
 }
 
-/// The system's prominent glass paints its label white; the thin tint needs the words in the colour of the family.
-private struct BarGlass: PrimitiveButtonStyle {
-    let isPrimary: Bool
-
+/// The filled action. The system paints the label of its prominent glass white, which is lost on a white fill.
+private struct BarFill: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
-            configuration.label.foregroundStyle(isPrimary ? DSColor.onAccent : DSColor.onGlass)
+            configuration.label.foregroundStyle(DSColor.onAccent)
         }
         .buttonStyle(.glassProminent)
-        .tint(isPrimary ? DSColor.accentFill : DSColor.glassTint)
+        .tint(DSColor.accentFill)
     }
 }

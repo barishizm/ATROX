@@ -195,7 +195,7 @@ struct ActiveWorkoutView: View {
                         Text("workout.exercise.add")
                     }
                 }
-                .buttonStyle(.dsGlass(model.cards.isEmpty ? .primary : .tinted))
+                .buttonStyle(.dsGlass(model.cards.isEmpty ? .primary : .clear))
                 .liveRow()
                 .accessibilityIdentifier("workout-add-exercise")
             }
@@ -441,7 +441,7 @@ extension ActiveWorkoutView {
 
     // MARK: Toolbar
 
-    /// One mark per set, grouped by exercise: green when done, the action colour for the one to do now.
+    /// One mark per set, grouped by exercise: full when done, half lit for the one to do now.
     private var progressLine: some View {
         HStack(spacing: Spacing.sm) {
             ForEach(model.cards) { card in

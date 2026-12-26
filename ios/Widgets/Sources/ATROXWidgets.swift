@@ -292,7 +292,8 @@ private struct ButtonGround<S: Shape>: ViewModifier {
     @Environment(\.widgetRenderingMode) private var mode
 
     func body(content: Content) -> some View {
-        content.background(mode == .fullColor ? LiveStyle.accentFill : .white.opacity(0.22), in: shape)
+        content.foregroundStyle(mode == .fullColor ? LiveStyle.onAccent : .white)
+            .background(mode == .fullColor ? LiveStyle.accentFill : .white.opacity(0.22), in: shape)
     }
 }
 
@@ -338,9 +339,9 @@ struct WeeklyGoalWidget: Widget {
     }
 }
 
-/// The two lights of the app's stage, pine and brass, on its night ground.
+/// The two lights of the app's stage, white and brass, on its night ground.
 private struct NightLight: View {
-    var glow = LiveStyle.accentFill.opacity(0.55)
+    var glow = Color.white.opacity(0.14)
 
     var body: some View {
         ZStack {

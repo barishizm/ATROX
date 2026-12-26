@@ -120,7 +120,7 @@ struct SharingSettingsView: View {
                 ForEach(model.blocked) { person in
                     HStack {
                         PersonRow(person: person)
-                        Button("social.unblock") { Task { await model.unblock(person) } }.buttonStyle(.dsGlass(.tinted, size: .compact))
+                        Button("social.unblock") { Task { await model.unblock(person) } }.buttonStyle(.dsGlass(.clear, size: .compact))
                     }
                 }
             }

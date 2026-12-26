@@ -16,7 +16,7 @@ struct CardioSection: View {
                     NavigationLink(value: WorkoutRoute.cardio) {
                         Text("cardio.all")
                         }
-                        .buttonStyle(.dsGlass(.tinted, size: .compact))
+                        .buttonStyle(.dsGlass(.clear, size: .compact))
                     .accessibilityIdentifier("cardio-all")
                 }
             }
@@ -51,7 +51,7 @@ struct CardioSection: View {
                     Button { editsGoal = true } label: {
                         Image(systemName: "pencil")
                         }
-                        .buttonStyle(.dsGlass(.tinted, size: .icon))
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
                     .accessibilityLabel("cardio.goal.title")
                     .accessibilityIdentifier("cardio-goal-edit")
                 }
@@ -106,7 +106,7 @@ private struct RunningCardioView: View {
                 Button { confirmsDiscard = true } label: {
                     Image(systemName: "xmark")
                     }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel("cardio.discard")
                 .accessibilityIdentifier("cardio-discard")
             }

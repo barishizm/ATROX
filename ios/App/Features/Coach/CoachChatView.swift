@@ -470,13 +470,13 @@ struct CoachChatView: View {
         }
     }
 
-    /// `resting`: nothing to send yet. A soft tint of the accent, not a faded white, so the button still reads as send.
+    /// `resting`: nothing to send yet.
     private func filledGlyph(_ name: String, resting: Bool = false) -> some View {
         Image(systemName: name)
             .font(DSFont.icon(.small, weight: .bold))
             .foregroundStyle(resting ? DSColor.onGlass : DSColor.onAccent)
             .frame(width: Self.controlSize, height: Self.controlSize)
-            .background(Circle().fill(resting ? DSColor.glassTint : DSColor.accentFill).padding(Self.circleInset))
+            .background(Circle().fill(resting ? DSColor.surfaceOverlay : DSColor.accentFill).padding(Self.circleInset))
             .contentShape(Circle())
     }
 
@@ -667,7 +667,7 @@ struct CoachChatView: View {
                     Text(LocalizedStringKey(CoachAnnouncements.key(for: error))).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: 0)
                     if error.isRetryable {
-                        Button("coach.retry") { model.retry() }.buttonStyle(.dsGlass(.tinted, size: .compact)).accessibilityIdentifier("coach-retry")
+                        Button("coach.retry") { model.retry() }.buttonStyle(.dsGlass(.clear, size: .compact)).accessibilityIdentifier("coach-retry")
                     }
                 }
                 if case .consentRequired = error, model.canReconsent {

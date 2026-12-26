@@ -56,7 +56,7 @@ struct NutritionPlanView: View {
         Button(action: action) {
             Image(systemName: icon)
             }
-            .buttonStyle(.dsGlass(.tinted, size: .icon))
+            .buttonStyle(.dsGlass(.clear, size: .icon))
             .environment(\.colorScheme, .dark)
         .accessibilityLabel(Text(label))
         .accessibilityIdentifier(id)
@@ -309,10 +309,10 @@ struct PaceDial: View {
                     }
                     Circle().fill(.white).frame(width: knob, height: knob)
                         .overlay {
-                            Image(systemName: symbol).font(DSFont.headline).foregroundStyle(DSColor.accent)
+                            Image(systemName: symbol).font(DSFont.headline).foregroundStyle(.black)
                                 .contentTransition(.symbolEffect(.replace))
                         }
-                        .shadow(color: DSColor.accentFill.opacity(0.7), radius: 12)
+                        .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
                         .offset(x: x)
                 }
                 .frame(maxHeight: .infinity)
@@ -454,9 +454,9 @@ struct EnergyBreakdown: View {
 
         var color: Color {
             switch self {
-            case .resting: DSColor.accentFill
-            case .everyday: DSColor.accent
-            case .training: DSColor.success
+            case .resting: DSColor.nutritionFat
+            case .everyday: DSColor.nutritionProtein
+            case .training: DSColor.nutritionWater
             case .learned: DSColor.highlightFill
             case .goal: DSColor.textPrimary
             }

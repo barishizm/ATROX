@@ -51,7 +51,7 @@ struct GoalsSection: View {
                 Button { edited = Edited(exerciseId: nil) } label: {
                     Image(systemName: "plus")
                     }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel(Text("goal.set"))
                 .accessibilityIdentifier("goal-add")
             }
@@ -139,7 +139,7 @@ struct GoalCard: View {
             Button { showsPaywall = true } label: {
                 Label("goal.outlook.locked", systemImage: "lock.fill")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityValue(Text(verbatim: ""))
             .accessibilityIdentifier("goal-outlook-locked")
             .id(date)

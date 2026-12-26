@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The ring that logs a set. Done: the green runs out from its middle and the check is written into it.
+/// The ring that logs a set. Done: the white runs out from its middle and the check is written into it.
 struct SetCheck: View {
     let isDone: Bool
     /// The set to do now.

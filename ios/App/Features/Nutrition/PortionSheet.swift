@@ -172,7 +172,7 @@ struct FoodUndoBar: View {
             } label: {
                 Text("workout.undo")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("food-undo")
         }
         .padding(.horizontal, Spacing.md)

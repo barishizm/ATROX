@@ -196,7 +196,7 @@ struct RoutineDayView: View {
             Button { picking = true } label: {
                 Label("routine.day.addExercises", systemImage: "plus").labelStyle(.titleAndIcon)
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("routine-add-exercise")
         }
         .textCase(nil)
@@ -341,7 +341,7 @@ struct RoutineDayView: View {
             Button { Task { await model.duplicateExercise(exercise.id) } } label: {
                 Label("routine.action.duplicate", systemImage: "plus.square.on.square")
             }
-            .tint(DSColor.accentFill)
+            .tint(DSColor.swipeAction)
         }
         .contextMenu {
             Button { editing = exercise } label: { Label("routine.action.edit", systemImage: "slider.horizontal.3") }

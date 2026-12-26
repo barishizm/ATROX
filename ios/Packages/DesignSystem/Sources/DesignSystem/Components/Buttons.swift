@@ -103,7 +103,7 @@ public struct SecondaryButton: View {
         } label: {
             ButtonLabel(title: title, systemImage: systemImage, icon: icon, isLoading: isLoading)
         }
-        .buttonStyle(.dsGlass(.tinted))
+        .buttonStyle(.dsGlass(.clear))
         .disabled(isLoading)
     }
 }

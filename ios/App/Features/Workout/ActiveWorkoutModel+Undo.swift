@@ -50,7 +50,7 @@ struct WorkoutUndoBar: View {
             Button { Task { await model.undoRemoval() } } label: {
                 Text("workout.undo")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("workout-undo")
         }
         .padding(.horizontal, Spacing.md)

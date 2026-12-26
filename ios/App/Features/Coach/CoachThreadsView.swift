@@ -32,7 +32,7 @@ struct CoachThreadsView: View {
                                     newTitle = thread.title ?? ""
                                     renaming = thread
                                 } label: { Label("coach.threads.rename", systemImage: "pencil") }
-                                    .tint(DSColor.accentFill)
+                                    .tint(DSColor.swipeAction)
                             }
                             .accessibilityIdentifier("coach-thread-row")
                     }

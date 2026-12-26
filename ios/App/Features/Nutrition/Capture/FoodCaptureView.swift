@@ -277,7 +277,7 @@ struct FoodCaptureView: View {
                 other
             }
         }
-        .buttonStyle(.dsGlass(.tinted, size: .compact))
+        .buttonStyle(.dsGlass(.clear, size: .compact))
     }
 
     private var other: some View {

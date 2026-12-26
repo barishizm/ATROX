@@ -149,7 +149,7 @@ private struct OnboardingContent: View {
                 } label: {
                     Image(systemName: "chevron.left")
                     }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                     .environment(\.colorScheme, .dark)
                 .opacity(model.canGoBack ? 1 : 0)
                 .disabled(!model.canGoBack)

@@ -43,7 +43,7 @@ struct OverallShareButton: View {
             reference: ShareLocalized.reference(population, locale: locale), name: nil, bodyweight: nil
         ))
         .labelStyle(.iconOnly)
-        .buttonStyle(.dsGlass(.tinted, size: .icon))
+        .buttonStyle(.dsGlass(.clear, size: .icon))
     }
 }
 
@@ -58,7 +58,7 @@ struct RecordShareButton: View {
         let label = ShareLocalized.string(Self.key(kind), locale: locale)
         ShareCardButton(content: .record(exercise: exercise, kindLabel: label, value: value, name: nil))
             .labelStyle(.iconOnly)
-            .buttonStyle(.dsGlass(.tinted, size: .icon))
+            .buttonStyle(.dsGlass(.clear, size: .icon))
     }
 
     static func key(_ kind: RecordKind) -> String {
@@ -84,6 +84,6 @@ struct WeeklyShareButton: View {
             level: summary.overallScore.map { ScoreLevel(score: $0).localizedName(locale: locale) }, name: nil
         ))
         .labelStyle(.iconOnly)
-        .buttonStyle(.dsGlass(.tinted, size: .icon))
+        .buttonStyle(.dsGlass(.clear, size: .icon))
     }
 }

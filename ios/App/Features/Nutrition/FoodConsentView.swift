@@ -31,7 +31,7 @@ struct FoodConsentView: View {
                         .buttonStyle(.dsGlass(.primary))
                         .accessibilityIdentifier("food-consent-accept")
                     Button { Task { await model.decline(); onFinish() } } label: { Text("food.consent.decline") }
-                        .buttonStyle(.dsGlass(.tinted))
+                        .buttonStyle(.dsGlass(.clear))
                         .accessibilityIdentifier("food-consent-decline")
                 }
                 .disabled(model.isSaving)

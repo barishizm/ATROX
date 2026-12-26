@@ -29,7 +29,11 @@ def fg(H, C, grounds, dark, start):
 
 # ground hue and chroma, action (L, C, H), earned, done, warning, error, levels as (hue, chroma), food, water, protein, carbs, fat
 C = {
- "son":      dict(ground=(170, .015), base=.155, ladder=(.70, .74, .76, .78, .83, .85), fill=(.500, .095, 168), earned=(88, .115), done=(138, .13), warn=(62, .12), error=(22, .14),
+ "son":      dict(white=True, ground=(0, 0), base=.150, ladder=(.68, .75, .75, .77, .77, .85), fill=(1, 0, 0), earned=(88, .115), done=(0, 0), warn=(70, .12), error=(27, .15),
+                  levels=[(0, 0), (232, .085), (290, .09), (348, .115), (46, .12), (86, .125)], food=(0, 0), water=(230, .10), protein=(290, .09), carbs=(88, .115), fat=(20, .11)),
+ "visne":    dict(ground=(25, .004), base=.155, ladder=(.70, .75, .75, .77, .77, .85), fill=(.455, .145, 14), earned=(88, .115), done=(222, .075), warn=(70, .12), error=(40, .16),
+                  levels=[(25, .004), (232, .085), (290, .09), (348, .115), (46, .12), (86, .125)], food=(16, .12), water=(230, .10), protein=(345, .11), carbs=(88, .115), fat=(48, .105)),
+ "yesil":   dict(ground=(170, .015), base=.155, ladder=(.70, .74, .76, .78, .83, .85), fill=(.500, .095, 168), earned=(88, .115), done=(138, .13), warn=(62, .12), error=(22, .14),
                   levels=[(170, .012), (290, .085), (238, .095), (168, .10), (124, .13), (84, .125)], food=(130, .12), water=(230, .10), protein=(168, .10), carbs=(88, .115), fat=(48, .105)),
  "nar":      dict(ground=(15, .012), fill=(.505, .170, 14), earned=(88, .115), done=(150, .10), warn=(70, .12), error=(42, .15),
                   levels=[(20, .012), (230, .08), (170, .08), (88, .115), (50, .12), (8, .13)], food=(135, .11), water=(230, .10), protein=(8, .12), carbs=(88, .115), fat=(50, .11)),
@@ -60,6 +64,9 @@ def build(p, dark):
               food=f(p["food"], .81 if dark else .50), water=f(p["water"]), waterDeep=rgb(.50 if dark else .60, .10, p["water"][0]+8),
               protein=f(p["protein"], .77 if dark else .48), carbs=f(p["carbs"], .83 if dark else .50), fat=f(p["fat"], .74 if dark else .47),
               levels=[f(x, (p.get("ladder") or (.72, .77, .78, .84, .77, .75))[i] if dark else (.46, .50, .50, .50, .48, .46)[i]) for i, x in enumerate(p["levels"])])
+    if p.get("white"):  # the action has no hue: white on the night ground, ink on the light one
+        ink = (17, 17, 17); on, off = ((255, 255, 255), ink) if dark else (ink, (255, 255, 255))
+        t |= dict(accent=on, accentFill=on, onAccent=off, success=on, food=on); fill = on
     for name, a, b in [("onAccent/fill", t["onAccent"], fill), ("ink/highlightFill", ink, t["highlightFill"]), ("ink/food", ink, t["food"] if dark else rgb(.8, .1, 135)), ("ink/water", ink, t["water"] if dark else rgb(.78, .1, 230))]:
         if con(a, b) < 4.5: print("LOW", name, round(con(a, b), 2), file=sys.stderr)
     for x in ("textPrimary", "textSecondary", "textTertiary"):

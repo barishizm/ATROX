@@ -70,7 +70,7 @@ struct FollowButton: View {
             Text(label)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
-        .buttonStyle(.dsGlass(person.iFollow == .none ? .primary : .tinted, size: .compact))
+        .buttonStyle(.dsGlass(person.iFollow == .none ? .primary : .clear, size: .compact))
         .disabled(isBusy)
         .confirmationDialog(
             Text("social.unfollow.confirm \(person.username)"), isPresented: $confirmsUnfollow, titleVisibility: .visible

@@ -34,7 +34,7 @@ struct SexSquareCards: View {
                                 .overlay(Circle().strokeBorder(isSelected ? Color.clear : DSColor.textPrimary.opacity(0.9), lineWidth: 1))
                                 .shadow(color: .black.opacity(isSelected ? 0 : 0.35), radius: 4, y: 2)
                             SexGlyph(isFemale: value == .female)
-                                .stroke(DSColor.textPrimary,
+                                .stroke(isSelected ? DSColor.onAccent : DSColor.textPrimary,
                                         style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                                 .frame(width: 52, height: 52)
                         }

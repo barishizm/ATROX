@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 // One world for the whole app (docs/00-KARARLAR.md 16b): a black ground, hairlines and space, numbers first.
-// Pine is for actions; brass (`highlight`) only marks what the user did (trained days, records).
+// White is for actions; brass (`highlight`) only marks what the user did (trained days, records).
 
 extension View {
     /// The app's ground: plain black (a light grey in the light appearance), DesignSystem cards and buttons drawn flat.
@@ -50,12 +50,12 @@ extension View {
     }
 }
 
-/// The two lamps of the room behind a figure: cool from the left, warm from the right.
+/// The two lamps of the room behind a figure, white, the left one brighter.
 struct StageLight: View {
     var body: some View {
         HStack(spacing: 0) {
-            Ellipse().fill(DSColor.accentFill.opacity(0.32))
-            Ellipse().fill(DSColor.highlightFill.opacity(0.18))
+            Ellipse().fill(DSColor.accentFill.opacity(0.10))
+            Ellipse().fill(DSColor.accentFill.opacity(0.05))
         }
         .blur(radius: 70)
         .padding(.vertical, Spacing.xl)
@@ -197,11 +197,11 @@ struct WorkoutQuietButton: View {
         } label: {
             WorkoutQuietLabel(title: title, systemImage: systemImage)
         }
-        .buttonStyle(.dsGlass(.tinted))
+        .buttonStyle(.dsGlass(.clear))
     }
 }
 
-/// The words of `WorkoutQuietButton`, for navigation links; they take `.buttonStyle(.dsGlass(.tinted))`.
+/// The words of `WorkoutQuietButton`, for navigation links; they take `.buttonStyle(.dsGlass(.clear))`.
 struct WorkoutQuietLabel: View {
     let title: LocalizedStringKey
     var systemImage: String?

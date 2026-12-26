@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Liquid Glass belongs to what is pressed, never to a card, a row or a page (docs/DESIGN.md, Buttons). One family: the main
-// action is `.primary`, filled with the action colour; everything else is the same colour as a thin tint.
+// action is `.primary`, plain white (ink on a light page); everything else is clear glass with no colour behind it.
 
 /// How a button of the family looks: what it does and how much room it takes.
 public struct DSGlassButtonStyle: PrimitiveButtonStyle {
@@ -9,7 +9,7 @@ public struct DSGlassButtonStyle: PrimitiveButtonStyle {
         /// The one thing to do next on a screen: the system's prominent glass, filled.
         case primary
         /// Every other action.
-        case tinted
+        case clear
         /// Ends or deletes something.
         case destructive
     }
@@ -50,7 +50,7 @@ public struct DSGlassButtonStyle: PrimitiveButtonStyle {
             .tint(DSColor.accentFill)
         } else {
             Button(role: configuration.role, action: configuration.trigger) { configuration.label }
-                .buttonStyle(TintedGlass(isDestructive: role == .destructive, size: size))
+                .buttonStyle(ClearGlass(isDestructive: role == .destructive, size: size))
         }
     }
 }
@@ -62,12 +62,10 @@ extension PrimitiveButtonStyle where Self == DSGlassButtonStyle {
     }
 }
 
-private struct TintedGlass: ButtonStyle {
+private struct ClearGlass: ButtonStyle {
     let isDestructive: Bool
     let size: DSGlassButtonStyle.Size
     @Environment(\.isEnabled) private var isEnabled
-
-    private var tint: Color { isDestructive ? DSColor.glassTintError : DSColor.glassTint }
 
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
@@ -75,9 +73,9 @@ private struct TintedGlass: ButtonStyle {
             .foregroundStyle(isDestructive ? DSColor.error : DSColor.onGlass)
         Group {
             if size == .icon {
-                label.dsControlGlass(Circle(), tint: tint)
+                label.dsControlGlass(Circle())
             } else {
-                label.dsControlGlass(DSButtonShape(), tint: tint)
+                label.dsControlGlass(DSButtonShape())
             }
         }
         .opacity(isEnabled ? 1 : 0.45)
@@ -108,6 +106,8 @@ private struct GlassLabel: ViewModifier {
         let inset = systemInset ? Self.system : EdgeInsets()
         content
             .font(font)
+            // The circle keeps its size, so the symbol stops growing where it would touch the edge.
+            .dynamicTypeSize(...(size == .icon ? DynamicTypeSize.xxLarge : .accessibility5))
             .multilineTextAlignment(.center)
             .padding(.vertical, typeSize.isAccessibilitySize && size != .icon ? Spacing.sm : 0)
             .padding(.horizontal, max(side - inset.leading, 0))
@@ -120,17 +120,16 @@ private struct GlassLabel: ViewModifier {
 }
 
 extension View {
-    /// The tinted glass itself, for a control that draws its own label (a menu, a round counter). Never for a card.
-    public func dsControlGlass(_ shape: some Shape, tint: Color = DSColor.glassTint) -> some View {
-        glassEffect(.regular.tint(tint).interactive(), in: shape).contentShape(shape)
+    /// The clear glass itself, for a control that draws its own label (a menu, a round counter). Never for a card.
+    public func dsControlGlass(_ shape: some Shape) -> some View {
+        glassEffect(.regular.interactive(), in: shape).contentShape(shape)
     }
-}
 
-extension View {
-    /// One of a few choices, or a small round control over a picture: the thin tint at rest, the full colour when chosen.
+    /// One of a few choices, or a small round control over a picture: clear glass at rest, the full white when chosen.
     /// It draws the glass and the colour of the words; the button around it stays `.plain`, the glass answers the finger.
     public func dsGlassChip(isOn: Bool, in shape: some Shape = DSButtonShape()) -> some View {
         foregroundStyle(isOn ? DSColor.onAccent : DSColor.onGlass)
-            .dsControlGlass(shape, tint: isOn ? DSColor.accentFill : DSColor.glassTint)
+            .glassEffect(.regular.tint(isOn ? DSColor.accentFill : nil).interactive(), in: shape)
+            .contentShape(shape)
     }
 }

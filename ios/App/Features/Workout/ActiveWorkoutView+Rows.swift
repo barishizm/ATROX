@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// The log itself. Three states of a line, told apart from an arm's length away: what was lifted is written in white with a
-/// green check, the set to do now sits on a band and is the only one with boxes, what is still planned waits in grey.
+/// white check, the set to do now sits on a band and is the only one with boxes, what is still planned waits in grey.
 extension ActiveWorkoutView {
     /// Fixed columns; what they leave over goes to "last time", which needs room for "102,5 × 12".
     private enum Column {
@@ -136,7 +136,7 @@ extension ActiveWorkoutView {
 
     /// Light on the set to do now.
     private var currentBand: some View {
-        LinearGradient(colors: [DSColor.accentFill.opacity(0.34), DSColor.accentFill.opacity(0.1)], startPoint: .leading, endPoint: .trailing)
+        LinearGradient(colors: [DSColor.textPrimary.opacity(0.13), DSColor.textPrimary.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
             .overlay(alignment: .leading) { DSColor.accentFill.frame(width: 4) }
             .padding(.horizontal, Self.cardInset)
             .accessibilityHidden(true)
@@ -149,7 +149,7 @@ extension ActiveWorkoutView {
                 Text("workout.set.add")
             }
             }
-            .buttonStyle(.dsGlass(.tinted, size: .compact))
+            .buttonStyle(.dsGlass(.clear, size: .compact))
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)

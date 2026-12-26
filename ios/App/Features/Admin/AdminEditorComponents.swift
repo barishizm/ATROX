@@ -88,7 +88,7 @@ struct AdminMacroPreview: View {
                 onUseEstimate(estimate.rounded())
             }
             .font(DSFont.footnote.weight(.semibold))
-            .buttonStyle(.dsGlass(.tinted, size: .compact))
+            .buttonStyle(.dsGlass(.clear, size: .compact))
             .accessibilityIdentifier("admin-use-estimate")
         }
         .transition(.opacity.combined(with: .move(edge: .top)))

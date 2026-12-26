@@ -54,7 +54,7 @@ struct RecipeCookingView: View {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
                     }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel(Text("nutrition.recipes.cook.close"))
                 .accessibilityIdentifier("recipe-cooking-close")
             }

@@ -61,7 +61,7 @@ struct SocialRankingView: View {
         } else {
             MascotState(pose: .trophy, title: "social.ranking.empty.title", message: "social.ranking.empty") {
                 NavigationLink(value: ProfileRoute.findPeople) { WorkoutQuietLabel(title: "social.find", systemImage: "person.badge.plus") }
-                    .buttonStyle(.dsGlass(.tinted))
+                    .buttonStyle(.dsGlass(.clear))
             }
                 .accessibilityIdentifier("ranking-empty")
         }

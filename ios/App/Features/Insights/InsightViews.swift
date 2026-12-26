@@ -42,7 +42,7 @@ struct InsightCardView: View {
                         Image(systemName: "arrow.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
                 .accessibilityIdentifier("insight-action")
             }
         }

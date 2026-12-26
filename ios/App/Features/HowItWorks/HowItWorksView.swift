@@ -168,7 +168,7 @@ struct HowItWorksView: View {
         Button { Task { await model.checkForUpdate() } } label: {
             Text("how.model.check")
         }
-        .buttonStyle(.dsGlass(.tinted))
+        .buttonStyle(.dsGlass(.clear))
         .disabled(model.update == .checking)
         .accessibilityIdentifier("how-model-check")
         switch model.update {

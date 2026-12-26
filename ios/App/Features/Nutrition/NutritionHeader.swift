@@ -41,13 +41,14 @@ struct NutritionHeader<Options: View>: View {
                         Image(systemName: "flame.fill").foregroundStyle(streak > 0 ? DSColor.highlight : DSColor.textTertiary)
                         Text(verbatim: "\(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                     }
+                    .fixedSize()
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .compact))
+                .buttonStyle(.dsGlass(.clear, size: .compact))
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")
                 Button(action: onCalendar) { Image(systemName: "calendar") }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                     .accessibilityLabel(Text("nutrition.calendar.open"))
                     .accessibilityIdentifier("nutrition-calendar")
                 options()

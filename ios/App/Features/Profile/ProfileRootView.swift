@@ -108,14 +108,14 @@ struct ProfileRootView: View {
                 NavigationLink(value: ProfileRoute.findPeople) {
                     Image(systemName: "person.badge.plus")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .icon))
+                .buttonStyle(.dsGlass(.clear, size: .icon))
                 .accessibilityLabel(Text("social.find"))
                 .accessibilityIdentifier("profile-find")
             }
             NavigationLink(value: ProfileRoute.settings) {
                 Image(systemName: "gearshape")
             }
-            .buttonStyle(.dsGlass(.tinted, size: .icon))
+            .buttonStyle(.dsGlass(.clear, size: .icon))
             .accessibilityLabel(Text("profile.row.settings"))
             .accessibilityIdentifier("profile-settings")
         }
@@ -205,7 +205,7 @@ struct ProfileRootView: View {
                     Label("social.invite", systemImage: "square.and.arrow.up")
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
-                .buttonStyle(.dsGlass(.tinted))
+                .buttonStyle(.dsGlass(.clear))
                 .accessibilityIdentifier("profile-invite")
             }
         } else if let social {

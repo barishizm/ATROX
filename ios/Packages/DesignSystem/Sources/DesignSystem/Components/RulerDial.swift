@@ -67,7 +67,7 @@ public struct RulerDial: View {
             }
             .overlay(alignment: .top) {
                 Capsule().fill(DSColor.accent).frame(width: 4, height: 46)
-                    .shadow(color: DSColor.accentFill.opacity(0.8), radius: 8)
+                    .shadow(color: DSColor.accentFill.opacity(0.35), radius: 6)
                     .allowsHitTesting(false)
             }
         }

@@ -91,7 +91,7 @@ struct FollowListView: View {
                     .buttonStyle(.dsGlass(.primary, size: .compact))
                     .accessibilityIdentifier("request-accept-\(person.username)")
                 Button { Task { await model.respond(to: person, accept: false) } } label: { Image(systemName: "xmark") }
-                    .buttonStyle(.dsGlass(.tinted, size: .icon))
+                    .buttonStyle(.dsGlass(.clear, size: .icon))
                     .accessibilityLabel("social.decline")
             }
         } else {

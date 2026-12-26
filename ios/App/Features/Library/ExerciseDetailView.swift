@@ -242,13 +242,13 @@ struct ExerciseDetailView: View {
             } label: {
                 WorkoutQuietLabel(title: "scorescreen.open", systemImage: "gauge.with.dots.needle.67percent")
             }
-            .buttonStyle(.dsGlass(.tinted))
+            .buttonStyle(.dsGlass(.clear))
             .accessibilityIdentifier("open-exercise-score")
             if history?.isEmpty == false {
                 WorkoutLink(route: .exerciseHistory(id: exerciseID)) {
                     WorkoutQuietLabel(title: "exercisehistory.open", systemImage: "chart.xyaxis.line")
                 }
-                .buttonStyle(.dsGlass(.tinted))
+                .buttonStyle(.dsGlass(.clear))
                 .accessibilityIdentifier("open-exercise-history")
             } else {
                 Text("exercise.detail.yourData.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)

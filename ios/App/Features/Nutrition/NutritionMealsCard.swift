@@ -78,6 +78,8 @@ struct NutritionMealsGrid: View {
             Image(systemName: "plus").font(DSFont.icon(.regular, weight: .bold))
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(width: 36, height: 36).dsGlassChip(isOn: true, in: Circle())
+                // On a dark photograph in either appearance.
+                .environment(\.colorScheme, .dark)
             .frame(width: HitTarget.minimum + 6, height: HitTarget.minimum + 6)
             .contentShape(Rectangle())
             }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Colours for the Calories tab. Each diary block has its own hue so the screen reads at a glance: green for food, blue for
+/// Colours for the Calories tab. Each diary block has its own hue so the screen reads at a glance: white for food, blue for
 /// water, `DSColor.highlight` for fasting. The values live in `Palette`, at the same lightness and chroma as everything else.
 public enum NutritionPalette {
     public struct Pair: Sendable {

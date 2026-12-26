@@ -264,7 +264,7 @@ private struct PhotoViewer: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                 }
-                .buttonStyle(.dsGlass(.tinted, size: .icon))
+                .buttonStyle(.dsGlass(.clear, size: .icon))
                 .environment(\.colorScheme, .dark)
             .accessibilityLabel(Text("common.done"))
             .padding(Spacing.md)

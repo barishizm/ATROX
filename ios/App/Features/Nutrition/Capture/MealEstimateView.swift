@@ -139,7 +139,7 @@ struct MealEstimateView: View {
                     Text("nutrition.estimate.removed \(removed.item.name)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).lineLimit(1)
                     Spacer()
                     Button("workout.undo") { withMotion(DSMotion.move) { model.putBack() } }
-                        .buttonStyle(.dsGlass(.tinted, size: .compact))
+                        .buttonStyle(.dsGlass(.clear, size: .compact))
                         .accessibilityIdentifier("estimate-put-back")
                 }
                 .padding(.horizontal, Spacing.sm)
@@ -147,13 +147,13 @@ struct MealEstimateView: View {
             Button { addsFood = true } label: {
                 Label("nutrition.estimate.add", systemImage: "plus")
                 }
-                .buttonStyle(.dsGlass(.tinted))
+                .buttonStyle(.dsGlass(.clear))
             .accessibilityIdentifier("estimate-add")
         }
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if let notes = model.notes { Label(notes, systemImage: "info.circle") }
             if photo != nil, model.remaining != 0 {
-                Button("nutrition.estimate.correct") { correcting = true }.buttonStyle(.dsGlass(.tinted, size: .compact))
+                Button("nutrition.estimate.correct") { correcting = true }.buttonStyle(.dsGlass(.clear, size: .compact))
                 .accessibilityIdentifier("estimate-correct")
             }
             if let error = model.correctionError {
@@ -161,7 +161,7 @@ struct MealEstimateView: View {
                     .foregroundStyle(DSColor.warning).accessibilityIdentifier("estimate-correct-failed")
                 if error == .consentRequired {
                     Button("nutrition.error.consent.again") { Task { await onAgreeAgain(); retry() } }
-                        .buttonStyle(.dsGlass(.tinted, size: .compact))
+                        .buttonStyle(.dsGlass(.clear, size: .compact))
                         }
                         }
             if let remaining = model.remaining, let limit = model.limit { Text("nutrition.estimate.left \(remaining) \(limit)") }
