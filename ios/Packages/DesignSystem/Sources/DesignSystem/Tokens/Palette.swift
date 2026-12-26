@@ -115,8 +115,11 @@ public struct Palette: Sendable {
     public let fat: RGB
     // Score scale, indexed by `ScoreLevel.rawValue`
     public let levels: [RGB]
+    /// The same steps for shapes (dots, bars, rings). Never for words: on the light ground they are too pale to read.
+    public let levelFills: [RGB]
 
     public func level(_ level: ScoreLevel) -> RGB { levels[level.rawValue] }
+    public func levelFill(_ level: ScoreLevel) -> RGB { levelFills[level.rawValue] }
 
     // The action is plain white (ink on the light ground) and the greys have no hue at all: colour is left to what it says
     // something about, the levels, the macros, water and the brass of what was earned. Worked out in OKLCH by
@@ -148,7 +151,10 @@ public struct Palette: Sendable {
         protein: RGB(hex: 0xB3ABEA),
         carbs: RGB(hex: 0xE6C36B),
         fat: RGB(hex: 0xE88E8E),
-        levels: [RGB(hex: 0xA3A3A3), RGB(hex: 0x74B8DB), RGB(hex: 0xADA5E3), RGB(hex: 0xEA95C1), RGB(hex: 0xF39B71), RGB(hex: 0xF2C867)]
+        levels: [RGB(hex: 0xA3A3A3), RGB(hex: 0x74B8DB), RGB(hex: 0xADA5E3),
+                 RGB(hex: 0xEA95C1), RGB(hex: 0xF39B71), RGB(hex: 0xF2C867)],
+        levelFills: [RGB(hex: 0xA3A3A3), RGB(hex: 0x74B8DB), RGB(hex: 0xADA5E3),
+                 RGB(hex: 0xEA95C1), RGB(hex: 0xF39B71), RGB(hex: 0xF2C867)]
     )
     public static let light = Palette(
         background: RGB(hex: 0xF3F3F3),
@@ -177,6 +183,9 @@ public struct Palette: Sendable {
         protein: RGB(hex: 0x5D548D),
         carbs: RGB(hex: 0x735800),
         fat: RGB(hex: 0x8E3D40),
-        levels: [RGB(hex: 0x585858), RGB(hex: 0x186181), RGB(hex: 0x5D548D), RGB(hex: 0x8E426C), RGB(hex: 0x924317), RGB(hex: 0x6F5303)]
+        levels: [RGB(hex: 0x585858), RGB(hex: 0x186181), RGB(hex: 0x5D548D),
+                 RGB(hex: 0x8E426C), RGB(hex: 0x924317), RGB(hex: 0x6F5303)],
+        levelFills: [RGB(hex: 0x808080), RGB(hex: 0x6DB5DA), RGB(hex: 0xAAA1E3),
+                 RGB(hex: 0xE38AB8), RGB(hex: 0xEC9064), RGB(hex: 0xCFA438)]
     )
 }

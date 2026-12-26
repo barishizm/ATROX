@@ -25,7 +25,6 @@ struct TrainingReminderToggle: View {
                     }
                 }
             }
-            .tint(DSColor.accentFill)
             .accessibilityIdentifier("training-reminder")
             if picksTime, enabled {
                 DatePicker("reminder.training.time", selection: Binding(get: { time }, set: { setTime($0) }), displayedComponents: .hourAndMinute)

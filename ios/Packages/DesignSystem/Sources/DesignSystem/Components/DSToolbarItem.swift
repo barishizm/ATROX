@@ -30,9 +30,11 @@ public struct DSToolbarItem<Content: View>: ToolbarContent {
 
 /// The filled action. The system paints the label of its prominent glass white, which is lost on a white fill.
 private struct BarFill: PrimitiveButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
-            configuration.label.foregroundStyle(DSColor.onAccent)
+            configuration.label.foregroundStyle(isEnabled ? DSColor.onAccent : DSColor.textTertiary)
         }
         .buttonStyle(.glassProminent)
         .tint(DSColor.accentFill)

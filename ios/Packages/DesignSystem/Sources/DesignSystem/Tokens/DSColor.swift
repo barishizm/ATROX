@@ -66,8 +66,8 @@ public enum DSColor {
     public static let onGlass = pair(\.textPrimary)
     /// Behind the white symbol of a swipe action that deletes nothing.
     public static let swipeAction = Color(light: Palette.light.textTertiary, dark: Palette.dark.surfaceOverlay)
-    /// A switch that is on. Its knob is white, so on the dark ground the track is a mid grey instead of the white of the action.
-    static let switchOn = Color(light: Palette.light.accentFill, dark: Palette.dark.textTertiary)
+    /// A switch that is on. Its knob is white, so on the dark ground the track is a light grey instead of the white of the action.
+    static let switchOn = Color(light: Palette.light.accentFill, dark: Palette.dark.textSecondary)
     /// The night ground in either appearance: share cards and other pictures that are always dark.
     public static let nightGround = Color(light: Palette.dark.background, dark: Palette.dark.background)
     public static let nightSurface = Color(light: Palette.dark.surfaceRaised, dark: Palette.dark.surfaceRaised)
@@ -81,6 +81,11 @@ public enum DSColor {
     /// Color for a score level (Beginner → Elite).
     public static func level(_ level: ScoreLevel) -> Color {
         Color(light: Palette.light.level(level), dark: Palette.dark.level(level))
+    }
+
+    /// The same level as a dot, a bar or a ring.
+    public static func levelFill(_ level: ScoreLevel) -> Color {
+        Color(light: Palette.light.levelFill(level), dark: Palette.dark.levelFill(level))
     }
 }
 

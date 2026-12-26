@@ -64,6 +64,8 @@ def build(p, dark):
               food=f(p["food"], .81 if dark else .50), water=f(p["water"]), waterDeep=rgb(.50 if dark else .60, .10, p["water"][0]+8),
               protein=f(p["protein"], .77 if dark else .48), carbs=f(p["carbs"], .83 if dark else .50), fat=f(p["fat"], .74 if dark else .47),
               levels=[f(x, (p.get("ladder") or (.72, .77, .78, .84, .77, .75))[i] if dark else (.46, .50, .50, .50, .48, .46)[i]) for i, x in enumerate(p["levels"])])
+    # The same steps as shapes (dots, bars, rings): never words, so on the light ground they stay clear colours.
+    t["levelFills"] = t["levels"] if dark else [rgb(.60 if i == 0 else .74, c*1.05, h) for i, (h, c) in enumerate(p["levels"])]
     if p.get("white"):  # the action has no hue: white on the night ground, ink on the light one
         ink = (17, 17, 17); on, off = ((255, 255, 255), ink) if dark else (ink, (255, 255, 255))
         t |= dict(accent=on, accentFill=on, onAccent=off, success=on, food=on); fill = on
@@ -80,15 +82,16 @@ if sys.argv[1] == "swift":
         for dark in (True, False):
             t = build(p, dark)
             print(f"    public static let {'dark' if dark else 'light'} = Palette(")
-            rows = [f"        {k}: RGB(hex: 0x{hx(v)})" for k, v in t.items() if k != "levels"]
-            print(",\n".join(rows) + ",\n        levels: [" + ", ".join(f"RGB(hex: 0x{hx(v)})" for v in t["levels"]) + "]\n    )")
+            rows = [f"        {k}: RGB(hex: 0x{hx(v)})" for k, v in t.items() if not k.startswith("level")]
+            rows += [f"        {k}: [" + ",\n                 ".join(", ".join(f"RGB(hex: 0x{hx(v)})" for v in t[k][i:i+3]) for i in (0, 3)) + "]" for k in ("levels", "levelFills")]
+            print(",\n".join(rows) + "\n    )")
 else:
     from PIL import Image, ImageDraw
     im = Image.new("RGB", (1500, len(C)*300), (90, 90, 90)); d = ImageDraw.Draw(im); y = 0
     for name, p in C.items():
         for dark in (True, False):
             t = build(p, dark); d.rectangle((0, y, 1500, y+146), fill=t["background"]); d.text((8, y+4), name + (" dark" if dark else " light"), fill=t["textPrimary"])
-            cs = [(k, v) for k, v in t.items() if k != "levels"] + [("L%d" % i, v) for i, v in enumerate(t["levels"])]
+            cs = [(k, v) for k, v in t.items() if not k.startswith("level")] + [("L%d" % i, v) for i, v in enumerate(t["levels"])]
             for i, (k, v) in enumerate(cs):
                 x, yy = 8 + (i % 16)*93, y + 20 + (i // 16)*62
                 d.rectangle((x, yy, x+88, yy+44), fill=v); d.text((x, yy+46), k[:9] + " " + hx(v), fill=t["textSecondary"])

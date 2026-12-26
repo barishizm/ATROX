@@ -168,7 +168,6 @@ struct ShareCardSheet: View {
                 Toggle("share.option.reference", isOn: $options.showsReference)
             }
         }
-        .tint(DSColor.accentFill)
     }
 
     // MARK: Sending

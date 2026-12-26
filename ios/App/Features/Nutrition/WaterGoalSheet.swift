@@ -152,7 +152,7 @@ struct WaterGoalSheet: View {
             HStack(spacing: Spacing.sm) {
                 row("sun.max.fill", "nutrition.water.part.weather", detail: weatherDetail, ml: model.todaysWeather == nil ? nil : plan.weatherMl, sign: true)
                 Toggle("nutrition.water.part.weather", isOn: Binding(get: { model.usesWeather }, set: setWeather))
-                    .labelsHidden().tint(DSColor.accentFill)
+                    .labelsHidden()
                     .accessibilityIdentifier("water-goal-weather")
             }
             if model.weatherProblem == .denied {

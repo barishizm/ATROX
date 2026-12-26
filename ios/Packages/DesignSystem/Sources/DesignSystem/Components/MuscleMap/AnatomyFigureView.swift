@@ -109,7 +109,7 @@ public struct AnatomyFigureView: View {
         let level = MuscleIntensities.clamped(intensities[muscle])
         if let levels {
             if let scoreLevel = levels[muscle] {
-                let color = DSColor.level(scoreLevel)
+                let color = DSColor.levelFill(scoreLevel)
                 Rectangle().fill(color).mask { picture(mask).luminanceToAlpha() }.blendMode(.color)
                 Rectangle().fill(color.opacity(0.45)).mask { picture(mask).luminanceToAlpha() }.blendMode(.softLight)
             }

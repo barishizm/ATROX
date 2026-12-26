@@ -29,7 +29,7 @@ public struct PopulationField: View {
             Dots(count: 100).fill(DSColor.surfaceOverlay)
             if let score {
                 let user = Self.passed(score)
-                Dots(count: shown).fill(DSColor.level(ScoreLevel(score: score)))
+                Dots(count: shown).fill(DSColor.levelFill(ScoreLevel(score: score)))
                 Dots(first: user, count: Double(user + 1), scale: 0.46).fill(DSColor.textPrimary)
             }
         }

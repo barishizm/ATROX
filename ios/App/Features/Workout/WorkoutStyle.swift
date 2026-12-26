@@ -87,6 +87,8 @@ struct WorkoutHeader<Controls: View>: View {
     let title: Text
     /// Used when `title` does not fit on one line.
     let shortTitle: Text
+    /// The ground under the controls, where it differs from the one under the title (a photograph that ends between them).
+    var controlsScheme: ColorScheme?
     @ViewBuilder let controls: () -> Controls
 
     var body: some View {
@@ -103,7 +105,9 @@ struct WorkoutHeader<Controls: View>: View {
             GlassEffectContainer(spacing: Spacing.xs) {
                 HStack(spacing: Spacing.sm) { controls() }
             }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // On the container: that is what the glass takes its shade from.
+            .transformEnvironment(\.colorScheme) { if let controlsScheme { $0 = controlsScheme } }
         }
     }
 }

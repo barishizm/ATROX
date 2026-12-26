@@ -141,9 +141,7 @@ struct WorkoutRootView: View {
         let onPhoto: ColorScheme = showsPhoto(model) && !isScrolled ? .dark : colorScheme
         let besidePhoto = isWide && !model.routines.isEmpty ? colorScheme : onPhoto
         return VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) {
-                Group { headerControls }.environment(\.colorScheme, besidePhoto)
-            }
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated), controlsScheme: besidePhoto) { headerControls }
             .environment(\.colorScheme, onPhoto)
             if !model.routines.isEmpty {
                 HStack(spacing: Spacing.sm) {
