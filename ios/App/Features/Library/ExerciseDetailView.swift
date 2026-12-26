@@ -77,6 +77,7 @@ struct ExerciseDetailView: View {
             .padding(.bottom, Spacing.lg)
         }
         .scrollIndicators(.hidden)
+        .photoScroll()
         .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .toolbar {
             DSToolbarItem(placement: .topBarTrailing) {

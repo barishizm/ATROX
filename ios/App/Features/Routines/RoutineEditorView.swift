@@ -92,6 +92,7 @@ struct RoutineEditorView: View {
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) { ListHeroPicture(art: art(of: routine, model: model), height: heroHeight, shift: shift) }
         .barsOnPhoto(shift.isUnderBars)
+        .photoScroll()
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
         .scrollDismissesKeyboard(.interactively)

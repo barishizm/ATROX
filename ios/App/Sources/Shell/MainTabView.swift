@@ -42,7 +42,7 @@ struct MainTabView: View {
                     if visited.contains(tab) {
                         let isSelected = tab == selection
                         tabContent(tab)
-                            .environment(\.isTabSelected, isSelected)
+                            .environment(\.isTabSelected, isSelected && !workoutPresenter.isPresented)
                             .opacity(isSelected ? 1 : 0)
                             // The page comes from the side its icon is on.
                             .offset(x: isSelected || reduceMotion ? 0 : side(of: tab) * 36)

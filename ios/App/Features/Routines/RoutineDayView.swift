@@ -110,6 +110,7 @@ struct RoutineDayView: View {
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) { ListHeroPicture(art: art(of: day, model: model), height: heroHeight, shift: shift) }
         .barsOnPhoto(shift.isUnderBars)
+        .photoScroll()
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
         .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {

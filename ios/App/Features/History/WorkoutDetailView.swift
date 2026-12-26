@@ -106,6 +106,7 @@ struct WorkoutDetailView: View {
             }
         }
         .barsOnPhoto(!model.isEditing && shift.isUnderBars)
+        .photoScroll()
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
     }

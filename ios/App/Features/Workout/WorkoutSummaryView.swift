@@ -53,6 +53,7 @@ struct WorkoutSummaryView: View {
             .dsAnimation(DSMotion.celebrate, value: model.reachedGoals)
             .onChange(of: model.reachedGoals) { burst += 1 }
             .scrollIndicators(.hidden)
+            .photoScroll()
             .scrollDismissesKeyboard(.interactively)
             .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .workoutScreen()

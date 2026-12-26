@@ -149,6 +149,7 @@ struct TemplateDetailView: View {
             .padding(.bottom, Spacing.lg)
         }
         .scrollIndicators(.hidden)
+        .photoScroll()
         .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .workoutScreen()
         .navigationTitle(template.name.resolve(languageCode: languageCode))

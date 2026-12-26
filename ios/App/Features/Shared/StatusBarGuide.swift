@@ -31,6 +31,26 @@ extension EnvironmentValues {
 extension View {
     /// Status bar and toolbar in white while a photograph lies behind them.
     func barsOnPhoto(_ isOn: Bool) -> some View { modifier(BarsOnPhoto(isOn: isOn)) }
+
+    /// No edge effect at the top of this scroll view while its photograph lies there.
+    func photoScroll() -> some View { modifier(PhotoScroll()) }
+}
+
+private struct PhotoUnderBars: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// On the scroll view that holds a `barsOnPhoto` page. With "Reduce Transparency" on, the system's edge effect is an opaque
+/// strip in the page's colour, which would cover the top of the photograph and the white clock on it.
+private struct PhotoScroll: ViewModifier {
+    @State private var isOnPhoto = false
+
+    func body(content: Content) -> some View {
+        content
+            .scrollEdgeEffectHidden(isOnPhoto, for: .top)
+            .onPreferenceChange(PhotoUnderBars.self) { isOnPhoto = $0 }
+    }
 }
 
 private struct BarsOnPhoto: ViewModifier {
@@ -46,6 +66,7 @@ private struct BarsOnPhoto: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbarColorScheme(isOn ? .dark : nil, for: .navigationBar)
+            .preference(key: PhotoUnderBars.self, value: isOn)
             .onAppear { isShown = true }
             .onDisappear { isShown = false; StatusBarGuide.shared.remove(id) }
             .onChange(of: wish, initial: true) { _, wish in

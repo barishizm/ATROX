@@ -61,6 +61,7 @@ struct ProfileRootView: View {
             .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
+        .photoScroll()
         .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
             withMotion(DSMotion.state) { isScrolled = moved }
         }
