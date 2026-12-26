@@ -26,10 +26,9 @@ struct FoodProPromoView: View {
             .scrollBounceBehavior(.basedOnSize)
             .background(DSColor.background)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                DSToolbarItem(placement: .cancellationAction) {
                     Button("common.close") { dismiss() }.accessibilityIdentifier("food-promo-close")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .task { if dish == nil { dish = RecipesModel().all.first { $0.id == "tavuk_sis_bulgur" } } }

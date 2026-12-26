@@ -147,7 +147,7 @@ public struct Palette: Sendable {
         protein: RGB(hex: 0x6FC9A8),
         carbs: RGB(hex: 0xE6C36B),
         fat: RGB(hex: 0xE1966F),
-        levels: [RGB(hex: 0x9EA7A3), RGB(hex: 0x7DBEDE), RGB(hex: 0x77CBAC), RGB(hex: 0xCCD277), RGB(hex: 0xEDA06A), RGB(hex: 0xE391B8)]
+        levels: [RGB(hex: 0x9EA7A3), RGB(hex: 0xAAA2DD), RGB(hex: 0x75BAE7), RGB(hex: 0x72CCAB), RGB(hex: 0xB6D674), RGB(hex: 0xF4C767)]
     )
     public static let light = Palette(
         background: RGB(hex: 0xEFF5F3),
@@ -176,6 +176,6 @@ public struct Palette: Sendable {
         protein: RGB(hex: 0x04684E),
         carbs: RGB(hex: 0x735800),
         fat: RGB(hex: 0x89461F),
-        levels: [RGB(hex: 0x525A57), RGB(hex: 0x1F637F), RGB(hex: 0x00684E), RGB(hex: 0x5D6002), RGB(hex: 0x8D4908), RGB(hex: 0x843B61)]
+        levels: [RGB(hex: 0x525A57), RGB(hex: 0x5D558A), RGB(hex: 0x16618A), RGB(hex: 0x04684E), RGB(hex: 0x4C6303), RGB(hex: 0x705303)]
     )
 }

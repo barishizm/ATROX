@@ -217,8 +217,7 @@ struct HowItWorksSheet: View {
         NavigationStack {
             HowItWorksView()
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("how.done") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                    DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("how.done") { dismiss() } }
                 }
         }
     }
@@ -230,12 +229,11 @@ private struct HowItWorksButton: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                DSToolbarItem(placement: .topBarTrailing) {
                     Button { isShown = true } label: { Image(systemName: "info.circle") }
                         .accessibilityLabel(Text("how.open"))
                         .accessibilityIdentifier("how-it-works-button")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $isShown) { HowItWorksSheet() }
     }

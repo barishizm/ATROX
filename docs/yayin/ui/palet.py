@@ -29,8 +29,8 @@ def fg(H, C, grounds, dark, start):
 
 # ground hue and chroma, action (L, C, H), earned, done, warning, error, levels as (hue, chroma), food, water, protein, carbs, fat
 C = {
- "son":      dict(ground=(170, .015), base=.155, fill=(.500, .095, 168), earned=(88, .115), done=(138, .13), warn=(62, .12), error=(22, .14),
-                  levels=[(170, .012), (230, .08), (168, .095), (112, .115), (55, .115), (350, .11)], food=(130, .12), water=(230, .10), protein=(168, .10), carbs=(88, .115), fat=(48, .105)),
+ "son":      dict(ground=(170, .015), base=.155, ladder=(.70, .74, .76, .78, .83, .85), fill=(.500, .095, 168), earned=(88, .115), done=(138, .13), warn=(62, .12), error=(22, .14),
+                  levels=[(170, .012), (290, .085), (238, .095), (168, .10), (124, .13), (84, .125)], food=(130, .12), water=(230, .10), protein=(168, .10), carbs=(88, .115), fat=(48, .105)),
  "nar":      dict(ground=(15, .012), fill=(.505, .170, 14), earned=(88, .115), done=(150, .10), warn=(70, .12), error=(42, .15),
                   levels=[(20, .012), (230, .08), (170, .08), (88, .115), (50, .12), (8, .13)], food=(135, .11), water=(230, .10), protein=(8, .12), carbs=(88, .115), fat=(50, .11)),
  "cam":      dict(ground=(170, .012), fill=(.500, .095, 168), earned=(48, .105), done=(140, .12), warn=(85, .12), error=(22, .14),
@@ -59,7 +59,7 @@ def build(p, dark):
               success=f(p["done"]), warning=f(p["warn"], .82 if dark else .50), error=f(p["error"], .74 if dark else .47),
               food=f(p["food"], .81 if dark else .50), water=f(p["water"]), waterDeep=rgb(.50 if dark else .60, .10, p["water"][0]+8),
               protein=f(p["protein"], .77 if dark else .48), carbs=f(p["carbs"], .83 if dark else .50), fat=f(p["fat"], .74 if dark else .47),
-              levels=[f(x, (.72, .77, .78, .84, .77, .75)[i] if dark else (.46, .50, .50, .50, .48, .46)[i]) for i, x in enumerate(p["levels"])])
+              levels=[f(x, (p.get("ladder") or (.72, .77, .78, .84, .77, .75))[i] if dark else (.46, .50, .50, .50, .48, .46)[i]) for i, x in enumerate(p["levels"])])
     for name, a, b in [("onAccent/fill", t["onAccent"], fill), ("ink/highlightFill", ink, t["highlightFill"]), ("ink/food", ink, t["food"] if dark else rgb(.8, .1, 135)), ("ink/water", ink, t["water"] if dark else rgb(.78, .1, 230))]:
         if con(a, b) < 4.5: print("LOW", name, round(con(a, b), 2), file=sys.stderr)
     for x in ("textPrimary", "textSecondary", "textTertiary"):

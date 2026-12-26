@@ -114,12 +114,10 @@ struct NutritionCalendarSheet: View {
                 .navigationTitle("nutrition.calendar.open")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
+                    DSToolbarItem(placement: .confirmationAction, role: .primary) {
                         Button("nutrition.calendar.done") { onSelect(selection); dismiss() }
                     }
-                    .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                    DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
                 }
         }
         .flatSheet([.medium])

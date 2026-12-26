@@ -27,11 +27,10 @@ struct NewPasswordView: View {
             }
             .disabled(model.isSaving)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                DSToolbarItem(placement: .cancellationAction) {
                     Button("auth.newPassword.cancel") { Task { await model.cancel() } }
                         .accessibilityIdentifier("newpassword-cancel")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .onAppear { model.clearError() }

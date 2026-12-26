@@ -186,10 +186,9 @@ struct MilestoneSheet: View {
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("common.done") { dismiss() }.accessibilityIdentifier("milestone-done")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .presentationDetents([.medium, .large])

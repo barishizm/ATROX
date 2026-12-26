@@ -48,8 +48,7 @@ struct WaterGoalSheet: View {
             .navigationTitle("nutrition.water.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("nutrition.calendar.done") { dismiss() } }
             }
         }
         .flatSheet([.large])

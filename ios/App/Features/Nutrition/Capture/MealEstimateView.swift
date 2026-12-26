@@ -428,7 +428,7 @@ private struct MissedFoodSheet: View {
             .navigationTitle("nutrition.estimate.add")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }.sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }
         }
     }

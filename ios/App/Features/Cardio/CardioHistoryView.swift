@@ -44,12 +44,11 @@ struct CardioHistoryView: View {
         .navigationTitle("cardio.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            DSToolbarItem(placement: .primaryAction) {
                 Button { request = CardioRequest() } label: { Image(systemName: "plus") }
                     .accessibilityLabel("cardio.add")
                     .accessibilityIdentifier("cardio-history-add")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .cardioSheet($request)
         .alert("cardio.error", isPresented: $failed) { Button("workout.ok", role: .cancel) {} }

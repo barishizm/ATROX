@@ -52,8 +52,7 @@ struct CardioGoalSheet: View {
             .navigationTitle("cardio.goal.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }
         }
         .flatSheet([.medium])

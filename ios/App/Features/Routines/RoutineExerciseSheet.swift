@@ -66,16 +66,14 @@ struct RoutineExerciseSheet: View {
             .navigationTitle("routine.exercise.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("routine.action.cancel") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
+                DSToolbarItem(placement: .topBarLeading) { Button("routine.action.cancel") { dismiss() } }
+                DSToolbarItem(placement: .topBarTrailing, role: .primary) {
                     Button("routine.action.done") {
                         onSave(result)
                         dismiss()
                     }
                     .accessibilityIdentifier("routine-exercise-done")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .flatSheet([.medium, .large])

@@ -41,8 +41,7 @@ struct ShareCardSheet: View {
             .navigationTitle("share.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
             }
             .task(id: options) {
                 png = nil

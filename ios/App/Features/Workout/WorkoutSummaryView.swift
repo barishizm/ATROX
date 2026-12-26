@@ -64,10 +64,9 @@ struct WorkoutSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if isWriting {
-                    ToolbarItem(placement: .confirmationAction) {
+                    DSToolbarItem(placement: .confirmationAction, role: .primary) {
                         Button("common.done") { isWriting = false }.fontWeight(.semibold)
                     }
-                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }

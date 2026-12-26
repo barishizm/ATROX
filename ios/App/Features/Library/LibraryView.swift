@@ -228,29 +228,26 @@ struct LibraryView: View {
 
     @ToolbarContentBuilder
     private func toolbar(_ model: LibraryModel) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Button { showFilters = true } label: {
                 Image(systemName: model.filter.isActive
-                    ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                    ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
             }
             .accessibilityLabel("library.filter.button")
             .accessibilityValue(model.filter.isActive ? Text(verbatim: "\(model.filter.activeCount)") : Text(verbatim: ""))
             .accessibilityIdentifier("library-filter-button")
         }
-        .sharedBackgroundVisibility(.hidden)
         if model.canCreateCustom {
-            ToolbarItem(placement: .topBarTrailing) {
+            DSToolbarItem(placement: .topBarTrailing) {
                 Button { startCreating(model) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("library.custom.add")
                     .accessibilityIdentifier("library-add-custom")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         if onAdd != nil {
-            ToolbarItem(placement: .topBarLeading) {
+            DSToolbarItem(placement: .topBarLeading) {
                 Button("library.select.cancel") { dismiss() }
             }
-            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -328,12 +325,10 @@ struct LibraryFilterSheet: View {
             .navigationTitle("library.filter.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                DSToolbarItem(placement: .topBarLeading) {
                     Button("library.filter.clear") { model.clearFilters() }.disabled(!model.filter.isActive)
                 }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) { Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done") }
-                .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .topBarTrailing, role: .primary) { Button("library.filter.done") { dismiss() }.accessibilityIdentifier("library-filter-done") }
             }
         }
         .flatSheet([.medium, .large])

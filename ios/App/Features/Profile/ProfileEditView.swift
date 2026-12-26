@@ -74,7 +74,7 @@ struct ProfileEditView: View {
         .scrollContentBackground(.hidden)
         .tint(DSColor.accent)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
+            DSToolbarItem(placement: .confirmationAction, role: .primary) {
                 Button("profile.edit.save") {
                     isSaving = true
                     Task {
@@ -85,7 +85,6 @@ struct ProfileEditView: View {
                 .disabled(!edit.canSave || !edit.hasChanges || isSaving)
                 .accessibilityIdentifier("profile-edit-save")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
     }
 

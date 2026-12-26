@@ -109,11 +109,10 @@ struct FoodEditorView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        DSToolbarItem(placement: .cancellationAction) {
             Button("common.cancel") { if isDirty { confirmDiscard = true } else { dismiss() } }
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .confirmationAction) {
+        DSToolbarItem(placement: .confirmationAction, role: .primary) {
             Button {
                 Task { await save() }
             } label: {
@@ -122,7 +121,6 @@ struct FoodEditorView: View {
             .disabled(model.isSaving)
             .accessibilityIdentifier("admin-food-save")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Barcode

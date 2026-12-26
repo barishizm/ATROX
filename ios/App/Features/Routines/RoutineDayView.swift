@@ -237,15 +237,14 @@ struct RoutineDayView: View {
 
     @ToolbarContentBuilder
     private func toolbar(_ model: RoutineEditorModel, day: RoutineDaySnapshot) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Button { dayName = Self.title(of: day, routine: model.routine); renaming = true } label: {
                 Image(systemName: "pencil")
             }
                 .accessibilityLabel("routine.day.rename")
                 .accessibilityIdentifier("routine-day-rename")
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button { editMode = editMode.isEditing ? .inactive : .active } label: {
                     Label(editMode.isEditing ? "routine.action.finishEdit" : "routine.action.reorder",
@@ -260,11 +259,10 @@ struct RoutineDayView: View {
                 }
                 .accessibilityIdentifier("routine-program-settings")
             } label: {
-                Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                Image(systemName: "ellipsis")
             }
             .accessibilityLabel("routine.action.more")
         }
-        .sharedBackgroundVisibility(.hidden)
         if editMode.isEditing {
             ToolbarItem(placement: .bottomBar) {
                 Button {

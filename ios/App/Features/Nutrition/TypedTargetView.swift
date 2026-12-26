@@ -88,8 +88,7 @@ struct TypedTargetView: View {
             .navigationTitle("nutrition.target.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }
         }
         // Typed numbers are not lost to a stray swipe.

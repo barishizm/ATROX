@@ -56,16 +56,14 @@ struct KitchenPreferencesSheet: View {
             .navigationTitle("nutrition.kitchen.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("common.save") {
                         onDone(answers)
                         dismiss()
                     }
                     .accessibilityIdentifier("kitchen-save")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .screenIdentifier("kitchen-preferences")

@@ -98,9 +98,8 @@ struct AvatarCropView: View {
             .navigationTitle("social.avatar.crop.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .cancellationAction) { Button("social.cancel") { dismiss() } }
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("social.avatar.use") {
                         if let data = state.jpeg(from: image), let preview = UIImage(data: data) {
                             onDone(data, preview)
@@ -109,7 +108,6 @@ struct AvatarCropView: View {
                     }
                     .accessibilityIdentifier("avatar-use")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
     }

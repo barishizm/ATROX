@@ -265,8 +265,7 @@ struct LiftGoalSheet: View {
             .navigationTitle(existing == nil ? "goal.set" : "goal.change")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }
         }
         .presentationDetents([.fraction(0.68), .large])

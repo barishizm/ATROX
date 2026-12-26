@@ -74,13 +74,12 @@ struct AddMeasurementView: View {
         .toolbar {
             // The number pad has no return key; Done sits in the bar so it never covers the field being typed in.
             // The item stays put and only its button comes and goes: swapping toolbar items rebuilds the bar and drops focus.
-            ToolbarItem(placement: .confirmationAction) {
+            DSToolbarItem(placement: .confirmationAction, role: .primary) {
                 if focusedField != nil {
                     Button("common.done") { focusedField = nil }
                         .accessibilityIdentifier("measurement-done")
                 }
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             if weightText.isEmpty, let kg = model.latestWeightKg {

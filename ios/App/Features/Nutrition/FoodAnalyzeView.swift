@@ -20,8 +20,7 @@ struct FoodAnalyzeView: View {
             .navigationTitle("nutrition.analyze.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
-                .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
             }
             .task { if model.phase == .input { await model.analyze() } }
         }

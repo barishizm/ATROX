@@ -101,12 +101,10 @@ struct ManualFoodView: View {
             .navigationTitle(editing == nil ? "nutrition.manual.title" : "nutrition.manual.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .confirmationAction) {
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
                     Button("nutrition.editor.save") { save() }.disabled(!canSave || saving).accessibilityIdentifier("manual-save")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(isDirty)

@@ -386,8 +386,7 @@ extension ActiveWorkoutView {
             }
             .navigationTitle("workout.exercise.replace")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } }
-                .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .topBarLeading) { Button("workout.cancel.keep") { replacing = nil } } }
         }
     }
 
@@ -411,8 +410,7 @@ extension ActiveWorkoutView {
             }
             .navigationTitle(Text(verbatim: card.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("workout.ok") { history = nil } }
-                .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .topBarTrailing, role: .primary) { Button("workout.ok") { history = nil } } }
         }
         .flatSheet([.medium])
     }
@@ -476,13 +474,12 @@ extension ActiveWorkoutView {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        DSToolbarItem(placement: .topBarLeading) {
             Button { presenter.isPresented = false } label: { Image(systemName: "chevron.down") }
                 .disabled(isClosing)
                 .accessibilityLabel("workout.minimize")
                 .accessibilityIdentifier("workout-minimize")
         }
-        .sharedBackgroundVisibility(.hidden)
         // At the leading edge in every state: centred, it was pushed aside by the two controls on the right.
         ToolbarItem(placement: .topBarLeading) {
             VStack(alignment: .leading, spacing: 0) {
@@ -507,23 +504,21 @@ extension ActiveWorkoutView {
             .fixedSize()
         }
         .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Toggle("settings.workout.keepAwake", isOn: $keepAwake)
                 Button("workout.cancel.action", role: .destructive) { confirmsCancel = true }
-            } label: { Image(systemName: "ellipsis.circle") }
+            } label: { Image(systemName: "ellipsis") }
                 .confirmationDialog("workout.cancel.confirm", isPresented: $confirmsCancel, titleVisibility: .visible) {
                     Button("workout.cancel.action", role: .destructive) { discard() }
                 }
                 .accessibilityLabel("workout.more")
                 .accessibilityIdentifier("workout-more")
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing, role: .primary) {
             Button("workout.finish.action") { finishPrompt = model.finishPrompt() }
                 .fontWeight(.semibold)
                 .accessibilityIdentifier("workout-finish")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 }

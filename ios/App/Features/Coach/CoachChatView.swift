@@ -102,27 +102,22 @@ struct CoachChatView: View {
 
     // MARK: Toolbar
 
-    /// Two separate, plain controls: past conversations on the leading side, a new chat on the trailing side.
-    /// No shared glass capsule behind them (the app no longer draws Liquid Glass chrome).
+    /// Past conversations on the leading side, a new chat on the trailing side.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        DSToolbarItem(placement: .topBarLeading) {
             Button { showsThreads = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.threads.title")).accessibilityIdentifier("coach-threads")
         }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
+        DSToolbarItem(placement: .topBarTrailing) {
             Button {
                 dictation.stop()
                 model.newConversation()
                 model.draft = ""
             } label: { Image(systemName: "square.and.pencil") }
                 .disabled(session.messages.isEmpty && model.draft.isEmpty && model.attachments.isEmpty && model.threadPage == nil)
-                .tint(DSColor.accent)
                 .accessibilityLabel(Text("coach.new")).accessibilityIdentifier("coach-new")
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     // MARK: Messages

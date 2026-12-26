@@ -22,8 +22,7 @@ struct FastPlanSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.fasting.choose")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } } }
         }
         .flatSheet([.medium, .large])
     }
@@ -72,8 +71,7 @@ struct NutritionSourcesSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.sources.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("nutrition.calendar.done") { dismiss() } } }
         }
     }
 

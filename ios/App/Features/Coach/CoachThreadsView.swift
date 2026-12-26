@@ -42,10 +42,9 @@ struct CoachThreadsView: View {
         .navigationTitle("coach.threads.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("coach.preview.close", action: close) }
-            .sharedBackgroundVisibility(.hidden)
+            DSToolbarItem(placement: .cancellationAction) { Button("coach.preview.close", action: close) }
             if !model.threads.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
+                DSToolbarItem(placement: .primaryAction) {
                     // An icon: with words on both sides the title does not fit on a small phone. The question that follows says it in full.
                     Button(role: .destructive) { confirmsDeleteAll = true } label: { Image(systemName: "trash") }
                         .accessibilityLabel("coach.threads.deleteAll")
@@ -60,7 +59,6 @@ struct CoachThreadsView: View {
                         }
                         .accessibilityIdentifier("coach-delete-all")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("coach.threads.rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {

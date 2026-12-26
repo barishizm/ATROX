@@ -24,10 +24,9 @@ struct ImportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !isBusy, !isDone {
-                    ToolbarItem(placement: .cancellationAction) {
+                    DSToolbarItem(placement: .cancellationAction) {
                         Button("common.cancel") { dismiss() }.accessibilityIdentifier("import-cancel")
                     }
-                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }

@@ -66,10 +66,9 @@ struct RecipeDetailView: View {
         .safeAreaInset(edge: .bottom) { addBar }
         .toolbar {
             if container.isAdmin, container.contentRemote != nil {
-                ToolbarItem(placement: .primaryAction) {
+                DSToolbarItem(placement: .primaryAction) {
                     Button("admin.recipe.edit", systemImage: "pencil") { editing = true }.accessibilityIdentifier("admin-edit-recipe")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sheet(isPresented: $editing) {

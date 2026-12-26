@@ -65,15 +65,13 @@ struct CardioSheet: View {
             .navigationTitle(edited == nil ? "cardio.add" : "cardio.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                    .sharedBackgroundVisibility(.hidden)
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
                 if edited != nil {
-                    ToolbarItem(placement: .destructiveAction) {
+                    DSToolbarItem(placement: .destructiveAction) {
                         Button { confirmsDelete = true } label: { Image(systemName: "trash") }
                             .accessibilityLabel("history.delete")
                             .accessibilityIdentifier("cardio-delete")
                     }
-                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }

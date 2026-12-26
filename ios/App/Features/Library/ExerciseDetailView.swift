@@ -79,7 +79,7 @@ struct ExerciseDetailView: View {
         .scrollIndicators(.hidden)
         .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            DSToolbarItem(placement: .topBarTrailing) {
                 Button {
                     let name = detail.name(languageCode: model.languageCode)
                     container.askCoach(LocalizedText.string("coach.ask.exercise %@", locale: locale, name))
@@ -90,9 +90,8 @@ struct ExerciseDetailView: View {
                 .accessibilityLabel("coach.ask.accessibility")
                 .accessibilityIdentifier("exercise-ask-coach")
             }
-            .sharedBackgroundVisibility(.hidden)
             if model.canManage {
-                ToolbarItem(placement: .topBarTrailing) {
+                DSToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("exercise.detail.edit", systemImage: "pencil") { Task { await startEditing(model) } }
                         Button("exercise.detail.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
@@ -111,7 +110,6 @@ struct ExerciseDetailView: View {
                     .accessibilityLabel("exercise.detail.menu")
                     .accessibilityIdentifier("exercise-detail-menu")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert("exercise.detail.delete.failed", isPresented: $deleteFailed) {

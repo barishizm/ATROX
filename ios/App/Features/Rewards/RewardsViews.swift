@@ -270,8 +270,7 @@ struct RewardsSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("rewards.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("rewards.done") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("rewards.done") { dismiss() } } }
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)

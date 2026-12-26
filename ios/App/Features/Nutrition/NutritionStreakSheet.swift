@@ -46,8 +46,7 @@ struct NutritionStreakSheet: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.streak.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("nutrition.calendar.done") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden) }
+            .toolbar { DSToolbarItem(placement: .confirmationAction, role: .primary) { Button("nutrition.calendar.done") { dismiss() } } }
         }
         .presentationDetents([.large])
         .screenIdentifier("nutrition-streak-sheet")

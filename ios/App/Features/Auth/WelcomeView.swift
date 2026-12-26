@@ -171,10 +171,9 @@ struct AuthMethodsView: View {
         .toolbar(isRoot && onCancel == nil ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             if let onCancel {
-                ToolbarItem(placement: .cancellationAction) {
+                DSToolbarItem(placement: .cancellationAction) {
                     Button("common.cancel", action: onCancel).accessibilityIdentifier("account-sheet-cancel")
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         .onAppear { model.clearError() }

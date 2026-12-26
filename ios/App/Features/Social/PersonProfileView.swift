@@ -85,7 +85,7 @@ struct PersonProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await model.load() }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            DSToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if person.followsMe {
                         Button("social.removefollower", systemImage: "person.fill.xmark") { confirmsRemove = true }
@@ -96,7 +96,6 @@ struct PersonProfileView: View {
                     .accessibilityLabel("social.more")
                     .accessibilityIdentifier("person-menu")
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         .confirmationDialog("social.block.confirm", isPresented: $confirmsBlock, titleVisibility: .visible) {
             Button("social.block", role: .destructive) { Task { if await model.block() { dismiss() } } }
@@ -232,9 +231,8 @@ struct ReportView: View {
         .navigationTitle("social.report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .confirmationAction) {
+            DSToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } }
+            DSToolbarItem(placement: .confirmationAction, role: .primary) {
                 Button("social.report.send") {
                     Task {
                         if await model.report(reason: reason, note: String(note.prefix(500))) {
@@ -246,7 +244,6 @@ struct ReportView: View {
                 }
                 .disabled(sent || model.isBusy)
             }
-            .sharedBackgroundVisibility(.hidden)
         }
     }
 }
