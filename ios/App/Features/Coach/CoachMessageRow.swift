@@ -26,9 +26,9 @@ struct CoachMessageRow: View {
             if !photoSlots.isEmpty { photoGrid }
             ForEach(Array(files.enumerated()), id: \.offset) { _, file in fileChip(file) }
             Text(verbatim: message.text)
-                .font(DSFont.body).foregroundStyle(DSColor.onAccent)
+                .font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 .padding(.horizontal, Spacing.md).padding(.vertical, 10)
-                .background(DSColor.accentFill, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                .background(DSColor.surfaceOverlay, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
