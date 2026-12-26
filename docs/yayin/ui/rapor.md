@@ -1,3 +1,60 @@
 # UI turu raporu
 
 Başlangıç: `Sat Dec 26 16:52:54 EET 2026`
+
+Bitiş: _yazılacak_
+
+Dal `claude/ui-glass`; yalnızca yerel commit. Push, PR, test ve CI yok.
+
+## Palet: beyaz
+
+Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
+
+- **Neden:** Üç aday (nar, çam, patlıcan) aynı üç ekranda karşılaştırıldı: [aday-paletler.jpg](aday-paletler.jpg). Çam uygulandı, tur
+  sırasında yeşili reddettin ve "direkt beyaz, camın arkasına hiç renk koyma" dedin. Görev dosyasındaki "renkli cam" maddesinin
+  yerine bu geçti.
+- **Renk yalnızca bilgi taşıyor:** seri ve rekor pirinç, altı skor seviyesi, makrolar, su, uyarı ve hata.
+- **Açık temada ana düğme siyah.** Beyaz sayfada beyaz düğme görünmüyor. Fotoğraf üstündeki düğmeler orada da beyaz.
+- Metin kontrastı hesapla kontrol edildi: her metin rengi üç zeminde de en az 4,5:1.
+
+## Önce / sonra
+
+![Koyu 1](once-sonra-koyu-1.jpg)
+![Koyu 2](once-sonra-koyu-2.jpg)
+![Açık](once-sonra-acik.jpg)
+
+## Yapılanlar
+
+- **Cam düğmeler:** tek stil ailesi. Ana eylem dolu, diğerleri renksiz cam. Kart, satır ve sayfa zemininde cam yok. Alt menüye ve yan
+  menüye dokunulmadı.
+- **Beyaza geçişin bozduğu ve düzeltilenler:** vücut figüründe çalışan kaslar görünmez olmuştu; seçili hafta, seçili günün noktası,
+  bulunan barkod, biten tarif adımı ve dinlenmenin son üç saniyesi ayırt edilmiyordu.
+- **Açık temada kaybolan saat:** ilk kurulum, giriş, canlı antrenman, kalori hedefi soruları ve pişirme modu.
+- **Hiza ve tutarlılık:** üst çubuk düğmeleri ayrı duruyor, alttan açılan sayfaların zemini tek, grafik dolguları hafif, kalori
+  sayacının ışığındaki sert çizgi yok, silme satırları kırmızı.
+- **Belgeler:** KARARLAR 16k, DESIGN.md, DECISIONS D50–D59, CLAUDE.md'nin arayüz satırı.
+
+## Kontrol edilenler (simülatör, iPhone 14, iOS 27)
+
+- Koyu ve açık tema, "Kontrastı Artır", "Saydamlığı Azalt", cam sürgüsünün iki ucu, büyük yazı (6 ekran), geniş pencere.
+- Sürgü, saydamlık ve büyük yazı kontrolleri son düzeltmelerden önce yapıldı; sonra yeniden bakılmadı.
+- Set tamamlama animasyonu video kaydında kare kare incelendi; göz kırpma yok. Diğer geçişler kaydedilmedi.
+- Simülatör ayarları eski hâline getirildi.
+
+## Testler
+
+Hiçbir test yazılmadı ve koşulmadı.
+
+- **Kesin düşer:** `PaletteTests.brandColorsAreExact`. Eski mavi, kayısı ve siyah zemini sabitliyor; yeni değerlerle güncellenmeli.
+- **Geçmesi beklenir:** aynı dosyadaki kontrast, katman ve seviye testleri. Kuralları elle hesaplandı, ihlal çıkmadı.
+- **Belirsiz:** `AccessibilityAuditUITests` (kontrast ve dokunma alanı), paylaşım kartı ve ödeme sayfasına giden arayüz testleri. Bu
+  ekranlarda kontroller değişti; kimlikler duruyor, yalnızca `share-format` artık iki ayrı düğmede (`share-format-story`, `-square`).
+- SwiftLint temiz.
+
+## Denenmeyen ve açık kalanlar
+
+- iOS 26 simülatöründe ve gerçek cihazda bakılmadı.
+- Widget'lardan yalnızca orta boy Güç Skoru görüldü; diğerleri ve kilit ekranı görülmedi. Kamera görüntüsü simülatörde yok.
+- Bulunan barkod çerçevesi, dinlenmenin son saniyeleri ve grafikte seçili hafta kodda düzeltildi, ekranda görülmedi.
+- `sheet/target-change` demo veriyle boş açılıyor; önceden de öyle miydi, bilinmiyor.
+- Maskot mavi kaldı. Değişmesi yeni çizim ister.
