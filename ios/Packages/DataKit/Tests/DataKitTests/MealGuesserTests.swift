@@ -71,7 +71,7 @@ import Testing
 
     @Test(arguments: [
         ("Kahvaltıda 2 yumurta", MealType.breakfast), ("ÖĞLEN tavuk pilav", .lunch), ("akşam yemeği: mercimek", .dinner), ("iftarda çorba", .dinner),
-        ("ara öğün olarak muz", .snack), ("eggs for breakfast", .breakfast), ("Had pasta at lunch", .lunch)
+        ("ara öğün olarak muz", .snack), ("eggs for breakfast", .breakfast), ("Had pasta at lunch", .lunch), ("yoghurt as a snack", .snack)
     ])
     func aNamedMealWins(text: String, meal: MealType) {
         #expect(guesser().meal(at: Self.at(23), calories: 300, words: text) == meal)

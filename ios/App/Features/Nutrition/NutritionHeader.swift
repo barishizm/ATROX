@@ -42,8 +42,12 @@ struct NutritionHeader<Options: View>: View {
                         Text(verbatim: "\(streak)").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
                     }
                     .fixedSize()
+                    .padding(.horizontal, Spacing.xs)
+                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.dsGlass(.clear, size: .compact))
+                // A figure that can be touched, without glass of its own.
+                .buttonStyle(PressScaleStyle())
                 .accessibilityLabel(Text("nutrition.streak.a11y \(streak)"))
                 .accessibilityHint(Text("nutrition.streak.hint"))
                 .accessibilityIdentifier("nutrition-streak")

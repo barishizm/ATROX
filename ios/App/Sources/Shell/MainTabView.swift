@@ -66,7 +66,6 @@ struct MainTabView: View {
         }
         .onChange(of: selection, initial: true) { _, tab in
             visited.insert(tab)
-            tab.rememberAsStart()
         }
         // Bottom: no edge effect, the bar draws its own fade. Top: a soft fade (no hard line) so scrolled content
         // stays legible behind the status bar and title.

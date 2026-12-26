@@ -144,11 +144,8 @@ struct WorkoutRootView: View {
             WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated), controlsScheme: besidePhoto) { headerControls }
             .environment(\.colorScheme, onPhoto)
             if !model.routines.isEmpty {
-                HStack(spacing: Spacing.sm) {
-                    CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
-                    RankChip(size: HitTarget.minimum + 8)
-                }
-                .environment(\.colorScheme, besidePhoto)
+                CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
+                    .environment(\.colorScheme, besidePhoto)
             }
         }
         // A bar, like the system's: past this size the day, the streak and the tabs no longer fit beside each other.

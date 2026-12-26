@@ -272,10 +272,16 @@ private struct TextMealSheet: View {
                 // The name was typed once already.
                 ManualFoodView(
                     editing: nil, name: text, meal: guesser?.meal(at: model.moment(), words: text, knowsTime: model.isToday) ?? meal,
-                    eatenAt: model.moment(), onSave: onSave, onClose: { self.sheet = nil }
+                    eatenAt: model.moment(), onSave: saveTyped, onClose: { self.sheet = nil }
                 )
             }
         }
+    }
+
+    private func saveTyped(_ input: FoodEntryInput) async -> Bool {
+        guard await onSave(input) else { return false }
+        onSaved()
+        return true
     }
 
     private func analyze() {

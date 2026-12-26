@@ -35103,22 +35103,6 @@
         }
       }
     },
-    "rewards.chip.a11y %lld %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rank %lld, %lld XP"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kademe %lld, %lld XP"
-          }
-        }
-      }
-    },
     "rewards.chip.hint" : {
       "localizations" : {
         "en" : {

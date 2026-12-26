@@ -131,7 +131,7 @@ public struct MealGuesser: Sendable {
     /// The one meal the words name, if they name exactly one.
     static func named(_ text: String) -> MealType? {
         let words = SearchFolding.fold(text).lowercased().replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
-            .split { !$0.isLetter }.map(String.init)
+            .split { !$0.isLetter }.map(String.init).filter { !["a", "an", "the"].contains($0) }
         guard leftovers.isDisjoint(with: words) else { return nil }
         var found: Set<MealType> = []
         for (index, word) in words.enumerated() {

@@ -3,19 +3,11 @@ import SwiftUI
 enum AppTab: String, CaseIterable, Hashable, Sendable {
     case nutrition, workout, analysis, coach, profile
 
-    private static let startKey = "shell.tab"
-
-    /// Where the app opens: the workout, or the diary for who left the app there. The other tabs are visits.
-    static func start(_ defaults: UserDefaults = .device) -> AppTab {
-        defaults.string(forKey: startKey) == AppTab.nutrition.rawValue ? .nutrition : .workout
+    /// Where the app opens, every time: the diary. UI tests ask for another tab with `-shell.tab workout`; only the launch argument
+    /// counts, not what an earlier version stored under that name.
+    static func start(arguments: [String: Any] = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)) -> AppTab {
+        (arguments["shell.tab"] as? String).flatMap(AppTab.init) ?? .nutrition
     }
-
-    func rememberAsStart(_ defaults: UserDefaults = .device) {
-        if self == .workout || self == .nutrition { defaults.set(rawValue, forKey: Self.startKey) }
-    }
-
-    /// A new account starts at the workout, whoever used this phone before.
-    static func forgetStart(_ defaults: UserDefaults = .device) { defaults.removeObject(forKey: startKey) }
 
     var title: LocalizedStringKey {
         switch self {

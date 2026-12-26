@@ -130,7 +130,9 @@ final class OnboardingUITests: XCTestCase {
         let use = app.buttons["onboarding-program-start"]
         XCTAssertTrue(use.waitForExistence(timeout: 20), app.debugDescription)
         use.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["nutrition-root"].firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        app.buttons["tab-workout"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertFalse(app.buttons["workout-suggested"].exists, "The program is there, nothing is suggested any more")
     }
 
@@ -154,7 +156,7 @@ final class OnboardingUITests: XCTestCase {
         let close = app.buttons["paywall-close"]
         XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
         close.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["workout-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["nutrition-root"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// P023: the Health shortcut proposes sample values; nothing changes until the user says yes.
