@@ -50,14 +50,17 @@ extension View {
     }
 }
 
-/// The two lamps of the room behind a figure, white, the left one brighter.
+/// The two lamps of the room behind a figure, white, the left one brighter. A light page has none: there it would be a smudge.
 struct StageLight: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         HStack(spacing: 0) {
             Ellipse().fill(DSColor.accentFill.opacity(0.10))
             Ellipse().fill(DSColor.accentFill.opacity(0.05))
         }
         .blur(radius: 70)
+        .opacity(colorScheme == .dark ? 1 : 0)
         .padding(.vertical, Spacing.xl)
         .accessibilityHidden(true)
     }

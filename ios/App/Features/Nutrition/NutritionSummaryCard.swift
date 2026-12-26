@@ -16,6 +16,7 @@ struct NutritionSummaryCard: View {
     @Environment(\.locale) private var locale
     @State private var explainsBurned = false
     @Environment(\.diaryTint) private var tint
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: Spacing.sm + 4) {
@@ -43,7 +44,7 @@ struct NutritionSummaryCard: View {
         CalorieRing(consumed: model.summary.calories, target: model.target?.values.calories, size: compact ? 124 : 152)
             .padding(Spacing.sm)
             // The ring lights the ground it stands on.
-            .background { Circle().fill(tint.opacity(0.22)).blur(radius: 48).scaleEffect(1.1).accessibilityHidden(true) }
+            .background { Circle().fill(tint.opacity(colorScheme == .dark ? 0.14 : 0)).blur(radius: 48).scaleEffect(1.1).accessibilityHidden(true) }
     }
 
     @ViewBuilder
