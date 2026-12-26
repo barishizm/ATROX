@@ -143,8 +143,11 @@ struct RoutinePreviewView: View {
                     Section(day.name) {
                         ForEach(Array(day.lines.enumerated()), id: \.offset) { _, line in Text(verbatim: line) }
                     }
+                    .listRowBackground(DSColor.surface)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(DSColor.background.ignoresSafeArea())
             .navigationTitle(Text(verbatim: summary.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

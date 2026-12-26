@@ -36,7 +36,10 @@ struct CoachThreadsView: View {
                             }
                             .accessibilityIdentifier("coach-thread-row")
                     }
+                    .listRowBackground(DSColor.surface)
                 }
+                .scrollContentBackground(.hidden)
+                .background(DSColor.background.ignoresSafeArea())
             }
         }
         .navigationTitle("coach.threads.title")

@@ -59,7 +59,8 @@ Hiçbir test yazılmadı ve koşulmadı.
 - iOS 26 simülatöründe ve gerçek cihazda bakılmadı.
 - Widget'lardan yalnızca orta boy Güç Skoru görüldü; diğerleri ve kilit ekranı görülmedi. Kamera görüntüsü simülatörde yok.
 - Bulunan barkod çerçevesi, dinlenmenin son saniyeleri ve grafikte seçili hafta kodda düzeltildi, ekranda görülmedi.
-- Alttan açılan sayfaların zemini en son değişti. Sıralama, içgörü, program hareketi, set düzenleme ve bildirim izni sayfalarına
-  bu değişiklikten sonra bakılmadı.
+- Alttan açılan sayfaların zemini en son değişti. Sıralama, set düzenleme ve bildirim izni sayfalarına bu değişiklikten
+  sonra bakılmadı. Koçun sohbet listesi ile program önizlemesinin zemini de düzeltildi, ekranda görülmedi (rıza ekranının arkasında).
+- Dinlenme sayfası, vücut figüründe ağrı seçimi ve kartlar son derlemede görüldü; önce/sonra görüntüleri ondan biraz önce çekildi.
 - `sheet/target-change` demo veriyle boş açılıyor; önceden de öyle miydi, bilinmiyor.
 - Maskot mavi kaldı. Değişmesi yeni çizim ister.

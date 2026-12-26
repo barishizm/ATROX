@@ -128,7 +128,9 @@ struct InsightSuggestionsSheet: View {
                     }
                     .accessibilityIdentifier("insight-suggestion-\(suggestion.id)")
                 }
+                .listRowBackground(DSColor.field)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("insight.suggestions.title")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .top) {
