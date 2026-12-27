@@ -88,7 +88,7 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
    `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
 3. Hareket kataloğu v3'ü yayınla (X15).
 4. App Store Connect: uygulama kaydı, iki abonelik (yıllık $59.99 ve 7 gün deneme, aylık $9.99), bildirim adresi, demo hesabı (X3).
-5. Gerçek uygulama kimliğini `web/u/index.html`'e yaz, siteyi ve gizlilik sayfasını yayınla (X14, X4).
+5. Siteyi ve gizlilik sayfasını yayınla (X14, X4); gerçek uygulama kimliği `web/u/index.html`'de yazılı.
 6. Hukuk metinlerini bir hukukçuya göster (`YAYIN-KONTROL.md`, P101) ve kullanıcı bildirimlerinin sana ulaşacağı bir yol kur (X13).
 7. TestFlight: kendi telefonunda bir antrenmanı baştan sona yap; satın almayı, geri yüklemeyi ve deneme hatırlatmasını sandbox'ta dene.
 8. `docs/APP-STORE-LISTING.md` metinleri, görüntüler ve videolarla incelemeye gönder.

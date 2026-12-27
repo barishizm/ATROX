@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
-  "rewrites": [{ "source": "/u/:username", "destination": "/u/index.html" }],
+  "rewrites": [{ "source": "/u/:username", "destination": "/u" }],
   "headers": [
     {
       "source": "/.well-known/apple-app-site-association",

@@ -35,5 +35,19 @@ class WebCspTests(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", self.csp())
 
 
+    def test_rewrites_name_pages_the_way_clean_urls_serve_them(self) -> None:
+        """With cleanUrls Vercel does not serve /u/index.html, so a rewrite to it answers 404 (friend invites did)."""
+        config = json.loads((WEB / "vercel.json").read_text())
+        self.assertTrue(config["cleanUrls"])
+        for rule in config["rewrites"]:
+            target = rule["destination"]
+            self.assertFalse(target.endswith((".html", "/index")), target)
+            self.assertTrue((WEB / target.lstrip("/") / "index.html").is_file(), target)
+
+    def test_no_placeholder_store_id(self) -> None:
+        for page in WEB.rglob("*.html"):
+            self.assertNotIn("id0000000000", page.read_text(), str(page))
+
+
 if __name__ == "__main__":
     unittest.main()

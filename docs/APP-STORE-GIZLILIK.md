@@ -21,6 +21,7 @@
 | Tanımlayıcılar → Cihaz kimliği | Evet (TelemetryDeck'in hash'li tanıtıcısı) | **Hayır** | Hayır | Analitik | Analitik |
 | Satın Alımlar → Satın alma geçmişi | Evet (abonelik durumu) | Evet | Hayır | Uygulama işlevselliği | Satın alma |
 | Kullanım Verisi → Ürün etkileşimi | Evet (anonim olaylar) | **Hayır** | Hayır | Analitik | Analitik |
+| Konum → Yaklaşık konum | **Hayır** (yalnızca kullanıcı açarsa, o anki hava için cihazdan Apple Weather'a gider; ATROX almaz ve saklamaz. Formdaki "collect" tanımını doldururken oku) | — | — | — | Konum ve hava |
 | Tanılama → Çökme verisi | **Hayır** (yalnızca cihazda `OSLog`; Apple'ın kendi çökme raporları geliştirici verisi sayılmaz) | — | — | — | MetricKit |
 
 Notlar:
