@@ -13,6 +13,7 @@ on:
       - ".github/workflows/core.yml"
       - "tools/scan-secrets.sh"
       - "tools/test_web_csp.py"
+      - "tools/backup/**"
       - "web/**"
   pull_request:
     paths:
@@ -24,6 +25,7 @@ on:
       - "supabase/config.toml"
       - ".github/workflows/core.yml"
       - "tools/test_web_csp.py"
+      - "tools/backup/**"
       - "web/**"
   workflow_dispatch:
 
@@ -52,6 +54,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: CSP hash matches the inline script
         run: python3 tools/test_web_csp.py
+
+  backup-tool:
+    name: Backup tool
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Unit tests
+        run: python3 tools/backup/test_backup.py
 
   strengthkit:
     name: StrengthKit (Linux)
