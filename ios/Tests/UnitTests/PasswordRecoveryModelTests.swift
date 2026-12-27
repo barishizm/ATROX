@@ -28,7 +28,15 @@ struct PasswordRecoveryModelTests {
         #expect(!model.isPresented)
         await fake.setLinkResult(.passwordRecovery)
         model.linkOpened(await fake.handle(url: link))
-        #expect(model.isPresented)
+        #expect(model.isPresented && !model.linkFailed)
+    }
+
+    @Test func aLinkThatNoLongerWorksIsSaid() async throws {
+        let fake = FakeAuthService()
+        let model = PasswordRecoveryModel(service: fake)
+        await fake.setLinkResult(.failed)
+        model.linkOpened(await fake.handle(url: try #require(URL(string: "atrox://auth-callback?code=abc"))))
+        #expect(model.linkFailed && !model.isPresented)
     }
 
     @Test func successfulSubmitDismisses() async {

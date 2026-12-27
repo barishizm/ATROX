@@ -68,7 +68,9 @@ struct AuthLinkTests {
         Server.respond(host, 200, "{}")
         try await service.sendPasswordReset(email: "a@b.co")
         #expect(try await open("https://example.com?code=abc", with: service) == .notHandled)
-        #expect(try await open("atrox://auth-callback#access_token=abc&type=recovery", with: service) == .notHandled)
+        #expect(try await open("atrox://other?code=abc", with: service) == .notHandled)
+        #expect(try await open("atrox://auth-callback#access_token=abc&type=recovery", with: service) == .failed)
+        #expect(try await open("atrox://auth-callback?error=access_denied&error_code=otp_expired", with: service) == .failed)
         #expect(try await open("atrox://auth-callback?code=abc", with: service) == .passwordRecovery)
     }
 }

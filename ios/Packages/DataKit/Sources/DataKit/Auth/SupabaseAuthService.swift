@@ -213,13 +213,13 @@ public final class SupabaseAuthService: AuthService {
     /// With PKCE the SDK never reports `.passwordRecovery` (only the implicit flow does, supabase-swift 2.56), and the
     /// link itself does not say what it is for, so the app remembers what it asked for.
     public func handle(url: URL) async -> AuthLinkResult {
-        guard let scheme = redirectURL?.scheme, url.scheme == scheme else { return .notHandled }
+        guard let redirectURL, url.scheme == redirectURL.scheme, url.host() == redirectURL.host() else { return .notHandled }
         do {
             _ = try await client.auth.session(from: url)
             defer { pendingLink.isPasswordReset = false }
             return pendingLink.isPasswordReset ? .passwordRecovery : .signedIn
         } catch {
-            return .notHandled
+            return .failed
         }
     }
 

@@ -51,6 +51,11 @@ struct RootView: View {
         ) {
             NewPasswordView(model: container.passwordRecovery)
         }
+        .alert("auth.link.failed.title", isPresented: Bindable(container.passwordRecovery).linkFailed) {
+            Button("common.close", role: .cancel) {}
+        } message: {
+            Text("auth.link.failed.message")
+        }
         .onOpenURL { url in
             // Google returns through its reversed-client-ID scheme; everything else is a Supabase auth link
             // (email confirmation, password reset) on the app's deep-link scheme.

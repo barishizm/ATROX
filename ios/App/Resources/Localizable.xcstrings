@@ -3604,6 +3604,38 @@
         }
       }
     },
+    "auth.link.failed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may have expired, been opened before or been requested on another device. Check your connection, then sign in or ask for a new link."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süresi dolmuş, daha önce açılmış veya başka bir cihazdan istenmiş olabilir. İnternetini kontrol et; sonra giriş yap ya da yeni bir bağlantı iste."
+          }
+        }
+      }
+    },
+    "auth.link.failed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link did not work"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bağlantı çalışmadı"
+          }
+        }
+      }
+    },
     "auth.methods.emailSignIn" : {
       "extractionState" : "stale",
       "localizations" : {

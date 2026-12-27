@@ -26,8 +26,10 @@ public enum AuthState: Sendable, Equatable {
 
 /// What opening a link did.
 public enum AuthLinkResult: Sendable, Equatable {
-    /// Not an auth link, or one that could not be used (expired, already used, asked for on another device).
+    /// Not an auth link.
     case notHandled
+    /// An auth link that could not be used: expired, already used, asked for on another device, or no connection.
+    case failed
     case signedIn
     /// Signed in through a password-reset link: the user still has to choose the new password.
     case passwordRecovery
