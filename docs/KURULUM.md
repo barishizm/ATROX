@@ -223,7 +223,8 @@ Her uzak projede **Authentication → Sign In / Providers → Email**: *Confirm 
 **Şablonlar** (`supabase/templates/`): `confirmation.html` (kayıt doğrulama), `recovery.html` (şifre sıfırlama), `email_change.html`.
 Dil, kullanıcının `user_metadata.locale` değerinden seçilir: `en` → İngilizce, aksi halde Türkçe. AuthService (P015),
 kayıt sırasında `data: {"locale": "tr" | "en"}` göndermelidir. Konu satırı dile göre dallanamadığı için iki dillidir.
-E-postada hem düğme (`{{ .ConfirmationURL }}`) hem 6 haneli kod (`{{ .Token }}`) bulunur; posta istemcisi özel şemayı açmazsa kod kullanılır.
+E-postada yalnızca düğme (`{{ .ConfirmationURL }}`) bulunur: uygulamada kod giriş ekranı yok. Akış PKCE olduğu için şifre sıfırlama
+bağlantısı, isteğin yapıldığı cihazda açılmalıdır.
 
 > **BEKLİYOR:** Supabase, şablon düzenlemek için önce özel SMTP istiyor. Alan adı + SMTP sağlayıcısı hazır olunca
 > SMTP bağlanır, ardından şablonlar yüklenir. O zamana kadar uzak projeler varsayılan (İngilizce) e-postaları gönderir.
@@ -235,7 +236,9 @@ her birine ilgili dosyanın içeriğini ve konu satırını (config.toml'daki `s
 > Apple/Google sağlayıcılarını kapatır.
 
 > **Lansmandan önce:** Supabase'in yerleşik e-posta servisi uzak projede saatte çok düşük sayıda e-posta gönderir.
-> Kendi SMTP sağlayıcını (Resend, Postmark vb.) **Authentication → Emails → SMTP Settings**'e bağla. (Ertelenenler'e eklendi.)
+> Seçilen sağlayıcı Resend: gönderim alan adı `mail.atrox.online` (kök alan adının MX kaydı ImprovMX'te, dokunma), bölge İrlanda, açılma ve
+> tıklama izleme kapalı. **Authentication → Emails → SMTP Settings**: `smtp.resend.com`, 465, kullanıcı `resend`, şifre yalnızca gönderim
+> yetkili anahtar, gönderen `noreply@mail.atrox.online`.
 
 ### 4. Derin bağlantı ve yönlendirme URL'leri
 
