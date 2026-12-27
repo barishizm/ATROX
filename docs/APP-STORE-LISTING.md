@@ -146,7 +146,7 @@ Both films show the app before the redesign of 26 December: do not upload them. 
 ## Review notes (paste into App Store Connect)
 
 ```
-No sign-in is needed: choose "Continue without an account" on the first screen. Logging, the Strength Score, programs,
+No sign-in is needed: choose "Continue without account" on the first screen. Logging, the Strength Score, programs,
 history, import, the food diary and buying ATROX Pro all work without an account. The coach, food analysis and friends need one;
 please use the demo account given above.
 
@@ -158,11 +158,11 @@ birth and sex to fill in the profile, and writes workouts, body weight and water
 Weigh-ins from Health reach the AI coach only after the consent screen, which names them.
 
 Subscription: ATROX Pro, monthly or yearly, the yearly one with a 7-day free trial. Price, length, renewal and links to the
-terms and the privacy policy are on the purchase screen, with Restore Purchases.
+terms and the privacy policy are on the purchase screen, with Restore purchases.
 
 Account deletion: Profile > Settings > Delete my account. Everything on the server is removed.
 Report and block: open a person's profile, then the menu at the top right.
 Import can be tried with any CSV file from Strong or Hevy: Settings > Import workouts.
 ```
 
-A demo account has to be created by the owner and entered in App Store Connect (BLOCKED X3).
+Saved in App Store Connect on 2026-12-27, with the demo account (BLOCKED X3).

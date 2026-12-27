@@ -199,7 +199,8 @@ jobs:
     name: ${{ matrix.name }}
     needs: build
     runs-on: macos-26
-    timeout-minutes: 25
+    # The two longest UI shards took 18 to 26 minutes on 27 December 2026.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
