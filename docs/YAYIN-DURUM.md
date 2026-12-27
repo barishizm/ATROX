@@ -87,7 +87,9 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
 2. Önce staging, sonra prod: `20261223100000_schema_38_release_audit.sql` göçü, ardından `coach-chat`, `verify-purchase`,
    `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
 3. Hareket kataloğu v3'ü yayınla (X15).
-4. App Store Connect: uygulama kaydı, iki abonelik (yıllık $59.99 ve 7 gün deneme, aylık $9.99), bildirim adresi, demo hesabı (X3).
+4. App Store Connect: metinler, görüntüler, iki abonelik (yıllık $39.99 ve 7 gün deneme, aylık $9.99; Türkiye ₺799,99 / ₺149,99),
+   bildirim adresi ve 174 ülke (Çin ana karası hariç) 27 Aralık 2026'da taslağa girildi. Kalan: gizlilik, yaş ve tıbbi cihaz yanıtları,
+   içerik hakları, derleme seçimi, demo hesabı (X3).
 5. Siteyi ve gizlilik sayfasını yayınla (X14, X4); gerçek uygulama kimliği `web/u/index.html`'de yazılı.
 6. Hukuk metinlerini bir hukukçuya göster (`YAYIN-KONTROL.md`, P101) ve kullanıcı bildirimlerinin sana ulaşacağı bir yol kur (X13).
 7. TestFlight: kendi telefonunda bir antrenmanı baştan sona yap; satın almayı, geri yüklemeyi ve deneme hatırlatmasını sandbox'ta dene.

@@ -58,6 +58,9 @@ photo analysis.
 The Strength Score is an estimate for training, not a medical measurement. Ask a doctor before you start a new program if
 you have a health condition.
 
+Terms of Use: https://atrox.online/terms
+Privacy Policy: https://atrox.online/privacy
+
 ## Türkçe
 
 **Ad:** ATROX: Antrenman Takibi
@@ -108,14 +111,17 @@ varmanın tahmini tarihi, daha çok referans grubu ve paylaşım stili, tüm iç
 Güç Skoru antrenman için bir tahmindir, tıbbi ölçüm değildir. Bir sağlık sorunun varsa yeni programa başlamadan önce doktoruna
 danış.
 
+Kullanım Koşulları: https://atrox.online/terms
+Gizlilik Politikası: https://atrox.online/privacy
+
 ## What's new
 
 Not asked for with the first version.
 
 ## Screenshots
 
-Taken again on 2026-12-27 with the white design. Ready to upload: `docs/yayin/magaza/en` and `docs/yayin/magaza/tr`, 8 each, 1320 × 2868 (6.9-inch; App Store Connect scales it
-down for the smaller phones). Made from the running app with made-up training (guideline 2.3.9):
+Taken again on 2026-12-27 with the white design. Ready to upload: `docs/yayin/magaza/en` and `docs/yayin/magaza/tr`, 8 each: 1320 × 2868 for
+"iPhone with Dynamic Island (large display)" and, in `6.3/`, 1206 × 2622 for "(medium display)", the one App Store Connect requires. Made from the running app with made-up training (guideline 2.3.9):
 `tools/store/shoot.sh RAW` and `python3 tools/store/compose.py RAW docs/yayin/magaza`.
 
 | | Shows | EN | TR |

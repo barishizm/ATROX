@@ -47,9 +47,10 @@ struct PaywallModelTests {
         let (model, _, _) = make()
         await model.load()
         #expect(model.selected?.id == ProProduct.yearly)
-        #expect(model.yearlyMonthlyEquivalent.map { NSDecimalNumber(decimal: $0).doubleValue } == 59.99 / 12)
-        // 12 × 9.99 = 119.88 → 59.99 saves about half.
-        #expect(model.yearlySavingsPercent == 50)
+        let monthly = model.yearlyMonthlyEquivalent.map { NSDecimalNumber(decimal: $0).doubleValue }
+        #expect(monthly.map { abs($0 - 39.99 / 12) < 0.0001 } == true)
+        // 12 × 9.99 = 119.88 → 39.99 saves about two thirds.
+        #expect(model.yearlySavingsPercent == 67)
     }
 
     @Test func savingsArePureAndNilWhenNotASaving() {

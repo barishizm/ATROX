@@ -17,6 +17,15 @@ Store pages as fetched on 2026-12-22. Blogs run by competing apps are marked (co
 | [Fitlist](https://apps.apple.com/us/app/-/id696350076) | 4.7 (11K) | $3.99/mo, $24.99/yr (read from a summary, less certain) | unknown | Simplicity |
 | StrengthLog | unknown (page not readable) | unknown | Unlimited logging and custom exercises, per [a roundup](https://www.getgymledger.com/blog/best-app-to-track-workouts) (competitor) | Generous free tier |
 
+### Our price (2026-12-27)
+
+Yearly $39.99 with a 7-day free trial, monthly $9.99; Türkiye ₺799.99 and ₺149.99, set by hand (Apple's conversion gave ₺2,499.99 and
+₺599.99). Reasons: logging is free here, so Pro sells the coach and the forecasts and belongs between the plain loggers ($24 to $30 a
+year) and the generated-workout apps ($60 to $96). RevenueCat puts the category near [$39.94 a year and $9.99 a
+month](https://www.revenuecat.com/state-of-subscription-apps). About $10 a year would leave little: ten coach messages a day cost about
+$4.75 a year (estimate from `04-AI-KOC.md`, not measured). No invented "80% off": Apple has [rejected a one-time offer after
+onboarding](https://developer.apple.com/forums/thread/768912).
+
 ## What lifters ask for and complain about
 
 The store pages show only four to six reviews per app, so these are signals, not statistics.

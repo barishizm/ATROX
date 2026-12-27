@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """App Store screenshots from raw simulator pictures: compose.py RAW_DIR OUT_DIR   (raw pictures: tools/store/shoot.sh)
 
-One 1320 x 2868 picture (6.9-inch iPhone, no alpha) per page and language: a headline over a dimmed photograph from the app,
+Per page and language one 1320 x 2868 picture (6.9-inch iPhone) and the same at 1206 x 2622 in LANGUAGE/6.3 (the size App
+Store Connect requires), both without alpha: a headline over a dimmed photograph from the app,
 and the real screen under it. White and neutral greys, as in the app (KARARLAR 16j, 16k): colour only comes from the screen.
 The words state what the screen shows; nothing here is a rating, a user count or a promise.
 """
@@ -12,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "ios/App/Resources/Assets.xcassets"
 W, H = 1320, 2868
+MEDIUM = (1206, 2622)
 MARGIN, SCREEN_W, TOP = 96, 1010, 742
 INK, QUIET, GLOW = (255, 255, 255), (190, 190, 190), (150, 150, 150)
 
@@ -123,12 +125,13 @@ def headline(canvas, lines, note):
 def main(raw, out):
     for language in ("en", "tr"):
         folder = Path(out) / language
-        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "6.3").mkdir(parents=True, exist_ok=True)
         for number, (name, photo, words) in enumerate(PAGES, 1):
             canvas = background(photo)
             phone(canvas, Path(raw) / language / f"{name}.png")
             headline(canvas, *words[language])
             canvas.save(folder / f"{number}-{name}.jpg", quality=90, subsampling=0)
+            canvas.resize(MEDIUM, Image.LANCZOS).save(folder / "6.3" / f"{number}-{name}.jpg", quality=90, subsampling=0)
         print(language, len(PAGES), "pictures")
 
 

@@ -141,7 +141,7 @@ Bu liste `AKISLAR-RAPORU.md` ve `YAYIN-DURUM.md` içindeki eski listelerin yerin
 
 **App Store**
 
-13. Uygulama kaydını, iki aboneliği (yıllık $59.99 ve 7 gün deneme, aylık $9.99), bildirim adresini ve demo hesabını aç (X3).
+13. Uygulama kaydını, iki aboneliği (yıllık $39.99 ve 7 gün deneme, aylık $9.99), bildirim adresini ve demo hesabını aç (X3).
 14. Gerçek uygulama kimliğini `web/u/index.html`'e yaz ve siteyi yeniden yayınla (X14).
 15. Mağaza görüntülerinde ve sitede eski ikon veya açılıştaki maskot kaldıysa yenile.
 16. TestFlight'ta satın almayı, geri yüklemeyi, deneme hatırlatmasını ve antrenman bildirimini dene.
