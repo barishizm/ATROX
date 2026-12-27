@@ -3,7 +3,7 @@
 - Başlangıç: `1797982217` (2026-12-23 01:30 EET)
 - Dal: `claude/release-mission` (origin/main c8a822d üzerinden)
 - Higgsfield: başlangıç kredisi 74,83; üst sınır 37,4. Harcanan: 6 (kurulumun 12 fotoğrafı, 23 Aralık 2026)
-- "Önce" görüntüleri: `docs/yayin/once/` (43 ekran, iPhone 14, EN, koyu)
+- "Önce" görüntüleri: [`docs/yayin/once/`](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/once) (43 ekran, iPhone 14, EN, koyu)
 
 ## Bitiş raporu
 
@@ -15,8 +15,8 @@ ve mağazaya hiçbir şey gönderilmedi. Higgsfield harcaması o görevde 0 kred
 
 ### Yapılanlar
 
-Önce/sonra: [antrenman](yayin/karsilastirma-1-antrenman.jpg) · [skor, profil, ödeme](yayin/karsilastirma-2-skor-ve-profil.jpg) ·
-[beslenme, paylaşım, hareket](yayin/karsilastirma-3-diger.jpg). Bütün ekranlar: `docs/yayin/once/` ve `docs/yayin/sonra/`. "Sonra"
+Önce/sonra: [antrenman](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/karsilastirma-1-antrenman.jpg) · [skor, profil, ödeme](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/karsilastirma-2-skor-ve-profil.jpg) ·
+[beslenme, paylaşım, hareket](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/karsilastirma-3-diger.jpg). Bütün ekranlar: [`once/`](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/once) ve [`sonra/`](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/sonra). "Sonra"
 görüntülerindeki örnek veri mağaza için yeniden hazırlandı; bu yüzden sayılar "önce" ile aynı değil, karşılaştırılacak olan tasarım.
 
 1. **Bozuk olanlar.** Geri alınan silmenin yeniden silinmesi, senkron sırasında biten antrenmanın takılan setleri, çıkış–girişte silinen
@@ -177,5 +177,5 @@ Kod tabanı ve görünüm iyi durumda; açık yaralar şunlar:
   yazıda iki satıra taşan düğme metni ortalandı.
 - 683–720. dk Ödül hesabı ana iş parçacığından alındı. CI'da erişilebilirlik denetiminin bulduğu skorsuz profil kartı düzeltildi. Rapor
   yazıldı.
-- 23 Aralık 2026, ayrı görev (`GOREV-AKISLAR.md`): bütün akışlar elden geçirildi, dal `claude/flows-rebuild`, taslak PR 139. Rapor:
+- 23 Aralık 2026, ayrı görev ([`GOREV-AKISLAR.md`](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/GOREV-AKISLAR.md)): bütün akışlar elden geçirildi, dal `claude/flows-rebuild`, taslak PR 139. Rapor:
   `docs/yayin/AKISLAR-RAPORU.md`.

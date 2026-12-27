@@ -10,7 +10,7 @@ Dal `claude/ui-glass`; yalnızca yerel commit. Push, PR, test ve CI yok.
 
 Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
 
-- **Neden:** Üç aday (nar, çam, patlıcan) aynı üç ekranda karşılaştırıldı: [aday-paletler.jpg](aday-paletler.jpg). Çam uygulandı, tur
+- **Neden:** Üç aday (nar, çam, patlıcan) aynı üç ekranda karşılaştırıldı: [aday-paletler.jpg](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/ui/aday-paletler.jpg). Çam uygulandı, tur
   sırasında yeşili reddettin ve "direkt beyaz, camın arkasına hiç renk koyma" dedin. Görev dosyasındaki "renkli cam" maddesinin
   yerine bu geçti.
 - **Renk yalnızca bilgi taşıyor:** seri ve rekor pirinç, altı skor seviyesi, makrolar, su, uyarı ve hata.
@@ -19,9 +19,9 @@ Ana eylem koyu temada canlı beyaz, griler renksiz, camın arkasında renk yok.
 
 ## Önce / sonra
 
-![Koyu 1](once-sonra-koyu-1.jpg)
-![Koyu 2](once-sonra-koyu-2.jpg)
-![Açık](once-sonra-acik.jpg)
+![Koyu 1](https://raw.githubusercontent.com/barishizm/ATROX/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/ui/once-sonra-koyu-1.jpg)
+![Koyu 2](https://raw.githubusercontent.com/barishizm/ATROX/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/ui/once-sonra-koyu-2.jpg)
+![Açık](https://raw.githubusercontent.com/barishizm/ATROX/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/ui/once-sonra-acik.jpg)
 
 Kalori halkası bu görüntülerden sonra, isteğinle, alttan açık bir göstergeye dönüştü (DECISIONS D60).
 

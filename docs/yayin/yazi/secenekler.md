@@ -11,9 +11,9 @@ Skoru. Türkçe, koyu görünüm; geçici bir Debug anahtarıyla çekildi, anaht
 
 Görüntüler (sütunlar a, b, c):
 
-- [iPhone 14](secenekler/iphone14.jpg)
-- [iPhone SE](secenekler/iphone-se.jpg)
-- [iPhone SE, en büyük erişilebilirlik boyutu](secenekler/iphone-se-en-buyuk-yazi.jpg)
+- [iPhone 14](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/yazi/secenekler/iphone14.jpg)
+- [iPhone SE](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/yazi/secenekler/iphone-se.jpg)
+- [iPhone SE, en büyük erişilebilirlik boyutu](https://github.com/barishizm/ATROX/blob/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/yazi/secenekler/iphone-se-en-buyuk-yazi.jpg)
 
 SE görüntülerinde bazı canlı antrenman karelerinin üstünde ilk dinlenmede bir kez çıkan bildirim sayfası var; karşılaştırma altındaki
 satırlardan yapıldı.

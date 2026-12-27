@@ -28,8 +28,6 @@ $B stage2.blend  --python figure_masks.py -- figure                 # one covera
 python3 app_assets.py renders figure ../../ios/Packages/DesignSystem/Sources/DesignSystem/AnatomyFigure 1200
 ```
 
-`export.py` writes a USDZ of the same model for a possible interactive 3D view. The app does not use it.
-
 ## App assets
 
 `app_assets.py` crops both views to one shared frame and scales them to 1200 px high (sharp at full width on a 3x phone). For each view it writes:
@@ -44,4 +42,3 @@ The helper scripts handle measuring and checking:
 - `ray.py`, `rayscan.py`: name the object under a pixel.
 - `preview.py`, `sheet.py`: quick renders and contact sheets.
 - `figure_demo.py`: puts render and masks together the way the app does, to check them without a build.
-- `verify_*.py`, `usdprev_fibre.py`: USDZ checks.
