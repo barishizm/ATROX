@@ -114,6 +114,9 @@ Yeni testler yazıldı ve derlendi, yerelde çalıştırılmadı.
 
 ### Senin yapacakların (tek liste, sırayla)
 
+> 27 Aralık 2026: 7, 8, 9 (prod'da), 10 ve 13 (demo hesabı hariç) ile 14 (depoda) yapıldı; 11 ve 12'nin kodu hazır, prod ayarları kaldı.
+> Kalanın ayrıntısı `docs/BLOCKED.md`'de.
+
 Bu liste `AKISLAR-RAPORU.md` ve `YAYIN-DURUM.md` içindeki eski listelerin yerine geçer. X numaraları `docs/BLOCKED.md`'de.
 
 **Önce telefonda (yaklaşık yarım saat)**

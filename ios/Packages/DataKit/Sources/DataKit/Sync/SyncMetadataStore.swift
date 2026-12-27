@@ -17,6 +17,8 @@ public actor SyncMetadataStore {
         /// Row id → the `deleted_at` this device sent. A row that is alive again here although the server returns that
         /// very deletion was brought back with Undo. Optional, so files written before it existed still decode.
         public var sentDeletions: [UUID: Date]?
+        /// The focus muscles and training days given before the server had columns for them were queued once.
+        public var queuedTrainingPlan: Bool?
     }
 
     private var state: State
@@ -76,6 +78,13 @@ public actor SyncMetadataStore {
     }
 
     public var sentDeletions: [UUID: Date] { state.sentDeletions ?? [:] }
+
+    public var hasQueuedTrainingPlan: Bool { state.queuedTrainingPlan ?? false }
+
+    public func didQueueTrainingPlan() {
+        state.queuedTrainingPlan = true
+        save()
+    }
 
     public func didSync(at date: Date, clockOffset: TimeInterval) {
         state.lastSyncedAt = date

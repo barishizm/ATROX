@@ -51,6 +51,24 @@ struct SyncEngineTests {
 
     private func server() -> InMemoryRemoteStore { InMemoryRemoteStore(userId: testUser, clock: serverClock.closure) }
 
+    /// Given before the server had the columns: the profile counts as synced, the answers never left the device.
+    @Test func trainingPlanAnswersFromBeforeTheColumnsAreSentOnce() async throws {
+        let server = server()
+        let device = try SyncDevice(server: server, clock: TestClock())
+        var input = DataFixtures.profileInput()
+        input.focusMuscles = ["glutes"]
+        input.trainingDays = [2, 4, 7]
+        let profile = UserProfile(userId: testUser, input: input, now: device.clock.now)
+        profile.syncState = .synced
+        try device.insert([profile])
+
+        #expect(try await device.engine.sync().pushed == 1)
+        let stored = try #require(await server.row(.profiles, id: profile.id))
+        #expect(stored["training_days"]?.arrayValue?.count == 3)
+        #expect(stored["focus_muscles"]?.arrayValue?.count == 1)
+        #expect(try await device.engine.sync().pushed == 0, "only once")
+    }
+
     @Test func pushesPendingRowsInDependencyOrderAndMarksThemSynced() async throws {
         let server = server()
         let device = try SyncDevice(server: server, clock: TestClock())

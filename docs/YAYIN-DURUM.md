@@ -86,7 +86,7 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
    yayınlayabilir, buna hazır değilsen önce Vercel'de otomatik yayını kapat.
 2. (Prod'da yapıldı, 27 Aralık 2026) 38–41 göçleri, `coach-chat`, `verify-purchase`, `appstore-notifications` ve Apple ile giriş.
    Staging "restoring" durumunda takılı olduğu için kullanıcı onayıyla atlandı; açılınca aynı göçler, işlevler ve katalog oraya da
-   gider, sonra `ServerSchema` bayrakları açılır (BLOCKED X6, X16). Kalan: koç onayının sürümü (X12, X18), Apple anahtarı (X21), SMTP ve
+   gider. `ServerSchema` bayrakları 27 Aralık 2026'da açıldı (BLOCKED X6, X16). Kalan: koç onayının sürümü (X12, X18), Apple anahtarı (X21), SMTP ve
    Pro plan (X22).
 3. (Prod'da yapıldı, 27 Aralık 2026) Hareket kataloğu v3 (X15).
 4. App Store Connect: metinler, görüntüler, iki abonelik (yıllık $39.99 ve 7 gün deneme, aylık $9.99; Türkiye ₺799,99 / ₺149,99),

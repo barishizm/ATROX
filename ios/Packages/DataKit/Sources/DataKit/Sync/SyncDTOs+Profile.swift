@@ -20,7 +20,7 @@ public struct ProfileDTO: SyncDTO {
     public var equipmentAccess: String
     public var limitations: [String]
     public var locale: String
-    /// Neither sent nor read until the server has the columns.
+    /// Neither sent nor read while `ServerSchema.hasTrainingPlanColumns` is off.
     public var focusMuscles: [String]?
     public var trainingDays: [Int]?
 
@@ -54,8 +54,7 @@ extension UserProfile: SyncableModel {
         equipmentAccessRaw = dto.equipmentAccess
         limitations = dto.limitations
         locale = dto.locale
-        // Until the app sends them, the answers live on this device only: a server that already has the (empty) columns must
-        // not clear them.
+        // Answers this device has not sent yet live here only: the server's empty columns must not clear them.
         // No days means "never sent" too (one is the least anybody can pick).
         guard ServerSchema.hasTrainingPlanColumns, let days = dto.trainingDays, !days.isEmpty else { return }
         trainingDays = days

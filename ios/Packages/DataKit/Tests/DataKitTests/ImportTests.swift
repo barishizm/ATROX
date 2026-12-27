@@ -25,7 +25,7 @@ struct ImportParserTests {
         """#)
         #expect(history.source == .hevy && !history.needsUnit)
         #expect(history.workouts.map(\.name) == ["Push, heavy", "Pull"])
-        #expect(history.skippedRows == 1, "the plank has no repetitions")
+        #expect(history.skippedRows == 0)
         let push = history.workouts[0]
         #expect(push.notes == #"felt "good""#)
         #expect(push.end.timeIntervalSince(push.start) == 70 * 60)
@@ -34,7 +34,8 @@ struct ImportParserTests {
         #expect(push.exercises[0].sets.map(\.setType) == [.warmup, .working, .failure])
         #expect(push.exercises[0].sets[1].rir == 2 && push.exercises[0].sets[2].rir == nil && push.exercises[0].sets[2].rpe == 9.5)
         #expect(push.exercises[2].notes == "slow" && push.exercises[2].sets[0].setType == .drop)
-        #expect(history.workouts[1].exercises.map(\.name) == ["Pull Up"])
+        #expect(history.workouts[1].exercises.map(\.name) == ["Plank", "Pull Up"])
+        #expect(history.workouts[1].exercises[0].sets.map(\.durationSeconds) == [60], "the plank is a time")
         let sets = push.exercises.flatMap(\.sets)
         #expect(sets.allSatisfy { $0.isCompleted })
     }
@@ -61,7 +62,8 @@ struct ImportParserTests {
         2023-01-15 10:30:00,Upper,1h 5m,Running,1,0,0,5.0,1500,,,
         """)
         #expect(history.source == .strong && history.needsUnit)
-        #expect(history.skippedRows == 1)
+        #expect(history.skippedRows == 0)
+        #expect(history.workouts[0].exercises[1].sets.map(\.durationSeconds) == [1500], "the run is a time")
         #expect(history.workouts[0].end.timeIntervalSince(history.workouts[0].start) == 65 * 60)
         #expect(history.workouts[0].exercises[0].sets.map(\.setType) == [.warmup, .working, .failure])
         let pounds = history.withWeights(in: .pounds)
