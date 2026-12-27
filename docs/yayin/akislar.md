@@ -98,7 +98,7 @@ sunucu ve içerik; tarifler ihtiyacın çoğunu karşılıyor).
 
 ## Ne değişti
 
-Görüntüler `docs/yayin/akislar/once/` ve `sonra/` altında aynı adla durur. Testleri CI koşar.
+Görüntüler Git geçmişinde: [`akislar/once/` ve `sonra/`](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/akislar), aynı adla. Testleri CI koşar.
 
 | # | Önce | Sonra | Test |
 |---|---|---|---|
@@ -153,6 +153,7 @@ Görüntüler `docs/yayin/akislar/once/` ve `sonra/` altında aynı adla durur. 
 
 ## Görüntüler
 
+- Görüntüler ve videolar depodan kaldırıldı, [Git geçmişinde](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs/yayin/akislar) duruyor.
 - Önce: `docs/yayin/akislar/once/` (57 ekran), sonra: `docs/yayin/akislar/sonra/` (65 ekran ve dört Duo sayfası). iPhone 14, TR, demo hesabı.
 - Video: `docs/yayin/akislar/video/setup.mp4` (karşılamadan ilk programa), `photo2.mp4` (deklanşörden öğüne), `checkin.mp4` (haftalık
   değerlendirme). Fotoğraf videosundaki kare ve tahmin simülatörün örnek verisidir; gerçek analiz değildir.

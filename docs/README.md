@@ -47,4 +47,4 @@ Decisions, design and release documents. Most are written in Turkish. When two f
 | [`VERI-ENVANTERI.md`](VERI-ENVANTERI.md) | Data inventory |
 | [`HUKUK-TASLAKLARI.md`](HUKUK-TASLAKLARI.md) | Drafts of the legal texts |
 
-`GOREV-*.md` are the briefs of finished work sessions, kept for reference.
+Pictures and briefs (`GOREV-*.md`) of finished work sessions are kept only in the Git history, for example at [`03250dc1`](https://github.com/barishizm/ATROX/tree/03250dc1c70d7f23eab5df7f6cf85c41bc4e5392/docs).
