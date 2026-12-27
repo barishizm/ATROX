@@ -88,8 +88,9 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
    `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
 3. Hareket kataloğu v3'ü yayınla (X15).
 4. App Store Connect: metinler, görüntüler, iki abonelik (yıllık $39.99 ve 7 gün deneme, aylık $9.99; Türkiye ₺799,99 / ₺149,99),
-   bildirim adresi ve 174 ülke (Çin ana karası hariç) 27 Aralık 2026'da taslağa girildi. Kalan: gizlilik, yaş ve tıbbi cihaz yanıtları,
-   içerik hakları, derleme seçimi, demo hesabı (X3).
+   bildirim adresi ve 174 ülke (Çin ana karası hariç) 27 Aralık 2026'da taslağa girildi. Gizlilik yanıtları yayınlandı; yaş (16+), içerik
+   hakları ve tıbbi cihaz (hayır) beyanları girildi, Mac'te yayın kapalı. Kalan: DAC7 vergi bilgisi (Business sayfası, hesap sahibi
+   girer), derleme seçimi, demo hesabı (X3).
 5. Siteyi ve gizlilik sayfasını yayınla (X14, X4); gerçek uygulama kimliği `web/u/index.html`'de yazılı.
 6. Hukuk metinlerini bir hukukçuya göster (`YAYIN-KONTROL.md`, P101) ve kullanıcı bildirimlerinin sana ulaşacağı bir yol kur (X13).
 7. TestFlight: kendi telefonunda bir antrenmanı baştan sona yap; satın almayı, geri yüklemeyi ve deneme hatırlatmasını sandbox'ta dene.
