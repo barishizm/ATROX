@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "DataKit", targets: ["DataKit"])
     ],
     dependencies: [
-        .package(url: "https://github.com/supabase/supabase-swift.git", exact: "2.55.6"),
+        .package(url: "https://github.com/supabase/supabase-swift.git", exact: "2.56.0"),
         .package(path: "../StrengthKit")
     ],
     targets: [
