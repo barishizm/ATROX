@@ -64,8 +64,8 @@ struct SyncEngineTests {
 
         #expect(try await device.engine.sync().pushed == 1)
         let stored = try #require(await server.row(.profiles, id: profile.id))
-        #expect(stored["training_days"]?.arrayValue?.count == 3)
-        #expect(stored["focus_muscles"]?.arrayValue?.count == 1)
+        #expect(stored["training_days"] == .array([.int(2), .int(4), .int(7)]))
+        #expect(stored["focus_muscles"] == .array([.string("glutes")]))
         #expect(try await device.engine.sync().pushed == 0, "only once")
     }
 
