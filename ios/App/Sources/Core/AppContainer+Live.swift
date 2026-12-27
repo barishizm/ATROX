@@ -3,6 +3,7 @@ import DataKit
 import Foundation
 import StrengthKit
 import SwiftData
+import UIKit
 
 /// The container the shipped app runs on, and the in-memory one the UI tests get.
 extension AppContainer {
@@ -12,6 +13,9 @@ extension AppContainer {
         // UI tests run against an in-memory auth service instead of a real backend.
         if ProcessInfo.processInfo.arguments.contains("-uitest-fake-auth") {
             UserDefaults.standard.removePersistentDomain(forName: "uitest")
+            // The keyboard leaving while the page turns can leave UIKit with an animation it never reports as over on a slow CI
+            // machine; XCUITest then waits a minute before every touch.
+            if ProcessInfo.processInfo.arguments.contains("-uitest-still") { UIView.setAnimationsEnabled(false) }
             if ProcessInfo.processInfo.arguments.contains("-uitest-store-failed") {
                 return finishing(AppContainer(sessionService: PlaceholderSessionService()))
             }

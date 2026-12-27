@@ -52,7 +52,7 @@ struct TextMealView: View {
             dictated = String(joined.prefix(Self.maxLength))
             text = dictated
         }
-        .accessibilityIdentifier("text-meal")
+        .screenIdentifier("text-meal")
     }
 
     private var editor: some View {
