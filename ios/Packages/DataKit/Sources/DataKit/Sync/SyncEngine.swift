@@ -65,6 +65,11 @@ public actor SyncEngine {
         let offset = try await measureClockOffset()
         // Pull first so a newer edit from another device replaces an older pending one before it would be pushed.
         var report = try await pull(clockOffset: offset, progress: nil)
+        // After the pull, which would mark a profile edited elsewhere as synced again.
+        if ServerSchema.hasTrainingPlanColumns, await !metadata.hasQueuedTrainingPlan {
+            try await local().queueTrainingPlanAnswers(userId: userId)
+            await metadata.didQueueTrainingPlan()
+        }
         let pushed = try await push(retryFailed: retryFailed)
         report.pushed = pushed.pushed
         report.failed = pushed.failed

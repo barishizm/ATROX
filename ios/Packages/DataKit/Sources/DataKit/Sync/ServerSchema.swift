@@ -1,9 +1,8 @@
-/// Columns the app can already fill but a project only has once its migration ran. A flag stays off until then: the app
-/// keeps the value on the device, sends nothing about it and never lets a server row without the column empty it.
+/// Columns that came to the server after the app could fill them. Production has both since 2026-12-27; a project without
+/// them (staging, until its migrations ran) refuses the rows, which then wait on the device.
 public enum ServerSchema {
-    /// `profiles.focus_muscles` and `profiles.training_days` (schema_39, docs/BLOCKED.md X16).
-    public static let hasTrainingPlanColumns = false
-    /// `sets.duration_seconds` (schema_41, docs/BLOCKED.md X6). Until then no set is measured in seconds at all: one that
-    /// came back from the server would have lost its time.
-    public static let hasSetDuration = false
+    /// `profiles.focus_muscles` and `profiles.training_days` (schema_39).
+    public static let hasTrainingPlanColumns = true
+    /// `sets.duration_seconds` (schema_41).
+    public static let hasSetDuration = true
 }

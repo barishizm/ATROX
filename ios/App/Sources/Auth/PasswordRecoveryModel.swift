@@ -10,6 +10,8 @@ final class PasswordRecoveryModel {
     private(set) var isPresented = false
     private(set) var isSaving = false
     private(set) var error: AuthError?
+    /// An e-mail link was opened that no longer works; the root says so once.
+    var linkFailed = false
 
     private let service: (any AuthService)?
 
@@ -32,6 +34,15 @@ final class PasswordRecoveryModel {
             error = nil
         case .signedIn:
             break  // Token refreshes must not dismiss the screen.
+        }
+    }
+
+    /// A reset link signs the user in like any other link; the new password is still to be chosen.
+    func linkOpened(_ result: AuthLinkResult) {
+        switch result {
+        case .passwordRecovery: isPresented = true
+        case .failed: linkFailed = true
+        case .signedIn, .notHandled: break
         }
     }
 

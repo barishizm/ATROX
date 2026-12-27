@@ -39,6 +39,8 @@ struct ExerciseScoreView: View {
         .sheet(item: $lockedFeature) { feature in PaywallSheet(feature: feature) }
         .task { await prepare() }
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
+        // Opened before the scores were there, the page would stay without its goal button.
+        .onChange(of: goals?.overview) { Task { await goals?.load() } }
         .screenIdentifier("exercise-score-root")
     }
 

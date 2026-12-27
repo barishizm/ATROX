@@ -8,14 +8,17 @@ public final class SupabaseAuthService: AuthService {
     private let redirectURL: URL?
     private let apple: (any IDTokenProvider)?
     private let google: (any IDTokenProvider)?
+    private let pendingLink: PendingAuthLink
 
     public init(
         client: SupabaseClient,
         redirectURL: URL? = nil,
         apple: (any IDTokenProvider)? = nil,
-        google: (any IDTokenProvider)? = nil
+        google: (any IDTokenProvider)? = nil,
+        pendingLink: PendingAuthLink = PendingAuthLink()
     ) {
         self.client = client
+        self.pendingLink = pendingLink
         self.redirectURL = redirectURL
         self.apple = apple
         self.google = google
@@ -118,6 +121,7 @@ public final class SupabaseAuthService: AuthService {
     }
 
     public func signUp(email: String, password: String, locale: String?) async throws -> SignUpOutcome {
+        pendingLink.isPasswordReset = false
         do {
             let data: [String: AnyJSON]? = locale.map { ["locale": .string($0)] }
             let response = try await client.auth.signUp(
@@ -147,6 +151,7 @@ public final class SupabaseAuthService: AuthService {
     }
 
     public func resendConfirmation(email: String) async throws {
+        pendingLink.isPasswordReset = false
         do {
             try await client.auth.resend(email: email, type: .signup, emailRedirectTo: redirectURL)
         } catch {
@@ -155,6 +160,7 @@ public final class SupabaseAuthService: AuthService {
     }
 
     public func sendPasswordReset(email: String) async throws {
+        pendingLink.isPasswordReset = true
         do {
             try await client.auth.resetPasswordForEmail(email, redirectTo: redirectURL)
         } catch {
@@ -204,13 +210,16 @@ public final class SupabaseAuthService: AuthService {
         return user.identities?.contains { $0.provider == "apple" } ?? false
     }
 
-    public func handle(url: URL) async -> Bool {
-        guard let scheme = redirectURL?.scheme, url.scheme == scheme else { return false }
+    /// With PKCE the SDK never reports `.passwordRecovery` (only the implicit flow does, supabase-swift 2.56), and the
+    /// link itself does not say what it is for, so the app remembers what it asked for.
+    public func handle(url: URL) async -> AuthLinkResult {
+        guard let redirectURL, url.scheme == redirectURL.scheme, url.host() == redirectURL.host() else { return .notHandled }
         do {
             _ = try await client.auth.session(from: url)
-            return true
+            defer { pendingLink.isPasswordReset = false }
+            return pendingLink.isPasswordReset ? .passwordRecovery : .signedIn
         } catch {
-            return false
+            return .failed
         }
     }
 

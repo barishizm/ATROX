@@ -51,6 +51,11 @@ struct RootView: View {
         ) {
             NewPasswordView(model: container.passwordRecovery)
         }
+        .alert("auth.link.failed.title", isPresented: Bindable(container.passwordRecovery).linkFailed) {
+            Button("common.close", role: .cancel) {}
+        } message: {
+            Text("auth.link.failed.message")
+        }
         .onOpenURL { url in
             // Google returns through its reversed-client-ID scheme; everything else is a Supabase auth link
             // (email confirmation, password reset) on the app's deep-link scheme.
@@ -60,7 +65,7 @@ struct RootView: View {
             // Navigation links (friend invites, tabs) wait in the router until the main shell is up.
             if container.deepLinks.receive(url: url) { return }
             Task {
-                _ = await container.authService?.handle(url: url)
+                if let result = await container.authService?.handle(url: url) { container.passwordRecovery.linkOpened(result) }
                 await container.resolveGuestLink()
             }
         }

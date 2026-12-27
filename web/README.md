@@ -32,5 +32,4 @@ Vercel serves this folder as it is and is connected to the repository, so a merg
 - The security policy allows inline scripts by hash. After changing the script in `u/index.html`, update the hash in `vercel.json`;
   `python3 tools/test_web_csp.py` checks it, also in CI.
 - When the data handling of the app changes, update `privacy/` in both languages and its date.
-
-Open: the App Store button in `u/index.html` still points to the placeholder `id0000000000`.
+- With `cleanUrls` a rewrite has to name the page without `index.html` (`/u`); `/u/index.html` answers 404.

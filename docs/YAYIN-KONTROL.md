@@ -64,7 +64,7 @@ Kurallar aynı gün [Apple'ın sitesinden](https://developer.apple.com/app-store
 2. Önce staging, sonra prod: `schema_38` göçü, ardından `coach-chat`, `verify-purchase`, `appstore-notifications` (BLOCKED X11, X12).
 3. Katalog v3'ü yayınla (X15).
 4. App Store Connect'te uygulama kaydı, iki abonelik, bildirim adresi, demo hesabı (X3).
-5. Gerçek uygulama kimliğini `web/u/index.html`'e yaz, web sitesini yayınla (X14, X4).
+5. Web sitesini yayınla (X14, X4); gerçek uygulama kimliği `web/u/index.html`'de yazılı.
 6. TestFlight: kendi iPhone'unda bir antrenmanı baştan sona yap; satın alma, geri yükleme ve deneme hatırlatmasını sandbox'ta dene.
 7. `docs/APP-STORE-LISTING.md` metinleri, `docs/yayin/magaza` görüntüleri ve `docs/yayin/video` videolarıyla gönder.
 

@@ -65,6 +65,15 @@ actor SyncLocalStore {
         }
     }
 
+    /// Sends a profile again whose training plan answers were given while the server had no columns for them: the row
+    /// counts as synced, but the server never got the answers.
+    func queueTrainingPlanAnswers(userId: UUID) throws {
+        for profile in try modelContext.fetch(UserProfile.syncDescriptor(.state(.synced, userId: userId))) where !profile.trainingDays.isEmpty {
+            profile.syncState = .pending
+        }
+        try modelContext.save()
+    }
+
     /// Marks pushed rows `synced` with the server's `updated_at`, unless the row changed again while the request was
     /// in flight (then it stays pending for the next round).
     func acknowledge(_ table: SyncTable, sent: [OutgoingRow], stored: [JSONObject]) throws {

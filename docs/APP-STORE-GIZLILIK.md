@@ -3,6 +3,17 @@
 > **TASLAK — hukuki tavsiye değildir.** App Store Connect formu zaman zaman değişir; **doldururken güncel formu Apple'ın
 > sitesinden oku** ve bu tabloyu ona göre düzelt. Kaynak: `docs/VERI-ENVANTERI.md`; manifest karşılığı `ios/App/Resources/PrivacyInfo.xcprivacy`.
 
+## 0. Girilen yanıtlar (2026-12-27)
+
+Kullanıcı onayıyla App Store Connect'e girildi; hukukçu kontrolünden geçmedi. Gizlilik: aşağıdaki tablodaki on "Evet" satırı.
+Yaş anketinde taslaktan farklı ya da taslakta olmayan yanıtlar:
+
+- Kullanıcı içeriği: evet. Sosyal medya: hayır (akış yok). Mesajlaşma, konum paylaşımı, reklam, yaş doğrulama, ebeveyn denetimi: hayır.
+- Sağlık ve yaşam tarzı konuları: evet (antrenman ve beslenme önerisi). Tıbbi bilgi: yok.
+- Yarışma ("Contests"): seyrek; Apple'ın tanımı sıralamayı da kapsıyor (takip edilenler arası sıralama).
+- Apple 9+ hesapladı; koşullarımızdaki asgari yaş nedeniyle **16+** seçildi (form bunu şart koşuyor). Brezilya A16, Kore 15+,
+  iOS 26'dan eski sistemlerde 17+ görünür. Form, yerel yasalar nedeniyle Afganistan ve Fas'ta satılmayacağını bildirdi.
+
 ## 1. Uygulama Gizliliği ("App Privacy") yanıtları
 
 **İzleme (tracking):** Hayır. Veriler reklam/izleme için kullanılmıyor, veri komisyoncusuyla paylaşılmıyor. ATT istemi yok.
@@ -21,6 +32,7 @@
 | Tanımlayıcılar → Cihaz kimliği | Evet (TelemetryDeck'in hash'li tanıtıcısı) | **Hayır** | Hayır | Analitik | Analitik |
 | Satın Alımlar → Satın alma geçmişi | Evet (abonelik durumu) | Evet | Hayır | Uygulama işlevselliği | Satın alma |
 | Kullanım Verisi → Ürün etkileşimi | Evet (anonim olaylar) | **Hayır** | Hayır | Analitik | Analitik |
+| Konum → Yaklaşık konum | **Hayır** (yalnızca kullanıcı açarsa, o anki hava için cihazdan Apple Weather'a gider; ATROX almaz ve saklamaz. Formdaki "collect" tanımını doldururken oku) | — | — | — | Konum ve hava |
 | Tanılama → Çökme verisi | **Hayır** (yalnızca cihazda `OSLog`; Apple'ın kendi çökme raporları geliştirici verisi sayılmaz) | — | — | — | MetricKit |
 
 Notlar:

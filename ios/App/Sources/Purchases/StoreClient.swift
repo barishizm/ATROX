@@ -17,7 +17,7 @@ struct PurchaseProduct: Identifiable, Equatable, Sendable {
     var isTrialEligible: Bool
     /// ISO code of the storefront currency, to format derived amounts (the monthly equivalent of the yearly plan).
     var currencyCode: String = "USD"
-    /// How the store writes its prices, so an amount worked out from one looks the same beside it ("$59.99", "$5.00").
+    /// How the store writes its prices, so an amount worked out from one looks the same beside it ("$39.99", "$3.33").
     var priceStyle: Decimal.FormatStyle.Currency?
 
     func text(for amount: Decimal, locale: Locale) -> String {

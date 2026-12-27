@@ -84,11 +84,16 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
 
 1. PR'a bak, CI yeşilken `main`'e birleştir. Depoya Vercel bağlı: birleştirme siteyi ve yeni gizlilik sayfasını kendiliğinden
    yayınlayabilir, buna hazır değilsen önce Vercel'de otomatik yayını kapat.
-2. Önce staging, sonra prod: `20261223100000_schema_38_release_audit.sql` göçü, ardından `coach-chat`, `verify-purchase`,
-   `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
-3. Hareket kataloğu v3'ü yayınla (X15).
-4. App Store Connect: uygulama kaydı, iki abonelik (yıllık $59.99 ve 7 gün deneme, aylık $9.99), bildirim adresi, demo hesabı (X3).
-5. Gerçek uygulama kimliğini `web/u/index.html`'e yaz, siteyi ve gizlilik sayfasını yayınla (X14, X4).
+2. (Prod'da yapıldı, 27 Aralık 2026) 38–41 göçleri, `coach-chat`, `verify-purchase`, `appstore-notifications` ve Apple ile giriş.
+   Staging "restoring" durumunda takılı olduğu için kullanıcı onayıyla atlandı; açılınca aynı göçler, işlevler ve katalog oraya da
+   gider. `ServerSchema` bayrakları 27 Aralık 2026'da açıldı (BLOCKED X6, X16). Kalan: koç onayının sürümü (X12, X18), Apple anahtarı (X21), SMTP ve
+   Pro plan (X22).
+3. (Prod'da yapıldı, 27 Aralık 2026) Hareket kataloğu v3 (X15).
+4. App Store Connect: metinler, görüntüler, iki abonelik (yıllık $39.99 ve 7 gün deneme, aylık $9.99; Türkiye ₺799,99 / ₺149,99),
+   bildirim adresi ve 174 ülke (Çin ana karası hariç) 27 Aralık 2026'da taslağa girildi. Gizlilik yanıtları yayınlandı; yaş (16+), içerik
+   hakları ve tıbbi cihaz (hayır) beyanları girildi, Mac'te yayın kapalı. DAC7 yanıtını kullanıcı girdi (kişisel hizmet
+   yok). Kalan: derleme seçimi, demo hesabı (X3).
+5. Siteyi ve gizlilik sayfasını yayınla (X14, X4); gerçek uygulama kimliği `web/u/index.html`'de yazılı.
 6. Hukuk metinlerini bir hukukçuya göster (`YAYIN-KONTROL.md`, P101) ve kullanıcı bildirimlerinin sana ulaşacağı bir yol kur (X13).
 7. TestFlight: kendi telefonunda bir antrenmanı baştan sona yap; satın almayı, geri yüklemeyi ve deneme hatırlatmasını sandbox'ta dene.
 8. `docs/APP-STORE-LISTING.md` metinleri, görüntüler ve videolarla incelemeye gönder.
