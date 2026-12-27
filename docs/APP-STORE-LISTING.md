@@ -114,7 +114,7 @@ Not asked for with the first version.
 
 ## Screenshots
 
-Ready to upload: `docs/yayin/magaza/en` and `docs/yayin/magaza/tr`, 8 each, 1320 × 2868 (6.9-inch; App Store Connect scales it
+Taken again on 2026-12-27 with the white design. Ready to upload: `docs/yayin/magaza/en` and `docs/yayin/magaza/tr`, 8 each, 1320 × 2868 (6.9-inch; App Store Connect scales it
 down for the smaller phones). Made from the running app with made-up training (guideline 2.3.9):
 `tools/store/shoot.sh RAW` and `python3 tools/store/compose.py RAW docs/yayin/magaza`.
 
@@ -122,7 +122,7 @@ down for the smaller phones). Made from the running app with made-up training (g
 |---|---|---|---|
 | 1 | Strength Score and muscle map | Know how strong you really are | Gerçekte ne kadar güçlüsün? |
 | 2 | Live workout, rest running | One tap per set | Set başına tek dokunuş |
-| 3 | Workout summary | Every workout adds up | Her antrenman sayılır |
+| 3 | Records and score after a workout | Every workout adds up | Her antrenman sayılır |
 | 4 | What each level takes | See what the next level takes | Bir sonraki seviye kaç kilo? |
 | 5 | Coach | A coach that has read your log | Kayıtlarını okuyan bir koç |
 | 6 | Exercise history | Watch every lift move | Her hareketin gelişimini gör |
@@ -134,6 +134,8 @@ down for the smaller phones). Made from the running app with made-up training (g
 `docs/yayin/video/preview-en.mp4` and `preview-tr.mp4`: 20 s, 886 × 1920, 30 fps, H.264, silent stereo track. On the owner's Mac
 only (not in Git); made again with `tools/store/preview.py`. Only the app on screen, no hands, no people filmed.
 Poster frame: 3 s (the lit muscle map).
+
+Both films show the app before the redesign of 26 December: do not upload them. A preview is optional; the first version goes out without one.
 
 ## Review notes (paste into App Store Connect)
 

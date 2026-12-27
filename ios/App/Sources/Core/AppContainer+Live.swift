@@ -157,7 +157,7 @@ extension AppContainer {
     }
 
     /// A profile and two weigh-ins for UI tests (inserted directly: the repositories are async). `-debug-man`: a heavier man,
-    /// whom the demo lifts put in the middle of the score.
+    /// whom the demo lifts put in the middle of the score; `-debug-weight 70` sets his weight.
     private static func seedUITestData(in container: ModelContainer, userId: UUID) {
         let context = ModelContext(container)
         let now = Date()
@@ -167,7 +167,9 @@ extension AppContainer {
             firstName: "Ada", lastName: "Lovelace", birthDate: birth, sex: isMan ? .male : .female, heightCm: isMan ? 180 : 170,
             experience: .twoToFiveYears, goal: .strength, weeklyFrequency: 4, equipmentAccess: .fullGym
         )))
-        for (days, kg) in isMan ? [(14.0, 85.5), (0.0, 85.0)] : [(14.0, 62.0), (0.0, 61.0)] {
+        let asked = UserDefaults.standard.double(forKey: "debug-weight")
+        let man = asked > 0 ? asked : 85
+        for (days, kg) in isMan ? [(14.0, man + 0.5), (0.0, man)] : [(14.0, 62.0), (0.0, 61.0)] {
             let date = now.addingTimeInterval(-days * 86_400)
             context.insert(BodyMeasurement(userId: userId, input: MeasurementInput(date: date, weightKg: kg)))
         }

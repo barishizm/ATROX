@@ -13,11 +13,11 @@ from PIL import Image, ImageDraw
 import compose
 
 SCENES = {
-    "score": ("TrainChalk", compose.ORANGE, {"en": ["Know how strong", "you really are"], "tr": ["Gerçekte ne kadar", "güçlüsün?"]}),
-    "log": ("TrainPush", compose.BLUE, {"en": ["One tap", "per set"], "tr": ["Set başına", "tek dokunuş"]}),
-    "summary": ("TrainClap", compose.BLUE, {"en": ["Every workout", "adds up"], "tr": ["Her antrenman", "sayılır"]}),
-    "coach": ("TrainRack", compose.BLUE, {"en": ["A coach that has", "read your log"], "tr": ["Kayıtlarını", "okuyan bir koç"]}),
-    "year": ("TrainDeadlift", compose.ORANGE, {"en": ["Look back", "on your year"], "tr": ["Yılına", "dönüp bak"]}),
+    "score": ("TrainChalk", {"en": ["Know how strong", "you really are"], "tr": ["Gerçekte ne kadar", "güçlüsün?"]}),
+    "log": ("TrainPush", {"en": ["One tap", "per set"], "tr": ["Set başına", "tek dokunuş"]}),
+    "summary": ("TrainClap", {"en": ["Every workout", "adds up"], "tr": ["Her antrenman", "sayılır"]}),
+    "coach": ("TrainRack", {"en": ["A coach that has", "read your log"], "tr": ["Kayıtlarını", "okuyan bir koç"]}),
+    "year": ("TrainDeadlift", {"en": ["Look back", "on your year"], "tr": ["Yılına", "dönüp bak"]}),
 }
 SCALE = 886 / compose.W
 compose.TOP, compose.SCREEN_W = 536, 1040
@@ -27,12 +27,12 @@ def main(films, language, out):
     films, board = Path(films).resolve(), []
     work = Path(tempfile.mkdtemp())
     for name, clips in json.loads((films / f"{language}.json").read_text()):
-        photo, accent, words = SCENES[name]
-        canvas = compose.background(photo, accent)
+        photo, words = SCENES[name]
+        canvas = compose.background(photo)
         blank = work / "blank.png"
         Image.new("RGB", (1170, 2532)).save(blank)
         compose.phone(canvas, blank)
-        compose.headline(canvas, words[language], "", accent)
+        compose.headline(canvas, words[language], "")
         plate = work / f"{name}.png"
         canvas.resize((886, round(compose.H * SCALE)), Image.LANCZOS).crop((0, 0, 886, 1920)).save(plate)
         board.append({"plate": str(plate), "clips": [{"film": str(films / language / f), "from": a, "to": b} for f, a, b in clips]})
