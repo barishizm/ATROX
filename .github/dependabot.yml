@@ -1,0 +1,36 @@
+# Monthly and grouped, because every pull request that touches ios/ starts several macOS runners.
+# Not covered: packages named only in ios/project.yml (GoogleSignIn, TelemetryDeck, DGCharts) and
+# versions written directly in Deno imports.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directories:
+      - /ml
+      - /tools/catalog
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: deno
+    directories:
+      - /supabase/functions/*
+    schedule:
+      interval: monthly
+    groups:
+      edge-functions:
+        patterns: ["*"]
+
+  - package-ecosystem: swift
+    directory: /ios/Packages/DataKit
+    schedule:
+      interval: monthly

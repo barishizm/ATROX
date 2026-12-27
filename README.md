@@ -63,9 +63,18 @@ The commands behind each job are in the README of the folder it covers.
 Swift 6 · SwiftUI · SwiftData · StoreKit 2 · HealthKit · ActivityKit · WidgetKit · Supabase (Postgres, Auth, Edge Functions, Storage) ·
 Deno · Python (Polars, PyTorch, LightGBM, Optuna)
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). For help with the app, see [`SUPPORT.md`](SUPPORT.md).
+
+## Security and privacy
+
+Please report vulnerabilities privately, as described in [`SECURITY.md`](SECURITY.md), and not in an issue. What the app collects, why, and
+who receives it is in the [privacy policy](https://atrox.online/privacy); the terms of use are at
+[atrox.online/terms](https://atrox.online/terms).
+
 ## Licence
 
-[GNU General Public License v3.0](LICENSE). Third-party data and artwork keep their own licences; see the sources named in
-[`ml/data/SOURCES.md`](ml/data/SOURCES.md), [`tools/catalog/SOURCES.md`](tools/catalog/SOURCES.md),
-[`tools/musclemap/SOURCES.md`](tools/musclemap/SOURCES.md), [`tools/anatomy/README.md`](tools/anatomy/README.md) and
-[`web/THIRD_PARTY_NOTICES.md`](web/THIRD_PARTY_NOTICES.md).
+[GNU General Public License v3.0](LICENSE). Third-party libraries, data and artwork keep their own licences; they are listed in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
