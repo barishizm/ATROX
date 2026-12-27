@@ -1,16 +1,16 @@
 """The parts of backup.py that work without a server: what is deleted, what counts as complete, and how files are written."""
+import gzip
 import json
 import stat
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backup
 
-NOW = datetime(2027, 1, 31, 12, tzinfo=timezone.utc)
+OLD, NEW = "atrox-20261220T120000Z.json.gz", "atrox-20261227T120000Z.json.gz"
 
 
 def row(name, data, count=None):
@@ -18,10 +18,24 @@ def row(name, data, count=None):
 
 
 class BackupTests(unittest.TestCase):
-    def test_only_own_files_older_than_30_days_expire(self):
-        old, edge, new = (f"atrox-{day}T120000Z.json.gz" for day in ("20261231", "20270101", "20270130"))
-        others = ["notes.txt", "atrox-20200101T120000Z.json.gz.part", "copy-of-" + old]
-        self.assertEqual(backup.expired([old, edge, new, *others], NOW), [old])
+    def folder_with_old_copy(self, rows):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with gzip.open(folder / OLD, "wt") as file:
+            catalogue = [{"id": n} for n in range(1000)]
+            json.dump({"tables": {"public.sets": catalogue[:rows], "public.exercises": catalogue}}, file)
+        for name in (NEW, "notes.txt", "copy-of-" + OLD):
+            (folder / name).write_text("")
+        return folder
+
+    def test_a_new_copy_replaces_only_our_old_one(self):
+        folder = self.folder_with_old_copy(rows=10)
+        self.assertEqual(backup.replace_old(folder, folder / NEW, new_rows=5), [])
+        self.assertEqual({p.name for p in folder.iterdir()}, {NEW, "notes.txt", "copy-of-" + OLD})
+
+    def test_the_old_copy_stays_when_most_rows_are_gone(self):
+        folder = self.folder_with_old_copy(rows=10)
+        self.assertEqual(backup.replace_old(folder, folder / NEW, new_rows=4), [folder / OLD])
+        self.assertTrue((folder / OLD).exists())
 
     def test_complete_answer_is_accepted(self):
         rows = [row(name, [{"id": 1}]) for name in backup.MUST_HAVE]
@@ -49,7 +63,8 @@ class BackupTests(unittest.TestCase):
             file = backup.save(folder, "a.json.gz", {"tables": {"x": [{"ağırlık": 82.5}]}})
             self.assertEqual(stat.S_IMODE(file.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(folder.stat().st_mode), 0o700)
-            self.assertEqual([p.name for p in folder.iterdir()], ["a.json.gz"])
+            self.assertEqual({p.name for p in folder.iterdir()}, {"a.json.gz", ".gitignore"})
+            self.assertEqual((folder / ".gitignore").read_text(), "*\n")
 
 
 if __name__ == "__main__":

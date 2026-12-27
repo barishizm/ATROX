@@ -87,3 +87,6 @@ ios/Config/Personal.xcconfig
 
 # App previews are made again with tools/store/preview.py
 docs/yayin/video/
+
+# Server backups (personal data)
+/yedek/

@@ -3,11 +3,15 @@
 The Free plan of Supabase has no backups, so `backup.py` saves a copy of the production database on the owner's Mac.
 
 ```bash
-python3 tools/backup/backup.py --project-ref <ref>
+python3 tools/backup/backup.py --project-ref <ref> --folder yedek
 ```
 
-It writes `~/ATROX-yedekler/atrox-<time>.json.gz` and deletes its own copies older than 30 days (the period the privacy
-page names). It only reads from the server. The files hold personal data and password hashes: never commit or share them.
+It writes `yedek/atrox-<time>.json.gz`, which replaces the copy before it. It only reads from the server. The file holds
+personal data and password hashes: `yedek/` is ignored by Git; never commit or share it.
+
+It runs every Sunday at 13:00 as a scheduled task of the Claude app ("ATROX haftalık sunucu yedeği"), from a copy of the script
+in the main checkout: after a change here, copy `backup.py` to `yedek/` again. A launchd job does not work: macOS keeps
+background jobs out of the Documents folder.
 
 Not in a backup: files in Storage (exercise images, recipe photos), function secrets, Vault, sessions (people sign in again).
 

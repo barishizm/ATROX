@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Save a copy of the production database on this Mac. The Free plan of Supabase has no backups of its own.
 
-Usage: python3 backup.py --project-ref <ref> [--folder ~/ATROX-yedekler]   Exit code 1 when no good copy was made.
+Usage: python3 backup.py --project-ref <ref> --folder <folder>   Exit code 1 when no good copy was made.
 
 - One read-only statement reads every table, so all tables are from the same moment.
 - Holds the schemas `public` and `billing` and the accounts (`auth.users`, `auth.identities`). Not in it: files in
   Storage, function secrets, Vault, sessions. The schema is in `supabase/migrations`.
-- The file has personal data and password hashes: it is readable by its owner only. Keep it out of the repository and
-  out of shared folders.
-- Copies older than 30 days are deleted, as the privacy page promises, and only after a new copy was written.
+- The file has personal data and password hashes: only its owner can read it, and the folder hides itself from Git.
+- There is one copy: a new one replaces the old one once it is written and read back. When the new one has less than
+  half of the old one's rows (catalogue aside), both stay and the exit code is 1, so a loss on the server does not wipe the good copy.
 Uses the signed-in `supabase` CLI; no key is read or stored. How to restore: README.md in this folder.
 """
 
@@ -20,12 +20,12 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
-KEEP_DAYS = 30
-NAME = re.compile(r"^atrox-(\d{8}T\d{6}Z)\.json\.gz$")
+NAME = re.compile(r"^atrox-\d{8}T\d{6}Z\.json\.gz$")
 STAMP = "%Y%m%dT%H%M%SZ"
+CATALOGUE = {"public.exercises", "public.exercise_translations", "public.curated_foods"}
 MUST_HAVE = {"auth.users", "auth.identities", "public.profiles", "public.workouts", "public.sets"}
 
 LIST_TABLES = """
@@ -69,11 +69,26 @@ def checked(rows, tables):
     return result
 
 
-def expired(names, now):
-    """Our own files older than KEEP_DAYS. Any other name is left alone."""
-    limit = now - timedelta(days=KEEP_DAYS)
-    matches = [match for match in map(NAME.match, names) if match]
-    return [m.group(0) for m in matches if datetime.strptime(m.group(1), STAMP).replace(tzinfo=timezone.utc) < limit]
+def older_copies(folder, new_file):
+    """Our own copies other than the new one. Any other file is left alone."""
+    return sorted(file for file in folder.iterdir() if NAME.match(file.name) and file.name != new_file.name)
+
+
+def row_count(tables):
+    """Rows that people made. The catalogue is most of the database and would hide a loss."""
+    return sum(len(rows) for name, rows in tables.items() if name not in CATALOGUE)
+
+
+def replace_old(folder, new_file, new_rows):
+    """Delete the older copies. Returns the ones that were kept because the new copy is suspiciously small."""
+    kept = []
+    for file in older_copies(folder, new_file):
+        with gzip.open(file, "rt", encoding="utf-8") as old:
+            if new_rows * 2 < row_count(json.load(old)["tables"]):
+                kept.append(file)
+                continue
+        file.unlink()
+    return kept
 
 
 def query(ref, sql):
@@ -90,6 +105,7 @@ def query(ref, sql):
 def save(folder, name, content):
     """Write beside the final name first, so a broken copy never looks like a good one."""
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    (folder / ".gitignore").write_text("*\n")
     part = folder / (name + ".part")
     descriptor = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(descriptor, "wb") as raw, gzip.open(raw, "wt", encoding="utf-8") as file:
@@ -104,20 +120,23 @@ def save(folder, name, content):
 def main():
     parser = argparse.ArgumentParser(description="Save a copy of the production database on this Mac.")
     parser.add_argument("--project-ref", required=True)
-    parser.add_argument("--folder", type=Path, default=Path.home() / "ATROX-yedekler")
+    parser.add_argument("--folder", type=Path, required=True)
     options = parser.parse_args()
     now = datetime.now(timezone.utc)
     try:
         tables = [row["name"] for row in query(options.project_ref, LIST_TABLES)]
         data = checked(query(options.project_ref, snapshot_sql(tables)), tables)
         file = save(options.folder, f"atrox-{now.strftime(STAMP)}.json.gz", {"taken_at": now.isoformat(), "tables": data})
+        kept = replace_old(options.folder, file, row_count(data))
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         print(f"{now.isoformat()} NO BACKUP: {error}", file=sys.stderr)
         return 1
-    for name in expired(os.listdir(options.folder), now):
-        (options.folder / name).unlink()
-    rows = sum(len(table) for table in data.values())
-    print(f"{now.isoformat()} saved {file.name}: {len(data)} tables, {rows} rows, {file.stat().st_size // 1024} KB")
+    size = file.stat().st_size // 1024
+    print(f"{now.isoformat()} saved {file.name}: {len(data)} tables, {row_count(data)} rows of people, {size} KB")
+    if kept:
+        names = ", ".join(old.name for old in kept)
+        print(f"{now.isoformat()} LOOK: far fewer rows than before, kept {names}", file=sys.stderr)
+        return 1
     return 0
 
 
