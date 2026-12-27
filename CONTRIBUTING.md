@@ -55,9 +55,15 @@ A maintainer reviews every pull request. There is no guaranteed response time, a
 
 ## Licence of your contribution
 
-ATROX is published under the [GNU General Public License v3.0](LICENSE), and by contributing you agree that your work is published under it too.
-Only submit work that you wrote or have the right to submit.
+ATROX is published under the [PolyForm Noncommercial License 1.0.0](LICENSE), while the owner sells subscriptions in the official app. By
+submitting a contribution you agree to both of these:
+
+- Your work is published under the project's licence.
+- You give the project owner (barishizm) a permanent, worldwide, free, non-exclusive and irrevocable right to use, change, publish,
+  sublicense and sell your work as part of ATROX, commercially too, and under other licence terms.
+
+You keep the copyright to your work. Only submit work that you wrote or have the right to submit on these terms.
 
 If you add a dependency, data, a font, an image or other third-party work, name its source and licence in the pull request and add it to
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). It must be compatible with GPL-3.0. Z-Anatomy meshes cannot be used; the reason is in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Its licence must allow commercial use and must not require ATROX to change its own licence, as the GPL does. Z-Anatomy meshes cannot be used; the reason is in
 [`tools/anatomy/README.md`](tools/anatomy/README.md).

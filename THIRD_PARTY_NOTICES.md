@@ -1,6 +1,6 @@
 # Third-party notices
 
-ATROX itself is under the [GNU General Public License v3.0](LICENSE). The work of others listed here keeps its own licence. The linked
+ATROX itself is under the [PolyForm Noncommercial License 1.0.0](LICENSE). The work of others listed here keeps its own licence, and the noncommercial limit does not apply to it. The linked
 files hold the exact sources, versions and, where required, the full notices.
 
 ## Included in this repository
