@@ -76,6 +76,14 @@ Gizli olmayan ayarlar (hepsinin varsayılanı var; yalnızca değiştirmek isted
 | `COACH_DAILY_SPEND_CAP_USD` | `25` | Küresel devre kesici: UTC günü içindeki toplam `coach_usage.cost_usd` bu tutarı aşarsa koç kibarca kapanır |
 | `COACH_TURN_TIMEOUT_MS` | `60000` | Bir kullanıcı turunun (tüm ajan adımları) toplam süresi |
 
+Prod'da uygulamanın `2026-12-27` onay sürümüyle birlikte `COACH_AI_CONSENT_VERSION=2026-12-27` ve
+`COACH_AI_CONSENT_TEXT_ONLY_VERSIONS=2026-11,2026-12` verilir (BLOCKED X12).
+
+### Şikâyet e-postası (`schema_42`)
+
+`send_report_alert()` 15 dakikada bir çalışır ve duyurulmamış şikâyet varsa e-posta atar. Supabase > Integrations > Vault'ta iki değer
+ister; ikisi yoksa hiçbir şey göndermez: `resend_api_key` (yalnızca gönderme izinli Resend anahtarı) ve `report_alert_to` (alıcı adres).
+
 ### Yemek analizi (`food-analyze`)
 
 Aynı `DEEPSEEK_API_KEY` ve harcama tavanı kullanılır; ek gizli değer yok. Dağıtım: `supabase functions deploy food-analyze` ve
