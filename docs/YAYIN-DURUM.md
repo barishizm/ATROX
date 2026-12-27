@@ -84,9 +84,11 @@ erişilebilirlik denetimi kendi makinesine ayrıldı; oruç testinde sayfa kayar
 
 1. PR'a bak, CI yeşilken `main`'e birleştir. Depoya Vercel bağlı: birleştirme siteyi ve yeni gizlilik sayfasını kendiliğinden
    yayınlayabilir, buna hazır değilsen önce Vercel'de otomatik yayını kapat.
-2. Önce staging, sonra prod: `20261223100000_schema_38_release_audit.sql` göçü, ardından `coach-chat`, `verify-purchase`,
-   `appstore-notifications`. Koç onayının sürümünü aynı anda sunucuda ve uygulamada artır (BLOCKED X11, X12).
-3. Hareket kataloğu v3'ü yayınla (X15).
+2. (Prod'da yapıldı, 27 Aralık 2026) 38–41 göçleri, `coach-chat`, `verify-purchase`, `appstore-notifications` ve Apple ile giriş.
+   Staging "restoring" durumunda takılı olduğu için kullanıcı onayıyla atlandı; açılınca aynı göçler, işlevler ve katalog oraya da
+   gider, sonra `ServerSchema` bayrakları açılır (BLOCKED X6, X16). Kalan: koç onayının sürümü (X12, X18), Apple anahtarı (X21), SMTP ve
+   Pro plan (X22).
+3. (Prod'da yapıldı, 27 Aralık 2026) Hareket kataloğu v3 (X15).
 4. App Store Connect: metinler, görüntüler, iki abonelik (yıllık $39.99 ve 7 gün deneme, aylık $9.99; Türkiye ₺799,99 / ₺149,99),
    bildirim adresi ve 174 ülke (Çin ana karası hariç) 27 Aralık 2026'da taslağa girildi. Gizlilik yanıtları yayınlandı; yaş (16+), içerik
    hakları ve tıbbi cihaz (hayır) beyanları girildi, Mac'te yayın kapalı. DAC7 yanıtını kullanıcı girdi (kişisel hizmet
