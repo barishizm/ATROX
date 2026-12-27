@@ -226,8 +226,8 @@ kayıt sırasında `data: {"locale": "tr" | "en"}` göndermelidir. Konu satırı
 E-postada yalnızca düğme (`{{ .ConfirmationURL }}`) bulunur: uygulamada kod giriş ekranı yok. Akış PKCE olduğu için şifre sıfırlama
 bağlantısı, isteğin yapıldığı cihazda açılmalıdır.
 
-> **BEKLİYOR:** Supabase, şablon düzenlemek için önce özel SMTP istiyor. Alan adı + SMTP sağlayıcısı hazır olunca
-> SMTP bağlanır, ardından şablonlar yüklenir. O zamana kadar uzak projeler varsayılan (İngilizce) e-postaları gönderir.
+> **Prod:** SMTP bağlı, üç şablon yüklü (27 Aralık 2026). `supabase/templates/` değişince prod'a elle yeniden yapıştırılır.
+> **Staging:** bekliyor; Supabase şablon düzenlemek için önce özel SMTP istiyor, o zamana kadar varsayılan (İngilizce) e-postalar gider.
 
 Uzak projelere uygulama: **Authentication → Emails → Templates** → *Confirm sign up*, *Reset password*, *Change email address*;
 her birine ilgili dosyanın içeriğini ve konu satırını (config.toml'daki `subject`) yapıştır.

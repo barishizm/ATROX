@@ -18,7 +18,7 @@ Kaynaklar: `supabase/migrations/*`, `supabase/functions/*`, `ios/App/**`, `ios/P
 | **Apple** | Bağımsız veri sorumlusu (kendi rolleri için) | Sign in with Apple (e-posta/ad, isteğe bağlı gizli e-posta), StoreKit satın alma, HealthKit (yalnızca cihazda), App Store bildirimleri, çökme raporları (kullanıcı Apple'a izin verdiyse) | Apple politikası |
 | **Google** (Google Sign-In) | Bağımsız veri sorumlusu | Google ile girişte kimlik doğrulama | Google politikası |
 | **TelemetryDeck** | Veri işleyen | Anonim kullanım olayları (§2, "Analitik") | AB'de barındırır (sağlayıcı beyanı; doğrula `[HUKUKÇU]`) |
-| **Resend** (Supabase Auth SMTP) | Veri işleyen | E-posta adresi ve doğrulama/sıfırlama e-postasının içeriği | **Yurt dışı aktarım**: gönderim İrlanda'dan, hesap verisi ve kayıtlar ABD'de ([kaynak](https://resend.com/docs/dashboard/domains/regions)) `[HUKUKÇU]`. Hesap açılınca bağlanacak `[MANUEL]` |
+| **Resend** (Supabase Auth SMTP) | Veri işleyen | E-posta adresi ve doğrulama/sıfırlama e-postasının içeriği | **Yurt dışı aktarım**: gönderim İrlanda'dan, hesap verisi ve kayıtlar ABD'de ([kaynak](https://resend.com/docs/dashboard/domains/regions)) `[HUKUKÇU]`. Prod'a bağlandı: 27 Aralık 2026 |
 | **Instagram** (Meta) | Kullanıcı eylemiyle | Yalnızca kullanıcı "Stories'te paylaş"a dokununca, kullanıcının oluşturduğu kart görseli | Veri ATROX'tan Meta'ya sunucu üzerinden **gitmez**; cihazdaki paylaşım köprüsü |
 
 Reklam ağı, veri komisyoncusu, izleme (ATT) **yok**. `NSPrivacyTracking = false`.
