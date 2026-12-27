@@ -96,7 +96,7 @@ targets:
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)$(APP_DISPLAY_NAME_SUFFIX)
         CFBundleLocalizations: [en, tr]
-        # Mascot on the dark app background while the app starts (same artwork as the welcome screen).
+        # The logo on the dark app background while the app starts (always dark, see D41).
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchLogo

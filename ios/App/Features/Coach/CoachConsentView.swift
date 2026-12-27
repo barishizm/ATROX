@@ -21,7 +21,7 @@ struct CoachConsentView: View {
                 VStack(spacing: Spacing.xl) {
                     VStack(spacing: Spacing.md) {
                         // The largest text needs the page for the words.
-                        if !typeSize.isAccessibilitySize { LogoMark(size: proxy.size.height < 480 ? 48 : 96).foregroundStyle(DSColor.textPrimary) }
+                        if !typeSize.isAccessibilitySize { LogoMark(size: proxy.size.height < 480 ? 48 : 96) }
                         // Scales with Dynamic Type like the text below it, so the page keeps its proportions.
                         Text(verbatim: "ATROX")
                             .dsHero(.title)

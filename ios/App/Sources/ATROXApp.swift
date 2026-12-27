@@ -42,7 +42,7 @@ struct ATROXApp: App {
         WindowGroup {
             ContentView(reopenStore: reopenStore)
                 .environment(container)
-                .progressViewStyle(.logo)
+                .progressViewStyle(.balls)
                 .modifier(LocalStoreModifier(container: container.modelContainer))
                 .task { await container.prepareCatalog() }
                 .task {

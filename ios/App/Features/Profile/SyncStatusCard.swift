@@ -142,7 +142,7 @@ struct NewAccountOverlay: View {
 struct NewAccountView: View {
     var body: some View {
         VStack(spacing: Spacing.md) {
-            LogoSpinner(size: 72).padding(.bottom, Spacing.sm)
+            BallsTriangle(size: 56).foregroundStyle(DSColor.textPrimary).padding(.bottom, Spacing.sm)
             Text("account.new.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
         }
         .multilineTextAlignment(.center)

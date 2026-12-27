@@ -183,7 +183,7 @@ struct CoachChatView: View {
     private func starterList(logo: CGFloat?) -> some View {
         VStack(spacing: Spacing.lg) {
             Spacer(minLength: 0)
-            if let logo { LogoMark(size: logo).foregroundStyle(DSColor.textPrimary) }
+            if let logo { LogoMark(size: logo) }
             Text(verbatim: CoachGreeting.text(key: greetingKey, firstName: model.firstName, locale: locale))
                 // Handwritten, to feel like a note from the coach; scales with Dynamic Type like a title.
                 .font(DSFont.handwriting)
