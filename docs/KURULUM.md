@@ -76,8 +76,8 @@ Gizli olmayan ayarlar (hepsinin varsayılanı var; yalnızca değiştirmek isted
 | `COACH_DAILY_SPEND_CAP_USD` | `25` | Küresel devre kesici: UTC günü içindeki toplam `coach_usage.cost_usd` bu tutarı aşarsa koç kibarca kapanır |
 | `COACH_TURN_TIMEOUT_MS` | `60000` | Bir kullanıcı turunun (tüm ajan adımları) toplam süresi |
 
-Prod'da uygulamanın `2026-12-27` onay sürümüyle birlikte `COACH_AI_CONSENT_VERSION=2026-12-27` ve
-`COACH_AI_CONSENT_TEXT_ONLY_VERSIONS=2026-11,2026-12` verilir (BLOCKED X12).
+Prod'da 27 Aralık 2026'dan beri `COACH_AI_CONSENT_VERSION=2026-12-27`, `COACH_AI_CONSENT_TEXT_ONLY_VERSIONS=2026-11,2026-12` ve
+`COACH_SHARES_PLAN=true` (BLOCKED X12, X18). Staging'e de aynısı verilir.
 
 ### Şikâyet e-postası (`schema_42`)
 
