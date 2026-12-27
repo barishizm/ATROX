@@ -24,6 +24,15 @@ public enum AuthState: Sendable, Equatable {
     case passwordRecovery(AuthUser)
 }
 
+/// What opening a link did.
+public enum AuthLinkResult: Sendable, Equatable {
+    /// Not an auth link, or one that could not be used (expired, already used, asked for on another device).
+    case notHandled
+    case signedIn
+    /// Signed in through a password-reset link: the user still has to choose the new password.
+    case passwordRecovery
+}
+
 /// Result of an e-mail sign-up.
 public enum SignUpOutcome: Sendable, Equatable {
     /// Confirmation is disabled for this project: the user is signed in right away.

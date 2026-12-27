@@ -35,6 +35,11 @@ final class PasswordRecoveryModel {
         }
     }
 
+    /// A reset link signs the user in like any other link; the new password is still to be chosen.
+    func linkOpened(_ result: AuthLinkResult) {
+        if result == .passwordRecovery { isPresented = true }
+    }
+
     func clearError() { error = nil }
 
     func submit(newPassword: String) async {

@@ -23,6 +23,5 @@ public protocol AuthService: Sendable {
     func markOnboardingComplete() async throws
 
     /// Hands a `atrox://auth-callback…` link (email confirmation / password reset) to the SDK.
-    /// Returns false when the URL is not an auth link.
-    func handle(url: URL) async -> Bool
+    func handle(url: URL) async -> AuthLinkResult
 }

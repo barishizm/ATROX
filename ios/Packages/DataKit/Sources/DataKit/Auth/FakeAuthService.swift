@@ -113,7 +113,11 @@ public actor FakeAuthService: AuthService {
         publish(.signedOut)
     }
 
-    public func handle(url: URL) async -> Bool { url.scheme == "atrox" }
+    /// What the next auth link does.
+    public var linkResult = AuthLinkResult.signedIn
+    public func setLinkResult(_ result: AuthLinkResult) { linkResult = result }
+
+    public func handle(url: URL) async -> AuthLinkResult { url.scheme == "atrox" ? linkResult : .notHandled }
 
     // MARK: Internals
 

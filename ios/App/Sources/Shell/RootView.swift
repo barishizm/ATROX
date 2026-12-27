@@ -60,7 +60,7 @@ struct RootView: View {
             // Navigation links (friend invites, tabs) wait in the router until the main shell is up.
             if container.deepLinks.receive(url: url) { return }
             Task {
-                _ = await container.authService?.handle(url: url)
+                if let result = await container.authService?.handle(url: url) { container.passwordRecovery.linkOpened(result) }
                 await container.resolveGuestLink()
             }
         }
