@@ -13,4 +13,4 @@
 - [ ] No keys, tokens or real user data
 - [ ] Collected data and its recipients stay the same, or the change is described above
 - [ ] New third-party work is listed in `THIRD_PARTY_NOTICES.md` with its licence
-- [ ] I may submit this work under GPL-3.0
+- [ ] I agree to the licence terms for contributions in `CONTRIBUTING.md`

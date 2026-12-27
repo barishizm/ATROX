@@ -50,6 +50,7 @@ Son güncelleme: 2026-12-23. Bu dosya projenin "anayasası"dır; buradaki bir ka
 | 18 | Veri katkısı | İsteğe bağlı, anonim, güven veren dille (uygulama biçimi için §4'e bak) |
 | 19 | Sosyal | Paylaşılabilir skor kartı + takip grafiği (2026-12-02, kullanıcı onayı: tek yönlü takip, arkadaşlığın yerini aldı; eski kabul edilmiş arkadaşlıklar karşılıklı takibe dönüşür). Hesap varsayılan **gizli** (takip isteği onay ister), "açık hesap" seçeneği var. Antrenman, program, rekor ve vücut ağırlığı her biri için kapalı / takipçiler / herkes düzeyinde paylaşılır (varsayılan kapalı). Sıralama takip edilenler arasında. |
 | 20 | Ad | Ad `ATROX`; görünen ad tek yerden değişir |
+| 21 | Lisans | PolyForm Noncommercial 1.0.0 (2026-12-27, kullanıcı kararı): ticari kullanım izinsiz yasak. `9e02e3e2` ve öncesi GPL-3.0 kalır. Katkı veren, proje sahibine ticari kullanım hakkı da verir (`CONTRIBUTING.md`) |
 
 ### 2.1 Pro kapsamı (P091) — kullanıcı onayına sunuldu
 

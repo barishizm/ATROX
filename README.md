@@ -76,5 +76,12 @@ who receives it is in the [privacy policy](https://atrox.online/privacy); the te
 
 ## Licence
 
-[GNU General Public License v3.0](LICENSE). Third-party libraries, data and artwork keep their own licences; they are listed in
+[PolyForm Noncommercial License 1.0.0](LICENSE). You may read, use, change and share the code for noncommercial purposes. Companies and
+anyone else who wants to use it commercially need permission first: hello@atrox.online. This makes ATROX source-available, not open source
+in the strict sense.
+
+Versions up to commit [`9e02e3e2`](https://github.com/barishizm/ATROX/tree/9e02e3e260c13e8e2c7d0ca6fe49ce4b861b634b) were published under the GNU General Public License v3.0
+and stay available under it. The licence does not cover the ATROX name, logo and mascot as brands.
+
+Third-party libraries, data and artwork keep their own licences; they are listed in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
