@@ -37796,13 +37796,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@/HAND"
+            "value" : "%@/hand"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@/EL"
+            "value" : "%@/el"
           }
         }
       }
@@ -45783,6 +45783,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bütün kaslar"
+          }
+        }
+      }
+    },
+    "workout.rest.next.warmup %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: warm-up %1$lld of %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki ısınma: %1$lld/%2$lld"
           }
         }
       }

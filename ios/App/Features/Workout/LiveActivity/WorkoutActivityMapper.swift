@@ -25,16 +25,24 @@ enum WorkoutActivityMapper {
         // Only a set whose numbers are known can be logged from there.
         let open = sets.first { $0.id == order.current && !$0.input.isCompleted }
         let lift = open.flatMap(target)
-        let done = sets.filter(\.input.isCompleted).count
+        let place = place(of: open?.id ?? sets.last?.id, in: sets)
         let all = exercises.flatMap(\.sets)
         let activeRest = rest.flatMap { $0.endsAt > now ? $0 : nil }
         return State(
             exerciseName: current.map { name($0.ref) } ?? "",
-            setNumber: sets.isEmpty ? 0 : min(done + 1, sets.count), setCount: sets.count,
+            setNumber: place.number, setCount: place.count,
             setId: lift == nil ? nil : open?.id, target: lift,
             completedSets: all.filter(\.input.isCompleted).count, totalSets: all.count,
             restStart: activeRest?.startedAt, restEnd: activeRest?.endsAt, endedAt: nil
         )
+    }
+
+    /// Where a set stands in its exercise. Warm-ups are counted by themselves, as in the log: with four of them in front
+    /// the third set is not the seventh.
+    static func place(of id: UUID?, in sets: [SetSnapshot]) -> (number: Int, count: Int) {
+        guard let set = sets.first(where: { $0.id == id }) else { return (0, 0) }
+        let alike = sets.filter { ($0.input.setType == .warmup) == (set.input.setType == .warmup) }
+        return ((alike.firstIndex { $0.id == id } ?? 0) + 1, alike.count)
     }
 
     /// The summary the activity shows when the workout is over.

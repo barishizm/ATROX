@@ -374,6 +374,7 @@ struct WorkoutRootView: View {
             Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
                 Label("routine.action.delete", systemImage: "trash")
             }
+            .tint(DSColor.error)
         } label: {
             MenuGlyph()
         }

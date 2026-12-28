@@ -132,7 +132,7 @@ struct FoodEntryRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(action: onEdit) { Label("nutrition.entry.edit", systemImage: "pencil") }
-            Button(role: .destructive, action: onDelete) { Label("nutrition.entry.delete", systemImage: "trash") }
+            Button(role: .destructive, action: onDelete) { Label("nutrition.entry.delete", systemImage: "trash") }.tint(DSColor.error)
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("nutrition.entry.hint"))

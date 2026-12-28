@@ -328,6 +328,7 @@ struct ActiveWorkoutView: View {
                 Button(role: .destructive) { Task { await model.removeExercise(card.id) } } label: {
                     Label("workout.exercise.remove", systemImage: "trash")
                 }
+                .tint(DSColor.error)  // the bin takes the app's white tint otherwise, beside a red word
             }
         } label: {
             Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)

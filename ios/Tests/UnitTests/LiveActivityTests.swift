@@ -71,6 +71,20 @@ private struct Fixture {
         #expect(state.completedSets == 1)
     }
 
+    /// The log numbers working sets from 1 after the warm-ups; the Lock Screen and the rest page say the same number.
+    @Test func warmupsAreCountedByThemselves() async throws {
+        let f = try await Fixture()
+        let ids = f.setIds(f.bench)
+        try await f.session.setType(ids[0], to: .warmup)
+        let sets = try #require(f.session.exercise(f.bench)?.sets)
+        let warmup = WorkoutActivityMapper.place(of: ids[0], in: sets)
+        #expect(warmup.number == 1 && warmup.count == 1)
+        let working = WorkoutActivityMapper.place(of: ids[1], in: sets)
+        #expect(working.number == 1 && working.count == 1, "the first working set, not the second set")
+        let none = WorkoutActivityMapper.place(of: nil, in: sets)
+        #expect(none.number == 0)
+    }
+
     @Test func movesOnToTheNextExerciseAndStaysOnTheLastWhenEverythingIsDone() async throws {
         let f = try await Fixture()
         for id in f.setIds(f.bench) { try await f.session.completeSet(id) }
