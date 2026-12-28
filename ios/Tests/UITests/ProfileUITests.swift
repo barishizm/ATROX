@@ -132,6 +132,25 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["60 kg"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
+    /// Two photos of a pose stand on top of each other; another pose keeps the same two days.
+    @MainActor
+    func testProgressPhotosAreCompared() {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-uitest-fake-auth", "-uitest-onboarded", "-uitest-demo-history", "-debug-open", "sheet/compare", "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        let change = app.staticTexts["compare-change"]
+        XCTAssertTrue(change.waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertEqual(change.label, "-4 kg")
+        app.buttons["compare-pose-side"].tap()
+        XCTAssertTrue(app.buttons["compare-pose-side"].isSelected)
+        XCTAssertEqual(change.label, "-4 kg")
+        app.buttons["compare-close"].tap()
+        XCTAssertTrue(change.waitForNonExistence(timeout: 10))
+    }
+
     @MainActor
     func testDeletingTheAccountNeedsTheWordAndSignsOut() throws {
         let app = launch()

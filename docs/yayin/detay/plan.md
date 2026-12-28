@@ -27,6 +27,7 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 | 2 | **Titreşim dili** (özel desenler, ayarda aç/kapa) | Set, rekor, dinlenme sonu elde hissedilir | – | Küçük | Yap |
 | 3 | **Kalori ve su widget'ı** (su düğmesi) | Uygulamayı açmadan günün durumu | – | Orta | Yalnızca ilk ikisi bitip vakit kalırsa |
 | 4 | **Kilo eğilimi** (günlük oynama ayıklanır) | Sabah tartısı | – / hedefe varış tarihi | Orta | Yapılmaz: haftalık ortalama ve haftalık bakış aynı soruyu zaten cevaplıyor |
+| 3b | **Fotoğraf karşılaştırma** (öncesi / sonrası) | Yeni fotoğraf çekmenin sebebi | – | Küçük | Yap: fotoğraflar vardı, karşılaştırma yoktu. Ayrı fotoğraf uygulamalarının ana özelliği bu ([örnek](https://apps.apple.com/us/app/-/id6758411454); mağaza metni, zayıf kaynak) |
 | 5 | Apple Watch | Bileklikten kayıt | – | Çok büyük | KARARLAR §6: v1.x |
 | 6 | Uyku ve nabızla hazır olma puanı | Sabah bakılır | Evet | Büyük | Yeni sağlık izni ve hukuk metni ister; yapılmaz |
 | 7 | Sosyal akış | Arkadaşlar | – | Büyük | Bayrak kapalı, kullanıcı tabanı yok |
@@ -40,6 +41,11 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
   nasıl hissettirdiği gerçek telefonda denenmedi.
 - **Kalori ve su widget'ı bitti.** Küçük, orta ve Kilit Ekranı boyları. "+" uygulamayı açmadan bir bardak su ekler, Kamera kamerayı açar.
   Su günlüğe uygulama öne gelince, içildiği saatle yazılır; XP ve Apple Sağlık da o anda sayar.
+- **Fotoğraf karşılaştırma bitti.** Aynı pozun iki fotoğrafı üst üste, aradaki çizgi parmakla kayar; altında iki gün ve kilo farkı.
+  Analiz › Vücut ve Vücut ölçüleri'nden açılır. Fotoğraflar telefondan çıkmaz, paylaşma düğmesi yok.
+- **Ayrıntılar:** sayı formlarında klavyenin üstünde önceki/sonraki alan ve kapat; satırın her yeri yazmayı başlatır; yeni yemek ad
+  alanından açılır. Kas grafiğinde "−3, −2" yerine tarih. Geçmiş antrenmanda setler yalnızca düzenlerken düğme. Grafik yazıları
+  birbirine değmiyor, en üst seviyede çubuk dolu, dinlenen kasın çubuğu dolu görünmüyor.
 - **`main`'den gelen dört kırmızı test düzeltildi** (#159'un CI'ı kırmızıyken birleşmiş):
   - Yalnız yemek kaydeden kişide seri dondurma hakkı iki kez sayılıyordu (4 yerine 8). Kural: ayda 4, beşinci boş gün bozar.
   - Takvimde Pazar'a dokununca iOS 26'da haftanın Pazartesi'si seçiliyordu, yemek yanlış güne yazılıyordu. Hafta artık telefonun

@@ -226,6 +226,7 @@ struct DebugScreens {
         case "paywall-coach": AnyView(PaywallSheet(feature: .coachUnlimited))
         case "paywall-food": AnyView(PaywallSheet(feature: .foodAnalysisUnlimited))
         case "import": AnyView(ImportView(file: nil))
+        case "compare": AnyView(DebugPhotos.comparison)
         default: nil
         }
         guard let view else { return }
@@ -290,6 +291,7 @@ struct DebugScreens {
         case "measurements": analysis.push(.measurements)
         case "add-measurement": analysis.push(.addMeasurement)
         case "recovery", "tired": container.requestedLens = .recovery
+        case "photos": Task { await DebugPhotos.fill(container) }
         case "exercise": analysis.push(.exerciseDetail(catalogId: Self.bench))
         // A muscle by its catalogue name, e.g. `analysis/neck`.
         default: if let page, Muscle(rawValue: page) != nil { analysis.push(.muscle(page)) }

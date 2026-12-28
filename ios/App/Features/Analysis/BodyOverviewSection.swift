@@ -161,6 +161,7 @@ struct AnalysisMeasurementsView: View {
 struct ProgressPhotosStrip: View {
     let model: ProfileModel
     @State private var viewing: PhotoRef?
+    @State private var comparing = false
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .body) private var thumbWidth: CGFloat = 64
 
@@ -176,7 +177,15 @@ struct ProgressPhotosStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("measurements.photos")
+            let comparison = PhotoComparison(measurements: model.measurements, index: model.photoIndex)
+            WorkoutSectionTitle("measurements.photos") {
+                if comparison.isPossible {
+                    Button("compare.title") { Haptics.play(.light); comparing = true }
+                        .buttonStyle(.dsGlass(.clear, size: .compact))
+                        .accessibilityIdentifier("body-photos-compare")
+                }
+            }
+            .fullScreenCover(isPresented: $comparing) { model.compareView(comparison) }
             if sets.isEmpty {
                 NavigationLink(value: AnalysisRoute.addMeasurement) { empty }
                     .buttonStyle(.plain)
@@ -189,6 +198,10 @@ struct ProgressPhotosStrip: View {
                 }
                 .scrollIndicators(.hidden)
                 .accessibilityIdentifier("body-photos")
+                if !comparison.isPossible {
+                    Text("compare.more").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .fullScreenCover(item: $viewing) { ref in
@@ -226,6 +239,14 @@ struct ProgressPhotosStrip: View {
             }
             Text(set.input.date, format: .dateTime.day().month(.abbreviated).year().locale(locale))
                 .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        }
+    }
+}
+
+extension ProfileModel {
+    func compareView(_ comparison: PhotoComparison) -> PhotoCompareView {
+        PhotoCompareView(comparison: comparison, weightUnit: weightUnit) { [photos, userId] id, pose in
+            photos.url(userId: userId, measurementId: id, pose: pose)
         }
     }
 }

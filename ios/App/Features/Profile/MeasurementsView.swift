@@ -8,6 +8,7 @@ import SwiftUI
 struct MeasurementsView: View {
     let model: ProfileModel
     @State private var showingAdd = false
+    @State private var comparing = false
     @State private var deletingWithPhotos: UUID?
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,6 +31,7 @@ struct MeasurementsView: View {
                     .listRowInsets(EdgeInsets())
             }
             if !latestTape.isEmpty { tapeSection }
+            compareSection
             if model.isHealthAvailable { healthSection }
             if !model.measurements.isEmpty {
                 Section("measurements.history") {
@@ -153,6 +155,31 @@ struct MeasurementsView: View {
 
     /// Apple Health (P023): connecting is one press (the permission sheet appears then); after that, weigh-ins entered
     /// in Health arrive by themselves and the row only says so.
+    /// Only once two days have a photo of the same pose.
+    @ViewBuilder
+    private var compareSection: some View {
+        let comparison = PhotoComparison(measurements: model.measurements, index: model.photoIndex)
+        if comparison.isPossible {
+            Section {
+                Button {
+                    Haptics.play(.light)
+                    comparing = true
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        ProfileIcon(systemImage: "photo.on.rectangle.angled")
+                        Text("compare.photos").foregroundStyle(DSColor.textPrimary)
+                        Spacer(minLength: Spacing.sm)
+                        Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .accessibilityIdentifier("measurements-compare")
+            }
+            .workoutListRow()
+            .fullScreenCover(isPresented: $comparing) { model.compareView(comparison) }
+        }
+    }
+
     private var healthSection: some View {
         Section {
             if model.isHealthConnected {
