@@ -66,16 +66,21 @@ struct NutritionSetupView: View {
 
     private func header(_ step: NutritionSetupModel.Step) -> some View {
         HStack(spacing: Spacing.md) {
-            circle("chevron.left", "common.back", id: "setup-back") { flow.back() }
-                .opacity(flow.canGoBack ? 1 : 0).disabled(!flow.canGoBack).accessibilityHidden(!flow.canGoBack)
+            // Left out, not only unseen: a glass button that is hidden can still be found by VoiceOver. Its room stays.
+            Group {
+                if flow.canGoBack { circle("chevron.left", "common.back", id: "setup-back") { flow.back() } } else { noButton }
+            }
             GlassProgressBar(value: flow.progress)
             // A page that leads to a question of the system leads there: the answer is given in that question.
-            circle("xmark", "common.close", id: "setup-close", action: onClose)
-                .opacity(flow.asks ? 0 : 1).disabled(flow.asks).accessibilityHidden(flow.asks)
+            Group {
+                if flow.asks { noButton } else { circle("xmark", "common.close", id: "setup-close", action: onClose) }
+            }
         }
         .disabled(flow.isAsking)
         .padding(.horizontal, Spacing.md).padding(.top, Spacing.sm)
     }
+
+    private var noButton: some View { Color.clear.frame(width: HitTarget.minimum, height: HitTarget.minimum) }
 
     private func circle(_ icon: String, _ label: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: icon) }
