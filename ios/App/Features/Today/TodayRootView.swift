@@ -68,7 +68,7 @@ struct StrengthScoreCard: View {
     private var changeText: some View {
         if let change = model.facts?.overallChange, abs(change) >= 0.5 {
             let value = Int(change.rounded())
-            Text("today.score.change \(value > 0 ? "+\(value)" : "\(value)")")
+            Text("today.score.change \(value > 0 ? "+\(value)" : "−\(abs(value))")")
                 .font(DSFont.footnote).foregroundStyle(value > 0 ? DSColor.success : DSColor.textSecondary)
                 .accessibilityIdentifier("today-score-change")
         }

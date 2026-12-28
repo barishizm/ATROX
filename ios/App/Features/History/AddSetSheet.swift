@@ -108,8 +108,8 @@ struct AddSetSheet: View {
             HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
                 field("addset.weight", text: $weightText, keyboard: .decimalPad, which: .weight)
                 Text(verbatim: model.context.unit.symbol).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
             }
-            Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary).padding(.bottom, Spacing.sm)
             field(isTimed ? "workout.field.seconds" : "addset.reps", text: $repsText, keyboard: .numberPad, which: .reps)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)

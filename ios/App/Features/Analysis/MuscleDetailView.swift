@@ -101,7 +101,7 @@ struct MuscleDetailView: View {
     private func changeText(_ change: Double?) -> String {
         guard let change, abs(change) >= 0.5 else { return "—" }
         let value = Int(change.rounded())
-        return value > 0 ? "+\(value)" : "\(value)"
+        return value > 0 ? "+\(value)" : "−\(abs(value))"
     }
 
     /// Four weeks without a set: a chart of zeros says nothing, an exercise does.

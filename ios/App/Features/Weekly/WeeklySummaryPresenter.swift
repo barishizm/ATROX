@@ -104,7 +104,6 @@ enum WeeklySummaryPresenter {
     }
 
     private static func signed(_ value: Double) -> String {
-        let rounded = Int(value.rounded())
-        return rounded > 0 ? "+\(rounded)" : "\(rounded)"
+        SignedNumber.text(value, maxFraction: 0, locale: Locale(identifier: "en_US_POSIX"))
     }
 }

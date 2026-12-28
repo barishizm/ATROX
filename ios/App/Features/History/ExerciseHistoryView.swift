@@ -147,9 +147,8 @@ struct ExerciseHistoryView: View {
     }
 
     static func number(_ value: Double, signed: Bool, locale: Locale) -> String {
-        let style = FloatingPointFormatStyle<Double>.number.locale(locale).precision(.fractionLength(0...1))
-        let text = value.formatted(style)
-        return signed && value > 0 ? "+" + text : text
+        if signed { return SignedNumber.text(value, locale: locale) }
+        return value.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
     }
 
     /// One dot after the first log, a line from the second on.

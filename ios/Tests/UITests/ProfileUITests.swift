@@ -158,10 +158,10 @@ final class ProfileUITests: XCTestCase {
         app.launch()
         let change = app.staticTexts["compare-change"]
         XCTAssertTrue(change.waitForExistence(timeout: 60), app.debugDescription)
-        XCTAssertEqual(change.label, "-4 kg")
+        XCTAssertEqual(change.label, "−4 kg")
         app.buttons["compare-pose-side"].tap()
         XCTAssertTrue(app.buttons["compare-pose-side"].isSelected)
-        XCTAssertEqual(change.label, "-4 kg")
+        XCTAssertEqual(change.label, "−4 kg")
         app.buttons["compare-close"].tap()
         XCTAssertTrue(change.waitForNonExistence(timeout: 10))
     }
