@@ -81,6 +81,9 @@ public enum DSColor {
     public static let onGlass = pair(\.textPrimary)
     /// Behind the white symbol of a swipe action that deletes nothing.
     public static let swipeAction = Color(light: Palette.light.textTertiary, dark: Palette.dark.surfaceOverlay)
+    /// Behind the white bin of a swipe action that deletes. The deep red on either ground: on the pale one of the dark ground
+    /// the white bin would not be seen.
+    public static let swipeDelete = Color(light: Palette.light.error, dark: Palette.light.error)
     /// A switch that is on. Its knob is white, so on the dark ground the track is a light grey instead of the white of the action.
     static let switchOn = Color(light: Palette.light.accentFill, dark: Palette.dark.textSecondary)
     /// The night ground in either appearance: share cards and other pictures that are always dark.

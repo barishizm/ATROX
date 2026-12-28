@@ -26,8 +26,7 @@ struct CoachThreadsView: View {
                             }
                         } label: { row(thread) }
                             .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) { Task { failed = !(await model.delete(thread)) } } label: { Label("coach.threads.delete",
-                                    systemImage: "trash") }
+                                SwipeDeleteButton("coach.threads.delete") { Task { failed = !(await model.delete(thread)) } }
                                 Button {
                                     newTitle = thread.title ?? ""
                                     renaming = thread

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import UIKit
@@ -218,7 +219,9 @@ final class ProfileModel {
             photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
-        if didDelete { onBodyChanged?() }
+        guard didDelete else { return }
+        Haptics.play(HapticMoment.removed)
+        onBodyChanged?()
     }
 
     // MARK: Settings

@@ -47,6 +47,10 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
   Analiz › Vücut ve Vücut ölçüleri'nden açılır. Fotoğraflar telefondan çıkmaz, paylaşma düğmesi yok.
 - **Rekor defteri bitti.** Her hareketin en iyisi tek sayfada, son 30 günde geçilenler üstte; Ağırlık / Tah. 1TM geçişi, paylaşma kartı.
   Geçmiş, Analiz › Gelişim ve Profil'den açılır.
+- **Titreşim, ikinci tur:** silme (söner) ve geri alma (tersi) kendi desenini aldı ve silinebilen her şeyde çalar: antrenman, set, hareket, gün,
+  program, kardiyo, yemek, su, hedef, koç konuşması. Sıralama, favori yıldızı, plaka ve program sayaçları, kopyalama da artık sessiz değil.
+- **Kaydırarak silme görünür oldu:** beyaz vurgu rengi sistemin kırmızısını eziyordu, çöp kutusu beyaz üstüne beyazdı. Sekiz listede koyu kırmızı.
+- **Set tuş takımı** hareketin ilk setlerini yarım kesmiyor. Önden bakışta boyun dibine dokununca "Orta sırt" seçilmiyor.
 - **Boş hesap:** hiç antrenmanı olmayana Haftalık özet "Yeniden başla" değil "İlk antrenmanın" diyor; Toparlanma'da boş skor çizgisi yok.
 - **Giriş formları** klavye açık gelir, e-posta biliniyorsa imleç şifrededir.
 - **Ayrıntılar:** sayı formlarında klavyenin üstünde önceki/sonraki alan ve kapat; satırın her yeri yazmayı başlatır; yeni yemek ad

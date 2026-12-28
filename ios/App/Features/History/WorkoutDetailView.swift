@@ -333,7 +333,7 @@ struct WorkoutDetailView: View {
         // Two steps on purpose: a full swipe would delete the set with no way back.
         .swipeActions(allowsFullSwipe: false) {
             if model.isEditing {
-                Button("history.delete", role: .destructive) { Task { await model.removeSet(set.id) } }
+                SwipeDeleteButton("history.delete") { Task { await model.removeSet(set.id) } }
             }
         }
         .accessibilityIdentifier("history-set-row")

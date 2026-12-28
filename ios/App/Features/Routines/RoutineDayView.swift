@@ -344,9 +344,7 @@ struct RoutineDayView: View {
         .listRowSeparator(joinsNext ? .hidden : .visible)
         .tag(exercise.id)
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { Task { await model.deleteExercise(exercise.id) } } label: {
-                Label("routine.action.delete", systemImage: "trash")
-            }
+            SwipeDeleteButton("routine.action.delete") { Task { await model.deleteExercise(exercise.id) } }
         }
         .swipeActions(edge: .leading) {
             Button { Task { await model.duplicateExercise(exercise.id) } } label: {

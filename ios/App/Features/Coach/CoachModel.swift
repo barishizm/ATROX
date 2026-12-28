@@ -1,5 +1,6 @@
 import CoachKit
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 
@@ -351,6 +352,7 @@ final class CoachModel {
     @discardableResult
     func delete(_ thread: CoachThread) async -> Bool {
         guard (try? await repository.delete(threadId: thread.id)) != nil else { return false }
+        Haptics.play(HapticMoment.removed)
         threads = await repository.cachedThreads()
         if session.threadId == thread.id { session.startNewThread() }
         return true
@@ -359,6 +361,7 @@ final class CoachModel {
     @discardableResult
     func deleteAll() async -> Bool {
         guard (try? await repository.deleteAll()) != nil else { return false }
+        Haptics.play(HapticMoment.removed)
         threads = []
         session.startNewThread()
         return true

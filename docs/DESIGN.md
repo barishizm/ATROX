@@ -160,6 +160,7 @@ The few moments that carry the app have a pattern of their own (`HapticMoment`, 
 | `rankUp` | a swell of 0.7 s, the burst together with the sparks |
 | `countUp` / `reveal` | ticks that close up while a number is worked out / it stands |
 | `water` | three soft drops, each fainter |
+| `removed` / `restored` | a knock that falls away / the same the other way round: deleted, and back again |
 
 A tap gets one pattern. Only `record` continues one, after the set's knock has ended. Nothing buzzes without the user or a
 finished rest behind it. A device without a Taptic Engine plays the nearest system pattern. Everything goes through `Haptics` or

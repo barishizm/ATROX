@@ -474,6 +474,7 @@ final class ActiveWorkoutModel {
         let name = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }.map { self.name(of: $0.ref) }
         await run {
             try await self.session.removeSet(setId)
+            Haptics.play(HapticMoment.removed)
             self.undo = Undo(kind: .set(setId), exerciseName: name ?? "")
         }
     }
@@ -500,6 +501,7 @@ final class ActiveWorkoutModel {
         let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
         await run {
             try await self.session.removeExercise(exerciseId)
+            Haptics.play(HapticMoment.removed)
             self.undo = Undo(kind: .exercise(exerciseId, replacement: nil), exerciseName: name)
         }
     }

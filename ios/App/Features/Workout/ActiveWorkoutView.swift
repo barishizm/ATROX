@@ -181,9 +181,7 @@ struct ActiveWorkoutView: View {
                     ForEach(card.rows) { row in
                         setRow(row, card: card, isNext: row.id == next)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    Task { await model.removeSet(row.id) }
-                                } label: { Label("workout.set.delete", systemImage: "trash") }
+                                SwipeDeleteButton("workout.set.delete") { Task { await model.removeSet(row.id) } }
                             }
                     }
                     addSetButton(card)

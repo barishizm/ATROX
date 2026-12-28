@@ -37,11 +37,7 @@ struct MeasurementsView: View {
                 Section("measurements.history") {
                     ForEach(Array(model.measurements.enumerated()), id: \.element.id) { index, measurement in
                         row(measurement, previous: model.measurements.indices.contains(index + 1) ? model.measurements[index + 1] : nil)
-                    }
-                    .onDelete { offsets in
-                        guard let id = offsets.first.map({ model.measurements[$0].id }) else { return }
-                        // Progress photos live only on this phone: they are not thrown away by a swipe.
-                        if model.photoIndex[id]?.isEmpty == false { deletingWithPhotos = id } else { Task { await model.deleteMeasurement(id: id) } }
+                            .swipeActions { SwipeDeleteButton("history.delete") { delete(measurement.id) } }
                     }
                 }
                 .workoutListRow()
@@ -69,6 +65,11 @@ struct MeasurementsView: View {
         .screenIdentifier("measurements-screen")
         // Weigh-ins Apple Health brought in while this screen is open.
         .onChange(of: container.dataRevision) { Task { await model.reloadMeasurements() } }
+    }
+
+    /// Progress photos live only on this phone: they are not thrown away by a swipe.
+    private func delete(_ id: UUID) {
+        if model.photoIndex[id]?.isEmpty == false { deletingWithPhotos = id } else { Task { await model.deleteMeasurement(id: id) } }
     }
 
     /// Latest weight, how it moved over the whole history, and the chart.

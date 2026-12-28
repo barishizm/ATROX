@@ -45769,6 +45769,23 @@
           }
         }
       }
+    },
+    "recovery.ready.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every muscle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün kaslar"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

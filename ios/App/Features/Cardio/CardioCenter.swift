@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 
@@ -142,6 +143,7 @@ final class CardioCenter {
     func delete(_ id: UUID) async -> Bool {
         guard let current else { return false }
         do { try await current.diary.delete(id: id) } catch { return false }
+        Haptics.play(HapticMoment.removed)
         await reload(current)
         await current.health.deleteCardio(id: id)
         return true

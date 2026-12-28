@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import SwiftData
@@ -57,6 +58,7 @@ final class ExerciseDetailModel {
         guard canManage, let uuid = UUID(uuidString: id) else { return false }
         do {
             try await repository.delete(id: uuid)
+            Haptics.play(HapticMoment.removed)
             state = .missing
             return true
         } catch {

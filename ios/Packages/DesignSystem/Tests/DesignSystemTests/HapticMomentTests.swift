@@ -6,6 +6,7 @@ import Testing
 @Suite struct HapticMomentTests {
     private let all: [HapticMoment] = [
         .setDone, .record, .restCount(3), .restCount(2), .restCount(1), .restOver, .xp, .goal, .rankUp, .countUp, .reveal, .water,
+        .removed, .restored,
     ]
 
     @Test func everyPatternIsPlayable() {

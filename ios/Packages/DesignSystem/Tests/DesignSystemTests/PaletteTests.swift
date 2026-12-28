@@ -111,4 +111,10 @@ import Testing
             #expect(RGB.contrast(Palette.dark.onHighlight, fill) >= 4.5, "ink on \(fill)")
         }
     }
+
+    /// The bin of a swiped row is white; it stood on the white tint of the app and could not be seen.
+    @Test func theBinOfASwipedRowStandsOut() {
+        #expect(RGB.contrast(Palette.light.error, RGB(hex: 0xFFFFFF)) >= 4.5)
+        #expect(RGB.contrast(Palette.light.error, Palette.dark.surface) >= 1.8, "the red shape itself on the dark card")
+    }
 }

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 
@@ -94,10 +95,18 @@ final class RoutineEditorModel {
 
     func moveDays(from source: IndexSet, to destination: Int) async {
         guard let days = routine?.days, let from = source.first else { return }
-        await edit { try await $0.moveDay(id: days[from].id, to: from < destination ? destination - 1 : destination) }
+        await edit {
+            try await $0.moveDay(id: days[from].id, to: from < destination ? destination - 1 : destination)
+            Haptics.play(.light)
+        }
     }
 
-    func deleteDay(_ id: UUID) async { await edit { try await $0.deleteDay(id: id) } }
+    func deleteDay(_ id: UUID) async {
+        await edit {
+            try await $0.deleteDay(id: id)
+            Haptics.play(HapticMoment.removed)
+        }
+    }
 
     func duplicateDay(_ id: UUID, name: String) async { await edit { _ = try await $0.duplicateDay(id: id, name: name) } }
 
@@ -117,10 +126,18 @@ final class RoutineEditorModel {
     /// `source` / `destination` follow `onMove` of a `List` over the day's exercises.
     func moveExercises(dayId: UUID, from source: IndexSet, to destination: Int) async {
         guard let exercises = day(dayId)?.exercises, let from = source.first else { return }
-        await edit { try await $0.moveExercise(id: exercises[from].id, to: from < destination ? destination - 1 : destination) }
+        await edit {
+            try await $0.moveExercise(id: exercises[from].id, to: from < destination ? destination - 1 : destination)
+            Haptics.play(.light)
+        }
     }
 
-    func deleteExercise(_ id: UUID) async { await edit { try await $0.deleteExercise(id: id) } }
+    func deleteExercise(_ id: UUID) async {
+        await edit {
+            try await $0.deleteExercise(id: id)
+            Haptics.play(HapticMoment.removed)
+        }
+    }
 
     func duplicateExercise(_ id: UUID) async { await edit { _ = try await $0.duplicateExercise(id: id) } }
 
@@ -133,6 +150,7 @@ final class RoutineEditorModel {
         do {
             let present = Set(routine?.days.map(\.id) ?? [])
             try await repository.restore(previous.routine)
+            Haptics.play(HapticMoment.restored)
             await reload()
             // Only the days that came back: a weekday changed since then stays as it was set.
             let returned = Set(routine?.days.map(\.id) ?? []).subtracting(present)

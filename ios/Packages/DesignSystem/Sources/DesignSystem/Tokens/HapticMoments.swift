@@ -27,6 +27,10 @@ public enum HapticMoment: Sendable, Hashable {
     case reveal
     /// Water falls into the glass.
     case water
+    /// Something is taken off: a knock that falls away.
+    case removed
+    /// It is back: the same knock the other way round.
+    case restored
 }
 
 extension HapticMoment {
@@ -79,6 +83,10 @@ extension HapticMoment {
                 Beat(time: 0, intensity: 0.6, sharpness: 0.15), Beat(time: 0.12, intensity: 0.45, sharpness: 0.1),
                 Beat(time: 0.21, intensity: 0.3, sharpness: 0.05),
             ]
+        case .removed:
+            [Beat(time: 0, intensity: 0.75, sharpness: 0.55), Beat(time: 0.09, intensity: 0.35, sharpness: 0.1)]
+        case .restored:
+            [Beat(time: 0, intensity: 0.35, sharpness: 0.1), Beat(time: 0.09, intensity: 0.75, sharpness: 0.55)]
         }
     }
 
@@ -86,7 +94,8 @@ extension HapticMoment {
     var fallback: Haptics.Kind? {
         switch self {
         case .setDone, .restOver, .goal, .rankUp, .reveal, .water: .success
-        case .restCount, .xp: .light
+        case .restCount, .xp, .restored: .light
+        case .removed: .medium
         // The set's knock was already felt.
         case .record, .countUp: nil
         }

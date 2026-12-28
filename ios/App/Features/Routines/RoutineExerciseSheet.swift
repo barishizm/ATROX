@@ -63,6 +63,7 @@ struct RoutineExerciseSheet: View {
                         .textLimit(TextLimit.exerciseNotes, $notes)
                 }
             }
+            .haptic(.selection, trigger: [sets, repsMin, repsMax, rir, rest])
             .navigationTitle("routine.exercise.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

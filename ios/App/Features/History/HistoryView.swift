@@ -82,7 +82,7 @@ struct HistoryView: View {
                         NavigationLink(value: WorkoutRoute.workoutDetail(id: workout.id)) { row(workout, model: model) }
                             .task { await model.loadMoreIfNeeded(current: workout) }
                             .swipeActions {
-                                Button("history.delete", role: .destructive) {
+                                SwipeDeleteButton("history.delete") {
                                     Task { await model.delete(workout, title: model.context.title(of: workout)) }
                                 }
                             }

@@ -68,7 +68,9 @@ struct RecoverySection: View {
                 if !ready.isEmpty {
                     WorkoutSectionTitle("recovery.ready.title")
                     Card {
-                        Text(verbatim: ready.phrase(locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                        // All seventeen names in a row say less than two words.
+                        Text(verbatim: resting.isEmpty ? LocalizedText.string("recovery.ready.all", locale: locale) : ready.phrase(locale: locale))
+                            .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
