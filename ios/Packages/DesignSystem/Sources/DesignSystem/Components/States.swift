@@ -76,7 +76,7 @@ public struct EmptyState: View {
 
 /// Content is loading.
 public struct LoadingState: View {
-    /// Most loads on the device are over sooner; a logo that lives for a few frames only makes a page flicker.
+    /// Most loads on the device are over sooner; an animation that lives for a few frames only makes a page flicker.
     static let delay: Duration = .milliseconds(350)
 
     private let message: LocalizedStringKey?
@@ -87,7 +87,7 @@ public struct LoadingState: View {
 
     public var body: some View {
         VStack(spacing: Spacing.md) {
-            LogoSpinner(size: 64).foregroundStyle(DSColor.textPrimary)
+            BallsTriangle(size: 48).foregroundStyle(DSColor.textPrimary)
             Group {
                 if let message { Text(message) } else { Text("ds.state.loading", bundle: .module) }
             }
@@ -102,7 +102,7 @@ public struct LoadingState: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(Spacing.xl)
-        // Fills the whole screen with the app background so the logo never floats on a differently coloured panel.
+        // Fills the whole screen with the app background so the animation never floats on a differently coloured panel.
         .background(DSColor.background.ignoresSafeArea())
         .accessibilityElement(children: .combine)
     }

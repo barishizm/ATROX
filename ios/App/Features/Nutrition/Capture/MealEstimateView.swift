@@ -92,7 +92,7 @@ struct MealEstimateView: View {
     private var waiting: some View {
         VStack(spacing: Spacing.md) {
             HStack(spacing: Spacing.sm) {
-                ProgressView()
+                BallsBouncing().foregroundStyle(DSColor.textPrimary)
                 Text("nutrition.analyzing").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
             }
             Text("nutrition.analyzing.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)

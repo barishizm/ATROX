@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The letter of the logo, standing still. Black in the light appearance, white in the dark one, or the colour around it.
+/// The logo: a heart in a viewfinder. It has its own colours, near black in the light appearance and grey in the dark one.
 public struct LogoMark: View {
     private let size: CGFloat
 

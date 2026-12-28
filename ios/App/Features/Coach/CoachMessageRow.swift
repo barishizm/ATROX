@@ -123,7 +123,7 @@ struct CoachMessageRow: View {
 
     private func activityLine(_ key: String) -> some View {
         HStack(spacing: Spacing.sm) {
-            ProgressView().controlSize(.small)
+            BallsBouncing(width: 24).foregroundStyle(DSColor.textSecondary)
             Text(verbatim: Self.activityText(key, locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
@@ -191,22 +191,15 @@ struct CoachMessageRow: View {
     }
 }
 
-/// Three pulsing dots while the coach has not written anything yet.
+/// The bouncing balls while the coach has not written anything yet.
 struct TypingIndicator: View {
-    @State private var phase = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 32
 
     var body: some View {
-        HStack(spacing: Spacing.xs) {
-            ForEach(0..<3, id: \.self) { index in
-                Circle().fill(DSColor.textTertiary).frame(width: 8, height: 8)
-                    .opacity(reduceMotion || phase ? 1 : 0.3)
-                    .animation(reduceMotion ? nil : DSMotion.loop(0.6).delay(Double(index) * 0.2), value: phase)
-            }
-        }
-        .padding(.vertical, Spacing.sm)
-        .onAppear { phase = true }
-        .accessibilityElement()
-        .accessibilityLabel(Text("coach.typing"))
+        BallsBouncing(width: width)
+            .foregroundStyle(DSColor.textSecondary)
+            .padding(.vertical, Spacing.sm)
+            .accessibilityElement()
+            .accessibilityLabel(Text("coach.typing"))
     }
 }

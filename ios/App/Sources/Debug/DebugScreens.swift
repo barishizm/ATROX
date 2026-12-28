@@ -98,7 +98,7 @@ struct DebugScreens {
         case "account-new":
             Self.root?.present(UIHostingController(rootView: NewAccountView().modifier(DebugWindow())), animated: false)
         case "loading":
-            Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.logo).modifier(DebugWindow())), animated: false)
+            Self.root?.present(UIHostingController(rootView: LoadingGallery().progressViewStyle(.balls).modifier(DebugWindow())), animated: false)
         default: break
         }
         await DebugTaps.run()
@@ -327,7 +327,7 @@ private struct MascotGallery: View {
     }
 }
 
-/// `-debug-open loading`: the turning logo in every size and on every ground it is used on.
+/// `-debug-open loading`: the loading balls in every size and on every ground they are used on, and the logo.
 private struct LoadingGallery: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
@@ -337,6 +337,10 @@ private struct LoadingGallery: View {
                 ProgressView()
                 ProgressView().controlSize(.small)
                 ProgressView(value: 0.4)
+            }
+            HStack(spacing: Spacing.lg) {
+                TypingIndicator()
+                LogoMark(size: 96)
             }
             PrimaryButton("common.save", isLoading: true) {}
             SecondaryButton("common.save", isLoading: true) {}
