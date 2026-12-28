@@ -88,7 +88,9 @@ struct DebugScreens {
         let page = name.split(separator: "/").dropFirst().first.map(String.init)
         switch name.split(separator: "/").first {
         case "workout": await openWorkout(page)
-        case "analysis": openAnalysis(page)
+        case "analysis":
+            if page == "tired" { await trainNow() }
+            openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
         case "sheet": await openSheet(page)
@@ -141,6 +143,10 @@ struct DebugScreens {
                 if DebugShowcase.isOn { await declinePrimer() }
             }
         case "summary", "summary-share": await finishWorkout(routine: routine)
+        case "tired": await trainNow()
+        case "tired-day":
+            await trainNow()
+            if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
         default: break
         }
     }
@@ -263,6 +269,15 @@ struct DebugScreens {
         await presenter.finished(result, model: model, container: container)
     }
 
+    /// A workout just done and its summary closed: the muscles it trained are resting.
+    @MainActor
+    private func trainNow() async {
+        guard let routine = await firstRoutine() else { return }
+        await finishWorkout(routine: routine)
+        presenter.summaryDone()
+        presenter.ended()
+    }
+
     @MainActor
     private func openAnalysis(_ page: String?) {
         switch page {
@@ -270,6 +285,7 @@ struct DebugScreens {
         case "score": analysis.push(.exerciseScore(catalogId: Self.bench))
         case "measurements": analysis.push(.measurements)
         case "add-measurement": analysis.push(.addMeasurement)
+        case "recovery", "tired": container.requestedLens = .recovery
         case "exercise": analysis.push(.exerciseDetail(catalogId: Self.bench))
         // A muscle by its catalogue name, e.g. `analysis/neck`.
         default: if let page, Muscle(rawValue: page) != nil { analysis.push(.muscle(page)) }

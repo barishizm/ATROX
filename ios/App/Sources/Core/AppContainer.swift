@@ -89,6 +89,8 @@ final class AppContainer {
     @ObservationIgnored var insightServiceState: InsightService?
     /// A tab another screen asks the shell to show (insight actions); the shell clears it once it has switched.
     var requestedTab: AppTab?
+    /// What the Muscles page should show when it opens (a recovery note on another tab); the page clears it.
+    var requestedLens: MuscleLens?
     /// Message an insight staged for the coach tab ("Ask the coach"); the coach consumes it when it opens.
     var pendingCoachPrompt: String?
     /// Links, notification taps and widget taps waiting to be opened (P088); the main shell consumes them.

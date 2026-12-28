@@ -25,11 +25,14 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 |---|---|---|---|---|---|
 | 1 | **Kas toparlanması** | "Bugün ne çalışabilirim?" | Kas başına yüzde ve hazır olma zamanı | Orta | Yap |
 | 2 | **Titreşim dili** (özel desenler, ayarda aç/kapa) | Set, rekor, dinlenme sonu elde hissedilir | – | Küçük | Yap |
-| 3 | **Kalori ve su widget'ı** (su düğmesi) | Uygulamayı açmadan günün durumu | – | Orta | Yap |
-| 4 | **Kilo eğilimi** (günlük oynama ayıklanır) | Sabah tartısı | – / hedefe varış tarihi | Orta | Yap |
+| 3 | **Kalori ve su widget'ı** (su düğmesi) | Uygulamayı açmadan günün durumu | – | Orta | Yalnızca ilk ikisi bitip vakit kalırsa |
+| 4 | **Kilo eğilimi** (günlük oynama ayıklanır) | Sabah tartısı | – / hedefe varış tarihi | Orta | Yapılmaz: haftalık ortalama ve haftalık bakış aynı soruyu zaten cevaplıyor |
 | 5 | Apple Watch | Bileklikten kayıt | – | Çok büyük | KARARLAR §6: v1.x |
 | 6 | Uyku ve nabızla hazır olma puanı | Sabah bakılır | Evet | Büyük | Yeni sağlık izni ve hukuk metni ister; yapılmaz |
 | 7 | Sosyal akış | Arkadaşlar | – | Büyük | Bayrak kapalı, kullanıcı tabanı yok |
 
 ## İlerleme
 
+- **Kas toparlanması bitti.** Analiz › Kaslar'da Güç/Toparlanma geçişi ve yanan figür, Bugün'de günün kasları, gün sayfası,
+  kas sayfası, antrenman özeti, Pro kapısı ve satış ekranı. Hesap: `docs/ANTRENMAN-MANTIGI.md`.
+- "Bir gün seç" başlığının altındaki aynı anlamlı satır silindi.

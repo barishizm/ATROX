@@ -28,6 +28,7 @@ struct AnalysisRootView: View {
         #endif
         return .muscles
     }()
+    @State private var lens: MuscleLens = .strength
     @State private var model: MuscleAnalysisModel?
     @State private var progressModel: ProgressModel?
     @State private var insightsModel: InsightsModel?
@@ -49,6 +50,13 @@ struct AnalysisRootView: View {
             await progressModel?.load()
             await insightsModel?.load()
             await bodyModel?.load()
+        }
+        // Another tab asked for the rest of the muscles.
+        .onChange(of: container.requestedLens, initial: true) { _, wanted in
+            guard let wanted else { return }
+            lens = wanted
+            section = .muscles
+            container.requestedLens = nil
         }
         .sheet(item: $actions.sheet) { sheet in
             InsightSuggestionsSheet(sheet: sheet) { id in
@@ -110,7 +118,7 @@ struct AnalysisRootView: View {
         if let model, isReady {
             MuscleOverviewView(
                 model: model, bodyModel: bodyModel,
-                onOverall: { showProgress() }, onIdealPath: { showProgress() }, onHowItWorks: { showsHowItWorks = true }
+                onOverall: { showProgress() }, onIdealPath: { showProgress() }, onHowItWorks: { showsHowItWorks = true }, lens: $lens
             )
         } else if failed {
             ErrorState(message: "muscles.error") { Task { await prepare() } }.frame(minHeight: 320)

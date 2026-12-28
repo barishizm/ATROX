@@ -85,6 +85,7 @@ struct PlanComparison: View {
         Line(id: "coach", free: .count(5), pro: .count(100), features: [.coachUnlimited]),
         Line(id: "comments", free: .no, pro: .yes, features: [.proactiveCoach]),
         Line(id: "forecast", free: .no, pro: .yes, features: [.forecast]),
+        Line(id: "recovery", free: .no, pro: .yes, features: [.recoveryTimes]),
         Line(id: "groups", free: .count(1), pro: .count(3), features: [.allReferenceGroups]),
         Line(id: "photo", free: .no, pro: .yes, features: [.foodAnalysisUnlimited]),
         Line(id: "insights", free: .no, pro: .yes, features: [.fullInsightHistory]),

@@ -60,6 +60,10 @@ final class TodayModel {
     /// Day numbers (`ScoreCalculator.dayNumber`) with at least one finished workout (the week strip).
     private(set) var trainedDays: Set<Int> = []
 
+    /// Which muscles still rest, and what every exercise trains.
+    private(set) var recovery: RecoveryReport = .empty
+    @ObservationIgnored private var roles: [String: MuscleRoles] = [:]
+
     let context: HistoryContext
     @ObservationIgnored private let center: ScoreCenter
     @ObservationIgnored private let stats: TrainingStats
@@ -108,6 +112,9 @@ final class TodayModel {
             userId: context.userId, population: overview?.population ?? .gym, overallScore: overview?.overall?.score,
             goal: planned > 0 ? planned : nil
         )
+        // Before the page shows: the note on the day's muscles would otherwise push the list down a moment later.
+        if roles.isEmpty { roles = await stats.muscleRoles() }
+        recovery = await stats.recovery(userId: context.userId)
         facts = loaded
         plan = await resolvePlan()
         isLoading = false
@@ -115,6 +122,11 @@ final class TodayModel {
         // After the card is shown: nothing on screen waits for it.
         if let insights { _ = await insights.refresh(userId: context.userId) }
         await publishOverall(weekly: loaded.workoutsThisWeek)
+    }
+
+    /// Whether the muscles of a day are ready, for the note under it.
+    func recovery(for day: RoutineDaySnapshot, in routines: [RoutineSnapshot], now: Date = Date()) -> DayRecovery? {
+        DayRecovery.make(for: day, in: routines, report: recovery, roles: roles, now: now)
     }
 
     /// Sends the overall score once per change; the server decides whether the user shares it and whether it is plausible.
