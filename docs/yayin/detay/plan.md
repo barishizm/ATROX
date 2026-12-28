@@ -1,0 +1,35 @@
+# Detay turu (3 saat)
+
+Başlangıç (`date`): **Mon Dec 28 20:26:46 EET 2026** · dal `claude/details-3h` (`origin/main` = `84660d6c`)
+En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
+
+## Araştırma (28 Aralık 2026)
+
+- **Toparlanma haritası kategorinin beklenen özelliği.** Fitbod her kas için %0–100 veriyor ve bunu ısı haritasında gösteriyor
+  ([Fitbod yardım](https://help.fitbod.me/hc/en-us/articles/360006269014-Muscle-Recovery)); Jefit de aynısını yapıyor
+  ([Jefit](https://www.jefit.com/features/muscle-recovery)). ATROX'ta kas verisi var, "bugün hangi kas hazır" cevabı yok.
+- **Bilim:** tükenişe yakın setler toparlanmayı 24–48 saat uzatıyor ([Morán-Navarro 2017](https://pubmed.ncbi.nlm.nih.gov/28965198/));
+  hacim, alt vücut ve çok eklemli hareketler süreyi uzatıyor ([derleme, 2024](https://pubmed.ncbi.nlm.nih.gov/38689583/)).
+  Kişiye özel kesin yüzde veren bir çalışma bulamadım: ekranda "tahmin" denir, ağrı ve sakatlık hakkında bir şey söylenmez.
+- **Haptik:** Apple titreşimin anlamına göre, seyrek ve kapatılabilir olmasını istiyor
+  ([HIG](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)); özel desenler önemli anlara saklanır
+  ([WWDC21](https://developer.apple.com/videos/play/wwdc2021/10278)). iOS 27'ye özgü yeni bir kural bulamadım.
+- **Beslenme:** MacroFactor'da en çok övülen şey ham tartı yerine kilo eğilimi (karşılaştırma yazıları; çoğu rakiplerin blogu, zayıf kaynak).
+- **Gelir:** RevenueCat alışkanlık yapan özelliklerin satışa yardım ettiğini söylüyor ama ölçüm değil, varsayım
+  ([rapor](https://www.revenuecat.com/state-of-subscription-apps-2026/)).
+- Reddit başlıklarına ulaşamadım; "kullanıcı şikâyeti" başlığı bu yüzden ikinci el.
+
+## Adaylar (fayda ÷ iş)
+
+| Sıra | Özellik | Her gün neden açılır | Pro | İş | Karar |
+|---|---|---|---|---|---|
+| 1 | **Kas toparlanması** | "Bugün ne çalışabilirim?" | Kas başına yüzde ve hazır olma zamanı | Orta | Yap |
+| 2 | **Titreşim dili** (özel desenler, ayarda aç/kapa) | Set, rekor, dinlenme sonu elde hissedilir | – | Küçük | Yap |
+| 3 | **Kalori ve su widget'ı** (su düğmesi) | Uygulamayı açmadan günün durumu | – | Orta | Yap |
+| 4 | **Kilo eğilimi** (günlük oynama ayıklanır) | Sabah tartısı | – / hedefe varış tarihi | Orta | Yap |
+| 5 | Apple Watch | Bileklikten kayıt | – | Çok büyük | KARARLAR §6: v1.x |
+| 6 | Uyku ve nabızla hazır olma puanı | Sabah bakılır | Evet | Büyük | Yeni sağlık izni ve hukuk metni ister; yapılmaz |
+| 7 | Sosyal akış | Arkadaşlar | – | Büyük | Bayrak kapalı, kullanıcı tabanı yok |
+
+## İlerleme
+
