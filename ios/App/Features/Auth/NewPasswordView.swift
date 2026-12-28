@@ -33,7 +33,10 @@ struct NewPasswordView: View {
                 }
             }
         }
-        .onAppear { model.clearError() }
+        .onAppear {
+            model.clearError()
+            focus = .password
+        }
     }
 
     private func submit() {

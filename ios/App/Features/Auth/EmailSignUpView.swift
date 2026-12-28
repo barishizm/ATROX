@@ -38,7 +38,10 @@ struct EmailSignUpView: View {
                 .accessibilityIdentifier("auth-submit")
         }
         .disabled(model.busy == .email)
-        .onAppear { model.clearError() }
+        .onAppear {
+            model.clearError()
+            if email.isEmpty { focus = .email }
+        }
     }
 
     private func submit() {

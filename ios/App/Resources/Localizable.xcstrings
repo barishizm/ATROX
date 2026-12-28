@@ -45616,6 +45616,23 @@
           }
         }
       }
+    },
+    "weekly.first.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk antrenmanın"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -20,7 +20,7 @@ struct MuscleOverviewView: View {
     var body: some View {
         let now = Date()
         PagePair {
-            if lens == .recovery { readyRow(now) } else if let overall = model.overall { overallRow(overall) }
+            if lens == .recovery { if model.recovery.hasTraining { readyRow(now) } } else if let overall = model.overall { overallRow(overall) }
             lensSwitch
             figureSection(now)
             if lens == .strength {
@@ -71,7 +71,7 @@ struct MuscleOverviewView: View {
         return VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text("recovery.headline").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm + 4) {
-                Text(verbatim: model.recovery.hasTraining ? "\(Muscle.allCases.count - resting)" : "—")
+                Text(verbatim: "\(Muscle.allCases.count - resting)")
                     .dsHero(.stage).foregroundStyle(DSColor.textPrimary).contentTransition(.numericText())
                 Text(verbatim: "/ \(Muscle.allCases.count)").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
             }
