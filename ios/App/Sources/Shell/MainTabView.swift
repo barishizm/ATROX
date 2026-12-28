@@ -71,7 +71,7 @@ struct MainTabView: View {
         // stays legible behind the status bar and title.
         .scrollEdgeEffectHidden(true, for: .bottom)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .sensoryFeedback(.selection, trigger: selection)
+        .haptic(.selection, trigger: selection)
         .task { await trackKeyboardShow() }
         .task { await trackKeyboardHide() }
         .environment(workoutPresenter)

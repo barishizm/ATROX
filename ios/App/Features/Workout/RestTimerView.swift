@@ -97,7 +97,8 @@ struct RestClock: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .onChange(of: text, initial: true) {
                     last = text
-                    if counts, isEnding(at: .now) { Haptics.play(.light) }
+                    let left = Int(timer.remaining().rounded(.up))
+                    if counts, isEnding(at: .now), left > 0 { Haptics.play(HapticMoment.restCount(left)) }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("workout.rest.title")

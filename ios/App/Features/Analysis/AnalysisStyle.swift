@@ -146,7 +146,7 @@ extension View {
     /// A selection tick each time a chart scrub lands on a different data point (not on every finger move, and not
     /// when the finger lifts).
     func scrubFeedback(_ date: Date?) -> some View {
-        sensoryFeedback(.selection, trigger: date) { _, new in new != nil }
+        haptic(.selection, trigger: date, when: { _, new in new != nil })
     }
 
     /// Quiet chart axes: a trailing value axis with hairline grid, and a few date labels along the bottom.

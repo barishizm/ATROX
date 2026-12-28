@@ -276,7 +276,7 @@ private struct RirSlider: View {
             })
         }
         .frame(height: 70)
-        .sensoryFeedback(.selection, trigger: value)
+        .haptic(.selection, trigger: value)
         .accessibilityElement()
         .accessibilityLabel(Text("addset.rir"))
         .accessibilityValue(Text(verbatim: Self.label(value)))

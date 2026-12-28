@@ -135,7 +135,7 @@ struct NutritionTabPicker: View {
         }
         .padding(Self.trackInset)
         .dsSurface(DSButtonShape())
-        .sensoryFeedback(.selection, trigger: selection)
+        .haptic(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")
     }

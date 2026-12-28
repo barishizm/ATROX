@@ -14,7 +14,6 @@ struct WaterCard: View {
     @State private var isOnScreen = true
     /// The cup whose button is showing its confirmation.
     @State private var confirmed: Double?
-    @State private var tick = 0
 
     private struct Cup: Identifiable {
         let ml: Double
@@ -48,7 +47,6 @@ struct WaterCard: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .sensoryFeedback(.success, trigger: tick)
         .screenIdentifier("nutrition-water")
     }
 
@@ -168,7 +166,7 @@ struct WaterCard: View {
 
     private func add(_ ml: Double) {
         Task { await model.addWater(ml: ml); announceTotal() }
-        tick += 1
+        Haptics.play(HapticMoment.water)
         withMotion(DSMotion.move) { confirmed = ml }
         Task {
             try? await Task.sleep(for: .seconds(1.2))

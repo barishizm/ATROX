@@ -36,3 +36,5 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 - **Kas toparlanması bitti.** Analiz › Kaslar'da Güç/Toparlanma geçişi ve yanan figür, Bugün'de günün kasları, gün sayfası,
   kas sayfası, antrenman özeti, Pro kapısı ve satış ekranı. Hesap: `docs/ANTRENMAN-MANTIGI.md`.
 - "Bir gün seç" başlığının altındaki aynı anlamlı satır silindi.
+- **Titreşim dili bitti.** Ana anlara özel desenler (Core Haptics), Ayarlar › Tercihler'de aç/kapa. Simülatör titremez: desenlerin elde
+  nasıl hissettirdiği gerçek telefonda denenmedi.

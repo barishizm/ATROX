@@ -50,7 +50,7 @@ struct WorkoutKeypadView: View {
     /// Weight → reps → done.
     private var mainKey: some View {
         Button {
-            Haptics.play(completes ? .success : .selection)
+            if completes { Haptics.play(HapticMoment.setDone) } else { Haptics.play(.selection) }
             Task { await model.advance() }
         } label: {
             Image(systemName: editing.keypad.field == .weight ? "arrow.right" : "checkmark")

@@ -438,7 +438,7 @@ private struct FrequencyCard: View {
                     })
             }
         }
-        .sensoryFeedback(.selection, trigger: pickedDay)
+        .haptic(.selection, trigger: pickedDay)
         .aspectRatio((weeks + (weeks - 1) * gapRatio) / (7 + 6 * gapRatio), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel(Text("progress.frequency.summary \(workoutCount) \(activeDays)"))
