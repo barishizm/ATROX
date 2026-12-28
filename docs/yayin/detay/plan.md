@@ -38,3 +38,10 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 - "Bir gün seç" başlığının altındaki aynı anlamlı satır silindi.
 - **Titreşim dili bitti.** Ana anlara özel desenler (Core Haptics), Ayarlar › Tercihler'de aç/kapa. Simülatör titremez: desenlerin elde
   nasıl hissettirdiği gerçek telefonda denenmedi.
+- **Kalori ve su widget'ı bitti.** Küçük, orta ve Kilit Ekranı boyları. "+" uygulamayı açmadan bir bardak su ekler, Kamera kamerayı açar.
+  Su günlüğe uygulama öne gelince, içildiği saatle yazılır; XP ve Apple Sağlık da o anda sayar.
+- **`main`'den gelen dört kırmızı test düzeltildi** (#159'un CI'ı kırmızıyken birleşmiş):
+  - Yalnız yemek kaydeden kişide seri dondurma hakkı iki kez sayılıyordu (4 yerine 8). Kural: ayda 4, beşinci boş gün bozar.
+  - Takvimde Pazar'a dokununca iOS 26'da haftanın Pazartesi'si seçiliyordu, yemek yanlış güne yazılıyordu. Hafta artık telefonun
+    bölgesine göre başlar. Bu Mac'te iOS 26 yok; düzeltmeyi CI doğrular. Takvim ayrıca her dokunuşta 21 punto zıplıyordu, o da durdu.
+  - Görünmeyen "+0" yazısı ve kurulumdaki görünmeyen geri düğmesi ekran okuyucuya açıktı.

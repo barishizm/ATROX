@@ -45462,6 +45462,23 @@
           }
         }
       }
+    },
+    "intent.water.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add water"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su ekle"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -15,6 +15,7 @@ extension AppContainer {
             MainActor.assumeIsolated {
                 self?.sync?.noteLocalChange()
                 self?.rewards.scheduleQuietRefresh()
+                self?.foodMayHaveChanged()
                 if affectsScores { self?.scoresMayHaveChanged() }
                 if wroteConsent { self?.pushConsents() }
             }

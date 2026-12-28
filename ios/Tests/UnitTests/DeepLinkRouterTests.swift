@@ -19,6 +19,8 @@ import Testing
         #expect(link("atrox://u/alice") == .friendInvite(username: "alice"))
         #expect(link("atrox://today") == .tab(.workout))
         #expect(link("atrox://nutrition") == .tab(.nutrition))
+        #expect(link("atrox://nutrition/camera") == .foodCamera)
+        #expect(DeepLink.foodCamera.url(scheme: "atrox")?.absoluteString == "atrox://nutrition/camera")
         #expect(link("atrox://coach") == .tab(.coach))
         #expect(link("atrox://weekly") == .weeklySummary)
         #expect(link("atrox://resume") == .resumeWorkout)

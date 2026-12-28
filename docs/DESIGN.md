@@ -45,6 +45,7 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.
 - **Widgets**: the photograph of the day or the mascot, one number, nothing to press but the widget itself.
+  Only Calories and water has buttons: "+" adds a cup without opening the app, Camera opens the camera.
 
 ## Wide windows (open iPhone Duo)
 

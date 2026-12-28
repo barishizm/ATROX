@@ -353,6 +353,9 @@ struct MainTabView: View {
     private func show(_ link: DeepLink) {
         switch link {
         case .tab(let tab): selection = tab
+        case .foodCamera:
+            selection = .nutrition
+            container.requestedFoodCamera = true
         case .weeklySummary:
             selection = .workout
             workout.popToRoot()

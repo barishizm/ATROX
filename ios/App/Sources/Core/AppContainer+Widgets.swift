@@ -57,7 +57,10 @@ extension AppContainer {
 
     /// Sign-out: widgets fall back to their "sign in" state.
     func clearWidgets() {
+        foodWidgetTask?.cancel()
         WidgetSnapshotStore.appGroup()?.clear()
+        WidgetFoodStore.appGroup()?.clear()
+        WaterInbox.appGroup()?.clear()
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

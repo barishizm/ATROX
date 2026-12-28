@@ -153,8 +153,24 @@ struct NutritionRootView: View {
                     .dsAnimation(DSMotion.move, value: model.undo?.id)
                 }
                 .foodEstimateFlow(estimate, model: model, consent: consent, meal: nil, suggestions: logged, onSaved: {})
+                .task(id: container.requestedFoodCamera) { await openRequestedCamera(model) }
                 .task(id: container.dataRevision) { logged = await model.loggedFoods(for: .suggested(for: model.now())) }
         }
+    }
+
+    /// The widget's camera button: today's diary, with whatever lies over it closed.
+    private func openRequestedCamera(_ model: NutritionModel) async {
+        guard container.requestedFoodCamera else { return }
+        container.requestedFoodCamera = false
+        // An open estimate may hold something unsaved.
+        guard !estimate.isPresenting, !showsPlan, !showsSetup else { return }
+        let wasCovered = !isHeaderUncovered
+        (sheet, detailMeal, tab) = (nil, nil, .diary)
+        (showsCalendar, showsStreak, showsKitchen, showsRewards) = (false, false, false, false)
+        // A sheet that is still leaving would swallow the camera.
+        try? await Task.sleep(for: .milliseconds(wasCovered ? 600 : 50))
+        if !model.isToday { await model.select(day: model.now()) }
+        estimate.start(.camera)
     }
 
     private func content(_ model: NutritionModel) -> some View {

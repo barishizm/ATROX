@@ -8,6 +8,8 @@ enum DeepLink: Equatable, Sendable {
     /// `/u/<username>`: open that person's friend-request screen.
     case friendInvite(username: String)
     case tab(AppTab)
+    /// The camera button of the Calories widget.
+    case foodCamera
     case weeklySummary
     /// A widget, control or Shortcut asks to start this program day (P096).
     case startWorkout(routineId: UUID, dayId: UUID)
@@ -53,7 +55,7 @@ enum DeepLink: Equatable, Sendable {
             let name = SocialTextPolicy.canonical(parts[1])
             guard SocialTextPolicy.usernameIssue(name) == nil else { return nil }
             self = .friendInvite(username: name)
-        case "nutrition": self = .tab(.nutrition)
+        case "nutrition": self = parts.dropFirst().first?.lowercased() == "camera" ? .foodCamera : .tab(.nutrition)
         case "today": self = .tab(.workout)
         case "workout": self = .tab(.workout)
         case "analysis": self = .tab(.analysis)
@@ -74,6 +76,7 @@ enum DeepLink: Equatable, Sendable {
         switch self {
         case .friendInvite(let name): URL(string: "\(scheme)://u/\(name)")
         case .tab(let tab): URL(string: "\(scheme)://\(tab.rawValue)")
+        case .foodCamera: URL(string: "\(scheme)://nutrition/camera")
         case .weeklySummary: URL(string: "\(scheme)://weekly")
         case .resumeWorkout: URL(string: "\(scheme)://resume")
         case .startWorkout(let routine, let day): URL(string: "\(scheme)://start/\(routine.uuidString)/\(day.uuidString)")

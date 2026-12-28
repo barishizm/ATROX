@@ -8,6 +8,7 @@ struct ATROXWidgetsBundle: WidgetBundle {
         ScoreWidget()
         TodayWorkoutWidget()
         WeeklyGoalWidget()
+        FoodWidget()
         StartWorkoutControl()
     }
 }
