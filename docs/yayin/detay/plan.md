@@ -56,8 +56,32 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 - **Ayrıntılar:** sayı formlarında klavyenin üstünde önceki/sonraki alan ve kapat; satırın her yeri yazmayı başlatır; yeni yemek ad
   alanından açılır. Kas grafiğinde "−3, −2" yerine tarih. Geçmiş antrenmanda setler yalnızca düzenlerken düğme. Grafik yazıları
   birbirine değmiyor, en üst seviyede çubuk dolu, dinlenen kasın çubuğu dolu görünmüyor.
+- **Elle gezerken bulunanlar:** ısınma seti eklenince dinlenme sayfası ve Kilit Ekranı 3. sete "7/7" diyordu, artık "3/3" (ısınmalar ayrı
+  sayılır). Öğündeki yemek miktarını da yazar (215 g). Menülerde silme simgesi de kırmızı. Kesme işareti ve eksi her yerde doğru karakter.
 - **`main`'den gelen dört kırmızı test düzeltildi** (#159'un CI'ı kırmızıyken birleşmiş):
   - Yalnız yemek kaydeden kişide seri dondurma hakkı iki kez sayılıyordu (4 yerine 8). Kural: ayda 4, beşinci boş gün bozar.
   - Takvimde Pazar'a dokununca iOS 26'da haftanın Pazartesi'si seçiliyordu, yemek yanlış güne yazılıyordu. Hafta artık telefonun
     bölgesine göre başlar. Bu Mac'te iOS 26 yok; düzeltmeyi CI doğrular. Takvim ayrıca her dokunuşta 21 punto zıplıyordu, o da durdu.
   - Görünmeyen "+0" yazısı ve kurulumdaki görünmeyen geri düğmesi ekran okuyucuya açıktı.
+
+## Kısa rapor
+
+**Yeni özellikler (hepsi TR/EN, boş ve hata durumlarıyla, birim testli):**
+
+1. **Kas toparlanması** – hangi kas dinleniyor, hangisi hazır. Hazır olma zamanı Pro'da.
+2. **Titreşim dili** – set, rekor, dinlenme sonu, hedef, seviye, su, silme ve geri alma ayrı hissedilir; Ayarlar'dan kapanır.
+3. **Kalori ve su widget'ı** – uygulamayı açmadan su ekler.
+4. **Fotoğraf karşılaştırma** – öncesi ve sonrası, parmakla kayan çizgi.
+5. **Rekor defteri** – her hareketin en iyisi, son geçilenler üstte.
+
+**İnce detay:** ana ekranlar iki dilde gezildi, temel akışlar (antrenman, dinlenme, yemek, su, program, koç, geçmiş) elle denendi; bulunan
+hatalar yukarıda. `main`'den gelen dört kırmızı test de düzeltildi.
+
+**Sunucu:** hiçbir özellik sunucu gerektirmedi; göç, yeni bayrak veya yeni izin yok.
+
+**Doğrulanmayanlar:**
+
+- Titreşimler gerçek telefonda denenmedi (simülatör titremez). Beğenilmeyen desen `HapticMoments.swift`'te tek yerden değişir.
+- Toparlanma süreleri bir tahmindir; kişiye özel kesin yüzde veren bir çalışma bulunamadı.
+- Kilit Ekranı widget'ları ve iPad / iPhone SE düzeni gözle bakılmadı, yalnızca iPhone 14.
+- Testler yerelde koşmadı; sonuç taslak PR'ın CI'ındadır (#160). Birleştirme, sürüm ve yükleme yapılmadı.
