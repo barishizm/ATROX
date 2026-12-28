@@ -81,7 +81,7 @@ struct BodyOverviewSection: View {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
-                        Text(verbatim: value ?? "--").font(DSFont.numericMedium)
+                        Text(verbatim: value ?? "—").font(DSFont.numericMedium)
                             .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
                         if let unit { Text(verbatim: unit).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
                     }

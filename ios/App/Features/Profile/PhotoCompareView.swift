@@ -114,8 +114,7 @@ struct PhotoCompareView: View {
 
     private func change(_ pair: PhotoComparison.Pair) -> String {
         let value = weightUnit.value(fromKilograms: pair.after.weightKg) - weightUnit.value(fromKilograms: pair.before.weightKg)
-        let text = value.formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always(includingZero: false)).locale(locale))
-        return "\(text) \(weightUnit.symbol)"
+        return "\(SignedNumber.text(value, locale: locale)) \(weightUnit.symbol)"
     }
 }
 

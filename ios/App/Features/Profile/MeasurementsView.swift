@@ -106,8 +106,7 @@ struct MeasurementsView: View {
     /// The change since the first entry: neutral colour, a body-weight move is not good or bad by itself.
     private func changeChip(_ kilograms: Double) -> some View {
         let unit = model.weightUnit
-        let value = unit.value(fromKilograms: kilograms)
-            .formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale))
+        let value = SignedNumber.text(unit.value(fromKilograms: kilograms), locale: locale)
         return VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xxs) {
                 Image(systemName: kilograms > 0.05 ? "arrow.up.right" : (kilograms < -0.05 ? "arrow.down.right" : "arrow.right"))
@@ -140,7 +139,7 @@ struct MeasurementsView: View {
                     Text(LocalizedStringKey.dynamic("measurements.site.\(row.site.rawValue)")).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: Spacing.sm)
                     if let step = row.step, abs(step) >= 0.05 {
-                        Text(verbatim: (inches ? step / 2.54 : step).formatted(format.sign(strategy: .always())))
+                        Text(verbatim: SignedNumber.text(inches ? step / 2.54 : step, locale: locale))
                             .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Text(verbatim: "\((inches ? row.value / 2.54 : row.value).formatted(format)) \(inches ? "in" : "cm")")
@@ -221,7 +220,7 @@ struct MeasurementsView: View {
             if let previous {
                 let step = unit.value(fromKilograms: measurement.input.weightKg - previous.input.weightKg)
                 if abs(step) >= 0.05 {
-                    Text(verbatim: step.formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale)))
+                    Text(verbatim: SignedNumber.text(step, locale: locale))
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }

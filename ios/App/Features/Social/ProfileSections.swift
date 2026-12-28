@@ -318,8 +318,7 @@ private struct BodyWeightBlock: View {
                 }
                 Spacer()
                 if let change {
-                    Text(verbatim: unit.value(fromKilograms: change)
-                        .formatted(.number.sign(strategy: .always()).precision(.fractionLength(0...1)).locale(locale)) + " " + unit.symbol)
+                    Text(verbatim: SignedNumber.text(unit.value(fromKilograms: change), locale: locale) + " " + unit.symbol)
                         .font(DSFont.numericMedium).foregroundStyle(DSColor.textSecondary)
                 }
             }

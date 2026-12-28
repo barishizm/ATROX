@@ -215,7 +215,7 @@ struct ChangeLabel: View {
         if let change, abs(change) >= 0.5 {
             let rounded = Int(change.rounded())
             Label {
-                Text(verbatim: rounded > 0 ? "+\(rounded)" : "\(rounded)")
+                Text(verbatim: rounded > 0 ? "+\(rounded)" : "−\(abs(rounded))")
             } icon: {
                 Image(systemName: rounded > 0 ? "arrow.up.right" : "arrow.down.right")
             }
