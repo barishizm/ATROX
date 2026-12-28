@@ -121,16 +121,16 @@ enum InsightPresenter {
             let weakName = LocalizedText.string("insight.group.\(weak)", locale: locale)
             let strongName = LocalizedText.string("insight.group.\(strong)", locale: locale)
             return (
-                LocalizedText.string("insight.imbalance.ratio.title %@ %@", locale: locale, weakName, strongName),
-                LocalizedText.string("insight.imbalance.ratio.body %@ %@", locale: locale, weakName, strongName)
+                sentence(LocalizedText.string("insight.imbalance.ratio.title %@ %@", locale: locale, weakName, strongName), locale),
+                sentence(LocalizedText.string("insight.imbalance.ratio.body %@ %@", locale: locale, weakName, strongName), locale)
             )
         case "conditional_residual":
             guard parts.count == 3 else { return generic(locale) }
             let lift = LocalizedText.string("insight.lift.\(parts[1])", locale: locale)
             let side = parts[2] == "below_expected" ? "below" : "above"
             return (
-                LocalizedText.string("insight.imbalance.residual.\(side).title %@", locale: locale, lift),
-                LocalizedText.string("insight.imbalance.residual.\(side).body %@", locale: locale, lift)
+                sentence(LocalizedText.string("insight.imbalance.residual.\(side).title %@", locale: locale, lift), locale),
+                sentence(LocalizedText.string("insight.imbalance.residual.\(side).body %@", locale: locale, lift), locale)
             )
         case "left_right":
             let weak = parts.count == 2 && parts[1].hasPrefix("left") ? "left" : "right"
@@ -142,6 +142,11 @@ enum InsightPresenter {
         default:
             return generic(locale)
         }
+    }
+
+    /// In Turkish the lift or the muscles stand first, and their names are stored in lower case.
+    private static func sentence(_ text: String, _ locale: Locale) -> String {
+        text.prefix(1).uppercased(with: locale) + text.dropFirst()
     }
 
     private static func generic(_ locale: Locale) -> (String, String) {

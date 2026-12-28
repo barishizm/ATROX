@@ -391,7 +391,7 @@ struct RoutineDayView: View {
     private func liveBar(_ day: RoutineDaySnapshot) -> some View {
         // While a workout runs, the bar above the tabs opens it.
         if !editMode.isEditing, !day.exercises.isEmpty, !presenter.hasActiveWorkout {
-            WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
+            WorkoutActionButton("workout.start.live", systemImage: "play.fill", isLoading: isStarting) { startLive() }
             .accessibilityIdentifier("routine-day-live")
             .pinnedAction()
         }

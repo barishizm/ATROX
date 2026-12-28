@@ -72,6 +72,12 @@ import Testing
         #expect(ratio.title.contains("pulling") && ratio.title.contains("pushing"))
     }
 
+    @Test func aSentenceThatOpensWithALiftStartsWithACapital() {
+        #expect(InsightPresenter.item(for: samples[13], names: names, locale: tr).title.hasPrefix("Bench press"))
+        #expect(InsightPresenter.item(for: samples[11], names: names, locale: tr).title.hasPrefix("Çekiş"))
+        #expect(InsightPresenter.item(for: samples[13], names: names, locale: en).title.hasPrefix("Your bench press"))
+    }
+
     @Test func coachPromptQuotesTheTitle() {
         let item = InsightPresenter.item(for: samples[0], names: names, locale: en)
         #expect(item.coachPrompt.contains(item.title))

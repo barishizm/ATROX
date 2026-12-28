@@ -55,4 +55,12 @@ import Testing
         let back = try #require(AnatomyFigureArt.image("anatomy_back_hit").flatMap(AnatomyFigureArt.hitMap))
         #expect(front.bounds[.glutes] == nil && back.bounds[.glutes] != nil)
     }
+
+    /// A few pixels of the back show beside the neck from the front: a touch there picked "Middle back".
+    @Test func aMuscleBehindTheBodyCannotBeTouchedThroughAGap() throws {
+        let front = try #require(AnatomyFigureArt.image("anatomy_front_hit").flatMap(AnatomyFigureArt.hitMap))
+        let back = try #require(AnatomyFigureArt.image("anatomy_back_hit").flatMap(AnatomyFigureArt.hitMap))
+        #expect(front.bounds[.middleBack] == nil && front.bounds[.lowerBack] == nil && back.bounds[.chest] == nil)
+        #expect(back.bounds[.middleBack] != nil && back.bounds[.lowerBack] != nil && front.bounds[.chest] != nil)
+    }
 }

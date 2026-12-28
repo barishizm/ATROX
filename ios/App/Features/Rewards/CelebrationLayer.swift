@@ -70,7 +70,7 @@ private struct XPToast: View {
                 MascotView(pose: pose, size: 46, breathes: false, reactsToTap: false, hopTrigger: sparkle, popsIn: true)
                 VStack(alignment: .leading, spacing: 0) {
                     if gained > 0 {
-                        CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0) XP" }
+                        CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0.formatted(.number.locale(locale))) XP" }
                             .font(DSFont.numericMedium)
                             .foregroundStyle(DSColor.xp)
                             .overlay(alignment: .topTrailing) { Sparks(trigger: sparkle).offset(x: 14, y: -6) }

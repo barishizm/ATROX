@@ -23,9 +23,12 @@ def fit(im, resample=Image.LANCZOS): return im.crop(box).resize((W, H), resample
 for face, v in views.items():
     fit(Image.open(os.path.join(rdir, f"neutral_{v}.png")).convert("RGBA")).save(os.path.join(out, f"anatomy_{face}_base.png"), optimize=True)
     stack = []
+    # Seen only through gaps from the wrong side: a sliver nobody means to touch.
+    hidden = {"front": {"glutes", "lower_back", "middle_back"}, "back": {"chest"}}[face]
     for g in groups:
         m = fit(Image.open(os.path.join(mdir, f"{v}_{g}.png")).convert("L"))
         m = m.point(lambda v: min(255, round(v / 17) * 17))  # 16 grey steps: same edge, a fraction of the bytes
+        if g in hidden: m = Image.new("L", m.size, 0)
         m.save(os.path.join(out, f"anatomy_{face}_{g}.png"), optimize=True); stack.append(np.asarray(m))
     S = np.stack(stack)                                  # 17 x H x W
     hit = np.where(S.max(0) >= 128, S.argmax(0) + 1, 0).astype(np.uint8)
