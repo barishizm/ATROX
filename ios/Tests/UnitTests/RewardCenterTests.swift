@@ -78,6 +78,46 @@ struct RewardCenterTests {
         #expect(center.current == nil)
     }
 
+    @Test func withTheBadgeOnScreenAPlainGainNeedsNoToast() async {
+        let box = HistoryBox()
+        await box.set(ActivityHistory(foods: [hoursAgo(2)]))
+        let center = await makeCenter(box)
+        center.showsXPInPlace = true
+        await box.set(ActivityHistory(foods: [hoursAgo(2), hoursAgo(0.1)]))
+        await center.didLog()
+        #expect(center.current == nil)
+        #expect(center.gainedInPlace)
+        #expect(center.earnedXP == XPRules.meal)
+        #expect(!center.coversHeader)
+    }
+
+    @Test func aReachedGoalKeepsItsToastOverTheBadge() async {
+        let box = HistoryBox()
+        await box.set(ActivityHistory(foods: [hoursAgo(3), hoursAgo(2)]))
+        let center = await makeCenter(box)
+        center.showsXPInPlace = true
+        await box.set(ActivityHistory(foods: [hoursAgo(3), hoursAgo(2), hoursAgo(0.1)]))
+        await center.didLog()
+        #expect(center.current == .xp(gained: XPRules.meal, source: .meal, goals: [.meals], perfectDay: false))
+        #expect(!center.gainedInPlace)
+        #expect(center.coversHeader)
+        #expect(center.earnedXP == XPRules.meal)
+    }
+
+    @Test func onlyTheUsersOwnLogsCountAsEarned() async {
+        let box = HistoryBox()
+        let center = await makeCenter(box)
+        await box.set(ActivityHistory(foods: [hoursAgo(1), hoursAgo(2)]))
+        await center.refreshQuietly()
+        #expect(center.earnedXP == 0)
+        await box.set(ActivityHistory(foods: [hoursAgo(1)]))
+        await center.didLog()
+        #expect(center.earnedXP == 0, "a deletion takes nothing back from what was played")
+        await box.set(ActivityHistory(foods: [hoursAgo(1), hoursAgo(0.5)]))
+        await center.didLog()
+        #expect(center.earnedXP == XPRules.meal)
+    }
+
     @Test func heldMomentsWaitAndTheXPToastIsDroppedOnRelease() async {
         let box = HistoryBox()
         let center = await makeCenter(box)

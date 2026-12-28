@@ -407,13 +407,36 @@ struct CoachSettingsView: View {
     }
 }
 
-/// Settings > Privacy: the anonymous model contribution, usage statistics and the consent record.
+/// Settings > Privacy: meals sent to the AI, the anonymous model contribution, usage statistics and the consent record.
 struct PrivacySettingsView: View {
     let model: ProfileModel
     @AppStorage(AnalyticsService.enabledKey) private var analyticsEnabled = true
+    @Environment(AppContainer.self) private var container
+    @State private var foodConsent: FoodConsentModel?
+    @State private var asksFoodConsent = false
 
     var body: some View {
         Form {
+            if let foodConsent {
+                Section {
+                    // Turning it on goes through the page that says what is sent and to whom.
+                    Toggle("consent.kind.foodAISharing", isOn: Binding(
+                        get: { foodConsent.isGranted },
+                        set: { isOn in
+                            guard !isOn else { asksFoodConsent = true; return }
+                            Task { await foodConsent.decline(); await model.load() }
+                        }
+                    ))
+                    .disabled(foodConsent.isSaving)
+                    .accessibilityIdentifier("settings-food-ai")
+                } footer: {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text("settings.foodAI.footer")
+                        if foodConsent.failed { Text("coach.consent.failed").foregroundStyle(DSColor.error) }
+                    }
+                }
+                .workoutListRow()
+            }
             Section {
                 Toggle("settings.contribution", isOn: Binding(
                     get: { model.isContributing }, set: { value in Task { await model.setContribution(value) } }
@@ -441,6 +464,17 @@ struct PrivacySettingsView: View {
             .workoutListRow()
         }
         .profileForm()
+        .task { foodConsent = await container.foodConsent() }
+        .sheet(isPresented: $asksFoodConsent) {
+            if let foodConsent {
+                FoodConsentView(model: foodConsent) {
+                    // A failed answer stays on the page, which says so.
+                    guard !foodConsent.failed else { return }
+                    asksFoodConsent = false
+                    Task { await model.load() }
+                }
+            }
+        }
         .navigationTitle("settings.row.data")
         .navigationBarTitleDisplayMode(.inline)
         .screenIdentifier("settings-privacy-screen")

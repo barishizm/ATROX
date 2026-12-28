@@ -114,7 +114,7 @@ Görüntüler Git geçmişinde: [`akislar/once/` ve `sonra/`](https://github.com
 | 1.10 | Çalışıyordu | Kod okundu, değişmedi | `testForgotPasswordShowsConfirmation`, `PasswordRecoveryModelTests` |
 | 1.11 | Kurulum yanıtları hesaba geçmiyordu | Yanıtlar, ilk set ve program hesaba taşınır | `LocalAccountTransferTests` |
 | 1.12 | 16 yaş altı durur | Aynı | `OnboardingViewModelTests` |
-| 2.1 | 7 adım, gerekçesiz sayı | Bir kadran ve en çok üç soru; "Bu sayı nereden geliyor" her payı ve kaynağı gösterir | `testATargetIsWorkedOutFromTheProfileAndMovedWithTheDial` |
+| 2.1 | 7 adım, gerekçesiz sayı | Bir kadran ve en çok üç soru; "Bu sayı nereden geliyor" her payı ve kaynağı gösterir. Hedef yoksa önce tanıtım ve izinler gelir, kaldığı sayfadan sürer (KARARLAR 16n) | `testATargetIsWorkedOutFromTheProfileAndMovedWithTheDial`, `testTheSetupOpensByItselfAndGoesOnWhereItWasLeft` |
 | 2.2 | "Otomatik" hedef donuktu | Kilo, boy, yaş veya antrenman 50 kcal oynatınca değişir, nedenini yazar, geri alınır | `aRealChangeMovesTheTargetAndSaysWhy`, `undoKeepsTheOldNumbersForGood` |
 | 2.3 | 800 kcal'e iniyordu | Kadın 1200, erkek 1500 kcal'in ve dinlenme enerjisinin altı kaydedilmez | `nothingBelowTheFloorIsSaved` |
 | 2.4 | Porsiyon değişmiyordu | Satır porsiyon cetveli açar; "+" hâlâ tek dokunuş; 8 saniye "Geri al" | `testAnotherPortionIsLoggedAndTakenBack` |

@@ -67,7 +67,7 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | `Haptics` | by meaning | see Haptics |
 
 **Colour carries meaning, once.** White (ink on the light ground): the thing to press, numbers, done. Brass: what the user earned
-(streak, record). Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
+(record, goal). Fire (red, orange, yellow): the day streak only; ice (`ice*`): that streak while a freeze holds it. Electric blue (`xp`, `xpFill`): XP and the rank only, never a button. Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
 Calories. Grey: everything that explains a number. There is no brand hue, and no green for "good". Every value lives in `Palette` and
 comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White beside white says nothing, so a state
 (chosen, done, ending) never rests on colour alone. On the body figure working muscles are lit, not tinted. Sheets stand on `DSColor.sheet`.

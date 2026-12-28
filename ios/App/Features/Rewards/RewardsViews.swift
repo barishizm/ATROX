@@ -77,7 +77,7 @@ struct ProgressCard: View {
                         Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP")
                             .font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     }
-                    GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.accent, height: 8)
+                    GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.xpFill, height: 8)
                 }
                 DailyGoalsRow(goals: snapshot.goals).frame(maxWidth: .infinity)
             }
@@ -108,7 +108,10 @@ struct CoachLine {
             text = Text("rewards.line.perfect")
         } else if !snapshot.activeToday && snapshot.streak > 0 && hour >= 18 {
             pose = .worried
-            text = Text("rewards.line.atRisk \(snapshot.streak)")
+            text = snapshot.freezesLeft > 0 ? Text("rewards.line.freezeTonight") : Text("rewards.line.atRisk \(snapshot.streak)")
+        } else if snapshot.isStreakFrozen {
+            pose = .streak
+            text = Text("rewards.line.frozen \(snapshot.streak)")
         } else if !snapshot.activeToday && snapshot.streak > 0 {
             pose = .streak
             text = Text("rewards.line.keepStreak \(snapshot.streak)")
@@ -241,9 +244,9 @@ struct RewardsSheet: View {
                 Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 CountUpText(to: snapshot.ledger.total, duration: 0.8) { "\($0) XP" }
-                    .font(DSFont.numericMedium).foregroundStyle(DSColor.accent)
+                    .font(DSFont.numericMedium).foregroundStyle(DSColor.xp)
             }
-            GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.accent, height: 12)
+            GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.xpFill, height: 12)
             AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 Text(verbatim: "\(snapshot.rank.earned) / \(snapshot.rank.needed) XP").font(DSFont.numericSmall).foregroundStyle(DSColor.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -252,7 +255,7 @@ struct RewardsSheet: View {
             if snapshot.ledger.today > 0 {
                 Label { Text("rewards.today \(snapshot.ledger.today)") } icon: { Image(systemName: "bolt.fill") }
                     .font(DSFont.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.accent)
+                    .foregroundStyle(DSColor.xp)
             }
         }
         .padding(Spacing.md)
@@ -263,15 +266,18 @@ struct RewardsSheet: View {
     private func streakCard(_ snapshot: ProgressionSnapshot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                FlickerFlame(size: 24, lit: snapshot.streak > 0)
+                FlickerFlame(size: 24, look: .init(streak: snapshot.streak, isFrozen: snapshot.isStreakFrozen))
                 Text(verbatim: "\(snapshot.streak)").font(DSFont.numericLarge)
-                    .foregroundStyle(snapshot.streak > 0 ? DSColor.highlight : DSColor.textTertiary)
+                    .foregroundStyle(snapshot.streak == 0 ? DSColor.textTertiary : snapshot.isStreakFrozen ? DSColor.ice : DSColor.flame)
                 Text("rewards.streak.unit").font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
                 Spacer(minLength: Spacing.sm)
                 Text("rewards.streak.longest \(snapshot.longestStreak)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
-            WeekDots(week: snapshot.week.map(\.active), spread: true)
+            WeekDots(week: snapshot.week.map(\.mark), spread: true)
+            if snapshot.isStreakFrozen {
+                Label("streak.freeze.now", systemImage: "snowflake").font(DSFont.footnote).foregroundStyle(DSColor.ice)
+            }
         }
         .padding(Spacing.md)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
@@ -289,7 +295,7 @@ struct RewardsSheet: View {
                 earnRow("scalemass.fill", DSColor.textSecondary, "rewards.earn.weighIn", XPRules.weighIn, total: snapshot.ledger.bySource[.weighIn])
                 earnRow("star.fill", DSColor.highlight, "rewards.earn.perfect", XPRules.perfectDay, total: snapshot.ledger.bySource[.perfectDay])
                 earnRow(
-                    "flame.fill", DSColor.highlight, "rewards.earn.streak", XPRules.streakBonuses[0].xp,
+                    "flame.fill", DSColor.flameFill, "rewards.earn.streak", XPRules.streakBonuses[0].xp,
                     total: snapshot.ledger.bySource[.streak], last: true
                 )
             }

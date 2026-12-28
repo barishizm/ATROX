@@ -64,6 +64,19 @@ public enum DSColor {
     public static let highlight = pair(\.highlight)
     public static let highlightFill = pair(\.highlightFill)
     public static let onHighlight = pair(\.onHighlight)
+    // The day streak: `flame` for text, the rest for the picture of the flame (tip, body, core).
+    public static let flame = pair(\.flame)
+    public static let flameTip = pair(\.flameTip)
+    public static let flameFill = pair(\.flameFill)
+    public static let flameCore = pair(\.flameCore)
+    // The streak while a freeze holds it: `ice` for text, the rest for the flame in ice.
+    public static let ice = pair(\.ice)
+    public static let iceTip = pair(\.iceTip)
+    public static let iceFill = pair(\.iceFill)
+    public static let iceDeep = pair(\.iceDeep)
+    // XP and the rank: `xp` for text, `xpFill` for the bolt, rings and bars.
+    public static let xp = pair(\.xp)
+    public static let xpFill = pair(\.xpFill)
     /// Words on the glass of a button. The glass itself carries no colour.
     public static let onGlass = pair(\.textPrimary)
     /// Behind the white symbol of a swipe action that deletes nothing.

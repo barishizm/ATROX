@@ -26,44 +26,32 @@ public enum MealBudget {
     }
 }
 
-/// Day streak of food logging: consecutive days with at least one entry.
+/// Days as a set, the form the streak is worked out from.
 public enum NutritionStreak {
-    /// How many days in a row ending today (or yesterday while today is still open) have food logged.
-    public static func current(trackedDays: Set<Date>, now: Date, calendar: Calendar = .current) -> Int {
-        var day = calendar.startOfDay(for: now)
-        if !trackedDays.contains(day) {
-            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
-            day = yesterday
-        }
-        var streak = 0
-        while trackedDays.contains(day) {
-            streak += 1
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
-            day = previous
-        }
-        return streak
-    }
-
     /// The start-of-day of every date.
     public static func trackedDays(_ dates: [Date], calendar: Calendar = .current) -> Set<Date> {
         Set(dates.map { calendar.startOfDay(for: $0) })
     }
 }
 
-/// One unbroken run of logged days.
+/// One run of logged days. A frozen day in between holds the run together but is not counted.
 public struct StreakRun: Equatable, Sendable {
-    public let start: Date
-    public let end: Date
-    public let length: Int
-    /// The run still counts today: it ends today, or yesterday while today is open.
+    /// The logged days, oldest first; never empty.
+    public let days: [Date]
+    /// The run still counts today: nothing after it is lost yet.
     public let isCurrent: Bool
+
+    public var start: Date { days[0] }
+    public var end: Date { days[days.count - 1] }
+    public var length: Int { days.count }
 }
 
-/// What one calendar day shows in the streak history.
+/// What one calendar day shows in the streak history. The two flags say how a day joins its neighbours in the run.
 public enum StreakDayState: Equatable, Sendable {
-    /// Food logged; `position` says how the day joins its neighbours in the run.
     case logged(joinsPrevious: Bool, joinsNext: Bool)
-    /// The first missed day after a run: the streak broke here.
+    /// Nothing logged, but a freeze kept the streak.
+    case frozen(joinsPrevious: Bool, joinsNext: Bool)
+    /// The first missed day without a freeze left: the streak broke here.
     case broken
     case missed
     /// Today with nothing logged yet: the streak is still alive.
@@ -71,44 +59,89 @@ public enum StreakDayState: Equatable, Sendable {
     case future
 }
 
-/// The history behind the streak: every run, the longest one, and a state per day.
-public enum StreakHistory {
-    /// Runs of consecutive logged days, oldest first.
-    public static func runs(trackedDays: Set<Date>, now: Date, calendar: Calendar = .current) -> [StreakRun] {
+/// The day streak and its freezes: every run, the days a freeze saved, and a state per day.
+///
+/// A missed day does not end a streak while its calendar month has a freeze left; it uses one up, and the next logged day
+/// counts on from where the run stood. Freezes are not collected: every month starts with the same number. It is all read
+/// from the logged days, so it is the same on every device and a day logged afterwards gives its freeze back.
+public struct StreakHistory: Equatable, Sendable {
+    public static let freezesPerMonth = 4
+
+    /// Oldest first.
+    public let runs: [StreakRun]
+    public let frozenDays: Set<Date>
+    /// Freezes left in the month of today.
+    public let freezesLeft: Int
+    /// The streak stands on a freeze: the last day that ended was missed, and today has nothing logged yet.
+    public let isFrozen: Bool
+
+    private let trackedDays: Set<Date>
+    private let today: Date
+    private let calendar: Calendar
+
+    /// - Parameter alreadyFrozen: days another streak has frozen; they hold this one too and cost it nothing.
+    public init(trackedDays: Set<Date>, alreadyFrozen: Set<Date> = [], now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
-        let days = trackedDays.map { calendar.startOfDay(for: $0) }.filter { $0 <= today }.sorted()
-        guard var start = days.first else { return [] }
-        var previous = start
-        var length = 1
-        var result: [StreakRun] = []
-        func close(end: Date) {
-            let next = calendar.date(byAdding: .day, value: 1, to: end) ?? end
-            result.append(StreakRun(start: start, end: end, length: length, isCurrent: end == today || next == today))
-        }
-        for day in days.dropFirst() {
-            if calendar.date(byAdding: .day, value: 1, to: previous) == day {
-                length += 1
-            } else {
-                close(end: previous)
-                start = day
-                length = 1
+        let days = Set(trackedDays.map { calendar.startOfDay(for: $0) }.filter { $0 <= today })
+        var runs: [StreakRun] = []
+        var frozen: Set<Date> = []
+        var used: [Date: Int] = [:]
+
+        func month(_ day: Date) -> Date { calendar.dateInterval(of: .month, for: day)?.start ?? day }
+        func next(_ day: Date) -> Date { Self.day(1, after: day, calendar) }
+        /// Freezes the days after `last` until `end`, as far as the freezes go; whether they reached it.
+        func bridge(from last: Date, to end: Date) -> Bool {
+            var day = next(last)
+            while day < end {
+                if !alreadyFrozen.contains(day) {
+                    guard used[month(day), default: 0] < Self.freezesPerMonth else { return false }
+                    used[month(day), default: 0] += 1
+                }
+                frozen.insert(day)
+                day = next(day)
             }
-            previous = day
+            return true
         }
-        close(end: previous)
-        return result
+
+        var run: [Date] = []
+        for day in days.sorted() {
+            if let last = run.last, !bridge(from: last, to: day) {
+                runs.append(StreakRun(days: run, isCurrent: false))
+                run = []
+            }
+            run.append(day)
+        }
+        if let last = run.last { runs.append(StreakRun(days: run, isCurrent: bridge(from: last, to: today))) }
+
+        self.runs = runs
+        frozenDays = frozen
+        freezesLeft = Self.freezesPerMonth - used[month(today), default: 0]
+        isFrozen = runs.last?.isCurrent == true && !days.contains(today) && frozen.contains(Self.day(-1, after: today, calendar))
+        self.trackedDays = days
+        self.today = today
+        self.calendar = calendar
     }
 
-    public static func longest(_ runs: [StreakRun]) -> Int { runs.map(\.length).max() ?? 0 }
+    /// Logged days of the run that still counts today; 0 without one.
+    public var current: Int { runs.last(where: \.isCurrent)?.length ?? 0 }
+    public var longest: Int { runs.map(\.length).max() ?? 0 }
+    public var loggedToday: Bool { trackedDays.contains(today) }
 
-    public static func state(of day: Date, trackedDays: Set<Date>, now: Date, calendar: Calendar = .current) -> StreakDayState {
-        let day = calendar.startOfDay(for: day)
-        let today = calendar.startOfDay(for: now)
+    public func state(of date: Date) -> StreakDayState {
+        let day = calendar.startOfDay(for: date)
         if day > today { return .future }
-        let before = calendar.date(byAdding: .day, value: -1, to: day).map { trackedDays.contains($0) } ?? false
-        let after = calendar.date(byAdding: .day, value: 1, to: day).map { trackedDays.contains($0) && $0 <= today } ?? false
+        let before = holds(Self.day(-1, after: day, calendar))
+        let after = holds(Self.day(1, after: day, calendar))
         if trackedDays.contains(day) { return .logged(joinsPrevious: before, joinsNext: after) }
+        if frozenDays.contains(day) { return .frozen(joinsPrevious: before, joinsNext: after) }
         if day == today { return .open }
         return before ? .broken : .missed
+    }
+
+    private func holds(_ day: Date) -> Bool { trackedDays.contains(day) || frozenDays.contains(day) }
+
+    private static func day(_ offset: Int, after day: Date, _ calendar: Calendar) -> Date {
+        calendar.date(byAdding: .day, value: offset, to: day).map { calendar.startOfDay(for: $0) }
+            ?? day.addingTimeInterval(Double(offset) * 86_400)
     }
 }

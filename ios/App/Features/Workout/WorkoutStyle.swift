@@ -233,9 +233,11 @@ struct MenuGlyph: View {
 
 /// Shrinks a little while pressed.
 struct PressScaleStyle: ButtonStyle {
+    var anchor: UnitPoint = .center
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1, anchor: anchor)
             .dsAnimation(DSMotion.press, value: configuration.isPressed)
     }
 }

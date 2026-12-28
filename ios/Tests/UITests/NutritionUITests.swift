@@ -51,6 +51,7 @@ final class NutritionUITests: XCTestCase {
         let start = app.buttons["nutrition-target-set"]
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
+        walkThroughTheSetup(app)
         let movement = app.buttons["plan-movement-light"]
         if !movement.waitForExistence(timeout: 5) { app.buttons["plan-next"].tap() }
         XCTAssertTrue(movement.waitForExistence(timeout: 5))
@@ -63,7 +64,52 @@ final class NutritionUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.buttons["plan-use"].tap()
         XCTAssertTrue(app.buttons["nutrition-target-edit"].waitForExistence(timeout: 5))
+        app.buttons["nutrition-target-edit"].tap()
+        XCTAssertTrue(app.buttons["plan-close"].waitForExistence(timeout: 5), "the gauge opens the target")
+        app.buttons["plan-close"].tap()
         XCTAssertFalse(start.exists)
+    }
+
+    /// Page by page to the target; the consent has two answers of its own.
+    @MainActor
+    private func walkThroughTheSetup(_ app: XCUIApplication) {
+        let next = app.buttons["setup-next"], notNow = app.buttons["food-consent-decline"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        for _ in 0..<12 {
+            if notNow.exists {
+                for _ in 0..<4 where !notNow.isHittable { app.swipeUp() }
+                notNow.tap()
+            } else if next.exists {
+                next.tap()
+            } else {
+                return
+            }
+            // The next page slides in.
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
+        XCTFail("the setup does not end")
+    }
+
+    /// Without a target the setup opens by itself. It can be left, and the bullseye goes on where it stopped.
+    @MainActor
+    func testTheSetupOpensByItselfAndGoesOnWhereItWasLeft() {
+        let app = launch("-uitest-nutrition-setup")
+        let next = app.buttons["setup-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 40))
+        XCTAssertFalse(app.buttons["setup-back"].exists, "the first page")
+        next.tap()
+        XCTAssertTrue(app.buttons["setup-back"].waitForExistence(timeout: 5))
+        app.buttons["setup-close"].tap()
+        let bullseye = app.buttons["nutrition-target-set"]
+        XCTAssertTrue(bullseye.waitForExistence(timeout: 5))
+        XCTAssertFalse(next.waitForExistence(timeout: 4), "closed once, it stays closed")
+        bullseye.tap()
+        XCTAssertTrue(app.buttons["setup-back"].waitForExistence(timeout: 5), "not from the start again")
+        walkThroughTheSetup(app)
+        XCTAssertTrue(app.buttons["plan-close"].waitForExistence(timeout: 5))
+        app.buttons["plan-close"].tap()
+        XCTAssertTrue(bullseye.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["nutrition-burned"].exists, "Health was connected on the way")
     }
 
     /// Four weeks of food and weigh-ins: the page says what they mean, a day can be left out, and the target moves only when
@@ -264,7 +310,7 @@ final class NutritionUITests: XCTestCase {
         XCTAssertTrue(day.waitForExistence(timeout: 5), app.datePickers.debugDescription)
         day.tap()
         app.navigationBars.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5))
 
         openBreakfast(app)
         app.buttons["add-food-more"].tap()
@@ -279,7 +325,7 @@ final class NutritionUITests: XCTestCase {
         calories.typeText("321")
         app.buttons["manual-save"].tap()
         app.buttons["add-food-done"].tap()
-        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "the diary did not jump to today")
+        XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5), "the diary did not jump to today")
         expectation(for: NSPredicate(format: "label CONTAINS '321'"), evaluatedWith: app.buttons["nutrition-meal-breakfast"])
         waitForExpectations(timeout: 5)
     }

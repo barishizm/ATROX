@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -47,6 +48,16 @@ public enum DSFont {
     }
 
     #if canImport(UIKit)
+    /// The empty strip between the edge of a semibold line and the ink of its first letter ("M" has more of it than "T").
+    /// Taken off the leading padding, the letter itself starts on the line of what stands under it.
+    @MainActor public static func inkInset(_ text: String, style: UIFont.TextStyle, typeSize: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+        let line = NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)])
+        let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(line), .useGlyphPathBounds)
+        return ink.isNull || ink.isInfinite ? 0 : ink.minX
+    }
+
     /// The ticks of a DGCharts plot, which takes a UIKit font. Larger ones run into each other; the figures above the chart
     /// grow with the text size.
     @MainActor public static var chartTick: UIFont {

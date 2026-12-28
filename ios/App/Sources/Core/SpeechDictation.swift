@@ -100,6 +100,18 @@ final class SpeechDictation {
         }
     }
 
+    /// One of the two questions, speech and microphone, was never answered. A refused one is not followed by the other.
+    static var needsAccess: Bool {
+        switch SFSpeechRecognizer.authorizationStatus() {
+        case .notDetermined: true
+        case .authorized: AVAudioApplication.shared.recordPermission == .undetermined
+        default: false
+        }
+    }
+
+    /// Asks before anything is dictated.
+    static func requestAccess() async { _ = await authorized() }
+
     private static func authorized() async -> Bool {
         let speech = await speechAuthorization()
         guard speech else { return false }

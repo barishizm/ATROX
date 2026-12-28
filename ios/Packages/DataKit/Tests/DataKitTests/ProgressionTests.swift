@@ -94,6 +94,33 @@ import Testing
         #expect(snapshot.week.suffix(5).map(\.active) == [true, true, true, true, false])
     }
 
+    @Test func aFreezeHoldsTheStreakAndTheBonusWaitsForTheLoggedDay() {
+        // Two days, a missed one, then today: the third logged day pays the bonus, today.
+        let foods = [daysAgo(3), daysAgo(2)]
+        let frozen = Progression.snapshot(ActivityHistory(foods: foods), waterGoalMl: 2000, now: now, calendar: calendar)
+        #expect(frozen.isStreakFrozen && frozen.streak == 2 && frozen.freezesLeft == 3)
+        #expect(frozen.ledger.bySource[.streak] == nil)
+        #expect(frozen.week.suffix(4).map(\.mark) == [.active, .active, .frozen, .missed])
+        let going = Progression.snapshot(ActivityHistory(foods: foods + [daysAgo(0)]), waterGoalMl: 2000, now: now, calendar: calendar)
+        #expect(!going.isStreakFrozen && going.streak == 3)
+        #expect(going.ledger.todayBySource[.streak] == 30)
+        #expect(ProgressionChange.between(frozen, going).streakExtendedTo == 3)
+    }
+
+    @Test func theStreakIsNeverShorterThanTheOneOfFood() {
+        let late = calendar.date(byAdding: .day, value: 20, to: now)!
+        func daysBefore(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: late)! }
+        // Training every other day spends all four, then a week of food with one missed day in it.
+        let history = ActivityHistory(
+            workouts: [16, 14, 12, 10, 8].map(daysBefore), foods: [7, 6, 5, 3, 2].map(daysBefore), weighIns: [daysBefore(0)]
+        )
+        let snapshot = Progression.snapshot(history, waterGoalMl: 2000, now: late, calendar: calendar)
+        let food = StreakHistory(trackedDays: Set(history.foods.map(calendar.startOfDay)), now: late, calendar: calendar)
+        #expect(food.current == 5 && food.isFrozen)
+        #expect(snapshot.streak == 11)
+        #expect(snapshot.week.map(\.mark) == [.active, .active, .frozen, .active, .active, .frozen, .active])
+    }
+
     @Test func rankCostsGrow() {
         #expect(XPRank(xp: 0).rank == 1)
         #expect(XPRank(xp: 99).rank == 1)

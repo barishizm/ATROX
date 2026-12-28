@@ -2,16 +2,16 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The streak as a calendar: logged days joined into bars, the day each streak broke, and every run so far.
+/// The streak as a calendar: logged and frozen days joined into bars, the day each streak broke, the freezes left, and every run so far.
 struct NutritionStreakSheet: View {
     let trackedDays: Set<Date>
     let now: Date
     let calendar: Calendar
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
     @Environment(\.locale) private var locale
 
-    private var runs: [StreakRun] { StreakHistory.runs(trackedDays: trackedDays, now: now, calendar: calendar) }
-    private var current: Int { runs.last(where: \.isCurrent)?.length ?? 0 }
+    private var history: StreakHistory { StreakHistory(trackedDays: trackedDays, now: now, calendar: calendar) }
 
     /// First of every month from the oldest logged day (at most a year back) to this one, newest first.
     private var months: [Date] {
@@ -29,15 +29,17 @@ struct NutritionStreakSheet: View {
     }
 
     var body: some View {
+        let history = history
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    summary
+                    summary(history)
+                    StreakFreezeCard(left: history.freezesLeft, isFrozen: history.isFrozen)
                     legend
                     ForEach(months, id: \.self) { month in
-                        StreakMonth(month: month, trackedDays: trackedDays, now: now, calendar: WeekPeriod.mondayCalendar(calendar))
+                        StreakMonth(month: month, history: history, now: now, calendar: WeekPeriod.mondayCalendar(calendar))
                     }
-                    if !runs.isEmpty { runList }
+                    if !history.runs.isEmpty { runList(history) }
                     Text("nutrition.streak.rule").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                         .multilineTextAlignment(.center)
                 }
@@ -52,17 +54,23 @@ struct NutritionStreakSheet: View {
         .screenIdentifier("nutrition-streak-sheet")
     }
 
-    private var summary: some View {
+    private func summary(_ history: StreakHistory) -> some View {
         AdaptiveRow(alignment: .center, spacing: Spacing.md) {
-            stat(value: current, title: "nutrition.streak.current", symbol: "flame.fill", tint: DSColor.highlight)
-            stat(value: StreakHistory.longest(runs), title: "nutrition.streak.longest", symbol: "trophy.fill", tint: DSColor.highlight)
-            stat(value: trackedDays.count, title: "nutrition.streak.total", symbol: "checkmark.circle.fill", tint: DSColor.success)
+            stat(value: history.current, title: "nutrition.streak.current") {
+                StreakFlame(size: iconSize, look: .init(streak: history.current, isFrozen: history.isFrozen))
+            }
+            stat(value: history.longest, title: "nutrition.streak.longest") {
+                Image(systemName: "trophy.fill").foregroundStyle(DSColor.highlight)
+            }
+            stat(value: trackedDays.count, title: "nutrition.streak.total") {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(DSColor.success)
+            }
         }
     }
 
-    private func stat(value: Int, title: LocalizedStringKey, symbol: String, tint: Color) -> some View {
+    private func stat(value: Int, title: LocalizedStringKey, @ViewBuilder icon: () -> some View) -> some View {
         VStack(spacing: Spacing.xs) {
-            Image(systemName: symbol).foregroundStyle(tint)
+            icon().frame(minHeight: iconSize * 1.3)
             Text(verbatim: "\(value)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
             Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
         }
@@ -74,7 +82,8 @@ struct NutritionStreakSheet: View {
 
     private var legend: some View {
         AdaptiveRow(alignment: .center, spacing: Spacing.md) {
-            legendItem(color: DSColor.highlightFill, filled: true, "nutrition.streak.legend.logged")
+            legendItem(color: DSColor.flameFill, filled: true, "nutrition.streak.legend.logged")
+            legendItem(color: DSColor.iceFill, filled: true, "streak.frozen")
             legendItem(color: DSColor.error, filled: false, "nutrition.streak.legend.broken")
         }
         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
@@ -88,19 +97,23 @@ struct NutritionStreakSheet: View {
     }
 
     /// Newest run first: how long it lasted and whether it broke.
-    private var runList: some View {
+    private func runList(_ history: StreakHistory) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("nutrition.streak.history").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-            ForEach(Array(runs.reversed().prefix(12)), id: \.start) { run in
+            ForEach(Array(history.runs.reversed().prefix(12)), id: \.start) { run in
+                let isFrozen = run.isCurrent && history.isFrozen
                 HStack {
-                    Image(systemName: run.isCurrent ? "flame.fill" : "flame").foregroundStyle(run.isCurrent ? DSColor.highlight : DSColor.textTertiary)
+                    Image(systemName: run.isCurrent ? "flame.fill" : "flame")
+                        .foregroundStyle(isFrozen ? DSColor.iceFill : run.isCurrent ? DSColor.flameFill : DSColor.textTertiary)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("nutrition.streak.run.days \(run.length)").font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                         Text(verbatim: range(run)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Spacer()
-                    if run.isCurrent {
-                        Text("nutrition.streak.run.active").font(DSFont.footnote).foregroundStyle(DSColor.highlight)
+                    if isFrozen {
+                        Text("streak.frozen").font(DSFont.footnote).foregroundStyle(DSColor.ice)
+                    } else if run.isCurrent {
+                        Text("nutrition.streak.run.active").font(DSFont.footnote).foregroundStyle(DSColor.flame)
                     } else {
                         Text("nutrition.streak.run.broken").font(DSFont.footnote).foregroundStyle(DSColor.error)
                     }
@@ -123,7 +136,7 @@ struct NutritionStreakSheet: View {
 /// One month grid, weeks starting on the locale's first weekday.
 private struct StreakMonth: View {
     let month: Date
-    let trackedDays: Set<Date>
+    let history: StreakHistory
     let now: Date
     let calendar: Calendar
     @Environment(\.locale) private var locale
@@ -160,7 +173,7 @@ private struct StreakMonth: View {
             LazyVGrid(columns: columns, spacing: Spacing.xs) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
                     if let date {
-                        StreakDayCell(date: date, state: StreakHistory.state(of: date, trackedDays: trackedDays, now: now, calendar: calendar),
+                        StreakDayCell(date: date, state: history.state(of: date),
                                       isToday: calendar.isDate(date, inSameDayAs: now), calendar: calendar)
                     } else {
                         Color.clear.frame(height: 40)
@@ -183,19 +196,17 @@ private struct StreakDayCell: View {
     var body: some View {
         ZStack {
             if case let .logged(previous, next) = state {
-                // The bar joins neighbouring logged days, so a run reads as one stripe.
-                HStack(spacing: 0) {
-                    Rectangle().fill(DSColor.highlightFill.opacity(0.35)).opacity(previous ? 1 : 0)
-                    Rectangle().fill(DSColor.highlightFill.opacity(0.35)).opacity(next ? 1 : 0)
-                }
-                .frame(height: 30)
-                Circle().fill(DSColor.highlightFill).frame(width: 34, height: 34)
+                link(DSColor.flameFill, previous: previous, next: next)
+            } else if case let .frozen(previous, next) = state {
+                link(DSColor.iceFill, previous: previous, next: next)
             } else if state == .broken {
                 Circle().stroke(DSColor.error, lineWidth: 2).frame(width: 34, height: 34)
             }
             if isToday { Circle().stroke(DSColor.textPrimary, lineWidth: 1.5).frame(width: 38, height: 38) }
             if state == .broken {
                 Image(systemName: "xmark").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.error)
+            } else if case .frozen = state {
+                Image(systemName: "snowflake").font(DSFont.icon(.small, weight: .bold)).foregroundStyle(DSColor.onHighlight)
             } else {
                 Text(verbatim: "\(calendar.component(.day, from: date))")
                     .font(DSFont.numericSmall).foregroundStyle(textColor)
@@ -205,6 +216,16 @@ private struct StreakDayCell: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date, format: Date.FormatStyle(locale: locale, calendar: calendar).day().month(.wide)))
         .accessibilityValue(Text(accessibility))
+    }
+
+    /// The bar joins neighbouring days of a run, so it reads as one stripe.
+    @ViewBuilder private func link(_ color: Color, previous: Bool, next: Bool) -> some View {
+        HStack(spacing: 0) {
+            Rectangle().fill(color.opacity(0.35)).opacity(previous ? 1 : 0)
+            Rectangle().fill(color.opacity(0.35)).opacity(next ? 1 : 0)
+        }
+        .frame(height: 30)
+        Circle().fill(color).frame(width: 34, height: 34)
     }
 
     private var textColor: Color {
@@ -219,6 +240,7 @@ private struct StreakDayCell: View {
     private var accessibility: LocalizedStringKey {
         switch state {
         case .logged: "nutrition.streak.day.logged"
+        case .frozen: "streak.frozen"
         case .broken: "nutrition.streak.day.broken"
         default: "nutrition.streak.day.none"
         }

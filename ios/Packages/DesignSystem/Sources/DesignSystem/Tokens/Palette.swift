@@ -98,10 +98,23 @@ public struct Palette: Sendable {
     public let accent: RGB
     public let accentFill: RGB
     public let onAccent: RGB
-    // Earned (streak, record), same split: `highlight` for foreground, `highlightFill` for fills with `onHighlight` on top.
+    // Earned (record, goal, milestone), same split: `highlight` for foreground, `highlightFill` for fills with `onHighlight` on top.
     public let highlight: RGB
     public let highlightFill: RGB
     public let onHighlight: RGB
+    // The day streak burns: `flame` for words, the other three for the picture of the flame, from its tip to its core.
+    public let flame: RGB
+    public let flameTip: RGB
+    public let flameFill: RGB
+    public let flameCore: RGB
+    // The streak on a freeze: `ice` for words, the other three for the flame in ice. Paler and greener than the blue of XP.
+    public let ice: RGB
+    public let iceTip: RGB
+    public let iceFill: RGB
+    public let iceDeep: RGB
+    // XP: `xp` for words, `xpFill` for the bolt, rings and bars. An electric blue, well away from the pale one of water.
+    public let xp: RGB
+    public let xpFill: RGB
     // Status
     public let success: RGB
     public let warning: RGB
@@ -125,7 +138,7 @@ public struct Palette: Sendable {
     public func levelFill(_ level: ScoreLevel) -> RGB { levelFills[level.rawValue] }
 
     // The action is plain white (ink on the light ground) and the greys have no hue at all: colour is left to what it says
-    // something about, the levels, the macros, water and the brass of what was earned. Worked out in OKLCH by
+    // something about, the levels, the macros, water, the brass of what was earned, the fire of the streak and the blue of XP. Worked out in OKLCH by
     // docs/yayin/ui/palet.py, which also moves each tone until it holds 4.5:1.
     public static let dark = Palette(
         background: RGB(hex: 0x151515),
@@ -145,6 +158,16 @@ public struct Palette: Sendable {
         highlight: RGB(hex: 0xE6C36B),
         highlightFill: RGB(hex: 0xE6C36B),
         onHighlight: RGB(hex: 0x171717),
+        flame: RGB(hex: 0xFF7738),
+        flameTip: RGB(hex: 0xF72D23),
+        flameFill: RGB(hex: 0xFE7824),
+        flameCore: RGB(hex: 0xFFCD45),
+        ice: RGB(hex: 0x69CEE6),
+        iceTip: RGB(hex: 0xDCF8FB),
+        iceFill: RGB(hex: 0x5CD0EA),
+        iceDeep: RGB(hex: 0x068BC0),
+        xp: RGB(hex: 0x60A7FF),
+        xpFill: RGB(hex: 0x3692FE),
         success: RGB(hex: 0xFFFFFF),
         warning: RGB(hex: 0xF6B669),
         error: RGB(hex: 0xFB8276),
@@ -179,6 +202,16 @@ public struct Palette: Sendable {
         highlight: RGB(hex: 0x735800),
         highlightFill: RGB(hex: 0xE6C36B),
         onHighlight: RGB(hex: 0x171717),
+        flame: RGB(hex: 0x9D3C03),
+        flameTip: RGB(hex: 0xF72D23),
+        flameFill: RGB(hex: 0xFE7824),
+        flameCore: RGB(hex: 0xFFCD45),
+        ice: RGB(hex: 0x056374),
+        iceTip: RGB(hex: 0xDCF8FB),
+        iceFill: RGB(hex: 0x5CD0EA),
+        iceDeep: RGB(hex: 0x068BC0),
+        xp: RGB(hex: 0x0159AE),
+        xpFill: RGB(hex: 0x0278E7),
         success: RGB(hex: 0x111111),
         warning: RGB(hex: 0x825100),
         error: RGB(hex: 0x9E2D28),

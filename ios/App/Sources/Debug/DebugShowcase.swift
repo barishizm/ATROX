@@ -11,6 +11,8 @@ enum DebugShowcase {
     static let isOn = ProcessInfo.processInfo.arguments.contains("-debug-showcase")
     /// `-debug-checkin`: the plan is six weeks old and four weeks of food and weigh-ins are there to look back at.
     static let hasFourWeeks = ProcessInfo.processInfo.arguments.contains("-debug-checkin")
+    /// `-debug-frozen-streak`: ten days of food with one missed in between, and nothing yesterday.
+    static let hasFrozenStreak = ProcessInfo.processInfo.arguments.contains("-debug-frozen-streak")
     private static var isTurkish: Bool { Locale.preferredLanguages.first?.hasPrefix("tr") ?? false }
 
     private struct Meal {
@@ -19,6 +21,17 @@ enum DebugShowcase {
 
     private struct Lift {
         var id: String, name: String, sets: Double, from: Double, to: Double
+    }
+
+    static func seedFrozenStreak(_ store: ModelContainer, userId: UUID) async throws {
+        let food = SwiftDataNutritionRepository(modelContainer: store)
+        let noon = Calendar.current.startOfDay(for: .now).addingTimeInterval(43_200)
+        for day in 2...12 where day != 6 {
+            _ = try await food.add(FoodEntryInput(
+                eatenAt: noon.addingTimeInterval(-86_400 * Double(day)), meal: .lunch, name: isTurkish ? "Öğle yemeği" : "Lunch",
+                calories: 1_980, proteinG: 118, source: .manual
+            ), userId: userId)
+        }
     }
 
     static func seed(_ store: ModelContainer, userId: UUID) async throws {
