@@ -153,6 +153,8 @@ struct NumberField: View {
     @Binding var value: Double
     var unit: String
     var maximum: Double = 20_000
+    /// The page's own focus and this field's name in it, where `keyboardSteps` leads from field to field.
+    var focus: (page: FocusState<String?>.Binding, id: String)?
 
     @Environment(\.locale) private var locale
     @State private var text = ""
@@ -166,6 +168,7 @@ struct NumberField: View {
             HStack {
                 TextField("0", text: $text)
                     .keyboardType(.decimalPad).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing).focused($focused)
+                    .focused(focus?.page, id: focus?.id ?? "")
                     .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 90)
                     .accessibilityLabel(Text(title))
                     .onChange(of: text) { if focused { value = typed } }

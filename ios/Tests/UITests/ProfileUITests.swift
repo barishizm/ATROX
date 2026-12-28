@@ -125,7 +125,7 @@ final class ProfileUITests: XCTestCase {
         app.menuItems["Select All"].firstMatch.tap()
         field.typeText("60")
         // Save waits below until the keyboard is gone.
-        app.buttons["measurement-done"].tap()
+        app.buttons["keyboard-hide"].tap()
         let save = app.buttons["measurement-save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), app.debugDescription)
         save.tap()

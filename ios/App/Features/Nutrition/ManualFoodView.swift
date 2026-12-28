@@ -28,6 +28,8 @@ struct ManualFoodView: View {
     private let initialName: String
     @State private var saving = false
     @State private var failure: LocalizedStringKey?
+    @FocusState private var focus: String?
+    private static let fields = ["name", "calories", "protein", "carbs", "fat", "grams"]
 
     init(
         editing: FoodEntrySnapshot? = nil, name initialName: String = "", meal initialMeal: MealType? = nil, eatenAt initialTime: Date = Date(),
@@ -69,7 +71,9 @@ struct ManualFoodView: View {
                     Section { PortionRuler(scale: scale, tick: portion, set: setPortion).padding(.vertical, Spacing.sm) }
                 }
                 Section {
-                    TextField("nutrition.manual.name", text: $name).textLimit(TextLimit.food, $name).accessibilityIdentifier("manual-name")
+                    TextField("nutrition.manual.name", text: $name).textLimit(TextLimit.food, $name)
+                        .focused($focus, equals: "name").submitLabel(.next).onSubmit { focus = "calories" }
+                        .accessibilityIdentifier("manual-name")
                     Picker("nutrition.editor.meal", selection: $meal) {
                         ForEach(MealType.allCases, id: \.self) { Text($0.titleKey).tag($0) }
                     }
@@ -80,12 +84,12 @@ struct ManualFoodView: View {
                 Section {
                     NumberField(
                         title: "nutrition.manual.calories", value: Binding(get: { calories }, set: { calories = $0; typedCalories = true }),
-                        unit: "kcal", maximum: 20_000
+                        unit: "kcal", maximum: 20_000, focus: ($focus, "calories")
                     )
-                    NumberField(title: "nutrition.macro.protein", value: $protein, unit: "g", maximum: 2000)
-                    NumberField(title: "nutrition.macro.carbs", value: $carbs, unit: "g", maximum: 2000)
-                    NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 2000)
-                    NumberField(title: "nutrition.manual.grams", value: $grams, unit: "g", maximum: 20_000)
+                    NumberField(title: "nutrition.macro.protein", value: $protein, unit: "g", maximum: 2000, focus: ($focus, "protein"))
+                    NumberField(title: "nutrition.macro.carbs", value: $carbs, unit: "g", maximum: 2000, focus: ($focus, "carbs"))
+                    NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 2000, focus: ($focus, "fat"))
+                    NumberField(title: "nutrition.manual.grams", value: $grams, unit: "g", maximum: 20_000, focus: ($focus, "grams"))
                 } footer: {
                     if let failure { Text(failure).foregroundStyle(DSColor.error) }
                 }
@@ -100,6 +104,9 @@ struct ManualFoodView: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle(editing == nil ? "nutrition.manual.title" : "nutrition.manual.edit")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardSteps(Self.fields, focus: $focus)
+            // A new food starts with what is still missing; an entry is opened to be read first.
+            .onAppear { if editing == nil { focus = name.isEmpty ? "name" : "calories" } }
             .toolbar {
                 DSToolbarItem(placement: .cancellationAction) { Button("common.cancel", action: onClose) }
                 DSToolbarItem(placement: .confirmationAction, role: .primary) {

@@ -198,6 +198,7 @@ private struct GoalRing: View {
 /// and where XP comes from.
 struct RewardsSheet: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var hop = 0
 
@@ -243,7 +244,7 @@ struct RewardsSheet: View {
             AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text("rewards.rank \(snapshot.rank.rank)").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                CountUpText(to: snapshot.ledger.total, duration: 0.8) { "\($0) XP" }
+                CountUpText(to: snapshot.ledger.total, duration: 0.8) { $0.formatted(.number.locale(locale)) + " XP" }
                     .font(DSFont.numericMedium).foregroundStyle(DSColor.xp)
             }
             GlintMeter(fraction: snapshot.rank.fraction, tint: DSColor.xpFill, height: 12)

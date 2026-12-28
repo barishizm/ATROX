@@ -215,7 +215,8 @@ struct ExerciseHistoryView: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated), verticalSpacing: Spacing.sm).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), verticalSpacing: Spacing.sm)
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         // The labels of the axes stand side by side.
