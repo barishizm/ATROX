@@ -118,7 +118,7 @@ struct DebugScreens {
         // These open without any training too: the empty state of each page.
         let routes: [String: WorkoutRoute] = [
             "library": .exerciseLibrary, "exercise": .exerciseDetail(id: Self.bench), "exercise-history": .exerciseHistory(id: Self.bench),
-            "create": .create, "templates": .templates, "history": .history, "weekly": .weeklySummary, "cardio": .cardio,
+            "create": .create, "templates": .templates, "history": .history, "weekly": .weeklySummary, "cardio": .cardio, "records": .records,
         ]
         if let page, let route = routes[page] { return workout.push(route) }
         guard let routine = await firstRoutine() else { return }

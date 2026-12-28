@@ -19,6 +19,13 @@ struct ProgressChartsView: View {
                 .accessibilityLabel(Text("progress.range"))
                 .accessibilityIdentifier("progress-range-picker")
             if model.hasData {
+                RecordsEntry { newCount in
+                    ProfileGroup {
+                        NavigationLink(value: AnalysisRoute.records) { RecordsRowLabel(newCount: newCount) }
+                            .buttonStyle(RowPressStyle())
+                            .accessibilityIdentifier("progress-records")
+                    }
+                }
                 E1RMCard(model: model)
                 ScoreSeriesCard(model: model)
                 VolumeCard(model: model)
@@ -258,6 +265,7 @@ private struct ScoreSeriesCard: View {
                 AreaMark(x: .value("date", point.date), y: .value("score", point.score))
                     .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
+                    .accessibilityHidden(true)
                 LineMark(x: .value("date", point.date), y: .value("score", point.score))
                     .foregroundStyle(DSColor.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))

@@ -169,14 +169,19 @@ struct ExerciseHistoryView: View {
                 AreaMark(x: .value("Date", point.date), yStart: .value("Floor", floor), yEnd: .value("Value", point.value))
                     .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
+                    // Only the look of the line below it: read out it was "120 – 120, Floor to Value".
+                    .accessibilityHidden(true)
                 LineMark(x: .value("Date", point.date), y: .value("Value", point.value))
                     .foregroundStyle(DSColor.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
+                    .accessibilityLabel(Text(point.date, format: .dateTime.day().month(.wide)))
+                    .accessibilityValue(Text(verbatim: Self.number(point.value, signed: false, locale: locale) + unit))
                 if points.count <= 14 || point.date == points.last?.date {
                     PointMark(x: .value("Date", point.date), y: .value("Value", point.value))
                         .foregroundStyle(DSColor.accent)
                         .symbolSize(48)
+                        .accessibilityHidden(true)
                 }
             }
             if let picked {

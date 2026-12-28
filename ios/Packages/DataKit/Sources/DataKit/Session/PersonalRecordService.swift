@@ -78,6 +78,38 @@ public actor SwiftDataPersonalRecordService: PersonalRecordDetecting {
         return try marks(of: try liveRows(userId: userId, ref: ref))
     }
 
+    /// The best of every exercise, worked out from the history: nothing is stored, so looking never syncs anything.
+    public func book(userId: UUID) throws -> [ExerciseRecord] {
+        modelContext = ModelContext(modelContainer)
+        let workouts = try modelContext.fetch(
+            FetchDescriptor<Workout>(predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil })
+        )
+        let starts = Dictionary(workouts.map { ($0.id, $0.startedAt) }, uniquingKeysWith: { first, _ in first })
+        let exercises = try modelContext.fetch(
+            FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil })
+        )
+        let parents = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let entries = try modelContext.fetch(
+            FetchDescriptor<SetEntry>(predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.isCompleted })
+        )
+        var sets: [ExerciseRef: [RecordSet]] = [:]
+        for entry in entries {
+            guard let parent = parents[entry.workoutExerciseId], let ref = parent.ref, let date = starts[parent.workoutId],
+                  let set = Self.recordSet(entry, parent: parent, date: date) else { continue }
+            sets[ref, default: []].append(set)
+        }
+        return sets.compactMap { RecordBook.record(of: $0.key, sets: $0.value) }
+    }
+
+    /// Nil for a warm-up and for a set without a repetition.
+    private static func recordSet(_ entry: SetEntry, parent: WorkoutExercise, date: Date) -> RecordSet? {
+        guard entry.setType != .warmup, entry.reps >= 1 else { return nil }
+        return RecordSet(
+            id: entry.id, date: date, order: parent.position * 1000 + entry.position, weightKg: entry.weightKg,
+            reps: entry.reps, rir: entry.rir
+        )
+    }
+
     // MARK: Replay
 
     /// Rebuilds the exercise's records from every completed non-warm-up set and stores the result.
@@ -109,13 +141,8 @@ public actor SwiftDataPersonalRecordService: PersonalRecordDetecting {
         )
         let parents = Dictionary(uniqueKeysWithValues: live.map { ($0.id, $0) })
         return entries.compactMap { entry -> RecordSet? in
-            guard entry.setType != .warmup, entry.reps >= 1, let parent = parents[entry.workoutExerciseId],
-                  let date = starts[parent.workoutId]
-            else { return nil }
-            return RecordSet(
-                id: entry.id, date: date, order: parent.position * 1000 + entry.position, weightKg: entry.weightKg,
-                reps: entry.reps, rir: entry.rir
-            )
+            guard let parent = parents[entry.workoutExerciseId], let date = starts[parent.workoutId] else { return nil }
+            return Self.recordSet(entry, parent: parent, date: date)
         }
     }
 

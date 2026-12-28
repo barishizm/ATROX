@@ -132,6 +132,22 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["60 kg"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
+    /// The record book from the Profile: the latest record on top, a row leads to the exercise's history.
+    @MainActor
+    func testTheRecordBookOpensAnExercise() {
+        let app = launch(extra: ["-uitest-demo-history"])
+        let entry = app.buttons["profile-records"]
+        for _ in 0..<8 where !(entry.waitForExistence(timeout: 2) && entry.isHittable) { app.swipeUp() }
+        entry.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["records-latest"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["records-kind-e1rm"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'record-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        if !row.isHittable { app.swipeUp(velocity: .slow) }
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["exercise-history-root"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     /// Two photos of a pose stand on top of each other; another pose keeps the same two days.
     @MainActor
     func testProgressPhotosAreCompared() {

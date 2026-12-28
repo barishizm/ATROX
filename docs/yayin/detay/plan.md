@@ -28,6 +28,8 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
 | 3 | **Kalori ve su widget'ı** (su düğmesi) | Uygulamayı açmadan günün durumu | – | Orta | Yalnızca ilk ikisi bitip vakit kalırsa |
 | 4 | **Kilo eğilimi** (günlük oynama ayıklanır) | Sabah tartısı | – / hedefe varış tarihi | Orta | Yapılmaz: haftalık ortalama ve haftalık bakış aynı soruyu zaten cevaplıyor |
 | 3b | **Fotoğraf karşılaştırma** (öncesi / sonrası) | Yeni fotoğraf çekmenin sebebi | – | Küçük | Yap: fotoğraflar vardı, karşılaştırma yoktu. Ayrı fotoğraf uygulamalarının ana özelliği bu ([örnek](https://apps.apple.com/us/app/-/id6758411454); mağaza metni, zayıf kaynak) |
+| 3c | **Rekor defteri** | "Geçen aydan beri neyi geçtim?" | – | Küçük | Yap: rekor yalnızca antrenman özetinde bir kez görünüyordu. Hevy rekorları hareket hareket gösteriyor ([yardım](https://help.hevyapp.com/hc/en-us/articles/35382889578135)); hepsini bir arada gösteren bir sayfa bulamadım |
+| – | Dünkü öğünü tekrar etme | – | – | – | Zaten var (boş öğüne yemek eklerken önceki öğün önerilir) |
 | 5 | Apple Watch | Bileklikten kayıt | – | Çok büyük | KARARLAR §6: v1.x |
 | 6 | Uyku ve nabızla hazır olma puanı | Sabah bakılır | Evet | Büyük | Yeni sağlık izni ve hukuk metni ister; yapılmaz |
 | 7 | Sosyal akış | Arkadaşlar | – | Büyük | Bayrak kapalı, kullanıcı tabanı yok |
@@ -43,6 +45,10 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
   Su günlüğe uygulama öne gelince, içildiği saatle yazılır; XP ve Apple Sağlık da o anda sayar.
 - **Fotoğraf karşılaştırma bitti.** Aynı pozun iki fotoğrafı üst üste, aradaki çizgi parmakla kayar; altında iki gün ve kilo farkı.
   Analiz › Vücut ve Vücut ölçüleri'nden açılır. Fotoğraflar telefondan çıkmaz, paylaşma düğmesi yok.
+- **Rekor defteri bitti.** Her hareketin en iyisi tek sayfada, son 30 günde geçilenler üstte; Ağırlık / Tah. 1TM geçişi, paylaşma kartı.
+  Geçmiş, Analiz › Gelişim ve Profil'den açılır.
+- **Boş hesap:** hiç antrenmanı olmayana Haftalık özet "Yeniden başla" değil "İlk antrenmanın" diyor; Toparlanma'da boş skor çizgisi yok.
+- **Giriş formları** klavye açık gelir, e-posta biliniyorsa imleç şifrededir.
 - **Ayrıntılar:** sayı formlarında klavyenin üstünde önceki/sonraki alan ve kapat; satırın her yeri yazmayı başlatır; yeni yemek ad
   alanından açılır. Kas grafiğinde "−3, −2" yerine tarih. Geçmiş antrenmanda setler yalnızca düzenlerken düğme. Grafik yazıları
   birbirine değmiyor, en üst seviyede çubuk dolu, dinlenen kasın çubuğu dolu görünmüyor.

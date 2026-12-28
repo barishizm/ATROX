@@ -259,6 +259,7 @@ struct WeightChart: View {
                 AreaMark(x: .value("Date", point.date), yStart: .value("Base", yDomain.lowerBound), yEnd: .value("Weight", value))
                     .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
+                    .accessibilityHidden(true)
                 LineMark(x: .value("Date", point.date), y: .value("Weight", value))
                     .foregroundStyle(DSColor.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
