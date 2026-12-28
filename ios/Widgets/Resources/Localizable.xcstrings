@@ -183,7 +183,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce ATROX'ta oturum aç."
+            "value" : "Önce ATROX’ta oturum aç."
           }
         }
       }
@@ -302,7 +302,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilon kaydedilemedi. ATROX'u açıp tekrar dene."
+            "value" : "Kilon kaydedilemedi. ATROX’u açıp tekrar dene."
           }
         }
       }
@@ -649,7 +649,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlamak için ATROX'u aç"
+            "value" : "Başlamak için ATROX’u aç"
           }
         }
       }
@@ -735,7 +735,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's workout"
+            "value" : "Today’s workout"
           }
         },
         "tr" : {
@@ -774,7 +774,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz program yok. Seçmek için ATROX'u aç."
+            "value" : "Henüz program yok. Seçmek için ATROX’u aç."
           }
         }
       }

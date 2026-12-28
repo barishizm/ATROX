@@ -124,7 +124,7 @@ final class OnboardingUITests: XCTestCase {
         contribute.tap()
 
         // One set, never required. "See my score" waits until the ruler has been turned.
-        let skip = app.buttons["I don't know yet"]
+        let skip = app.buttons["I don’t know yet"]
         XCTAssertTrue(skip.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.buttons["See my score"].isEnabled)
         skip.tap()
