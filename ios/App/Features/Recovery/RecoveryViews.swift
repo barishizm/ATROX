@@ -104,7 +104,8 @@ private struct RecoveryRow: View {
                 // Without Pro one lock in the title stands for all of them.
                 if !FeatureGate.isLocked(.recoveryTimes, isPro: container.purchases.isPro) { ReadyTime(date: recovery.readyAt, now: now) }
             }
-            MeterBar(fraction: recovery.share(at: now), height: 4).accessibilityHidden(true)
+            // Never drawn full while it still rests: 99 % looked done.
+            MeterBar(fraction: min(recovery.share(at: now), 0.96), height: 4).accessibilityHidden(true)
         }
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)

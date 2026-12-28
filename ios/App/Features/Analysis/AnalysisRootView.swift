@@ -197,6 +197,14 @@ enum MuscleFormat {
     static func sets(_ value: Double, locale: Locale) -> String {
         value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
+
+    /// "7 Dec": the first of the seven days that ended `weeksAgo` weeks before today.
+    static func weekStart(weeksAgo: Int, now: Date, locale: Locale, calendar: Calendar = .current) -> String {
+        let start = calendar.date(byAdding: .day, value: -(weeksAgo * 7 + 6), to: now) ?? now
+        var style = Date.FormatStyle().day().month(.abbreviated).locale(locale)
+        style.timeZone = calendar.timeZone
+        return start.formatted(style)
+    }
 }
 
 /// "+3" / "−2" over four weeks; nothing when unknown.

@@ -165,16 +165,14 @@ struct MuscleDetailView: View {
         .frame(height: 150)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("muscles.detail.weekly.a11y \(weeklySummary(model))"))
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("muscles.detail.weekAxis")
-            Text("muscles.detail.rule")
-        }
+        Text("muscles.detail.rule")
         .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// The day the seven days of a bar begin: "7 Dec".
     private func weekLabel(_ weeksAgo: Int) -> String {
-        weeksAgo == 0 ? "0" : "−\(weeksAgo)"
+        MuscleFormat.weekStart(weeksAgo: weeksAgo, now: .now, locale: locale)
     }
 
     private func weeklySummary(_ model: MuscleDetailModel) -> String {

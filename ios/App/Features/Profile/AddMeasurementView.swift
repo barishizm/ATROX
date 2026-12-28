@@ -22,6 +22,7 @@ struct AddMeasurementView: View {
     @FocusState private var focusedField: String?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// In the order they stand on the page.
     private static let fields: [String] = ["measurement-weight"] + BodyCircumferences.Region.allCases.flatMap { region in
@@ -117,7 +118,7 @@ struct AddMeasurementView: View {
             HStack(spacing: Spacing.sm) {
                 TextField(text: text, prompt: Text(verbatim: "–")) { Text(title) }
                     .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .font(DSFont.body.monospacedDigit())
                     .frame(maxWidth: 120)
                     .focused($focusedField, equals: id)
@@ -126,6 +127,8 @@ struct AddMeasurementView: View {
             }
         }
         .frame(minHeight: HitTarget.minimum)
+        .contentShape(Rectangle())
+        .onTapGesture { focusedField = id }
     }
 
     private func binding(_ site: BodyCircumferences.Site) -> Binding<String> {

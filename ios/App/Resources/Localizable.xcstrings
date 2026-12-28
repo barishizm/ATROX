@@ -13466,22 +13466,6 @@
         }
       }
     },
-    "muscles.detail.weekAxis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weeks ago"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaç hafta önce"
-          }
-        }
-      }
-    },
     "muscles.detail.weekly" : {
       "localizations" : {
         "en" : {

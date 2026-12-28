@@ -7,6 +7,8 @@ struct ProfileEditView: View {
     let model: ProfileModel
     @State private var edit: ProfileEditModel?
     @State private var isSaving = false
+    @FocusState private var typing: NameField?
+    private enum NameField { case first, last }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
@@ -36,12 +38,14 @@ struct ProfileEditView: View {
                     TextField("onboarding.name.first", text: $edit.firstName).multilineTextAlignment(.trailing)
                         .textLimit(OnboardingRules.nameLimit, $edit.firstName)
                         .textContentType(.givenName)
+                        .focused($typing, equals: .first).submitLabel(.next).onSubmit { typing = .last }
                         .accessibilityIdentifier("profile-edit-first-name")
                 }
                 LabeledContent("profile.edit.lastName") {
                     TextField("", text: $edit.lastName, prompt: Text("profile.edit.optional")).multilineTextAlignment(.trailing)
                         .textLimit(OnboardingRules.nameLimit, $edit.lastName)
                         .textContentType(.familyName)
+                        .focused($typing, equals: .last).submitLabel(.done)
                         .accessibilityLabel("onboarding.name.last")
                 }
                 DatePicker("profile.edit.birthDate", selection: $edit.birthDate, in: edit.birthDateRange, displayedComponents: .date)

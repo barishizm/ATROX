@@ -182,6 +182,9 @@ struct NumberField: View {
         // Leaving the field shows what is kept: 99999 where 5000 is the most becomes 5000.
         .onChange(of: focused) { _, now in if !now { text = Self.format(value, locale: locale) } }
         .frame(minHeight: HitTarget.minimum)
+        // The whole row starts typing, not only the few points of the number.
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
     }
 
     private var typed: Double { min(max(Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0, 0), maximum) }
