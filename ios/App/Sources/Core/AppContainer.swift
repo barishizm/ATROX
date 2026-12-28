@@ -690,11 +690,6 @@ final class AppContainer {
     }
 }
 
-struct ImportRequest: Identifiable, Equatable {
-    let id = UUID()
-    var file: URL?
-}
-
 /// Lets the sign-in flow, built before the container is complete, report to it.
 @MainActor
 private final class SignInRelay {

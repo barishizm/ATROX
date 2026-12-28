@@ -143,12 +143,16 @@ struct DebugScreens {
                 if DebugShowcase.isOn { await declinePrimer() }
             }
         case "summary", "summary-share": await finishWorkout(routine: routine)
-        case "tired": await trainNow()
-        case "tired-day":
-            await trainNow()
-            if let day { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
-        default: break
+        default: await openTired(page, routine: routine)
         }
+    }
+
+    /// Right after a workout: the Today page, or the page of the day that was just trained.
+    @MainActor
+    private func openTired(_ page: String?, routine: RoutineSnapshot) async {
+        guard let page, page.hasPrefix("tired") else { return }
+        await trainNow()
+        if page == "tired-day", let day = routine.days.first { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
     }
 
     /// Two sets done and the rest running, with the weights the history suggests.
