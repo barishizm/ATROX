@@ -178,7 +178,7 @@ struct NutritionRootView: View {
                 .onDisappear { isOnTop = false }
                 .padding(.horizontal, Spacing.md)
                 .padding(.top, Spacing.xs)
-                // The switch stands 12 pt from the buttons above and 12 pt from the page below.
+                // The switch stands 12 pt from the buttons above.
                 .padding(.bottom, Spacing.sm + Spacing.xs)
                 .background { DSColor.background.ignoresSafeArea(edges: .top) }
         }
@@ -227,7 +227,8 @@ struct NutritionRootView: View {
                 }
             }
             .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.xs)
+            // With the gap under the switch 24 pt, what the eye sees above it: 12 pt and the tap room around the day.
+            .padding(.top, Spacing.md)
             .frame(maxHeight: .infinity, alignment: .top)
             let isLast = index == model.blocks.count - 1
             let target = isLast ? index - 1 : index + 1
