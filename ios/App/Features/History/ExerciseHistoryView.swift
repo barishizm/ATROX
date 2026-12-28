@@ -198,7 +198,8 @@ struct ExerciseHistoryView: View {
                     .symbolSize(70)
             }
         }
-        .chartXScale(domain: domain)
+        // Room for the last dot: without it the dot sits on the numbers of the axis.
+        .chartXScale(domain: domain, range: .plotDimension(startPadding: 6, endPadding: 10))
         .chartYScale(domain: floor...top)
         .chartXSelection(value: $scrubbed)
         .chartDrawsIn(["\(model.metric)", "\(model.range)"])
@@ -214,7 +215,7 @@ struct ExerciseHistoryView: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), verticalSpacing: Spacing.sm).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         // The labels of the axes stand side by side.

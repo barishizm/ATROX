@@ -161,7 +161,9 @@ extension View {
             .chartXAxis {
                 if dates {
                     AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                        AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        // Clear of the lowest number, which stands half under the last line.
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), verticalSpacing: Spacing.sm)
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                 }
             }
