@@ -176,19 +176,23 @@ final class AuthFlowUITests: XCTestCase {
     @MainActor
     private func type(_ text: String, into field: XCUIElement, in app: XCUIApplication) {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        for attempt in 0..<3 {
-            if attempt == 0 {
-                field.tap()
-                // Only password fields get the suggestion; waiting for it on other fields costs ~4 s each.
-                if field.elementType == .secureTextField {
-                    dismissStrongPasswordSuggestion(in: app)
-                }
-            }
+        field.tap()
+        for _ in 0..<3 {
+            // Only password fields get the suggestion; waiting for it on other fields costs ~4 s each. On a slow machine it
+            // comes late, over the first attempt, so every attempt looks for it. Closing it can take the focus away.
+            if field.elementType == .secureTextField { dismissStrongPasswordSuggestion(in: app) }
+            if !hasFocus(field) { field.tap() }
+            let before = (field.value as? String) ?? ""
+            if !before.isEmpty { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: before.count + 2)) }
             field.typeText(text)
-            let typed = (field.value as? String) ?? ""
-            if typed.count == text.count { return }
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count + 2))
+            if ((field.value as? String) ?? "").count == text.count { return }
         }
         XCTFail("Could not type into \(field.identifier)")
+    }
+
+    @MainActor
+    private func hasFocus(_ field: XCUIElement) -> Bool {
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: focused, object: field)], timeout: 2) == .completed
     }
 }

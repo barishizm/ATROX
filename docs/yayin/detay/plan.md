@@ -85,5 +85,7 @@ hatalar yukarıda. `main`'den gelen dört kırmızı test de düzeltildi.
 - Titreşimler gerçek telefonda denenmedi (simülatör titremez). Beğenilmeyen desen `HapticMoments.swift`'te tek yerden değişir.
 - Toparlanma süreleri bir tahmindir; kişiye özel kesin yüzde veren bir çalışma bulunamadı.
 - Kilit Ekranı widget'ları ve iPad / iPhone SE düzeni gözle bakılmadı, yalnızca iPhone 14.
+- Kayıt testi yavaş CI makinesinde iki kez düştü: iOS'un "güçlü şifre" balonu geç açılıp yazılanı yutuyordu. Uygulama elle denendi, doğru;
+  test yardımcısı artık balonu her denemede kapatıyor.
 - Drop setli harekette dinlenme sayfasının set sayısı listedeki numarayla uyuşmayabilir; dokunulmadı.
 - Testler yerelde koşmadı; sonuç taslak PR'ın CI'ındadır (#160). Birleştirme, sürüm ve yükleme yapılmadı.
