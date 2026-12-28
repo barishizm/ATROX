@@ -117,7 +117,7 @@ struct FoodEntryRow: View {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text(input.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
-                        MacroLine(protein: input.proteinG, carbs: input.carbsG, fat: input.fatG)
+                        MacroLine(protein: input.proteinG, carbs: input.carbsG, fat: input.fatG, grams: input.grams)
                             .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -66,7 +66,7 @@ public struct RulerDial: View {
                 )
             }
             .overlay(alignment: .top) {
-                Capsule().fill(DSColor.accent).frame(width: 4, height: 46)
+                Capsule().fill(DSColor.accent).frame(width: 4, height: 39)  // ends above the number of a long tick
                     .shadow(color: DSColor.accentFill.opacity(0.35), radius: 6)
                     .allowsHitTesting(false)
             }
