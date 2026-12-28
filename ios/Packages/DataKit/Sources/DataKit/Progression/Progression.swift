@@ -134,6 +134,20 @@ public struct XPRank: Sendable, Equatable {
     }
 }
 
+/// One day of the week under the streak.
+public struct StreakWeekDay: Sendable, Equatable {
+    public enum Mark: Sendable, Equatable { case active, frozen, missed }
+    public let day: Date
+    public let mark: Mark
+
+    public init(day: Date, mark: Mark) {
+        self.day = day
+        self.mark = mark
+    }
+
+    public var active: Bool { mark == .active }
+}
+
 /// What the rewards screen shows: totals, rank, streak and today's goals.
 public struct ProgressionSnapshot: Sendable, Equatable {
     public var ledger: XPLedger
@@ -141,20 +155,19 @@ public struct ProgressionSnapshot: Sendable, Equatable {
     /// Days in a row with anything logged, ending today (or yesterday while today is still open).
     public var streak: Int
     public var longestStreak: Int
+    /// A freeze kept the streak yesterday and nothing is logged yet today.
+    public var isStreakFrozen: Bool
+    /// Freezes left this month.
+    public var freezesLeft: Int
     /// Today already counts toward the streak.
     public var activeToday: Bool
     public var goals: DailyGoals
-    /// Start of each of the last seven days and whether it was active, oldest first.
-    public var week: [(day: Date, active: Bool)]
-
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.ledger == rhs.ledger && lhs.rank == rhs.rank && lhs.streak == rhs.streak && lhs.longestStreak == rhs.longestStreak
-            && lhs.activeToday == rhs.activeToday && lhs.goals == rhs.goals
-            && lhs.week.map(\.day) == rhs.week.map(\.day) && lhs.week.map(\.active) == rhs.week.map(\.active)
-    }
+    /// The last seven days, oldest first.
+    public var week: [StreakWeekDay]
 
     public static let empty = ProgressionSnapshot(
-        ledger: .empty, rank: XPRank(xp: 0), streak: 0, longestStreak: 0, activeToday: false, goals: .empty, week: []
+        ledger: .empty, rank: XPRank(xp: 0), streak: 0, longestStreak: 0, isStreakFrozen: false,
+        freezesLeft: StreakHistory.freezesPerMonth, activeToday: false, goals: .empty, week: []
     )
 }
 
@@ -207,25 +220,29 @@ public enum Progression {
 
         // Any logged thing keeps the streak alive.
         let activeDays = goalDays.union(weighDays)
-        let runs = StreakHistory.runs(trackedDays: activeDays, now: now, calendar: calendar)
-        for run in runs {
+        // A day the food streak froze is frozen here as well: training now and then may have used this streak's own freezes
+        // up, and it must never read shorter than the one on the Calories tab.
+        let foodStreak = StreakHistory(trackedDays: Set(foodsByDay.keys), now: now, calendar: calendar)
+        let streaks = StreakHistory(trackedDays: activeDays, alreadyFrozen: foodStreak.frozenDays, now: now, calendar: calendar)
+        for run in streaks.runs {
             for bonus in XPRules.streakBonuses where run.length >= bonus.days {
                 // The bonus lands on the day the run reached that length.
-                let reachedOn = calendar.date(byAdding: .day, value: bonus.days - 1, to: run.start) ?? run.start
-                add(.streak, bonus.xp, on: reachedOn)
+                add(.streak, bonus.xp, on: run.days[bonus.days - 1])
             }
         }
 
         let ledger = XPLedger(bySource: total, todayBySource: todays)
-        let week: [(day: Date, active: Bool)] = (0..<7).reversed().compactMap { offset in
+        let week: [StreakWeekDay] = (0..<7).reversed().compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            return (date, activeDays.contains(date))
+            return StreakWeekDay(day: date, mark: activeDays.contains(date) ? .active : streaks.frozenDays.contains(date) ? .frozen : .missed)
         }
         return ProgressionSnapshot(
             ledger: ledger,
             rank: XPRank(xp: ledger.total),
-            streak: NutritionStreak.current(trackedDays: activeDays, now: now, calendar: calendar),
-            longestStreak: StreakHistory.longest(runs),
+            streak: streaks.current,
+            longestStreak: streaks.longest,
+            isStreakFrozen: streaks.isFrozen,
+            freezesLeft: max(streaks.freezesLeft, foodStreak.current > 0 ? foodStreak.freezesLeft : 0),
             activeToday: activeDays.contains(today),
             goals: DailyGoals(
                 meals: foodsByDay[today] ?? 0, waterMl: waterByDay[today] ?? 0, waterGoalMl: waterGoal(today),

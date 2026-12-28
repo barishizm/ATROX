@@ -17,15 +17,15 @@ struct WorkoutRewardCard: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CountUpText(to: isRevealed ? change.gainedXP : 0, duration: 0.9) { "+\($0) XP" }
                     .font(DSFont.numericLarge)
-                    .foregroundStyle(DSColor.accent)
+                    .foregroundStyle(DSColor.xp)
                 Text("rewards.rank \(rank.rank)").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                GlintMeter(fraction: isRevealed ? rank.fraction : 0, tint: DSColor.accent, height: 9)
+                GlintMeter(fraction: isRevealed ? rank.fraction : 0, tint: DSColor.xpFill, height: 9)
                 HStack(spacing: Spacing.sm) {
                     Text("rewards.rank.next \(rank.remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     if let days = change.streakExtendedTo {
                         Label { Text(verbatim: "\(days)") } icon: { FlickerFlame(size: 11) }
                             .font(DSFont.footnote.weight(.bold))
-                            .foregroundStyle(DSColor.highlight)
+                            .foregroundStyle(DSColor.flame)
                     }
                 }
             }

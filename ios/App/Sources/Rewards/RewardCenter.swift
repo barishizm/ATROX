@@ -7,7 +7,7 @@ enum Celebration: Identifiable, Equatable {
     /// The everyday acknowledgement: "+10 XP · meal logged", with any daily goal it just completed.
     case xp(gained: Int, source: XPSource?, goals: [ProgressionChange.Goal], perfectDay: Bool)
     /// The first activity of the day grew the streak.
-    case streak(days: Int, week: [Bool])
+    case streak(days: Int, week: [StreakWeekDay.Mark])
     /// A new rank. The one authored, full-screen moment.
     case rankUp(rank: Int)
 
@@ -22,6 +22,12 @@ enum Celebration: Identifiable, Equatable {
     /// Whether the moment takes the screen (and its touches) until it is tapped away or times out.
     var isFullScreen: Bool {
         if case .rankUp = self { return true }
+        return false
+    }
+
+    /// XP and nothing else: no goal reached with it.
+    var isPlainXP: Bool {
+        if case .xp(_, _, let goals, let perfectDay) = self { return goals.isEmpty && !perfectDay }
         return false
     }
 
@@ -45,7 +51,7 @@ enum Celebration: Identifiable, Equatable {
     }
 
     /// What the moment says in a change, in the order it is shown.
-    static func from(_ change: ProgressionChange, week: [Bool]) -> [Celebration] {
+    static func from(_ change: ProgressionChange, week: [StreakWeekDay.Mark]) -> [Celebration] {
         var result: [Celebration] = []
         if change.gainedXP > 0 || !change.goalsCompleted.isEmpty {
             result.append(.xp(gained: change.gainedXP, source: change.mainSource, goals: change.goalsCompleted, perfectDay: change.perfectDay))
@@ -70,6 +76,12 @@ final class RewardCenter {
     private(set) var lastChange: ProgressionChange?
     /// The moment on screen now.
     private(set) var current: Celebration?
+    /// XP the user's own logs brought since the app started. Counts up only: the badge plays what it has not shown yet.
+    private(set) var earnedXP = 0
+    /// The last of it went straight to the badge, without a toast.
+    private(set) var gainedInPlace = false
+    /// The XP badge is on screen with nothing over it: an ordinary gain shows there instead of in a toast that would cover it.
+    @ObservationIgnored var showsXPInPlace = false
     /// Off for UI tests and when the user turned celebrations off: totals still update, nothing pops up.
     var celebrationsEnabled: Bool
 
@@ -159,7 +171,19 @@ final class RewardCenter {
         let change = ProgressionChange.between(old, next)
         lastChange = change
         guard celebrationsEnabled, !change.isEmpty else { return }
-        enqueue(Celebration.from(change, week: next.week.map(\.active)))
+        var moments = Celebration.from(change, week: next.week.map(\.mark))
+        gainedInPlace = showsXPInPlace && moments.first?.isPlainXP == true
+        if gainedInPlace { moments.removeFirst() }
+        earnedXP += change.gainedXP
+        enqueue(moments)
+    }
+
+    /// The moment on screen lies over the header: the toast at the top, or a rank over everything.
+    var coversHeader: Bool {
+        switch current {
+        case .xp, .rankUp: true
+        case .streak, nil: false
+        }
     }
 
     // MARK: Queue

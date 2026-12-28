@@ -208,6 +208,10 @@ final class ScreenTourUITests: XCTestCase {
         _ = element("nutrition-root", in: app).waitForExistence(timeout: 30)
         shot("diary", after: 1.5)
         if tap("nutrition-target-set", in: app) {
+            for page in ["diary", "photo", "voice"] { shot("nutrition-setup-\(page)", after: 3.5); tap("setup-next", in: app, scrolls: 0) }
+            shot("nutrition-setup-sharing", after: 1.5)
+            tap("food-consent-decline", in: app)
+            for page in ["water", "recipes", "health"] { shot("nutrition-setup-\(page)", after: 3.5); tap("setup-next", in: app, scrolls: 0) }
             shot("nutrition-plan-movement", after: 1.5)
             if tap("plan-movement-light", in: app) { pages("nutrition-plan", in: app, 2); tap("plan-use", in: app) }
         }

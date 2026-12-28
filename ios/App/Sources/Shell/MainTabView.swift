@@ -112,7 +112,7 @@ struct MainTabView: View {
                 try? await Task.sleep(for: .seconds(2))
                 container.rewards.enqueue([
                     .xp(gained: 10, source: .meal, goals: [.meals], perfectDay: false),
-                    .streak(days: 7, week: [true, true, true, true, true, true, true]),
+                    .streak(days: 7, week: [.active, .active, .frozen, .active, .active, .active, .active]),
                     .rankUp(rank: 4),
                 ])
             }

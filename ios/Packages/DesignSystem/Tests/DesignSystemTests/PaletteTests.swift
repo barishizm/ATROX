@@ -35,6 +35,18 @@ import Testing
         }
     }
 
+    /// The words of the streak and of XP, and the numbers on the flame's days, on every surface.
+    @Test(arguments: palettes) func flameAndXPMeetAA(name: String, p: Palette) {
+        #expect(RGB.contrast(p.onHighlight, p.flameFill) >= 4.5, "\(name) onHighlight/flameFill")
+        #expect(RGB.contrast(p.onHighlight, p.iceFill) >= 4.5, "\(name) onHighlight/iceFill")
+        for surface in [p.background, p.surface, p.surfaceRaised] {
+            #expect(RGB.contrast(p.flame, surface) >= 4.5, "\(name) flame on \(surface)")
+            #expect(RGB.contrast(p.ice, surface) >= 4.5, "\(name) ice on \(surface)")
+            #expect(RGB.contrast(p.xp, surface) >= 4.5, "\(name) xp on \(surface)")
+        }
+        #expect(p.xp != p.water)
+    }
+
     /// KARARLAR 16k: a white action on the dark ground, an ink one on the light, brass for what is earned.
     @Test func brandColorsAreExact() {
         #expect(Palette.dark.background == RGB(hex: 0x151515))

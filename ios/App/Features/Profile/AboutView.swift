@@ -5,6 +5,7 @@ import SwiftUI
 struct AboutView: View {
     @Environment(AppContainer.self) private var container
     @State private var modelVersion: String?
+    @State private var showsSources = false
 
     var body: some View {
         ScrollView {
@@ -30,6 +31,12 @@ struct AboutView: View {
                 ProfileGroup {
                     ProfileNavRow("how.title", systemImage: "function", route: .howItWorks, identifier: "about-how-it-works")
                     ProfileDivider()
+                    Button { showsSources = true } label: {
+                        ProfileRowLabel("about.nutritionSources", systemImage: "books.vertical", subtitle: nil) { EmptyView() }
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .accessibilityIdentifier("about-nutrition-sources")
+                    ProfileDivider()
                     ProfileNavRow(
                         "about.licenses", systemImage: "doc.text", route: .licenses, tint: DSColor.textSecondary,
                         identifier: "about-licenses"
@@ -45,6 +52,7 @@ struct AboutView: View {
         .navigationTitle("about.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { modelVersion = await container.scoringModelInfo()?.version }
+        .sheet(isPresented: $showsSources) { NutritionSourcesSheet() }
         .screenIdentifier("about-screen")
     }
 

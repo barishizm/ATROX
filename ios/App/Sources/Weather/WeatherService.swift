@@ -19,6 +19,10 @@ protocol DayWeatherService: Sendable {
 
 /// Apple Weather for a rough location. The location goes to Apple Weather only and is not kept.
 struct AppleDayWeather: DayWeatherService {
+    /// The location was never asked for.
+    static var isUndecided: Bool { CLLocationManager().authorizationStatus == .notDetermined }
+    static var isRefused: Bool { [.denied, .restricted].contains(CLLocationManager().authorizationStatus) }
+
     private static let patience: Duration = .seconds(20)
 
     func today(asking: Bool) async -> WeatherAnswer {

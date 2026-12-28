@@ -44,11 +44,21 @@ struct NutritionSummaryCard: View {
         .screenIdentifier("nutrition-summary")
     }
 
+    /// A tap on what is left changes the target it is counted from.
+    @ViewBuilder
     private var gauge: some View {
-        CalorieGauge(
+        let ring = CalorieGauge(
             consumed: model.summary.calories, target: model.target?.values.calories,
             width: typeSize.isAccessibilitySize ? 240 : compact ? 140 : 176
         )
+        if model.target == nil {
+            ring
+        } else {
+            Button(action: onTarget) { ring.contentShape(Rectangle()) }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityHint(Text("nutrition.target.title"))
+                .accessibilityIdentifier("nutrition-target-edit")
+        }
     }
 
     @ViewBuilder
@@ -61,74 +71,50 @@ struct NutritionSummaryCard: View {
     /// Without a target the gauge itself counts what was eaten, so the side says what is missing instead of repeating it.
     @ViewBuilder
     private var leadingFigure: some View {
-        if let target = model.target?.values.calories {
-            let eaten = Int(model.summary.calories.rounded()).formatted(.number.locale(locale))
-            let goal = target.formatted(.number.locale(locale))
-            Button(action: onTarget) {
-                VStack(spacing: Spacing.xxs) {
-                    Text(verbatim: eaten).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-                    Text(verbatim: "/ \(goal) kcal").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                }
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .frame(minWidth: 56, minHeight: HitTarget.minimum).contentShape(Rectangle())
-            }
-            .buttonStyle(PressScaleStyle())
-            .accessibilityLabel(Text("nutrition.summary.eaten"))
-            .accessibilityValue(Text(verbatim: "\(eaten) / \(goal) kcal"))
-            .accessibilityHint(Text("nutrition.target.title"))
-            .accessibilityIdentifier("nutrition-target-edit")
+        if model.target != nil {
+            figure(model.summary.calories, "nutrition.summary.eaten").accessibilityIdentifier("nutrition-eaten")
         } else {
             targetButton
         }
     }
 
-    /// Beside the empty gauge it fills, the twin of "Connect Health" on the other side.
+    /// Beside the empty gauge it fills: only a bullseye, its name is for VoiceOver.
     private var targetButton: some View {
         Button(action: onTarget) {
-            VStack(spacing: Spacing.xxs) {
-                Image(systemName: "target").font(DSFont.icon(.regular)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                    .dsGlassChip(isOn: false, in: Circle())
-                Text("nutrition.summary.settarget").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
-            }
-            .frame(minWidth: 56, minHeight: HitTarget.minimum)
+            Image(systemName: "target").font(DSFont.icon(.huge, weight: .regular)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .foregroundStyle(DSColor.textPrimary)
+                .frame(minWidth: 56, minHeight: 56)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(Text("nutrition.target.set"))
         .accessibilityIdentifier("nutrition-target-set")
     }
 
     private var logButtons: some View {
         AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
-            PrimaryButton("nutrition.addfood.camera", systemImage: "camera.fill") { onLog(.camera) }
-                .accessibilityIdentifier("nutrition-log-camera")
             SecondaryButton("nutrition.quick.text", systemImage: "text.bubble.fill") { onLog(.text) }
                 .accessibilityIdentifier("nutrition-log-text")
+            PrimaryButton("nutrition.addfood.camera", systemImage: "camera.fill") { onLog(.camera) }
+                .accessibilityIdentifier("nutrition-log-camera")
         }
         .dsGlassGroup()
     }
 
-    /// What Apple Health recorded as burned; before the user has connected Health it is a tap target instead.
+    /// What Apple Health recorded as burned, a heart while it has nothing. The first tap connects Health, a later one explains.
     @ViewBuilder
     private var burnedFigure: some View {
         if model.showsBurned {
             if model.needsHealthConnect {
                 Button { Task { await model.connectHealthEnergy() } } label: {
-                    VStack(spacing: Spacing.xxs) {
-                        Image(systemName: "heart.fill").font(DSFont.icon(.regular)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                        .dsGlassChip(isOn: false, in: Circle())
-                        Text("nutrition.summary.connect").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(minWidth: 56, minHeight: HitTarget.minimum)
+                    figure(nil, "nutrition.summary.burned").frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleStyle())
                 .accessibilityHint(Text("nutrition.summary.burned.connect"))
                 .accessibilityIdentifier("nutrition-burned-connect")
             } else {
                 Button { explainsBurned = true } label: {
-                    figure("\(Int((model.burnedKcal ?? 0).rounded()))", "nutrition.summary.burned").contentShape(Rectangle())
+                    figure(model.burnedKcal, "nutrition.summary.burned").frame(minHeight: HitTarget.minimum).contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleStyle())
                 .accessibilityIdentifier("nutrition-burned")
@@ -142,9 +128,17 @@ struct NutritionSummaryCard: View {
         }
     }
 
-    private func figure(_ value: String, _ title: LocalizedStringKey) -> some View {
+    /// Small enough that four digits stand clear of the gauge. Without a number the heart of Health stands on its line.
+    private func figure(_ kcal: Double?, _ title: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xxs) {
-            Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
+            Group {
+                if let kcal {
+                    Text(verbatim: Int(kcal.rounded()).formatted(.number.locale(locale))).lineLimit(1).minimumScaleFactor(0.8)
+                } else {
+                    Text(Image(systemName: "heart.fill")).accessibilityHidden(true)
+                }
+            }
+            .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
             Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .frame(minWidth: 56)

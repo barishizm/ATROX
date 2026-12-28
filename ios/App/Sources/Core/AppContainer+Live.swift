@@ -130,6 +130,7 @@ extension AppContainer {
     private func seedUITestHistory(in store: ModelContainer, userId: UUID) async {
         do {
             if DebugShowcase.isOn { try await DebugShowcase.seed(store, userId: userId) }
+            if DebugShowcase.hasFrozenStreak { try await DebugShowcase.seedFrozenStreak(store, userId: userId) }
             try await TrainingFixtures.seed(store, userId: userId)
             if ProcessInfo.processInfo.arguments.contains("-uitest-demo-missed-week") { Self.dropLastWeek(in: store) }
             let routines = SwiftDataRoutineRepository(modelContainer: store)

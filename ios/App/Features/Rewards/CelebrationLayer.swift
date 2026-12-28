@@ -72,7 +72,7 @@ private struct XPToast: View {
                     if gained > 0 {
                         CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0) XP" }
                             .font(DSFont.numericMedium)
-                            .foregroundStyle(DSColor.accent)
+                            .foregroundStyle(DSColor.xp)
                             .overlay(alignment: .topTrailing) { Sparks(trigger: sparkle).offset(x: 14, y: -6) }
                     }
                     Text(sourceTitle).font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
@@ -140,17 +140,20 @@ struct GoalChip: View {
     }
 }
 
-/// Four small stars that burst off the XP number once per trigger.
-private struct Sparks: View {
+/// Small stars that burst off something once per trigger: in a fan above it, or all the way round when there are many.
+struct Sparks: View {
     let trigger: Int
+    var count = 4
+    var reach: CGFloat = 18
+    var colors = [DSColor.xpFill, DSColor.xp]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            ForEach(0..<4, id: \.self) { index in
+            ForEach(0..<count, id: \.self) { index in
                 Image(systemName: "sparkle")
                     .font(DSFont.icon(index.isMultiple(of: 2) ? .tiny : .dot, weight: .bold))
-                    .foregroundStyle(index == 1 ? DSColor.highlight : DSColor.accent)
+                    .foregroundStyle(colors[index % colors.count])
                     .keyframeAnimator(initialValue: Spark(), trigger: trigger) { content, spark in
                         content
                             .scaleEffect(spark.scale)
@@ -167,16 +170,19 @@ private struct Sparks: View {
                             LinearKeyframe(0, duration: 0.25)
                         }
                         KeyframeTrack(\.distance) {
-                            CubicKeyframe(18, duration: 0.6)
+                            CubicKeyframe(reach, duration: 0.6)
                         }
                     }
             }
         }
         .opacity(reduceMotion ? 0 : 1)
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private nonisolated func angle(_ index: Int) -> Double { -Double.pi / 2 + Double(index - 1) * 0.9 }
+    private nonisolated func angle(_ index: Int) -> Double {
+        count > 4 ? Double(index) / Double(count) * 2 * .pi : -Double.pi / 2 + Double(index - 1) * 0.9
+    }
 
     private struct Spark {
         var scale = 0.0
@@ -190,7 +196,7 @@ private struct Sparks: View {
 /// The day's first log grew the streak: the flame flares, the count rolls over and today's dot fills in.
 private struct StreakCard: View {
     let days: Int
-    let week: [Bool]
+    let week: [StreakWeekDay.Mark]
 
     @Environment(\.locale) private var locale
     @State private var lit = false
@@ -203,7 +209,7 @@ private struct StreakCard: View {
                     FlickerFlame(size: 22)
                     CountUpText(from: max(days - 1, 0), to: days, duration: 0.35, delay: 0.55)
                         .font(DSFont.numericLarge)
-                        .foregroundStyle(DSColor.highlight)
+                        .foregroundStyle(DSColor.flame)
                     Text("rewards.streak.unit")
                         .font(DSFont.headline)
                         .foregroundStyle(DSColor.textPrimary)
@@ -228,23 +234,17 @@ private struct StreakCard: View {
     }
 }
 
-/// A brass flame that never quite sits still.
+/// The streak's flame, which never quite sits still.
 struct FlickerFlame: View {
     var size: CGFloat = 18
-    var lit = true
+    var look = StreakFlame.Look.lit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !lit || !IdleMotion.isAllowed)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || look != .lit || !IdleMotion.isAllowed)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
-            let sway = reduceMotion || !lit ? 0 : sin(t * 7.1) * 0.5 + sin(t * 11.3) * 0.5
-            Image(systemName: "flame.fill")
-                .font(DSFont.fitted(size))
-                .foregroundStyle(
-                    lit
-                        ? AnyShapeStyle(LinearGradient(colors: [DSColor.highlightFill, DSColor.highlight], startPoint: .top, endPoint: .bottom))
-                        : AnyShapeStyle(DSColor.textTertiary)
-                )
+            let sway = reduceMotion || look != .lit ? 0 : sin(t * 7.1) * 0.5 + sin(t * 11.3) * 0.5
+            StreakFlame(size: size, look: look)
                 .scaleEffect(x: 1 - sway * 0.04, y: 1 + sway * 0.06, anchor: .bottom)
                 .rotationEffect(.degrees(sway * 3), anchor: .bottom)
         }
@@ -252,9 +252,9 @@ struct FlickerFlame: View {
     }
 }
 
-/// The last seven days as dots (today last), filled where something was logged.
+/// The last seven days as dots (today last), filled where something was logged, iced where a freeze kept the streak.
 struct WeekDots: View {
-    let week: [Bool]
+    let week: [StreakWeekDay.Mark]
     var animateLast = false
     /// Spreads the days over the full width instead of packing them together.
     var spread = false
@@ -275,15 +275,18 @@ struct WeekDots: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(Array(week.enumerated()), id: \.offset) { index, active in
+            ForEach(Array(week.enumerated()), id: \.offset) { index, mark in
                 let isLast = index == week.count - 1
-                let filled = isLast && animateLast ? lastFilled : active
+                let filled = isLast && animateLast ? lastFilled : mark == .active
                 VStack(spacing: 3) {
                     ZStack {
-                        Circle().fill(filled ? DSColor.highlightFill : DSColor.textPrimary.opacity(0.1))
+                        Circle().fill(filled ? DSColor.flameFill : DSColor.textPrimary.opacity(0.1))
                         if filled {
                             Image(systemName: "checkmark").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.onHighlight)
                                 .transition(.scale.combined(with: .opacity))
+                        } else if mark == .frozen {
+                            Circle().fill(DSColor.iceFill)
+                            Image(systemName: "snowflake").font(DSFont.icon(.tiny, weight: .bold)).foregroundStyle(DSColor.onHighlight)
                         }
                     }
                     .frame(width: 20, height: 20)
@@ -301,7 +304,7 @@ struct WeekDots: View {
         .task {
             guard animateLast else { return }
             try? await Task.sleep(for: .milliseconds(700))
-            withMotion(DSMotion.celebrate) { lastFilled = week.last ?? true }
+            withMotion(DSMotion.celebrate) { lastFilled = week.last.map { $0 == .active } ?? true }
         }
     }
 }
@@ -335,9 +338,10 @@ private struct RankUpMoment: View {
                     Circle().stroke(.white.opacity(0.12), lineWidth: 10)
                     Circle()
                         .trim(from: 0, to: ring)
-                        .stroke(DSColor.accent, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                        .stroke(DSColor.xpFill, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
+                        Image(systemName: "bolt.fill").font(DSFont.icon(.large)).foregroundStyle(DSColor.xpFill).accessibilityHidden(true)
                         Text("rewards.rank.label").font(DSFont.footnote).foregroundStyle(.white.opacity(0.7))
                         CountUpText(from: rank - 1, to: rank, duration: 0.3, delay: 0.75)
                             .dsHero(.stage)

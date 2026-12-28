@@ -601,38 +601,6 @@
         }
       }
     },
-    "food.consent.barcode.body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanning a barcode or searching a product asks Open Food Facts directly and sends only the number or the words. This needs no AI."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod tarama veya ürün arama doğrudan Open Food Facts'e sorulur ve yalnızca numara ya da kelimeler gider. Yapay zekâ gerekmez."
-          }
-        }
-      }
-    },
-    "food.consent.barcode.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barcode lookups"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barkod aramaları"
-          }
-        }
-      }
-    },
     "food.consent.decline" : {
       "localizations" : {
         "en" : {
@@ -654,13 +622,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To estimate calories, ATROX sends your meal photo or description to an AI service. Nothing is sent before you agree."
+            "value" : "To estimate calories. Nothing is sent before you agree."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaloriyi tahmin edebilmek için ATROX, yemek fotoğrafını veya açıklamanı bir yapay zekâ servisine gönderir. Sen onaylamadan hiçbir şey gönderilmez."
+            "value" : "Kaloriyi tahmin etmek için. Onaylamadan hiçbir şey gönderilmez."
           }
         }
       }
@@ -670,13 +638,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your name, e-mail, account details or the rest of your photos. Only the photo you analyze."
+            "value" : "Your name, e-mail, account details and other photos."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adın, e-postan, hesap bilgilerin veya diğer fotoğrafların. Yalnızca analiz ettiğin fotoğraf."
+            "value" : "Adın, e-postan, hesap bilgilerin ve diğer fotoğrafların."
           }
         }
       }
@@ -686,13 +654,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What is never sent"
+            "value" : "Never sent"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne asla gönderilmez"
+            "value" : "Asla gönderilmeyen"
           }
         }
       }
@@ -702,13 +670,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DeepSeek, the AI provider that also powers the ATROX coach, through ATROX's own server. ATROX does not store your photo."
+            "value" : "DeepSeek, through ATROX's server. ATROX does not store your photo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX koçunu da çalıştıran yapay zekâ sağlayıcısı DeepSeek; ATROX'un kendi sunucusu üzerinden. ATROX fotoğrafını saklamaz."
+            "value" : "DeepSeek, ATROX'un sunucusu üzerinden. ATROX fotoğrafını saklamaz."
           }
         }
       }
@@ -718,77 +686,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Who receives it"
+            "value" : "Received by"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kimlere gider"
-          }
-        }
-      }
-    },
-    "food.consent.sent.coach" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you also use the AI coach, it can read your daily calorie and macro totals and your target (never food names or photos)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI koçu da kullanıyorsan koç günlük kalori ve makro toplamlarını ve hedefini okuyabilir (yemek adlarını ve fotoğrafları asla)"
-          }
-        }
-      }
-    },
-    "food.consent.sent.locale" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your app language, to name foods in your language"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yiyecekleri senin dilinde adlandırmak için uygulama dilin"
-          }
-        }
-      }
-    },
-    "food.consent.sent.photo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The meal photo you choose to analyze (a downsized copy)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analiz etmeyi seçtiğin yemek fotoğrafı (küçültülmüş kopyası)"
-          }
-        }
-      }
-    },
-    "food.consent.sent.text" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The description you type, and an optional hint"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazdığın açıklama ve isteğe bağlı not"
+            "value" : "Kime gider"
           }
         }
       }
@@ -798,13 +702,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What is sent"
+            "value" : "Sent"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neler gönderilir"
+            "value" : "Gönderilen"
           }
         }
       }
@@ -830,13 +734,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can withdraw this at any time from the nutrition menu. Entering food by hand always works without it."
+            "value" : "Withdraw in Profile › Settings › Data use. Entering food by hand works without it."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunu istediğin zaman beslenme menüsünden geri alabilirsin. Yemeği elle girmek her zaman izinsiz de çalışır."
+            "value" : "Profil › Ayarlar › Veri kullanımı'ndan geri alabilirsin. Elle giriş izinsiz de çalışır."
           }
         }
       }
@@ -1029,22 +933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barkod numarası"
-          }
-        }
-      }
-    },
-    "nutrition.consent.withdraw" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop sharing meals with AI"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yemekleri yapay zekâyla paylaşmayı durdur"
           }
         }
       }
@@ -1669,22 +1557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atıştırmalık"
-          }
-        }
-      }
-    },
-    "nutrition.options" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutrition options"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beslenme seçenekleri"
           }
         }
       }
@@ -25923,7 +25795,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alınan"
+            "value" : "Yenilen"
           }
         }
       }
@@ -26104,13 +25976,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Any food you log counts. A missed day resets it."
+            "value" : "Any food you log counts. With no freeze left, a missed day resets it."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir yemek kaydı yeter. Boş geçen gün seriyi sıfırlar."
+            "value" : "Bir yemek kaydı yeter. Dondurma hakkın bitince boş gün seriyi sıfırlar."
           }
         }
       }
@@ -30607,24 +30479,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "T"
-          }
-        }
-      }
-    },
-    "nutrition.summary.connect" : {
-      "comment" : "Two short words under a heart: connects Apple Health to show burned energy.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect Health"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sağlık'ı bağla"
           }
         }
       }
@@ -44544,19 +44398,710 @@
         }
       }
     },
-    "nutrition.summary.settarget" : {
+    "nutrition.setup.diary.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set target"
+            "value" : "Your day at a glance"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedef koy"
+            "value" : "Günün tek bakışta"
+          }
+        }
+      }
+    },
+    "nutrition.setup.diary.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what you eat. The calories you have left, your macros and your meals are always here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yediklerini ekle. Kalan kalorin, makroların ve öğünlerin hep burada."
+          }
+        }
+      }
+    },
+    "nutrition.setup.photo.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap it, see the calories"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafını çek, kalorisini gör"
+          }
+        }
+      }
+    },
+    "nutrition.setup.photo.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point the camera at a plate or a barcode. You check the result before it is saved."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerayı tabağa ya da barkoda tut. Sonucu kaydetmeden önce sen kontrol edersin."
+          }
+        }
+      }
+    },
+    "nutrition.setup.photo.pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo analysis is part of Pro. Barcodes are free for everyone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf analizi Pro'ya dahil. Barkod herkese ücretsiz."
+          }
+        }
+      }
+    },
+    "nutrition.setup.photo.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, iOS asks whether ATROX may use the camera."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam edince iOS kamera izni isteyecek."
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say it or type it"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söyle ya da yaz"
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe your meal in your own words and the calories are worked out for you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne yediğini kendi sözlerinle anlat, kalorisi senin için hesaplansın."
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This needs a free account."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun için ücretsiz bir hesap gerekir."
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, iOS asks about speech recognition and the microphone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam edince iOS konuşma tanıma ve mikrofon izni isteyecek."
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.said1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Two eggs,"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“İki yumurta,"
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.said2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a slice of bread"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bir dilim ekmek"
+          }
+        }
+      }
+    },
+    "nutrition.setup.voice.said3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and a banana”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ve bir muz”"
+          }
+        }
+      }
+    },
+    "nutrition.setup.water.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your water is here too"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suyun da burada"
+          }
+        }
+      }
+    },
+    "nutrition.setup.water.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe up in the Diary and tap what you drank. Your goal is worked out for you and rises on hot days."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük'te yukarı kaydır, içtiğine dokun. Hedefin sana göre hesaplanır, sıcak günlerde artar."
+          }
+        }
+      }
+    },
+    "nutrition.setup.water.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, iOS asks for your location. It is only used for the weather and never stored."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam edince iOS konum izni isteyecek. Konumun yalnızca hava durumu için kullanılır, saklanmaz."
+          }
+        }
+      }
+    },
+    "nutrition.setup.recipes.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find what to cook"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pişireceğini de bul"
+          }
+        }
+      }
+    },
+    "nutrition.setup.recipes.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Recipes, every dish comes with its calories and macros. Cook it and add it to your diary."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifler'de her yemeğin kalorisi ve makroları hazır. Pişir, günlüğüne ekle."
+          }
+        }
+      }
+    },
+    "nutrition.setup.health.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what you burn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaktığın kaloriyi de gör"
+          }
+        }
+      }
+    },
+    "nutrition.setup.health.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Apple Health to see the calories you burn next to what you eat. Your weigh-ins come along too."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık'ı bağla, yaktığın kalori yediklerinin yanında dursun. Tartıların da kendiliğinden gelir."
+          }
+        }
+      }
+    },
+    "nutrition.setup.health.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, Apple Health opens. You choose there what to share."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam edince Apple Sağlık açılacak. Neyi paylaşacağını orada sen seçersin."
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.chicken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grilled chicken"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izgara tavuk"
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.bulgur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulgur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulgur"
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.chickpeas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chickpeas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nohut"
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.eggs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 eggs"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 yumurta"
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.bread" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 slice of bread"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dilim ekmek"
+          }
+        }
+      }
+    },
+    "nutrition.setup.food.banana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 banana"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 muz"
+          }
+        }
+      }
+    },
+    "rewards.badge.a11y %lld %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld XP, rank %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld XP, kademe %2$lld"
+          }
+        }
+      }
+    },
+    "settings.foodAI.footer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends the meal photos and descriptions you ask an estimate for. Entering food by hand works without it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmin istediğin yemeklerin fotoğraf ve açıklamalarını gönderir. Yemeği elle girmek bunsuz da çalışır."
+          }
+        }
+      }
+    },
+    "about.nutritionSources" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutrition sources"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beslenme kaynakları"
+          }
+        }
+      }
+    },
+    "streak.frozen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frozen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donduruldu"
+          }
+        }
+      }
+    },
+    "streak.freeze.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak freezes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dondurma hakkı"
+          }
+        }
+      }
+    },
+    "streak.freeze.left %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld left this month"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay %lld hakkın kaldı"
+          }
+        }
+      }
+    },
+    "streak.freeze.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None left this month"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay hakkın kalmadı"
+          }
+        }
+      }
+    },
+    "streak.freeze.explain %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A missed day freezes your streak instead of ending it. You get %lld every month."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş geçen gün seriyi bitirmez, dondurur. Her ay %lld hakkın var."
+          }
+        }
+      }
+    },
+    "streak.freeze.now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak is frozen. Log today and it goes on from here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serin donduruldu. Bugün kayıt yap, kaldığı yerden sürsün."
+          }
+        }
+      }
+    },
+    "nutrition.streak.a11y.frozen %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld day streak, frozen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günlük seri, donduruldu"
+          }
+        }
+      }
+    },
+    "rewards.line.frozen %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %lld-day streak is frozen. Log something to go on."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günlük serin dondu. Bir kayıt yap, sürsün."
+          }
+        }
+      }
+    },
+    "rewards.line.freezeTonight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing logged today. Tonight your streak uses a freeze."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün kayıt yok. Serin bu gece bir dondurma hakkı harcar."
+          }
+        }
+      }
+    },
+    "food.consent.sent.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The meal photo you choose, what you type and your app language."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğin yemek fotoğrafı, yazdıkların ve uygulama dilin."
+          }
+        }
+      }
+    },
+    "food.consent.coach.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI coach"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI koç"
+          }
+        }
+      }
+    },
+    "food.consent.coach.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you use it, it sees only your daily totals and target."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıyorsan yalnızca günlük toplamlarını ve hedefini görür."
           }
         }
       }

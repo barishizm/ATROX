@@ -60,6 +60,9 @@ def build(p, dark):
     fill = rgb(*p["fill"])
     t |= dict(accent=f((p["fill"][2], p["fill"][1]*.72), .79 if dark else .47), accentFill=fill, onAccent=(255, 255, 255),
               highlight=f(p["earned"], .83 if dark else .50), highlightFill=rgb(.83, p["earned"][1], p["earned"][0]), onHighlight=ink,
+              flame=f((43, .19), .72 if dark else .50), flameTip=rgb(.63, .235, 29), flameFill=rgb(.72, .19, 47), flameCore=rgb(.87, .17, 88),
+              ice=f((215, .10), .80 if dark else .50), iceTip=rgb(.96, .03, 205), iceFill=rgb(.80, .11, 215), iceDeep=rgb(.60, .13, 235),
+              xp=f((255, .16), .72 if dark else .50), xpFill=rgb(.66 if dark else .58, .19, 255),
               success=f(p["done"]), warning=f(p["warn"], .82 if dark else .50), error=f(p["error"], .74 if dark else .47),
               food=f(p["food"], .81 if dark else .50), water=f(p["water"]), waterDeep=rgb(.50 if dark else .60, .10, p["water"][0]+8),
               protein=f(p["protein"], .77 if dark else .48), carbs=f(p["carbs"], .83 if dark else .50), fat=f(p["fat"], .74 if dark else .47),

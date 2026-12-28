@@ -119,8 +119,9 @@ final class NutritionModel {
 
     var isToday: Bool { calendar.isDate(day, inSameDayAs: now()) }
 
-    /// Days in a row with food logged, ending today (or yesterday while today is still open).
-    var streak: Int { NutritionStreak.current(trackedDays: trackedDays, now: now(), calendar: calendar) }
+    /// The runs of days with food logged and the freezes that hold them together.
+    var streakHistory: StreakHistory { StreakHistory(trackedDays: trackedDays, now: now(), calendar: calendar) }
+    var streak: Int { streakHistory.current }
 
     /// Calories the day's target allows per meal; nil without a target.
     var mealBudgets: [MealType: Int]? { target.map { MealBudget.calories(total: $0.values.calories) } }
@@ -243,7 +244,7 @@ extension NutritionModel {
     /// Health exists on this device, so the screen can show a Burned figure.
     var showsBurned: Bool { health?.isAvailable == true }
 
-    /// Never asked yet: the figure invites a tap instead of showing a number.
+    /// Never asked yet: a tap on the figure connects Health.
     var needsHealthConnect: Bool { showsBurned && !askedHealthEnergy }
 
     func reloadBurned() async {

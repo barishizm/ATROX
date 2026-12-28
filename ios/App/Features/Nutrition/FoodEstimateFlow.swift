@@ -17,6 +17,8 @@ final class FoodEstimateFlow {
     /// A library photo may have to come from iCloud first.
     fileprivate(set) var loadsPhoto = false
     fileprivate(set) var photoFailed = false
+    /// One of its pages lies over the screen.
+    fileprivate(set) var isPresenting = false
 
     func start(_ action: Action) {
         photoFailed = false
@@ -77,6 +79,7 @@ private struct FoodEstimateSurfaces: ViewModifier {
             .sheet(item: $sheet, onDismiss: sheetDismissed) { sheetContent($0) }
             .fullScreenCover(item: $cover, onDismiss: coverDismissed) { coverContent($0) }
             .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
+            .onChange(of: sheet != nil || cover != nil || showsLibrary) { _, isPresenting in flow.isPresenting = isPresenting }
             .onChange(of: photoItem) { _, item in loadPhoto(item) }
             .onChange(of: consent.state) { _, state in consentChanged(state) }
             .onChange(of: isPro) { _, pro in if pro { subscribed() } }

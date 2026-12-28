@@ -40,7 +40,8 @@ struct RecipesView: View {
                 .padding(.horizontal, Spacing.md)
                 grid.padding(.horizontal, Spacing.md)
             }
-            .padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
+            // The same 24 pt under the switch as on the diary.
+            .padding(.top, Spacing.md).padding(.bottom, Spacing.sm)
         }
         .scrollIndicators(.hidden)
         .navigationDestination(item: $openID) { id in
@@ -120,6 +121,8 @@ struct RecipesView: View {
     private var filters: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.sm) {
+                // Until they are answered the questions have a card of their own.
+                if model.preferences != nil { kitchenChip }
                 chip("nutrition.recipes.filter.time", value: model.filter.band?.titleKey) {
                     Picker(selection: $model.filter.band) {
                         Text("nutrition.recipes.filter.any").tag(RecipeTimeBand?.none)
@@ -154,6 +157,20 @@ struct RecipesView: View {
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
+    }
+
+    private var kitchenChip: some View {
+        Button(action: onKitchen) {
+            Label("nutrition.kitchen.title", systemImage: "frying.pan")
+                .font(DSFont.subheadline.weight(.semibold))
+                .padding(.horizontal, Spacing.md)
+                .frame(minHeight: 36)
+                .dsGlassChip(isOn: false)
+                .frame(minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("recipes-kitchen-edit")
     }
 
     private func chip<Content: View>(

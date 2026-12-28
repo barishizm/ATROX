@@ -32,6 +32,9 @@ final class CameraModel {
 
     static var isAvailable: Bool { ScriptedCamera.isOn || CameraEngine.isAvailable }
 
+    /// Never asked on a device with a camera.
+    static var needsAccess: Bool { !ScriptedCamera.isOn && isAvailable && AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined }
+
     /// Asks the first time.
     static func hasAccess() async -> Bool {
         guard !ScriptedCamera.isOn else { return true }

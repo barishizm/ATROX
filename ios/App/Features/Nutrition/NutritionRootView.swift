@@ -15,7 +15,13 @@ struct NutritionRootView: View {
     @State private var showsCalendar = false
     @State private var showsStreak = false
     @State private var showsPlan = false
+    /// The first visit: the tour, the permissions and then the target.
+    @State private var showsSetup = false
     @State private var showsKitchen = false
+    @State private var showsRewards = false
+    /// False while a page is pushed over this one.
+    @State private var isOnTop = false
+    @Environment(\.isTabSelected) private var isTabSelected
     @State private var recipes: RecipesModel?
     @State private var detailMeal: MealType?
     @State private var unavailable = false
@@ -51,6 +57,12 @@ struct NutritionRootView: View {
                 .background(DSColor.background.ignoresSafeArea())
             }
         }
+        .fullScreenCover(isPresented: $showsSetup) {
+            if let model, let consent {
+                NutritionSetupView(model: model, consent: consent, isGuest: container.isGuest) { showsSetup = false }
+            }
+        }
+        .task(id: offersSetup) { await offerSetup() }
         .sheet(isPresented: $showsKitchen) {
             if let model {
                 KitchenPreferencesSheet(current: NutritionPreferences.load(userId: model.userId)) { answers in
@@ -65,12 +77,48 @@ struct NutritionRootView: View {
         .sheet(isPresented: $showsStreak) {
             if let model { NutritionStreakSheet(trackedDays: model.trackedDays, now: model.now(), calendar: model.calendar) }
         }
+        .sheet(isPresented: $showsRewards) { RewardsSheet() }
+        .onChange(of: isHeaderUncovered, initial: true) { _, uncovered in container.rewards.showsXPInPlace = uncovered }
+        .onDisappear { container.rewards.showsXPInPlace = false }
         .navigationDestination(item: $detailMeal) { meal in
             if let model {
                 MealDetailView(model: model, meal: meal, onAdd: { sheet = .addFood(meal) }, onEdit: { sheet = .manual($0) })
             }
         }
         .screenIdentifier("nutrition-root")
+    }
+
+    /// The day, the streak and the XP can be seen: this tab is open and nothing lies over it.
+    private var isHeaderUncovered: Bool {
+        isTabSelected && isOnTop && sheet == nil && !estimate.isPresenting
+            && !showsCalendar && !showsStreak && !showsPlan && !showsSetup && !showsKitchen && !showsRewards
+    }
+
+    // MARK: Setup
+
+    /// Nobody has set a target yet, the page is in front, and nothing else is on its way.
+    private var offersSetup: Bool {
+        guard let model, consent != nil, !NutritionSetupOffer.isSilenced, !NutritionSetupOffer.offered.contains(model.userId) else { return false }
+        return !model.isLoading && !model.failed && model.target == nil && model.profile != nil
+            && isHeaderUncovered && !container.isAccountSheetOpen && container.importRequest == nil && knowsTheAccount
+    }
+
+    /// On a new phone the target of an account comes with the first sync.
+    private var knowsTheAccount: Bool { NutritionSetupOffer.isForced || container.isGuest || container.sync?.lastSyncedAt != nil }
+
+    private func offerSetup() async {
+        guard offersSetup, let model else { return }
+        // The page is seen first, and what the last sync brought is read.
+        try? await Task.sleep(for: .milliseconds(900))
+        await model.follow()
+        guard !Task.isCancelled, offersSetup else { return }
+        NutritionSetupOffer.offered.insert(model.userId)
+        showsSetup = true
+    }
+
+    /// The bullseye goes on where the setup was left; a target that is there already is changed on its own page.
+    private func openTarget(_ model: NutritionModel) {
+        if model.target == nil, model.profile != nil { showsSetup = true } else { showsPlan = true }
     }
 
     // MARK: Content
@@ -122,12 +170,15 @@ struct NutritionRootView: View {
         // Pinned above the switch, which stands still: no fade, that would lie on it, and a gap the shadow of the buttons ends in.
         .safeAreaInset(edge: .top, spacing: 0) {
             NutritionHeader(
-                title: dayTitle(model), shortTitle: shortDayTitle(model), streak: model.streak,
-                onStreak: { showsStreak = true }, onCalendar: { showsCalendar = true }
-            ) { optionsMenu }
+                title: dayTitle(model), shortTitle: shortDayTitle(model), streak: model.streakHistory,
+                rewards: container.rewards, isUncovered: isHeaderUncovered,
+                onStreak: { showsStreak = true }, onCalendar: { showsCalendar = true }, onXP: { showsRewards = true }
+            )
+                .onAppear { isOnTop = true }
+                .onDisappear { isOnTop = false }
                 .padding(.horizontal, Spacing.md)
                 .padding(.top, Spacing.xs)
-                // The switch stands 12 pt from the buttons above and 12 pt from the page below.
+                // The switch stands 12 pt from the buttons above.
                 .padding(.bottom, Spacing.sm + Spacing.xs)
                 .background { DSColor.background.ignoresSafeArea(edges: .top) }
         }
@@ -176,7 +227,8 @@ struct NutritionRootView: View {
                 }
             }
             .padding(.horizontal, Spacing.md)
-            .padding(.top, Spacing.xs)
+            // With the gap under the switch 24 pt, what the eye sees above it: 12 pt and the tap room around the day.
+            .padding(.top, Spacing.md)
             .frame(maxHeight: .infinity, alignment: .top)
             let isLast = index == model.blocks.count - 1
             let target = isLast ? index - 1 : index + 1
@@ -199,7 +251,7 @@ struct NutritionRootView: View {
     private func caloriesCard(_ model: NutritionModel, compact: Bool, showsFacts: Bool = true) -> some View {
         VStack(spacing: Spacing.sm + 4) {
             NutritionSummaryCard(
-                model: model, onTarget: { showsPlan = true }, onLog: { estimate.start($0) }, onChange: { sheet = .targetChange },
+                model: model, onTarget: { openTarget(model) }, onLog: { estimate.start($0) }, onChange: { sheet = .targetChange },
                 onCheckIn: { sheet = .checkIn }, compact: compact, showsFacts: showsFacts
             )
             NutritionMealsGrid(model: model, onOpen: { detailMeal = $0 }, onAdd: { sheet = .addFood($0) }, compact: compact)
@@ -207,27 +259,12 @@ struct NutritionRootView: View {
     }
 
     /// "Saturday, November 21"; the header falls back to `shortDayTitle` ("Sat, Nov 21") when this does not fit.
-    private func dayTitle(_ model: NutritionModel) -> Text {
-        Text(verbatim: model.day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)))
+    private func dayTitle(_ model: NutritionModel) -> String {
+        model.day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale))
     }
 
-    private func shortDayTitle(_ model: NutritionModel) -> Text {
-        Text(verbatim: model.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale)))
-    }
-
-    private var optionsMenu: some View {
-        Menu {
-            if model?.profile != nil { Button { showsPlan = true } label: { Label("nutrition.target.set", systemImage: "target") } }
-            if model?.canCheckIn == true { Button { sheet = .checkIn } label: { Label("nutrition.checkin.title", systemImage: "calendar.badge.checkmark") } }
-            Button { sheet = .sources } label: { Label("nutrition.sources.link", systemImage: "books.vertical") }
-            Button { showsKitchen = true } label: { Label("nutrition.kitchen.title", systemImage: "frying.pan") }
-            if consent?.isGranted == true {
-                Button(role: .destructive) { Task { await consent?.decline() } } label: { Label("nutrition.consent.withdraw", systemImage: "hand.raised") }
-            }
-        } label: {
-            MenuGlyph()
-        }
-        .accessibilityLabel(Text("nutrition.options"))
+    private func shortDayTitle(_ model: NutritionModel) -> String {
+        model.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale))
     }
 
     // MARK: Sheets
@@ -249,7 +286,6 @@ struct NutritionRootView: View {
                 onClose: { self.sheet = nil }
             )
         case .fastPlan: FastPlanSheet { await model?.startFast(hours: $0, label: $1) ?? false }
-        case .sources: NutritionSourcesSheet()
         case .targetChange:
             if let model { TargetChangeSheet(model: model) }
         case .checkIn:
@@ -279,14 +315,13 @@ struct AnalyzeLaunch: Identifiable {
 enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
-    case fastPlan, sources, targetChange, checkIn, waterGoal
+    case fastPlan, targetChange, checkIn, waterGoal
 
     var id: String {
         switch self {
         case .addFood(let meal): "add-food-\(meal.rawValue)"
         case .manual(let entry): "manual-\(entry?.id.uuidString ?? "new")"
         case .fastPlan: "fast-plan"
-        case .sources: "sources"
         case .targetChange: "target-change"
         case .checkIn: "check-in"
         case .waterGoal: "water-goal"

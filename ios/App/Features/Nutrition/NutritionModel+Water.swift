@@ -59,6 +59,20 @@ extension NutritionModel {
         waterGoalChanged()
     }
 
+    /// The weather could count, and the location was never asked for.
+    var canAskForWeather: Bool { weather != nil && !usesWeather && AppleDayWeather.isUndecided }
+
+    /// Waits for the answer about the location, not for the forecast after it. A refusal leaves the weather switched off.
+    func askForWeather() async {
+        let reading = Task { await turnOnWeather() }
+        while AppleDayWeather.isUndecided, isLoadingWeather || !usesWeather, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        guard AppleDayWeather.isRefused else { return }
+        await reading.value
+        turnOffWeather()
+    }
+
     /// Reads the weather once a day, if the person wants it to count.
     func refreshWeather(asking: Bool = false) async {
         guard let weather, water.usesWeather, water.weather(on: now()) == nil, !isLoadingWeather else { return }

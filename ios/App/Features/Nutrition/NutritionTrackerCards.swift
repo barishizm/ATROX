@@ -184,7 +184,7 @@ struct WaterCard: View {
 }
 
 /// The water: a wave whose surface sits at `level` (0 empty, 1 full) of the height.
-private struct WaterSurface: Shape {
+struct WaterSurface: Shape {
     var level: CGFloat
     var phase: Double
     /// Only the wavy surface line, for the highlight drawn along the top of the water.

@@ -78,7 +78,7 @@ private struct GaugeArc: Shape {
     }
 }
 
-/// One macro: name, grams eaten against the target, and a thin bar.
+/// One macro, centred: its name, a thin bar, and the grams eaten against the target.
 struct MacroBar: View {
     let title: LocalizedStringKey
     let grams: Double
@@ -86,13 +86,8 @@ struct MacroBar: View {
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.xxs + 2) {
-                Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
-                .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
+        VStack(spacing: Spacing.xs) {
+            Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             GeometryReader { proxy in
                 let width = proxy.size.width * min(fraction, 1)
                 ZStack(alignment: .leading) {
@@ -102,9 +97,11 @@ struct MacroBar: View {
                 .dsAnimation(DSMotion.draw, value: fraction)
             }
             .frame(height: 6)
+            Text(verbatim: target.map { "\(Int(grams.rounded())) / \($0) g" } ?? "\(Int(grams.rounded())) g")
+                .font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(Spacing.sm + 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .dsSurface(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .accessibilityElement(children: .combine)
     }
