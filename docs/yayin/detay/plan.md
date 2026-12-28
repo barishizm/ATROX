@@ -57,7 +57,8 @@ En erken bitiş: 23:26:46 EET. Yeni özelliğe son başlama: 22:56.
   alanından açılır. Kas grafiğinde "−3, −2" yerine tarih. Geçmiş antrenmanda setler yalnızca düzenlerken düğme. Grafik yazıları
   birbirine değmiyor, en üst seviyede çubuk dolu, dinlenen kasın çubuğu dolu görünmüyor.
 - **Elle gezerken bulunanlar:** ısınma seti eklenince dinlenme sayfası ve Kilit Ekranı 3. sete "7/7" diyordu, artık "3/3" (ısınmalar ayrı
-  sayılır). Sayı alanına girince eski sayı seçili gelir, yazılan üstüne yazar (tartıda "61"in arkasına yazınca "616" oluyordu). Öğündeki yemek miktarını da yazar (215 g). Menülerde silme simgesi de kırmızı. Kesme işareti ve eksi her yerde doğru karakter.
+  sayılır). Sayı alanına girince eski sayı seçili gelir, yazılan üstüne yazar (tartıda "61"in arkasına yazınca "616" oluyordu). Öğündeki yemek miktarını da yazar (215 g). Yeni telefonda geçmiş antrenman sürerken senkronla
+  gelirse ilk setin kilosu diğer setlere geçmiyordu, her set yeniden yazılıyordu; artık geçiyor. Menülerde silme simgesi de kırmızı. Kesme işareti ve eksi her yerde doğru karakter.
 - **`main`'den gelen dört kırmızı test düzeltildi** (#159'un CI'ı kırmızıyken birleşmiş):
   - Yalnız yemek kaydeden kişide seri dondurma hakkı iki kez sayılıyordu (4 yerine 8). Kural: ayda 4, beşinci boş gün bozar.
   - Takvimde Pazar'a dokununca iOS 26'da haftanın Pazartesi'si seçiliyordu, yemek yanlış güne yazılıyordu. Hafta artık telefonun

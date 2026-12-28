@@ -48,7 +48,7 @@ extension ActiveWorkoutModel {
             }
         }
         return RestNext(
-            name: card.name, thumbnail: item?.thumbnailName, target: input.hasWork ? targetText(input) : nil, number: place.number,
+            name: card.name, thumbnail: item?.thumbnailName, target: input.hasWork && !lacksWeight(id) ? targetText(input) : nil, number: place.number,
             count: place.count, isWarmup: input.setType == .warmup, load: load
         )
     }
