@@ -120,9 +120,8 @@ final class ProfileUITests: XCTestCase {
         app.buttons["Add measurement"].tap()
         let field = app.textFields["measurement-weight"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // The last weight is selected when the field opens: what is typed replaces it.
         field.tap()
-        field.press(forDuration: 1.0)
-        app.menuItems["Select All"].firstMatch.tap()
         field.typeText("60")
         // Save waits below until the keyboard is gone.
         app.buttons["keyboard-hide"].tap()

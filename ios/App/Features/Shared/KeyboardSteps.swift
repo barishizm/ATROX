@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import UIKit
 
 extension View {
     /// Up, down and away, over the keyboard of a form with number fields: a number pad has no return key.
@@ -26,6 +27,16 @@ extension View {
                 .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                 .background(DSColor.background)
             }
+        }
+        .task { await Self.selectNumbersOnFocus() }
+    }
+
+    /// A number that is already there is selected when its field opens, so typing replaces it: today's weight after "61" read
+    /// "616". Another tap places the cursor as usual. Names keep the cursor at their end.
+    private static func selectNumbersOnFocus() async {
+        for await note in NotificationCenter.default.notifications(named: UITextField.textDidBeginEditingNotification) {
+            guard let field = note.object as? UITextField, [.decimalPad, .numberPad].contains(field.keyboardType) else { continue }
+            field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
         }
     }
 
