@@ -86,3 +86,22 @@ Kas skoruna katkı hacimden ayrıdır: kas skoru modelin ağırlığıyla birinc
 (`params.aggregate.muscleWeights`). Detay sayfasındaki "pay" bu rol ağırlıklarının toplamdaki oranıdır; güven, bayatlık ve
 makine ağırlıkları skorun içinde ayrıca uygulanır ama payda gösterilmez.
 
+## Toparlanma
+
+Her kasın ne kadar daha dinleneceği kayıtlı setlerden hesaplanır (`RecoveryModel`, DataKit). Saklanmaz: geçmiş değişince sonuç
+da değişir, her cihaz aynı sonucu bulur. Çalışmalar kişiye özel sayı değil aralık verir; ekranda "tahmin" denir, ağrı ya da
+sakatlık hakkında bir şey söylenmez, antrenman hiçbir zaman engellenmez.
+
+| Kural | Değer |
+|---|---|
+| Yük | Yukarıdaki hacim kuralı: birincil 1, ikincil 0,5 set; ısınma ve kardiyo sayılmaz |
+| Zorluk | RPE ≥ 9 (RIR ≤ 1) ×1,25 · RPE ≤ 6 (RIR ≥ 4) ×0,7 · bilinmiyorsa ×1 |
+| Dinlenme | `72 sa × (1 − e^(−set / 4))`; ön bacak, arka bacak, kalça, iç bacak ve belde ×1,2 |
+| Az yük | 1 ağırlıklı setin altı kası dinlenmeye almaz |
+| Yeniden çalışma | Kalan sürenin yarısı eklenir; süre kısalmaz ve en uzun dinlenmeyi aşmaz |
+| Durum | Hazır · az kaldı (≤ 12 saat) · dinleniyor |
+| Program günü | En az 2 setle birincil çalışan kaslar; yalnızca "dinleniyor" olanlar için uyarılır |
+
+72, 4, 1,2 ve 0,5 bizim seçimimizdir: 3 set ≈ 38 saat, 6 set ≈ 56 saat, 10 set ≈ 66 saat verir ve
+[Morán-Navarro 2017](https://pubmed.ncbi.nlm.nih.gov/28965198/) ile [2024 derlemesinin](https://pubmed.ncbi.nlm.nih.gov/38689583/)
+24–72 saatlik aralığında kalır.

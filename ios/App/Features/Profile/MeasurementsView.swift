@@ -8,6 +8,7 @@ import SwiftUI
 struct MeasurementsView: View {
     let model: ProfileModel
     @State private var showingAdd = false
+    @State private var comparing = false
     @State private var deletingWithPhotos: UUID?
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,16 +31,13 @@ struct MeasurementsView: View {
                     .listRowInsets(EdgeInsets())
             }
             if !latestTape.isEmpty { tapeSection }
+            compareSection
             if model.isHealthAvailable { healthSection }
             if !model.measurements.isEmpty {
                 Section("measurements.history") {
                     ForEach(Array(model.measurements.enumerated()), id: \.element.id) { index, measurement in
                         row(measurement, previous: model.measurements.indices.contains(index + 1) ? model.measurements[index + 1] : nil)
-                    }
-                    .onDelete { offsets in
-                        guard let id = offsets.first.map({ model.measurements[$0].id }) else { return }
-                        // Progress photos live only on this phone: they are not thrown away by a swipe.
-                        if model.photoIndex[id]?.isEmpty == false { deletingWithPhotos = id } else { Task { await model.deleteMeasurement(id: id) } }
+                            .swipeActions { SwipeDeleteButton("history.delete") { delete(measurement.id) } }
                     }
                 }
                 .workoutListRow()
@@ -67,6 +65,11 @@ struct MeasurementsView: View {
         .screenIdentifier("measurements-screen")
         // Weigh-ins Apple Health brought in while this screen is open.
         .onChange(of: container.dataRevision) { Task { await model.reloadMeasurements() } }
+    }
+
+    /// Progress photos live only on this phone: they are not thrown away by a swipe.
+    private func delete(_ id: UUID) {
+        if model.photoIndex[id]?.isEmpty == false { deletingWithPhotos = id } else { Task { await model.deleteMeasurement(id: id) } }
     }
 
     /// Latest weight, how it moved over the whole history, and the chart.
@@ -103,8 +106,7 @@ struct MeasurementsView: View {
     /// The change since the first entry: neutral colour, a body-weight move is not good or bad by itself.
     private func changeChip(_ kilograms: Double) -> some View {
         let unit = model.weightUnit
-        let value = unit.value(fromKilograms: kilograms)
-            .formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale))
+        let value = SignedNumber.text(unit.value(fromKilograms: kilograms), locale: locale)
         return VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xxs) {
                 Image(systemName: kilograms > 0.05 ? "arrow.up.right" : (kilograms < -0.05 ? "arrow.down.right" : "arrow.right"))
@@ -137,7 +139,7 @@ struct MeasurementsView: View {
                     Text(LocalizedStringKey.dynamic("measurements.site.\(row.site.rawValue)")).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: Spacing.sm)
                     if let step = row.step, abs(step) >= 0.05 {
-                        Text(verbatim: (inches ? step / 2.54 : step).formatted(format.sign(strategy: .always())))
+                        Text(verbatim: SignedNumber.text(inches ? step / 2.54 : step, locale: locale))
                             .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     Text(verbatim: "\((inches ? row.value / 2.54 : row.value).formatted(format)) \(inches ? "in" : "cm")")
@@ -153,6 +155,31 @@ struct MeasurementsView: View {
 
     /// Apple Health (P023): connecting is one press (the permission sheet appears then); after that, weigh-ins entered
     /// in Health arrive by themselves and the row only says so.
+    /// Only once two days have a photo of the same pose.
+    @ViewBuilder
+    private var compareSection: some View {
+        let comparison = PhotoComparison(measurements: model.measurements, index: model.photoIndex)
+        if comparison.isPossible {
+            Section {
+                Button {
+                    Haptics.play(.light)
+                    comparing = true
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        ProfileIcon(systemImage: "photo.on.rectangle.angled")
+                        Text("compare.photos").foregroundStyle(DSColor.textPrimary)
+                        Spacer(minLength: Spacing.sm)
+                        Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .accessibilityIdentifier("measurements-compare")
+            }
+            .workoutListRow()
+            .fullScreenCover(isPresented: $comparing) { model.compareView(comparison) }
+        }
+    }
+
     private var healthSection: some View {
         Section {
             if model.isHealthConnected {
@@ -193,7 +220,7 @@ struct MeasurementsView: View {
             if let previous {
                 let step = unit.value(fromKilograms: measurement.input.weightKg - previous.input.weightKg)
                 if abs(step) >= 0.05 {
-                    Text(verbatim: step.formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()).locale(locale)))
+                    Text(verbatim: SignedNumber.text(step, locale: locale))
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
@@ -232,6 +259,7 @@ struct WeightChart: View {
                 AreaMark(x: .value("Date", point.date), yStart: .value("Base", yDomain.lowerBound), yEnd: .value("Weight", value))
                     .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
+                    .accessibilityHidden(true)
                 LineMark(x: .value("Date", point.date), y: .value("Weight", value))
                     .foregroundStyle(DSColor.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))

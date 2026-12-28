@@ -271,7 +271,7 @@ extension ActiveWorkoutView {
     private func checkButton(_ row: ActiveWorkoutModel.SetRow, index: Int, isNext: Bool) -> some View {
         Button {
             // "Done" is only felt when the set really gets done: an empty one opens the keypad instead.
-            if model.willComplete(row.id) { Haptics.play(.success) } else if row.isCompleted { Haptics.play(.light) }
+            if model.willComplete(row.id) { Haptics.play(HapticMoment.setDone) } else if row.isCompleted { Haptics.play(.light) }
             Task { await model.toggleComplete(row.id) }
         } label: {
             SetCheck(isDone: row.isCompleted, isNext: isNext, isReady: !row.isBlank && !row.lacksWeight)

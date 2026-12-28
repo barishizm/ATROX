@@ -40,7 +40,7 @@ struct PaywallView: View {
     private static func analyticsSource(_ feature: ProFeature?) -> AnalyticsEvent.PaywallSource {
         switch feature {
         case .coachUnlimited, .proactiveCoach: .coach
-        case .forecast, .allReferenceGroups: .scores
+        case .forecast, .allReferenceGroups, .recoveryTimes: .scores
         case .fullInsightHistory: .history
         case .advancedShareCards, .foodAnalysisUnlimited: .other
         case nil: .settings
@@ -113,6 +113,7 @@ struct PaywallView: View {
         case .coachUnlimited: "paywall.headline.coach"
         case .proactiveCoach: "paywall.headline.proactive"
         case .forecast: "paywall.headline.forecast"
+        case .recoveryTimes: "paywall.headline.recovery"
         case .fullInsightHistory: "paywall.headline.history"
         case .allReferenceGroups: "paywall.headline.groups"
         case .advancedShareCards: "paywall.headline.share"

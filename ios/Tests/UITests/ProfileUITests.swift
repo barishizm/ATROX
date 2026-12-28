@@ -120,16 +120,50 @@ final class ProfileUITests: XCTestCase {
         app.buttons["Add measurement"].tap()
         let field = app.textFields["measurement-weight"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // The last weight is selected when the field opens: what is typed replaces it.
         field.tap()
-        field.press(forDuration: 1.0)
-        app.menuItems["Select All"].firstMatch.tap()
         field.typeText("60")
         // Save waits below until the keyboard is gone.
-        app.buttons["measurement-done"].tap()
+        app.buttons["keyboard-hide"].tap()
         let save = app.buttons["measurement-save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), app.debugDescription)
         save.tap()
         XCTAssertTrue(app.staticTexts["60 kg"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    /// The record book from the Profile: the latest record on top, a row leads to the exercise's history.
+    @MainActor
+    func testTheRecordBookOpensAnExercise() {
+        let app = launch(extra: ["-uitest-demo-history"])
+        let entry = app.buttons["profile-records"]
+        for _ in 0..<8 where !(entry.waitForExistence(timeout: 2) && entry.isHittable) { app.swipeUp() }
+        entry.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["records-latest"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["records-kind-e1rm"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'record-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        if !row.isHittable { app.swipeUp(velocity: .slow) }
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["exercise-history-root"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    /// Two photos of a pose stand on top of each other; another pose keeps the same two days.
+    @MainActor
+    func testProgressPhotosAreCompared() {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-uitest-fake-auth", "-uitest-onboarded", "-uitest-demo-history", "-debug-open", "sheet/compare", "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        let change = app.staticTexts["compare-change"]
+        XCTAssertTrue(change.waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertEqual(change.label, "−4 kg")
+        app.buttons["compare-pose-side"].tap()
+        XCTAssertTrue(app.buttons["compare-pose-side"].isSelected)
+        XCTAssertEqual(change.label, "−4 kg")
+        app.buttons["compare-close"].tap()
+        XCTAssertTrue(change.waitForNonExistence(timeout: 10))
     }
 
     @MainActor

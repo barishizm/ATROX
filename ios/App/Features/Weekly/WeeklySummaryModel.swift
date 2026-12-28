@@ -29,6 +29,7 @@ final class WeeklySummaryModel {
     @ObservationIgnored private let comments: CoachCommentProvider?
     @ObservationIgnored private var names: [String: String] = [:]
     @ObservationIgnored private var insight: InsightItem?
+    @ObservationIgnored private var hasTrained = true
     @ObservationIgnored private var commentRequested = false
 
     init(
@@ -53,11 +54,15 @@ final class WeeklySummaryModel {
         let insight = await insights.current(userId: context.userId).first
             .map { InsightPresenter.item(for: $0, names: names, locale: context.locale) }
         self.insight = insight
+        // A failed read keeps the words for someone who has trained before.
+        let hasTrained = (try? await context.workouts.finishedWorkouts(userId: context.userId, before: nil, limit: 1).isEmpty == false) ?? true
+        self.hasTrained = hasTrained
         weeks = summaries.enumerated().map { index, summary in
             Week(
                 summary: summary, title: WeeklySummaryPresenter.rangeTitle(summary.period, locale: context.locale, calendar: calendar),
                 isCurrent: index == 0,
-                cards: WeeklySummaryPresenter.cards(for: summary, names: names, locale: context.locale, insight: index == 0 ? insight : nil)
+                cards: WeeklySummaryPresenter.cards(
+                    for: summary, names: names, locale: context.locale, insight: index == 0 ? insight : nil, hasTrained: hasTrained)
             )
         }
         if selectedId == nil || !weeks.contains(where: { $0.id == selectedId }) {
@@ -91,7 +96,8 @@ final class WeeklySummaryModel {
         guard let current = weeks.first else { return }
         weeks[0] = Week(
             summary: current.summary, title: current.title, isCurrent: true,
-            cards: WeeklySummaryPresenter.cards(for: current.summary, names: names, locale: context.locale, insight: insight, coach: state)
+            cards: WeeklySummaryPresenter.cards(
+                for: current.summary, names: names, locale: context.locale, insight: insight, coach: state, hasTrained: hasTrained)
         )
     }
 }

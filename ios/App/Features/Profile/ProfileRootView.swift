@@ -353,6 +353,14 @@ struct ProfileRootView: View {
 
     private var more: some View {
         ProfileGroup {
+            RecordsEntry { newCount in
+                VStack(spacing: 0) {
+                    NavigationLink(value: ProfileRoute.records) { RecordsRowLabel(newCount: newCount) }
+                        .buttonStyle(RowPressStyle())
+                        .accessibilityIdentifier("profile-records")
+                    ProfileDivider()
+                }
+            }
             ProfileNavRow(
                 "profile.row.measurements", systemImage: "scalemass.fill", route: .measurements, identifier: "profile-measurements"
             ) {

@@ -56,6 +56,9 @@ enum LiveStyle {
     static let highlight = Color(Palette.dark.highlight)
     static let background = Color(Palette.dark.surface)
     static let night = Color(Palette.dark.background)
+    static let water = Color(Palette.dark.water)
+    static let nearLimit = Color(Palette.dark.nearLimit)
+    static let atLimit = Color(Palette.dark.atLimit)
 
     static func level(_ index: Int?) -> Color {
         guard let index, Palette.dark.levels.indices.contains(index) else { return accent }

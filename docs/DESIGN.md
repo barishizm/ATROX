@@ -45,6 +45,7 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.
 - **Widgets**: the photograph of the day or the mascot, one number, nothing to press but the widget itself.
+  Only Calories and water has buttons: "+" adds a cup without opening the app, Camera opens the camera.
 
 ## Wide windows (open iPhone Duo)
 
@@ -142,14 +143,28 @@ One meaning per pattern ([HIG Playing haptics](https://developer.apple.com/desig
 
 | Meaning | Pattern | Where |
 |---|---|---|
-| A value ticks | selection | keypad digits, steps, pickers, tabs |
+| A value ticks | selection | keypad digits, steps, pickers, tabs, charts |
 | Pressed, something opens or starts | light impact | buttons |
 | Picked up, long press answered | medium impact | plate calculator |
-| Done and saved | success | set finished, food logged, workout saved |
-| Something special | success once, with the picture | record, streak, rank; replaces the "done" tap, never on top of it |
+| Done and saved | success | food logged, workout saved |
 | Not possible | error / warning | refused input; before something is destroyed |
 
-Never two patterns for one tap. Nothing buzzes without the user or a finished rest behind it.
+The few moments that carry the app have a pattern of their own (`HapticMoment`, Core Haptics):
+
+| Moment | How it feels |
+|---|---|
+| `setDone` | one hard knock and its echo: the bar on the rack |
+| `record` | goes on from the knock and climbs in three steps |
+| `restCount` / `restOver` | three, two, one, each firmer / two strong knocks, for a pocket |
+| `xp` / `goal` | two light taps / three rising ones: a goal of the day, the streak |
+| `rankUp` | a swell of 0.7 s, the burst together with the sparks |
+| `countUp` / `reveal` | ticks that close up while a number is worked out / it stands |
+| `water` | three soft drops, each fainter |
+| `removed` / `restored` | a knock that falls away / the same the other way round: deleted, and back again |
+
+A tap gets one pattern. Only `record` continues one, after the set's knock has ended. Nothing buzzes without the user or a
+finished rest behind it. A device without a Taptic Engine plays the nearest system pattern. Everything goes through `Haptics` or
+`.haptic(_:trigger:)`, never `sensoryFeedback`: only these ask the switch in Settings, which belongs to the device.
 
 ## Charts
 

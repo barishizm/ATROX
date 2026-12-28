@@ -30,6 +30,8 @@ final class MuscleAnalysisModel {
     private(set) var unavailable: ScoreUnavailable?
     /// The overall strength score, when there is one.
     private(set) var overall: Double?
+    /// Which muscles still rest, and until when.
+    private(set) var recovery: RecoveryReport = .empty
     var mode: Mode = .score
 
     let userId: UUID
@@ -46,9 +48,12 @@ final class MuscleAnalysisModel {
         let report = await stats.muscleReport(userId: userId)
         let population = center.overview?.population ?? .gym
         let changes = await stats.muscleChanges(userId: userId, population: population)
+        // Awaited before anything is shown: the page would call a trained account empty for a moment.
+        let rest = await stats.recovery(userId: userId)
         rows = Self.rows(overview: center.overview, report: report, changes: changes)
         unavailable = center.overview == nil ? center.unavailable : nil
         overall = center.overview?.overall?.score
+        recovery = rest
         isLoading = false
     }
 
@@ -132,6 +137,9 @@ final class MuscleDetailModel {
     private(set) var weeklySets: [Double] = Array(repeating: 0, count: 4)
     private(set) var last7Days = 0.0
     private(set) var change: Double?
+    /// Nil without any training: then nothing is said about rest.
+    private(set) var recovery: MuscleRecovery?
+    private(set) var hasTraining = false
     private(set) var names: [String: String] = [:]
     /// What to do for a muscle nothing trained lately.
     private(set) var suggestions: [InsightActions.Suggestion] = []
@@ -164,6 +172,9 @@ final class MuscleDetailModel {
         last7Days = report.last7Days[muscle.rawValue] ?? 0
         let population = center.overview?.population ?? .gym
         change = await stats.muscleChanges(userId: userId, population: population)[muscle.rawValue]
+        let rest = await stats.recovery(userId: userId)
+        recovery = rest.muscles[muscle.rawValue]
+        hasTraining = rest.hasTraining
         detail = await service.muscleDetail(userId: userId, muscle: muscle.rawValue)
         suggestions = isRested ? await suggest(muscle) : []
         isLoading = false

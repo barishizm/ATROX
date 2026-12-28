@@ -71,7 +71,7 @@ struct MainTabView: View {
         // stays legible behind the status bar and title.
         .scrollEdgeEffectHidden(true, for: .bottom)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .sensoryFeedback(.selection, trigger: selection)
+        .haptic(.selection, trigger: selection)
         .task { await trackKeyboardShow() }
         .task { await trackKeyboardHide() }
         .environment(workoutPresenter)
@@ -199,6 +199,7 @@ struct MainTabView: View {
                         case .exerciseDetail(let id): ExerciseDetailView(exerciseID: id)
                         case .measurements: AnalysisMeasurementsView()
                         case .addMeasurement: AnalysisMeasurementsView(adding: true)
+                        case .records: RecordsView()
                         } }
                         .readableWidth()
                     }
@@ -227,6 +228,7 @@ struct MainTabView: View {
         case .routineDay(let routineId, let dayId): RoutineDayView(routineId: routineId, dayId: dayId)
         case .history: HistoryView()
         case .cardio: CardioHistoryView()
+        case .records: RecordsView()
         case .workoutDetail(let id): WorkoutDetailView(workoutId: id)
         case .exerciseHistory(let id): ExerciseHistoryView(exerciseID: id)
         case .weeklySummary: WeeklySummaryView()
@@ -353,6 +355,9 @@ struct MainTabView: View {
     private func show(_ link: DeepLink) {
         switch link {
         case .tab(let tab): selection = tab
+        case .foodCamera:
+            selection = .nutrition
+            container.requestedFoodCamera = true
         case .weeklySummary:
             selection = .workout
             workout.popToRoot()

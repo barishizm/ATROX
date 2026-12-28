@@ -43,6 +43,7 @@ struct ExerciseImageCarousel: View {
             DragGesture(minimumDistance: 24).onEnded { value in
                 guard frames.count > 1, abs(value.translation.width) > abs(value.translation.height) else { return }
                 paused = true
+                Haptics.play(.selection)
                 step(by: value.translation.width < 0 ? 1 : -1)
             }
         )

@@ -20,7 +20,7 @@ struct XPBadge: View {
     /// How much of `rewards.earnedXP` was already played.
     @State private var playedXP = 0
     /// The gain on its way into the bolt, and how many there were.
-    @State private var arrivingXP = 0
+    @State private var arrivingXP: Int?
     @State private var arrivals = 0
     @State private var landings = 0
     /// The ring closes once before a new rank starts it again.
@@ -52,7 +52,7 @@ struct XPBadge: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
-        .overlay(alignment: .leading) { arriving }
+        .overlay(alignment: .leading) { if let arrivingXP { ArrivingXP(xp: arrivingXP) { self.arrivingXP = nil }.id(arrivals) } }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text("rewards.badge.a11y \(total) \(rewards.snapshot.rank.rank)"))
@@ -102,40 +102,6 @@ struct XPBadge: View {
         }
     }
 
-    /// "+10", rising from below the bolt and into it. Always there, unseen between two gains: keyframes only play for a change.
-    private var arriving: some View {
-        Text(verbatim: "+\(arrivingXP)")
-            .font(DSFont.headline.monospacedDigit()).foregroundStyle(DSColor.xp)
-            .shadow(color: DSColor.background, radius: 4)
-            .fixedSize()
-            .keyframeAnimator(initialValue: Arrival(), trigger: arrivals) { view, step in
-                view.scaleEffect(step.scale).opacity(step.opacity).offset(y: step.y)
-            } keyframes: { _ in
-                KeyframeTrack(\.y) {
-                    CubicKeyframe(30, duration: 0.2)
-                    LinearKeyframe(28, duration: 0.35)
-                    CubicKeyframe(0, duration: 0.25)
-                }
-                KeyframeTrack(\.scale) {
-                    SpringKeyframe(1.15, duration: 0.55, spring: .bouncy)
-                    CubicKeyframe(0.4, duration: 0.25)
-                }
-                KeyframeTrack(\.opacity) {
-                    LinearKeyframe(1, duration: 0.1)
-                    LinearKeyframe(1, duration: 0.58)
-                    LinearKeyframe(0, duration: 0.12)
-                }
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-
-    private struct Arrival {
-        var y = 38.0
-        var scale = 0.5
-        var opacity = 0.0
-    }
-
     // MARK: Catching up
 
     private func catchUp() async {
@@ -165,5 +131,51 @@ struct XPBadge: View {
             }
         }
         withMotion(DSMotion.draw) { shownXP = total }
+    }
+}
+
+/// "+10", rising from below the bolt and into it. Only there while it moves: unseen, the accessibility audit still found it.
+private struct ArrivingXP: View {
+    let xp: Int
+    let onEnd: () -> Void
+    @State private var isMoving = false
+
+    var body: some View {
+        Text(verbatim: "+\(xp)")
+            .font(DSFont.headline.monospacedDigit()).foregroundStyle(DSColor.xp)
+            .shadow(color: DSColor.background, radius: 4)
+            .fixedSize()
+            .keyframeAnimator(initialValue: Step(), trigger: isMoving) { view, step in
+                view.scaleEffect(step.scale).opacity(step.opacity).offset(y: step.y)
+            } keyframes: { _ in
+                KeyframeTrack(\.y) {
+                    CubicKeyframe(30, duration: 0.2)
+                    LinearKeyframe(28, duration: 0.35)
+                    CubicKeyframe(0, duration: 0.25)
+                }
+                KeyframeTrack(\.scale) {
+                    SpringKeyframe(1.15, duration: 0.55, spring: .bouncy)
+                    CubicKeyframe(0.4, duration: 0.25)
+                }
+                KeyframeTrack(\.opacity) {
+                    LinearKeyframe(1, duration: 0.1)
+                    LinearKeyframe(1, duration: 0.58)
+                    LinearKeyframe(0, duration: 0.12)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear { isMoving = true }
+            .task {
+                // The keyframes above take 0.8 s.
+                try? await Task.sleep(for: .milliseconds(850))
+                if !Task.isCancelled { onEnd() }
+            }
+    }
+
+    private struct Step {
+        var y = 38.0
+        var scale = 0.5
+        var opacity = 0.0
     }
 }

@@ -275,14 +275,15 @@ public final class WorkoutSession {
 
     /// An exercise done for the first time starts without a weight (and, outside a program, without reps). Its first
     /// completed set fills what is still zero in the open working sets after it, so the same numbers are not typed
-    /// again. An exercise with history is left alone: its zeros are body weight, not gaps.
+    /// again. An exercise with history is left alone: its zeros are body weight, not gaps. What counts is the history the
+    /// sets were filled from: on a new phone the older workouts may arrive while this one is running.
     private func carryForward(_ done: SetInput, from set: SetSnapshot, in exercise: WorkoutExerciseSnapshot) async throws {
         guard done.setType == .working, done.hasWork, let index = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return }
         let gaps = exercise.sets[(index + 1)...].filter {
             $0.input.setType == .working && !$0.input.isCompleted && $0.input.isTimed == done.isTimed
                 && (done.isTimed || $0.input.weightKg == 0 || $0.input.reps == 0)
         }
-        guard !gaps.isEmpty, try await lastTime(exercise.ref).isEmpty else { return }
+        guard !gaps.isEmpty, (previous[exercise.id] ?? []).isEmpty else { return }
         for gap in gaps {
             var input = gap.input
             if input.weightKg == 0 { input.weightKg = done.weightKg }

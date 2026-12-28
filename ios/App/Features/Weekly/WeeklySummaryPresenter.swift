@@ -27,7 +27,8 @@ enum CoachCardState: Equatable {
 /// Turns a `WeeklySummary` into localized text (P070).
 enum WeeklySummaryPresenter {
     static func cards(
-        for summary: WeeklySummary, names: [String: String], locale: Locale, insight: InsightItem?, coach state: CoachCardState = .hidden
+        for summary: WeeklySummary, names: [String: String], locale: Locale, insight: InsightItem?, coach state: CoachCardState = .hidden,
+        hasTrained: Bool = true
     ) -> [WeeklyCard] {
         func text(_ key: String, _ args: CVarArg...) -> String {
             LocalizedText.string(key, locale: locale, arguments: args)
@@ -42,8 +43,12 @@ enum WeeklySummaryPresenter {
             coach = [WeeklyCard(kind: .coach, icon: "bubble.left.and.text.bubble.right", title: text("weekly.card.coach"), value: "", lines: [comment])]
         }
         guard !summary.isEmpty else {
+            // Someone who never trained has nothing to start again.
             return [
-                WeeklyCard(kind: .restart, icon: "arrow.clockwise", title: text("weekly.restart.title"), value: "", lines: [text("weekly.restart.body")])
+                WeeklyCard(
+                    kind: .restart, icon: hasTrained ? "arrow.clockwise" : "figure.strengthtraining.traditional",
+                    title: text(hasTrained ? "weekly.restart.title" : "weekly.first.title"), value: "", lines: [text("weekly.restart.body")]
+                )
             ] + coach
         }
         var cards: [WeeklyCard] = []
@@ -99,7 +104,6 @@ enum WeeklySummaryPresenter {
     }
 
     private static func signed(_ value: Double) -> String {
-        let rounded = Int(value.rounded())
-        return rounded > 0 ? "+\(rounded)" : "\(rounded)"
+        SignedNumber.text(value, maxFraction: 0, locale: Locale(identifier: "en_US_POSIX"))
     }
 }

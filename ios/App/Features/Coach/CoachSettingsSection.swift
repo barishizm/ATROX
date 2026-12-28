@@ -127,11 +127,11 @@ struct CoachMemoryView: View {
                         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
                 .swipeActions {
-                    Button("coach.memory.delete", role: .destructive) { Task { await delete(note) } }
-                    Button("coach.memory.edit") {
+                    SwipeDeleteButton("coach.memory.delete") { Task { await delete(note) } }
+                    Button("coach.memory.edit", systemImage: "pencil") {
                         draft = note.note
                         editing = note
-                    }.tint(DSColor.accent)
+                    }.tint(DSColor.swipeAction)
                 }
                 .listRowBackground(DSColor.surface)
             }

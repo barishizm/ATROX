@@ -32,6 +32,17 @@ public actor SwiftDataDiaryRepository: DiaryRepository {
         return model.snapshot
     }
 
+    /// Saves a log whose id was given out before (water added on the widget). Nil when a row with this id exists, a deleted one
+    /// included: handing it in twice changes nothing.
+    public func add(_ input: DiaryLogInput, id: UUID, userId: UUID) throws -> DiaryLogSnapshot? {
+        guard DiaryLogLimits.isValid(input) else { throw DataError.invalidValue(input.kind.rawValue) }
+        guard try fetch(id: id) == nil else { return nil }
+        let model = DiaryLog(id: id, userId: userId, input: input, now: clock())
+        modelContext.insert(model)
+        try modelContext.save()
+        return model.snapshot
+    }
+
     @discardableResult
     public func update(id: UUID, with input: DiaryLogInput) throws -> DiaryLogSnapshot {
         guard DiaryLogLimits.isValid(input) else { throw DataError.invalidValue(input.kind.rawValue) }

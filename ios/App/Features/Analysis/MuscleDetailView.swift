@@ -75,13 +75,33 @@ struct MuscleDetailView: View {
                 Card { WorkoutFigure(value: changeText(model.change), label: "analysis.detail.change") }
                     .accessibilityIdentifier("muscle-trend")
             }
+            if model.hasTraining { recoveryCard(model.recovery) }
         }
+    }
+
+    /// Rested or not, and when.
+    private func recoveryCard(_ recovery: MuscleRecovery?) -> some View {
+        let now = Date()
+        let state = recovery?.state(at: now) ?? .ready
+        return Card {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(spacing: Spacing.sm) {
+                    Text(state.titleKey).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Spacer(minLength: Spacing.sm)
+                    if let recovery, state != .ready { ReadyTime(date: recovery.readyAt, now: now) }
+                }
+                MeterBar(fraction: recovery?.share(at: now) ?? 1, height: 4).accessibilityHidden(true)
+                Text("recovery.lens.recovery").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("muscle-recovery")
     }
 
     private func changeText(_ change: Double?) -> String {
         guard let change, abs(change) >= 0.5 else { return "—" }
         let value = Int(change.rounded())
-        return value > 0 ? "+\(value)" : "\(value)"
+        return value > 0 ? "+\(value)" : "−\(abs(value))"
     }
 
     /// Four weeks without a set: a chart of zeros says nothing, an exercise does.
@@ -145,16 +165,14 @@ struct MuscleDetailView: View {
         .frame(height: 150)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("muscles.detail.weekly.a11y \(weeklySummary(model))"))
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("muscles.detail.weekAxis")
-            Text("muscles.detail.rule")
-        }
+        Text("muscles.detail.rule")
         .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// The day the seven days of a bar begin: "7 Dec".
     private func weekLabel(_ weeksAgo: Int) -> String {
-        weeksAgo == 0 ? "0" : "−\(weeksAgo)"
+        MuscleFormat.weekStart(weeksAgo: weeksAgo, now: .now, locale: locale)
     }
 
     private func weeklySummary(_ model: MuscleDetailModel) -> String {

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import StrengthKit
@@ -124,7 +125,10 @@ final class WorkoutDetailModel {
     }
 
     func removeSet(_ setId: UUID) async {
-        await run { try await self.context.editor.removeSet(workoutId: self.id, setId: setId) }
+        await run {
+            try await self.context.editor.removeSet(workoutId: self.id, setId: setId)
+            Haptics.play(HapticMoment.removed)
+        }
     }
 
     func addExercise(_ ref: ExerciseRef) async {
@@ -132,13 +136,17 @@ final class WorkoutDetailModel {
     }
 
     func removeExercise(_ exerciseId: UUID) async {
-        await run { try await self.context.editor.removeExercise(workoutId: self.id, exerciseId: exerciseId) }
+        await run {
+            try await self.context.editor.removeExercise(workoutId: self.id, exerciseId: exerciseId)
+            Haptics.play(HapticMoment.removed)
+        }
     }
 
     /// Deletes the workout; the history list offers the undo.
     func delete(title: String) async {
         do {
             try await context.editor.delete(workoutId: id)
+            Haptics.play(HapticMoment.removed)
             events.undo = HistoryEvents.PendingUndo(id: id, title: title)
             events.changed()
             wasDeleted = true

@@ -32,6 +32,8 @@ struct ActiveWorkoutView: View {
     @State var plateTarget: PlateTarget?
     @State private var reordering = false
     @State private var showsRest = false
+    /// What the bars and the keypad leave of the list: a pinned name takes about 130 points of it, a set 54.
+    @State private var listHeight: CGFloat = 0
     @Environment(\.isWide) private var isWide
 
     var body: some View {
@@ -39,6 +41,7 @@ struct ActiveWorkoutView: View {
             HStack(spacing: 0) {
                 ScrollViewReader { proxy in
                     list
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
                         .allowsHitTesting(model.isActive)
                         .safeAreaInset(edge: .top, spacing: 0) { progressLine }
                         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -65,7 +68,8 @@ struct ActiveWorkoutView: View {
                             guard let setId else { return }
                             Task {
                                 try? await Task.sleep(for: .milliseconds(120))
-                                withMotion(DSMotion.move) { proxy.scrollTo(setId, anchor: .center) }
+                                // The first sets fit above the keypad together with the name: centring cut the set before in half.
+                                withMotion(DSMotion.move) { show(setId, with: proxy, fitting: Int((listHeight - 130) / 54)) }
                             }
                         }
                         // Back from the bar above the tabs, or after a restart: open where the workout is.
@@ -177,9 +181,7 @@ struct ActiveWorkoutView: View {
                     ForEach(card.rows) { row in
                         setRow(row, card: card, isNext: row.id == next)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    Task { await model.removeSet(row.id) }
-                                } label: { Label("workout.set.delete", systemImage: "trash") }
+                                SwipeDeleteButton("workout.set.delete") { Task { await model.removeSet(row.id) } }
                             }
                     }
                     addSetButton(card)
@@ -208,9 +210,9 @@ struct ActiveWorkoutView: View {
 
     /// Brings a set into view with its exercise from the name down. Centred on the set alone, the exercise before stayed
     /// pinned above it as a header without its sets. A set far down a long exercise is centred all the same.
-    private func show(_ setId: UUID, with proxy: ScrollViewProxy) {
+    private func show(_ setId: UUID, with proxy: ScrollViewProxy, fitting: Int = 5) {
         guard let rows = model.cards.first(where: { $0.rows.contains { $0.id == setId } })?.rows, let first = rows.first,
-              let index = rows.firstIndex(where: { $0.id == setId }), index < 5, !typeSize.isAccessibilitySize
+              let index = rows.firstIndex(where: { $0.id == setId }), index < fitting, !typeSize.isAccessibilitySize
         else { return proxy.scrollTo(setId, anchor: .center) }
         proxy.scrollTo(first.id, anchor: .top)
     }
@@ -326,6 +328,7 @@ struct ActiveWorkoutView: View {
                 Button(role: .destructive) { Task { await model.removeExercise(card.id) } } label: {
                     Label("workout.exercise.remove", systemImage: "trash")
                 }
+                .tint(DSColor.error)  // the bin takes the app's white tint otherwise, beside a red word
             }
         } label: {
             Image(systemName: "ellipsis").frame(width: HitTarget.minimum, height: HitTarget.minimum)

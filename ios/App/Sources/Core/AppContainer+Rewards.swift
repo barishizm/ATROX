@@ -24,8 +24,7 @@ extension AppContainer {
             let weighIns = (try? await measurements.all(userId: userId)) ?? []
             let profile = await Self.nutritionProfile(userId: userId, in: modelContainer, now: now)
             let store = WaterGoalStore(userId: userId)
-            let everyday = try? await foods.target(userId: userId)?.activity
-            let goal = store.goalMl(plan: store.plan(for: profile, everyday: everyday, now: now), sex: profile?.sex)
+            let goal = await Self.waterGoalMl(userId: userId, profile: profile, in: modelContainer, now: now)
             let history = ActivityHistory(
                 workouts: (try? await workouts.finishedDates(userId: userId)) ?? [],
                 foods: (try? await foods.eatenDates(userId: userId, from: past, to: future)) ?? [],

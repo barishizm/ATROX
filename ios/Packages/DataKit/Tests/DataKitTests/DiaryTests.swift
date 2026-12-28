@@ -19,6 +19,20 @@ import Testing
         #expect(saved.input.amount == 250)
     }
 
+    @Test func aLogWithAKnownIdIsSavedOnce() async throws {
+        let repo = try makeRepo()
+        let id = UUID()
+        let range = (day.addingTimeInterval(-60), day.addingTimeInterval(60))
+        #expect(try await repo.add(water(at: day), id: id, userId: testUser)?.id == id)
+        #expect(try await repo.add(water(at: day), id: id, userId: testUser) == nil)
+        #expect(try await repo.logs(userId: testUser, kinds: [.water], from: range.0, to: range.1).count == 1)
+        // Deleted by the person: it does not come back.
+        try await repo.delete(id: id)
+        #expect(try await repo.add(water(at: day), id: id, userId: testUser) == nil)
+        #expect(try await repo.logs(userId: testUser, kinds: [.water], from: range.0, to: range.1).isEmpty)
+        await #expect(throws: DataError.self) { try await repo.add(water(-1, at: day), id: UUID(), userId: testUser) }
+    }
+
     @Test func logsFilterByKindDayUserAndHideDeleted() async throws {
         let repo = try makeRepo()
         let first = try await repo.add(water(at: day), userId: testUser)

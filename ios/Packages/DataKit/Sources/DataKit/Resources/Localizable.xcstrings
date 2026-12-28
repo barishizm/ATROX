@@ -7,7 +7,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't reach the server. Check your connection and try again."
+            "value": "Can’t reach the server. Check your connection and try again."
           }
         },
         "tr": {
@@ -135,7 +135,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This sign-in method isn't available right now."
+            "value": "This sign-in method isn’t available right now."
           }
         },
         "tr": {
@@ -151,7 +151,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app isn't configured to reach the server."
+            "value": "The app isn’t configured to reach the server."
           }
         },
         "tr": {

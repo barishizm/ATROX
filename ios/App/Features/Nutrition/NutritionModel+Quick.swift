@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 
 /// What was just added or deleted, for the few seconds in which it can be taken back.
@@ -37,6 +38,7 @@ extension NutritionModel {
 
     func remove(_ entry: FoodEntrySnapshot) async -> Bool {
         guard await delete(id: entry.id) else { return false }
+        Haptics.play(HapticMoment.removed)
         undo = FoodUndo(kind: .deleted(entry.input), name: entry.input.name)
         return true
     }
@@ -53,6 +55,7 @@ extension NutritionModel {
         case .deleted(let input):
             if await !save(input) { self.undo = FoodUndo(kind: undo.kind, name: undo.name, hasFailed: true) }
         }
+        if self.undo == nil { Haptics.play(HapticMoment.restored) }
     }
 }
 

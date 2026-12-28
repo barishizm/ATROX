@@ -22,6 +22,13 @@ struct AddMeasurementView: View {
     @FocusState private var focusedField: String?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// In the order they stand on the page.
+    private static let fields: [String] = ["measurement-weight"] + BodyCircumferences.Region.allCases.flatMap { region in
+        BodyCircumferences.Site.allCases.filter { $0.region == region }.map { "measurement-\($0.rawValue)" }
+            + (region == .core ? ["measurement-fat"] : [])
+    }
 
     private var usesInches: Bool { model.lengthUnit == .feetInches }
     private var lengthSymbol: String { usesInches ? "in" : "cm" }
@@ -71,16 +78,7 @@ struct AddMeasurementView: View {
             // While typing the keyboard owns the bottom; Save comes back with the keyboard gone.
             if focusedField == nil { saveBar }
         }
-        .toolbar {
-            // The number pad has no return key; Done sits in the bar so it never covers the field being typed in.
-            // The item stays put and only its button comes and goes: swapping toolbar items rebuilds the bar and drops focus.
-            DSToolbarItem(placement: .confirmationAction, role: .primary) {
-                if focusedField != nil {
-                    Button("common.done") { focusedField = nil }
-                        .accessibilityIdentifier("measurement-done")
-                }
-            }
-        }
+        .keyboardSteps(Self.fields, focus: $focusedField)
         .task {
             if weightText.isEmpty, let kg = model.latestWeightKg {
                 weightText = model.weightUnit.value(fromKilograms: kg)
@@ -120,7 +118,7 @@ struct AddMeasurementView: View {
             HStack(spacing: Spacing.sm) {
                 TextField(text: text, prompt: Text(verbatim: "–")) { Text(title) }
                     .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .font(DSFont.body.monospacedDigit())
                     .frame(maxWidth: 120)
                     .focused($focusedField, equals: id)
@@ -129,6 +127,8 @@ struct AddMeasurementView: View {
             }
         }
         .frame(minHeight: HitTarget.minimum)
+        .contentShape(Rectangle())
+        .onTapGesture { focusedField = id }
     }
 
     private func binding(_ site: BodyCircumferences.Site) -> Binding<String> {

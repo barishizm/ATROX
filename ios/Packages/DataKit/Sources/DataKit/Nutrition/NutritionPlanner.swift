@@ -79,7 +79,7 @@ public struct StreakHistory: Equatable, Sendable {
     private let today: Date
     private let calendar: Calendar
 
-    /// - Parameter alreadyFrozen: days another streak has frozen; they hold this one too and cost it nothing.
+    /// - Parameter alreadyFrozen: days another streak has frozen. They cost this one a freeze as well, but hold it even when it has none left.
     public init(trackedDays: Set<Date>, alreadyFrozen: Set<Date> = [], now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         let days = Set(trackedDays.map { calendar.startOfDay(for: $0) }.filter { $0 <= today })
@@ -93,9 +93,10 @@ public struct StreakHistory: Equatable, Sendable {
         func bridge(from last: Date, to end: Date) -> Bool {
             var day = next(last)
             while day < end {
-                if !alreadyFrozen.contains(day) {
-                    guard used[month(day), default: 0] < Self.freezesPerMonth else { return false }
+                if used[month(day), default: 0] < Self.freezesPerMonth {
                     used[month(day), default: 0] += 1
+                } else if !alreadyFrozen.contains(day) {
+                    return false
                 }
                 frozen.insert(day)
                 day = next(day)

@@ -98,6 +98,7 @@ final class GoalsModel {
 
     func remove(_ exerciseId: String) async {
         store.remove(exerciseId)
+        Haptics.play(HapticMoment.removed)
         await load()
     }
 

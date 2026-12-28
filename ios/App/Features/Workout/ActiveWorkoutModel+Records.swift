@@ -24,7 +24,6 @@ extension ActiveWorkoutModel {
         confirmed(hit.setId, input)
         confirmedSets[hit.setId] = input
         celebrate(.e1rm, setId: hit.setId, input: input)
-        Haptics.play(.success)
     }
 
     /// "No, fix it": opens the weight of the suspicious set in the keypad.
@@ -37,6 +36,7 @@ extension ActiveWorkoutModel {
     func celebrate(_ kind: RecordKind, setId: UUID, input: SetInput) {
         recordBadges[setId] = RecordBadge(kind: kind, input: input)
         recordCelebrations += 1
+        Haptics.play(HapticMoment.record)
     }
 
     static func rank(_ kind: RecordKind) -> Int {

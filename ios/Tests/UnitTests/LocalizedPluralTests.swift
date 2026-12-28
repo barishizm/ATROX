@@ -23,7 +23,7 @@ struct LocalizedPluralTests {
         #expect(try format("rewards.streak.longest %lld", language: "en", 4) == "Longest: 4 days")
         #expect(try format("rewards.line.water %lld", language: "en", 1) == "About 1 glass to go")
         #expect(try format("rewards.line.water %lld", language: "en", 3) == "About 3 glasses to go")
-        #expect(try format("rewards.line.meals %lld", language: "en", 1) == "1 meal to today's goal")
+        #expect(try format("rewards.line.meals %lld", language: "en", 1) == "1 meal to today’s goal")
         #expect(try format("rewards.line.keepStreak %lld", language: "en", 1) == "1 day in a row. Keep going!")
         #expect(try format("recap.run %lld", language: "en", 1) == "1 week in a row")
         #expect(try format("import.add.unsettled %lld", language: "en", 1) == "1 exercise to choose")

@@ -10,3 +10,12 @@ enum PercentFormat {
         return (value < 0 ? "−" : "+") + number
     }
 }
+
+/// A difference with its sign in front, a real minus and not a hyphen: "+1.5", "−2", "0".
+enum SignedNumber {
+    static func text(_ value: Double, maxFraction: Int = 1, locale: Locale) -> String {
+        let size = pow(10, Double(maxFraction)), rounded = (value * size).rounded() / size
+        let number = abs(rounded).formatted(.number.precision(.fractionLength(0...maxFraction)).locale(locale))
+        return rounded == 0 ? number : (rounded < 0 ? "−" : "+") + number
+    }
+}

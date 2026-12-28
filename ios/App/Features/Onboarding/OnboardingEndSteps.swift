@@ -70,7 +70,7 @@ struct FirstProgramView: View {
         // Beside the question the cards must not slide over it.
         .scrollClipDisabled(!isWide)
         .disabled(model.hasProgram)
-        .sensoryFeedback(.selection, trigger: shown) { old, _ in old != nil }
+        .haptic(.selection, trigger: shown, when: { old, _ in old != nil })
     }
 
     private func week(_ personalized: PersonalizedTemplate, chosen: [Int]) -> some View {

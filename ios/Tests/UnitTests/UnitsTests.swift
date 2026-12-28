@@ -12,6 +12,13 @@ import Testing
         #expect(WeightUnit.kilograms.value(fromKilograms: 82.5) == 82.5)
     }
 
+    @Test func aDifferenceCarriesARealMinusAndNoSignForNothing() {
+        #expect(SignedNumber.text(-1, locale: en) == "−1")
+        #expect(SignedNumber.text(1.25, locale: en) == "+1.3")
+        #expect(SignedNumber.text(-0.5, locale: tr) == "−0,5")
+        #expect(SignedNumber.text(-0.04, locale: en) == "0")
+    }
+
     @Test func roundTripPreservesStoredKilograms() {
         for kg in [0.0, 2.5, 20, 61.234, 142.5] {
             let lb = WeightUnit.pounds.value(fromKilograms: kg)

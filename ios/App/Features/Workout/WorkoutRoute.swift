@@ -10,6 +10,7 @@ enum WorkoutRoute: Hashable, Sendable {
     case routineDay(routineId: UUID, dayId: UUID)
     case history
     case cardio
+    case records
     case weeklySummary
     case workoutDetail(id: UUID)
     case exerciseHistory(id: String)

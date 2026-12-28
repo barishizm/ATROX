@@ -214,6 +214,7 @@ struct LibraryView: View {
             if !(selecting && typeSize.isAccessibilitySize) {
                 Button {
                     model.toggleFavorite(item.id)
+                    Haptics.play(favorite ? .selection : .success)
                 } label: {
                     Image(systemName: favorite ? "star.fill" : "star")
                         .foregroundStyle(favorite ? DSColor.warning : DSColor.textTertiary)

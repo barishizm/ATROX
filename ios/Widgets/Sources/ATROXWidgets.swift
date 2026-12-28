@@ -281,13 +281,13 @@ struct TodayWorkoutView: View {
     }
 }
 
-private extension View {
+extension View {
     func buttonGround(_ shape: some Shape) -> some View { modifier(ButtonGround(shape: shape)) }
 }
 
 /// The full colour of a button. A tinted or clear Home Screen turns every full colour into white, and the white word on it would be
 /// gone; there the ground is only a veil.
-private struct ButtonGround<S: Shape>: ViewModifier {
+struct ButtonGround<S: Shape>: ViewModifier {
     let shape: S
     @Environment(\.widgetRenderingMode) private var mode
 

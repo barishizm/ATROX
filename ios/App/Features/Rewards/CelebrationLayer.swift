@@ -70,7 +70,7 @@ private struct XPToast: View {
                 MascotView(pose: pose, size: 46, breathes: false, reactsToTap: false, hopTrigger: sparkle, popsIn: true)
                 VStack(alignment: .leading, spacing: 0) {
                     if gained > 0 {
-                        CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0) XP" }
+                        CountUpText(to: gained, duration: 0.5, delay: 0.15) { "+\($0.formatted(.number.locale(locale))) XP" }
                             .font(DSFont.numericMedium)
                             .foregroundStyle(DSColor.xp)
                             .overlay(alignment: .topTrailing) { Sparks(trigger: sparkle).offset(x: 14, y: -6) }
@@ -106,7 +106,7 @@ private struct XPToast: View {
         .task {
             try? await Task.sleep(for: .milliseconds(380))
             sparkle += 1
-            Haptics.play(goals.isEmpty && !perfectDay ? .light : .success)
+            Haptics.play(goals.isEmpty && !perfectDay ? HapticMoment.xp : .goal)
             UIAccessibility.post(notification: .announcement, argument: announcement)
         }
     }
@@ -229,7 +229,7 @@ private struct StreakCard: View {
         .task {
             try? await Task.sleep(for: .milliseconds(500))
             lit = true
-            Haptics.play(.success)
+            Haptics.play(HapticMoment.goal)
         }
     }
 }
@@ -378,7 +378,8 @@ private struct RankUpMoment: View {
         .accessibilityAddTraits(.isModal)
         .task {
             UIAccessibility.post(notification: .announcement, argument: LocalizedText.text("rewards.a11y.rank \(rank)", locale: locale))
-            Haptics.play(.heavy)
+            // One pattern for the whole page: it swells with the ring and bursts with the sparks.
+            Haptics.play(HapticMoment.rankUp)
             if reduceMotion {
                 shown = true
                 ring = 1
@@ -388,7 +389,6 @@ private struct RankUpMoment: View {
             withMotion(DSMotion.draw.delay(0.15)) { ring = 1 }
             try? await Task.sleep(for: .milliseconds(800))
             burst += 1
-            Haptics.play(.success)
         }
     }
 }

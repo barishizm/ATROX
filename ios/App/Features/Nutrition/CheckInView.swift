@@ -254,7 +254,7 @@ private struct CheckInWeights: View {
                 .frame(height: 150)
                 // The labels of the axes stand side by side.
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .sensoryFeedback(.selection, trigger: nearest)
+                .haptic(.selection, trigger: nearest)
             }
         }
         .accessibilityElement(children: .ignore)

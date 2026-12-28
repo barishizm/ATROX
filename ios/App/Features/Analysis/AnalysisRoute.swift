@@ -9,4 +9,6 @@ enum AnalysisRoute: Hashable, Sendable {
     case measurements
     /// The Add Measurements form (weight, progress photos, tape).
     case addMeasurement
+    /// The best of every exercise.
+    case records
 }

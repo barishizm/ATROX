@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 
@@ -98,6 +99,7 @@ final class HistoryModel {
     func delete(_ workout: WorkoutSnapshot, title: String) async {
         do {
             try await context.editor.delete(workoutId: workout.id)
+            Haptics.play(HapticMoment.removed)
             events.undo = HistoryEvents.PendingUndo(id: workout.id, title: title)
             events.changed()
             await refresh()
@@ -111,6 +113,7 @@ final class HistoryModel {
         events.undo = nil
         do {
             try await context.editor.undoDelete(workoutId: pending.id)
+            Haptics.play(HapticMoment.restored)
             events.changed()
             await refresh()
         } catch {

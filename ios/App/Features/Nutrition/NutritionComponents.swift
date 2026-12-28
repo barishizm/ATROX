@@ -142,7 +142,7 @@ extension FoodSource {
         case .photo: "camera"
         case .text: "text.bubble"
         case .barcode: "barcode"
-        case .manual: "square.and.pencil"
+        case .manual: "fork.knife"  // typed or picked from the list: either way a food, not a form
         }
     }
 }
@@ -153,6 +153,8 @@ struct NumberField: View {
     @Binding var value: Double
     var unit: String
     var maximum: Double = 20_000
+    /// The page's own focus and this field's name in it, where `keyboardSteps` leads from field to field.
+    var focus: (page: FocusState<String?>.Binding, id: String)?
 
     @Environment(\.locale) private var locale
     @State private var text = ""
@@ -166,6 +168,7 @@ struct NumberField: View {
             HStack {
                 TextField("0", text: $text)
                     .keyboardType(.decimalPad).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing).focused($focused)
+                    .focused(focus?.page, id: focus?.id ?? "")
                     .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 90)
                     .accessibilityLabel(Text(title))
                     .onChange(of: text) { if focused { value = typed } }
@@ -179,6 +182,9 @@ struct NumberField: View {
         // Leaving the field shows what is kept: 99999 where 5000 is the most becomes 5000.
         .onChange(of: focused) { _, now in if !now { text = Self.format(value, locale: locale) } }
         .frame(minHeight: HitTarget.minimum)
+        // The whole row starts typing, not only the few points of the number.
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
     }
 
     private var typed: Double { min(max(Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0, 0), maximum) }
@@ -193,12 +199,18 @@ struct MacroLine: View {
     let protein: Double
     let carbs: Double
     let fat: Double
+    /// How much was eaten, in front of what is in it.
+    var grams: Double?
     @Environment(\.locale) private var locale
 
     var body: some View {
         // Digits must never be dropped: when the line is too narrow for the text size, the three stand under each other.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Spacing.xs) {
+                if let amount {
+                    Text(verbatim: amount)
+                    Text(verbatim: "·")
+                }
                 pair("nutrition.macro.short.protein", protein)
                 Text(verbatim: "·")
                 pair("nutrition.macro.short.carbs", carbs)
@@ -206,6 +218,7 @@ struct MacroLine: View {
                 pair("nutrition.macro.short.fat", fat)
             }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
+                if let amount { Text(verbatim: amount) }
                 pair("nutrition.macro.short.protein", protein)
                 pair("nutrition.macro.short.carbs", carbs)
                 pair("nutrition.macro.short.fat", fat)
@@ -216,9 +229,12 @@ struct MacroLine: View {
         .accessibilityLabel(Text(verbatim: spoken))
     }
 
+    private var amount: String? { grams.flatMap { $0 >= 1 ? "\(Int($0.rounded())) g" : nil } }
+
     private var spoken: String {
-        [("nutrition.macro.protein", protein), ("nutrition.macro.carbs", carbs), ("nutrition.macro.fat", fat)]
-            .map { "\(LocalizedText.string($0.0, locale: locale)) \(Int($0.1.rounded())) g" }.joined(separator: ", ")
+        let macros = [("nutrition.macro.protein", protein), ("nutrition.macro.carbs", carbs), ("nutrition.macro.fat", fat)]
+            .map { "\(LocalizedText.string($0.0, locale: locale)) \(Int($0.1.rounded())) g" }
+        return ([amount].compactMap(\.self) + macros).joined(separator: ", ")
     }
 
     private func pair(_ key: LocalizedStringKey, _ grams: Double) -> some View {

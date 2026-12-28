@@ -71,15 +71,17 @@ struct ATROXApp: App {
                 container.sync?.appBecameActive()
                 Task { await container.purchases.refresh() }
                 container.openPendingIntentLink()
+                Task { await container.saveWidgetWater() }
                 Task {
                     // At launch the first page comes first: none of this is on it, and all of it works on the same data.
                     if isLaunch { try? await Task.sleep(for: .seconds(2)) }
                     async let model: Void = container.checkModelUpdate()
                     async let widgets: Void = container.refreshWidgets()
+                    async let food: Void = container.refreshFoodWidget()
                     async let health: Void = container.importFromHealth()
                     await container.rescheduleWeeklySummary()
                     await container.rescheduleTrainingReminders()
-                    _ = await (model, widgets, health)
+                    _ = await (model, widgets, food, health)
                 }
             case .background:
                 container.sync?.appEnteredBackground()

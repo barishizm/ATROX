@@ -231,3 +231,9 @@ extension AppContainer {
         }
     }
 }
+
+/// An import the shell should open, with the file when one was shared to the app.
+struct ImportRequest: Identifiable, Equatable {
+    let id = UUID()
+    var file: URL?
+}

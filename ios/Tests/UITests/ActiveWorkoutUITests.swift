@@ -119,7 +119,9 @@ final class ActiveWorkoutUITests: XCTestCase {
         XCTAssertTrue(create.waitForExistence(timeout: 45), app.debugDescription)
         create.tap()
         let templates = app.buttons["create-template"].firstMatch
-        XCTAssertTrue(templates.waitForExistence(timeout: 5), app.debugDescription)
+        // First test of its job: on a cold runner the launch curtain was still up and took the first touch.
+        if !templates.waitForExistence(timeout: 10), create.exists { create.tap() }
+        XCTAssertTrue(templates.waitForExistence(timeout: 15), app.debugDescription)
         templates.tap()
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'template-row-'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)

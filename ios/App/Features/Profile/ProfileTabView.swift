@@ -51,6 +51,7 @@ struct ProfileTabView: View {
         case .paywall: PaywallView()
         case .editProfile: ProfileEditView(model: model)
         case .measurements: MeasurementsView(model: model)
+        case .records: RecordsView().environment(\.opensWorkoutRoutes, false)
         case .settings: SettingsView(model: model, account: account)
         case .workoutSettings: WorkoutSettingsView(model: model)
         case .coachSettings: CoachSettingsView()

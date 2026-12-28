@@ -21,6 +21,8 @@ struct RoutineDayView: View {
     @State private var renaming = false
     /// What to load next on each exercise, by routine row.
     @State private var targets: [UUID: String] = [:]
+    /// Whether the muscles of the day still rest.
+    @State private var recovery: DayRecovery?
     @State private var isStarting = false
     @State private var shift = ScrollShift()
     /// Bottom edge of the header on the screen before any scrolling: how tall the photograph is.
@@ -81,6 +83,13 @@ struct RoutineDayView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .selectionDisabled()
+            if let recovery, !recovery.tired.isEmpty, !editMode.isEditing {
+                Section { DayRecoveryNote(recovery: recovery, now: .now) }
+                    .listRowInsets(EdgeInsets(top: Spacing.sm, leading: 0, bottom: 0, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .selectionDisabled()
+            }
             Section {
                 if day.exercises.isEmpty {
                     MascotState(
@@ -115,6 +124,7 @@ struct RoutineDayView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { liveBar(day) }
         .task(id: TargetReload(day: day, data: container.dataRevision, unit: container.unitRevision)) {
             targets = await container.nextTargets(for: day)
+            recovery = await container.dayRecovery(for: day)
         }
         .toolbar { toolbar(model, day: day) }
         .sheet(isPresented: $picking) {
@@ -334,9 +344,7 @@ struct RoutineDayView: View {
         .listRowSeparator(joinsNext ? .hidden : .visible)
         .tag(exercise.id)
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { Task { await model.deleteExercise(exercise.id) } } label: {
-                Label("routine.action.delete", systemImage: "trash")
-            }
+            SwipeDeleteButton("routine.action.delete") { Task { await model.deleteExercise(exercise.id) } }
         }
         .swipeActions(edge: .leading) {
             Button { Task { await model.duplicateExercise(exercise.id) } } label: {
@@ -381,7 +389,7 @@ struct RoutineDayView: View {
     private func liveBar(_ day: RoutineDaySnapshot) -> some View {
         // While a workout runs, the bar above the tabs opens it.
         if !editMode.isEditing, !day.exercises.isEmpty, !presenter.hasActiveWorkout {
-            WorkoutActionButton("workout.start.live", systemImage: "timer", isLoading: isStarting) { startLive() }
+            WorkoutActionButton("workout.start.live", systemImage: "play.fill", isLoading: isStarting) { startLive() }
             .accessibilityIdentifier("routine-day-live")
             .pinnedAction()
         }

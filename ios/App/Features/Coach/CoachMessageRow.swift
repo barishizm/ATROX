@@ -145,6 +145,7 @@ struct CoachMessageRow: View {
                 id: "coach-copy"
             ) {
                 UIPasteboard.general.string = message.text
+                Haptics.play(.success)
                 copied = true
                 Task {
                     try? await Task.sleep(for: .seconds(1.5))

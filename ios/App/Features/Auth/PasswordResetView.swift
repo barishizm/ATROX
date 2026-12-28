@@ -26,6 +26,7 @@ struct PasswordResetView: View {
         .onAppear {
             model.clearError()
             model.resetPasswordResetState()
+            if !canSubmit { focus = .email }
         }
     }
 

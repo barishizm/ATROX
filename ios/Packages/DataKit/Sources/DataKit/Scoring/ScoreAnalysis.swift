@@ -27,6 +27,14 @@ public struct MuscleRoles: Sendable, Equatable {
         self.primary = primary
         self.secondary = secondary
     }
+
+    /// What one set counts for each muscle: 1 as a primary, 0.5 as a secondary one; listed as both, it is primary.
+    var weights: [String: Double] {
+        var out: [String: Double] = [:]
+        for muscle in secondary { out[muscle] = MuscleVolume.secondaryWeight }
+        for muscle in primary { out[muscle] = MuscleVolume.primaryWeight }
+        return out
+    }
 }
 
 /// Weekly volume rule (docs/ANTRENMAN-MANTIGI.md): a set counts 1 for each primary muscle and 0.5 for each secondary

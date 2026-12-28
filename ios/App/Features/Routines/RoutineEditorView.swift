@@ -208,9 +208,7 @@ struct RoutineEditorView: View {
                 }
                 .accessibilityIdentifier("routine-day-\(day.name)")
                 .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) { Task { await model.deleteDay(day.id) } } label: {
-                        Label("routine.action.delete", systemImage: "trash")
-                    }
+                    SwipeDeleteButton("routine.action.delete") { Task { await model.deleteDay(day.id) } }
                 }
                 .swipeActions(edge: .leading) {
                     Button { Task { await model.duplicateDay(day.id, name: "\(day.name) 2") } } label: {

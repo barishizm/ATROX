@@ -37,6 +37,7 @@ struct PlateCalculatorView: View {
                     Stepper(value: $target, in: 0...1000, step: step) {
                         Text(verbatim: "\(Self.format(target, locale: locale)) \(unit.symbol)").font(DSFont.numericMedium).monospacedDigit()
                     }
+                    .haptic(.selection, trigger: target)
                     .accessibilityIdentifier("plates-target")
                 }
                 Section("plates.bar") {

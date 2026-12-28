@@ -383,6 +383,6 @@ struct FirstScoreRevealView: View {
     private func show(_ next: Stage) {
         guard next.rawValue > stage.rawValue else { return }
         withMotion(next == .named ? DSMotion.celebrate : DSMotion.state) { stage = next }
-        if next == .named { Haptics.play(.success) }
+        if next == .counting { Haptics.play(HapticMoment.countUp) } else if next == .named { Haptics.play(HapticMoment.reveal) }
     }
 }

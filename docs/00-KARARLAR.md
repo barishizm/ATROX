@@ -69,6 +69,7 @@ Antrenman kaydı asla ücretli olmaz. Pro, hesap açmadan da alınabilir; sonrad
 | Gelişim tahmini ve plato analizi | Kilitli (çizgi ve eğilim açık) | Açık |
 | İçgörü geçmişi | Son 14 gün | Tamamı |
 | Referans grupları | Salon | Salon + genel nüfus + yarışmacı |
+| Kas toparlanması | Hangi kas dinleniyor, figür ve günün notu | Ayrıca ne zaman hazır olduğu |
 | Hareket hedefi | En çok 3 hedef ve ilerleme | Ayrıca tahmini tarih |
 | Ay ve yıl özeti | Tam | Tam |
 | Paylaşım kartları | Fotoğraf ve Gece stilleri | Ayrıca Kaslar ve Saydam |

@@ -12,6 +12,7 @@ struct RestNext: Equatable {
     /// 2 of 4.
     let number: Int
     let count: Int
+    var isWarmup = false
     /// What to load, for lifts on a bar with two sides.
     let load: Load?
 
@@ -31,7 +32,8 @@ extension ActiveWorkoutModel {
 
     func restNext(defaults: UserDefaults) -> RestNext? {
         guard let id = currentSetId, let input = session.set(id)?.input, let card = cards.first(where: { $0.rows.contains { $0.id == id } }),
-              let index = card.rows.firstIndex(where: { $0.id == id }) else { return nil }
+              let sets = session.exercise(card.id)?.sets else { return nil }
+        let place = WorkoutActivityMapper.place(of: id, in: sets)
         let item = item(of: card.ref)
         var load: RestNext.Load?
         if let item, input.weightKg > 0,
@@ -46,8 +48,8 @@ extension ActiveWorkoutModel {
             }
         }
         return RestNext(
-            name: card.name, thumbnail: item?.thumbnailName, target: input.hasWork ? targetText(input) : nil, number: index + 1,
-            count: card.rows.count, load: load
+            name: card.name, thumbnail: item?.thumbnailName, target: input.hasWork && !lacksWeight(id) ? targetText(input) : nil, number: place.number,
+            count: place.count, isWarmup: input.setType == .warmup, load: load
         )
     }
 }
@@ -139,7 +141,8 @@ struct RestStage: View {
                 HStack(spacing: Spacing.md) {
                     ExerciseThumbnail(fileName: next.thumbnail, size: 60)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text("workout.rest.next.set \(next.number) \(next.count)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        Text(next.isWarmup ? "workout.rest.next.warmup \(next.number) \(next.count)" : "workout.rest.next.set \(next.number) \(next.count)")
+                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         Text(verbatim: next.name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary).lineLimit(4)
                     }
                     Spacer(minLength: 0)

@@ -51,8 +51,8 @@ struct ShareCardSheet: View {
             .task { if let name = UserDefaults.standard.string(forKey: "debug-style") { page = ShareCardStyle(rawValue: name) } }
             #endif
             .onChange(of: page) { _, style in if let style { options.style = style } }
-            .sensoryFeedback(.selection, trigger: options.style)
-            .sensoryFeedback(.success, trigger: copied)
+            .haptic(.selection, trigger: options.style)
+            .haptic(.success, trigger: copied)
         }
         .sheet(isPresented: $showsPaywall) { PaywallSheet(feature: .advancedShareCards) }
         .accessibilityIdentifier("share-sheet")

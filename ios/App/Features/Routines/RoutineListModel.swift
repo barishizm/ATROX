@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 
@@ -76,6 +77,7 @@ final class RoutineListModel {
         do {
             let planBefore = plan.snapshot
             try await repository.delete(id: id)
+            Haptics.play(HapticMoment.removed)
             lastDeleted = snapshot
             planBeforeDelete = planBefore
             await load()
@@ -89,6 +91,7 @@ final class RoutineListModel {
         lastDeleted = nil
         do {
             try await repository.restore(snapshot)
+            Haptics.play(HapticMoment.restored)
             await load()
             if let planBefore = planBeforeDelete {
                 plan.restore(

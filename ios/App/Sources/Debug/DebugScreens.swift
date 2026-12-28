@@ -88,7 +88,9 @@ struct DebugScreens {
         let page = name.split(separator: "/").dropFirst().first.map(String.init)
         switch name.split(separator: "/").first {
         case "workout": await openWorkout(page)
-        case "analysis": openAnalysis(page)
+        case "analysis":
+            if page == "tired" { await trainNow() }
+            openAnalysis(page)
         case "profile": openProfile(page)
         case "recap": await openRecap(page)
         case "sheet": await openSheet(page)
@@ -116,7 +118,7 @@ struct DebugScreens {
         // These open without any training too: the empty state of each page.
         let routes: [String: WorkoutRoute] = [
             "library": .exerciseLibrary, "exercise": .exerciseDetail(id: Self.bench), "exercise-history": .exerciseHistory(id: Self.bench),
-            "create": .create, "templates": .templates, "history": .history, "weekly": .weeklySummary, "cardio": .cardio,
+            "create": .create, "templates": .templates, "history": .history, "weekly": .weeklySummary, "cardio": .cardio, "records": .records,
         ]
         if let page, let route = routes[page] { return workout.push(route) }
         guard let routine = await firstRoutine() else { return }
@@ -141,8 +143,16 @@ struct DebugScreens {
                 if DebugShowcase.isOn { await declinePrimer() }
             }
         case "summary", "summary-share": await finishWorkout(routine: routine)
-        default: break
+        default: await openTired(page, routine: routine)
         }
+    }
+
+    /// Right after a workout: the Today page, or the page of the day that was just trained.
+    @MainActor
+    private func openTired(_ page: String?, routine: RoutineSnapshot) async {
+        guard let page, page.hasPrefix("tired") else { return }
+        await trainNow()
+        if page == "tired-day", let day = routine.days.first { workout.push(.routineDay(routineId: routine.id, dayId: day.id)) }
     }
 
     /// Two sets done and the rest running, with the weights the history suggests.
@@ -216,6 +226,7 @@ struct DebugScreens {
         case "paywall-coach": AnyView(PaywallSheet(feature: .coachUnlimited))
         case "paywall-food": AnyView(PaywallSheet(feature: .foodAnalysisUnlimited))
         case "import": AnyView(ImportView(file: nil))
+        case "compare": AnyView(DebugPhotos.comparison)
         default: nil
         }
         guard let view else { return }
@@ -263,6 +274,15 @@ struct DebugScreens {
         await presenter.finished(result, model: model, container: container)
     }
 
+    /// A workout just done and its summary closed: the muscles it trained are resting.
+    @MainActor
+    private func trainNow() async {
+        guard let routine = await firstRoutine() else { return }
+        await finishWorkout(routine: routine)
+        presenter.summaryDone()
+        presenter.ended()
+    }
+
     @MainActor
     private func openAnalysis(_ page: String?) {
         switch page {
@@ -270,6 +290,8 @@ struct DebugScreens {
         case "score": analysis.push(.exerciseScore(catalogId: Self.bench))
         case "measurements": analysis.push(.measurements)
         case "add-measurement": analysis.push(.addMeasurement)
+        case "recovery", "tired": container.requestedLens = .recovery
+        case "photos": Task { await DebugPhotos.fill(container) }
         case "exercise": analysis.push(.exerciseDetail(catalogId: Self.bench))
         // A muscle by its catalogue name, e.g. `analysis/neck`.
         default: if let page, Muscle(rawValue: page) != nil { analysis.push(.muscle(page)) }

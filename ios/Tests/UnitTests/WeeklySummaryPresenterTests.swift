@@ -49,6 +49,13 @@ import Testing
         #expect(cards[0].title == "Yeniden başla")
     }
 
+    @Test func someoneWhoNeverTrainedIsNotToldToStartAgain() {
+        let cards = WeeklySummaryPresenter.cards(
+            for: summary(workouts: 0, records: 0), names: names, locale: tr, insight: nil, hasTrained: false)
+        #expect(cards.map(\.kind) == [.restart])
+        #expect(cards[0].title == "İlk antrenmanın")
+    }
+
     @Test func theCoachCardAppearsOnlyWhileLoadingOrWithAComment() {
         let loading = WeeklySummaryPresenter.cards(for: summary(), names: names, locale: en, insight: nil, coach: .loading)
         #expect(loading.last?.kind == .coach && loading.last?.isLoading == true && loading.last?.lines.isEmpty == true)

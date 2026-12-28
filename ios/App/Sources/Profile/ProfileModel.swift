@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Observation
 import UIKit
@@ -207,6 +208,8 @@ final class ProfileModel {
         isHealthConnected = healthConnection.isConnected(userId: userId)
         guard let fresh = try? await measurementRepository.all(userId: userId) else { return }
         measurements = fresh
+        // Photos taken on the other tab's form belong to these weigh-ins too.
+        photoIndex = photos.index(userId: userId)
     }
 
     func deleteMeasurement(id: UUID) async {
@@ -216,7 +219,9 @@ final class ProfileModel {
             photoIndex = photos.index(userId: userId)
             measurements = try await measurementRepository.all(userId: userId)
         }
-        if didDelete { onBodyChanged?() }
+        guard didDelete else { return }
+        Haptics.play(HapticMoment.removed)
+        onBodyChanged?()
     }
 
     // MARK: Settings

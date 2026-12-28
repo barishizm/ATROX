@@ -107,6 +107,16 @@ import Testing
         #expect(ProgressionChange.between(frozen, going).streakExtendedTo == 3)
     }
 
+    @Test func foodAloneDoesNotHaveTheFreezesTwice() {
+        let late = calendar.date(byAdding: .day, value: 20, to: now)!
+        func snapshot(lastFood days: Int) -> ProgressionSnapshot {
+            let foods = [days + 1, days].map { calendar.date(byAdding: .day, value: -$0, to: late)! }
+            return Progression.snapshot(ActivityHistory(foods: foods), waterGoalMl: 2000, now: late, calendar: calendar)
+        }
+        #expect(snapshot(lastFood: 5).streak == 2 && snapshot(lastFood: 5).freezesLeft == 0)
+        #expect(snapshot(lastFood: 6).streak == 0, "the fifth missed day of a month ends it")
+    }
+
     @Test func theStreakIsNeverShorterThanTheOneOfFood() {
         let late = calendar.date(byAdding: .day, value: 20, to: now)!
         func daysBefore(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: late)! }

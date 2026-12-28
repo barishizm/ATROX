@@ -29,7 +29,7 @@ struct CardioHistoryView: View {
                         }
                         .buttonStyle(.plain)
                         .swipeActions {
-                            Button("history.delete", role: .destructive) {
+                            SwipeDeleteButton("history.delete") {
                                 Task { if await !center.delete(session.id) { failed = true } }
                             }
                         }

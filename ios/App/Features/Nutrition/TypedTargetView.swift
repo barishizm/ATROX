@@ -17,6 +17,7 @@ struct TypedTargetView: View {
     @State private var fat: Double
     @State private var saving = false
     @State private var failed = false
+    @FocusState private var focus: String?
 
     /// Opens on the numbers in use, or on the calculated ones.
     init(
@@ -51,7 +52,7 @@ struct TypedTargetView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    Card { NumberField(title: "nutrition.manual.calories", value: $calories, unit: "kcal", maximum: 10_000) }
+                    Card { NumberField(title: "nutrition.manual.calories", value: $calories, unit: "kcal", maximum: 10_000, focus: ($focus, "calories")) }
                     if isTooLow {
                         Label {
                             Text(floorReason)
@@ -64,9 +65,9 @@ struct TypedTargetView: View {
                     }
                     Card {
                         VStack {
-                            NumberField(title: "nutrition.macro.protein", value: $protein, unit: "g", maximum: 1000)
-                            NumberField(title: "nutrition.macro.carbs", value: $carbs, unit: "g", maximum: 2000)
-                            NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 1000)
+                            NumberField(title: "nutrition.macro.protein", value: $protein, unit: "g", maximum: 1000, focus: ($focus, "protein"))
+                            NumberField(title: "nutrition.macro.carbs", value: $carbs, unit: "g", maximum: 2000, focus: ($focus, "carbs"))
+                            NumberField(title: "nutrition.macro.fat", value: $fat, unit: "g", maximum: 1000, focus: ($focus, "fat"))
                         }
                     }
                     AdaptiveRow(alignment: .center, spacing: Spacing.xs) {
@@ -87,6 +88,7 @@ struct TypedTargetView: View {
             .background(DSColor.background.ignoresSafeArea())
             .navigationTitle("nutrition.target.title")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardSteps(["calories", "protein", "carbs", "fat"], focus: $focus)
             .toolbar {
                 DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
             }

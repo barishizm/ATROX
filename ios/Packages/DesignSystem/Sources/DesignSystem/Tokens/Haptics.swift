@@ -38,6 +38,7 @@ public enum Haptics {
     }
 
     public static func play(_ kind: Kind) {
+        guard isEnabled() else { return }
         #if canImport(UIKit) && !os(visionOS)
         switch kind {
         case .light, .medium, .heavy: impacts[kind]?.impactOccurred()

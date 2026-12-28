@@ -309,7 +309,7 @@ final class ActiveWorkoutModel {
     private var nextUp: (name: String, target: String?)? {
         guard let next = order?.current, let input = session.set(next)?.input,
               let exercise = session.workout?.exercises.first(where: { $0.sets.contains { $0.id == next } }) else { return nil }
-        return (name(of: exercise.ref), input.hasWork ? targetText(input) : nil)
+        return (name(of: exercise.ref), input.hasWork && !lacksWeight(next) ? targetText(input) : nil)
     }
 
     /// "Bench Press, 80 kg × 8": what the notification says to do next.
@@ -339,7 +339,7 @@ final class ActiveWorkoutModel {
         return exercise.flatMap { item(of: $0.ref)?.loadConvention }.map { $0 != "bodyweight_plus" } ?? false
     }
 
-    private func lacksWeight(_ setId: UUID) -> Bool {
+    func lacksWeight(_ setId: UUID) -> Bool {
         session.set(setId)?.input.weightKg == 0 && isLoaded(setId) && !seenWeight.contains(setId)
     }
 
@@ -474,6 +474,7 @@ final class ActiveWorkoutModel {
         let name = session.workout?.exercises.first { $0.sets.contains { $0.id == setId } }.map { self.name(of: $0.ref) }
         await run {
             try await self.session.removeSet(setId)
+            Haptics.play(HapticMoment.removed)
             self.undo = Undo(kind: .set(setId), exerciseName: name ?? "")
         }
     }
@@ -500,6 +501,7 @@ final class ActiveWorkoutModel {
         let name = session.exercise(exerciseId).map { self.name(of: $0.ref) } ?? ""
         await run {
             try await self.session.removeExercise(exerciseId)
+            Haptics.play(HapticMoment.removed)
             self.undo = Undo(kind: .exercise(exerciseId, replacement: nil), exerciseName: name)
         }
     }

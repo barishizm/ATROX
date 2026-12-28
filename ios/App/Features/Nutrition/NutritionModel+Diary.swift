@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 
 /// Water logs, notes, fasting and weight of the nutrition diary.
@@ -70,6 +71,7 @@ extension NutritionModel {
     func removeWater() async {
         guard let last = logs(.water).max(by: { $0.createdAt < $1.createdAt }) else { return }
         await deleteLog(id: last.id)
+        Haptics.play(HapticMoment.removed)
         await health?.deleteWater(id: last.id)
     }
 

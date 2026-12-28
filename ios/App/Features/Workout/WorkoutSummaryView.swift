@@ -94,7 +94,7 @@ struct WorkoutSummaryView: View {
     private func celebrate() async {
         try? await Task.sleep(for: .milliseconds(1_250))
         guard !Task.isCancelled else { return }
-        Haptics.play(.success)
+        Haptics.play(HapticMoment.reveal)
         if !model.recordRows.isEmpty { burst += 1 }
     }
 

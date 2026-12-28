@@ -16,6 +16,8 @@ enum ProFeature: String, CaseIterable, Sendable {
     case allReferenceGroups
     /// Advanced share cards.
     case advancedShareCards
+    /// When each resting muscle is ready again; which ones rest is free.
+    case recoveryTimes
     /// More than the free daily meal analyses (the server counts them).
     case foodAnalysisUnlimited
 }

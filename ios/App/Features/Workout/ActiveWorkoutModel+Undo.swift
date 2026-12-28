@@ -34,6 +34,7 @@ extension ActiveWorkoutModel {
             case .set(let id): try await self.session.restoreSet(id)
             case .exercise(let id, let replacement): try await self.session.restoreExercise(id, replacement: replacement)
             }
+            Haptics.play(HapticMoment.restored)
         }
     }
 }

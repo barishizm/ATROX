@@ -19,10 +19,24 @@ struct AfterWorkout: Equatable {
         var progress: Double { target > 0 ? min(Double(eaten) / Double(target), 1) : 0 }
     }
 
+    /// The muscles this workout sends to rest, and when the last of them is ready.
+    struct Rest: Equatable {
+        let muscles: [Muscle]
+        let readyAt: Date
+    }
+
     var next: Next?
+    var rest: Rest?
     var protein: Protein?
 
-    var isEmpty: Bool { next == nil && protein == nil }
+    var isEmpty: Bool { next == nil && rest == nil && protein == nil }
+
+    /// Of everything that rests now, what this workout trained: its rest is counted from the end of the workout.
+    static func rest(_ report: RecoveryReport, endedAt: Date, now: Date) -> Rest? {
+        let names = report.resting(at: now).filter { report.muscles[$0]?.trainedAt == min(endedAt, now) }
+        guard let readyAt = report.readyAt(names, now: now) else { return nil }
+        return Rest(muscles: names.compactMap(Muscle.init(rawValue:)), readyAt: readyAt)
+    }
 
     /// - Parameters:
     ///   - week: `Calendar` weekday (1 = Sunday) → program day.
@@ -65,6 +79,10 @@ extension AppContainer {
             today: workout.startedAt, now: now, calendar: calendar,
             pictures: await dayPictures(items: exerciseItems())
         )
+        if let endedAt = workout.endedAt {
+            let report = await TrainingStats(modelContainer: modelContainer, clock: { now }).recovery(userId: workout.userId)
+            result.rest = AfterWorkout.rest(report, endedAt: endedAt, now: now)
+        }
         let food = SwiftDataNutritionRepository(modelContainer: modelContainer)
         let start = calendar.startOfDay(for: now)
         if let target = try? await food.target(userId: workout.userId)?.values.proteinG, target > 0,
@@ -87,6 +105,7 @@ struct WorkoutNextSection: View {
         VStack(alignment: .leading, spacing: Spacing.sm + 4) {
             WorkoutSectionTitle("summary.next")
             if let next = after.next { workout(next) }
+            if let rest = after.rest { resting(rest) }
             if let protein = after.protein { food(protein) }
         }
         .onScrollVisibilityChange(threshold: 0.3) { if $0 { isRevealed = true } }
@@ -114,6 +133,22 @@ struct WorkoutNextSection: View {
         .clipShape(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("summary-next-workout")
+    }
+
+    private func resting(_ rest: AfterWorkout.Rest) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.sm) {
+                    Text("summary.rest.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    Spacer(minLength: Spacing.sm)
+                    ReadyTime(date: rest.readyAt, now: .now)
+                }
+                Text(verbatim: Array(rest.muscles.prefix(4)).phrase(locale: locale)).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("summary-rest")
     }
 
     private func when(_ date: Date?) -> String {

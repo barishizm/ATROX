@@ -147,7 +147,7 @@ struct CapsulePicker<Item: Hashable & Identifiable>: View {
         }
         .padding(Spacing.xxs)
         .dsSurface(DSButtonShape())
-        .sensoryFeedback(.selection, trigger: selection)
+        .haptic(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
     }
 }

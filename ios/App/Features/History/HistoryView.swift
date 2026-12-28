@@ -11,6 +11,7 @@ struct HistoryView: View {
     @State private var unavailable = false
     @State private var items: [String: ExerciseListItem] = [:]
     @State private var dayPictures: [UUID: TrainingArt] = [:]
+    @State private var newRecords: Int?
 
     var body: some View {
         Group {
@@ -41,6 +42,7 @@ struct HistoryView: View {
         items = await container.exerciseItems()
         dayPictures = await container.dayPictures(items: items)
         await created.load()
+        newRecords = await container.newRecordCount()
     }
 
     @ViewBuilder
@@ -51,6 +53,23 @@ struct HistoryView: View {
                 .listRowInsets(EdgeInsets())
             if !container.cardio.sessions.isEmpty {
                 Section { CardioMonthRow(month: model.month, calendar: model.calendar) }.workoutListRow()
+            }
+            if let newRecords {
+                Section {
+                    NavigationLink(value: WorkoutRoute.records) {
+                        HStack(spacing: Spacing.sm + 4) {
+                            Image(systemName: "trophy.fill").font(DSFont.icon(.regular)).foregroundStyle(DSColor.highlight)
+                                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                                .background(DSColor.surfaceOverlay, in: Circle()).accessibilityHidden(true)
+                            Text("records.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if newRecords > 0 { Text("records.newCount \(newRecords)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    .accessibilityIdentifier("history-records")
+                }
+                .workoutListRow()
             }
             if model.workouts.isEmpty, model.didLoad {
                 Section {
@@ -63,7 +82,7 @@ struct HistoryView: View {
                         NavigationLink(value: WorkoutRoute.workoutDetail(id: workout.id)) { row(workout, model: model) }
                             .task { await model.loadMoreIfNeeded(current: workout) }
                             .swipeActions {
-                                Button("history.delete", role: .destructive) {
+                                SwipeDeleteButton("history.delete") {
                                     Task { await model.delete(workout, title: model.context.title(of: workout)) }
                                 }
                             }
@@ -80,7 +99,11 @@ struct HistoryView: View {
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .overlay(alignment: .bottom) { undoBanner(model) }
-        .task(id: container.historyEvents.version) { if model.didLoad { await model.refresh() } }
+        .task(id: container.historyEvents.version) {
+            guard model.didLoad else { return }
+            await model.refresh()
+            newRecords = await container.newRecordCount()
+        }
         .accessibilityIdentifier("history-list")
     }
 
@@ -115,7 +138,7 @@ struct HistoryView: View {
     private func monthTotals(_ model: HistoryModel) -> some View {
         let summary = model.monthSummary
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.md))
         return layout {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))

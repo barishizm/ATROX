@@ -246,6 +246,10 @@ import Testing
     @Test func theRestBarSaysWhatComesNext() async throws {
         let blank = try await makeModel()
         #expect(blank.upNextText == "Next: Bench Press")
+        // Repetitions from the program but no weight yet: "× 8" alone says nothing.
+        let planned = try #require(blank.cards.first?.rows.first?.id)
+        try await blank.session.setReps(planned, reps: 8)
+        #expect(blank.upNextText == "Next: Bench Press")
         let model = try await makeModel(reps: 8)
         let ids = try #require(model.cards.first?.rows).map(\.id)
         try await model.session.editSet(ids[1]) { $0.weightKg = 60 }

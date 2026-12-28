@@ -6,7 +6,7 @@ import Foundation
 enum RestCue {
     @MainActor
     static func play() {
-        Haptics.play(.success)
+        Haptics.play(HapticMoment.restOver)
         AudioServicesPlaySystemSound(1007)
     }
 }

@@ -230,7 +230,7 @@ struct WorkoutRootView: View {
                             onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
                         )
                     } else if isUnplanned {
-                        HeroWords(title: "workout.pick.title", message: "workout.pick.message")
+                        HeroWords(title: "workout.pick.title")
                     } else {
                         RestDayHeadline(date: selected.date, next: week.nextPlanned(after: selected.weekday), onNext: pick)
                     }
@@ -242,6 +242,15 @@ struct WorkoutRootView: View {
             if let selected {
                 WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
                 if let streak = today?.facts?.streak, streak.restedLastWeek { RestWeekNote(weeks: streak.weeks).padding(.horizontal, Spacing.md) }
+                if let hero, selected.isToday, !selected.trained, let rest = today?.recovery(for: hero.day, in: model.routines) {
+                    DayRecoveryNote(
+                        recovery: rest, now: .now, saysReady: true,
+                        onAlternative: { router.push(.routineDay(routineId: $0.routineId, dayId: $0.dayId)) }, onOpen: openRecovery
+                    )
+                    .padding(.horizontal, Spacing.md)
+                    .id(hero.day.id)
+                    .transition(.opacity)
+                }
                 if let hero, !hero.day.exercises.isEmpty {
                     DayExercises(routine: hero.routine, day: hero.day, names: today?.names ?? [:], items: items, targets: targets)
                         .padding(.horizontal, Spacing.md)
@@ -259,6 +268,11 @@ struct WorkoutRootView: View {
             GoalsSection().padding(.horizontal, Spacing.md)
             scoreCard
         }
+    }
+
+    private func openRecovery() {
+        container.requestedLens = .recovery
+        container.requestedTab = .analysis
     }
 
     private func pick(_ day: WorkoutWeek.Day) {
@@ -360,6 +374,7 @@ struct WorkoutRootView: View {
             Button(role: .destructive) { Task { await model.delete(routine.id) } } label: {
                 Label("routine.action.delete", systemImage: "trash")
             }
+            .tint(DSColor.error)
         } label: {
             MenuGlyph()
         }

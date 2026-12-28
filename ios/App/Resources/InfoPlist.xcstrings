@@ -12,7 +12,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX, profilini doldurmak için Apple Sağlık'tan boy, kilo, doğum tarihi ve cinsiyetini, kilonu güncel tutmak için de tartı ölçümlerini okur. Hesabın varsa bunlar elle girdiklerin gibi hesabına kaydedilir; güç skorlarını hesaplamak ve açtıysan AI Koç'a bilgi vermek için kullanılır. Yemeklerinin yanında gösterilen aktif kalori cihazında kalır. Hiçbiri reklam için kullanılmaz ve satılmaz."
+            "value" : "ATROX, profilini doldurmak için Apple Sağlık’tan boy, kilo, doğum tarihi ve cinsiyetini, kilonu güncel tutmak için de tartı ölçümlerini okur. Hesabın varsa bunlar elle girdiklerin gibi hesabına kaydedilir; güç skorlarını hesaplamak ve açtıysan AI Koç’a bilgi vermek için kullanılır. Yemeklerinin yanında gösterilen aktif kalori cihazında kalır. Hiçbiri reklam için kullanılmaz ve satılmaz."
           }
         }
       }
@@ -29,7 +29,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX, tartı ölçümlerini, antrenmanlarını ve kaydettiğin suyu Apple Sağlık'a kaydeder."
+            "value" : "ATROX, tartı ölçümlerini, antrenmanlarını ve kaydettiğin suyu Apple Sağlık’a kaydeder."
           }
         }
       }
@@ -95,7 +95,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ATROX, Görüntüyü Kaydet'i seçtiğinde paylaşım kartını fotoğraf arşivine kaydeder."
+            "value" : "ATROX, Görüntüyü Kaydet’i seçtiğinde paylaşım kartını fotoğraf arşivine kaydeder."
           }
         }
       }

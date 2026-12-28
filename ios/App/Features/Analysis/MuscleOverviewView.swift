@@ -13,21 +13,73 @@ struct MuscleOverviewView: View {
     var onOverall: () -> Void = {}
     var onIdealPath: () -> Void = {}
     var onHowItWorks: () -> Void = {}
+    @Binding var lens: MuscleLens
     @Environment(\.locale) private var locale
     @State private var selected: Muscle?
 
     var body: some View {
+        let now = Date()
         PagePair {
-            if let overall = model.overall { overallRow(overall) }
-            figureSection
-            if let reason = model.unavailable { notice(reason) }
-            legend
-            focusLine
+            if lens == .recovery { if model.recovery.hasTraining { readyRow(now) } } else if let overall = model.overall { overallRow(overall) }
+            lensSwitch
+            figureSection(now)
+            if lens == .strength {
+                if let reason = model.unavailable { notice(reason) }
+                legend
+                focusLine
+            }
         } second: {
-            if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
-            musclesSection
-            howItWorksLink
+            if lens == .strength {
+                if let bodyModel { BodyOverviewSection(model: bodyModel, onIdealPath: onIdealPath) }
+                musclesSection
+                howItWorksLink
+            } else {
+                RecoverySection(report: model.recovery, now: now)
+            }
         }
+    }
+
+    // MARK: Lens
+
+    private var lensSwitch: some View {
+        HStack(spacing: Spacing.sm) {
+            ForEach(MuscleLens.allCases) { item in
+                Button {
+                    guard lens != item else { return }
+                    Haptics.play(.selection)
+                    withMotion(DSMotion.move) {
+                        lens = item
+                        selected = nil
+                    }
+                } label: {
+                    Text(item.titleKey).font(DSFont.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal, Spacing.md)
+                        .frame(minHeight: HitTarget.minimum)
+                        .dsGlassChip(isOn: lens == item)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(lens == item ? .isSelected : [])
+                .accessibilityIdentifier("muscle-lens-\(item.rawValue)")
+            }
+        }
+        .dsGlassGroup()
+    }
+
+    /// How many muscles could be trained now, in the place of the score.
+    private func readyRow(_ now: Date) -> some View {
+        let resting = model.recovery.resting(at: now).count
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text("recovery.headline").font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm + 4) {
+                Text(verbatim: "\(Muscle.allCases.count - resting)")
+                    .dsHero(.stage).foregroundStyle(DSColor.textPrimary).contentTransition(.numericText())
+                Text(verbatim: "/ \(Muscle.allCases.count)").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
+            }
+            .padding(.vertical, -Spacing.sm)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recovery-headline")
     }
 
     // MARK: Overall
@@ -62,19 +114,41 @@ struct MuscleOverviewView: View {
 
     // MARK: Figure
 
-    private var figureSection: some View {
-        VStack(spacing: Spacing.md) {
-            AnatomyFigureView(levels: model.levels, selected: selected) { muscle in
-                Haptics.play(.light)
-                withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
+    private func figureSection(_ now: Date) -> some View {
+        func pick(_ muscle: Muscle) {
+            Haptics.play(.light)
+            withMotion(DSMotion.move) { selected = selected == muscle ? nil : muscle }
+        }
+        return VStack(spacing: Spacing.md) {
+            Group {
+                if lens == .recovery {
+                    AnatomyFigureView(intensities: model.recovery.intensities(at: now), selected: selected, onSelect: pick)
+                } else {
+                    AnatomyFigureView(levels: model.levels, selected: selected, onSelect: pick)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
             .background { StageLight() }
             if let selected, let row = model.row(for: selected) {
-                Card { selection(row) }.transition(.opacity)
+                Card { if lens == .recovery { rest(of: row.muscle, now: now) } else { selection(row) } }.transition(.opacity)
             }
         }
         .screenIdentifier("muscle-map")
+    }
+
+    private func rest(of muscle: Muscle, now: Date) -> some View {
+        let recovery = model.recovery.muscles[muscle.rawValue]
+        let state = recovery?.state(at: now) ?? .ready
+        return HStack(spacing: Spacing.md) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: muscle.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                if model.recovery.hasTraining { Text(state.titleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary) }
+            }
+            Spacer(minLength: Spacing.sm)
+            if let recovery, state != .ready { ReadyTime(date: recovery.readyAt, now: now) }
+        }
+        .frame(minHeight: HitTarget.minimum)
+        .accessibilityIdentifier("recovery-selection")
     }
 
     /// The picked muscle: name and group, its figure and change, and the one way into its page.

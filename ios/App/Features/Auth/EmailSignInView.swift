@@ -39,7 +39,11 @@ struct EmailSignInView: View {
                 .accessibilityIdentifier("auth-submit")
         }
         .disabled(model.busy == .email)
-        .onAppear { model.clearError() }
+        .onAppear {
+            model.clearError()
+            // The keyboard is up at once, on the first thing still missing.
+            if password.isEmpty { focus = AuthValidation.isValidEmail(email) ? .password : .email }
+        }
     }
 
     private func submit() {

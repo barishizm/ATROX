@@ -96,6 +96,7 @@ struct ExerciseDetailView: View {
                     Menu {
                         Button("exercise.detail.edit", systemImage: "pencil") { Task { await startEditing(model) } }
                         Button("exercise.detail.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                            .tint(DSColor.error)
                     } label: {
                         MenuGlyph().foregroundStyle(hasPhotoBehindBars ? .white : DSColor.accent)
                     }

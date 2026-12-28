@@ -135,7 +135,7 @@ struct NutritionTabPicker: View {
         }
         .padding(Self.trackInset)
         .dsSurface(DSButtonShape())
-        .sensoryFeedback(.selection, trigger: selection)
+        .haptic(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nutrition-tabs")
     }
@@ -205,21 +205,26 @@ struct NutritionCalendarSheet: View {
 
     var body: some View {
         NavigationStack {
-            DatePicker("nutrition.calendar.open", selection: $selection, in: ...Date(), displayedComponents: .date)
-                .environment(\.calendar, WeekPeriod.mondayCalendar(.current))
-                .datePickerStyle(.graphical)
-                .padding(Spacing.md)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .background(DSColor.sheet.ignoresSafeArea())
-                .navigationTitle("nutrition.calendar.open")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    DSToolbarItem(placement: .confirmationAction, role: .primary) {
-                        Button("nutrition.calendar.done") { onSelect(selection); dismiss() }
-                    }
-                    DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+            ScrollView {
+                // The week starts where the phone's region starts it. With another first day the picker of iOS 26 took a tap
+                // on a Sunday for the Monday before it, and the food was logged on the wrong day.
+                DatePicker("nutrition.calendar.open", selection: $selection, in: ...Date(), displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    // At its own height: in less room it moved up and down with every tap.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.md)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .background(DSColor.sheet.ignoresSafeArea())
+            .navigationTitle("nutrition.calendar.open")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                DSToolbarItem(placement: .confirmationAction, role: .primary) {
+                    Button("nutrition.calendar.done") { onSelect(selection); dismiss() }
                 }
+                DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
+            }
         }
-        .flatSheet([.medium])
+        .flatSheet([.height(440), .large])
     }
 }

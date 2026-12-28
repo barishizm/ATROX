@@ -108,8 +108,8 @@ struct AddSetSheet: View {
             HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
                 field("addset.weight", text: $weightText, keyboard: .decimalPad, which: .weight)
                 Text(verbatim: model.context.unit.symbol).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary)
             }
-            Text(verbatim: "×").font(DSFont.body).foregroundStyle(DSColor.textSecondary).padding(.bottom, Spacing.sm)
             field(isTimed ? "workout.field.seconds" : "addset.reps", text: $repsText, keyboard: .numberPad, which: .reps)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -276,7 +276,7 @@ private struct RirSlider: View {
             })
         }
         .frame(height: 70)
-        .sensoryFeedback(.selection, trigger: value)
+        .haptic(.selection, trigger: value)
         .accessibilityElement()
         .accessibilityLabel(Text("addset.rir"))
         .accessibilityValue(Text(verbatim: Self.label(value)))

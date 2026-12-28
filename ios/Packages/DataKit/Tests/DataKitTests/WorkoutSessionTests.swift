@@ -236,6 +236,20 @@ private func done(_ kg: Double, _ reps: Int, type: SetType = .working) -> SetInp
         #expect(session.set(sets[2].id)?.input == SetInput(weightKg: 60, reps: 12), "typed reps stay")
     }
 
+    /// A new phone: the older workouts are synced while the first one is running.
+    @Test func historyThatArrivesDuringTheWorkoutDoesNotStopTheFilling() async throws {
+        let env = try makeEnv()
+        let session = env.session()
+        try await session.startEmpty()
+        let exerciseId = try await session.addExercise(bench)
+        let sets = try #require(session.exercise(exerciseId)?.sets)
+        try await seedHistory(env, bench, [done(70, 8)])
+        try await session.setWeight(sets[0].id, kg: 60)
+        try await session.setReps(sets[0].id, reps: 8)
+        try await session.completeSet(sets[0].id)
+        #expect(session.set(sets[1].id)?.input == SetInput(weightKg: 60, reps: 8))
+    }
+
     @Test func anExerciseWithHistoryKeepsItsBodyweightSets() async throws {
         let env = try makeEnv()
         try await seedHistory(env, bench, [done(0, 8), done(0, 8)])

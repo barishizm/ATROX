@@ -295,6 +295,7 @@ struct WorkoutDetailView: View {
         let working = set.input.setType == .working
         return Button {
             guard model.isEditing else { return }
+            Haptics.play(.light)
             editingSet = SetEdit(
                 setId: set.id, weightText: model.editableWeight(set.input.weightKg),
                 repsText: "\(set.input.durationSeconds ?? set.input.reps)", type: set.input.setType,
@@ -318,14 +319,21 @@ struct WorkoutDetailView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if model.isEditing {
+                    Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                        .accessibilityHidden(true)
+                }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // A set opens only while the page is being edited; until then it is a line to read, not a button that does nothing.
+        .allowsHitTesting(model.isEditing)
+        .accessibilityRemoveTraits(model.isEditing ? [] : .isButton)
         // Two steps on purpose: a full swipe would delete the set with no way back.
         .swipeActions(allowsFullSwipe: false) {
             if model.isEditing {
-                Button("history.delete", role: .destructive) { Task { await model.removeSet(set.id) } }
+                SwipeDeleteButton("history.delete") { Task { await model.removeSet(set.id) } }
             }
         }
         .accessibilityIdentifier("history-set-row")
@@ -375,6 +383,7 @@ private struct SetEditSheet: View {
     @State private var weight: String
     @State private var reps: String
     @State private var type: SetType
+    @FocusState private var focus: String?
 
     init(
         edit: WorkoutDetailView.SetEdit, unitSymbol: String, save: @escaping (String, String, SetType) async -> Void,
@@ -395,13 +404,19 @@ private struct SetEditSheet: View {
                 HStack {
                     Text("history.set.weight \(unitSymbol)")
                     TextField("0", text: $weight).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        .focused($focus, equals: "weight")
                         .accessibilityIdentifier("history-set-weight")
                 }
+                .contentShape(Rectangle())
+                .onTapGesture { focus = "weight" }
                 HStack {
                     Text(edit.isTimed ? "workout.field.seconds" : "history.set.reps")
                     TextField("0", text: $reps).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        .focused($focus, equals: "reps")
                         .accessibilityIdentifier("history-set-reps")
                 }
+                .contentShape(Rectangle())
+                .onTapGesture { focus = "reps" }
                 Picker("history.set.type", selection: $type) {
                     Text("history.set.type.working").tag(SetType.working)
                     Text("history.set.type.warmup").tag(SetType.warmup)
@@ -410,6 +425,7 @@ private struct SetEditSheet: View {
                 }
                 Button("history.delete", role: .destructive) { Task { await delete() } }
             }
+            .keyboardSteps(["weight", "reps"], focus: $focus)
             .navigationTitle("history.set.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

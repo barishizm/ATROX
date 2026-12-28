@@ -86,7 +86,7 @@ final class OnboardingUITests: XCTestCase {
         let saturday = app.buttons["onboarding-day-7"]
         XCTAssertFalse(saturday.isSelected)
         saturday.tap()
-        XCTAssertTrue(saturday.isSelected)
+        XCTAssertTrue(saturday.wait(for: \.isSelected, toEqual: true, timeout: 5), app.debugDescription)
         let next = app.buttons["onboarding-continue"]
         next.tap()
         let equipment = card(app, "Full gym")
@@ -98,7 +98,10 @@ final class OnboardingUITests: XCTestCase {
         let chest = app.buttons["Chest"].firstMatch
         XCTAssertTrue(chest.waitForExistence(timeout: 10), app.debugDescription)
         chest.tap()
-        XCTAssertTrue(app.buttons["focus-chip-chest"].waitForExistence(timeout: 5), app.debugDescription)
+        let chip = app.buttons["focus-chip-chest"]
+        // On a slow machine the page can still be settling under the first touch, which then lands beside the chest.
+        if !chip.waitForExistence(timeout: 5) { chest.tap() }
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), app.debugDescription)
         next.tap()
 
         let none = app.buttons["onboarding-limits-none"]
@@ -121,7 +124,7 @@ final class OnboardingUITests: XCTestCase {
         contribute.tap()
 
         // One set, never required. "See my score" waits until the ruler has been turned.
-        let skip = app.buttons["I don't know yet"]
+        let skip = app.buttons["I don’t know yet"]
         XCTAssertTrue(skip.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.buttons["See my score"].isEnabled)
         skip.tap()

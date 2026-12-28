@@ -147,9 +147,8 @@ struct ExerciseHistoryView: View {
     }
 
     static func number(_ value: Double, signed: Bool, locale: Locale) -> String {
-        let style = FloatingPointFormatStyle<Double>.number.locale(locale).precision(.fractionLength(0...1))
-        let text = value.formatted(style)
-        return signed && value > 0 ? "+" + text : text
+        if signed { return SignedNumber.text(value, locale: locale) }
+        return value.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
     }
 
     /// One dot after the first log, a line from the second on.
@@ -169,14 +168,19 @@ struct ExerciseHistoryView: View {
                 AreaMark(x: .value("Date", point.date), yStart: .value("Floor", floor), yEnd: .value("Value", point.value))
                     .foregroundStyle(ChartFill.under(DSColor.accent))
                     .interpolationMethod(.monotone)
+                    // Only the look of the line below it: read out it was "120 – 120, Floor to Value".
+                    .accessibilityHidden(true)
                 LineMark(x: .value("Date", point.date), y: .value("Value", point.value))
                     .foregroundStyle(DSColor.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
+                    .accessibilityLabel(Text(point.date, format: .dateTime.day().month(.wide)))
+                    .accessibilityValue(Text(verbatim: Self.number(point.value, signed: false, locale: locale) + unit))
                 if points.count <= 14 || point.date == points.last?.date {
                     PointMark(x: .value("Date", point.date), y: .value("Value", point.value))
                         .foregroundStyle(DSColor.accent)
                         .symbolSize(48)
+                        .accessibilityHidden(true)
                 }
             }
             if let picked {
@@ -198,7 +202,8 @@ struct ExerciseHistoryView: View {
                     .symbolSize(70)
             }
         }
-        .chartXScale(domain: domain)
+        // Room for the last dot: without it the dot sits on the numbers of the axis.
+        .chartXScale(domain: domain, range: .plotDimension(startPadding: 6, endPadding: 10))
         .chartYScale(domain: floor...top)
         .chartXSelection(value: $scrubbed)
         .chartDrawsIn(["\(model.metric)", "\(model.range)"])
@@ -214,7 +219,8 @@ struct ExerciseHistoryView: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), verticalSpacing: Spacing.sm)
+                    .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         // The labels of the axes stand side by side.

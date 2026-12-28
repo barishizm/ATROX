@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(AppContainer.self) private var container
     @Environment(ActiveWorkoutPresenter.self) private var workoutPresenter
     @Environment(\.locale) private var locale
+    @AppStorage(Haptics.enabledKey) private var haptics = true
     @State private var confirmsSignOut = false
     @State private var showsAccountSheet = false
     @State private var workoutFile: WorkoutFile?
@@ -175,6 +176,13 @@ struct SettingsView: View {
                 Text("settings.theme.dark").tag(ThemePreference.dark)
                 Text("settings.theme.light").tag(ThemePreference.light)
             }
+        }
+        ProfileDivider()
+        ProfileRowLabel("settings.haptics", systemImage: "iphone.radiowaves.left.and.right", showsChevron: false) {
+            Toggle("settings.haptics", isOn: $haptics).labelsHidden()
+                .accessibilityIdentifier("settings-haptics")
+                // Switched on, it answers with what it does.
+                .onChange(of: haptics) { if haptics { Haptics.play(HapticMoment.goal) } }
         }
     }
 

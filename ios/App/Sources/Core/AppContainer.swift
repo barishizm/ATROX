@@ -60,12 +60,12 @@ final class AppContainer {
     /// Copies new Health weigh-ins in automatically once the user connected Health (`AppContainer+Health`).
     @ObservationIgnored var healthImporter: HealthAutoImporter?
     /// Goes up when weigh-ins were imported from Health; part of `dataRevision`, so open screens reload.
-    private(set) var healthRevision = 0
+    var healthRevision = 0
     /// Goes up with every weigh-in and profile edit made in the app; part of `dataRevision`.
     var bodyRevision = 0
     /// Goes up when Health's burned energy changed; only the Calories figure follows it (it changes every few minutes
     /// with a watch, too often to reload every screen).
-    private(set) var healthEnergyRevision = 0
+    var healthEnergyRevision = 0
     /// The task following Health's changes; started again after the user connected Health.
     @ObservationIgnored var healthListening: Task<Void, Never>?
     /// Exercise catalog import and sync (P028); nil when there is no local store.
@@ -86,9 +86,12 @@ final class AppContainer {
     let scoreService: ScoreService?
     @ObservationIgnored var scoreCenterState: (userId: UUID, center: ScoreCenter, start: Task<Void, Never>)?
     @ObservationIgnored var scoreRefreshTask: Task<Void, Never>?
+    @ObservationIgnored var foodWidgetTask: Task<Void, Never>?
     @ObservationIgnored var insightServiceState: InsightService?
     /// A tab another screen asks the shell to show (insight actions); the shell clears it once it has switched.
     var requestedTab: AppTab?
+    /// What the Muscles page should show when it opens (a recovery note on another tab); the page clears it.
+    var requestedLens: MuscleLens?
     /// Message an insight staged for the coach tab ("Ask the coach"); the coach consumes it when it opens.
     var pendingCoachPrompt: String?
     /// Links, notification taps and widget taps waiting to be opened (P088); the main shell consumes them.
@@ -127,12 +130,17 @@ final class AppContainer {
     /// A new day moves it too: the app stays in memory overnight, and what it calls today would be yesterday in the morning.
     var dataRevision: DataRevision {
         DataRevision(
-            history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, body: bodyRevision, day: today, programs: programRevision
+            history: historyEvents.version, pulled: sync?.pulledRevision ?? 0, health: healthRevision, body: bodyRevision,
+            day: today, programs: programRevision, food: foodRevision
         )
     }
 
-    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let body: Int; let day: Date; let programs: Int }
+    struct DataRevision: Hashable { let history: Int; let pulled: Int; let health: Int; let body: Int; let day: Date; let programs: Int; let food: Int }
 
+    /// Goes up when water from the widget was written to the diary, which stays in memory.
+    var foodRevision = 0
+    /// The camera button of the widget; the diary opens it and clears this.
+    var requestedFoodCamera = false
     /// Goes up when the coach changed a program; the Workout tab stays in memory and would keep showing the old one.
     var programRevision = 0
 
@@ -306,13 +314,6 @@ final class AppContainer {
     }
 
     /// The signed-in user, or nil when signed out / auth is not configured.
-    func healthDataChanged(_ kind: HealthDataKind) {
-        switch kind {
-        case .weight: healthRevision += 1
-        case .activeEnergy: healthEnergyRevision += 1
-        }
-    }
-
     func currentUser() async -> AuthUser? {
         // Dozens of call sites ask; restoring the session each time hit the Keychain (and sometimes the network).
         // The user is remembered until the session ends.
@@ -686,11 +687,6 @@ final class AppContainer {
         planStores[userId] = store
         return store
     }
-}
-
-struct ImportRequest: Identifiable, Equatable {
-    let id = UUID()
-    var file: URL?
 }
 
 /// Lets the sign-in flow, built before the container is complete, report to it.

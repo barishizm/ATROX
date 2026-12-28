@@ -41,4 +41,12 @@ extension AppContainer {
         guard let user = await currentUser(), HealthConnection().isConnected(userId: user.id) else { return }
         await health.enableBackgroundDelivery()
     }
+
+    /// Something new came from Apple Health; the pages that show it reload.
+    func healthDataChanged(_ kind: HealthDataKind) {
+        switch kind {
+        case .weight: healthRevision += 1
+        case .activeEnergy: healthEnergyRevision += 1
+        }
+    }
 }
