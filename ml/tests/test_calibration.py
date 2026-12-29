@@ -159,7 +159,8 @@ def test_empirical_reference_from_frame():
 
 TRUE = {"D|gym|M": 0.25, "D|gym|F": 0.30, "D|general|M": 0.55, "D|general|F": 0.60,
         "L|M|squat": 0.10, "L|M|deadlift": 0.05, "L|F|squat": 0.20, "L|F|deadlift": 0.15,
-        "A|gym|M|60-69": 0.10, "A|general|F|60-69": -0.05, "K|gym": 1.8, "K|general": 1.3}
+        "A|gym|M|60-69": 0.10, "A|general|F|60-69": -0.05, "K|gym|M": 1.8, "K|gym|F": 1.6,
+        "K|general": 1.3}
 
 
 def _true_cal() -> F.Calibration:
@@ -195,43 +196,13 @@ def test_fit_recovers_known_parameters():
     assert cal.meta["weighted_rss"] < 1e-5
 
 
-def test_self_logged_offset_is_recovered_and_stays_out_of_the_score():
-    """Kendi kaydeden topluluk %10 daha güçlüyse bu fark S'ye gider, δ'ya değil."""
-    cal, shift = _true_cal(), 0.10
-    anchors = _synthetic_anchors()
-    for sex in ("M", "F"):
-        for lift in LIFTS:
-            for p in (20.0, 50.0, 80.0):
-                v = cal.quantile_kg(REF, "gym", sex, lift, REF_BAND, 80, p) * np.exp(shift)
-                anchors.append(Anchor("gym", sex, lift, REF_BAND, 80.0, p, float(v),
-                                      "https://strengthlevel.com/x", date(2026, 12, 23), 2, ""))
-    got = F.fit(anchors, REF)
-    assert got.theta["S|self_logged"] == pytest.approx(shift, abs=0.01)
-    assert got.delta("gym", "M", "bench", REF_BAND) == pytest.approx(
-        cal.delta("gym", "M", "bench", REF_BAND), abs=0.01)
-
-
-def test_tested_cohorts_sit_in_the_middle_of_the_gym_scale():
-    """Laboratuvarda ölçülen antrenmanlı grupların ortası salon ölçeğinin ortasında olmalı."""
-    from gymml.calibration.reference import ModelReference
-    from gymml.calibration.run import ANCHOR_TABLES, is_tested_cohort
-
-    ref = ModelReference.from_tables(ANCHOR_TABLES)
-    anchors = load_anchors(ANCHORS)
-    cal = F.fit(anchors, ref)
-    pct = [cal.percentile(ref, "gym", a.sex, a.lift, a.age_band, a.bodyweight_kg, a.value_kg)
-           for a in anchors if is_tested_cohort(a)]
-    assert len(pct) >= 25
-    assert 42 <= float(np.mean(pct)) <= 58
-
-
 def test_every_population_is_wider_in_kg_than_the_competitors():
     """κ, z'yi çarpar ve yarışmacı modelinin alt kuyruğu uzundur; beklenti kg yayılımındadır."""
+    from gymml.calibration import run as R
     from gymml.calibration.reference import ModelReference
-    from gymml.calibration.run import ANCHOR_TABLES
 
-    ref = ModelReference.from_tables(ANCHOR_TABLES)
-    cal = F.fit(load_anchors(ANCHORS), ref)
+    ref, anchors = ModelReference.from_tables(R.ANCHOR_TABLES), load_anchors(ANCHORS)
+    cal = F.fit(R.general_rows(anchors) + R.load_pool(anchors).gym_anchors(), ref)
 
     def spread(pop: str, sex: str, lift: str) -> float:
         bw = F.REL_BODYWEIGHT[sex]
@@ -281,7 +252,7 @@ def test_bootstrap_is_seeded_and_covers_truth():
     b2 = F.bootstrap(anchors, REF, n_boot=20, seed=3)
     assert [b.theta for b in b1] == [b.theta for b in b2]
     ks = [b.kappa("gym", "M") for b in b1]
-    assert min(ks) - 0.01 <= TRUE["K|gym"] <= max(ks) + 0.01  # önsel hafifçe büzer
+    assert min(ks) - 0.01 <= TRUE["K|gym|M"] <= max(ks) + 0.01  # önsel hafifçe büzer
 
 
 def test_leave_one_source_out_predicts_held_out_source():
@@ -298,7 +269,7 @@ def test_weighting_modes():
     anchors = _synthetic_anchors()
     for mode in ("equal", "reliability", "reliability/sqrt(n_source)"):
         cal = F.fit(anchors, REF, weights_mode=mode)
-        assert cal.theta["K|gym"] == pytest.approx(TRUE["K|gym"], abs=0.01)
+        assert cal.theta["K|gym|M"] == pytest.approx(TRUE["K|gym|M"], abs=0.01)
 
 
 # --- BMI --------------------------------------------------------------------------------------

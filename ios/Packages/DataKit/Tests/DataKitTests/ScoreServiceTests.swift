@@ -164,6 +164,29 @@ private enum Failure: Error { case notReady(ScoreOutcome) }
         #expect(rows.allSatisfy { $0.modelVersion == "1.1.0" })
     }
 
+    /// The new ruler must not look like progress: the past is measured with it too, on the same days.
+    @Test func scoresOfAnOlderModelAreWorkedOutAgain() async throws {
+        let env = try await ScoreEnv()
+        await env.service.backfillIfNeeded(userId: testUser)
+        let expected = await env.service.history(userId: testUser, scope: .overall, key: "overall", population: .gym)
+        let context = ModelContext(env.container)
+        for row in try context.fetch(FetchDescriptor<ScoreSnapshot>()) { row.score /= 2 }
+        try context.save()
+
+        #expect(await env.service.rescoreHistoryOfOlderModels(userId: testUser) == false, "the same model has nothing to do")
+        env.version.value = "1.1.0"
+        #expect(await env.service.rescoreHistoryOfOlderModels(userId: testUser))
+        let after = await env.service.history(userId: testUser, scope: .overall, key: "overall", population: .gym)
+        #expect(after.map(\.date) == expected.map(\.date))
+        for (a, b) in zip(after, expected) { #expect(abs(a.score - b.score) < 1e-9) }
+        #expect(try env.snapshots().filter { $0.deletedAt == nil }.allSatisfy { $0.modelVersion == "1.1.0" })
+        #expect(await env.service.rescoreHistoryOfOlderModels(userId: testUser) == false, "once is enough")
+
+        // Another device is ahead: its rows stay.
+        env.version.value = "1.0.0"
+        #expect(await env.service.rescoreHistoryOfOlderModels(userId: testUser) == false)
+    }
+
     @Test func backfillCreatesWeeklySnapshotsOnceAndSeriesIsOrdered() async throws {
         let env = try await ScoreEnv()
         await env.service.backfillIfNeeded(userId: testUser)

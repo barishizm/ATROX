@@ -8,16 +8,14 @@ Model (log-kg ölçeğinde, g ∈ {gym, general}):
     δ_g(cinsiyet, kaldırış, bant) = D_g(cinsiyet) + L(cinsiyet, kaldırış) + A_g(cinsiyet, bant)
 
 L bench için 0'dır ve iki nüfus arasında ortaktır (kaldırışlar arası fark aynı varsayılır; genel
-nüfusta deadlift çapası olmadığı için gerekli). A referans bantta (20-39) 0'dır. κ nüfus başına tek
-değerdir (cinsiyet/kaldırış başına ayrı κ'yı taşıyacak kadar çapa yok: genel nüfus kadın κ'sı ayrı
-kestirildiğinde bootstrap aralığı negatife iniyordu; salonda E/K κ'sı 1.80/1.98 ile zaten yakındı).
+nüfusta deadlift çapası olmadığı için gerekli). A referans bantta (20-39) 0'dır. κ salonda cinsiyet
+başına, genel nüfusta tek değerdir: genel nüfus kadın κ'sı ayrı kestirildiğinde bootstrap aralığı
+negatife iniyordu, salonda ise iki cinsiyetin yayılımı belirgin farklıdır (D71).
 
-**Kendi kaydeden topluluk (S).** Strength Level tabloları, kaldırışını bir güç sitesine kendisi
-giren kişilerden gelir; laboratuvarda ölçülen antrenmanlı kohortlardan daha güçlüdür. Bu satırlar
-dağılımın yayılımını, kaldırış ve yaş farklarını taşır; seviyeyi ölçülmüş 1RM'ler belirler. Bunun
-için bu kaynakların çapalarında δ yerine δ − S kullanılır (S: ortak log fark). S skora girmez.
+Salon satırları kaynakların eşit oylu ortalamasından gelir (`pool.py`); genel nüfus satırları
+`anchors.csv`'den. Kaynaklar arası seviye farkı orada çözüldüğü için burada kaynak terimi yoktur.
 
-Bir çapa (p, v) için tahmin: s_c · z_c(v) = −δ + S + κ · s_c · Φ⁻¹(p) → parametrelerde doğrusal.
+Bir çapa (p, v) için tahmin: s_c · z_c(v) = −δ + κ · s_c · Φ⁻¹(p) → parametrelerde doğrusal.
 Kestirim
 ağırlıklı en küçük karelerdir; zayıf önseller (A ~ N(0, 0.5²), κ ~ N(1, 1²), D, L ~ N(0, 2²))
 yalnızca çapası olmayan parametreleri tanımlı tutar. Çapa ağırlığı = reliability / sqrt(kaynaktaki
@@ -43,10 +41,8 @@ from gymml.calibration.reference import (
 )
 
 SIGMA0 = 0.05  # bir çapanın nominal log hatası (ağırlık 1 için)
-PRIOR_SD = {"D": 2.0, "L": 2.0, "A": 0.5, "K": 1.0, "S": 2.0}
-PRIOR_MEAN = {"D": 0.0, "L": 0.0, "A": 0.0, "K": 1.0, "S": 0.0}
-# Kaldırışların kullanıcılarca girildiği, gönüllü topluluk kaynakları.
-SELF_LOGGED_HOSTS = ("https://strengthlevel.com/",)
+PRIOR_SD = {"D": 2.0, "L": 2.0, "A": 0.5, "K": 1.0}
+PRIOR_MEAN = {"D": 0.0, "L": 0.0, "A": 0.0, "K": 1.0}
 # Yaşa göreli çapalarda kaldırışlar ortak göreli VA ile karşılaştırılır.
 REL_BODYWEIGHT = {"M": 80.0, "F": 65.0}
 
@@ -58,18 +54,17 @@ def _identity_bw(sex: str, bw: float) -> float:
     return bw
 
 
+def kappa_name(pop: str, sex: str) -> str:
+    return f"K|gym|{sex}" if pop == "gym" else f"K|{pop}"
+
+
 def param_names() -> list[str]:
     names = [f"D|{p}|{s}" for p in POPULATIONS for s in SEXES]
     names += [f"L|{s}|{lift}" for s in SEXES for lift in LIFTS if lift != "bench"]
     names += [f"A|{p}|{s}|{b}" for p in POPULATIONS for s in SEXES for b in AGE_BANDS
               if b != REF_BAND]
-    names += [f"K|{p}" for p in POPULATIONS]
-    names += ["S|self_logged"]
+    names += sorted({kappa_name(p, s) for p in POPULATIONS for s in SEXES})
     return names
-
-
-def is_self_logged(a: Anchor) -> bool:
-    return a.source_url.startswith(SELF_LOGGED_HOSTS)
 
 
 @dataclass
@@ -90,7 +85,7 @@ class Calibration:
         return d
 
     def kappa(self, pop: str, sex: str) -> float:
-        return 1.0 if pop == "competitor" else self.theta[f"K|{pop}"]
+        return 1.0 if pop == "competitor" else self.theta[kappa_name(pop, sex)]
 
     def z_score(self, ref: CompetitorReference, pop: str, sex: str, lift: str, band: str,
                 bodyweight_kg: float, value_kg: float) -> float:
@@ -137,8 +132,7 @@ def _mean_delta_m(ref: CompetitorReference, sex: str, lift: str, band: str
 
 def build_equations(anchors: list[Anchor], ref: CompetitorReference,
                     weights_mode: str = "reliability/sqrt(n_source)",
-                    bodyweight_fn: BodyweightFn = _identity_bw,
-                    self_logged_offset: bool = True) -> list[Equation]:
+                    bodyweight_fn: BodyweightFn = _identity_bw) -> list[Equation]:
     names = param_names()
     idx = {n: i for i, n in enumerate(names)}
     per_source: dict[str, int] = defaultdict(int)
@@ -182,14 +176,12 @@ def build_equations(anchors: list[Anchor], ref: CompetitorReference,
             _, s_c = ref.location_scale(a.sex, a.lift, a.age_band, bw)
             z_c = ref.z_score(a.sex, a.lift, a.age_band, bw, a.value_kg)
             r = delta_row(a, include_level=True)
-            r[idx[f"K|{a.population}"]] = s_c * z
-            if self_logged_offset and is_self_logged(a):
-                r[idx["S|self_logged"]] = 1.0
+            r[idx[kappa_name(a.population, a.sex)]] = s_c * z
             eqs.append(Equation(a, r, float(s_c * z_c), weight(a)))
         elif a.age_band != REF_BAND:
             dm, s_b, s_r = _mean_delta_m(ref, a.sex, a.lift, a.age_band)
             r = delta_row(a, include_level=False)
-            r[idx[f"K|{a.population}"]] = (s_b - s_r) * z
+            r[idx[kappa_name(a.population, a.sex)]] = (s_b - s_r) * z
             y = np.log(a.value_kg) - ref_level[relative_key(a)] - dm
             eqs.append(Equation(a, r, float(y), weight(a)))
     return eqs
@@ -212,9 +204,8 @@ def solve(eqs: list[Equation]) -> np.ndarray:
 
 def fit(anchors: list[Anchor], ref: CompetitorReference,
         weights_mode: str = "reliability/sqrt(n_source)",
-        bodyweight_fn: BodyweightFn = _identity_bw,
-        self_logged_offset: bool = True) -> Calibration:
-    eqs = build_equations(anchors, ref, weights_mode, bodyweight_fn, self_logged_offset)
+        bodyweight_fn: BodyweightFn = _identity_bw) -> Calibration:
+    eqs = build_equations(anchors, ref, weights_mode, bodyweight_fn)
     theta = solve(eqs)
     cal = Calibration(dict(zip(param_names(), map(float, theta), strict=True)), ref.name,
                       weights_mode)
@@ -236,9 +227,12 @@ def weighted_rss(cal: Calibration, eqs: list[Equation]) -> float:
 
 def bootstrap(anchors: list[Anchor], ref: CompetitorReference, n_boot: int = 500,
               seed: int = 55, weights_mode: str = "reliability/sqrt(n_source)",
-              bodyweight_fn: BodyweightFn = _identity_bw) -> list[Calibration]:
+              bodyweight_fn: BodyweightFn = _identity_bw,
+              pooled: Callable[[np.random.Generator], list[Anchor]] | None = None
+              ) -> list[Calibration]:
     """Kaynak içinde tabakalı satır yeniden örneklemesi. En çok iki satırlı kaynaklar (tek tek
-    kohortlar) ortak tabakadadır; yoksa hep aynı satır seçilir ve belirsizlikleri görünmez."""
+    kohortlar) ortak tabakadadır; yoksa hep aynı satır seçilir ve belirsizlikleri görünmez.
+    `pooled`: her tekrarda yeniden çekilen salon satırları (kaynak oyları, `pool.py`)."""
     rng = np.random.default_rng(seed)
     by_src: dict[str, list[Anchor]] = defaultdict(list)
     size = Counter(a.source for a in anchors)
@@ -252,6 +246,8 @@ def bootstrap(anchors: list[Anchor], ref: CompetitorReference, n_boot: int = 500
             sample += [rows[i] for i in pick]
             # Göreli grupların referans satırı kaybolmasın.
             sample += [r for r in rows if r.relative and r.age_band == REF_BAND]
+        if pooled is not None:
+            sample += pooled(rng)
         out.append(fit(sample, ref, weights_mode, bodyweight_fn))
     return out
 
@@ -266,11 +262,12 @@ class HeldOut:
 
 def leave_one_source_out(anchors: list[Anchor], ref: CompetitorReference,
                          weights_mode: str = "reliability/sqrt(n_source)",
-                         bodyweight_fn: BodyweightFn = _identity_bw
+                         bodyweight_fn: BodyweightFn = _identity_bw,
+                         always: list[Anchor] | None = None
                          ) -> dict[str, tuple[Calibration, list[HeldOut]]]:
     out: dict[str, tuple[Calibration, list[HeldOut]]] = {}
     for src in sorted({a.source for a in anchors}):
-        train = [a for a in anchors if a.source != src]
+        train = [a for a in anchors if a.source != src] + (always or [])
         test = [a for a in anchors if a.source == src]
         cal = fit(train, ref, weights_mode, bodyweight_fn)
         eqs = build_equations(test, ref, weights_mode, bodyweight_fn)

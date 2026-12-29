@@ -34,7 +34,7 @@ class Anchor:
     value_kg: float
     source_url: str
     accessed: date
-    reliability: int
+    reliability: float     # dosyada 1–3; havuz satırlarında yüzdelik yoğunluğuyla çarpılır
     note: str
 
     @property

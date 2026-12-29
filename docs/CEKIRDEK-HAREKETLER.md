@@ -6,7 +6,7 @@ kalıp/tür/yük kuralı değişiklikleri `tools/catalog/taxonomy_overrides.yaml
 `scoring_taxonomy.yaml`'ı yeniden üretir, `uv run catalog-build` kataloğu.
 
 - Çekirdek hareket sayısı: **155** (katalogda toplam 876)
-- Çapa oranı olan (skorlanan) çekirdek hareket: **142** — güven A: 4, B: 6, C: 132
+- Çapa oranı olan (skorlanan) çekirdek hareket: **142** — güven A: 4, B: 7, C: 131
 - Kuralla atanıp **belirsiz** işaretlenen çekirdek satır: **15** (aşağıda ⚠ ile)
 - Tür: `weighted` = ağırlıklı, `bodyweight_loaded` = vücut ağırlığı + ek yük, `reps_only` = yalnızca tekrar
   (`ml/data/rep_norms.csv`), `time` = süre, `none` = skorlanmaz. Çekirdek dışı hareketler skor üretmez.
@@ -193,25 +193,27 @@ kalıp/tür/yük kuralı değişiklikleri `tools/catalog/taxonomy_overrides.yaml
 | 152 | V-Bar Pulldown | dikey çekiş | weighted | makine/kablo ağırlığı | hayır | bench | 0.78 | 0.5 | C | — | 70 | 35 | expert |  |
 | 154 | Wide-Grip Lat Pulldown | dikey çekiş | weighted | makine/kablo ağırlığı | hayır | bench | 0.75 | 0.5 | C | — | 68 | 34 | expert |  |
 | 3 | Arnold Dumbbell Press | dikey itiş | weighted | el başına | hayır | bench | 0.29 | 0.4 | C | — | 26 | 13 | expert | Per hand. |
-| 13 | Barbell Shoulder Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.66 | 0.4 | C | — | 59 | 30 | expert | Seated. |
+| 13 | Barbell Shoulder Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.63 | 0.4 | C | — | 57 | 28 | expert | Seated. |
 | 41 | Dip Machine | dikey itiş | weighted | makine/kablo ağırlığı | hayır | bench | 1 | 0.5 | C | — | 90 | 45 | expert |  |
 | 42 | Dips - Chest Version | dikey itiş | bodyweight_loaded | vücut ağırlığı + ek yük | hayır | bench | 1.3 | 0.4 | C | 0.95 | 41 | -0 | deleva1996, expert | ⚠ Dips load chest and triceps together; filed under vertical push (hands travel past the torso). Confirm. bw_fraction = body minus hands and forearms (de Leva); ratio expert. |
 | 43 | Dips - Triceps Version | dikey itiş | bodyweight_loaded | vücut ağırlığı + ek yük | hayır | bench | 1.25 | 0.4 | C | 0.95 | 36 | -3 | deleva1996, expert | ⚠ Same movement as the chest version with a more upright torso; filed under vertical push. Confirm. |
 | 51 | Dumbbell One-Arm Shoulder Press | dikey itiş | weighted | el başına | evet | bench | 0.32 | 0.4 | C | — | 29 | 14 | expert |  |
-| 54 | Dumbbell Shoulder Press | dikey itiş | weighted | el başına | hayır | bench | 0.33 | 0.4 | C | — | 30 | 15 | saeterbakken2013, expert | Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.65 (expert), per hand. |
+| 54 | Dumbbell Shoulder Press | dikey itiş | weighted | el başına | hayır | bench | 0.32 | 0.4 | C | — | 29 | 14 | saeterbakken2013, gymstreak2026, gravitus2026 | Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.62, per hand. |
 | 82 | Leverage Shoulder Press | dikey itiş | weighted | makine/kablo ağırlığı | hayır | bench | 0.65 | 0.5 | C | — | 58 | 29 | expert |  |
 | 90 | Machine Shoulder (Military) Press | dikey itiş | weighted | makine/kablo ağırlığı | hayır | bench | 0.6 | 0.5 | C | — | 54 | 27 | expert |  |
 | 99 | Parallel Bar Dip | dikey itiş | bodyweight_loaded | vücut ağırlığı + ek yük | hayır | bench | 1.3 | 0.4 | C | 0.95 | 41 | -0 | deleva1996, expert | ⚠ Same dip family as above. Confirm. |
 | 104 | Push Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.85 | 0.4 | C | — | 76 | 38 | expert |  |
-| 116 | Seated Barbell Military Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.66 | 0.4 | C | — | 59 | 30 | expert |  |
-| 120 | Seated Dumbbell Press | dikey itiş | weighted | el başına | hayır | bench | 0.33 | 0.4 | C | — | 30 | 15 | saeterbakken2013, expert |  |
-| 133 | Standing Dumbbell Press | dikey itiş | weighted | el başına | hayır | bench | 0.3 | 0.4 | C | — | 27 | 14 | saeterbakken2013, expert | Pair ≈ 0.93 × standing barbell, per hand. |
-| 136 | Standing Military Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.65 | 0.4 | C | — | 58 | 29 | expert | Widely quoted 60–67% of bench; no same-subject primary study found. |
+| 116 | Seated Barbell Military Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.63 | 0.4 | C | — | 57 | 28 | expert |  |
+| 120 | Seated Dumbbell Press | dikey itiş | weighted | el başına | hayır | bench | 0.32 | 0.4 | C | — | 29 | 14 | saeterbakken2013, gymstreak2026, gravitus2026 |  |
+| 133 | Standing Dumbbell Press | dikey itiş | weighted | el başına | hayır | bench | 0.29 | 0.4 | C | — | 26 | 13 | saeterbakken2013, gymstreak2026, gravitus2026 | Pair ≈ 0.93 × standing barbell, per hand. |
+| 136 | Standing Military Press | dikey itiş | weighted | toplam (bar dahil) | hayır | bench | 0.62 | 0.15 | B | — | 56 | 28 | gymstreak2026, gravitus2026 | Published median ratio 0.58–0.59 in men at equal body weight in both apps, × 1.06 for our rep curves. |
 
 ## Kaynaklar
 
 - `anchor` — Definition — the anchor lift itself (docs/03-ML-MODEL.md §4).
 - `opl` — OpenPowerlifting snapshot 2026-11-07 (ml/data/SOURCES.md), computed in P056: first raw SBD meet per athlete, 286,293 men / 133,646 women. Median bench/squat 0.667 M, 0.556 F; deadlift/squat 1.178 M, 1.227 F; robust SD of log ratios 0.12–0.17. Residual SD of log 1RM given sex, body weight and age 0.19–0.26. <https://openpowerlifting.gitlab.io/opl-csv/> (erişim 2026-11-13)
+- `gymstreak2026` — GymStreak, How Lifters Train 2026, strength standards by sex and body weight (CC BY 4.0). Median e1RM (Epley) of the standing barbell shoulder press / bench press at equal body weight: 0.59 in men (2,069 / 8,696 lifters). <https://www.gymstreak.com/research/how-lifters-train/b5_strength_standards.csv> (erişim 2026-12-29)
+- `gravitus2026` — Gravitus, Strength Standards (median all-time best e1RM, Brzycki). Overhead press / bench press: 0.59 over all men, 0.58 at 180 lb. <https://gravitus.com/strength-standards/> (erişim 2026-12-29)
 - `saeterbakken2011` — Saeterbakken AH, van den Tillaar R, Fimland MS. A comparison of muscle activity and 1-RM strength of three chest-press exercises with different stability requirements. J Sports Sci 2011;29(5):533-8. Dumbbell 1RM (sum of both) 17% below barbell; Smith machine 3% below barbell (12 trained men). <https://doi.org/10.1080/02640414.2010.543916> (erişim 2026-11-13)
 - `saeterbakken2013` — Saeterbakken AH, Fimland MS. Effects of body position and loading modality on muscle activity and strength in shoulder presses. J Strength Cond Res 2013;27(7):1824-31. Standing dumbbell 1RM ~7% below standing barbell and ~10% below seated dumbbell (15 men). <https://doi.org/10.1519/JSC.0b013e318276b873> (erişim 2026-11-13)
 - `cotterman2005` — Cotterman ML, Darby LA, Skelly WA. Comparison of muscle force production using the Smith machine and free weights for bench press and squat exercises. J Strength Cond Res 2005;19(1):169-76. Smith bench 1RM = −6.76 + 0.95 × free bench 1RM; Smith squat 1RM ≥ free squat (16 men, 16 women). <https://doi.org/10.1519/14433.1> (erişim 2026-11-13)

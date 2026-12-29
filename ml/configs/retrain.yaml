@@ -26,7 +26,7 @@ calibration:
   min_cell_contributors: 20    # cells (sex × lift × age band) with fewer contributors keep the prior
   # κ multiplies z of the competitor model, whose lower tail is long: 0.86 is still a wider spread in kg than the
   # competitors have (test_calibration.py checks that). Retraining only moves the gym population.
-  kappa_bounds: {gym: [1.0, 3.5], general: [0.7, 3.5]}
+  kappa_bounds: {gym: [0.8, 3.5], general: [0.7, 3.5]}
 
 ratios:
   prior_sd:                    # prior SD of the population log ratio, by P056 grade

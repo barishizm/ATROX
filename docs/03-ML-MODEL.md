@@ -151,7 +151,7 @@ g ∈ { yarışmacı, salon, genel }
 ```
 
 **v1 kestirimi (P055):** çapa sayısı az olduğu için `δ_g = D_g(cinsiyet) + L(cinsiyet, kaldırış) + A_g(cinsiyet, yaş bandı)`
-(kaldırış farkı `L` iki nüfusta ortak) ve `κ` nüfus başına tek değer (cinsiyet/kaldırış ayrımı yok) olarak kestirilir.
+(kaldırış farkı `L` iki nüfusta ortak) ve `κ` ağırlık çalışanlarda cinsiyet başına, genel nüfusta tek değer olarak kestirilir (D71; kaldırış ayrımı yok).
 Ayrıntı ve gerekçe: `ml/reports/calibration.md`.
 
 **`z_c` tanımı (D35):** kestirimde de uygulamada da yarışmacı modelinin kendi dağılımından gelir (`Φ⁻¹(F(y))`). İlk
@@ -164,14 +164,20 @@ değil, seçilim yanlılığının birinci dereceden modelidir.
 
 ### 5.2 Parametrelerin kestirimi (P055)
 
-`δ` ve `κ`, elle derlenmiş ve her satırı kaynak gösterilen bir **çapa dosyasından** (`ml/data/anchors.csv`) kestirilir:
+**Salon (D71):** referans, yedi kaynağın eşit oylu ortalamasıdır (`ml/src/gymml/calibration/pool.py`): GymStreak, Gravitus,
+SmartWorkout, Arvo, Lift5x5 (`ml/data/gym_apps.csv`), Strength Level ve laboratuvarda ölçülmüş kohortlar (`ml/data/anchors.csv`).
+Her kaynak önce ortak birime, kaydedilmiş setin bizim eğrimizle hesaplanan e1RM'ine çevrilir. Bir kaldırışın yüzdeliği,
+kaynakların o cinsiyet, kaldırış ve kilo için verdiği yüzdeliklerin düz ortalamasıdır; δ ve κ bu ortalamaya kestirilir.
+Kaynaklardan hiçbiri salona gidenlerin rastgele örneklemi değildir; eşit oy bu yüzden bir ölçüm değil, bir karardır.
+
+Çapa dosyasındaki türler:
 
 | Çapa türü | Örnek | Hangi nüfus |
 |---|---|---|
 | Yayımlanmış salon standartları | Seviye = yüzdelik eşlemesi (5/20/50/80/95) olan tablolardan seçilmiş noktalar | salon |
 | Akademik kohortlar | "Rekreasyonel antrenmanlı" erkek/kadın gruplarının ortalama ± SS 1RM değerleri | salon |
 | Nüfus normları | Yaş ve cinsiyete göre 1RM bench/leg press oran yüzdelikleri (ACSM/Cooper türü tablolar) | genel |
-| Kendi kaydeden topluluk | Strength Level; yayılımı ve kaldırış farklarını taşır, seviyeyi belirlemez (`S` farkı ayrılır, D35) | salon |
+| Kendi kaydeden topluluk | Strength Level ve beş uygulama; her biri havuzda bir oy (D71) | salon |
 | Yaş eğrisi | El kavrama gücü normlarından yaşa bağlı düşüş hızı (NHANES tabanlı çalışmalar) | genel |
 
 Kestirim: çapalardaki (yüzdelik, değer) çiftlerine ağırlıklı en küçük kareler; çapalar kaynak güvenilirliğine göre
@@ -185,9 +191,10 @@ erişim tarihi yazılır, birincil kaynak okunamayan çapa dosyaya girmez.
 P055 duyarlılık analizi (kaynak çıkarma, ağırlıklandırma, yarışmacı referansı, varsayım değişiklikleri ve bootstrap
 zarfının yarı genişliği; tipik kullanıcılar) ölçülen belirsizlik bandı:
 
-- **Salon referansı:** medyan **±9.5 yüzdelik puan**, en kötü ±13 (deadlift: ölçülmüş kohort yok). 2026-12-23 yenilemesi.
-  Örnek: 80 kg, 30 yaş erkek, bench 80 kg → salon skoru ≈ 35 (senaryolarda 24–36).
-- **Genel nüfus referansı:** medyan **±22 puan**, en kötü ±24 — çapası az. Bu yüzden skor ekranındaki genel nüfus satırı
+- **Salon referansı:** medyan **±13.8 yüzdelik puan**, en kötü ±18.5. 2026-12-29 yenilemesi; kaynaklar birbirinden çok
+  farklı olduğu için bant D35'tekinden (±9.5) geniştir.
+  Örnek: 80 kg, 30 yaş erkek, bench 80 kg → salon skoru ≈ 46.
+- **Genel nüfus referansı:** medyan **±21.5 puan**, en kötü ±22.9 — çapası az. Bu yüzden skor ekranındaki genel nüfus satırı
   yalnızca onda birlik basamakla ve "kabaca" sözüyle gösterilir (D36).
 - Yarışmacı referansı doğrudan veriye dayanır; bu bant ona uygulanmaz.
 
@@ -304,7 +311,8 @@ yarışmayı hangi aday kazanırsa kazansın uygulama kodu değişmez.
 **Güncelleme:** Uygulama içinde gömülü bir temel paket bulunur (ilk açılışta çevrimdışı çalışır). Açılışta
 `model_versions` tablosu kontrol edilir; daha yeni ve uyumlu paket varsa indirilir, imza ve özetler doğrulanır,
 altın vektörlerin küçük bir alt kümesiyle duman testi yapılır, sonra etkinleştirilir. Sunucudaki `is_active` bayrağı
-ile geri alma mümkündür. Skor anlık görüntüleri model sürümünü saklar; sürüm değişince skor farkı kullanıcıya açıklanır.
+ile geri alma mümkündür. Skor anlık görüntüleri model sürümünü saklar; sürüm değişince skor farkı kullanıcıya açıklanır
+ve eski sürümle hesaplanmış geçmiş skorlar kendi günlerinde yeniden hesaplanır (`ScoreService.rescoreHistoryOfOlderModels`).
 
 ## 12. Kendini iyileştiren döngü (Faz 10)
 

@@ -8,134 +8,134 @@ belirsizlik (kalibrasyon bandı ⊕ oran τ). Seviye anahtarları uygulamada yer
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 60 kg × 5 | 27 | 20–35 | medium | developing | 1 |
-| barbell-bench-press-medium-grip | 50 kg × 5 | 20 | 14–26 | medium | beginner | 1 |
-| barbell-deadlift | 80 kg × 5 | 30 | 23–38 | medium | developing | 1 |
-| standing-military-press | 30 kg × 5 | 27 | 8–57 | low | developing | 10 |
-| bent-over-barbell-row | 40 kg × 8 | 32 | 11–63 | low | developing | 13 |
-| pullups | 0 kg × 3 | 38 | 14–69 | low | developing | 18 |
-| dumbbell-bench-press | 18 kg × 8 | 20 | 10–35 | medium | developing | 1 |
-| barbell-curl | 25 kg × 8 | 32 | 10–62 | low | developing | 13 |
-| leg-press | 40 kg × 10 | 34 | 11–67 | low | developing | 13 |
+| barbell-full-squat | 60 kg × 5 | 27 | 16–40 | medium | developing | 1 |
+| barbell-bench-press-medium-grip | 50 kg × 5 | 17 | 9–28 | medium | beginner | 1 |
+| barbell-deadlift | 80 kg × 5 | 27 | 16–40 | medium | developing | 1 |
+| standing-military-press | 30 kg × 5 | 23 | 7–49 | medium | developing | 1 |
+| bent-over-barbell-row | 40 kg × 8 | 38 | 10–74 | low | developing | 13 |
+| pullups | 0 kg × 3 | 45 | 14–80 | low | intermediate | 18 |
+| dumbbell-bench-press | 18 kg × 8 | 20 | 6–44 | medium | beginner | 1 |
+| barbell-curl | 25 kg × 8 | 37 | 10–74 | low | developing | 13 |
+| leg-press | 40 kg × 10 | 39 | 10–76 | low | developing | 13 |
 | pushups | 15 tekrar | 32 | 1–99 | low | developing | 32 |
 
-Kas grupları: chest 20, quadriceps 28, hamstrings 28, lats 33, shoulders 23, biceps 32, triceps 21
+Kas grupları: chest 18, quadriceps 27, hamstrings 26, lats 36, shoulders 21, biceps 38, triceps 19
 
-**Genel Güç Skoru: 24** (developing; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 23** (developing; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Erkek orta (cinsiyet M, 30 yaş, 80 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 120 kg × 5 | 59 | 50–67 | medium | intermediate | 5 |
-| barbell-bench-press-medium-grip | 90 kg × 5 | 56 | 47–64 | medium | intermediate | 14 |
-| barbell-deadlift | 150 kg × 5 | 63 | 54–71 | medium | advanced | 6 |
-| standing-military-press | 55 kg × 5 | 50 | 22–79 | low | intermediate | 29 |
-| bent-over-barbell-row | 75 kg × 8 | 64 | 33–87 | low | advanced | 45 |
-| pullups | 10 kg × 6 | 48 | 20–77 | low | intermediate | 27 |
-| dumbbell-bench-press | 32 kg × 8 | 50 | 33–68 | medium | intermediate | 15 |
-| barbell-curl | 40 kg × 8 | 52 | 23–80 | low | intermediate | 31 |
-| leg-press | 100 kg × 10 | 59 | 26–86 | low | intermediate | 33 |
+| barbell-full-squat | 120 kg × 5 | 82 | 71–90 | medium | expert | 7 |
+| barbell-bench-press-medium-grip | 90 kg × 5 | 79 | 67–88 | medium | advanced | 14 |
+| barbell-deadlift | 150 kg × 5 | 84 | 74–92 | medium | expert | 9 |
+| standing-military-press | 55 kg × 5 | 77 | 52–93 | medium | advanced | 24 |
+| bent-over-barbell-row | 75 kg × 8 | 74 | 37–95 | low | advanced | 45 |
+| pullups | 10 kg × 6 | 57 | 22–88 | low | intermediate | 27 |
+| dumbbell-bench-press | 32 kg × 8 | 66 | 39–87 | medium | advanced | 15 |
+| barbell-curl | 40 kg × 8 | 61 | 25–90 | low | advanced | 31 |
+| leg-press | 100 kg × 10 | 67 | 29–93 | low | advanced | 35 |
 | pushups | 35 tekrar | 80 | 1–99 | low | expert | 80 |
 
-Kas grupları: chest 61, quadriceps 60, hamstrings 61, lats 57, shoulders 58, biceps 54, triceps 59
+Kas grupları: chest 77, quadriceps 83, hamstrings 84, lats 72, shoulders 78, biceps 64, triceps 78
 
-**Genel Güç Skoru: 60** (advanced; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 82** (expert; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Erkek ileri (cinsiyet M, 30 yaş, 85 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 180 kg × 3 | 84 | 78–89 | medium | expert | 44 |
-| barbell-bench-press-medium-grip | 130 kg × 3 | 82 | 76–87 | medium | expert | 65 |
-| barbell-deadlift | 220 kg × 3 | 89 | 84–93 | medium | expert | 57 |
-| standing-military-press | 80 kg × 3 | 68 | 38–90 | low | advanced | 51 |
-| bent-over-barbell-row | 100 kg × 6 | 76 | 47–93 | low | advanced | 62 |
-| pullups | 30 kg × 5 | 59 | 28–84 | low | intermediate | 38 |
-| dumbbell-bench-press | 45 kg × 8 | 77 | 61–88 | medium | advanced | 55 |
-| barbell-curl | 55 kg × 6 | 67 | 36–89 | low | advanced | 48 |
-| leg-press | 160 kg × 8 | 79 | 48–95 | low | advanced | 59 |
+| barbell-full-squat | 180 kg × 3 | 99 | 98–99 | medium | elite | 52 |
+| barbell-bench-press-medium-grip | 130 kg × 3 | 98 | 96–99 | medium | elite | 65 |
+| barbell-deadlift | 220 kg × 3 | 99 | 99–99 | medium | elite | 67 |
+| standing-military-press | 80 kg × 3 | 97 | 87–99 | medium | elite | 67 |
+| bent-over-barbell-row | 100 kg × 6 | 86 | 54–98 | low | expert | 62 |
+| pullups | 30 kg × 5 | 69 | 32–93 | low | advanced | 38 |
+| dumbbell-bench-press | 45 kg × 8 | 94 | 80–99 | medium | expert | 55 |
+| barbell-curl | 55 kg × 6 | 77 | 41–96 | low | advanced | 48 |
+| leg-press | 160 kg × 8 | 88 | 57–99 | low | expert | 64 |
 | pushups | 55 tekrar | 80 | 1–99 | low | expert | 80 |
 
-Kas grupları: chest 82, quadriceps 86, hamstrings 88, lats 76, shoulders 78, biceps 68, triceps 80
+Kas grupları: chest 96, quadriceps 99, hamstrings 99, lats 92, shoulders 97, biceps 79, triceps 97
 
-**Genel Güç Skoru: 84** (expert; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 99** (elite; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Kadın yeni başlayan (cinsiyet F, 30 yaş, 62 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 35 kg × 5 | 31 | 24–39 | medium | developing | 1 |
-| barbell-bench-press-medium-grip | 25 kg × 5 | 16 | 11–21 | medium | beginner | 1 |
-| barbell-deadlift | 50 kg × 5 | 33 | 25–41 | medium | developing | 1 |
-| standing-military-press | 17.5 kg × 5 | 26 | 9–52 | low | developing | 10 |
-| bent-over-barbell-row | 25 kg × 8 | 39 | 16–66 | low | developing | 21 |
-| pullups | 0 kg × 1 | 59 | 31–82 | low | intermediate | 44 |
-| dumbbell-bench-press | 8 kg × 8 | 11 | 5–19 | medium | beginner | 1 |
-| barbell-curl | 12 kg × 8 | 24 | 8–50 | low | developing | 9 |
-| leg-press | 30 kg × 10 | 41 | 15–71 | low | intermediate | 12 |
+| barbell-full-squat | 35 kg × 5 | 24 | 14–36 | medium | developing | 1 |
+| barbell-bench-press-medium-grip | 25 kg × 5 | 21 | 12–33 | medium | developing | 1 |
+| barbell-deadlift | 50 kg × 5 | 38 | 25–52 | medium | developing | 1 |
+| standing-military-press | 17.5 kg × 5 | 38 | 19–60 | medium | developing | 3 |
+| bent-over-barbell-row | 25 kg × 8 | 53 | 21–83 | low | intermediate | 21 |
+| pullups | 0 kg × 1 | 75 | 42–94 | low | advanced | 44 |
+| dumbbell-bench-press | 8 kg × 8 | 13 | 5–29 | medium | beginner | 1 |
+| barbell-curl | 12 kg × 8 | 34 | 10–68 | low | developing | 9 |
+| leg-press | 30 kg × 10 | 40 | 11–75 | low | developing | 13 |
 | pushups | 5 tekrar | 20 | 1–99 | low | developing | 20 |
 
-Kas grupları: chest 12, quadriceps 32, hamstrings 32, lats 46, shoulders 18, biceps 33, triceps 13
+Kas grupları: chest 15, quadriceps 28, hamstrings 30, lats 61, shoulders 27, biceps 47, triceps 20
 
-**Genel Güç Skoru: 26** (developing; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 33** (developing; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Kadın orta (cinsiyet F, 30 yaş, 62 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 70 kg × 5 | 66 | 58–74 | medium | advanced | 7 |
-| barbell-bench-press-medium-grip | 45 kg × 5 | 56 | 47–64 | medium | intermediate | 28 |
-| barbell-deadlift | 95 kg × 5 | 73 | 65–80 | medium | advanced | 13 |
-| standing-military-press | 30 kg × 5 | 56 | 29–80 | low | intermediate | 41 |
-| bent-over-barbell-row | 40 kg × 8 | 68 | 41–88 | low | advanced | 58 |
-| pullups | 0 kg × 3 | 62 | 35–85 | low | advanced | 50 |
-| dumbbell-bench-press | 16 kg × 8 | 50 | 35–65 | medium | intermediate | 24 |
-| barbell-curl | 20 kg × 8 | 52 | 26–78 | low | intermediate | 36 |
-| leg-press | 60 kg × 10 | 66 | 34–89 | low | advanced | 34 |
+| barbell-full-squat | 70 kg × 5 | 75 | 63–85 | medium | advanced | 10 |
+| barbell-bench-press-medium-grip | 45 kg × 5 | 81 | 70–89 | medium | expert | 28 |
+| barbell-deadlift | 95 kg × 5 | 91 | 83–95 | medium | expert | 17 |
+| standing-military-press | 30 kg × 5 | 88 | 72–96 | medium | expert | 49 |
+| bent-over-barbell-row | 40 kg × 8 | 83 | 54–97 | low | expert | 58 |
+| pullups | 0 kg × 3 | 78 | 47–95 | low | advanced | 50 |
+| dumbbell-bench-press | 16 kg × 8 | 73 | 52–88 | medium | advanced | 24 |
+| barbell-curl | 20 kg × 8 | 68 | 34–91 | low | advanced | 36 |
+| leg-press | 60 kg × 10 | 69 | 33–93 | low | advanced | 37 |
 | pushups | 18 tekrar | 54 | 1–99 | low | intermediate | 54 |
 
-Kas grupları: chest 54, quadriceps 69, hamstrings 71, lats 69, shoulders 57, biceps 59, triceps 54
+Kas grupları: chest 75, quadriceps 81, hamstrings 85, lats 86, shoulders 84, biceps 76, triceps 80
 
-**Genel Güç Skoru: 67** (advanced; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 87** (expert; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Kadın ileri (cinsiyet F, 30 yaş, 62 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 115 kg × 3 | 93 | 89–95 | medium | expert | 71 |
-| barbell-bench-press-medium-grip | 70 kg × 3 | 85 | 79–89 | medium | expert | 87 |
-| barbell-deadlift | 145 kg × 3 | 95 | 93–97 | medium | elite | 81 |
-| standing-military-press | 45 kg × 3 | 77 | 51–93 | low | advanced | 70 |
-| bent-over-barbell-row | 60 kg × 6 | 85 | 63–96 | low | expert | 82 |
-| pullups | 10 kg × 5 | 75 | 49–92 | low | advanced | 68 |
-| dumbbell-bench-press | 25 kg × 8 | 83 | 72–91 | medium | expert | 82 |
-| barbell-curl | 30 kg × 6 | 74 | 48–91 | low | advanced | 66 |
-| leg-press | 100 kg × 8 | 87 | 63–97 | low | expert | 68 |
+| barbell-full-squat | 115 kg × 3 | 99 | 97–99 | medium | elite | 78 |
+| barbell-bench-press-medium-grip | 70 kg × 3 | 99 | 97–99 | medium | elite | 87 |
+| barbell-deadlift | 145 kg × 3 | 99 | 99–99 | medium | elite | 87 |
+| standing-military-press | 45 kg × 3 | 99 | 95–99 | medium | elite | 89 |
+| bent-over-barbell-row | 60 kg × 6 | 95 | 78–99 | low | elite | 82 |
+| pullups | 10 kg × 5 | 89 | 64–98 | low | expert | 68 |
+| dumbbell-bench-press | 25 kg × 8 | 97 | 92–99 | medium | elite | 82 |
+| barbell-curl | 30 kg × 6 | 88 | 62–98 | low | expert | 66 |
+| leg-press | 100 kg × 8 | 91 | 66–99 | low | expert | 72 |
 | pushups | 35 tekrar | 80 | 1–99 | low | expert | 80 |
 
-Kas grupları: chest 86, quadriceps 94, hamstrings 95, lats 88, shoulders 84, biceps 79, triceps 85
+Kas grupları: chest 98, quadriceps 99, hamstrings 99, lats 98, shoulders 98, biceps 92, triceps 98
 
-**Genel Güç Skoru: 92** (expert; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 99** (elite; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Cinsiyet belirtilmemiş orta (cinsiyet —, 30 yaş, 72 kg)
 
 | hareket | set | salon skoru | bant | güven | seviye | yarışmacı skoru |
 |---|---|---|---|---|---|---|
-| barbell-full-squat | 95 kg × 5 | 64 | 56–71 | medium | advanced | 14 |
-| barbell-bench-press-medium-grip | 65 kg × 5 | 58 | 51–65 | medium | intermediate | 39 |
-| barbell-deadlift | 120 kg × 5 | 67 | 60–74 | medium | advanced | 18 |
-| standing-military-press | 42.5 kg × 5 | 57 | 31–81 | low | intermediate | 42 |
-| bent-over-barbell-row | 55 kg × 8 | 65 | 39–86 | low | advanced | 52 |
-| pullups | 0 kg × 5 | 55 | 29–80 | low | intermediate | 40 |
-| dumbbell-bench-press | 22 kg × 8 | 50 | 36–65 | medium | intermediate | 30 |
-| barbell-curl | 30 kg × 8 | 57 | 31–81 | low | intermediate | 42 |
-| leg-press | 80 kg × 10 | 64 | 33–87 | low | advanced | 37 |
+| barbell-full-squat | 95 kg × 5 | 78 | 67–87 | medium | advanced | 18 |
+| barbell-bench-press-medium-grip | 65 kg × 5 | 72 | 63–80 | medium | advanced | 39 |
+| barbell-deadlift | 120 kg × 5 | 81 | 73–88 | medium | expert | 23 |
+| standing-military-press | 42.5 kg × 5 | 77 | 61–90 | medium | advanced | 47 |
+| bent-over-barbell-row | 55 kg × 8 | 75 | 47–93 | low | advanced | 52 |
+| pullups | 0 kg × 5 | 66 | 36–89 | low | advanced | 40 |
+| dumbbell-bench-press | 22 kg × 8 | 64 | 46–81 | medium | advanced | 30 |
+| barbell-curl | 30 kg × 8 | 68 | 38–90 | low | advanced | 42 |
+| leg-press | 80 kg × 10 | 70 | 34–93 | low | advanced | 40 |
 | pushups | 25 tekrar | 71 | 1–99 | low | advanced | 71 |
 
-Kas grupları: chest 59, quadriceps 66, hamstrings 66, lats 62, shoulders 60, biceps 59, triceps 59
+Kas grupları: chest 71, quadriceps 79, hamstrings 80, lats 75, shoulders 75, biceps 70, triceps 73
 
-**Genel Güç Skoru: 65** (advanced; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
+**Genel Güç Skoru: 80** (expert; kalıplar: horizontal_push, vertical_push, horizontal_pull, vertical_pull, squat, hip_hinge)
 
 ## Notlar
 

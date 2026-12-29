@@ -1083,7 +1083,7 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.66
+  ratio: 0.63
   tau: 0.4
   ratio_confidence: C
   bw_fraction: null
@@ -4473,12 +4473,12 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.33
+  ratio: 0.32
   tau: 0.4
   ratio_confidence: C
   bw_fraction: null
-  ratio_source: saeterbakken2013; expert
-  ratio_note: Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.65 (expert), per hand.
+  ratio_source: saeterbakken2013; gymstreak2026; gravitus2026
+  ratio_note: Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.62, per hand.
   assignment: rule
   rule: name:vertical_push
   needs_review: false
@@ -11397,7 +11397,7 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.66
+  ratio: 0.63
   tau: 0.4
   ratio_confidence: C
   bw_fraction: null
@@ -11667,11 +11667,11 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.33
+  ratio: 0.32
   tau: 0.4
   ratio_confidence: C
   bw_fraction: null
-  ratio_source: saeterbakken2013; expert
+  ratio_source: saeterbakken2013; gymstreak2026; gravitus2026
   ratio_note: null
   assignment: rule
   rule: name:generic_press
@@ -13892,11 +13892,11 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.3
+  ratio: 0.29
   tau: 0.4
   ratio_confidence: C
   bw_fraction: null
-  ratio_source: saeterbakken2013; expert
+  ratio_source: saeterbakken2013; gymstreak2026; gravitus2026
   ratio_note: Pair ≈ 0.93 × standing barbell, per hand.
   assignment: rule
   rule: name:generic_press
@@ -14200,12 +14200,12 @@ exercises:
   is_unilateral: false
   is_core: true
   anchor: bench
-  ratio: 0.65
-  tau: 0.4
-  ratio_confidence: C
+  ratio: 0.62
+  tau: 0.15
+  ratio_confidence: B
   bw_fraction: null
-  ratio_source: expert
-  ratio_note: Widely quoted 60–67% of bench; no same-subject primary study found.
+  ratio_source: gymstreak2026; gravitus2026
+  ratio_note: Published median ratio 0.58–0.59 in men at equal body weight in both apps, × 1.06 for our rep curves.
   assignment: rule
   rule: name:vertical_push
   needs_review: false

@@ -227,7 +227,11 @@ def score_profile(prof: Profile, catalog, model, p, population: str = "gym"):
 def write_profiles(path: Path = ML_ROOT / "reports/scoring_profiles.md") -> Path:
     p = Params.load()
     catalog = load_catalog()
-    model = AnchorModel.load(p)
+    # The shipped tables, not the P053 pickles: the report then describes what the app scores with.
+    from gymml.export.anchor_tables import table_models
+    from gymml.export.bundle import EMBEDDED
+
+    model = AnchorModel(table_models(json.loads((EMBEDDED / "anchor_tables.json").read_text(encoding="utf-8"))), p)
     lines = [
         "# Örnek profil skorları (P057)",
         "",

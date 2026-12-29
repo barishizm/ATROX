@@ -280,7 +280,7 @@ def test_real_anchor_model_typical_user():
     model = _shipped_model()
     cs = current_strength(BENCH, sessions(80, reps=1, rir=0), MAN, TODAY, P)
     s = exercise_score(BENCH, cs, MAN, model, P, "gym")
-    assert 25 <= s.score <= 45  # 80 kg erkek, bench 80 → salon ≈ 35
+    assert 38 <= s.score <= 54  # 80 kg erkek, bench 80 → salon ≈ 46 (D71)
 
 
 def test_calibration_uses_the_same_z_as_the_app():

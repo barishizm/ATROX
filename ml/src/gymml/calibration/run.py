@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from gymml.calibration import fit as F
+from gymml.calibration import pool as P
 from gymml.calibration.anchors import POPULATIONS, Anchor, load_anchors, scale_source_bodyweight
 from gymml.calibration.bmi import BMICorrection
 from gymml.calibration.reference import (
@@ -30,6 +31,8 @@ from gymml.calibration.reference import (
 ML_ROOT = Path(__file__).resolve().parents[3]
 ANCHOR_TABLES = (ML_ROOT.parent / "ios/Packages/StrengthKit/Sources/StrengthKit/Resources"
                  / "ModelBundle/anchor_tables.json")
+APPS_FILE = ML_ROOT / "data/gym_apps.csv"
+E1RM_PARAMS = ML_ROOT / "params_draft/e1rm.json"
 COOPER_URL = ("https://www.acefitness.org/images/webcontent/assets/certification/ace-answers/"
               "forms/pt/38_Bench-Press_Assessment_Protocol.pdf")
 # BMI deneyi: çapalarda boy yok → varsayım (birincil: 177/164 cm; alternatif: Fernandez Ortega
@@ -74,8 +77,42 @@ def short(url: str) -> str:
     return url
 
 
-def is_tested_cohort(a: Anchor) -> bool:
-    return a.population == "gym" and not a.relative and not F.is_self_logged(a)
+def load_pool(anchors: list[Anchor], apps: Path = APPS_FILE) -> P.GymPool:
+    return P.GymPool(P.load_apps(apps), anchors, P.Curves.load(E1RM_PARAMS))
+
+
+def general_rows(anchors: list[Anchor]) -> list[Anchor]:
+    return [a for a in anchors if a.population == "general"]
+
+
+def vote_weights(rng: np.random.Generator) -> dict[str, float]:
+    """Kaynak oylarının Bayesçi yeniden örneklemesi: tek tek kaynaklara güvenimiz kadar oynar."""
+    return dict(zip(P.SOURCES, rng.dirichlet(np.ones(len(P.SOURCES))), strict=True))
+
+
+@dataclass(frozen=True)
+class PoolCheck:
+    """Kestirilen salon dağılımının havuzdan ve çıkarılan kaynaktan sapması (yüzdelik puan)."""
+
+    fit_error: dict[tuple[str, str], np.ndarray]         # hücre → kilo × yüzdelik
+    held_out: dict[str, tuple[int, float, float]]        # kaynak → (satır, ort. |hata|, ort. hata)
+
+
+def check_pool(pool: P.GymPool, cal: F.Calibration, dropped: dict[str, F.Calibration],
+               ref: CompetitorReference) -> PoolCheck:
+    def err(c: F.Calibration, sex: str, lift: str, bw: float, p: float, kg: float) -> float:
+        return c.percentile(ref, "gym", sex, lift, REF_BAND, bw, kg) - p
+
+    fit_error = {
+        (sex, lift): np.array([[err(cal, sex, lift, bw, p, pool.quantile(sex, lift, bw, p))
+                                for p in P.GRID_P] for bw in P.GRID_BW[sex]])
+        for sex in SEXES for lift in LIFTS}
+    held = {}
+    for source, c in dropped.items():
+        e = [err(c, x.sex, x.lift, x.bodyweight_kg, x.percentile, x.kg)
+             for x in pool.points if x.source == source]
+        held[source] = (len(e), float(np.mean(np.abs(e))), float(np.mean(e)))
+    return PoolCheck(fit_error, held)
 
 
 def score(cal: F.Calibration, ref: CompetitorReference, pop: str, u: User,
@@ -107,7 +144,7 @@ def calibration_section(cal: F.Calibration, boots: list[F.Calibration], band: di
     return {
         "calibration": {
             "schema": "p055-draft-1",
-            "status": "D35 refit: tested cohorts set the level; z from the model distribution",
+            "status": "D71: the gym reference is the equal-vote pool of the sources",
             "generated": date.today().isoformat(),
             "model": "log-scale location-scale: m_g = m_c - delta_g(sex, lift, age_band); "
                      "s_g = kappa_g(sex) * s_c; z_g = (z_c + delta / s_c) / kappa",
@@ -122,6 +159,9 @@ def calibration_section(cal: F.Calibration, boots: list[F.Calibration], band: di
             "uncertainty_band_pct_points": band,
             "bmi_correction": bmi,
             "anchors_file": "ml/data/anchors.csv",
+            "gym_apps_file": "ml/data/gym_apps.csv",
+            "gym_pool": {"sources": list(P.SOURCES), "weights": "equal", "reps": P.REPS,
+                         "rir": P.RIR},
             "fit_params": {k: round(v, 5) for k, v in cal.theta.items()},
         }
     }
@@ -145,24 +185,27 @@ def main(argv: list[str] | None = None) -> None:
         ref = EmpiricalOPLReference.from_parquet(args.opl, tested_only=True)
     ref_all = EmpiricalOPLReference.from_parquet(args.opl, tested_only=False)
 
-    cal = F.fit(anchors, ref)
-    boots = F.bootstrap(anchors, ref, n_boot=args.n_boot)
-    loso = F.leave_one_source_out(anchors, ref)
+    pool, general = load_pool(anchors), general_rows(anchors)
+    gym = pool.gym_anchors()
+    cal = F.fit(general + gym, ref)
+    boots = F.bootstrap(general, ref, n_boot=args.n_boot,
+                        pooled=lambda rng: pool.gym_anchors(vote_weights(rng)))
+    loso = F.leave_one_source_out(general, ref, always=gym)
+    dropped = {s: F.fit(general + pool.gym_anchors({k: 1.0 for k in P.SOURCES if k != s}), ref)
+               for s in P.SOURCES}
+    check = check_pool(pool, cal, dropped, ref)
 
     # --- Duyarlılık senaryoları (kaynak ve yöntem seçimleri) ---
     scenarios: dict[str, tuple[F.Calibration, CompetitorReference]] = {"temel": (cal, ref)}
     for src, (c, _) in loso.items():
         scenarios[f"−{short(src)}"] = (c, ref)
-    scenarios["seviye farkı S yok"] = (F.fit(anchors, ref, self_logged_offset=False), ref)
-    # Kohortlar çıkınca seviyeyi ancak Strength Level verebilir; S o zaman tanımsızdır.
-    scenarios["ölçülmüş kohortlar yok"] = (
-        F.fit([a for a in anchors if not is_tested_cohort(a)], ref, self_logged_offset=False), ref)
-    scenarios["eşit ağırlık"] = (F.fit(anchors, ref, weights_mode="equal"), ref)
-    scenarios["yalnız reliability"] = (F.fit(anchors, ref, weights_mode="reliability"), ref)
-    scenarios["OPL tümü (tested+untested)"] = (F.fit(anchors, ref_all), ref_all)
+    for s, c in dropped.items():
+        scenarios[f"−{P.LABELS[s]}"] = (c, ref)
+    scenarios["eşit ağırlık"] = (F.fit(general + gym, ref, weights_mode="equal"), ref)
+    scenarios["OPL tümü (tested+untested)"] = (F.fit(general + gym, ref_all), ref_all)
     for d in (-10, 10):
-        moved = scale_source_bodyweight(anchors, COOPER_URL, d)
-        scenarios[f"Cooper VA {d:+d} kg"] = (F.fit(moved, ref), ref)
+        moved = scale_source_bodyweight(general, COOPER_URL, d)
+        scenarios[f"Cooper VA {d:+d} kg"] = (F.fit(moved + gym, ref), ref)
 
     rows = []
     band_gym, band_gen = [], []
@@ -195,12 +238,11 @@ def main(argv: list[str] | None = None) -> None:
                            ("FO boyu 170.5/158.2", ALT_HEIGHTS)):
         for beta in (0.5, 0.25):
             fn = BMICorrection(beta=beta).with_assumed_height(heights)
-            c = F.fit(anchors, ref, bodyweight_fn=fn)
-            lo_b = F.leave_one_source_out(anchors, ref, bodyweight_fn=fn)
+            c = F.fit(general + gym, ref, bodyweight_fn=fn)
+            lo_b = F.leave_one_source_out(general, ref, bodyweight_fn=fn, always=gym)
             bmi_results[f"{label}, β={beta}"] = (c.meta["weighted_rss"], _loso_mae(lo_b))
     base_rss, base_mae = cal.meta["weighted_rss"], _loso_mae(loso)
     improves = any(r < base_rss * 0.95 and m < base_mae - 1.0 for r, m in bmi_results.values())
-    heavy = _heavy_residuals(cal, anchors, ref)
     bmi = {"enabled": False if not improves else "review", "threshold_bmi": 25.0, "beta": 0.5,
            "reason": "no improvement in weighted RSS (>=5%) and LOSO percentile MAE (>=1 pt); "
                      "anchors carry no height, so the test relies on assumed heights"
@@ -216,7 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     args.params.write_text(json.dumps(section, indent=2, ensure_ascii=False) + "\n")
 
     report = render_report(anchors, cal, boots, loso, rows, band, bmi_results, base_rss,
-                           base_mae, heavy, improves, ref, scenarios)
+                           base_mae, improves, ref, pool, check)
     args.report.write_text(report)
     print(f"yazıldı: {args.report} ve {args.params}")
     print(json.dumps(band, ensure_ascii=False))
@@ -228,23 +270,74 @@ def _loso_mae(loso) -> float:
     return float(np.mean(errs))
 
 
-def _heavy_residuals(cal, anchors, ref) -> list[tuple[str, float, float]]:
-    """Strength Level erkek medyan satırlarında VA'ya göre yüzdelik hatası (BMI vekili)."""
-    out = []
-    for a in anchors:
-        if (not a.relative and a.population == "gym" and a.sex == "M" and a.percentile == 50
-                and "strengthlevel" in a.source_url):
-            p = cal.percentile(ref, "gym", "M", a.lift, a.age_band, a.bodyweight_kg, a.value_kg)
-            out.append((a.lift, a.bodyweight_kg, p - 50))
-    return sorted(out)
-
-
 def _fmt(x: float, nd: int = 1) -> str:
     return f"{x:.{nd}f}"
 
 
+VOTE_EXAMPLES = [("M", "bench", 85.0, 90.0), ("M", "squat", 85.0, 110.0),
+                 ("M", "deadlift", 85.0, 130.0), ("F", "bench", 62.0, 37.0),
+                 ("F", "squat", 62.0, 60.0), ("F", "deadlift", 62.0, 70.0)]
+SOURCE_NOTES = {
+    "gymstreak": ("en iyi 1–10 tekrarlık set, son 12 ay, Epley; kilo ve yaş tabloları "
+                  "(149 299 kişilik çalışma, bench 11 953 kişi)", "CC BY 4.0"),
+    "smartworkout": ("son 90 günün en iyi e1RM'i, altı formülün ortalaması; yalnızca alıntılanan "
+                     "birkaç nokta", "lisans belirtilmemiş"),
+    "gravitus": ("tüm zamanların en iyi seti, Brzycki; kilo tabloları", "atıfla kullanım"),
+    "arvo": ("vücut ağırlığının katı, yalnızca erkek (bench n=89, squat n=53)",
+             "lisans belirtilmemiş"),
+    "lift5x5": ("vücut ağırlığını 5 tekrar kaldıranların payı, squat", "lisans belirtilmemiş"),
+    P.STRENGTH_LEVEL: ("kullanıcıların girdiği kaldırışlar, `anchors.csv`", "birkaç nokta"),
+    P.LAB: ("ölçülmüş 1RM, tek tek küçük kohortlar tek kaynak sayılır, `anchors.csv`",
+            "makaleler"),
+}
+
+
+def _render_pool(w, pool: P.GymPool, cal: F.Calibration, check: PoolCheck, ref) -> None:
+    w("## Salon referansı: eşit oylu kaynak havuzu (D71)\n")
+    w("Kullanıcının salondaki yüzdeliği, her kaynağın aynı cinsiyet, kaldırış ve kilo için "
+      "verdiği yüzdeliklerin düz ortalamasıdır (`pool.py`). δ ve κ bu ortalamanın kilo ağındaki "
+      "yüzdeliklerine kestirilir. Uygulama satırları: `ml/data/gym_apps.csv`.\n")
+    w("| Kaynak | Ne ölçüyor | Kullanım koşulu |")
+    w("|---|---|---|")
+    urls = {r.source: r.source_url for r in P.load_apps(APPS_FILE)}
+    for s in P.SOURCES:
+        name = f"[{P.LABELS[s]}]({urls[s]})" if s in urls else P.LABELS[s]
+        w(f"| {name} | {SOURCE_NOTES[s][0]} | {SOURCE_NOTES[s][1]} |")
+    w("")
+    w(f"Ortak birim, kaydedilmiş setin e1RM'idir. Her uygulamanın formülü {P.REPS:.0f} tekrarda "
+      f"bizim eğrimize çevrilir; laboratuvar 1RM'i, setlerin ortalama {P.RIR} tekrar yedekle "
+      "bitirildiği varsayılarak aynı birime indirilir.\n")
+    w("Aynı kaldırışa her kaynağın verdiği yüzdelik (30 yaş):\n")
+    w("| Kişi ve e1RM | " + " | ".join(P.LABELS[s] for s in P.SOURCES) + " | Ortalama | Skor |")
+    w("|---|" + "---|" * (len(P.SOURCES) + 2))
+    for sex, lift, bw, kg in VOTE_EXAMPLES:
+        have = pool.sources(sex, lift)
+        votes = [f"{100 * pool.vote(s, sex, lift, bw, kg):.0f}" if s in have else "—"
+                 for s in P.SOURCES]
+        w(f"| {'Erkek' if sex == 'M' else 'Kadın'} {bw:.0f} kg, {lift} {kg:.0f} kg | "
+          + " | ".join(votes) + f" | {100 * pool.cdf(sex, lift, bw, kg):.0f} | "
+          f"{cal.percentile(ref, 'gym', sex, lift, REF_BAND, bw, kg):.0f} |")
+    w("")
+    w("### Uyum: skor − havuz (yüzdelik puan)\n")
+    w("| Cinsiyet | Kaldırış | Ort. mutlak | En kötü | En hafif kilo | En ağır kilo |")
+    w("|---|---|---|---|---|---|")
+    for (sex, lift), e in check.fit_error.items():
+        w(f"| {sex} | {lift} | {np.abs(e).mean():.1f} | {np.abs(e).max():.1f} | "
+          f"{e[0].mean():+.1f} | {e[-1].mean():+.1f} |")
+    w("")
+    w("### Birini dışarıda bırak: salon kaynakları\n")
+    w("Kaynak havuzdan çıkarılır, model yeniden kestirilir ve kaynağın kendi yayımladığı "
+      "yüzdelikler tahmin edilir. İşaretli hata pozitifse model o kaynağın üyelerine daha yüksek "
+      "skor veriyor, yani o kaynağın üyeleri ötekilerden güçlüdür.\n")
+    w("| Çıkarılan kaynak | Satır | Ort. mutlak hata | Ort. hata |")
+    w("|---|---|---|---|")
+    for s, (n, mae, bias) in check.held_out.items():
+        w(f"| {P.LABELS[s]} | {n} | {mae:.1f} | {bias:+.1f} |")
+    w("")
+
+
 def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_results, base_rss,
-                  base_mae, heavy, improves, ref, scenarios) -> str:
+                  base_mae, improves, ref, pool: P.GymPool, check: PoolCheck) -> str:
     src_counts: dict[str, list[Anchor]] = {}
     for a in anchors:
         src_counts.setdefault(a.source_url, []).append(a)
@@ -275,12 +368,13 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
       "yayımlananlardan sapıyordu (D35). Parametrizasyon:\n")
     w("```\nδ_g(cinsiyet, kaldırış, bant) = D_g(cinsiyet) + L(cinsiyet, kaldırış) + A_g(cinsiyet, "
       "bant)"
-      "\nκ_g (nüfus başına tek)\n```\n")
+      "\nκ_salon(cinsiyet), κ_genel\n```\n")
     w("- `L` bench için 0 ve iki nüfusta ortak (genel nüfusta deadlift çapası yok; kaldırışlar "
       "arası "
-      "fark salon çapalarından öğrenilir).")
-    w("- `A` referans bantta (20-39) 0. Yaş ofsetleri yaşa göreli çapalardan (Strength Level yaş "
-      "tabloları, NHANES el kavrama) ve Cooper yaş bantlarından gelir.")
+      "fark salon havuzundan öğrenilir).")
+    w("- `A` referans bantta (20-39) 0. Salon yaş ofsetleri GymStreak ve Strength Level yaş "
+      "tablolarının ortalamasından, genel nüfusunkiler NHANES el kavrama ve Cooper bantlarından "
+      "gelir. Uygulama verisi 54 yaşta biter; 60 yaş üstünde Strength Level'ın düşüşü sürdürülür.")
     w("- Tahmin parametrelerde doğrusal → ağırlıklı en küçük kareler; ağırlık = reliability / "
       "√(kaynağın satır sayısı); nominal çapa hatası σ₀ = 0.05 log. Zayıf önseller: A ~ N(0, "
       "0.5²), "
@@ -289,14 +383,12 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
       "satırına log farkı, yarışmacının aynı farkıyla karşılaştırılır. El kavrama gücü için "
       "yarışmacı farkı üç kaldırışın ortalamasıdır (varsayım: genel nüfusta kaldırış gücü yaşla el "
       "kavrama gücüyle aynı oranda düşer).")
-    w(f"- `S`: kendi kaydeden topluluğun (Strength Level) ölçülmüş kohortlara göre log farkı, "
-      f"kestirim **{cal.theta['S|self_logged']:+.3f}** (≈ %"
-      f"{100 * (np.exp(cal.theta['S|self_logged']) - 1):.0f} daha güçlü). Bu kaynak yayılımı, "
-      "kaldırış ve yaş farklarını taşır; seviyeyi ölçülmüş 1RM'ler belirler. S skora girmez.")
     w("- `age_band = all` olan tablolar (Strength Level vücut ağırlığı tabloları) 20-39 kabul "
       "edilir.\n")
 
-    w("## Çapa dosyası\n")
+    _render_pool(w, pool, cal, check, ref)
+
+    w("## Çapa dosyası (genel nüfus, Strength Level, laboratuvar)\n")
     w(f"`ml/data/anchors.csv`: {len(anchors)} satır, {len(src_counts)} kaynak. Her satırda URL ve "
       "erişim tarihi var; tüm kaynaklar açılıp okundu.\n")
     w("| Kaynak | Nüfus | Satır | Güven | Ne alındı |")
@@ -323,7 +415,8 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
     w("### Bulunan ve bulunamayan çapa türleri (§5.2)\n")
     w("- **Yayımlanmış salon standartları — bulundu:** Strength Level (seviye = 5/20/50/80/95. "
       "yüzdelik). Kendi kullanıcılarının girdiği kaldırışlardan türetilmiş; kullanıcı kitlesi "
-      "salon nüfusundan güçlü tarafa yanlı olabilir (gönüllü kayıt). Yaş tabloları VA'dan bağımsız "
+      "salon nüfusundan güçlü tarafa yanlı olabilir (gönüllü kayıt), bu yüzden havuzda tek oydur. "
+      "Yaş tabloları VA'dan bağımsız "
       "tek tablo — yaş eğrisi büyük olasılıkla modelden türetilmiş, ham veri değil.")
     w("- **Akademik salon kohortları — kısmen:** yalnızca küçük, giriş eşiğiyle kesilmiş "
       "örneklemler "
@@ -378,13 +471,10 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
             vals = [cal.theta[f"A|{pop}|{sex}|{b}"] for b in AGE_BANDS if b != REF_BAND]
             w(f"| {pop} | {sex} | " + " | ".join(f"{v:+.3f}" for v in vals) + " |")
     w("")
-    w("Not: salon (Strength Level) yaş tabloları yarışmacılardan daha dik, genel nüfus (el "
-      "kavrama) "
-      "daha yatık bir düşüş ima ediyor. Yaşlı yarışmacılar seçilmiş güçlü bir gruptur, bu yüzden "
-      "genel nüfus için bu yön beklenir; salon yönü Strength Level'ın yaş çarpanlarından gelir ve "
-      "tek kaynaklıdır.\n")
+    w("Not: GymStreak'te medyan 18–54 yaş arasında neredeyse düzdür, Strength Level'ın yaş "
+      "çarpanları ise 40'tan sonra düşer; salon ofseti ikisinin ortasıdır.\n")
 
-    w("## Birini dışarıda bırak (kaynak bazında)\n")
+    w("## Birini dışarıda bırak: genel nüfus kaynakları\n")
     w("Her kaynak çıkarılır, kalanlarla kestirilir, çıkarılan kaynağın mutlak çapalarının "
       "yüzdeliği tahmin edilir (hata = tahmin − yayımlanan yüzdelik). Yaşa göreli çapalar için log "
       "hatası.\n")
@@ -397,17 +487,15 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
           f"{rm:.3f} |")
     w("")
     w(f"Tüm kaynaklar üzerinden ortalama mutlak yüzdelik hatası: **{base_mae:.1f}** puan. "
-      "Yorum: tek kaynağın taşıdığı parametreler (ör. deadlift'in kaldırış farkı yalnızca Strength "
-      "Level-deadlift'ten, genel nüfus bench seviyesi Cooper ile Fernandez Ortega arasında) o "
-      "kaynak "
-      "çıkınca önsele düşer — büyük hatalar kaynak sayısının azlığını gösterir, bir kaynağın "
-      "\"yanlış\" olduğunu değil. Bu yüzden bant LOSO kestirimlerini de kapsar.\n")
+      "Büyük hatalar genel nüfus kaynaklarının azlığını gösterir (bench seviyesi Cooper ile "
+      "Fernandez Ortega arasındadır), bir kaynağın \"yanlış\" olduğunu değil. Bant bu "
+      "kestirimleri de kapsar.\n")
 
     w("## Duyarlılık: tipik kullanıcılar\n")
-    w("Senaryolar: temel; her kaynağın çıkarılması; S farkı yok; ölçülmüş kohortlar "
-      "yok; eşit ağırlık; yalnız reliability ağırlığı; "
+    w("Senaryolar: temel; her kaynağın çıkarılması; satırlara eşit ağırlık; "
       "yarışmacı referansı olarak tüm OPL (tested + untested); Cooper VA varsayımı ±10 kg; "
-      "bootstrap 5–95%. Bant = bu zarfın yarı genişliği.\n")
+      "bootstrap 5–95% (salonda kaynak oyları Dirichlet ile yeniden "
+      "çekilir). Bant = bu zarfın yarı genişliği.\n")
     w("| Kullanıcı | Nüfus | Temel skor | Bootstrap 5–95 | En düşük (senaryo) | En yüksek "
       "(senaryo) | ± |")
     w("|---|---|---|---|---|---|---|")
@@ -429,38 +517,27 @@ def render_report(anchors: list[Anchor], cal, boots, loso, rows, band, bmi_resul
     for k, (r, m) in bmi_results.items():
         w(f"| {k} | {r:.4f} | {m:.1f} |")
     w("")
-    w("Vekil kontrol: Strength Level erkek medyan satırlarında yüzdelik hatası VA'ya göre "
-      "(ağır kullanıcılarda sistematik sapma BMI etkisine işaret ederdi):\n")
-    w("| Kaldırış | VA | Hata (puan) |")
-    w("|---|---|---|")
-    for lift, bw, e in heavy:
-        w(f"| {lift} | {bw:.0f} | {e:+.1f} |")
-    w("")
     if improves:
         w("**Sonuç:** en az bir varyant iyileşme gösterdi; açılmadan önce kullanıcı onayı "
           "gerekir.\n")
     else:
-        w("**Sonuç: kapalı.** Düzeltme RSS'i ve LOSO hatasını iyileştirmedi, tersine kötüleştirdi. "
-          "Nedenleri: (1) çapalar bireysel boy taşımıyor (yalnızca varsayılan boy) ve yarışmacı "
-          "verisinde de boy yok; (2) vekil tablo düzeltmenin varsaydığının tersini gösteriyor — "
-          "Strength Level'da ağır kullanıcıların medyanı yarışmacı VA eğrisinin öngördüğünden "
-          "*yüksek* (hata VA ile artıyor); BMI düzeltmesi ağır kullanıcının etkin VA'sını düşürüp "
-          "bu farkı büyütür. Bu eğim tek kaynaklıdır (Strength Level'ın kendi tablo modeli "
-          "olabilir). "
-          "Boy toplanmaya devam eder; v2'de uygulama verisiyle (boy × e1RM) yeniden denenir "
-          "(`bmi_correction.enabled = false`).\n")
+        w("**Sonuç: kapalı.** Hiçbir kaynak bireysel boy vermiyor; varsayılan boyla yapılan "
+          "düzeltme iki ölçütü birden iyileştirmiyor. Boy toplanmaya devam eder; uygulama "
+          "verisiyle yeniden denenir (`bmi_correction.enabled = false`).\n")
 
     w("## Sınırlar\n")
-    w("- Çapa sayısı az ve kaynaklar heterojen; özellikle genel nüfus ve kadın tarafı zayıf.")
-    w("- Laboratuvar kohortları da rastgele örneklem değildir: deneye gönüllü olan, çoğu genç "
-      "sporculardır. Haftada bir uğrayan bir salon üyesi bu gruptan zayıf olabilir.")
-    w("- κ nüfus başına tek değer (cinsiyet/kaldırış başına değil; ayrı kestirimde genel nüfus "
-      "kadın κ'sı tanımsız kaldı); yaşa ve VA'ya göre ölçek değişimi yalnızca yarışmacı ölçeğinden "
-      "gelir.")
-    w("- δ VA'ya bağlı değil (§5.1). Strength Level satırları yarışmacılardan daha dik bir VA "
-      "eğimi ima ediyor (BMI bölümündeki vekil tablo): 60 kg'da skor fazla, 120 kg'da az tahmin "
-      "ediliyor olabilir. δ'ya bir log-VA terimi eklemek model biçimini değiştirir → kullanıcı "
-      "kararına bırakıldı (ILERLEME Ertelenenler).")
+    w("- Hiçbir kaynak salona giden herkesin rastgele örneklemi değildir. Uygulama kullanıcısı "
+      "antrenmanını kaydeden, laboratuvar gönüllüsü deneye katılan kişidir. Eşit oy bir ölçüm "
+      "değil, bu belirsizlikte verilmiş bir karardır (D71).")
+    w("- Kaynaklar birbirinden çok ayrılıyor (yukarıdaki oy tablosu); bandın asıl nedeni budur.")
+    w(f"- Uygulamaların e1RM'i {P.REPS:.0f} tekrarlık setten geldiği varsayılarak bizim eğrimize "
+      "çevrilir. Kaynaklar RIR'ı hesaba katmaz; ATROX kayıtlı RIR'ı tekrara ekler, bu yüzden RIR "
+      "yazan kullanıcı aynı setle biraz daha yüksek skor alır.")
+    w("- Lift5x5 en iyi seti değil 5 tekrarlık çalışma ağırlığını, Arvo yalnızca 89 ve 53 "
+      "erkeği anlatır; ikisi de tek oydur.")
+    w("- δ kiloya bağlı değildir: en hafif erkeklerde skor havuzdan birkaç puan düşük, en "
+      "ağırlarda birkaç puan yüksektir (uyum tablosu).")
+    w("- Genel nüfusun çapası az ve dağınıktır; bench dışında ölçülmüş nüfus normu yoktur.")
     w("- `OPL tümü` senaryosu ampirik hücre çeyreklerini kullanır; orada z log-normal varsayımla "
       "yaklaşıklanır.")
     w("- Faz 10'da uygulama verisi bu δ/κ'yı önsel olarak kullanıp Bayesçi günceller (§12).")
