@@ -64,8 +64,8 @@ struct ActiveWorkoutView: View {
                         .dsAnimation(DSMotion.move, value: showsFinishBar)
                         .dsAnimation(DSMotion.move, value: model.cards.map { $0.rows.map(\.id) })
                         // The keypad takes half the screen; the set being edited moves into what is left.
-                        .onChange(of: model.editing?.setId) { _, setId in
-                            guard let setId else { return }
+                        .onChange(of: model.editing?.place) { _, place in
+                            guard let setId = place?.setId else { return }
                             Task {
                                 try? await Task.sleep(for: .milliseconds(120))
                                 // The first sets fit above the keypad together with the name: centring cut the set before in half.
@@ -213,7 +213,10 @@ struct ActiveWorkoutView: View {
     private func show(_ setId: UUID, with proxy: ScrollViewProxy, fitting: Int = 5) {
         guard let rows = model.cards.first(where: { $0.rows.contains { $0.id == setId } })?.rows, let first = rows.first,
               let index = rows.firstIndex(where: { $0.id == setId }), index < fitting, !typeSize.isAccessibilitySize
-        else { return proxy.scrollTo(setId, anchor: .center) }
+        else {
+            // With the RIR scale above the keys the middle of the list lies under the pinned name: the set goes right above the keypad.
+            return proxy.scrollTo(setId, anchor: listHeight < 300 ? .bottom : .center)
+        }
         proxy.scrollTo(first.id, anchor: .top)
     }
 

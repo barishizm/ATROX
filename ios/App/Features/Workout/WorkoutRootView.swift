@@ -2,12 +2,10 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The Workout tab. "Today" leads with the day the plan holds for today: its exercises and one Start button, with the
-/// week above it so any other day is one tap away. "Programs" lists the programs. 
+/// The Workout tab. "Today" leads with the strength score; under it the name of the day's workout, or that it is a rest day,
+/// then the week, so any other day is one tap away, and one Start button. "Programs" lists the programs.
 struct WorkoutRootView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.isWide) private var isWide
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -17,19 +15,14 @@ struct WorkoutRootView: View {
     @State private var tab: WorkoutTab = .today
     /// The weekday picked in the strip; nil follows today.
     @State private var pickedWeekday: Int?
-    @State private var showsHowItWorks = false
     @State private var cardioRequest: CardioRequest?
     /// What to load next on the exercises of the day on screen, by routine row.
     @State private var targets: [UUID: String] = [:]
     /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece instead of
-    /// showing "Pick a day" first and the workout a moment later.
+    /// showing a rest day first and the workout a moment later.
     @State private var waitsForToday = true
     /// Pictures and muscles of the exercises; they choose the photograph of each day.
     @State private var items: [String: ExerciseListItem] = [:]
-    /// Bottom edge of the pinned header on the screen: the photograph starts that far above the page's content.
-    @State private var headerBottom: CGFloat = 0
-    /// The page has moved up, so the header needs its own ground again.
-    @State private var isScrolled = false
 
     var body: some View {
         Group {
@@ -55,7 +48,6 @@ struct WorkoutRootView: View {
         // A new day opens on itself, not on the weekday picked yesterday.
         .onChange(of: container.today) { pickedWeekday = nil }
         .onChange(of: today?.planSignature) { old, _ in if old != nil { Task { await container.refreshWidgets() } } }
-        .sheet(isPresented: $showsHowItWorks) { HowItWorksSheet() }
         .cardioSheet($cardioRequest)
         .screenIdentifier("workout-root")
     }
@@ -101,16 +93,13 @@ struct WorkoutRootView: View {
 
     // MARK: - Page
 
-    /// The day's photograph runs up behind the header on "Today" and on the first visit; "Programs" starts below it.
-    private func showsPhoto(_ model: RoutineListModel) -> Bool { model.routines.isEmpty || tab == .today }
-
     private func page(_ model: RoutineListModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if model.routines.isEmpty {
-                    PhotoHero(art: .full, topInset: headerBottom, hasPinnedHeader: true) { emptyBlock }
+                    scoreDial
+                    emptyBlock.padding(.horizontal, Spacing.md)
                     CardioSection().padding(.horizontal, Spacing.md)
-                    scoreCard
                 } else {
                     switch tab {
                     case .today: todayTab(model)
@@ -121,31 +110,19 @@ struct WorkoutRootView: View {
             .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
-        .photoScroll()
-        .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > Spacing.md }) { _, moved in
-            withMotion(DSMotion.state) { isScrolled = moved }
-        }
         .refreshable {
             await model.load()
             await today?.load()
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            pinnedHeader(model)
-                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { headerBottom = $0 }
-        }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader(model) }
         .safeAreaInset(edge: .bottom) { if model.lastDeleted != nil { undoBar(model) } }
     }
 
     private func pinnedHeader(_ model: RoutineListModel) -> some View {
-        // White on the photograph in the light appearance too. On wide windows only the title stands on it.
-        let onPhoto: ColorScheme = showsPhoto(model) && !isScrolled ? .dark : colorScheme
-        let besidePhoto = isWide && !model.routines.isEmpty ? colorScheme : onPhoto
-        return VStack(spacing: Spacing.sm) {
-            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated), controlsScheme: besidePhoto) { headerControls }
-            .environment(\.colorScheme, onPhoto)
+        VStack(spacing: Spacing.sm) {
+            WorkoutHeader(title: dayTitle(.wide), shortTitle: dayTitle(.abbreviated)) { headerControls }
             if !model.routines.isEmpty {
                 CapsulePicker(items: WorkoutTab.allCases, selection: $tab, title: \.titleKey) { "workout-tab-\($0.rawValue)" }
-                    .environment(\.colorScheme, besidePhoto)
             }
         }
         // A bar, like the system's: past this size the day, the streak and the tabs no longer fit beside each other.
@@ -154,49 +131,59 @@ struct WorkoutRootView: View {
         .padding(.top, Spacing.xs)
         // Black below the picker too, so a scrolled title is gone before it touches the capsule.
         .padding(.bottom, Spacing.sm)
-        .background { WorkoutHeaderFade().opacity(showsPhoto(model) && !isScrolled ? 0 : 1) }
+        .background { WorkoutHeaderFade() }
     }
 
     @ViewBuilder
     private var headerControls: some View {
         // Weeks in words, no flame: the flame counts days (Calories, rewards) and the two must not look alike.
         let streak = today?.facts?.streakWeeks ?? 0
+        // Bare, like the streak and the XP on the food page.
         Button { router.push(.weeklySummary) } label: {
-            Group {
+            HStack(spacing: Spacing.xs) {
+                // "0 weeks" says nothing; the button still opens the week.
                 if streak > 0 {
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "calendar").font(DSFont.footnote.weight(.bold))
-                        Text("workout.streak.weeks \(streak)").font(DSFont.numericMedium)
-                    }
-                    .foregroundStyle(DSColor.highlight)
-                    .lineLimit(1).fixedSize()
+                    Image(systemName: "calendar").font(DSFont.headline).foregroundStyle(StreakFlame.fireGradient)
+                    Text("workout.streak.weeks \(streak)").font(DSFont.headline.monospacedDigit()).foregroundStyle(DSColor.textPrimary)
                 } else {
-                    // "0 weeks" says nothing; the button still opens the week.
-                    Image(systemName: "calendar")
+                    Image(systemName: "calendar").font(DSFont.icon(.regular)).foregroundStyle(DSColor.textPrimary)
                 }
             }
+            .lineLimit(1)
+            .padding(.horizontal, Spacing.xs)
+            .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+            // Last, so that the button is as wide as its words and they never reach the glass beside it.
+            .fixedSize()
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.dsGlass(.clear, size: streak > 0 ? .compact : .icon))
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(streak > 0 ? Text("workout.streak.a11y \(streak)") : Text("weekly.title"))
         .accessibilityHint(streak > 0 ? Text("weekly.title") : Text(verbatim: ""))
         .accessibilityIdentifier("workout-streak")
-        Button { router.push(.history) } label: {
-            Image(systemName: "clock.arrow.circlepath")
+        // Two buttons on one piece of glass.
+        HStack(spacing: 0) {
+            Button { router.push(.history) } label: { barGlyph("clock.arrow.circlepath") }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityLabel(Text("history.title"))
+                .accessibilityIdentifier("workout-history")
+            Menu {
+                Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
+                Button { cardioRequest = CardioRequest() } label: { Label("cardio.add", systemImage: "figure.run") }
+                Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
+                Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
+            } label: {
+                barGlyph("ellipsis")
+            }
+            .accessibilityLabel(Text("workout.more"))
+            .accessibilityIdentifier("workout-menu")
         }
-        .buttonStyle(.dsGlass(.clear, size: .icon))
-        .accessibilityLabel(Text("history.title"))
-        .accessibilityIdentifier("workout-history")
-        Menu {
-            Button { router.push(.create) } label: { Label("routine.list.new", systemImage: "plus") }
-            Button { cardioRequest = CardioRequest() } label: { Label("cardio.add", systemImage: "figure.run") }
-            Button { router.push(.templates) } label: { Label("routine.list.templates", systemImage: "square.grid.2x2") }
-            Button { router.push(.exerciseLibrary) } label: { Label("workout.library", systemImage: "books.vertical") }
-            Button { showsHowItWorks = true } label: { Label("how.open", systemImage: "info.circle") }
-        } label: {
-            MenuGlyph()
-        }
-        .accessibilityLabel(Text("workout.more"))
-        .accessibilityIdentifier("workout-menu")
+        .dsControlGlass(Capsule())
+    }
+
+    private func barGlyph(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(DSFont.icon(.regular)).foregroundStyle(DSColor.onGlass)
+            .frame(width: HitTarget.minimum + Spacing.xs, height: HitTarget.minimum)
+            .contentShape(Rectangle())
     }
 
     private func dayTitle(_ weekday: Date.FormatStyle.Symbol.Weekday) -> Text {
@@ -217,34 +204,28 @@ struct WorkoutRootView: View {
         let routines = weekOrdered(model.routines, plan: model.plan)
         let hero = selected.flatMap { heroDay(for: $0, week: week, routines: model.routines) }
         let isUnplanned = week.plannedCount == 0
-        PagePair { if let selected {
-            PhotoHero(
-                art: hero.map { art[$0.day.id] ?? .full } ?? (isUnplanned ? .full : .rest), topInset: headerBottom, opening: isWide ? 200 : 184,
-                hasPinnedHeader: true
-            ) {
-                Group {
-                    if let hero {
-                        DayHeadline(
-                            routine: hero.routine, day: hero.day, isToday: selected.isToday, date: selected.date,
-                            isDone: selected.trained && !isUnplanned, isUpNext: isUnplanned,
-                            onStart: { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) }
-                        )
-                    } else if isUnplanned {
-                        HeroWords(title: "workout.pick.title")
-                    } else {
-                        RestDayHeadline(date: selected.date, next: week.nextPlanned(after: selected.weekday), onNext: pick)
-                    }
-                }
-                .id(hero?.day.id)
-                .transition(.opacity)
+        PagePair {
+            scoreDial
+            if selected != nil {
+                DayHeadline(planned: hero)
+                    .padding(.horizontal, Spacing.md)
+                    .id(hero?.day.id)
+                    .transition(.opacity)
             }
-        } } second: {
+        } second: {
             if let selected {
                 WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+                DayStartButton(
+                    day: hero?.day, isDone: selected.trained && !isUnplanned, choices: WorkoutChoice.all(in: routines), art: art,
+                    onOpen: { if let hero { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) } },
+                    onPick: { router.push(.routineDay(routineId: $0.routine.id, dayId: $0.day.id)) },
+                    onCardio: { cardioRequest = CardioRequest() }
+                )
+                .padding(.horizontal, Spacing.md)
                 if let streak = today?.facts?.streak, streak.restedLastWeek { RestWeekNote(weeks: streak.weeks).padding(.horizontal, Spacing.md) }
-                if let hero, selected.isToday, !selected.trained, let rest = today?.recovery(for: hero.day, in: model.routines) {
+                if let hero, selected.isToday, !selected.trained, let rest = today?.recovery(for: hero.day, in: model.routines), !rest.tired.isEmpty {
                     DayRecoveryNote(
-                        recovery: rest, now: .now, saysReady: true,
+                        recovery: rest, now: .now,
                         onAlternative: { router.push(.routineDay(routineId: $0.routineId, dayId: $0.dayId)) }, onOpen: openRecovery
                     )
                     .padding(.horizontal, Spacing.md)
@@ -261,12 +242,10 @@ struct WorkoutRootView: View {
                             targets = await container.nextTargets(for: hero.day)
                         }
                 }
-                CardioSection().padding(.horizontal, Spacing.md)
-                if isUnplanned { DayPickerList(routines: routines, except: hero?.day.id, art: art) }
+                CardioSection(showsAdd: hero != nil).padding(.horizontal, Spacing.md)
             }
             RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
             GoalsSection().padding(.horizontal, Spacing.md)
-            scoreCard
         }
     }
 
@@ -296,9 +275,11 @@ struct WorkoutRootView: View {
     }
 
     @ViewBuilder
-    private var scoreCard: some View {
+    private var scoreDial: some View {
         if let today, !today.isLoading {
-            StrengthScoreCard(model: today) { container.requestedTab = .analysis }.padding(.horizontal, Spacing.md)
+            StrengthScoreDial(model: today)
+                .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.sm)
         }
     }
 

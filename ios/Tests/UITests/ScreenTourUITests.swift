@@ -120,6 +120,9 @@ final class ScreenTourUITests: XCTestCase {
         tap("keypad-next", in: app)
         shot("live-keypad-reps")
         tap("keypad-close", in: app)
+        tap("set-rir-0", in: app)
+        shot("live-keypad-rir")
+        tap("keypad-close", in: app)
         tap("set-complete-0", in: app)
         if element("rest-primer-later", in: app).waitForExistence(timeout: 3) {
             shot("live-rest-primer")

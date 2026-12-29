@@ -115,18 +115,17 @@ private struct RecoveryRow: View {
     }
 }
 
-/// On a program day: whether its muscles are ready. Silent about a day that can simply be trained unless `saysReady`.
+/// On a program day: which of its muscles still recover. Silent about a day that can simply be trained.
 struct DayRecoveryNote: View {
     let recovery: DayRecovery
     let now: Date
-    var saysReady = false
     /// Opens the day whose muscles are ready.
     var onAlternative: ((DayRecovery.Alternative) -> Void)?
     var onOpen: (() -> Void)?
     @Environment(\.locale) private var locale
 
     var body: some View {
-        if !recovery.tired.isEmpty || saysReady {
+        if !recovery.tired.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if let onOpen {
                     Button {
@@ -138,7 +137,7 @@ struct DayRecoveryNote: View {
                 } else {
                     line(opens: false)
                 }
-                if !recovery.tired.isEmpty, let readyAt = recovery.readyAt { ReadyTime(date: readyAt, now: now).padding(.leading, Self.iconColumn) }
+                if let readyAt = recovery.readyAt { ReadyTime(date: readyAt, now: now).padding(.leading, Self.iconColumn) }
                 if let alternative = recovery.alternative, let onAlternative {
                     Button {
                         Haptics.play(.light)
@@ -161,20 +160,14 @@ struct DayRecoveryNote: View {
 
     private func line(opens: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: recovery.tired.isEmpty ? "checkmark" : "moon.zzz.fill")
+            Image(systemName: "moon.zzz.fill")
                 .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Group {
-                if recovery.tired.isEmpty {
-                    Text("recovery.day.ready")
-                } else {
-                    Text("recovery.day.tired \(Array(recovery.tired.prefix(3)).phrase(locale: locale))")
-                }
-            }
-            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+            Text("recovery.day.tired \(Array(recovery.tired.prefix(3)).phrase(locale: locale))")
+                .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Spacing.sm)
             if opens {
                 Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)

@@ -308,8 +308,8 @@ struct WorkoutDetailView: View {
                 AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                     Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
-                    if let rir = set.input.rir {
-                        Text("history.rir \(rir)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                    if let rir = set.input.repsLeft {
+                        Text("history.rir \(RirScale.label(rir, locale: locale))").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                     }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if let kind = model.recordKinds[set.id]?.first {

@@ -4,6 +4,8 @@ import SwiftUI
 
 /// Cardio on the Today page: the session going on, or the minutes of this week and the button that adds more.
 struct CardioSection: View {
+    /// False on a rest day, where "Do cardio" already stands under the week.
+    var showsAdd = true
     @Environment(AppContainer.self) private var container
     @State private var request: CardioRequest?
     @State private var editsGoal = false
@@ -60,8 +62,10 @@ struct CardioSection: View {
                     Text("cardio.week.double").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            WorkoutQuietButton(title: "cardio.add", systemImage: "plus") { request = CardioRequest() }
-                .accessibilityIdentifier("cardio-add")
+            if showsAdd {
+                WorkoutQuietButton(title: "cardio.add", systemImage: "plus") { request = CardioRequest() }
+                    .accessibilityIdentifier("cardio-add")
+            }
         }
         .dsAnimation(DSMotion.state, value: minutes)
         .dsAnimation(DSMotion.state, value: goal)

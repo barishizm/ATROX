@@ -312,8 +312,9 @@ public final class WorkoutSession {
         }
     }
 
-    public func setRir(_ setId: UUID, rir: Int?) async throws {
-        try await editSet(setId) { $0.rir = rir }
+    /// Half steps are kept (see `SetInput.repsLeft`).
+    public func setRir(_ setId: UUID, rir: Double?) async throws {
+        try await editSet(setId) { $0.repsLeft = rir }
     }
 
     public func setType(_ setId: UUID, to type: SetType) async throws {

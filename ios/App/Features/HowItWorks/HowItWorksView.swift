@@ -202,6 +202,10 @@ struct SourceCredit: Identifiable, Equatable {
 
     static let all: [SourceCredit] = [
         SourceCredit(name: "OpenPowerlifting", noteKey: "how.source.opl", url: URL(string: "https://www.openpowerlifting.org")!),
+        SourceCredit(
+            name: "GymStreak", noteKey: "how.source.apps",
+            url: URL(string: "https://www.gymstreak.com/research/how-lifters-train/b5_strength_standards.csv")!),
+        SourceCredit(name: "Gravitus", noteKey: "how.source.apps", url: URL(string: "https://gravitus.com/strength-standards/")!),
         SourceCredit(name: "free-exercise-db", noteKey: "how.source.fedb", url: URL(string: "https://github.com/yuhonas/free-exercise-db")!),
         SourceCredit(
             name: "react-native-body-highlighter", noteKey: "how.source.muscle",

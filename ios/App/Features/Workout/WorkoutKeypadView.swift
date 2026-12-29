@@ -5,6 +5,7 @@ import SwiftUI
 struct WorkoutKeypadView: View {
     let model: ActiveWorkoutModel
     let editing: ActiveWorkoutModel.Editing
+    @AppStorage(WorkoutPreferences.showRirKey) private var showsRir = true
 
     /// The main key finishes the set instead of moving on.
     private var completes: Bool { model.keypadCompletesSet }
@@ -12,6 +13,13 @@ struct WorkoutKeypadView: View {
     var body: some View {
         VStack(spacing: Spacing.sm) {
             header
+            if showsRir, editing.keypad.field != .weight {
+                RirPicker(value: Binding(get: { editing.rir }, set: { model.slideRir($0) }), isCompact: true) {
+                    Task { await model.saveRir() }
+                }
+                .accessibilityIdentifier("keypad-rir")
+                .dsTransition(.opacity)
+            }
             // Not a lazy grid: its cells do not take part in the panel's movement and appear in place at once.
             Grid(horizontalSpacing: Spacing.sm, verticalSpacing: Spacing.sm) {
                 GridRow {

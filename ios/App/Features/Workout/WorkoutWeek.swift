@@ -31,16 +31,6 @@ struct WorkoutWeek: Equatable {
     /// Days of this week that have a finished workout.
     var trainedCount: Int { days.filter(\.trained).count }
 
-    /// The first planned day after `weekday`, wrapping round the week.
-    func nextPlanned(after weekday: Int) -> Day? {
-        guard let index = days.firstIndex(where: { $0.weekday == weekday }) else { return nil }
-        for step in 1..<days.count {
-            let day = days[(index + step) % days.count]
-            if day.planned != nil { return day }
-        }
-        return nil
-    }
-
     /// - Parameters:
     ///   - trainedDays: day numbers (`ScoreCalculator.dayNumber`) with at least one finished workout.
     static func make(

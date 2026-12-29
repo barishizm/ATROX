@@ -98,6 +98,9 @@ public enum DSColor {
     /// Fills of a gauge nearing its limit and at it, never text.
     public static let nearLimit = pair(\.nearLimit)
     public static let atLimit = pair(\.atLimit)
+    /// The track of the RIR scale: a very dark blue where nothing was left, grey where the set was easy. Never text.
+    public static let effortHard = Color(light: RGB(hex: 0x061850), dark: RGB(hex: 0x061850))
+    public static let effortEasy = Color(light: RGB(hex: 0x9A9A9F), dark: RGB(hex: 0x5A5A5F))
 
     /// Color for a score level (Beginner → Elite).
     public static func level(_ level: ScoreLevel) -> Color {

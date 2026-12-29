@@ -17,6 +17,8 @@ public struct DSGlassButtonStyle: PrimitiveButtonStyle {
     public enum Size: Sendable {
         /// A whole line, `HitTarget.button` high.
         case full
+        /// Shares its line with another button: as high as `full`, with less room beside the words.
+        case half
         /// As wide as its words, 44 pt high.
         case compact
         /// A symbol alone in a circle.
@@ -33,7 +35,7 @@ public struct DSGlassButtonStyle: PrimitiveButtonStyle {
 
     private var border: ButtonBorderShape {
         switch size {
-        case .full: .roundedRectangle(radius: Radius.button)
+        case .full, .half: .roundedRectangle(radius: Radius.button)
         case .compact: .roundedRectangle(radius: HitTarget.minimum * DSButtonShape.cornerRatio)
         case .icon: .circle
         }
@@ -103,16 +105,22 @@ private struct GlassLabel: ViewModifier {
 
     private var font: Font {
         switch size {
-        case .full: DSFont.headline
+        case .full, .half: DSFont.headline
         case .compact: DSFont.subheadline.weight(.semibold)
         case .icon: DSFont.icon(.regular)
         }
     }
 
     func body(content: Content) -> some View {
-        let height = size == .full ? HitTarget.button : HitTarget.minimum
+        let fillsLine = size == .full || size == .half
+        let height = fillsLine ? HitTarget.button : HitTarget.minimum
         // The largest text needs the room for its words.
-        let side: CGFloat = size == .icon ? 0 : (size == .full && !typeSize.isAccessibilitySize ? Spacing.lg : Spacing.md)
+        let side: CGFloat = switch size {
+        case .icon: 0
+        case .half: Spacing.sm + 4
+        case .full: typeSize.isAccessibilitySize ? Spacing.md : Spacing.lg
+        case .compact: Spacing.md
+        }
         let inset = systemInset ? Self.system : EdgeInsets()
         content
             .font(font)
@@ -123,7 +131,7 @@ private struct GlassLabel: ViewModifier {
             .padding(.horizontal, max(side - inset.leading, 0))
             .frame(
                 minWidth: size == .icon ? height - inset.leading - inset.trailing : nil,
-                maxWidth: size == .full ? .infinity : nil,
+                maxWidth: fillsLine ? .infinity : nil,
                 minHeight: height - inset.top - inset.bottom
             )
     }

@@ -33,6 +33,9 @@ public enum DSFont {
     /// The coach's greeting, the only words in another hand (a decision of the owner; DECISIONS A7).
     public static let handwriting = Font.custom("Noteworthy-Bold", size: 26, relativeTo: .title)
 
+    /// "REST DAY" on the Workout page, the only wide and heavy words (a decision of the owner; KARARLAR 16o).
+    public static let restDay = Font.system(.title, weight: .heavy).width(.expanded)
+
     /// SF Symbols that stand alone; a symbol in a `Label` takes the font of its text.
     public enum IconSize { case dot, tiny, small, regular, large, huge }
 

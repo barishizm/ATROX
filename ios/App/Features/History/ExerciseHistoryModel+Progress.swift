@@ -71,10 +71,7 @@ extension ExerciseHistoryModel {
     }
 
     /// RiR of a set for display: the stored RiR, or what a half-step RPE implies. Nil when neither was recorded.
-    static func rir(of input: SetInput) -> Double? {
-        if let rpe = input.rpe { return max(0, 10 - rpe) }
-        return input.rir.map(Double.init)
-    }
+    static func rir(of input: SetInput) -> Double? { input.repsLeft }
 
     /// Logs a finished set on `date` and reloads, so the chart and the list move at once.
     func addSet(weightKg: Double, reps: Int, seconds: Int? = nil, rir: Double?, tag: SetTag? = nil, on date: Date) async -> Bool {

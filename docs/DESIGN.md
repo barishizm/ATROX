@@ -7,8 +7,8 @@ Where this file and `00-KARARLAR.md` disagree, `00-KARARLAR.md` wins. (`DESIGN.m
 ## Direction
 
 **Night gym.** (Since 22 December 2026, decision B11; it replaces "an athlete's logbook" and 16b/16d.) A dark room, one cool lamp
-from the left, one warm lamp from the right. A photograph opens every page that is about a training day; under it the
-numbers stand first, in plain SF Pro, on charcoal surfaces that catch light on their upper edge. One button is
+from the left, one warm lamp from the right. A photograph opens every page that is about a training day; the Workout tab
+opens with the dial of the strength score (16o). The numbers stand first, in plain SF Pro, on charcoal surfaces that catch light on their upper edge. One button is
 white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the colour on a page comes from the photograph and the data.)
 
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
@@ -17,6 +17,8 @@ white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the col
 - **Surfaces** (`dsSurface`): one charcoal gradient and a lit edge for cards. No glass, no card in a card.
 - **Glass** (`.dsGlass`, `DSToolbarItem`, `dsControlGlass`, `dsGlassChip`): only for what is pressed; see Buttons.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
+- **RIR scale** (`RirPicker`): one track from a very dark blue (`effortHard`, nothing left) to grey (`effortEasy`), a dot per half step, a white thumb
+  and one line saying what the stop means. It stands right above the keypad's keys while repetitions are typed, and in "Add set".
 - **Shadow**: buttons (`dsLift`, part of the glass family) and, lighter, cards (`dsSurface`, `dsCardShadow`) lie a little above the page.
   A button's shadow is cut out under the glass, which would turn grey. None for rows, the tab bar and the thumb of a switch.
   It ends within 8 pt, so controls stand at least that far apart; closer ones (weekdays, camera zoom) pass `lifts: false`.
@@ -35,6 +37,8 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 
 ## The pages that carry the app
 
+- **Workout** (`StrengthScoreDial`): the dial and the number come first, nothing around them. Under them, centred, the name
+  of the day's workout, or REST DAY in wide shaded letters (`DSFont.restDay`); then the week, then one white button. The dial is there before the first program too.
 - **First score** (`FirstScoreSteps`): one ruler for the weight, 100 dots that fill while it turns, then the reveal: number, level,
   how many of 100 are behind. What the button stored is what the reveal shows.
 - **Live workout**: the next set is the only filled row. A check is drawn, a light runs over the line once, gold for a record. A
@@ -68,7 +72,7 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 | `Haptics` | by meaning | see Haptics |
 
 **Colour carries meaning, once.** White (ink on the light ground): the thing to press, numbers, done. Brass: what the user earned
-(record, goal). Fire (red, orange, yellow): the day streak only; ice (`ice*`): that streak while a freeze holds it. Electric blue (`xp`, `xpFill`): XP and the rank only, never a button. Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
+(record, goal). Fire (red, orange, yellow): the streaks only, the flame of the days and the calendar of the weeks; ice (`ice*`): that streak while a freeze holds it. Electric blue (`xp`, `xpFill`): XP and the rank only, never a button. Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
 Calories. Grey: everything that explains a number. There is no brand hue, and no green for "good". Every value lives in `Palette` and
 comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White beside white says nothing, so a state
 (chosen, done, ending) never rests on colour alone. On the body figure working muscles are lit, not tinted. Sheets stand on `DSColor.sheet`.
@@ -84,7 +88,7 @@ comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White 
 | `dsGlassChip(isOn:)` | clear, filled when chosen | one of a few choices, round controls on a picture |
 
 Neighbours stand in a `GlassEffectContainer`. No glass on glass, and none on a card, a row, a page or the tab bar. The glass takes its shade
-from the colour scheme of the container, so a header that lies half on a photograph sets it there (`WorkoutHeader.controlsScheme`).
+from the colour scheme of the container.
 Check with "Reduce Transparency", "Increase Contrast" and both ends of the iOS 27 slider (Settings, Appearance, Liquid Glass).
 
 **Surfaces.** Black first, then the photograph, then cards. A card holds one thing: an exercise, a figure, a list. Never a card in

@@ -204,6 +204,22 @@ private func done(_ kg: Double, _ reps: Int, type: SetType = .working) -> SetInp
 
     // MARK: Sets
 
+    @Test func aHalfStepOfRirIsKeptAndHandedToTheNextSet() async throws {
+        let env = try makeEnv()
+        let session = env.session()
+        try await session.startEmpty()
+        let exerciseId = try await session.addExercise(bench)
+        let last = try #require(session.exercise(exerciseId)?.sets.last?.id)
+        try await session.setRir(last, rir: 2.5)
+        #expect(session.set(last)?.input.rir == 2 && session.set(last)?.input.rpe == 7.5)
+        let added = try await session.addSet(to: exerciseId)
+        #expect(session.set(added)?.input.repsLeft == 2.5)
+        try await session.setRir(last, rir: 3)
+        #expect(session.set(last)?.input.rir == 3 && session.set(last)?.input.rpe == nil, "no half step left behind")
+        try await session.setRir(last, rir: nil)
+        #expect(session.set(last)?.input.repsLeft == nil)
+    }
+
     @Test func completeAndUndoSetAreStoredImmediately() async throws {
         let env = try makeEnv()
         let session = env.session()
