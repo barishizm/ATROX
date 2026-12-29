@@ -31,10 +31,21 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// The completion-handler form on purpose: the `async` one reports back from a background thread, and UIKit ends the
+    /// app for that ("Call must be made on main thread").
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
-        guard let link = Self.link(for: response.notification.request.identifier) else { return }
-        await MainActor.run { NotificationRouter.shared.open(link) }
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        handleTap(on: response.notification.request.identifier, completion: completionHandler)
+    }
+
+    /// Opens what the notification is about, then reports back on the main thread, also when it leads nowhere.
+    nonisolated func handleTap(on identifier: String, completion: @escaping @Sendable () -> Void) {
+        let link = Self.link(for: identifier)
+        Task { @MainActor in
+            if let link { open(link) }
+            completion()
+        }
     }
 }
