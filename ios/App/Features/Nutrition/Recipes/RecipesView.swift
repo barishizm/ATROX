@@ -40,8 +40,7 @@ struct RecipesView: View {
                 .padding(.horizontal, Spacing.md)
                 grid.padding(.horizontal, Spacing.md)
             }
-            // The same 24 pt under the switch as on the diary.
-            .padding(.top, Spacing.md).padding(.bottom, Spacing.sm)
+            .padding(.top, Spacing.xs).padding(.bottom, Spacing.sm)
         }
         .scrollIndicators(.hidden)
         .navigationDestination(item: $openID) { id in

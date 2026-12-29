@@ -101,7 +101,7 @@ struct NutritionSummaryCard: View {
         .dsGlassGroup()
     }
 
-    /// What Apple Health recorded as burned, a heart while it has nothing. The first tap connects Health, a later one explains.
+    /// What Apple Health recorded as burned, a dash while it has nothing. The first tap connects Health, a later one explains.
     @ViewBuilder
     private var burnedFigure: some View {
         if model.showsBurned {
@@ -128,17 +128,12 @@ struct NutritionSummaryCard: View {
         }
     }
 
-    /// Small enough that four digits stand clear of the gauge. Without a number the heart of Health stands on its line.
+    /// Small enough that four digits stand clear of the gauge.
     private func figure(_ kcal: Double?, _ title: LocalizedStringKey) -> some View {
         VStack(spacing: Spacing.xxs) {
-            Group {
-                if let kcal {
-                    Text(verbatim: Int(kcal.rounded()).formatted(.number.locale(locale))).lineLimit(1).minimumScaleFactor(0.8)
-                } else {
-                    Text(Image(systemName: "heart.fill")).accessibilityHidden(true)
-                }
-            }
-            .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+            Text(verbatim: kcal.map { Int($0.rounded()).formatted(.number.locale(locale)) } ?? "–")
+                .font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
         }
         .frame(minWidth: 56)
