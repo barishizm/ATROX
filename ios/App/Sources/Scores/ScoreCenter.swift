@@ -17,10 +17,13 @@ final class ScoreCenter {
 
     let service: ScoreService
     @ObservationIgnored private let updater: ModelUpdater?
+    /// Whether all of the user's workouts are on this device; until then nothing of the past is worked out again.
+    @ObservationIgnored private let isRestored: @MainActor () async -> Bool
 
-    init(service: ScoreService, updater: ModelUpdater?) {
+    init(service: ScoreService, updater: ModelUpdater?, isRestored: @escaping @MainActor () async -> Bool = { true }) {
         self.service = service
         self.updater = updater
+        self.isRestored = isRestored
     }
 
     /// "Update your weight" is offered once the newest weigh-in is older than 60 days.
@@ -29,6 +32,7 @@ final class ScoreCenter {
     /// First start for a user: backfill weekly snapshots, then compute everything.
     func start(userId: UUID) async {
         await service.backfillIfNeeded(userId: userId)
+        await rescoreOlderModels(userId: userId)
         apply(await service.recalculate(userId: userId, trigger: .everything))
         await refreshSideState(userId: userId)
     }
@@ -40,6 +44,12 @@ final class ScoreCenter {
             revision += 1
         }
         await refreshSideState(userId: userId)
+    }
+
+    /// Brings the score over time onto the ruler of the model in use, so a new model does not read as progress.
+    func rescoreOlderModels(userId: UUID) async {
+        guard await isRestored(), await service.rescoreHistoryOfOlderModels(userId: userId) else { return }
+        revision += 1
     }
 
     func acknowledgeModelChange() {

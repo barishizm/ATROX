@@ -119,6 +119,12 @@ public final class SyncCoordinator {
         }
     }
 
+    /// The same for one account, from the bookkeeping on the disk: known at launch, before `activate`.
+    public func hasRestored(userId: UUID) async -> Bool {
+        let known = await metadata.snapshot
+        return known.ownerUserId == userId && known.restoreCompleted
+    }
+
     /// Rows not yet on the server, shown in the sign-out warning.
     public func unsyncedCount() async -> Int {
         await refreshCounts()

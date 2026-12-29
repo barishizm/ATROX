@@ -1,7 +1,7 @@
 """P060: `make export` — signed model bundle + golden vectors.
 
     uv run python -m gymml.export.bundle [--version 1.0.0] [--min-app 1.0.0] [--no-sign]
-    uv run python -m gymml.export.bundle --version 1.0.1 --keep-anchor   # only params changed
+    uv run python -m gymml.export.bundle --version 1.0.2 --keep-anchor   # only params changed
 
 Steps: P053 winner pickles -> `anchor_tables.json` (+ parity on 2,000 random inputs, target < 1e-4)
 -> `params.json` (JSON Schema validated) + `taxonomy.json` -> golden vectors (`ml/golden/`) and the

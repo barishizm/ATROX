@@ -31,22 +31,6 @@ extension ExerciseScoreModel {
     }
 }
 
-/// Overall Strength Score card from the Today dashboard.
-struct OverallShareButton: View {
-    let score: Double
-    let population: ReferencePopulation
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        ShareCardButton(content: .overall(
-            score: score, level: ScoreLevel(score: score).localizedName(locale: locale),
-            reference: ShareLocalized.reference(population, locale: locale), name: nil, bodyweight: nil
-        ))
-        .labelStyle(.iconOnly)
-        .buttonStyle(.dsGlass(.clear, size: .icon))
-    }
-}
-
 /// "New record" card from the workout summary.
 struct RecordShareButton: View {
     let exercise: String

@@ -113,6 +113,9 @@ struct LicenseEntry: Identifiable, Equatable {
         LicenseEntry(
             name: "BodyParts3D, © The Database Center for Life Science (anatomical figure, modified)", license: "CC BY 4.0",
             url: URL(string: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html")!),
+        LicenseEntry(
+            name: "GymStreak, How lifters train (strength standards, adapted)", license: "CC BY 4.0",
+            url: URL(string: "https://www.gymstreak.com/research/how-lifters-train/b5_strength_standards.csv")!),
     ]
 }
 

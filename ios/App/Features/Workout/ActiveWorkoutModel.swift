@@ -21,7 +21,8 @@ final class ActiveWorkoutModel {
         var isTimed = false
         /// "Last time" for this set, e.g. "80 × 8"; nil when there is no history.
         let previousText: String?
-        let rir: Int?
+        /// Repetitions left, in half steps.
+        let rir: Double?
         let isCompleted: Bool
         /// The most important record this completed set broke (weight > e1RM > volume > reps); nil if none.
         var record: RecordKind?
@@ -61,6 +62,8 @@ final class ActiveWorkoutModel {
     struct Editing: Equatable {
         let setId: UUID
         var keypad: WorkoutKeypad
+        /// The RIR on the scale above the keys; it follows the finger and is written when that is lifted.
+        var rir: Double?
     }
 
     let session: WorkoutSession
@@ -150,7 +153,7 @@ final class ActiveWorkoutModel {
                     badge: Self.badge(entry.input.setType, workingNumber: working),
                     weightText: weightText(kg: entry.input.weightKg), repsText: entry.input.workText, isTimed: entry.input.isTimed,
                     previousText: Self.lastTimeSet(types: exercise.sets.map(\.input.setType), at: index, in: last).map(previousText),
-                    rir: entry.input.rir, isCompleted: entry.input.isCompleted, record: recordBadge(for: entry),
+                    rir: entry.input.repsLeft, isCompleted: entry.input.isCompleted, record: recordBadge(for: entry),
                     lacksWeight: !entry.input.isCompleted && lacksWeight(entry.id)
                 )
             }
@@ -352,7 +355,7 @@ final class ActiveWorkoutModel {
         if field == .weight { seenWeight.insert(setId) }
         let field = field == .reps && input.isTimed ? .seconds : field
         let value = keypadValue(of: input, field: field)
-        editing = Editing(setId: setId, keypad: WorkoutKeypad(field: field, value: value))
+        editing = Editing(setId: setId, keypad: WorkoutKeypad(field: field, value: value), rir: input.repsLeft)
     }
 
     private func keypadValue(of input: SetInput, field: WorkoutKeypad.Field) -> Double {
@@ -446,6 +449,8 @@ final class ActiveWorkoutModel {
         guard let editing, let typed = editing.keypad.value, session.set(editing.setId) != nil else { return true }
         let setId = editing.setId
         errorKey = nil
+        // Usually written already, when the finger left the scale; the set must not be completed before that is done.
+        if session.set(setId)?.input.repsLeft != editing.rir { await run { try await self.session.setRir(setId, rir: editing.rir) } }
         switch editing.keypad.field {
         case .weight:
             if let stored = session.set(setId)?.input.weightKg, stored > 0, unit.shows(typed, forKilograms: stored) { return true }
@@ -460,14 +465,6 @@ final class ActiveWorkoutModel {
     }
 
     // MARK: Sets and exercises
-
-    func setType(_ setId: UUID, _ type: SetType) async {
-        await run { try await self.session.setType(setId, to: type) }
-    }
-
-    func setRir(_ setId: UUID, _ rir: Int?) async {
-        await run { try await self.session.setRir(setId, rir: rir) }
-    }
 
     func removeSet(_ setId: UUID) async {
         if editing?.setId == setId { editing = nil }
@@ -614,4 +611,34 @@ final class ActiveWorkoutModel {
     func run(_ work: @MainActor () async throws -> Void) async {
         do { try await work() } catch { errorKey = "workout.error.generic" }
     }
+}
+
+// MARK: Set type and RIR
+
+extension ActiveWorkoutModel {
+    func setType(_ setId: UUID, _ type: SetType) async {
+        await run { try await self.session.setType(setId, to: type) }
+    }
+
+    /// The finger is on the scale above the keys.
+    func slideRir(_ rir: Double?) { editing?.rir = rir }
+
+    func saveRir() async {
+        guard let editing else { return }
+        await setRir(editing.setId, editing.rir)
+    }
+
+    func setRir(_ setId: UUID, _ rir: Double?) async {
+        if editing?.setId == setId { editing?.rir = rir }
+        await run { try await self.session.setRir(setId, rir: rir) }
+    }
+}
+
+extension ActiveWorkoutModel.Editing {
+    /// What decides how much of the list the keypad leaves: the scale stands there with the work, not with the weight.
+    struct Place: Equatable {
+        let setId: UUID
+        let isWeight: Bool
+    }
+    var place: Place { Place(setId: setId, isWeight: keypad.field == .weight) }
 }

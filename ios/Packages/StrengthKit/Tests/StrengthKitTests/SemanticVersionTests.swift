@@ -28,7 +28,7 @@ import Testing
 
     @Test func embeddedBundleLoadsWithTwoPartMarketingVersion() throws {
         let bundle = try ModelBundle.embedded(appVersion: "1.0")
-        #expect(bundle.manifest.version == "1.0.1")
+        #expect(bundle.manifest.version == "1.0.2")
     }
 }
 #endif

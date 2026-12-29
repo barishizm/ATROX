@@ -44,13 +44,16 @@ import Testing
     }
 
     @Test func rirStopsRunInHalfStepsUpToFourPlus() {
-        #expect(AddSetSheet.stops.count == 10)
-        #expect(AddSetSheet.stops.first == 0 && AddSetSheet.stops.last == 4.5)
-        #expect(AddSetSheet.stopIndex(0) == 0)
-        #expect(AddSetSheet.stopIndex(1) == 2)
-        #expect(AddSetSheet.stopIndex(2.5) == 5)
-        #expect(AddSetSheet.stopIndex(4.5) == 9)
-        #expect(AddSetSheet.stopIndex(9) == 9 && AddSetSheet.stopIndex(-1) == 0)
+        #expect(RirScale.stops.count == 10)
+        #expect(RirScale.stops.first == 0 && RirScale.stops.last == 4.5)
+        #expect(RirScale.index(0) == 0)
+        #expect(RirScale.index(1) == 2)
+        #expect(RirScale.index(2.5) == 5)
+        #expect(RirScale.index(4.5) == 9)
+        #expect(RirScale.index(9) == 9 && RirScale.index(-1) == 0)
+        let turkish = Locale(identifier: "tr_TR")
+        #expect(RirScale.label(2.5, locale: turkish) == "2,5" && RirScale.label(3, locale: turkish) == "3")
+        #expect(RirScale.label(4.5, locale: turkish) == "4+" && RirScale.label(5, locale: turkish) == "4+")
     }
 
     @Test func rangesMapToTheirDayCounts() {
@@ -65,7 +68,7 @@ import Testing
         let whole = SetInput.logged(weightKg: 60, reps: 5, rir: 2)
         #expect(ExerciseHistoryModel.rir(of: whole) == 2)
         #expect(ExerciseHistoryModel.rir(of: SetInput(weightKg: 60, reps: 5)) == nil)
-        // A set typed in the live workout only has the whole number.
+        // A program's target only has the whole number.
         #expect(ExerciseHistoryModel.rir(of: SetInput(weightKg: 60, reps: 5, rir: 3)) == 3)
     }
 

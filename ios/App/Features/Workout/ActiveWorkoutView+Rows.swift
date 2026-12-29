@@ -84,7 +84,7 @@ extension ActiveWorkoutView {
                     }
                     HStack(spacing: Spacing.md) {
                         previous(row).lineLimit(1).minimumScaleFactor(0.6)
-                        if showsRir { rirMenu(row, ink: ink) }
+                        if showsRir { rirField(row, index: index, isEditing: field != nil, ink: ink) }
                     }
                     .padding(.leading, HitTarget.minimum + Spacing.sm)
                 }
@@ -94,7 +94,7 @@ extension ActiveWorkoutView {
                     previous(row).frame(maxWidth: .infinity)
                     weightField(row, index: index, isEditing: field == .weight, ink: ink)
                     repsField(row, index: index, isEditing: field == .reps || field == .seconds, ink: ink)
-                    if showsRir { rirMenu(row, ink: ink) }
+                    if showsRir { rirField(row, index: index, isEditing: field != nil, ink: ink) }
                     checkButton(row, index: index, isNext: isNext)
                 }
             }
@@ -248,24 +248,30 @@ extension ActiveWorkoutView {
         .accessibilityIdentifier("set-type-\(row.badge)")
     }
 
-    private func rirMenu(_ row: ActiveWorkoutModel.SetRow, ink: Ink) -> some View {
-        Menu {
-            Button("workout.rir.none") { Task { await model.setRir(row.id, nil) } }
-            ForEach(0...5, id: \.self) { value in
-                Button(String(value)) { Task { await model.setRir(row.id, value) } }
-            }
-        } label: {
-            // Without the column head above it, the number says what it is.
-            Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (row.rir.map(String.init) ?? "–"))
-                .lineLimit(1).fixedSize()
-                .font(DSFont.numericSmall).foregroundStyle(ink.isOpen ? DSColor.textPrimary : DSColor.textSecondary)
-                .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : 0)
-                .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
-                .background(ink.box, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel("RIR")
-        .accessibilityValue(row.rir.map { Text(verbatim: String($0)) } ?? Text("workout.rir.none"))
+    private func clearRir(_ row: ActiveWorkoutModel.SetRow) {
+        Haptics.play(.medium)
+        Task { await model.setRir(row.id, nil) }
+    }
+
+    /// Opens the same keypad as the repetitions: the RIR scale stands above its keys.
+    private func rirField(_ row: ActiveWorkoutModel.SetRow, index: Int, isEditing: Bool, ink: Ink) -> some View {
+        let rir = isEditing ? model.editing?.rir : row.rir
+        // Without the column head above it, the number says what it is.
+        return Text(verbatim: (typeSize.isAccessibilitySize ? "RIR " : "") + (rir.map { RirScale.label($0, locale: locale) } ?? "–"))
+            .lineLimit(1).fixedSize()
+            .font(DSFont.numericSmall).foregroundStyle(ink.isOpen ? DSColor.textPrimary : DSColor.textSecondary)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.sm : 0)
+            .frame(minWidth: Column.rir, minHeight: HitTarget.minimum)
+            .background(ink.box, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .contentShape(Rectangle())
+            .onTapGesture { Task { await model.beginEditing(row.id, field: .reps) } }
+            // The scale has no stop for "not said". Not a context menu: a list gives that to the whole row.
+            .onLongPressGesture(minimumDuration: 0.4) { clearRir(row) }
+            .accessibilityAction(named: "workout.rir.none") { clearRir(row) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("RIR")
+            .accessibilityValue(rir.map { Text(verbatim: RirScale.label($0, locale: locale)) } ?? Text("workout.rir.none"))
+            .accessibilityIdentifier("set-rir-\(index)")
     }
 
     private func checkButton(_ row: ActiveWorkoutModel.SetRow, index: Int, isNext: Bool) -> some View {

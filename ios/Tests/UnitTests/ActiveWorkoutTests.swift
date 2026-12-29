@@ -172,6 +172,32 @@ import Testing
         #expect(stored.weightKg == 82.5 && stored.reps == 6 && stored.isCompleted)
     }
 
+    @Test func theScaleAboveTheKeysKeepsHalfStepsWithTheSet() async throws {
+        let model = try await makeModel(reps: 8)
+        let first = try #require(model.cards.first?.rows.first).id
+        await model.beginEditing(first, field: .reps)
+        model.slideRir(2.5)
+        #expect(model.editing?.rir == 2.5 && model.cards[0].rows[0].rir != 2.5, "written when the finger is lifted")
+        await model.saveRir()
+        #expect(model.cards[0].rows[0].rir == 2.5)
+        model.slideRir(4.5)
+        await model.advance()
+        let done = try #require(model.session.set(first)).input
+        #expect(done.isCompleted && done.repsLeft == 4.5 && done.rir == 4)
+        await model.setRir(first, nil)
+        #expect(model.cards[0].rows[0].rir == nil)
+    }
+
+    @Test func clearingTheRirOfTheOpenSetIsNotUndoneByTheKeypad() async throws {
+        let model = try await makeModel(reps: 8)
+        let first = try #require(model.cards.first?.rows.first).id
+        await model.setRir(first, 2)
+        await model.beginEditing(first, field: .reps)
+        await model.setRir(first, nil)
+        await model.dismissKeypad()
+        #expect(model.session.set(first)?.input.repsLeft == nil)
+    }
+
     @Test func poundsAreStoredAsKilograms() async throws {
         let model = try await makeModel(unit: .pounds)
         let first = try #require(model.cards.first?.rows.first)

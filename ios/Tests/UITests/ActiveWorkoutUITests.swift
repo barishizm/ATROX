@@ -136,7 +136,7 @@ final class ActiveWorkoutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["setup-done"].waitForExistence(timeout: 10), app.debugDescription)
         app.buttons["setup-done"].tap()
         // A training day or a rest day, whatever the date of the run: the program is there either way.
-        let today = app.buttons.matching(NSPredicate(format: "identifier IN {'today-start', 'today-next-day'}")).firstMatch
+        let today = app.buttons.matching(NSPredicate(format: "identifier IN {'today-start', 'today-pick-workout'}")).firstMatch
         XCTAssertTrue(today.waitForExistence(timeout: 10), app.debugDescription)
     }
 }

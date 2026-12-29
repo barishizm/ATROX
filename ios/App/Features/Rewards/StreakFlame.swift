@@ -8,6 +8,11 @@ import SwiftUI
 struct StreakFlame: View {
     enum Look { case out, lit, frozen }
 
+    /// Red into orange; the calendar of the week streak wears it too.
+    static let fireGradient = LinearGradient(
+        stops: [.init(color: DSColor.flameTip, location: 0.1), .init(color: DSColor.flameFill, location: 0.7)], startPoint: .top, endPoint: .bottom
+    )
+
     /// The height of the type it stands beside.
     let size: CGFloat
     var look = Look.lit
@@ -38,10 +43,7 @@ struct StreakFlame: View {
     }
 
     private var fire: some View {
-        flame(LinearGradient(
-            stops: [.init(color: DSColor.flameTip, location: 0.1), .init(color: DSColor.flameFill, location: 0.7)], startPoint: .top, endPoint: .bottom
-        ))
-        .background { core(DSColor.flameCore) }
+        flame(Self.fireGradient).background { core(DSColor.flameCore) }
     }
 
     private var ice: some View {

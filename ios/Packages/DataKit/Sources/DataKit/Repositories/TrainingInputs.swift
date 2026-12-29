@@ -70,9 +70,24 @@ public struct SetInput: Sendable, Equatable {
     public var isTimed: Bool { durationSeconds != nil }
     /// Says what was done: repetitions, or a time.
     public var hasWork: Bool { reps > 0 || (durationSeconds ?? 0) > 0 }
+    /// Repetitions left in half steps (0.5 … 4.5, the last stop of the scale meaning "4+"). The whole-number part is kept
+    /// in `rir`, rounded down so the 1RM estimate stays conservative; a half step is also kept as `rpe` (10 − RIR), so it
+    /// can be shown back unchanged. Nil when neither was recorded.
+    public var repsLeft: Double? {
+        get { rpe.map { max(0, 10 - $0) } ?? rir.map(Double.init) }
+        set {
+            let clamped = newValue.map { min(max($0, 0), 9) }
+            let whole = clamped?.rounded(.down)
+            rir = whole.map { Int($0) }
+            rpe = clamped == whole ? nil : clamped.map { 10 - $0 }
+        }
+    }
+
     /// The same work as something still to do.
     var planned: SetInput {
-        SetInput(weightKg: weightKg, reps: reps, rir: rir, setType: setType, durationSeconds: durationSeconds)
+        var next = SetInput(weightKg: weightKg, reps: reps, setType: setType, durationSeconds: durationSeconds)
+        if rir != nil { next.repsLeft = repsLeft }
+        return next
     }
 
     /// Only a completed, non-warm-up set with at least one rep feeds Strength Scores and records.

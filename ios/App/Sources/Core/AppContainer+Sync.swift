@@ -58,7 +58,12 @@ extension AppContainer {
             pushConsents()
             if let user = await currentUser() {
                 await sync.activate(userId: user.id)
-                Task { [weak self] in await self?.recalculateAfterMerge(userId: user.id) }
+                Task { [weak self] in
+                    await self?.recalculateAfterMerge(userId: user.id)
+                    // A phone that was only now given its workouts: the scores of an older model wait for them.
+                    await self?.sync?.waitUntilIdle()
+                    await self?.prepareScores()
+                }
             }
         case .signedOut:
             await sessionEndedExternally()

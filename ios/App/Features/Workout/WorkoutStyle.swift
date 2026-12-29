@@ -87,8 +87,6 @@ struct WorkoutHeader<Controls: View>: View {
     let title: Text
     /// Used when `title` does not fit on one line.
     let shortTitle: Text
-    /// The ground under the controls, where it differs from the one under the title (a photograph that ends between them).
-    var controlsScheme: ColorScheme?
     @ViewBuilder let controls: () -> Controls
 
     var body: some View {
@@ -106,8 +104,6 @@ struct WorkoutHeader<Controls: View>: View {
                 HStack(spacing: Spacing.sm) { controls() }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            // On the container: that is what the glass takes its shade from.
-            .transformEnvironment(\.colorScheme) { if let controlsScheme { $0 = controlsScheme } }
         }
     }
 }
@@ -157,11 +153,16 @@ struct WorkoutActionButton: View {
     let title: Text
     var systemImage: String?
     var isLoading = false
+    var size = DSGlassButtonStyle.Size.full
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ title: LocalizedStringKey, systemImage: String? = nil, isLoading: Bool = false, action: @escaping () -> Void) {
+    init(
+        _ title: LocalizedStringKey, systemImage: String? = nil, isLoading: Bool = false, size: DSGlassButtonStyle.Size = .full,
+        action: @escaping () -> Void
+    ) {
         self.title = Text(title)
+        self.size = size
         self.systemImage = systemImage
         self.isLoading = isLoading
         self.action = action
@@ -187,7 +188,7 @@ struct WorkoutActionButton: View {
                 title.lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.6)
             }
         }
-        .buttonStyle(.dsGlass(.primary))
+        .buttonStyle(.dsGlass(.primary, size: size))
     }
 }
 
@@ -195,6 +196,7 @@ struct WorkoutActionButton: View {
 struct WorkoutQuietButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
+    var size = DSGlassButtonStyle.Size.full
     let action: () -> Void
 
     var body: some View {
@@ -204,7 +206,7 @@ struct WorkoutQuietButton: View {
         } label: {
             WorkoutQuietLabel(title: title, systemImage: systemImage)
         }
-        .buttonStyle(.dsGlass(.clear))
+        .buttonStyle(.dsGlass(.clear, size: size))
     }
 }
 

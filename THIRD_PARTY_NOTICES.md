@@ -11,6 +11,8 @@ files hold the exact sources, versions and, where required, the full notices.
 | [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), © 2022 ELABBASSI Hicham | Muscle map paths | MIT | [`tools/musclemap/SOURCES.md`](tools/musclemap/SOURCES.md) |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Exercise catalogue and pictures | Unlicense (public domain) | [`tools/catalog/SOURCES.md`](tools/catalog/SOURCES.md) |
 | [OpenPowerlifting](https://www.openpowerlifting.org) | Training data of the Strength Score model | Public domain | [`ml/data/SOURCES.md`](ml/data/SOURCES.md) |
+| [GymStreak, "How lifters train"](https://www.gymstreak.com/research/how-lifters-train/b5_strength_standards.csv) | Strength standards in the calibration of the Strength Score (1RM estimates converted to our own formula) | CC BY 4.0 | [`ml/data/GYM_APPS.md`](ml/data/GYM_APPS.md) |
+| [Gravitus strength standards](https://gravitus.com/strength-standards/) | Strength standards in the calibration of the Strength Score | Used with attribution | [`ml/data/GYM_APPS.md`](ml/data/GYM_APPS.md) |
 | [Archivo](https://github.com/Omnibus-Type/Archivo) | Website font | SIL Open Font License 1.1 | [`web/fonts/ARCHIVO-OFL.txt`](web/fonts/ARCHIVO-OFL.txt) |
 | "lilac-meadow-landing", © Kedhareswer Naidu | Layout patterns of the website | MIT | [`web/THIRD_PARTY_NOTICES.md`](web/THIRD_PARTY_NOTICES.md) |
 

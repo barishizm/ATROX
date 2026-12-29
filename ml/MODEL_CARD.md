@@ -13,6 +13,7 @@ Kullanıcının bir hareketteki performansını, aynı cinsiyet/yaş/vücut ağ�
 | OpenPowerlifting | squat/bench/deadlift (çapa) | Kamu malı (arşivdeki `LICENSE.txt`, bkz. `data/SOURCES.md`) | 2026-11-13 | `becf379e…4503` |
 | van den Hoek ve ark. 2024 | Dış doğrulama, 90. yüzdelik (özet) | Yayımlanmış özet (atıf) | 2026-11-13 | — |
 | Kalibrasyon çapaları | Salon/genel nüfus (P055) | Her satır kaynaklı, `data/anchors.csv` | 2026-11-13 | — |
+| Uygulama standartları | Salon (D71): GymStreak, Gravitus, SmartWorkout, Arvo, Lift5x5 | GymStreak CC BY 4.0, Gravitus atıfla, diğerlerinden birkaç nokta; `data/gym_apps.csv`, bkz. `data/GYM_APPS.md` | 2026-12-29 | — |
 
 Kohort (P048): M/F, Raw (squat'ta wraps ayrı), testli kategori varsayılan referans, yaş 14–85, kilo 30–250 kg;
 sporcu × yıl × kaldırış en iyisi, ters-frekans ağırlık (sporcu başına toplam 1). Bölme sporcu bazında %70/15/15.
@@ -36,6 +37,8 @@ LightGBM pinball'da %0,87 daha iyi ama 17,6 MB ve pürüzsüz değil; %1 eşitli
 bükümünde sınırı aşar (0,011–0,012; 20+ yaşta 0,008–0,009); bench'te kiloda artmama testi eşiktedir (0,0050).
 
 ## Bilinen sınırlar
+- Salon referansı yedi kaynağın eşit oylu ortalamasıdır (D71). Kaynaklar aynı kaldırışa 23 ile 88 arasında yüzdelik verebiliyor;
+  belirsizlik bandı medyan ±13.8, en kötü ±18.5 puandır. Kaynakların hiçbiri salona gidenlerin rastgele örneklemi değildir.
 - Yarışmacı powerlifting verisi salon nüfusundan güçlü olma yönünde yanlıdır (bkz. `docs/03-ML-MODEL.md` §5);
   salon/genel nüfus skoru kalibrasyonla türetilir ve "tahmini" etiketi taşır.
 - Yarışma verisinde güç kilo sınıfı sınırlarının hemen altında tepe yapar (tartı için kilo düşme). Model
@@ -62,3 +65,4 @@ bükümünde sınırı aşar (0,011–0,012; 20+ yaşta 0,008–0,009); bench'te
 |---|---|---|---|---|---|
 | — | 2026-11-13 | OPL 2026-11-07 anlık görüntüsü | Spline-LMS BCPE (aday) | `reports/bakeoff.md` | Seçildi; henüz dışa aktarılmadı (P060) |
 | 1.0.1 | 2026-12-23 | ölçülmüş 21 antrenmanlı kohort eklendi; çapa tabloları aynı | Değişmedi (yalnızca δ/κ ve tekrar eğrileri) | `reports/calibration.md`, `reports/e1rm_literature.md` | Elle yenileme (D35); uygulamaya gömülü, sunucuya yayımlanmadı |
+| 1.0.2 | 2026-12-29 | beş uygulamanın yüzdelik tabloları eklendi (302 satır); çapa tabloları aynı | Değişmedi (yalnızca δ/κ, κ cinsiyet başına, ve omuz press oranları) | `reports/calibration.md` | Elle yenileme (D71); uygulamaya gömülü, sunucuya yayımlanmadı |

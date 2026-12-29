@@ -9275,19 +9275,19 @@
         }
       }
     },
-    "history.rir %lld" : {
+    "history.rir %@" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RIR %lld"
+            "value" : "RIR %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RIR %lld"
+            "value" : "RIR %@"
           }
         }
       }
@@ -9562,13 +9562,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Even at high confidence a score can be off by several points."
+            "value" : "Even at high confidence a score can be off by 10 to 20 points."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güven yüksek olsa bile skor birkaç puan sapabilir."
+            "value" : "Güven yüksek olsa bile skor 10–20 puan sapabilir."
           }
         }
       }
@@ -10075,6 +10075,23 @@
         }
       }
     },
+    "how.source.apps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What its users lift, one of seven sources behind the group of regular lifters."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıcılarının kaldırdıkları; ağırlık çalışanlar grubunun yedi kaynağından biri."
+          }
+        }
+      }
+    },
     "how.source.fedb" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10251,13 +10268,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Most data comes from competitors; we adjust it to regular lifters."
+            "value" : "The shape comes from competitors, the level from seven sources on regular lifters."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veri çoğunlukla yarışmacılardan gelir; düzenli ağırlık çalışanlara göre ayarlarız."
+            "value" : "Eğrinin biçimi yarışmacılardan, seviyesi düzenli ağırlık çalışanlara dair yedi kaynaktan gelir."
           }
         }
       }
@@ -23191,22 +23208,6 @@
         }
       }
     },
-    "today.score.change %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ points in 30 days"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 günde %@ puan"
-          }
-        }
-      }
-    },
     "today.score.hint %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23288,22 +23289,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçici"
-          }
-        }
-      }
-    },
-    "today.score.provisional.body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More kinds of lifts make it sharper."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Farklı hareketler ekledikçe netleşir."
           }
         }
       }
@@ -25180,6 +25165,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dinlenme sayacı"
+          }
+        }
+      }
+    },
+    "workout.rir.hint" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many more reps could you have done?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaç tekrar daha yapabilirdin?"
           }
         }
       }
@@ -33168,23 +33170,6 @@
         }
       }
     },
-    "workout.day.done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamlandı"
-          }
-        }
-      }
-    },
     "workout.day.more %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33344,64 +33329,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest day"
+            "value" : "REST DAY"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dinlenme günü"
-          }
-        }
-      }
-    },
-    "workout.rest.message %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing planned for %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için plan yok."
-          }
-        }
-      }
-    },
-    "workout.rest.next %@ %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next: %1$@, %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "workout.score.open" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See your analysis"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analizini gör"
+            "value" : "DİNLENME GÜNÜ"
           }
         }
       }
@@ -33444,15 +33378,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld wk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld hf"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hafta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hafta"
+                }
+              }
+            }
           }
         }
       }
@@ -33487,40 +33445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedef %@"
-          }
-        }
-      }
-    },
-    "workout.pick.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir gün seç"
-          }
-        }
-      }
-    },
-    "today.score.crowd.gym" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Among 100 lifters of your sex, age and weight"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cinsiyeti, yaşı ve kilosu aynı, ağırlık çalışan 100 kişi arasında"
           }
         }
       }
@@ -37823,22 +37747,6 @@
         }
       }
     },
-    "workout.day.next" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up next"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki"
-          }
-        }
-      }
-    },
     "workout.exercise.reorder" : {
       "localizations" : {
         "en" : {
@@ -37871,18 +37779,50 @@
         }
       }
     },
-    "workout.pick.other" : {
+    "workout.pick.cardio" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or another day"
+            "value" : "Do cardio"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya da başka bir gün"
+            "value" : "Kardiyo yap"
+          }
+        }
+      }
+    },
+    "workout.pick.or" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ya da"
+          }
+        }
+      }
+    },
+    "workout.pick.button" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a workout"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman seç"
           }
         }
       }
@@ -45290,23 +45230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıtlı setlerinden tahmin edilir. Ağrın varsa ona güven."
-          }
-        }
-      }
-    },
-    "recovery.day.ready" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today’s muscles are ready"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünün kasları hazır"
           }
         }
       }

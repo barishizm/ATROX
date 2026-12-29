@@ -37,7 +37,15 @@ extension AppContainer {
             await existing.start.value
             return existing.center
         }
-        let center = ScoreCenter(service: service, updater: modelUpdater)
+        let center = ScoreCenter(service: service, updater: modelUpdater, isRestored: { [weak self] in
+            guard let self, !self.isGuest, let sync = self.sync else { return true }
+            #if DEBUG
+            // Pretending to be signed in: there is no server whose workouts could be missing.
+            if user.id == (self.debugUser ?? self.debugSessionStore?.load()?.user)?.id { return true }
+            #endif
+            if await sync.hasRestored(userId: user.id) { return true }
+            return await sync.hasEverything
+        })
         let start = Task { await center.start(userId: user.id) }
         scoreCenterState = (user.id, center, start)
         await start.value
@@ -47,6 +55,7 @@ extension AppContainer {
     /// Launch / foreground / sign-in: makes sure scores exist and are current (also picks up a new model version).
     func prepareScores() async {
         guard let center = await scoreCenter(), let user = await currentUser() else { return }
+        await center.rescoreOlderModels(userId: user.id)
         await center.refresh(userId: user.id)
     }
 

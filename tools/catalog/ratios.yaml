@@ -40,6 +40,18 @@ sources:
       robust SD of log ratios 0.12–0.17. Residual SD of log 1RM given sex, body weight and age 0.19–0.26.
     url: https://openpowerlifting.gitlab.io/opl-csv/
     accessed: 2026-11-13
+  gymstreak2026:
+    cite: >-
+      GymStreak, How Lifters Train 2026, strength standards by sex and body weight (CC BY 4.0). Median e1RM (Epley) of
+      the standing barbell shoulder press / bench press at equal body weight: 0.59 in men (2,069 / 8,696 lifters).
+    url: https://www.gymstreak.com/research/how-lifters-train/b5_strength_standards.csv
+    accessed: 2026-12-29
+  gravitus2026:
+    cite: >-
+      Gravitus, Strength Standards (median all-time best e1RM, Brzycki). Overhead press / bench press: 0.59 over all
+      men, 0.58 at 180 lb.
+    url: https://gravitus.com/strength-standards/
+    accessed: 2026-12-29
   saeterbakken2011:
     cite: >-
       Saeterbakken AH, van den Tillaar R, Fimland MS. A comparison of muscle activity and 1-RM strength of three
@@ -184,16 +196,16 @@ exercises:
   dip-machine: {anchor: bench, ratio: 1.00, grade: C, sources: [expert]}
 
   # ---------------------------------------------------------------- vertical push (anchor: bench)
-  standing-military-press: {anchor: bench, ratio: 0.65, grade: C, sources: [expert],
-    note: "Widely quoted 60–67% of bench; no same-subject primary study found."}
-  barbell-shoulder-press: {anchor: bench, ratio: 0.66, grade: C, sources: [expert], note: "Seated."}
-  seated-barbell-military-press: {anchor: bench, ratio: 0.66, grade: C, sources: [expert]}
+  standing-military-press: {anchor: bench, ratio: 0.62, grade: B, sources: [gymstreak2026, gravitus2026],
+    note: "Published median ratio 0.58–0.59 in men at equal body weight in both apps, × 1.06 for our rep curves."}
+  barbell-shoulder-press: {anchor: bench, ratio: 0.63, grade: C, sources: [expert], note: "Seated."}
+  seated-barbell-military-press: {anchor: bench, ratio: 0.63, grade: C, sources: [expert]}
   push-press: {anchor: bench, ratio: 0.85, grade: C, sources: [expert]}
-  dumbbell-shoulder-press: {anchor: bench, ratio: 0.33, grade: C, sources: [saeterbakken2013, expert],
-    note: "Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.65 (expert), per hand."}
+  dumbbell-shoulder-press: {anchor: bench, ratio: 0.32, grade: C, sources: [saeterbakken2013, gymstreak2026, gravitus2026],
+    note: "Seated pair ≈ 1.03 × standing barbell (Saeterbakken 2013) × press/bench 0.62, per hand."}
   arnold-dumbbell-press: {anchor: bench, ratio: 0.29, grade: C, sources: [expert], note: "Per hand."}
-  seated-dumbbell-press: {anchor: bench, ratio: 0.33, grade: C, sources: [saeterbakken2013, expert]}
-  standing-dumbbell-press: {anchor: bench, ratio: 0.30, grade: C, sources: [saeterbakken2013, expert],
+  seated-dumbbell-press: {anchor: bench, ratio: 0.32, grade: C, sources: [saeterbakken2013, gymstreak2026, gravitus2026]}
+  standing-dumbbell-press: {anchor: bench, ratio: 0.29, grade: C, sources: [saeterbakken2013, gymstreak2026, gravitus2026],
     note: "Pair ≈ 0.93 × standing barbell, per hand."}
   dumbbell-one-arm-shoulder-press: {anchor: bench, ratio: 0.32, grade: C, sources: [expert]}
   machine-shoulder-military-press: {anchor: bench, ratio: 0.60, grade: C, sources: [expert]}

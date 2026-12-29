@@ -161,7 +161,42 @@ public actor ScoreService {
         }
     }
 
-    private func backfill(userId: UUID, population: ReferencePopulation? = nil, keeping kept: Set<Int> = []) async {
+    /// A newer model measures with another ruler: the scores an older one left behind are worked out again, else the new
+    /// ruler would read as progress ("+13 points in 30 days"). Every day keeps its row, in each reference group;
+    /// days further back than the rebuild reaches stay as they are. Only for a device that has all of the user's workouts.
+    /// Rows of a newer model (another device that is ahead) are left alone. Returns whether anything was worked out again.
+    @discardableResult
+    public func rescoreHistoryOfOlderModels(userId: UUID) async -> Bool {
+        guard let scoring = await scoringModel(), let current = SemanticVersion(scoring.version) else { return false }
+        let context = ModelContext(modelContainer)
+        let firstDay = ScoreCalculator.dayNumber(clock(), calendar: calendar) - Self.backfillWeeks * 7
+        let start = date(ofDay: firstDay), version = scoring.version
+        func outdated(_ context: ModelContext) -> [ScoreSnapshot] {
+            let rows = (try? context.fetch(FetchDescriptor<ScoreSnapshot>(
+                predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.date >= start && $0.modelVersion != version }
+            ))) ?? []
+            return rows.filter { (SemanticVersion($0.modelVersion) ?? .zero) < current }
+        }
+        let rows = outdated(context)
+        guard !rows.isEmpty, profileFacts(context: context, userId: userId) != nil,
+              bodyweightStatus(context: context, userId: userId, now: clock()) != nil,
+              let sets = try? loadSets(userId: userId, exerciseIds: nil), !sets.isEmpty else { return false }
+        var days: [String: Set<Int>] = [:]
+        for row in rows { days[row.referenceGroupRaw, default: []].insert(ScoreCalculator.dayNumber(row.date, calendar: calendar)) }
+        for (group, days) in days {
+            guard let population = ReferencePopulation(rawValue: group) else { continue }
+            await backfill(userId: userId, population: population, keeping: days, addsWeeks: false)
+        }
+        // What the workouts of today no longer give a score for (a deleted exercise) has no place on the new ruler.
+        let after = ModelContext(modelContainer)
+        for row in outdated(after) { row.markDeleted(at: clock()) }
+        try? after.save()
+        return true
+    }
+
+    private func backfill(
+        userId: UUID, population: ReferencePopulation? = nil, keeping kept: Set<Int> = [], addsWeeks: Bool = true
+    ) async {
         let context = ModelContext(modelContainer)
         guard let model = await scoringModel() else { return }
         let population = population ?? preferredPopulation(userId: userId)
@@ -171,7 +206,7 @@ public actor ScoreService {
         let startDay = max(firstDay, today - Self.backfillWeeks * 7)
         var day = today
         var days: [Int] = []
-        while day >= startDay {
+        while addsWeeks, day >= startDay {
             days.append(day)
             day -= Self.snapshotIntervalDays
         }

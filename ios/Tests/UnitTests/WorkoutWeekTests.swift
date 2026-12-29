@@ -26,13 +26,13 @@ import Testing
         return (repo, user, try await repo.all(userId: user))
     }
 
-    @Test func dayPickerListsOnlyDaysWithExercises() async throws {
+    @Test func onlyDaysWithExercisesCanBePicked() async throws {
         let (repo, user, routines) = try await programs()
-        #expect(DayPickerList(routines: routines).entries.isEmpty)
+        #expect(WorkoutChoice.all(in: routines).isEmpty)
         let push = try #require(routines.first { $0.name.hasPrefix("Push") }?.days.first)
         _ = try await repo.addExercise(dayId: push.id, ref: .catalog("bench"), input: RoutineExerciseInput(targetSets: 3))
-        let entries = DayPickerList(routines: try await repo.all(userId: user)).entries
-        #expect(entries.map(\.id) == [push.id])
+        let choices = WorkoutChoice.all(in: try await repo.all(userId: user))
+        #expect(choices.map(\.id) == [push.id])
     }
 
     /// The goal, the streak, the Sunday summary and the server count Monday to Sunday; the strip shows the same week.
@@ -68,17 +68,5 @@ import Testing
         #expect(week.days[4].planned == nil)
         #expect(week.plannedCount == 2)
         #expect(week.days[0].trained && week.trainedCount == 1)
-    }
-
-    @Test func nextPlannedWrapsRoundTheWeek() async throws {
-        let (_, _, routines) = try await programs()
-        let push = try #require(routines.first { $0.name.hasPrefix("Push") })
-        let week = WorkoutWeek.make(
-            today: wednesday, calendar: calendar, routines: routines, dayByWeekday: [2: push.days[0].id], trainedDays: []
-        )
-        // From Wednesday the next planned day is the Monday at the start of the strip.
-        #expect(week.nextPlanned(after: 4)?.weekday == 2)
-        // A week with a single planned day points back at itself from that day.
-        #expect(week.nextPlanned(after: 2) == nil)
     }
 }

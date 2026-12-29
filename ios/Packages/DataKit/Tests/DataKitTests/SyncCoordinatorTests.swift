@@ -58,6 +58,7 @@ struct SyncCoordinatorTests {
         let coordinator = make(server: server, container: container, metadata: metadata)
 
         #expect(await coordinator.hasEverything == false)
+        #expect(await coordinator.hasRestored(userId: testUser) == false)
         await coordinator.activate(userId: testUser)
         await coordinator.waitUntilIdle()
 
@@ -65,6 +66,10 @@ struct SyncCoordinatorTests {
         #expect(coordinator.lastSyncedAt != nil)
         #expect(await metadata.snapshot.restoreCompleted)
         #expect(await coordinator.hasEverything)
+        #expect(await coordinator.hasRestored(userId: testUser))
+        // The next launch asks before anyone is activated.
+        #expect(await make(server: server, container: container, metadata: metadata).hasRestored(userId: testUser))
+        #expect(await coordinator.hasRestored(userId: UUID()) == false)
         #expect(try await SwiftDataMeasurementRepository(modelContainer: container).all(userId: testUser).count == 3)
 
         // A pass that brings nothing moves the time and not the revision the screens reload on.
