@@ -130,8 +130,9 @@ extension ActiveWorkoutView {
 
     /// Whether the exercise above alternates with this one: its card goes on without round corners.
     func followsPartner(_ id: UUID) -> Bool {
-        guard let index = model.cards.firstIndex(where: { $0.id == id }), index > 0 else { return false }
-        return model.joinsNext(model.cards[index - 1].id)
+        let ids = model.exerciseIds
+        guard let index = ids.firstIndex(of: id), index > 0 else { return false }
+        return model.joinsNext(ids[index - 1])
     }
 
     /// Light on the set to do now.

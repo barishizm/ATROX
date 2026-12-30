@@ -62,7 +62,7 @@ struct ActiveWorkoutView: View {
                         .dsAnimation(DSMotion.move, value: model.rest.isRunning)
                         .dsAnimation(DSMotion.move, value: model.editing != nil)
                         .dsAnimation(DSMotion.move, value: showsFinishBar)
-                        .dsAnimation(DSMotion.move, value: model.cards.map { $0.rows.map(\.id) })
+                        .dsAnimation(DSMotion.move, value: model.setIds)
                         // The keypad takes half the screen; the set being edited moves into what is left.
                         .onChange(of: model.editing?.place) { _, place in
                             guard let setId = place?.setId else { return }
@@ -74,7 +74,7 @@ struct ActiveWorkoutView: View {
                         }
                         // Back from the bar above the tabs, or after a restart: open where the workout is.
                         .task {
-                            guard let next = nextSetId, model.exerciseId(ofSet: next) != model.cards.first?.id else { return }
+                            guard let next = nextSetId, model.exerciseId(ofSet: next) != model.exerciseIds.first else { return }
                             show(next, with: proxy)
                         }
                         // The next set of a superset, or of the next exercise, can be off the screen.
@@ -88,7 +88,7 @@ struct ActiveWorkoutView: View {
                 // The phone lies open on the bench: the rest and the next set stand beside the log.
                 if isWide, model.isActive, model.rest.isRunning || model.restNext != nil {
                     RestStage(timer: model.rest, next: model.restNext, unit: model.unit, counts: model.editing == nil)
-                        .frame(width: 380).background { StageLight().ignoresSafeArea() }
+                        .frame(width: 380)
                 }
             }
             .workoutScreen()
@@ -166,7 +166,7 @@ struct ActiveWorkoutView: View {
     private var list: some View {
         let next = nextSetId
         return List {
-            if model.cards.isEmpty {
+            if model.exerciseIds.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text("workout.empty.live.title").dsHero(.title).foregroundStyle(DSColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
@@ -197,7 +197,7 @@ struct ActiveWorkoutView: View {
                         Text("workout.exercise.add")
                     }
                 }
-                .buttonStyle(.dsGlass(model.cards.isEmpty ? .primary : .clear))
+                .buttonStyle(.dsGlass(model.exerciseIds.isEmpty ? .primary : .clear))
                 .liveRow()
                 .accessibilityIdentifier("workout-add-exercise")
             }
@@ -323,7 +323,7 @@ struct ActiveWorkoutView: View {
                         Label("routine.superset.leave", systemImage: "arrow.triangle.branch")
                     }
                 }
-                if model.cards.count > 1 {
+                if model.exerciseIds.count > 1 {
                     Button { reordering = true } label: { Label("workout.exercise.reorder", systemImage: "arrow.up.arrow.down") }
                 }
             }

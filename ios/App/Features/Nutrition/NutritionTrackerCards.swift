@@ -56,30 +56,19 @@ struct WaterCard: View {
         let level = min(max(progress, 0.04), 1)
         let topShape = UnevenRoundedRectangle(topLeadingRadius: Radius.lg, topTrailingRadius: Radius.lg, style: .continuous)
         return ZStack {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isTabSelected || !isOnScreen)) { context in
-                let phase = context.date.timeIntervalSinceReferenceDate * 2.2
-                ZStack {
-                    // A paler swell behind the front wave, out of step with it, gives the water depth.
-                    WaterSurface(level: level, phase: -phase * 0.8 + 1.7)
-                        .fill(tint.opacity(0.35))
-                    // Clear sky blue at the surface, deepening to real deep water below, never faded into the black.
-                    WaterSurface(level: level, phase: phase)
-                        .fill(LinearGradient(
-                            stops: [
-                                .init(color: tint, location: 0),
-                                .init(color: tint.opacity(0.8), location: 0.3),
-                                .init(color: DSColor.nutritionWaterDeep, location: 1)
-                            ],
-                            startPoint: .top, endPoint: .bottom
-                        ))
-                    WaterSurface(level: level, phase: phase, edgeOnly: true)
-                        .stroke(
-                            LinearGradient(colors: [.white.opacity(0.55), tint, .white.opacity(0.55)], startPoint: .leading, endPoint: .trailing),
-                            lineWidth: 1.5
-                        )
-                }
-                .dsAnimation(DSMotion.draw, value: level)
-            }
+            WaterWaves(
+                level: level, swell: tint.opacity(0.35),
+                // Clear sky blue at the surface, deepening to real deep water below, never faded into the black.
+                water: [
+                    .init(color: tint, location: 0), .init(color: tint.opacity(0.8), location: 0.3),
+                    .init(color: DSColor.nutritionWaterDeep, location: 1)
+                ],
+                edge: [
+                    .init(color: .white.opacity(0.55), location: 0), .init(color: tint, location: 0.5),
+                    .init(color: .white.opacity(0.55), location: 1)
+                ],
+                isPaused: reduceMotion || !isTabSelected || !isOnScreen || !IdleMotion.isAllowed
+            )
             .clipShape(topShape)
             // Still water while nobody sees it, like the mascot.
             .onGeometryChange(for: Bool.self, of: { proxy in
@@ -181,43 +170,6 @@ struct WaterCard: View {
     private func amount(_ ml: Double) -> String { unit.total(ml: ml, locale: locale) }
 }
 
-/// The water: a wave whose surface sits at `level` (0 empty, 1 full) of the height.
-struct WaterSurface: Shape {
-    var level: CGFloat
-    var phase: Double
-    /// Only the wavy surface line, for the highlight drawn along the top of the water.
-    var edgeOnly = false
-
-    var animatableData: CGFloat {
-        get { level }
-        set { level = newValue }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard level > 0.001 else { return path }
-        let top = rect.height * (1 - level)
-        let amplitude = 5 * sin(Double.pi * Double(min(level, 1)))
-        for x in stride(from: rect.minX, through: rect.maxX, by: 4) {
-            let y = top + amplitude * sin(Double(x / max(rect.width, 1)) * 2 * .pi * 1.5 + phase)
-            if x == rect.minX {
-                if edgeOnly { path.move(to: CGPoint(x: x, y: y)) } else {
-                    path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-                    path.addLine(to: CGPoint(x: x, y: y))
-                }
-            } else {
-                path.addLine(to: CGPoint(x: x, y: y))
-            }
-        }
-        // The stride can stop short of the right edge; finish the surface there.
-        path.addLine(to: CGPoint(x: rect.maxX, y: top + amplitude * sin(2 * .pi * 1.5 + phase)))
-        guard !edgeOnly else { return path }
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
 /// Fasting: a ring the size of the calorie ring, centred; start a plan, watch it fill, end it.
 struct FastingCard: View {
     let model: NutritionModel
@@ -225,6 +177,7 @@ struct FastingCard: View {
     @Environment(\.diaryTint) private var tint
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isTabSelected) private var isTabSelected
     @State private var asksToEnd = false
 
     var body: some View {
@@ -242,28 +195,29 @@ struct FastingCard: View {
         .screenIdentifier("nutrition-fasting")
     }
 
+    // The line of the ring reaches past its frame, so it needs more air than the spacing says.
     private var idleContent: some View {
-        VStack(spacing: Spacing.md) {
+        VStack(spacing: Spacing.lg) {
             Text("nutrition.fasting.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             ring(progress: 0) {
-                Image(systemName: "hourglass").font(DSFont.icon(.huge, weight: .regular)).foregroundStyle(tint).accessibilityHidden(true)
-                    .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 4)), isActive: !reduceMotion)
+                RestlessHourglass(color: tint, isStill: reduceMotion || !isTabSelected || !IdleMotion.isAllowed).accessibilityHidden(true)
             }
             if let last = model.lastFinishedFast, let end = last.input.endedAt {
                 Text("nutrition.fasting.last \(Self.duration(end.timeIntervalSince(last.input.at), locale: locale))")
                     .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
             DiaryActionButton("nutrition.fasting.start", tint: tint) { onStart() }.accessibilityIdentifier("nutrition-fasting-start")
+                .padding(.top, Spacing.md)
         }
     }
 
     private func activeContent(_ fast: DiaryLogSnapshot) -> some View {
         let planned = max(fast.input.quantity * 3600, 1)
-        return VStack(spacing: Spacing.md) {
+        return VStack(spacing: Spacing.lg) {
             Text(verbatim: fast.input.label).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let elapsed = max(context.date.timeIntervalSince(fast.input.at), 0)
-                VStack(spacing: Spacing.md) {
+                VStack(spacing: Spacing.lg) {
                     ring(progress: min(elapsed / planned, 1)) {
                         Text(verbatim: Self.clock(elapsed)).font(DSFont.numericMedium.monospacedDigit()).foregroundStyle(DSColor.textPrimary)
                             .minimumScaleFactor(0.6).lineLimit(1).padding(.horizontal, Spacing.md)
@@ -277,6 +231,7 @@ struct FastingCard: View {
                 if Date().timeIntervalSince(fast.input.at) < planned { asksToEnd = true } else { Task { await model.endFast() } }
             }
             .accessibilityIdentifier("nutrition-fasting-end")
+            .padding(.top, Spacing.md)
             .confirmationDialog("nutrition.fasting.end.confirm", isPresented: $asksToEnd, titleVisibility: .visible) {
                 Button("nutrition.fasting.end", role: .destructive) { Task { await model.endFast() } }
             }

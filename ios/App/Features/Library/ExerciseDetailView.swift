@@ -176,7 +176,6 @@ struct ExerciseDetailView: View {
                     AnatomyFigureView(intensities: MuscleIntensities.exercise(primary: primary, secondary: secondary))
                         .frame(maxWidth: .infinity)
                         .frame(height: 320)
-                        .background { StageLight() }
                     legend("exercise.detail.muscles.primary", muscles: primary, tint: DSColor.accent)
                     if !secondary.isEmpty {
                         legend("exercise.detail.muscles.secondary", muscles: secondary, tint: DSColor.accent.opacity(0.45))

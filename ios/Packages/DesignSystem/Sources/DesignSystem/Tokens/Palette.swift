@@ -141,7 +141,7 @@ public struct Palette: Sendable {
     // something about, the levels, the macros, water, the brass of what was earned, the fire of the streak and the blue of XP. Worked out in OKLCH by
     // docs/yayin/ui/palet.py, which also moves each tone until it holds 4.5:1.
     public static let dark = Palette(
-        background: RGB(hex: 0x151515),
+        background: RGB(hex: 0x000000),
         surface: RGB(hex: 0x202020),
         surfaceRaised: RGB(hex: 0x2B2B2B),
         surfaceOverlay: RGB(hex: 0x353535),

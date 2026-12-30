@@ -62,7 +62,7 @@ struct RecipeTests {
         let url = URL(filePath: #filePath).deletingLastPathComponent()
             .appending(path: "../../../../App/Resources/recipes.v1.json").standardized
         let recipes = try RecipeCatalog.decode(Data(contentsOf: url))
-        #expect(recipes.count == 25)
+        #expect(recipes.count == 50)
         #expect(recipes.allSatisfy { $0.translations["tr"] != nil && $0.translations["en"] != nil })
     }
 

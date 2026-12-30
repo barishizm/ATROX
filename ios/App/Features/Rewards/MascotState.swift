@@ -12,7 +12,6 @@ struct MascotState<Action: View>: View {
     var body: some View {
         VStack(spacing: Spacing.md) {
             MascotView(pose: pose, size: 132, popsIn: true)
-                .background { StageLight().frame(width: 280, height: 220) }
                 .accessibilityHidden(true)
             VStack(spacing: Spacing.xs) {
                 Text(title).font(DSFont.title).foregroundStyle(DSColor.textPrimary)

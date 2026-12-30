@@ -63,7 +63,6 @@ struct RestStageView: View {
 
     var body: some View {
         RestStage(timer: timer, next: next, unit: unit)
-            .background { StageLight().ignoresSafeArea() }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationBackground(DSColor.background)

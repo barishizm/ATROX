@@ -115,9 +115,22 @@ class CatalogTests(unittest.TestCase):
         cls.catalog = b.build()
         cls.recipes = cls.catalog["recipes"]
 
-    def test_catalog_has_25_unique_recipes(self):
-        self.assertEqual(len({r["id"] for r in self.recipes}), 25)
-        self.assertEqual(len(self.recipes), 25)
+    def test_catalog_has_50_unique_recipes(self):
+        self.assertEqual(len({r["id"] for r in self.recipes}), 50)
+        self.assertEqual(len(self.recipes), 50)
+
+    def test_every_recipe_has_a_photo_and_its_prompt(self):
+        prompts = b.load(b.HERE / "photo_prompts.json")
+        for r in self.recipes:
+            self.assertTrue((b.OUTPUT.parent / f"recipe-{r['id']}.jpg").exists(), r["id"])
+            self.assertIn(r["id"], prompts)
+
+    def test_every_cuisine_has_a_name_in_both_languages(self):
+        strings = b.load(b.OUTPUT.parent / "Localizable.xcstrings")["strings"]
+        for code in {r["cuisine"] for r in self.recipes}:
+            names = strings.get(f"nutrition.recipes.cuisine.{code}", {}).get("localizations", {})
+            for lang in b.LANGUAGES:
+                self.assertTrue(names.get(lang, {}).get("stringUnit", {}).get("value"), f"{code}/{lang}")
 
     def test_twelve_turkish(self):
         self.assertEqual(sum(r["cuisine"] == "TR" for r in self.recipes), 12)
