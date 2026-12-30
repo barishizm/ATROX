@@ -3,8 +3,8 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The Profile tab: who I am (picture ringed by my strength level, name, followers), what my training adds up to (workouts,
-/// hours, weight, score) and what I am climbing towards (milestones). With social on, the sections others see follow; with it
+/// The Profile tab: who I am (picture ringed by my strength level, name, followers), the days I trained and logged food, and what
+/// I am climbing towards (milestones). With social on, the sections others see follow; with it
 /// off, an invitation to join. Settings and finding people sit in the header capsule.
 ///
 /// Same world as the Workout and Analysis tabs: black ground, flat surfaces, numbers first.
@@ -15,7 +15,7 @@ struct ProfileRootView: View {
     @State private var social: SocialModel?
     /// Streak, workout count and the overall score, read the same way the widgets read them (nothing is published).
     @State private var stats: TodayModel?
-    @State private var totals: TrainingTotals?
+    @State private var days: ActiveDays?
     /// The numbers are known. The name and the picture do not wait for them; everything below comes whole.
     @State private var isReady = false
     @State private var showsForm = false
@@ -24,6 +24,7 @@ struct ProfileRootView: View {
     @State private var headerBottom: CGFloat = 0
     @State private var isScrolled = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isTabSelected) private var isTabSelected
 
     var body: some View {
         page
@@ -32,6 +33,8 @@ struct ProfileRootView: View {
             .task { await prepare() }
             // The score is worked out a moment after the page first asks for it, and after every change.
             .task(id: StatsReload(data: container.dataRevision, score: stats?.latestScore)) { await loadStats() }
+            // Food is logged in another tab, while this one stays in memory.
+            .task(id: isTabSelected) { if isTabSelected, days != nil { days = await container.activeDays() } }
             .onAppear { if let social { Task { await social.load() } } }
             // What stood in the way of the sync stood in the way of the social profile too.
             .onChange(of: container.sync?.lastSyncedAt) { if social?.phase == .failed { Task { await social?.load() } } }
@@ -50,7 +53,7 @@ struct ProfileRootView: View {
                     notices
                     actions
                     ProgressCard()
-                    figures
+                    if let days, days.firstWeek != nil { ProfileDays(days: days) }
                     milestones
                     if let social, isSocialOn { socialBlock(social) }
                     if !container.isGuest, let social, social.phase == .off { SocialJoinCard(model: social) }
@@ -88,7 +91,7 @@ struct ProfileRootView: View {
 
     private func loadStats() async {
         defer { isReady = true }
-        async let sums = container.trainingTotals()
+        async let year = container.activeDays()
         if let stats {
             await stats.load()
         } else {
@@ -96,7 +99,7 @@ struct ProfileRootView: View {
             await made?.load()
             stats = made
         }
-        totals = await sums
+        days = await year
     }
 
     private func reload() async {
@@ -225,17 +228,6 @@ struct ProfileRootView: View {
                 .buttonStyle(.dsGlass(.clear))
                 .accessibilityIdentifier("profile-invite")
             }
-        }
-    }
-
-    // MARK: Figures
-
-    @ViewBuilder private var figures: some View {
-        if let totals, let stats {
-            ProfileFigures(
-                totals: totals, score: stats.overall?.score, context: stats.context,
-                onHistory: { container.requestedWorkoutPage = .history }, onScore: { container.requestedTab = .analysis }
-            )
         }
     }
 

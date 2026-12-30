@@ -10,6 +10,7 @@ import SwiftUI
 /// The composer is one rounded field over the tab bar: attach on the leading edge, dictation and a filled send / stop
 /// button on the trailing edge, each in its own circle. Usage figures live in Settings > AI Coach, not here.
 struct CoachChatView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var model: CoachModel
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
@@ -90,7 +91,7 @@ struct CoachChatView: View {
         }
         .modifier(CoachAnnouncements(state: session.state, banner: model.banner))
         .task { await model.watchConnectivity() }
-        .task { await model.refreshOpening() }
+        .task { await model.refreshName() }
         .onChange(of: container.pendingCoachPrompt, initial: true) { _, prompt in
             guard let prompt else { return }
             model.draft = prompt
@@ -190,14 +191,47 @@ struct CoachChatView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("coach-empty")
             if logo != nil { Spacer(minLength: 0) }
-            CoachStarters(model: model, suggestions: starters) {
-                inputFocused = false
-                dictation.stop()
+            VStack(spacing: Spacing.sm) {
+                ForEach(starters) { suggestionRow($0) }
             }
         }
-        .padding(.bottom, Spacing.md)
+        .padding(.bottom, Spacing.lg)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.md)
+    }
+
+    private func suggestionRow(_ suggestion: CoachSuggestion) -> some View {
+        Button {
+            inputFocused = false
+            dictation.stop()
+            model.sendSuggestion(suggestion)
+        } label: {
+            HStack(spacing: Spacing.md) {
+                // The largest text needs the whole width for the words.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: suggestion.systemImage).font(DSFont.icon(.regular)).foregroundStyle(DSColor.accent)
+                        .frame(width: 24).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(suggestion.titleKey).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    Text(suggestion.subtitleKey).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(DSFont.icon(.small))
+                    .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 2)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+            .background(DSColor.background.opacity(0.55), in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .lightRim(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.canSendSuggestion)
+        .accessibilityIdentifier("coach-suggestion")
     }
 
     // MARK: Bottom area

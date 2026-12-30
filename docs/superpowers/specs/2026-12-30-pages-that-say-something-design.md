@@ -43,7 +43,8 @@ a new account, on a small (375 × 667) and a large (440 × 956) window and on th
       with the day it last worked, the longest wait first.
 - [x] **Analysis, Progress.** Ranges across the whole width, an empty state that shows what will be here.
 - [x] **Analysis, Insights.** The finding, a small picture of its numbers, the whole card opens it.
-- [x] **Coach.** The empty conversation shows what the coach already knows. Logo, greeting and starters stay.
+- [x] **Coach.** Logo, greeting and the three outlined starters stay. (One card with a question about the own week was built and taken
+      back at the owner's wish.) The greeting has its name from the first moment.
 - [x] **Profile.** No black page; sync and social trouble in one card.
 - [x] **Exercise page.** The estimated max as a line, instead of two grey buttons.
 - [x] **Calories, Fasting.** The day as a dial with the hours of the plan, the last fasts as bars, the usual plan picked already;

@@ -52,8 +52,6 @@ final class CoachModel {
     private(set) var isLoadingThreads = false
     /// The first name from the profile, for the greeting; nil when the user has not given one.
     private(set) var firstName: String?
-    /// What stands out in the person's own training: the first starter asks about it.
-    private(set) var topic: InsightItem?
     var draft = ""
     /// Photos (up to `maxPhotos`) and at most one file waiting in the composer; they go out with the next message.
     private(set) var attachments: [CoachAttachment] = []
@@ -71,7 +69,6 @@ final class CoachModel {
     @ObservationIgnored private let reconsent: (@MainActor () async -> Bool)?
     @ObservationIgnored private let loadQuota: (@MainActor () async -> CoachQuota?)?
     @ObservationIgnored private let loadFirstName: (@MainActor () async -> String?)?
-    @ObservationIgnored private let loadTopic: (@MainActor () async -> InsightItem?)?
     /// An accepted suggestion changed the programs; the Workout tab reloads them.
     @ObservationIgnored private let programsChanged: @MainActor () -> Void
     @ObservationIgnored private var monitor: Task<Void, Never>?
@@ -81,7 +78,6 @@ final class CoachModel {
         reconsent: (@MainActor () async -> Bool)? = nil,
         loadQuota: (@MainActor () async -> CoachQuota?)? = nil,
         loadFirstName: (@MainActor () async -> String?)? = nil,
-        loadTopic: (@MainActor () async -> InsightItem?)? = nil,
         programsChanged: @escaping @MainActor () -> Void = {}
     ) {
         self.session = session
@@ -91,17 +87,13 @@ final class CoachModel {
         self.reconsent = reconsent
         self.loadQuota = loadQuota
         self.loadFirstName = loadFirstName
-        self.loadTopic = loadTopic
         self.programsChanged = programsChanged
     }
 
-    /// Who is greeted and what the first starter is about. Read on every appearance: both are local, and either may have
-    /// changed in another tab meanwhile.
-    func refreshOpening() async {
+    /// Read on every appearance: a local read, and the name may have been edited in the profile meanwhile.
+    func refreshName() async {
         let name = await loadFirstName?()?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let found = await loadTopic?()
         firstName = name?.isEmpty == false ? name : nil
-        topic = found
     }
 
     /// First appearance: the history list shows what is cached at once, then the server catches up. No conversation
@@ -191,13 +183,6 @@ final class CoachModel {
     func sendSuggestion(_ suggestion: CoachSuggestion) {
         guard canSendSuggestion else { return }
         draft = LocalizedText.string(suggestion.promptKey, locale: locale, arguments: [])
-        send()
-    }
-
-    /// Asks about what stands out in the person's own training.
-    func sendTopic() {
-        guard canSendSuggestion, let topic else { return }
-        draft = topic.coachPrompt
         send()
     }
 

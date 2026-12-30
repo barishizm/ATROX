@@ -15,6 +15,8 @@ enum DebugShowcase {
     static let hasFrozenStreak = ProcessInfo.processInfo.arguments.contains("-debug-frozen-streak")
     /// `-debug-fasting 17`: a fast of 16 hours that began so many hours ago still runs.
     private static var runningFast: Double { UserDefaults.standard.double(forKey: "debug-fasting") }
+    /// `-debug-year`: food on most days of the last year, for the dots on the profile.
+    private static let hasYear = ProcessInfo.processInfo.arguments.contains("-debug-year")
     private static var isTurkish: Bool { Locale.preferredLanguages.first?.hasPrefix("tr") ?? false }
 
     private struct Meal {
@@ -75,6 +77,13 @@ enum DebugShowcase {
                 eatenAt: morning.addingTimeInterval(-86_400 + 68_400), meal: .dinner, name: name, calories: 190, proteinG: 14, carbsG: 12, fatG: 8,
                 source: .manual
             ), userId: userId)
+        }
+        if hasYear {
+            for day in 9...350 where day % 7 != 3 && day % 11 != 0 {
+                _ = try await food.add(FoodEntryInput(
+                    eatenAt: morning.addingTimeInterval(-86_400 * Double(day) + 43_200), meal: .lunch, name: meals[1].name, calories: 712, source: .manual
+                ), userId: userId)
+            }
         }
         let diary = SwiftDataDiaryRepository(modelContainer: store)
         for (hours, cardio) in [(1.0, CardioKind.walk), (26, .bike), (74, .run)] {

@@ -52,8 +52,8 @@ struct CoachRootView: View {
                 unavailable = true
                 return
             }
-            // The greeting and the starters stand from the first moment, instead of changing under the eye.
-            await made.refreshOpening()
+            // The greeting has its name from the first moment, instead of changing under the eye.
+            await made.refreshName()
             model = made
             await made.start()
             #if DEBUG

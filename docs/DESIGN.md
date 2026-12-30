@@ -59,7 +59,9 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 - **Recipe card**: the photograph is the card; the name and the figures stand on its dark foot, as on the meals of the diary.
 - **Fasting** (`FastingCard`): the day as a dial, midnight at the top; the planned hours are faint, the ones behind you full. The health
   warning is readable before a first fast.
-- **Coach**: before the first question it shows what it already knows, as questions about the person's own week.
+- **Coach**: three starters as separate outlined buttons under the greeting, not rows in one card (the owner's choice).
+- **Profile** (`ProfileDays`): the last year as dots, a column for each week: brass with a workout, white with food in the diary, half
+  and half with both. As many weeks as fit, the older ones a swipe away; a tap says what a day was.
 - **Goal**: where I am, where I want to be, a bar between them. One sentence about the date, only when there is one.
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.

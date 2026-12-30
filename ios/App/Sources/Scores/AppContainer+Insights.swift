@@ -25,18 +25,16 @@ extension AppContainer {
         }
     }
 
-    /// What all training adds up to, for the profile.
-    func trainingTotals() async -> TrainingTotals? {
+    /// The days of the last year with a workout and with food, for the profile.
+    func activeDays(now: Date = Date()) async -> ActiveDays? {
         guard let modelContainer, let user = await currentUser() else { return nil }
-        return await TrainingStats(modelContainer: modelContainer).totals(userId: user.id)
-    }
-
-    /// The finding the coach is asked about first. Only what was found before: the coach's page does not wait for a new look at
-    /// all training. An old weigh-in is no question for a coach.
-    func topicForCoach() async -> InsightItem? {
-        guard let service = insightService(), let context = await makeHistoryContext(),
-              let found = await service.current(userId: context.userId).first(where: { $0.kind != .bodyweightStale }) else { return nil }
-        return InsightPresenter.item(for: found, names: await context.loadNames(), locale: context.locale)
+        let calendar = Calendar.current, today = calendar.startOfDay(for: now)
+        // The dots begin with the week a year ago.
+        guard let from = calendar.date(byAdding: .day, value: -7 * 54, to: today),
+              let to = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
+        async let workouts = TrainingStats(modelContainer: modelContainer).workoutCalendar(userId: user.id)
+        async let food = SwiftDataNutritionRepository(modelContainer: modelContainer).eatenDates(userId: user.id, from: from, to: to)
+        return ActiveDays(workouts: await workouts, food: (try? await food) ?? [], now: now, calendar: calendar)
     }
 
     /// Catalog exercises that train `muscles` (named in the app language), for "Add a ... exercise".

@@ -34,23 +34,6 @@ struct TrainingRecapTests {
         #expect(recap.muscles == ["chest": 6, "triceps": 3])
     }
 
-    @Test func theTotalsAddUpEverythingAndCountTheMonths() {
-        let workouts = [
-            workout(date(2024, 2, 1), kg: 100), workout(date(2026, 11, 30), kg: 60),
-            workout(date(2026, 12, 1), kg: 80), workout(date(2026, 12, 9), kg: 80),
-        ]
-        let totals = TrainingTotals.make(workouts, now: date(2026, 12, 30), calendar: utc)
-        #expect(totals.workouts == 4 && totals.duration == 4 * 3_600)
-        #expect(totals.volumeKg == (100 + 60 + 80 + 80) * 15)
-        #expect(totals.months == [0, 0, 0, 0, 1, 2], "someone who began lately sees half a year")
-    }
-
-    @Test func aFullYearOfTotalsHasTwelveMonths() {
-        let workouts = (1...12).map { workout(date(2026, $0, 3), kg: 50) }
-        #expect(TrainingTotals.make(workouts, now: date(2026, 12, 30), calendar: utc).months == Array(repeating: 1, count: 12))
-        #expect(TrainingTotals.make([], now: date(2026, 12, 30), calendar: utc).workouts == 0)
-    }
-
     @Test func aMonthIsCutIntoWeeksThatCoverItOnce() {
         // October 2026 begins on a Thursday and ends on a Saturday.
         let month = RecapPeriod.containing(date(2026, 10, 10), kind: .month, calendar: utc)
