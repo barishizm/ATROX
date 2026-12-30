@@ -14,7 +14,7 @@ white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the col
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
   muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day. The first setup
   has photographs of its own, one light and one place, faces turned away.
-- **Ground**: pure black in the dark appearance, no light behind figures (16r).
+- **Ground**: pure black in the dark appearance, no light behind figures (16r). Only the page of ATROX Pro has lamps (16t).
 - **Surfaces** (`dsSurface`): one charcoal gradient and a lit edge for cards. No glass, no card in a card.
 - **Glass** (`.dsGlass`, `DSToolbarItem`, `dsControlGlass`, `dsGlassChip`): only for what is pressed; see Buttons.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.
@@ -62,6 +62,9 @@ Test for every element: does it help someone log, compare or decide? If not, it 
 - **Coach**: three starters as separate outlined buttons under the greeting, not rows in one card (the owner's choice).
 - **Profile** (`ProfileDays`): the last year as dots, a column for each week: brass with a workout, white with food in the diary, half
   and half with both. As many weeks as fit, the older ones a swipe away; a tap says what a day was.
+- **ATROX Pro** (`PaywallView`): one screen that does not scroll. The grey body between lamps that go through the level colours
+  (`ProStage`, `LitFigure`), four things Pro adds in white lines like the tab bar (`ProBenefits`), two plans, the key, the price in a line,
+  three links. The figure takes the room the words leave. It scrolls only for text too large for the screen, and then the key stays.
 - **Goal**: where I am, where I want to be, a bar between them. One sentence about the date, only when there is one.
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.
@@ -91,7 +94,8 @@ both, so opening the phone rebuilds nothing. Check with `-debug-window 951x669` 
 **Colour carries meaning, once.** White (ink on the light ground): the thing to press, numbers, done. Brass: what the user earned
 (record, goal). Fire (red, orange, yellow): the streaks only, the flame of the days and the calendar of the weeks; ice (`ice*`): that streak while a freeze holds it. Electric blue (`xp`, `xpFill`): XP and the rank only, never a button. Level colours: only for a level, `level` for words and `levelFill` for shapes. Macros and water: their own tones, on
 Calories. Grey: everything that explains a number. There is no brand hue, and no green for "good". Every value lives in `Palette` and
-comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White beside white says nothing, so a state
+comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. The lamps of ATROX Pro (`ProLight`) are the one colour that says
+nothing: they are light, and nothing is written in them. White beside white says nothing, so a state
 (chosen, done, ending) never rests on colour alone. On the body figure working muscles are lit, not tinted. Sheets stand on `DSColor.sheet`.
 
 **Buttons.** One family (`DSGlassButtonStyle`).
@@ -103,6 +107,7 @@ comes from `yayin/ui/palet.py`; a new tone is added there, not in a view. White 
 | `.dsGlass(.destructive)` | clear glass, words in the error colour | ends or deletes something |
 | `DSToolbarItem(role:)`, `MenuGlyph` | the same two in a bar | bars; the system draws the glass |
 | `dsGlassChip(isOn:)` | clear, filled when chosen | one of a few choices, round controls on a picture |
+| `.dsKey(isHeld:)` | a key of grey metal with a body; it sinks into its bed and stays down while the purchase runs | buying ATROX Pro, nowhere else (16t) |
 
 Neighbours stand in a `GlassEffectContainer`. No glass on glass, and none on a card, a row, a page or the tab bar. The glass takes its shade
 from the colour scheme of the container.
@@ -166,6 +171,7 @@ One meaning per pattern ([HIG Playing haptics](https://developer.apple.com/desig
 |---|---|---|
 | A value ticks | selection | keypad digits, steps, pickers, tabs, charts |
 | Pressed, something opens or starts | light impact | buttons |
+| The key goes down | heavy impact | the key of ATROX Pro |
 | Picked up, long press answered | medium impact | plate calculator |
 | Done and saved | success | food logged, workout saved |
 | Not possible | error / warning | refused input; before something is destroyed |

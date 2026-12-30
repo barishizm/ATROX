@@ -10,9 +10,8 @@ struct PaywallSheet: View {
 
     var body: some View {
         NavigationStack {
-            PaywallView(feature: feature)
+            PaywallView(feature: feature, isSheet: true)
                 .toolbar {
-                    // The glass is dark over the photograph and light once a light page has scrolled up behind it (`barsOnPhoto`).
                     DSToolbarItem(placement: .cancellationAction) {
                         Button("common.close") { dismiss() }.accessibilityIdentifier("paywall-close")
                     }

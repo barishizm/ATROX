@@ -224,6 +224,8 @@ final class AnatomyFigureArt {
     /// The small pictures of single muscles (`MusclePicture`).
     var pieces: [Muscle: Piece] = [:]
     var pictures: [PictureKey: CGImage] = [:]
+    /// Every muscle of the front as one mask (`LitFigure`).
+    var frontMuscles: CGImage?
 
     func art(for face: AnatomyFigureFace) -> Side? {
         if let side = cache[face] { return side }

@@ -13,10 +13,8 @@ enum TrainingArt: String {
     case clap
     /// Two dumbbells in chalk dust, for pages that are not about one day.
     case chalk
-    /// A plate, for what is about eating.
-    case meal
 
-    var image: Image { Image(self == .meal ? "MealLunchPhoto" : "Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
+    var image: Image { Image("Train" + rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
     /// How far down the picture its subject sits, so a wide card can show that part of it.
     var focus: CGFloat { PhotoFocus.of(rawValue) }

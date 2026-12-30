@@ -25,7 +25,8 @@ final class PaywallModel {
 
     var products: [PurchaseProduct] { purchases.products }
     var isPro: Bool { purchases.isPro }
-    var isBusy: Bool { purchases.isPurchasing || isRestoring }
+    var isPurchasing: Bool { purchases.isPurchasing }
+    var isBusy: Bool { isPurchasing || isRestoring }
     var isLoadingProducts: Bool { purchases.isLoadingProducts }
     var entitlements: Entitlements { purchases.entitlements }
 
@@ -37,7 +38,7 @@ final class PaywallModel {
     var yearly: PurchaseProduct? { products.first { $0.period == .year } }
     var monthly: PurchaseProduct? { products.first { $0.period == .month } }
 
-    /// The yearly price per month, e.g. "$5.00": what the paywall shows next to the yearly plan.
+    /// The yearly price per month, e.g. "$5.00": what the paywall shows under the yearly price.
     var yearlyMonthlyEquivalent: Decimal? { yearly.map { Self.monthlyEquivalent(of: $0) } }
 
     /// Whole-percent saving of yearly over twelve monthly payments; nil when it is not a saving.

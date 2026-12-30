@@ -8562,17 +8562,18 @@
       }
     },
     "guest.paywall" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro works right away. The AI coach and meal photos also need a free account; Pro moves to it."
+            "value" : "The coach and meal photos need a free account."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro hemen çalışır. AI koç ve yemek fotoğrafı için ücretsiz hesap da gerekir; Pro’n ona taşınır."
+            "value" : "Koç ve yemek fotoğrafı ücretsiz hesap ister."
           }
         }
       }
@@ -15612,38 +15613,6 @@
         }
       }
     },
-    "paywall.cta.then %@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Then %@ per %@. Cancel any time."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonra %@ / %@. İstediğin zaman iptal et."
-          }
-        }
-      }
-    },
-    "paywall.cta.cancel" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel any time in Settings."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstediğin zaman Ayarlar’dan iptal et."
-          }
-        }
-      }
-    },
     "paywall.error.purchase" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15847,7 +15816,7 @@
       }
     },
     "paywall.period.month" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15858,13 +15827,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ay"
+            "value" : "ayda"
           }
         }
       }
     },
     "paywall.period.year" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15875,7 +15844,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yıl"
+            "value" : "yılda"
           }
         }
       }
@@ -15893,22 +15862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aylık"
-          }
-        }
-      }
-    },
-    "paywall.plan.perMonth %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ per month"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aylık %@"
           }
         }
       }
@@ -15943,22 +15896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıllık"
-          }
-        }
-      }
-    },
-    "paywall.plan.everyMonth" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Billed every month"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her ay ödenir"
           }
         }
       }
@@ -16047,18 +15984,18 @@
       }
     },
     "paywall.restore" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restore purchases"
+            "value" : "Restore"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın alımları geri yükle"
+            "value" : "Geri yükle"
           }
         }
       }
@@ -16112,227 +16049,104 @@
         }
       }
     },
-    "paywall.subtitle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logging and scores always stay free."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kayıt ve skorlar hep ücretsiz."
-          }
-        }
-      }
-    },
-    "paywall.terms.cancel" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage or cancel any time in Settings > your name > Subscriptions."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayarlar > adın > Abonelikler bölümünden istediğin zaman yönetebilir veya iptal edebilirsin."
-          }
-        }
-      }
-    },
     "paywall.terms.plain %@ %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ per %@."
+            "value" : "%1$@ per %2$@ until you cancel."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@."
-          }
-        }
-      }
-    },
-    "paywall.terms.renewal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The subscription renews automatically at the same price unless you cancel at least 24 hours before the current period ends. Payment is charged to your Apple Account."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonelik, mevcut dönem bitmeden en az 24 saat önce iptal etmezsen aynı fiyatla otomatik yenilenir. Ödeme Apple Hesabından alınır."
+            "value" : "İptal edene kadar %2$@ %1$@."
           }
         }
       }
     },
     "paywall.terms.trial %lld %@ %@" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free for %lld days, then %@ per %@. You are charged only if you do not cancel before the trial ends."
+            "value" : "Free for %1$lld days, then %2$@ per %3$@ until you cancel."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld gün ücretsiz, sonra %@ / %@. Deneme bitmeden iptal etmezsen ücretlendirilirsin."
-          }
-        }
-      }
-    },
-    "paywall.compare.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you get"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neler var?"
-          }
-        }
-      }
-    },
-    "paywall.compare.free" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücretsiz"
-          }
-        }
-      }
-    },
-    "paywall.compare.a11y.free" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in the free version"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ücretsiz sürümde var"
-          }
-        }
-      }
-    },
-    "paywall.compare.a11y.pro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Pro"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro’da var"
-          }
-        }
-      }
-    },
-    "paywall.compare.a11y.none" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "not in the free version"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ücretsiz sürümde yok"
+            "value" : "%1$lld gün ücretsiz, sonra iptal edene kadar %3$@ %2$@."
           }
         }
       }
     },
     "paywall.line.coach" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coach messages a day"
+            "value" : "100 coach replies a day"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günlük koç mesajı"
+            "value" : "Günde 100 koç yanıtı"
           }
         }
       }
     },
     "paywall.line.comments" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coach comments"
+            "value" : "Workout comments"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koç yorumları"
+            "value" : "Antrenman yorumları"
           }
         }
       }
     },
     "paywall.line.forecast" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forecast and plateaus"
+            "value" : "Strength forecast"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmin ve plato analizi"
+            "value" : "Gelişim tahmini"
           }
         }
       }
     },
     "paywall.line.groups" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparison groups"
+            "value" : "3 reference groups"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karşılaştırma grubu"
+            "value" : "3 referans grubu"
           }
         }
       }
@@ -16354,65 +16168,35 @@
       }
     },
     "paywall.line.insights" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insights over two weeks old"
+            "value" : "Full insight history"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İki haftadan eski içgörüler"
-          }
-        }
-      }
-    },
-    "paywall.line.logging" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlimited workouts, programs, history"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınırsız antrenman, program, geçmiş"
-          }
-        }
-      }
-    },
-    "paywall.line.score" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strength Score and records"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç Skoru ve rekorlar"
+            "value" : "Tüm içgörü geçmişi"
           }
         }
       }
     },
     "paywall.line.cards" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share card styles"
+            "value" : "4 share card styles"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paylaşım kartı stilleri"
+            "value" : "4 paylaşım kartı"
           }
         }
       }
@@ -37862,86 +37646,6 @@
         }
       }
     },
-    "trial.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How your free trial works"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücretsiz deneme nasıl işler?"
-          }
-        }
-      }
-    },
-    "trial.today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün"
-          }
-        }
-      }
-    },
-    "trial.today.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All of Pro opens. You pay nothing."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro’nun tamamı açılır. Hiçbir şey ödemezsin."
-          }
-        }
-      }
-    },
-    "trial.day %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. gün"
-          }
-        }
-      }
-    },
-    "trial.reminder.detail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We remind you that the trial is ending, if you allow notifications."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildirimlere izin verirsen denemenin bitmek üzere olduğunu hatırlatırız."
-          }
-        }
-      }
-    },
     "trial.reminder.title" : {
       "localizations" : {
         "en" : {
@@ -37970,22 +37674,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro sürsün istiyorsan bir şey yapma. Bırakmak için Ayarlar > adın > Abonelikler bölümünden iptal et."
-          }
-        }
-      }
-    },
-    "trial.end.detail %@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is charged on %@, unless you cancelled at least a day before."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En az bir gün önce iptal etmediysen %@ ödemesi %@ günü alınır."
           }
         }
       }
@@ -44917,13 +44605,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When each muscle is ready"
+            "value" : "Recovery times"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her kasın hazır olma zamanı"
+            "value" : "Toparlanma süreleri"
           }
         }
       }
@@ -46444,6 +46132,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antrenman ve öğün"
+          }
+        }
+      }
+    },
+    "paywall.terms.reminder %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We can remind you on day %lld."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstersen %lld. gün hatırlatırız."
+          }
+        }
+      }
+    },
+    "paywall.plan.perMonth %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per month"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayda %@"
+          }
+        }
+      }
+    },
+    "paywall.plan.everyMonth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billed every month"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ay ödenir"
           }
         }
       }

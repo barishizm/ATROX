@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import StrengthKit
 import Testing
@@ -121,5 +122,42 @@ struct PaywallModelTests {
         await model.restore()
         #expect(model.isPro)
         #expect(model.message == nil)
+    }
+
+    #if DEBUG
+    /// `-debug-not-pro` opens the page that sells Pro although there is a subscription, until something is bought.
+    @Test func theBuyingPageCanBeLookedAtWithASubscription() async {
+        let (model, service, _) = make()
+        await service.start(userId: user)
+        await model.purchase()
+        #expect(model.isPro)
+        service.entitlements.debugHidesPro = true
+        #expect(!model.isPro)
+        await model.purchase()
+        #expect(model.isPro)
+    }
+    #endif
+}
+
+@MainActor
+struct ProPageLayoutTests {
+    @Test func whatWasLockedStandsFirstAndThereAreAlwaysFour() {
+        for feature in ProFeature.allCases {
+            let shown = ProBenefits.features(asked: feature)
+            #expect(shown.first == feature)
+            #expect(shown.count == ProBenefits.count)
+            #expect(Set(shown).count == shown.count, "\(feature)")
+        }
+        #expect(ProBenefits.features(asked: nil).count == ProBenefits.count)
+    }
+
+    /// The figure grows with the stage and never leaves the page: an iPhone SE, an iPhone, the largest one, an open Duo.
+    @Test func theFigureKeepsToThePage() {
+        for page in [CGSize(width: 375, height: 220), CGSize(width: 390, height: 420), CGSize(width: 440, height: 560), CGSize(width: 845, height: 250)] {
+            let width = ProStage.figureWidth(in: page, topInset: 97)
+            #expect(width <= page.width * 0.95)
+            #expect(width >= min(page.width, 400) * 0.6 - 0.001)
+            #expect(ProStage.figureWidth(in: CGSize(width: page.width, height: page.height + 60), topInset: 97) >= width)
+        }
     }
 }

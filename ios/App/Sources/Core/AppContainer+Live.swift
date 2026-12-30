@@ -35,7 +35,7 @@ extension AppContainer {
                 sessionService: AuthSessionService(auth: fake), authService: fake,
                 accountService: FakeAccountService(), modelContainer: store, health: uiTestHealth(),
                 catalog: store.map { CatalogService(modelContainer: $0) }, coach: uiTestCoach(), social: uiTestSocial(),
-                purchases: PurchaseService(store: FakeStoreClient()), guestStore: GuestStore(defaults: .device)
+                purchases: PurchaseService(store: uiTestStore()), guestStore: GuestStore(defaults: .device)
             )
             container.purchases.entitlements.debugForcesPro = ProcessInfo.processInfo.arguments.contains("-uitest-pro")
             if onboarded, let store, ProcessInfo.processInfo.arguments.contains("-uitest-demo-history") {
@@ -114,6 +114,11 @@ extension AppContainer {
     }
 
     #if DEBUG
+    /// `-debug-real-store`: the demo account asks StoreKit, to look at Apple's own payment sheet. Otherwise buying flips a switch.
+    private static func uiTestStore() -> any StoreClient {
+        ProcessInfo.processInfo.arguments.contains("-debug-real-store") ? StoreKitClient() : FakeStoreClient()
+    }
+
     /// `-uitest-fake-health`: a Health with sample data; otherwise Health is absent and its buttons stay hidden.
     private static func uiTestHealth() -> any HealthService {
         guard ProcessInfo.processInfo.arguments.contains("-uitest-fake-health") else { return UnavailableHealthService() }
