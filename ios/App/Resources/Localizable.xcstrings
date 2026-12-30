@@ -1731,6 +1731,23 @@
         }
       }
     },
+    "nutrition.recipes.cuisine.CH" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiss"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsviçre"
+          }
+        }
+      }
+    },
     "nutrition.recipes.cuisine.CN" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1748,6 +1765,74 @@
         }
       }
     },
+    "nutrition.recipes.cuisine.DE" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alman"
+          }
+        }
+      }
+    },
+    "nutrition.recipes.cuisine.ES" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İspanyol"
+          }
+        }
+      }
+    },
+    "nutrition.recipes.cuisine.FR" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fransız"
+          }
+        }
+      }
+    },
+    "nutrition.recipes.cuisine.GB" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "British"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İngiliz"
+          }
+        }
+      }
+    },
     "nutrition.recipes.cuisine.GR" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1761,6 +1846,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yunan"
+          }
+        }
+      }
+    },
+    "nutrition.recipes.cuisine.HU" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hungarian"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macar"
           }
         }
       }
@@ -1918,6 +2020,23 @@
         }
       }
     },
+    "nutrition.recipes.cuisine.SE" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swedish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsveç"
+          }
+        }
+      }
+    },
     "nutrition.recipes.cuisine.TH" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1948,6 +2067,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Türk"
+          }
+        }
+      }
+    },
+    "nutrition.recipes.cuisine.US" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amerikan"
           }
         }
       }

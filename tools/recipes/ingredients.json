@@ -1,5 +1,37 @@
 [
   {
+    "id": "almond",
+    "fdc_id": 170567,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Badem",
+      "en": "Almonds"
+    },
+    "per100g": {
+      "kcal": 579.0,
+      "protein_g": 21.15,
+      "carbs_g": 21.55,
+      "fat_g": 49.93
+    }
+  },
+  {
+    "id": "apple",
+    "fdc_id": 171688,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Elma",
+      "en": "Apple"
+    },
+    "per100g": {
+      "kcal": 52.0,
+      "protein_g": 0.26,
+      "carbs_g": 13.81,
+      "fat_g": 0.17
+    }
+  },
+  {
     "id": "avocado",
     "fdc_id": 171705,
     "source": "sr_legacy",
@@ -13,6 +45,22 @@
       "protein_g": 2.0,
       "carbs_g": 8.53,
       "fat_g": 14.66
+    }
+  },
+  {
+    "id": "baking_powder",
+    "fdc_id": 172803,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Kabartma tozu",
+      "en": "Baking powder"
+    },
+    "per100g": {
+      "kcal": 53.0,
+      "protein_g": 0.0,
+      "carbs_g": 27.7,
+      "fat_g": 0.0
     }
   },
   {
@@ -48,6 +96,22 @@
     }
   },
   {
+    "id": "basil_sweet",
+    "fdc_id": 172232,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Taze fesleğen",
+      "en": "Fresh basil"
+    },
+    "per100g": {
+      "kcal": 23.0,
+      "protein_g": 3.15,
+      "carbs_g": 2.65,
+      "fat_g": 0.64
+    }
+  },
+  {
     "id": "bean_sprouts",
     "fdc_id": 169957,
     "source": "sr_legacy",
@@ -61,6 +125,24 @@
       "protein_g": 3.04,
       "carbs_g": 5.94,
       "fat_g": 0.18
+    }
+  },
+  {
+    "id": "beef_broth",
+    "fdc_id": 172889,
+    "source": "sr_legacy",
+    "animal": [
+      "meat"
+    ],
+    "name": {
+      "tr": "Az tuzlu et suyu",
+      "en": "Low-sodium beef broth"
+    },
+    "per100g": {
+      "kcal": 6.0,
+      "protein_g": 1.14,
+      "carbs_g": 0.2,
+      "fat_g": 0.07
     }
   },
   {
@@ -116,6 +198,24 @@
     }
   },
   {
+    "id": "blue_cheese",
+    "fdc_id": 172175,
+    "source": "sr_legacy",
+    "animal": [
+      "dairy"
+    ],
+    "name": {
+      "tr": "Rokfor (küflü peynir)",
+      "en": "Blue cheese"
+    },
+    "per100g": {
+      "kcal": 353.0,
+      "protein_g": 21.4,
+      "carbs_g": 2.34,
+      "fat_g": 28.74
+    }
+  },
+  {
     "id": "blueberry",
     "fdc_id": 171711,
     "source": "sr_legacy",
@@ -132,6 +232,38 @@
     }
   },
   {
+    "id": "bread_ww",
+    "fdc_id": 172688,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tam buğday ekmeği",
+      "en": "Whole-wheat bread"
+    },
+    "per100g": {
+      "kcal": 252.0,
+      "protein_g": 12.45,
+      "carbs_g": 42.71,
+      "fat_g": 3.5
+    }
+  },
+  {
+    "id": "breadcrumbs",
+    "fdc_id": 174928,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Galeta unu",
+      "en": "Dry breadcrumbs"
+    },
+    "per100g": {
+      "kcal": 395.0,
+      "protein_g": 13.35,
+      "carbs_g": 71.98,
+      "fat_g": 5.3
+    }
+  },
+  {
     "id": "broccoli",
     "fdc_id": 170379,
     "source": "sr_legacy",
@@ -145,6 +277,22 @@
       "protein_g": 2.82,
       "carbs_g": 6.64,
       "fat_g": 0.37
+    }
+  },
+  {
+    "id": "brown_lentil",
+    "fdc_id": 172420,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Yeşil mercimek",
+      "en": "Brown or green lentils"
+    },
+    "per100g": {
+      "kcal": 352.0,
+      "protein_g": 24.63,
+      "carbs_g": 63.35,
+      "fat_g": 1.06
     }
   },
   {
@@ -177,6 +325,22 @@
       "protein_g": 12.29,
       "carbs_g": 75.87,
       "fat_g": 1.33
+    }
+  },
+  {
+    "id": "burger_bun_ww",
+    "fdc_id": 174090,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tam buğday hamburger ekmeği",
+      "en": "Whole-wheat burger buns"
+    },
+    "per100g": {
+      "kcal": 269.0,
+      "protein_g": 12.38,
+      "carbs_g": 44.93,
+      "fat_g": 4.38
     }
   },
   {
@@ -214,6 +378,40 @@
     }
   },
   {
+    "id": "celery",
+    "fdc_id": 169988,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Kereviz sapı",
+      "en": "Celery"
+    },
+    "per100g": {
+      "kcal": 14.0,
+      "protein_g": 0.69,
+      "carbs_g": 2.97,
+      "fat_g": 0.17
+    }
+  },
+  {
+    "id": "cheddar",
+    "fdc_id": 173414,
+    "source": "sr_legacy",
+    "animal": [
+      "dairy"
+    ],
+    "name": {
+      "tr": "Çedar peyniri",
+      "en": "Cheddar cheese"
+    },
+    "per100g": {
+      "kcal": 403.0,
+      "protein_g": 22.87,
+      "carbs_g": 3.37,
+      "fat_g": 33.31
+    }
+  },
+  {
     "id": "chia",
     "fdc_id": 170554,
     "source": "sr_legacy",
@@ -245,6 +443,24 @@
       "protein_g": 22.5,
       "carbs_g": 0.0,
       "fat_g": 2.62
+    }
+  },
+  {
+    "id": "chicken_broth",
+    "fdc_id": 172888,
+    "source": "sr_legacy",
+    "animal": [
+      "meat"
+    ],
+    "name": {
+      "tr": "Az tuzlu tavuk suyu",
+      "en": "Low-sodium chicken broth"
+    },
+    "per100g": {
+      "kcal": 7.0,
+      "protein_g": 1.36,
+      "carbs_g": 0.38,
+      "fat_g": 0.0
     }
   },
   {
@@ -428,6 +644,58 @@
     }
   },
   {
+    "id": "egg_noodles",
+    "fdc_id": 169731,
+    "source": "sr_legacy",
+    "animal": [
+      "egg"
+    ],
+    "name": {
+      "tr": "Yumurtalı erişte",
+      "en": "Egg noodles"
+    },
+    "per100g": {
+      "kcal": 384.0,
+      "protein_g": 14.16,
+      "carbs_g": 71.27,
+      "fat_g": 4.44
+    }
+  },
+  {
+    "id": "eggplant",
+    "fdc_id": 169228,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Patlıcan",
+      "en": "Eggplant"
+    },
+    "per100g": {
+      "kcal": 25.0,
+      "protein_g": 0.98,
+      "carbs_g": 5.88,
+      "fat_g": 0.18
+    }
+  },
+  {
+    "id": "feta",
+    "fdc_id": 173420,
+    "source": "sr_legacy",
+    "animal": [
+      "dairy"
+    ],
+    "name": {
+      "tr": "Feta peyniri (ya da beyaz peynir)",
+      "en": "Feta cheese"
+    },
+    "per100g": {
+      "kcal": 265.0,
+      "protein_g": 14.21,
+      "carbs_g": 3.88,
+      "fat_g": 21.49
+    }
+  },
+  {
     "id": "fish_sauce",
     "fdc_id": 174531,
     "source": "sr_legacy",
@@ -578,6 +846,38 @@
     }
   },
   {
+    "id": "kidney_bean_canned",
+    "fdc_id": 174285,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Kırmızı fasulye (konserve)",
+      "en": "Canned red kidney beans, drained"
+    },
+    "per100g": {
+      "kcal": 124.0,
+      "protein_g": 7.98,
+      "carbs_g": 21.49,
+      "fat_g": 1.05
+    }
+  },
+  {
+    "id": "leek",
+    "fdc_id": 169246,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Pırasa",
+      "en": "Leek"
+    },
+    "per100g": {
+      "kcal": 61.0,
+      "protein_g": 1.5,
+      "carbs_g": 14.15,
+      "fat_g": 0.3
+    }
+  },
+  {
     "id": "lemon_juice",
     "fdc_id": 167747,
     "source": "sr_legacy",
@@ -626,6 +926,24 @@
     }
   },
   {
+    "id": "milk",
+    "fdc_id": 171267,
+    "source": "sr_legacy",
+    "animal": [
+      "dairy"
+    ],
+    "name": {
+      "tr": "Yarım yağlı süt",
+      "en": "Reduced-fat milk (2%)"
+    },
+    "per100g": {
+      "kcal": 50.0,
+      "protein_g": 3.3,
+      "carbs_g": 4.8,
+      "fat_g": 1.98
+    }
+  },
+  {
     "id": "mushroom",
     "fdc_id": 169251,
     "source": "sr_legacy",
@@ -639,6 +957,22 @@
       "protein_g": 3.09,
       "carbs_g": 3.26,
       "fat_g": 0.34
+    }
+  },
+  {
+    "id": "mustard",
+    "fdc_id": 172234,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Hardal",
+      "en": "Mustard"
+    },
+    "per100g": {
+      "kcal": 60.0,
+      "protein_g": 3.74,
+      "carbs_g": 5.83,
+      "fat_g": 3.34
     }
   },
   {
@@ -690,6 +1024,22 @@
     }
   },
   {
+    "id": "olives_black",
+    "fdc_id": 169094,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Siyah zeytin",
+      "en": "Black olives"
+    },
+    "per100g": {
+      "kcal": 116.0,
+      "protein_g": 0.84,
+      "carbs_g": 6.04,
+      "fat_g": 10.9
+    }
+  },
+  {
     "id": "onion",
     "fdc_id": 170000,
     "source": "sr_legacy",
@@ -703,6 +1053,22 @@
       "protein_g": 1.1,
       "carbs_g": 9.34,
       "fat_g": 0.1
+    }
+  },
+  {
+    "id": "paprika",
+    "fdc_id": 171329,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tatlı toz biber",
+      "en": "Sweet paprika"
+    },
+    "per100g": {
+      "kcal": 282.0,
+      "protein_g": 14.14,
+      "carbs_g": 53.99,
+      "fat_g": 12.89
     }
   },
   {
@@ -754,6 +1120,54 @@
     }
   },
   {
+    "id": "peas",
+    "fdc_id": 170016,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Bezelye (dondurulmuş)",
+      "en": "Frozen peas"
+    },
+    "per100g": {
+      "kcal": 77.0,
+      "protein_g": 5.22,
+      "carbs_g": 13.62,
+      "fat_g": 0.4
+    }
+  },
+  {
+    "id": "pickle",
+    "fdc_id": 168558,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Salatalık turşusu",
+      "en": "Dill pickles"
+    },
+    "per100g": {
+      "kcal": 12.0,
+      "protein_g": 0.5,
+      "carbs_g": 2.41,
+      "fat_g": 0.3
+    }
+  },
+  {
+    "id": "pita_ww",
+    "fdc_id": 174916,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tam buğday pita ekmeği",
+      "en": "Whole-wheat pita bread"
+    },
+    "per100g": {
+      "kcal": 262.0,
+      "protein_g": 9.8,
+      "carbs_g": 55.89,
+      "fat_g": 1.71
+    }
+  },
+  {
     "id": "potato",
     "fdc_id": 170026,
     "source": "sr_legacy",
@@ -786,6 +1200,22 @@
     }
   },
   {
+    "id": "raisin",
+    "fdc_id": 168165,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Kuru üzüm",
+      "en": "Raisins"
+    },
+    "per100g": {
+      "kcal": 299.0,
+      "protein_g": 3.3,
+      "carbs_g": 79.32,
+      "fat_g": 0.25
+    }
+  },
+  {
     "id": "red_lentil",
     "fdc_id": 174284,
     "source": "sr_legacy",
@@ -815,6 +1245,22 @@
       "protein_g": 0.99,
       "carbs_g": 6.03,
       "fat_g": 0.3
+    }
+  },
+  {
+    "id": "red_wine_vinegar",
+    "fdc_id": 172240,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Kırmızı üzüm sirkesi",
+      "en": "Red wine vinegar"
+    },
+    "per100g": {
+      "kcal": 19.0,
+      "protein_g": 0.04,
+      "carbs_g": 0.27,
+      "fat_g": 0.0
     }
   },
   {
@@ -899,6 +1345,22 @@
       "protein_g": 0.0,
       "carbs_g": 0.0,
       "fat_g": 100.0
+    }
+  },
+  {
+    "id": "short_grain_rice",
+    "fdc_id": 168931,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Paella pirinci (ya da baldo)",
+      "en": "Paella rice (or other short-grain rice)"
+    },
+    "per100g": {
+      "kcal": 358.0,
+      "protein_g": 6.5,
+      "carbs_g": 79.15,
+      "fat_g": 0.52
     }
   },
   {
@@ -1000,6 +1462,22 @@
     }
   },
   {
+    "id": "sweet_potato",
+    "fdc_id": 168482,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tatlı patates",
+      "en": "Sweet potatoes"
+    },
+    "per100g": {
+      "kcal": 86.0,
+      "protein_g": 1.57,
+      "carbs_g": 20.12,
+      "fat_g": 0.05
+    }
+  },
+  {
     "id": "tahini",
     "fdc_id": 170189,
     "source": "sr_legacy",
@@ -1080,6 +1558,40 @@
     }
   },
   {
+    "id": "tortilla_ww",
+    "fdc_id": 174081,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Tam buğday tortilla",
+      "en": "Whole-wheat tortillas"
+    },
+    "per100g": {
+      "kcal": 310.0,
+      "protein_g": 9.76,
+      "carbs_g": 45.89,
+      "fat_g": 9.76
+    }
+  },
+  {
+    "id": "tuna_canned",
+    "fdc_id": 171986,
+    "source": "sr_legacy",
+    "animal": [
+      "fish"
+    ],
+    "name": {
+      "tr": "Suda ton balığı (konserve)",
+      "en": "Canned tuna in water, drained"
+    },
+    "per100g": {
+      "kcal": 116.0,
+      "protein_g": 25.51,
+      "carbs_g": 0.0,
+      "fat_g": 0.82
+    }
+  },
+  {
     "id": "turkey_93",
     "fdc_id": 172850,
     "source": "sr_legacy",
@@ -1095,6 +1607,22 @@
       "protein_g": 18.73,
       "carbs_g": 0.0,
       "fat_g": 8.34
+    }
+  },
+  {
+    "id": "vegetable_broth",
+    "fdc_id": 171583,
+    "source": "sr_legacy",
+    "animal": [],
+    "name": {
+      "tr": "Az tuzlu sebze suyu",
+      "en": "Low-sodium vegetable broth"
+    },
+    "per100g": {
+      "kcal": 5.0,
+      "protein_g": 0.24,
+      "carbs_g": 0.93,
+      "fat_g": 0.07
     }
   },
   {
