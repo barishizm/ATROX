@@ -114,7 +114,7 @@ struct ExerciseScoreView: View {
                 Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
             }
             .accessibilityHidden(true)
-            PopulationField(score: score).background { StageLight() }
+            PopulationField(score: score)
             if let percentile = model.percentile {
                 sentence(model, percentile: percentile)
                     .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)

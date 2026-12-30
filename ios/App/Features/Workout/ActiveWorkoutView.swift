@@ -88,7 +88,7 @@ struct ActiveWorkoutView: View {
                 // The phone lies open on the bench: the rest and the next set stand beside the log.
                 if isWide, model.isActive, model.rest.isRunning || model.restNext != nil {
                     RestStage(timer: model.rest, next: model.restNext, unit: model.unit, counts: model.editing == nil)
-                        .frame(width: 380).background { StageLight().ignoresSafeArea() }
+                        .frame(width: 380)
                 }
             }
             .workoutScreen()

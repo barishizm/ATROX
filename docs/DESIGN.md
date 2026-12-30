@@ -14,6 +14,7 @@ white: the next thing to do. (Since 26 December 2026, 16k: no brand hue; the col
 - **Photographs** (`TrainingArt`, `PhotoHero`, `ListHeroPicture`, `PhotoCard`, `TrainingThumb`): a day's picture follows from its
   muscles. Words stand on the dark lower part, always white, in both appearances. Never two different pictures for one day. The first setup
   has photographs of its own, one light and one place, faces turned away.
+- **Ground**: pure black in the dark appearance, no light behind figures (16r).
 - **Surfaces** (`dsSurface`): one charcoal gradient and a lit edge for cards. No glass, no card in a card.
 - **Glass** (`.dsGlass`, `DSToolbarItem`, `dsControlGlass`, `dsGlassChip`): only for what is pressed; see Buttons.
 - **Docked panels** (`dockPanel`): rest bar, keypad and undo rise over the page with round shoulders.

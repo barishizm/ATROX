@@ -128,7 +128,6 @@ struct MuscleOverviewView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: 560)
-            .background { StageLight() }
             if let selected, let row = model.row(for: selected) {
                 Card { if lens == .recovery { rest(of: row.muscle, now: now) } else { selection(row) } }.transition(.opacity)
             }

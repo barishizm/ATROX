@@ -56,7 +56,6 @@ struct MuscleDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             AnatomyFigureView(levels: model.score.map { [model.muscle: ScoreLevel(score: $0)] } ?? [:], selected: model.muscle)
                 .frame(maxWidth: .infinity, maxHeight: 340)
-                .background { StageLight() }
                 .accessibilityHidden(true)
             if let score = model.score {
                 let level = ScoreLevel(score: score)

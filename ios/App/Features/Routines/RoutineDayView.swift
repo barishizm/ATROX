@@ -182,7 +182,6 @@ struct RoutineDayView: View {
         let muscles = Self.muscleSets(of: day) { model.item(for: $0)?.primaryMuscles ?? [] }
         return Section {
             AnatomyFigureView(intensities: MuscleIntensities.heatmap(muscles))
-                .background { StageLight() }
                 .frame(height: 280)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.sm)

@@ -49,7 +49,7 @@ import Testing
 
     /// KARARLAR 16k: a white action on the dark ground, an ink one on the light, brass for what is earned.
     @Test func brandColorsAreExact() {
-        #expect(Palette.dark.background == RGB(hex: 0x151515))
+        #expect(Palette.dark.background == RGB(hex: 0x000000))
         #expect(Palette.light.textPrimary == RGB(hex: 0x171717))
         #expect(Palette.dark.accentFill == RGB(hex: 0xFFFFFF))
         #expect(Palette.light.accentFill == RGB(hex: 0x111111))

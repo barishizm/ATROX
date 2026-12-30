@@ -213,7 +213,6 @@ struct WorkoutSummaryView: View {
                     AnatomyFigureView(intensities: model.muscleIntensities)
                         .frame(height: 320)
                         .frame(maxWidth: .infinity)
-                        .background { StageLight() }
                 }
             }
         }
