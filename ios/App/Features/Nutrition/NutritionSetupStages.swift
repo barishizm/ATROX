@@ -261,14 +261,13 @@ struct WaterStage: View {
         let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
         let level = min(max(drunk / goal, 0.05), 1)
         let size = CGSize(width: 340, height: 256)
-        return TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
-            let phase = context.date.timeIntervalSinceReferenceDate * 2.2
-            ZStack {
-                DSColor.surface
-                WaterSurface(level: level, phase: -phase * 0.8 + 1.7).fill(DSColor.nutritionWater.opacity(0.35))
-                WaterSurface(level: level, phase: phase)
-                    .fill(LinearGradient(colors: [DSColor.nutritionWater, DSColor.nutritionWaterDeep], startPoint: .top, endPoint: .bottom))
-            }
+        return ZStack {
+            DSColor.surface
+            WaterWaves(
+                level: level, swell: DSColor.nutritionWater.opacity(0.35),
+                water: [.init(color: DSColor.nutritionWater, location: 0), .init(color: DSColor.nutritionWaterDeep, location: 1)],
+                isPaused: reduceMotion || !IdleMotion.isAllowed
+            )
         }
         .overlay {
             VStack(spacing: Spacing.xs) {

@@ -67,6 +67,8 @@ struct NutritionMealsGrid: View {
             .overlay(shape.strokeBorder(
                 LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1
             ))
+            // One picture for the press to shrink: a swipe up mostly starts on a tile, and each part of it was painted anew per frame.
+            .compositingGroup()
             .contentShape(shape)
         }
         .buttonStyle(PressScaleStyle())
