@@ -166,6 +166,11 @@ final class ActiveWorkoutModel {
         }
     }
 
+    /// The exercises on screen and the sets of each, in order: for whatever needs no more than that. `cards` writes every text
+    /// of every exercise each time it is asked for.
+    var exerciseIds: [UUID] { shownWorkout?.exercises.map(\.id) ?? [] }
+    var setIds: [[UUID]] { shownWorkout?.exercises.map { $0.sets.map(\.id) } ?? [] }
+
     /// The workout on screen. A finished one stays until its summary has taken over: an empty workout in between reads as
     /// if everything were lost.
     private var shownWorkout: WorkoutSnapshot? {

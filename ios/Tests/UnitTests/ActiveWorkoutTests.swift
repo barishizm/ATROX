@@ -140,6 +140,13 @@ import Testing
         #expect(lb.suggestionText(for: step).contains("100 lb × 5"))
     }
 
+    @Test func theBareIdsAreThoseOfTheCards() async throws {
+        let model = try await makeModel()
+        #expect(!model.exerciseIds.isEmpty)
+        #expect(model.exerciseIds == model.cards.map(\.id))
+        #expect(model.setIds == model.cards.map { $0.rows.map(\.id) })
+    }
+
     @Test func cardsCarryTheSessionsSuggestionOnlyWhenThereIsOne() async throws {
         let model = try await makeModel()
         #expect(model.cards.first?.suggestionText == nil)
