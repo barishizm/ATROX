@@ -71,7 +71,7 @@ extension AppContainer {
             return try? await apple.credential().authorizationCode
         }
         let account = SupabaseAccountService(configuration: config, accessToken: accessToken, appleAuthorizationCode: appleCode)
-        let remote = SupabaseRemoteStore(configuration: config, accessToken: accessToken)
+        let remote = SupabaseRemoteStore(configuration: config, accessToken: { try await auth.sessionToken() })
         let consentRemote = SupabaseConsentRemote(configuration: config, accessToken: accessToken)
         let consentPusher = store.map { ConsentPusher(repository: SwiftDataConsentRepository(modelContainer: $0), remote: consentRemote) }
         let coach = makeCoach(

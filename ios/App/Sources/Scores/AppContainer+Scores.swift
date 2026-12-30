@@ -38,11 +38,7 @@ extension AppContainer {
             return existing.center
         }
         let center = ScoreCenter(service: service, updater: modelUpdater, isRestored: { [weak self] in
-            guard let self, !self.isGuest, let sync = self.sync else { return true }
-            #if DEBUG
-            // Pretending to be signed in: there is no server whose workouts could be missing.
-            if user.id == (self.debugUser ?? self.debugSessionStore?.load()?.user)?.id { return true }
-            #endif
+            guard let self, self.hasServerAccount, let sync = self.sync else { return true }
             if await sync.hasRestored(userId: user.id) { return true }
             return await sync.hasEverything
         })

@@ -114,6 +114,7 @@ struct SessionRestoreTests {
         SilentServer.respond(host, 429, #"{"code":"over_request_rate_limit","message":"slow down"}"#)
         _ = await service.restoreSession()
         #expect(await service.accessToken() == nil, "no token yet")
+        await #expect(throws: (any Error).self, "the sync learns that it is worth another try") { try await service.sessionToken() }
         guard case .signedIn = await service.restoreSession() else { Issue.record("a rate limit signed the user out"); return }
     }
 
@@ -133,6 +134,7 @@ struct SessionRestoreTests {
 
     @Test func withoutAStoredSessionTheUserIsSignedOut() async throws {
         #expect(await (try makeService(storedSessionExpiresIn: nil)).restoreSession() == .signedOut)
+        #expect(try await (try makeService(storedSessionExpiresIn: nil)).sessionToken() == nil)
         #expect(SilentServer.requestCount(host) == 0)
     }
 

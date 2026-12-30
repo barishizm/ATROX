@@ -5,19 +5,21 @@ public struct SupabaseRemoteStore: RemoteStore {
     public typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
     /// The user's current access token (refreshed by the auth SDK); nil when signed out.
     public typealias AccessToken = @Sendable () async -> String?
+    /// The same for the sync, which tries again later: throws when there is a session whose token cannot be renewed right now.
+    public typealias SessionToken = @Sendable () async throws -> String?
 
     private let baseURL: URL
     private let anonKey: String
-    private let accessToken: AccessToken
+    private let accessToken: SessionToken
     private let fetch: Fetch
 
-    public init(configuration: SupabaseConfiguration, accessToken: @escaping AccessToken, session: URLSession = .shared) {
+    public init(configuration: SupabaseConfiguration, accessToken: @escaping SessionToken, session: URLSession = .shared) {
         self.init(baseURL: configuration.url, anonKey: configuration.anonKey, accessToken: accessToken) {
             try await session.data(for: $0)
         }
     }
 
-    init(baseURL: URL, anonKey: String, accessToken: @escaping AccessToken, fetch: @escaping Fetch) {
+    init(baseURL: URL, anonKey: String, accessToken: @escaping SessionToken, fetch: @escaping Fetch) {
         self.baseURL = baseURL
         self.anonKey = anonKey
         self.accessToken = accessToken
@@ -72,7 +74,13 @@ public struct SupabaseRemoteStore: RemoteStore {
     }
 
     private func request(path: String, query: String, method: String) async throws -> URLRequest {
-        guard let token = await accessToken() else { throw RemoteStoreError.unauthorized }
+        let token: String?
+        do {
+            token = try await accessToken()
+        } catch {
+            throw RemoteStoreError.transient("no token yet: \(error.localizedDescription)")
+        }
+        guard let token else { throw RemoteStoreError.unauthorized }
         let suffix = query.isEmpty ? "" : "?\(query)"
         guard let url = URL(string: baseURL.absoluteString + "/rest/v1/\(path)\(suffix)") else {
             throw RemoteStoreError.permanent("bad URL for \(path)")

@@ -199,6 +199,17 @@ public final class SupabaseAuthService: AuthService {
         try? await client.auth.session.accessToken
     }
 
+    /// The access token for the sync, which has to tell two things apart: nil when nobody is signed in or the server ended the
+    /// session, an error when the token could not be renewed just now (no connection, a busy server) and may be in a moment.
+    public func sessionToken() async throws -> String? {
+        do {
+            return try await client.auth.session.accessToken
+        } catch {
+            if client.auth.currentSession == nil || Self.isDefiniteRejection(error) { return nil }
+            throw error
+        }
+    }
+
     /// Forces a token refresh (the coach stream got a 401 although the cached token looked valid); nil on failure.
     public func refreshedAccessToken() async -> String? {
         try? await client.auth.refreshSession().accessToken

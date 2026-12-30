@@ -30,7 +30,7 @@ extension AppContainer {
 
     /// Sends pending consent rows to the server; a failure leaves them pending for the next trigger.
     func pushConsents() {
-        guard let consentPusher, !isGuest else { return }
+        guard let consentPusher, hasServerAccount else { return }
         Task { [weak self] in
             guard let user = await self?.currentUser() else { return }
             await consentPusher.push(userId: user.id)
@@ -79,7 +79,13 @@ extension AppContainer {
         let metadata = SyncMetadataStore.file(in: directory)
         return SyncCoordinator(
             modelContainer: store, metadata: metadata, network: { NetworkPathMonitor.updates() },
-            makeEngine: { userId in SyncEngine(userId: userId, modelContainer: store, remote: remote, metadata: metadata) }
+            makeEngine: { userId in
+                #if DEBUG
+                // "Pretend signed in": the server does not know this user, and every pass would end in "Sync failed".
+                if DebugSessionStore().load()?.userId == userId { return nil }
+                #endif
+                return SyncEngine(userId: userId, modelContainer: store, remote: remote, metadata: metadata)
+            }
         )
     }
 }

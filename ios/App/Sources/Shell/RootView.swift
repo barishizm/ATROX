@@ -17,7 +17,7 @@ struct RootView: View {
             case .needsOnboarding: OnboardingFlowView()
             case .ready:
                 MainTabView().overlay {
-                    if let sync = container.sync, !container.isGuest {
+                    if let sync = container.sync, container.hasServerAccount {
                         if root.isNewAccount { NewAccountOverlay(sync: sync) } else { RestoreOverlay(sync: sync) }
                     }
                 }
