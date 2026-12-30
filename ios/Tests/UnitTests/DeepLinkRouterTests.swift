@@ -85,8 +85,9 @@ import Testing
     }
 
     /// UIKit ends the app when the answer to a notification tap comes from a background thread.
-    @Test(arguments: [RestTimerController.notificationId, "something-else"])
-    func aNotificationTapIsAnsweredOnTheMainThread(identifier: String) async {
+    @Test(arguments: [true, false])
+    func aNotificationTapIsAnsweredOnTheMainThread(isRestTimer: Bool) async {
+        let identifier = isRestTimer ? RestTimerController.notificationId : "something-else"
         let router = NotificationRouter()
         let onMain = await withCheckedContinuation { continuation in
             Task.detached { router.handleTap(on: identifier) { continuation.resume(returning: Thread.isMainThread) } }
