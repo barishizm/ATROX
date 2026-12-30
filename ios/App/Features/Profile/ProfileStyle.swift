@@ -131,52 +131,30 @@ struct ProfileChevron: View {
     }
 }
 
-/// One figure of the statistics grid: the number, large, and what it counts, over a hairline. No icon and no box:
-/// the four figures read as one table.
-struct ProfileStatTile: View {
-    let value: String
-    let label: Text
-    /// The number's colour; white unless the figure has earned one (a running streak, the strength level).
-    var tint: Color = DSColor.textPrimary
-    var icon = "dumbbell.fill"
-    var iconTint: Color = DSColor.accent
-    /// This week against the goal: a small ring fills with it.
-    var fraction: Double?
+/// Something is waiting or went wrong: what it is, since when, and the way out, in one card.
+struct ProfileNotice<Action: View>: View {
+    let systemImage: String
+    let tint: Color
+    let title: Text
+    var note: Text?
+    @ViewBuilder let action: () -> Action
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: icon).font(DSFont.footnote.weight(.bold)).foregroundStyle(iconTint)
-                .frame(width: 32, height: 32).background(iconTint.opacity(0.16), in: Circle())
-                .accessibilityHidden(true)
-                .padding(.bottom, Spacing.sm)
-            Text(verbatim: value)
-                .dsHero(.number).foregroundStyle(tint)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-            label.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.5)
+        AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.md) {
+                ProfileIcon(systemImage: systemImage, tint: tint)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    title.font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                    note?.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            action()
         }
         .padding(Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .topTrailing) {
-            if let fraction { WeekDial(fraction: fraction).frame(width: 32, height: 32).padding(Spacing.md) }
-        }
         .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct WeekDial: View {
-    let fraction: Double
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(DSColor.surfaceOverlay, lineWidth: 5)
-            Circle().trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(fraction >= 1 ? DSColor.success : DSColor.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .contain)
     }
 }
 

@@ -51,24 +51,16 @@ struct HistoryView: View {
             Section { calendarCard(model) }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-            if !container.cardio.sessions.isEmpty {
-                Section { CardioMonthRow(month: model.month, calendar: model.calendar) }.workoutListRow()
-            }
-            if let newRecords {
+            if !container.cardio.sessions.isEmpty || newRecords != nil {
                 Section {
-                    NavigationLink(value: WorkoutRoute.records) {
-                        HStack(spacing: Spacing.sm + 4) {
-                            Image(systemName: "trophy.fill").font(DSFont.icon(.regular)).foregroundStyle(DSColor.highlight)
-                                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                                .background(DSColor.surfaceOverlay, in: Circle()).accessibilityHidden(true)
-                            Text("records.title").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            if newRecords > 0 { Text("records.newCount \(newRecords)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
-                        }
-                        .accessibilityElement(children: .combine)
+                    if !container.cardio.sessions.isEmpty { CardioMonthRow(month: model.month, calendar: model.calendar) }
+                    if let newRecords {
+                        NavigationLink(value: WorkoutRoute.records) { RecordsRowLabel(newCount: newRecords, showsChevron: false) }
+                            .accessibilityIdentifier("history-records")
                     }
-                    .accessibilityIdentifier("history-records")
                 }
+                // The rows bring their own margin; the list adds the chevron.
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: Spacing.md))
                 .workoutListRow()
             }
             if model.workouts.isEmpty, model.didLoad {
@@ -96,6 +88,7 @@ struct HistoryView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(Spacing.lg)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .overlay(alignment: .bottom) { undoBanner(model) }
@@ -112,14 +105,14 @@ struct HistoryView: View {
             VStack(spacing: Spacing.sm) {
                 HStack {
                     Button { Task { await model.shiftMonth(by: -1) } } label: { Image(systemName: "chevron.left") }
-     .buttonStyle(.dsGlass(.clear, size: .icon))
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
                         .accessibilityLabel("history.month.previous")
                         .accessibilityIdentifier("history-month-previous")
                     Spacer()
                     Text(model.month, format: .dateTime.month(.wide).year()).font(DSFont.headline)
                     Spacer()
                     Button { Task { await model.shiftMonth(by: 1) } } label: { Image(systemName: "chevron.right") }
-     .buttonStyle(.dsGlass(.clear, size: .icon))
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
                         .disabled(!model.canShowNextMonth)
                         .accessibilityLabel("history.month.next")
                         .accessibilityIdentifier("history-month-next")
@@ -138,7 +131,7 @@ struct HistoryView: View {
     private func monthTotals(_ model: HistoryModel) -> some View {
         let summary = model.monthSummary
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.md))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.sm))
         return layout {
             totalCell("history.month.workouts", value: "\(summary.workoutCount)")
             totalCell("history.month.time", value: model.context.durationText(summary.totalDuration))
@@ -151,13 +144,14 @@ struct HistoryView: View {
         .accessibilityIdentifier("history-month-totals")
     }
 
+    /// Each in the middle of its third, under the middle of the calendar.
     private func totalCell(_ title: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: Spacing.xxs) {
+            FigureText(value).foregroundStyle(DSColor.textPrimary)
                 .minimumScaleFactor(0.6).lineLimit(1)
             Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         .accessibilityElement(children: .combine)
     }
 

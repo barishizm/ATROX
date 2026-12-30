@@ -84,12 +84,12 @@ struct MainTabView: View {
             guard pending != nil, let link = container.deepLinks.consume() else { return }
             open(link)
         }
-        .onChange(of: container.requestedRoutine, initial: true) { _, id in
-            guard let id else { return }
-            container.requestedRoutine = nil
+        .onChange(of: container.requestedWorkoutPage, initial: true) { _, page in
+            guard let page else { return }
+            container.requestedWorkoutPage = nil
             selection = .workout
             workout.popToRoot()
-            workout.push(.routine(id: id))
+            workout.push(page)
         }
         .task { await workoutPresenter.prepare(container: container) }
         // After every pass, not only one that brought something: once this phone's own change was sent, the account has it, and a

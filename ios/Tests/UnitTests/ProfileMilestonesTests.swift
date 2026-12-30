@@ -49,6 +49,15 @@ struct ProfileMilestonesTests {
         }
     }
 
+    @Test func theBandsOfTheLevelsMeetAndCoverTheScale() {
+        let bands = ScoreLevel.allCases.map(LevelProgress.band)
+        #expect(bands.first?.lowerBound == 0 && bands.last?.upperBound == 100)
+        #expect(zip(bands, bands.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound })
+        for score in [3.0, 25, 50, 77, 99] {
+            #expect(LevelProgress.band(ScoreLevel(score: score)).contains(score))
+        }
+    }
+
     @Test func levelProgressInsideABand() {
         let p = LevelProgress(score: 50)
         #expect(p.level == .intermediate)

@@ -2,11 +2,13 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Cardio on the Today page: the session going on, or the minutes of this week and the button that adds more.
+/// Cardio on the Today page, one row: the minutes of this week against their goal, its seven days, and the button that adds more;
+/// or the session going on.
 struct CardioSection: View {
     /// False on a rest day, where "Do cardio" already stands under the week.
     var showsAdd = true
     @Environment(AppContainer.self) private var container
+    @Environment(\.locale) private var locale
     @State private var request: CardioRequest?
     @State private var editsGoal = false
 
@@ -15,11 +17,9 @@ struct CardioSection: View {
         VStack(alignment: .leading, spacing: Spacing.sm + 4) {
             WorkoutSectionTitle("cardio.title") {
                 if !center.sessions.isEmpty {
-                    NavigationLink(value: WorkoutRoute.cardio) {
-                        Text("cardio.all")
-                        }
-                        .buttonStyle(.dsGlass(.clear, size: .compact))
-                    .accessibilityIdentifier("cardio-all")
+                    NavigationLink(value: WorkoutRoute.cardio) { SectionLinkLabel() }
+                        .buttonStyle(PressScaleStyle(anchor: .trailing))
+                        .accessibilityIdentifier("cardio-all")
                 }
             }
             Card {
@@ -38,55 +38,59 @@ struct CardioSection: View {
     }
 
     private func week(_ center: CardioCenter) -> some View {
-        let inputs = center.thisWeek.map(\.input)
-        let minutes = CardioMath.goalMinutes(inputs), goal = center.weeklyGoal
-        return VStack(alignment: .leading, spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                        Text(verbatim: "\(minutes)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-                            .contentTransition(.numericText())
-                        Text("cardio.week.goal \(goal)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Button { editsGoal = true } label: {
-                        Image(systemName: "pencil")
-                        }
-                        .buttonStyle(.dsGlass(.clear, size: .icon))
-                    .accessibilityLabel("cardio.goal.title")
+        let days = center.minutesThisWeek, minutes = days.reduce(0, +), goal = center.weeklyGoal
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.md) {
+                Button { editsGoal = true } label: { figure(minutes: minutes, goal: goal, last: center.sessions.first) }
+                    .buttonStyle(PressScaleStyle(anchor: .leading))
+                    .accessibilityHint(Text("cardio.goal.title"))
                     .accessibilityIdentifier("cardio-goal-edit")
+                // Seven empty days are no picture.
+                if minutes > 0 {
+                    MiniBars(days.map(Double.init), current: nil, tint: minutes >= goal ? DSColor.success : DSColor.highlightFill)
+                        .frame(maxWidth: 132, maxHeight: 40).frame(maxWidth: .infinity, alignment: .trailing)
+                } else {
+                    Spacer(minLength: 0)
                 }
-                CardioBar(share: Double(minutes) / Double(goal))
-                if inputs.contains(where: CardioMath.isVigorous) {
-                    Text("cardio.week.double").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                if showsAdd {
+                    Button { request = CardioRequest() } label: { Image(systemName: "plus") }
+                        .buttonStyle(.dsGlass(.clear, size: .icon))
+                        .accessibilityLabel("cardio.add")
+                        .accessibilityIdentifier("cardio-add")
                 }
             }
-            if showsAdd {
-                WorkoutQuietButton(title: "cardio.add", systemImage: "plus") { request = CardioRequest() }
-                    .accessibilityIdentifier("cardio-add")
+            if center.thisWeek.contains(where: { CardioMath.isVigorous($0.input) }) {
+                Text("cardio.week.double").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
         .dsAnimation(DSMotion.state, value: minutes)
         .dsAnimation(DSMotion.state, value: goal)
     }
-}
 
-/// The week against its goal.
-private struct CardioBar: View {
-    let share: Double
-
-    var body: some View {
-        Capsule().fill(DSColor.surfaceOverlay)
-            .overlay {
-                GeometryReader { proxy in
-                    Capsule().fill(share >= 1 ? DSColor.success : DSColor.highlightFill)
-                        .frame(width: proxy.size.width * min(max(share, 0), 1))
+    /// "45 / 150 min", under it which week that is, or what was done last while the week is still empty.
+    private func figure(minutes: Int, goal: Int, last: CardioSession?) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(verbatim: "\(minutes)").font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary).contentTransition(.numericText())
+                Text("cardio.goal.short \(goal)").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                Image(systemName: "pencil").font(DSFont.icon(.small)).foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+            }
+            Group {
+                if minutes == 0, let last {
+                    Text("cardio.last \(CardioFormat(locale: locale, usesMiles: false).title(last.input)) \(day(of: last))")
+                } else {
+                    Text("summary.week")
                 }
             }
-            .clipShape(Capsule())
-            .frame(height: Spacing.sm)
-            .accessibilityHidden(true)
+            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        }
+        .lineLimit(1).minimumScaleFactor(0.8)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func day(of session: CardioSession) -> String {
+        session.input.startedAt.formatted(.dateTime.day().month(.abbreviated).locale(locale))
     }
 }
 

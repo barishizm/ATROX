@@ -2,48 +2,6 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Picks a fasting plan and starts it.
-struct FastPlanSheet: View {
-    let onStart: (Double, String) async -> Bool
-    @Environment(\.dismiss) private var dismiss
-    private let plans: [(hours: Double, label: String)] = [(12, "12:12"), (14, "14:10"), (16, "16:8"), (18, "18:6"), (20, "20:4")]
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(plans, id: \.label) { plan in row(plan) }
-                } footer: {
-                    Text("nutrition.fasting.warning").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                        .accessibilityIdentifier("fast-warning")
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(DSColor.background.ignoresSafeArea())
-            .navigationTitle("nutrition.fasting.choose")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { DSToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } } }
-        }
-        .flatSheet([.medium, .large])
-    }
-
-    private func row(_ plan: (hours: Double, label: String)) -> some View {
-        Button {
-            Task { if await onStart(plan.hours, plan.label) { dismiss() } }
-        } label: {
-            HStack {
-                Text(verbatim: plan.label).font(DSFont.headline)
-                Spacer()
-                Text("nutrition.fasting.hours \(Int(plan.hours))").foregroundStyle(DSColor.textSecondary)
-            }
-            .frame(minHeight: HitTarget.minimum)
-        }
-        .foregroundStyle(DSColor.textPrimary)
-        .accessibilityIdentifier("fast-plan-\(plan.label)")
-        .listRowBackground(DSColor.surface)
-    }
-}
-
 /// Where the daily target comes from.
 struct NutritionSourcesSheet: View {
     @Environment(\.dismiss) private var dismiss

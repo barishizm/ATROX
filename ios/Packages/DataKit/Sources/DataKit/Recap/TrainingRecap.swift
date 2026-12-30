@@ -158,7 +158,7 @@ public enum TrainingRecapBuilder {
         )
     }
 
-    private static func volume(_ sets: [SetInput]) -> Double { sets.reduce(0) { $0 + $1.weightKg * Double($1.reps) } }
+    static func volume(_ sets: [SetInput]) -> Double { sets.reduce(0) { $0 + $1.weightKg * Double($1.reps) } }
 
     static func weekRun(_ dates: [Date], calendar: Calendar) -> Int {
         let weeks = Set(dates.map { WeekPeriod.containing($0, calendar: calendar).startDay }).sorted()
@@ -228,15 +228,14 @@ public enum TrainingRecapBuilder {
 }
 
 extension TrainingStats {
-    public func recap(
-        userId: UUID, period: RecapPeriod, population: ReferencePopulation, estimate: @Sendable (String, SetInput) -> Double?
-    ) -> TrainingRecap {
-        let context = ModelContext(modelContainer)
-        let from = period.start, to = period.end, told = WorkoutSource.onboarding.rawValue
+    /// Finished workouts of a stretch of time with their completed sets, warm-ups left out.
+    func recapWorkouts(context: ModelContext, userId: UUID, from: Date, to: Date) -> [RecapWorkout] {
+        let told = WorkoutSource.onboarding.rawValue
         let rows = (try? context.fetch(FetchDescriptor<Workout>(
             predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.endedAt != nil && $0.startedAt >= from && $0.startedAt < to
                 && $0.sourceRaw != told }
         ))) ?? []
+        guard !rows.isEmpty else { return [] }
         // A year is thousands of sets: joined here, not with an identifier list that long in the query.
         let ids = Set(rows.map(\.id))
         let exercises = ((try? context.fetch(FetchDescriptor<WorkoutExercise>(
@@ -248,7 +247,7 @@ extension TrainingStats {
         ))) ?? []).filter { exerciseIds.contains($0.workoutExerciseId) && $0.setType != .warmup }
         let setsByExercise = Dictionary(grouping: sets, by: \.workoutExerciseId)
         let byWorkout = Dictionary(grouping: exercises, by: \.workoutId)
-        let workouts = rows.map { row in
+        return rows.map { row in
             RecapWorkout(
                 startedAt: row.startedAt, duration: row.endedAt.map { $0.timeIntervalSince(row.startedAt) } ?? 0,
                 lifts: (byWorkout[row.id] ?? []).compactMap { exercise in
@@ -259,6 +258,14 @@ extension TrainingStats {
                 }
             )
         }
+    }
+
+    public func recap(
+        userId: UUID, period: RecapPeriod, population: ReferencePopulation, estimate: @Sendable (String, SetInput) -> Double?
+    ) -> TrainingRecap {
+        let context = ModelContext(modelContainer)
+        let from = period.start, to = period.end
+        let workouts = recapWorkouts(context: context, userId: userId, from: from, to: to)
         // Only standing records are kept, one row per kind: counted by lift, whatever kinds it holds.
         let records = Set(((try? context.fetch(FetchDescriptor<PersonalRecord>(
             predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.date >= from && $0.date < to }

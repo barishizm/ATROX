@@ -92,12 +92,14 @@ final class AppContainer {
     var requestedTab: AppTab?
     /// What the Muscles page should show when it opens (a recovery note on another tab); the page clears it.
     var requestedLens: MuscleLens?
+    /// The section Analysis should open on; the page clears it.
+    var requestedAnalysis: AnalysisRootView.Section?
     /// Message an insight staged for the coach tab ("Ask the coach"); the coach consumes it when it opens.
     var pendingCoachPrompt: String?
     /// Links, notification taps and widget taps waiting to be opened (P088); the main shell consumes them.
     let deepLinks = DeepLinkRouter()
-    /// A routine another screen wants opened in the Workout tab (the coach's "open program"); the shell clears it.
-    var requestedRoutine: UUID?
+    /// A page another tab wants opened in the Workout tab (the coach's "open program", the profile's figures); the shell clears it.
+    var requestedWorkoutPage: WorkoutRoute?
     /// AI Koç (P079/P080): the chat client and the conversation cache; nil without Supabase.
     let coach: CoachDependencies?
     /// Friends and blocks (P085/P086); nil without Supabase, in which case the social screens say they are unavailable.

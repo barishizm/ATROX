@@ -109,7 +109,7 @@ struct AnalysisEmptyText: View {
     var body: some View {
         Text(key).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -194,8 +194,8 @@ enum ChartFill {
     }
 }
 
-/// A second-level switch: plain words in a row, the picked one bright with a short accent bar under it. It sits
-/// under the section capsule without repeating its shape.
+/// A second-level switch: plain words over the width, each with the same share, the picked one bright with a short accent bar
+/// under it. It sits right under the section capsule without repeating its shape.
 struct TextTabs<Item: Hashable & Identifiable>: View {
     let items: [Item]
     @Binding var selection: Item
@@ -204,7 +204,7 @@ struct TextTabs<Item: Hashable & Identifiable>: View {
     @Namespace private var bar
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
+        HStack(spacing: 0) {
             ForEach(items) { item in
                 let isOn = item == selection
                 Button {
@@ -213,17 +213,17 @@ struct TextTabs<Item: Hashable & Identifiable>: View {
                     withMotion(DSMotion.move) { selection = item }
                 } label: {
                     VStack(spacing: Spacing.xxs) {
-                        Text(title(item)).font(DSFont.footnote.weight(.semibold))
+                        Text(title(item)).font(DSFont.subheadline.weight(.semibold))
                             .foregroundStyle(isOn ? DSColor.textPrimary : DSColor.textSecondary)
-                            .lineLimit(1).fixedSize()
+                            .lineLimit(1).minimumScaleFactor(0.7)
                             // Up to five of them share one line.
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         ZStack {
                             if isOn { Capsule().fill(DSColor.accent).matchedGeometryEffect(id: "bar", in: bar) }
                         }
-                        .frame(width: 14, height: 2)
+                        .frame(width: 20, height: 2)
                     }
-                    .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

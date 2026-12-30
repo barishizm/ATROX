@@ -34,7 +34,8 @@ final class ScoreCenter {
         await service.backfillIfNeeded(userId: userId)
         await rescoreOlderModels(userId: userId)
         apply(await service.recalculate(userId: userId, trigger: .everything))
-        await refreshSideState(userId: userId)
+        // Not waited for: the first page shows none of it, and the model check can be busy with its files for a while.
+        Task { await refreshSideState(userId: userId) }
     }
 
     /// After a local change: recomputes only what changed (nothing when nothing score-relevant did).

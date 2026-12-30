@@ -30,6 +30,10 @@ final class MuscleAnalysisModel {
     private(set) var unavailable: ScoreUnavailable?
     /// The overall strength score, when there is one.
     private(set) var overall: Double?
+    /// The overall score day by day over the last three months.
+    private(set) var overallCurve: [ScorePoint] = []
+    /// How far it moved in 30 days.
+    private(set) var overallChange: Double?
     /// Which muscles still rest, and until when.
     private(set) var recovery: RecoveryReport = .empty
     var mode: Mode = .score
@@ -50,11 +54,21 @@ final class MuscleAnalysisModel {
         let changes = await stats.muscleChanges(userId: userId, population: population)
         // Awaited before anything is shown: the page would call a trained account empty for a moment.
         let rest = await stats.recovery(userId: userId)
+        let curve = await center.service.history(userId: userId, scope: .overall, key: "overall", population: population)
+            .map { ScorePoint(date: $0.date, score: $0.score) }
         rows = Self.rows(overview: center.overview, report: report, changes: changes)
         unavailable = center.overview == nil ? center.unavailable : nil
         overall = center.overview?.overall?.score
+        overallCurve = Self.lately(curve, now: Date())
+        overallChange = ScoreTrend.change(curve, current: overall, now: Date(), days: 30)
         recovery = rest
         isLoading = false
+    }
+
+    /// The points of the last three months.
+    nonisolated static func lately(_ curve: [ScorePoint], now: Date, days: Int = 90, calendar: Calendar = .current) -> [ScorePoint] {
+        guard let start = calendar.date(byAdding: .day, value: -days, to: now) else { return curve }
+        return curve.filter { $0.date >= start }
     }
 
     /// All 17 muscles. The weakest three are flagged once more than three muscles have a score.
@@ -99,9 +113,14 @@ final class MuscleAnalysisModel {
         }
     }
 
-    var hasScores: Bool { rows.contains { $0.score != nil } }
-
     func row(for muscle: Muscle) -> Row? { rows.first { $0.muscle == muscle } }
+
+    /// The two ends of the body, once there are enough scored muscles for it to mean something.
+    nonisolated static func extremes(_ rows: [Row]) -> (strongest: Row, weakest: Row)? {
+        let scored = sorted(rows.filter { $0.score != nil }, mode: .score)
+        guard scored.count > 3, let strongest = scored.first, let weakest = scored.last else { return nil }
+        return (strongest, weakest)
+    }
 
     // MARK: Body groups
 
@@ -110,8 +129,6 @@ final class MuscleAnalysisModel {
         let bucket: VolumeBucket
         /// Members in the order of the current mode (`sorted(_:mode:)`).
         let members: [Row]
-        /// Weighted sets of the members in the last 7 days, summed as the weekly volume chart sums them.
-        let sets: Double
         var id: VolumeBucket { bucket }
         var scoredCount: Int { members.filter { $0.score != nil }.count }
     }
@@ -123,7 +140,7 @@ final class MuscleAnalysisModel {
         VolumeBucket.allCases.compactMap { bucket in
             let members = rows.filter { VolumeBucket.bucket(for: $0.muscle.rawValue) == bucket }
             guard !members.isEmpty else { return nil }
-            return BodyGroup(bucket: bucket, members: sorted(members, mode: mode), sets: members.reduce(0) { $0 + $1.sets })
+            return BodyGroup(bucket: bucket, members: sorted(members, mode: mode))
         }
     }
 }

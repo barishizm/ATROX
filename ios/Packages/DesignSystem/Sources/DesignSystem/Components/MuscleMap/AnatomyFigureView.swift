@@ -221,6 +221,9 @@ final class AnatomyFigureArt {
     }
 
     private var cache: [AnatomyFigureFace: Side] = [:]
+    /// The small pictures of single muscles (`MusclePicture`).
+    var pieces: [Muscle: Piece] = [:]
+    var pictures: [PictureKey: CGImage] = [:]
 
     func art(for face: AnatomyFigureFace) -> Side? {
         if let side = cache[face] { return side }
@@ -234,6 +237,17 @@ final class AnatomyFigureArt {
             let side = await Self.loadInBackground(face)
             cache[face] = cache[face] ?? side
         }
+        let sides = cache, missing = Muscle.allCases.filter { pieces[$0] == nil }
+        pieces.merge(await Self.cutInBackground(missing, from: sides)) { old, _ in old }
+    }
+
+    @concurrent private nonisolated static func cutInBackground(_ muscles: [Muscle], from sides: [AnatomyFigureFace: Side]) async -> [Muscle: Piece] {
+        var result: [Muscle: Piece] = [:]
+        for muscle in muscles {
+            let cut = MuscleCut(muscle)
+            if let side = sides[cut.face], let mask = side.masks[muscle] { result[muscle] = cut.pieces(base: side.base, mask: mask) }
+        }
+        return result
     }
 
     @concurrent private nonisolated static func loadInBackground(_ face: AnatomyFigureFace) async -> Side? { load(face) }

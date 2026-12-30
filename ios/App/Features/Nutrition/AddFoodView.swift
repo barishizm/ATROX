@@ -251,7 +251,7 @@ struct AddFoodView: View {
             if searchFailed { SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await searchPackaged() } } }
             // A home-made dish is in no list: the words already typed are enough for an estimate.
             if !searchFailed {
-                SecondaryButton("nutrition.addfood.estimate", systemImage: "sparkles") {
+                SecondaryButton("nutrition.addfood.estimate", systemImage: "text.bubble") {
                     estimate.description = searchTerms
                     estimate.start(.text)
                 }
@@ -271,7 +271,7 @@ struct AddFoodView: View {
                     Text(verbatim: "\(Int(grams.rounded())) g").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 }
             }
-            addButton(food.name, done: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
+            FoodAddButton(name: food.name, isDone: added.contains(id)) { quickAdd(id) { food.again(meal: meal, eatenAt: model.moment()) } }
                 .accessibilityIdentifier("add-food-\(id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -286,7 +286,7 @@ struct AddFoodView: View {
                 Text(LocalizedStringKey(food.nameKey)).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 Text(LocalizedStringKey(food.servingKey)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
-            addButton(food.name(in: locale), done: done) { quickAdd(food.id, input: entry) }
+            FoodAddButton(name: food.name(in: locale), isDone: done) { quickAdd(food.id, input: entry) }
                 .accessibilityIdentifier("add-food-\(food.id)")
         }
         .padding(.vertical, Spacing.sm)
@@ -301,7 +301,7 @@ struct AddFoodView: View {
                 Text(food.displayName).font(DSFont.body).foregroundStyle(DSColor.textPrimary).lineLimit(2)
                 Text(verbatim: "\(Int(food.defaultGrams.rounded())) g").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
-            addButton(food.displayName, done: added.contains(id)) { quickAdd(id, input: entry) }
+            FoodAddButton(name: food.displayName, isDone: added.contains(id)) { quickAdd(id, input: entry) }
         }
         .padding(.vertical, Spacing.sm)
         .contextMenu {
@@ -314,22 +314,6 @@ struct AddFoodView: View {
                 FoodEditorView(prefill: food, remote: remote, store: container.contentStore, lookup: container.packagedFoods) {}
             }
         }
-    }
-
-    private func addButton(_ name: String, done: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            ZStack {
-                Image(systemName: "plus.circle").foregroundStyle(DSColor.accent)
-                    .opacity(done ? 0 : 1).scaleEffect(done ? 0.4 : 1)
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(DSColor.success)
-                    .opacity(done ? 1 : 0).scaleEffect(done ? 1 : 0.4)
-            }
-            .font(DSFont.icon(.huge, weight: .regular))
-            .dsAnimation(DSMotion.celebrate, value: done)
-            .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-        }
-        .buttonStyle(.plain).allowsHitTesting(!done)
-        .accessibilityLabel(Text(verbatim: "\(LocalizedText.string(done ? "nutrition.addfood.added" : "nutrition.addfood.add", locale: locale)), \(name)"))
     }
 
     /// The whole row but the "+" opens the amount.
@@ -373,31 +357,12 @@ struct AddFoodView: View {
     }
 
     private func repeatCard(_ day: Date, _ foods: [FoodEntryInput]) -> some View {
-        let isYesterday = model.calendar.date(byAdding: .day, value: 1, to: day) == model.calendar.startOfDay(for: model.day)
-        let weekday = WeekdayNames.full(model.calendar.component(.weekday, from: day), locale: locale)
-        let calories = Int(foods.reduce(0) { $0 + $1.calories }.rounded())
-        return Button {
+        RepeatMealCard(day: day, foods: foods, model: model, isDone: added.contains("repeat")) {
             guard !added.contains("repeat") else { return }
             quickAdd("repeat", named: LocalizedText.string("nutrition.repeat.name", locale: locale)) {
                 foods.map { $0.again(meal: meal, eatenAt: model.moment()) }
             }
-        } label: {
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "arrow.trianglehead.2.clockwise").font(DSFont.title).foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(isYesterday ? "nutrition.repeat.yesterday" : "nutrition.repeat.day \(weekday)")
-                        .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    Text(verbatim: foods.map(\.name).formatted(.list(type: .and, width: .narrow).locale(locale)))
-                        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(2).multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: Spacing.sm)
-                Text("nutrition.addfood.kcal \(calories)").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-            }
-            .padding(Spacing.md)
-            .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("add-food-repeat")
     }
 

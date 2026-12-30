@@ -13,6 +13,8 @@ enum DebugShowcase {
     static let hasFourWeeks = ProcessInfo.processInfo.arguments.contains("-debug-checkin")
     /// `-debug-frozen-streak`: ten days of food with one missed in between, and nothing yesterday.
     static let hasFrozenStreak = ProcessInfo.processInfo.arguments.contains("-debug-frozen-streak")
+    /// `-debug-fasting 17`: a fast of 16 hours that began so many hours ago still runs.
+    private static var runningFast: Double { UserDefaults.standard.double(forKey: "debug-fasting") }
     private static var isTurkish: Bool { Locale.preferredLanguages.first?.hasPrefix("tr") ?? false }
 
     private struct Meal {
@@ -81,6 +83,17 @@ enum DebugShowcase {
         }
         for glass in 0..<5 {
             _ = try await diary.add(DiaryLogInput(kind: .water, at: morning.addingTimeInterval(Double(glass) * 60), amount: 300), userId: userId)
+        }
+        // A fast on most days, two of them cut short.
+        for (day, hours) in [(1, 16.4), (2, 16.1), (3, 13.2), (5, 16.0), (6, 17.3), (7, 14.5), (9, 16.2)] {
+            let end = morning.addingTimeInterval(-86_400 * Double(day) + 43_200)
+            _ = try await diary.add(DiaryLogInput(
+                kind: .fast, at: end.addingTimeInterval(-hours * 3_600), endedAt: end, quantity: 16, label: "16:8"
+            ), userId: userId)
+        }
+        if runningFast > 0 {
+            let began = Date.now.addingTimeInterval(-runningFast * 3_600)
+            _ = try await diary.add(DiaryLogInput(kind: .fast, at: began, quantity: 16, label: "16:8"), userId: userId)
         }
     }
 

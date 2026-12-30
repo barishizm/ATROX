@@ -2,52 +2,101 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// One insight: its icon beside the title, the text across the whole card, then one quiet action; dismiss sits top right.
+/// One insight: what it is about as a picture, the finding, its numbers as bars or a curve, what to do about it, and the one way on
+/// where there is one.
 struct InsightCardView: View {
     let item: InsightItem
-    var onAction: () -> Void
+    var onAction: (() -> Void)?
     var onDismiss: (() -> Void)?
 
     var body: some View {
-        Card {
+        ProfileGroup {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                        Image(systemName: item.icon).font(DSFont.headline).foregroundStyle(DSColor.accent).accessibilityHidden(true)
+                HStack(spacing: Spacing.sm + 4) {
+                    InsightMark(subject: item.subject)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text(verbatim: item.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if let picture = item.picture {
+                            Text(verbatim: picture.caption).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        }
                     }
-                    // Room for the dismiss button, which sits over the corner.
-                    .padding(.trailing, onDismiss == nil ? 0 : HitTarget.minimum - Spacing.sm)
-                    Text(verbatim: item.body).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let onDismiss { dismiss(onDismiss) }
+                }
+                if let picture = item.picture { InsightPictureView(content: picture.content) }
+                if let text = item.picture == nil ? item.body : item.advice {
+                    Text(verbatim: text).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .topTrailing) {
-                    if let onDismiss {
-                        Button(action: onDismiss) {
-                            Image(systemName: "xmark").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
-                                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .offset(x: Spacing.sm, y: -Spacing.sm - Spacing.xs)
-                        .accessibilityLabel(Text("insight.dismiss"))
-                        .accessibilityIdentifier("insight-dismiss")
-                    }
-                }
-                Button(action: onAction) {
-                    HStack(spacing: Spacing.xs) {
-                        Text(verbatim: item.actionTitle).lineLimit(1).minimumScaleFactor(0.8)
-                        Image(systemName: "arrow.right").font(DSFont.footnote.weight(.semibold)).accessibilityHidden(true)
-                    }
-                }
-                .buttonStyle(.dsGlass(.clear, size: .compact))
-                .accessibilityIdentifier("insight-action")
             }
+            .padding(Spacing.md)
+            if let onAction { way(onAction) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("insight-card")
+    }
+
+    @ViewBuilder private func way(_ action: @escaping () -> Void) -> some View {
+        ProfileDivider(inset: Spacing.md)
+        Button(action: action) {
+            HStack(spacing: Spacing.sm) {
+                Text(verbatim: item.actionTitle).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                Spacer(minLength: 0)
+                ProfileChevron()
+            }
+            .padding(.horizontal, Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityIdentifier("insight-action")
+    }
+
+    private func dismiss(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textTertiary)
+                .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // The mark stands on the card's edge line, its touch area around it.
+        .padding(.trailing, -Spacing.md)
+        .accessibilityLabel(Text("insight.dismiss"))
+        .accessibilityIdentifier("insight-dismiss")
+    }
+}
+
+/// The muscle, the exercise or the symbol at the head of an insight, all of one size.
+private struct InsightMark: View {
+    let subject: InsightSubject
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize {
+            switch subject {
+            case .muscle(let muscle): MusclePicture(muscle)
+            case .exercise(let fileName): ExerciseThumbnail(fileName: fileName, size: 44)
+            case .symbol(let name):
+                Image(systemName: name).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(DSColor.surfaceOverlay, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+private struct InsightPictureView: View {
+    let content: InsightPicture.Content
+    @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 48
+
+    var body: some View {
+        switch content {
+        case .compare(let rows, let whole): MiniCompare(rows, whole: whole)
+        // Five kilograms at least: a plateau has to look like one.
+        case .curve(let points): MiniLine(points, span: 5).frame(height: height)
+        }
     }
 }
 
@@ -58,55 +107,54 @@ struct InsightsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            if model.current.isEmpty {
-                Card {
-                    HStack(alignment: .top, spacing: Spacing.md) {
-                        Image(systemName: model.isLoading ? "sparkle.magnifyingglass" : "checkmark")
-                            .font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.success)
-                            .frame(width: 36, height: 36)
-                            .background(DSColor.success.opacity(0.14), in: Circle())
-                            .accessibilityHidden(true)
-                        Text(model.isLoading ? "insight.loading" : "insight.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .accessibilityIdentifier("insight-empty")
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
+            if !model.current.isEmpty {
+                VStack(alignment: .leading, spacing: Spacing.sm + 4) {
                     ForEach(model.current) { item in
                         InsightCardView(item: item, onAction: { onAction(item) }, onDismiss: { Task { await model.dismiss(item) } })
                             .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     }
                 }
                 .dsAnimation(DSMotion.move, value: model.current.map(\.id))
+            } else {
+                empty
             }
             if !model.history.isEmpty { history }
         }
+        .padding(.top, Spacing.xs)
+    }
+
+    /// What is watched, so that a page without a finding is no page without a purpose.
+    private var empty: some View {
+        PageOutline(message: "insight.empty", title: "insight.watch.title", rows: [
+            .init(symbol: "arrow.left.arrow.right", title: "insight.watch.balance", note: "insight.watch.balance.note"),
+            .init(symbol: "chart.line.uptrend.xyaxis", title: "insight.watch.pace", note: "insight.watch.pace.note"),
+            .init(symbol: "calendar", title: "insight.watch.missed", note: "insight.watch.missed.note"),
+        ])
+        .accessibilityIdentifier("insight-empty")
     }
 
     private var history: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        VStack(alignment: .leading, spacing: Spacing.sm + 4) {
             WorkoutSectionTitle("insight.history")
-            Card(padding: 0) {
-                VStack(spacing: 0) {
-                    ForEach(Array(model.history.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md + 28 + Spacing.sm) }
-                        HStack(alignment: .top, spacing: Spacing.sm) {
-                            Image(systemName: item.icon).foregroundStyle(DSColor.textTertiary).frame(width: 28).accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                                Text(verbatim: item.title).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(item.insight.dismissedAt == nil ? "insight.history.resolved" : "insight.history.dismissed")
-                                    .font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
-                            }
-                            Spacer(minLength: 0)
+            ProfileGroup {
+                ForEach(model.history) { item in
+                    if item.id != model.history.first?.id { ProfileDivider() }
+                    HStack(spacing: Spacing.md) {
+                        ProfileIcon(systemImage: item.icon)
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: item.title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                            Text(item.insight.dismissedAt == nil ? "insight.history.resolved" : "insight.history.dismissed")
+                                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                         }
-                        .padding(Spacing.md)
-                        .accessibilityElement(children: .combine)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                     }
+                    .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 4)
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("insight-history")
     }
 }
@@ -124,7 +172,14 @@ struct InsightSuggestionsSheet: View {
                 }
                 ForEach(sheet.suggestions) { suggestion in
                     Button { onSelect(suggestion.id) } label: {
-                        Text(verbatim: suggestion.name).foregroundStyle(DSColor.textPrimary)
+                        HStack(spacing: Spacing.md) {
+                            ExerciseThumbnail(fileName: suggestion.thumbnail, size: 56)
+                            Text(verbatim: suggestion.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            ProfileChevron()
+                        }
+                        .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("insight-suggestion-\(suggestion.id)")
                 }

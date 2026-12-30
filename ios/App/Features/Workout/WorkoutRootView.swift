@@ -9,6 +9,7 @@ struct WorkoutRootView: View {
     let router: TabRouter<WorkoutRoute>
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.isWide) private var isWide
     @State private var model: RoutineListModel?
     @State private var today: TodayModel?
     @State private var failed = false
@@ -18,9 +19,13 @@ struct WorkoutRootView: View {
     @State private var cardioRequest: CardioRequest?
     /// What to load next on the exercises of the day on screen, by routine row.
     @State private var targets: [UUID: String] = [:]
-    /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece instead of
-    /// showing a rest day first and the workout a moment later.
+    /// The next workout is not known yet, and it is still worth waiting for: the page then comes in one piece.
     @State private var waitsForToday = true
+    /// The score, the next workout and the days trained are known. Until then their places are held and nothing is said about them:
+    /// a rest day that turns into a workout a moment later was never one.
+    @State private var knowsToday = false
+    /// What `today` was loaded for last, so that the same is not read twice.
+    @State private var loadedFor: TodayReload?
     /// Pictures and muscles of the exercises; they choose the photograph of each day.
     @State private var items: [String: ExerciseListItem] = [:]
 
@@ -38,10 +43,12 @@ struct WorkoutRootView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
         .task(id: container.unitRevision) { await prepareToday(rebuild: container.unitRevision > 0) }
-        .task(id: TodayReload(data: container.dataRevision, plan: today?.planSignature, score: today?.latestScore)) {
+        .task(id: reload(of: today)) {
             // Empty when the page opened before the catalog was in place.
             if items.isEmpty { items = await container.exerciseItems() }
-            await today?.load()
+            guard let today, loadedFor != reload(of: today) else { return }
+            loadedFor = reload(of: today)
+            await today.load()
         }
         // Programs that came with a sync or from the coach.
         .onChange(of: container.dataRevision) { Task { await model?.load() } }
@@ -75,11 +82,22 @@ struct WorkoutRootView: View {
             try? await Task.sleep(for: .milliseconds(800))
             waitsForToday = false
         }
-        defer { limit.cancel(); waitsForToday = false }
+        defer { limit.cancel(); showToday() }
         if items.isEmpty { items = await container.exerciseItems() }
         guard let made = await container.makeTodayModel() else { return }
+        loadedFor = reload(of: made)
         today = made
-        await made.load(whenShown: { waitsForToday = false })
+        await made.load(whenShown: showToday)
+    }
+
+    private func showToday() {
+        waitsForToday = false
+        guard !knowsToday else { return }
+        withMotion(DSMotion.state) { knowsToday = true }
+    }
+
+    private func reload(of today: TodayModel?) -> TodayReload {
+        TodayReload(data: container.dataRevision, plan: today?.planSignature, score: today?.latestScore)
     }
 
     @ViewBuilder
@@ -98,8 +116,10 @@ struct WorkoutRootView: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if model.routines.isEmpty {
                     scoreDial
-                    emptyBlock.padding(.horizontal, Spacing.md)
-                    CardioSection().padding(.horizontal, Spacing.md)
+                    if knowsToday {
+                        emptyBlock.padding(.horizontal, Spacing.md)
+                        CardioSection().padding(.horizontal, Spacing.md)
+                    }
                 } else {
                     switch tab {
                     case .today: todayTab(model)
@@ -211,10 +231,15 @@ struct WorkoutRootView: View {
                     .padding(.horizontal, Spacing.md)
                     .id(hero?.day.id)
                     .transition(.opacity)
+                    .opacity(knowsToday ? 1 : 0)
             }
+            // On a wide window it fills the column under the dial.
+            if isWide, selected != nil, knowsToday { summary }
         } second: {
             if let selected {
                 WeekStrip(week: week, selected: selected.weekday, onSelect: pick).padding(.horizontal, Spacing.md)
+            }
+            if let selected, knowsToday {
                 DayStartButton(
                     day: hero?.day, isDone: selected.trained && !isUnplanned, choices: WorkoutChoice.all(in: routines), art: art,
                     onOpen: { if let hero { router.push(.routineDay(routineId: hero.routine.id, dayId: hero.day.id)) } },
@@ -242,11 +267,30 @@ struct WorkoutRootView: View {
                             targets = await container.nextTargets(for: hero.day)
                         }
                 }
-                CardioSection(showsAdd: hero != nil).padding(.horizontal, Spacing.md)
+                if !isWide { summary }
             }
-            RecapInvite(trainedDays: today?.trainedDays ?? []).padding(.horizontal, Spacing.md)
-            GoalsSection().padding(.horizontal, Spacing.md)
+            if knowsToday {
+                // No spacing of its own: the invitation and the goals bring the gap above them only when they are there.
+                VStack(spacing: 0) {
+                    CardioSection(showsAdd: hero != nil)
+                    RecapInvite(trainedDays: today?.trainedDays ?? [])
+                    GoalsSection()
+                }
+                .padding(.horizontal, Spacing.md)
+            }
         }
+    }
+
+    @ViewBuilder private var summary: some View {
+        if let today, let facts = today.facts {
+            TodaySummary(facts: facts, weeklySets: today.weeklySets, highlights: today.highlights, onSets: openProgress)
+                .padding(.horizontal, Spacing.md)
+        }
+    }
+
+    private func openProgress() {
+        container.requestedAnalysis = .progress
+        container.requestedTab = .analysis
     }
 
     private func openRecovery() {
@@ -276,38 +320,56 @@ struct WorkoutRootView: View {
 
     @ViewBuilder
     private var scoreDial: some View {
-        if let today, !today.isLoading {
-            StrengthScoreDial(model: today)
-                .padding(.horizontal, Spacing.md)
-                .padding(.top, Spacing.sm)
+        Group {
+            if let today, knowsToday {
+                StrengthScoreDial(model: today)
+            } else if !knowsToday {
+                // The dial itself, which then fills.
+                ScoreGauge(score: nil) { EmptyView() }.frame(maxWidth: 300).frame(maxWidth: .infinity).accessibilityHidden(true)
+            }
         }
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.sm)
     }
 
     // MARK: - No program yet
 
+    /// The program that fits as a photograph, and beside each other the two other ways to begin: an own program, or the history
+    /// from another app.
     private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             if case .suggestion(let program)? = today?.plan {
                 HeroWords(title: "workout.suggested.title", message: "workout.suggested.message")
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: program.name).font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-                    Text("template.summary \(program.daysPerWeek) \(program.minutes)")
-                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                Button { router.push(.template(id: program.templateId)) } label: {
+                    PhotoCard(
+                        art: .full, title: program.name,
+                        subtitle: LocalizedText.text("template.summary \(program.daysPerWeek) \(program.minutes)", locale: locale),
+                        titleFont: DSFont.numericLarge
+                    )
+                    .frame(height: typeSize.isAccessibilitySize ? 280 : 208)
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(PressScaleStyle())
+                .accessibilityHidden(true)  // the button under it says and does the same
                 WorkoutActionButton("workout.suggested.open") { router.push(.template(id: program.templateId)) }
                     .accessibilityIdentifier("workout-suggested")
-                WorkoutQuietButton(title: "workout.suggested.own", systemImage: "plus") { router.push(.create) }
-                    .accessibilityIdentifier("workout-create")
+                AdaptiveRow(spacing: Spacing.sm) {
+                    WorkoutQuietButton(title: "workout.suggested.own", size: .half) { router.push(.create) }
+                        .accessibilityIdentifier("workout-create")
+                    importButton
+                }
             } else {
                 HeroWords(title: "workout.empty.title")
                 WorkoutActionButton("workout.create.button", systemImage: "plus") { router.push(.create) }
                     .accessibilityIdentifier("workout-create")
+                importButton
             }
-            if (today?.facts?.finishedWorkouts ?? 0) == 0 {
-                WorkoutQuietButton(title: "import.empty.button") { container.importRequest = ImportRequest() }
-                    .accessibilityIdentifier("workout-import")
-            }
+        }
+    }
+
+    @ViewBuilder private var importButton: some View {
+        if (today?.facts?.finishedWorkouts ?? 0) == 0 {
+            WorkoutQuietButton(title: "import.empty.button", size: .half) { container.importRequest = ImportRequest() }
+                .accessibilityIdentifier("workout-import")
         }
     }
 

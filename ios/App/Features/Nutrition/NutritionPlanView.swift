@@ -378,54 +378,6 @@ struct PaceDial: View {
     }
 }
 
-/// Protein, carbohydrates and fat: one bar cut into three, with the grams under it.
-struct MacroSplit: View {
-    let values: NutritionTargetValues
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var parts: [(title: LocalizedStringKey, grams: Int, kcal: Double, color: Color)] {
-        [
-            ("nutrition.macro.protein", values.proteinG, Double(values.proteinG * 4), DSColor.nutritionProtein),
-            ("nutrition.macro.carbs", values.carbsG, Double(values.carbsG * 4), DSColor.nutritionCarbs),
-            ("nutrition.macro.fat", values.fatG, Double(values.fatG * 9), DSColor.nutritionFat),
-        ]
-    }
-
-    var body: some View {
-        let total = max(parts.reduce(0) { $0 + $1.kcal }, 1)
-        VStack(spacing: Spacing.sm) {
-            GeometryReader { proxy in
-                HStack(spacing: 3) {
-                    ForEach(parts.indices, id: \.self) { index in
-                        Capsule().fill(parts[index].color).frame(width: max((proxy.size.width - 6) * parts[index].kcal / total, 0))
-                    }
-                }
-            }
-            .frame(height: 8)
-            .accessibilityHidden(true)
-            AdaptiveRow(spacing: Spacing.sm) {
-                ForEach(parts.indices, id: \.self) { index in
-                    figure {
-                        Text(verbatim: "\(parts[index].grams) g").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                            .contentTransition(.numericText(value: Double(parts[index].grams)))
-                        Text(parts[index].title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-        .dsAnimation(DSMotion.move, value: values)
-    }
-
-    /// Grams over their name; in one line with it where the three stand under each other.
-    private func figure(@ViewBuilder _ content: () -> some View) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-        return layout { content() }
-    }
-}
-
 // MARK: - Where the number comes from
 
 /// The parts of the day's energy as one bar; touching a part says what it is.

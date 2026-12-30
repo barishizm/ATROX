@@ -1,9 +1,10 @@
 import DataKit
+import DesignSystem
 import Foundation
 
-/// One story card of the weekly summary (also a row of the list view).
+/// One story card of the weekly summary.
 struct WeeklyCard: Identifiable, Equatable {
-    enum Kind: String { case workouts, volume, records, scores, muscles, insight, coach, restart }
+    enum Kind: String { case workouts, volume, records, scores, muscles, insight, coach }
 
     let kind: Kind
     let icon: String
@@ -27,9 +28,10 @@ enum CoachCardState: Equatable {
 /// Turns a `WeeklySummary` into localized text (P070).
 enum WeeklySummaryPresenter {
     static func cards(
-        for summary: WeeklySummary, names: [String: String], locale: Locale, insight: InsightItem?, coach state: CoachCardState = .hidden,
-        hasTrained: Bool = true
+        for summary: WeeklySummary, names: [String: String], locale: Locale, insight: InsightItem?, coach state: CoachCardState = .hidden
     ) -> [WeeklyCard] {
+        // A week without a workout has nothing to leaf through.
+        guard !summary.isEmpty else { return [] }
         func text(_ key: String, _ args: CVarArg...) -> String {
             LocalizedText.string(key, locale: locale, arguments: args)
         }
@@ -41,15 +43,6 @@ enum WeeklySummaryPresenter {
                 isLoading: true)]
         case .text(let comment):
             coach = [WeeklyCard(kind: .coach, icon: "bubble.left.and.text.bubble.right", title: text("weekly.card.coach"), value: "", lines: [comment])]
-        }
-        guard !summary.isEmpty else {
-            // Someone who never trained has nothing to start again.
-            return [
-                WeeklyCard(
-                    kind: .restart, icon: hasTrained ? "arrow.clockwise" : "figure.strengthtraining.traditional",
-                    title: text(hasTrained ? "weekly.restart.title" : "weekly.first.title"), value: "", lines: [text("weekly.restart.body")]
-                )
-            ] + coach
         }
         var cards: [WeeklyCard] = []
         let goalLine = summary.metGoal ? text("weekly.workouts.met") : text("weekly.workouts.left %lld", summary.goal - summary.workouts)
@@ -83,6 +76,29 @@ enum WeeklySummaryPresenter {
             cards.append(WeeklyCard(kind: .insight, icon: insight.icon, title: text("weekly.card.insight"), value: "", lines: [insight.title, insight.body]))
         }
         return cards + coach
+    }
+
+    /// The records of a week, one line for each exercise. One that has no name any more was deleted and is left out.
+    static func records(_ summary: WeeklySummary, names: [String: String], unit: WeightUnit, locale: Locale) -> [RecordBookModel.Row] {
+        RecordHighlight.leading(summary.records).compactMap { record in
+            guard let name = names[record.exerciseId] else { return nil }
+            let (value, detail) = record.words(unit: unit, locale: locale)
+            return RecordBookModel.Row(
+                id: record.exerciseId, name: name, value: value, detail: detail, gain: nil, date: record.date, kind: record.kind, isNew: true
+            )
+        }
+    }
+
+    /// The sets of the muscle groups, the most trained one first; those that got none close the list.
+    static func groups(_ summary: WeeklySummary, locale: Locale) -> [MiniCompare.Row] {
+        VolumeBucket.allCases.map { ($0, summary.groupSets[$0] ?? 0) }
+            .sorted { $0.1 > $1.1 }
+            .map { group, sets in
+                MiniCompare.Row(
+                    LocalizedText.string("weekly.group.\(group.rawValue)", locale: locale), value: sets, text: MuscleFormat.sets(sets, locale: locale),
+                    isMain: sets > 0
+                )
+            }
     }
 
     /// "9 Nov – 15 Nov".

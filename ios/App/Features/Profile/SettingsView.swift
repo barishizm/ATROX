@@ -45,7 +45,7 @@ struct SettingsView: View {
                     if container.coach != nil, !container.isGuest {
                         ProfileDivider()
                         ProfileNavRow(
-                            "settings.coach.section", systemImage: "sparkles", route: .coachSettings, identifier: "settings-coach"
+                            "settings.coach.section", systemImage: AppTab.coach.systemImage, route: .coachSettings, identifier: "settings-coach"
                         )
                     }
                     ProfileDivider()

@@ -142,6 +142,8 @@ struct LevelRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            // It opens nothing, but its bar ends where the bars under it end.
+            if progress != nil { ProfileChevron().hidden() }
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm + 2)

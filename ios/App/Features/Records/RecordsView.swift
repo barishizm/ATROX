@@ -6,7 +6,6 @@ import SwiftUI
 /// other exercise. A row opens the exercise's history.
 struct RecordsView: View {
     @Environment(AppContainer.self) private var container
-    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: RecordBookModel?
     @State private var items: [String: ExerciseListItem] = [:]
@@ -104,7 +103,7 @@ struct RecordsView: View {
                     if let detail = row.detail { Text(verbatim: detail).font(DSFont.title).foregroundStyle(DSColor.textSecondary) }
                 }
                 .contentTransition(.numericText())
-                gainAndDay(row)
+                RecordDay(row: row)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -112,23 +111,6 @@ struct RecordsView: View {
                 .accessibilityIdentifier("records-share")
         }
         .screenIdentifier("records-latest")
-    }
-
-    private func gainAndDay(_ row: RecordBookModel.Row) -> some View {
-        HStack(spacing: Spacing.xs) {
-            if let gain = row.gain {
-                Text(verbatim: gain).fontWeight(.semibold).foregroundStyle(DSColor.success)
-                Text(verbatim: "·").accessibilityHidden(true)
-            }
-            Text(row.date, format: dayFormat(row.date))
-        }
-        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-    }
-
-    /// The year only where it is not this one.
-    private func dayFormat(_ date: Date) -> Date.FormatStyle {
-        let day = Date.FormatStyle().day().month(.abbreviated).locale(locale)
-        return Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) ? day : day.year()
     }
 
     // MARK: Rows
@@ -142,7 +124,7 @@ struct RecordsView: View {
                 LazyVStack(spacing: 0) {
                     ForEach(rows) { row in
                         if row.id != rows.first?.id { ProfileDivider(inset: typeSize.isAccessibilitySize ? Spacing.md : 76) }
-                        WorkoutLink(route: .exerciseHistory(id: row.id)) { label(row) }
+                        WorkoutLink(route: .exerciseHistory(id: row.id)) { RecordRow(row: row, thumbnail: items[row.id]?.thumbnailName) }
                             .buttonStyle(RowPressStyle())
                             .accessibilityIdentifier("record-\(row.id)")
                     }
@@ -151,16 +133,25 @@ struct RecordsView: View {
         }
         .screenIdentifier(identifier)
     }
+}
 
-    private func label(_ row: RecordBookModel.Row) -> some View {
+/// One record: the exercise and its picture, what it gained and when, the figure itself.
+struct RecordRow: View {
+    let row: RecordBookModel.Row
+    let thumbnail: String?
+    /// What was beaten, where the figure alone does not say it.
+    var note: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         HStack(spacing: Spacing.md) {
             // The largest text needs the width for the words.
-            if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: items[row.id]?.thumbnailName, size: 44) }
+            if !typeSize.isAccessibilitySize { ExerciseThumbnail(fileName: thumbnail, size: 44) }
             AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: row.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
                         .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
-                    gainAndDay(row)
+                    RecordDay(row: row, note: note)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
@@ -179,12 +170,37 @@ struct RecordsView: View {
     }
 }
 
+/// "+2.5 kg · 27 Dec", the year only where it is not this one.
+private struct RecordDay: View {
+    let row: RecordBookModel.Row
+    var note: String?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: Spacing.xs) {
+            if let gain = row.gain {
+                Text(verbatim: gain).fontWeight(.semibold).foregroundStyle(DSColor.success)
+                Text(verbatim: "·").accessibilityHidden(true)
+            }
+            Text(row.date, format: day)
+            if let note { Text(verbatim: "· \(note)") }
+        }
+        .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+    }
+
+    private var day: Date.FormatStyle {
+        let style = Date.FormatStyle().day().month(.abbreviated).locale(locale)
+        return Calendar.current.isDate(row.date, equalTo: .now, toGranularity: .year) ? style : style.year()
+    }
+}
+
 /// The way into the record book, with how many were broken lately. Nothing until something was logged.
 struct RecordsRowLabel: View {
     let newCount: Int
+    var showsChevron = true
 
     var body: some View {
-        ProfileRowLabel("records.title", systemImage: "trophy.fill", tint: DSColor.highlight) {
+        ProfileRowLabel("records.title", systemImage: "trophy.fill", tint: DSColor.highlight, showsChevron: showsChevron) {
             if newCount > 0 { Text("records.newCount \(newCount)") }
         }
     }

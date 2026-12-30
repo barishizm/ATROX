@@ -239,7 +239,7 @@ struct NutritionRootView: View {
                 switch item {
                 case .calories: caloriesBlock(model)
                 case .water: WaterCard(model: model, onGoal: { sheet = .waterGoal })
-                case .fasting: FastingCard(model: model, onStart: { sheet = .fastPlan })
+                case .fasting: FastingCard(model: model)
                 }
             }
             .padding(.horizontal, Spacing.md)
@@ -260,6 +260,7 @@ struct NutritionRootView: View {
             caloriesCard(model, compact: false)
             caloriesCard(model, compact: false, showsFacts: false)
             caloriesCard(model, compact: true)
+            caloriesCard(model, compact: true, showsFacts: false)
             ScrollView(.vertical) { caloriesCard(model, compact: true) }.scrollIndicators(.hidden)
         }
     }
@@ -301,7 +302,6 @@ struct NutritionRootView: View {
                 },
                 onClose: { self.sheet = nil }
             )
-        case .fastPlan: FastPlanSheet { await model?.startFast(hours: $0, label: $1) ?? false }
         case .targetChange:
             if let model { TargetChangeSheet(model: model) }
         case .checkIn:
@@ -331,13 +331,12 @@ struct AnalyzeLaunch: Identifiable {
 enum NutritionSheet: Identifiable {
     case addFood(MealType)
     case manual(FoodEntrySnapshot?)
-    case fastPlan, targetChange, checkIn, waterGoal
+    case targetChange, checkIn, waterGoal
 
     var id: String {
         switch self {
         case .addFood(let meal): "add-food-\(meal.rawValue)"
         case .manual(let entry): "manual-\(entry?.id.uuidString ?? "new")"
-        case .fastPlan: "fast-plan"
         case .targetChange: "target-change"
         case .checkIn: "check-in"
         case .waterGoal: "water-goal"

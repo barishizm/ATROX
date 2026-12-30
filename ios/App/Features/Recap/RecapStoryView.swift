@@ -185,9 +185,8 @@ struct RecapInvite: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let period { card(period) }
+            if let period { card(period).padding(.top, Spacing.lg) }
         }
-        .padding(.bottom, period == nil ? -Spacing.lg : 0)  // takes back the page's spacing while empty
         .fullScreenCover(item: $opened, onDismiss: { withMotion(DSMotion.move) { seen += 1 } }) { RecapStoryView(period: $0, isInvited: true) }
     }
 

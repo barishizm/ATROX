@@ -8,34 +8,18 @@ struct SyncStatusCard: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: icon).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        headline.font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                        lastSynced.font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    }
-                    Spacer(minLength: Spacing.sm)
-                    if SyncStatusPresenter.canSyncNow(phase: sync.phase) {
-                        Button("sync.action.now") { sync.request(.manual) }
-                            .font(DSFont.subheadline)
-                            .accessibilityIdentifier("profile-sync-now")
-                    } else {
-                        ProgressView()
-                    }
-                }
-                if sync.failedCount > 0 {
-                    Text("sync.status.failedRows \(sync.failedCount)").font(DSFont.footnote).foregroundStyle(DSColor.error)
-                }
+        ProfileNotice(systemImage: icon, tint: color, title: headline, note: note) {
+            if SyncStatusPresenter.canSyncNow(phase: sync.phase) {
+                Button("sync.action.now") { sync.request(.manual) }.buttonStyle(.dsGlass(.clear, size: .compact))
+                    .accessibilityIdentifier("profile-sync-now")
+            } else {
+                ProgressView()
             }
-            .frame(minHeight: HitTarget.minimum)
         }
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("profile-sync-status")
     }
 
-    @ViewBuilder private var headline: some View {
+    private var headline: Text {
         switch SyncStatusPresenter.headline(phase: sync.phase, pending: sync.pendingCount) {
         case .syncing: Text("sync.status.syncing")
         case .restoring(let done, let total): Text("sync.restore.detail \(done) \(total)")
@@ -46,12 +30,10 @@ struct SyncStatusCard: View {
         }
     }
 
-    @ViewBuilder private var lastSynced: some View {
-        if let date = sync.lastSyncedAt {
-            Text("sync.status.lastSynced \(date.formatted(.relative(presentation: .named).locale(locale)))")
-        } else {
-            Text("sync.status.never")
-        }
+    private var note: Text {
+        if sync.failedCount > 0 { return Text("sync.status.failedRows \(sync.failedCount)") }
+        guard let date = sync.lastSyncedAt else { return Text("sync.status.never") }
+        return Text("sync.status.lastSynced \(date.formatted(.relative(presentation: .named).locale(locale)))")
     }
 
     private var icon: String {

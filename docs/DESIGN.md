@@ -46,6 +46,20 @@ Test for every element: does it help someone log, compare or decide? If not, it 
   lift that needs a weight and has none shows a dash and asks for it. The rest opens large on request (`RestStageView`): sixty
   marks, the next set, the plates.
 - **Summary**: one large total that counts up, the offer of cardio (it only helps while the person is still there), records, what the session did to the score, then details. Done and Share at the thumb.
+- **Under the day** (`TodaySummary`): the week in pairs of figures, each with its small picture; cardio and the weekly summary as rows.
+  On a wide window the figures fill the column under the dial.
+- **Analysis** (`MuscleHeadline`): the number with its level, a line that places it, then the figure; the muscles by level as one bar.
+- **Recovery** (`RecoverySection`): what still rests with the time it needs, then every ready muscle with the day it last worked, the
+  longest wait first.
+- **Insight**: the muscle, exercise or symbol it is about, the finding as its title, its numbers as a picture, one line of advice and the way on.
+- **Exercise, muscle, week, cardio**: figures in tiles first, lists after them. The week is changed in the card it belongs to.
+- **Meal** (`MealDetailView`): the photograph fades into the page (`FadingPhoto`), the meal's total and its share of the day stand on that
+  edge, then the macros, what was eaten, and what is usually eaten there, one tap each. What one tap logs carries the same "+", which
+  turns into a tick (`FoodAddMark`).
+- **Recipe card**: the photograph is the card; the name and the figures stand on its dark foot, as on the meals of the diary.
+- **Fasting** (`FastingCard`): the day as a dial, midnight at the top; the planned hours are faint, the ones behind you full. The health
+  warning is readable before a first fast.
+- **Coach**: before the first question it shows what it already knows, as questions about the person's own week.
 - **Goal**: where I am, where I want to be, a bar between them. One sentence about the date, only when there is one.
 - **Recap** (`RecapStoryView`): one statement a page, turns by itself, held by a finger, ends in a card to share. Pages wait under
   Reduce Motion and VoiceOver.
@@ -170,6 +184,28 @@ The few moments that carry the app have a pattern of their own (`HapticMoment`, 
 A tap gets one pattern. Only `record` continues one, after the set's knock has ended. Nothing buzzes without the user or a
 finished rest behind it. A device without a Taptic Engine plays the nearest system pattern. Everything goes through `Haptics` or
 `.haptic(_:trigger:)`, never `sensoryFeedback`: only these ask the switch in Settings, which belongs to the device.
+
+## Figures
+
+(Since 30 December 2026; why: `superpowers/specs/2026-12-30-pages-that-say-something-design.md`.) **A number has company**: its goal, its
+change, or a small picture of the last weeks.
+
+| Piece | For |
+|---|---|
+| `FigureText` | a value with its units: digits large, units small and quiet ("1 h 04 min") |
+| `FigureTile` in a `TilePair` | what it is, the value, its company at the foot (`tilePicture()` or `TileWords`). Two halves of one height; a single one takes the row |
+| `MiniBars`, `MiniLine` | the last days or weeks: the current one bright, the others step back. `MiniLine(span:)` keeps a plateau flat |
+| `MiniSegments`, `MiniShares`, `MeterBar` | so many of so many; a whole and its parts; one share |
+| `MiniRange`, `MiniCompare` | where a value stands in its usual stretch; two or three values against each other |
+| `MusclePicture` | a muscle in a list, as `ExerciseThumbnail` is an exercise |
+
+- **Nothing hollow.** A value that does not exist is not drawn: no dash in a tile, no bar at zero for something never measured. If one
+  action creates it, that action stands in its place (`PageOutline` for a whole page).
+- **Nothing is said before it is known.** "None yet" waits until the data has been read; until then the place is kept, not filled.
+- **Rows fill the width in equal parts**: two tiles, two halves, one full line. Neighbours have the same height, switches reach from edge to edge.
+- **One title for a section**, and at its end at most a plain link ("All", `SectionLinkLabel`) or one round button.
+- Mini pictures are plain shapes, not a `Chart` each, and carry no axis: the number beside them is the value.
+- No `sparkles` symbol. What the AI made is named by what it is.
 
 ## Charts
 

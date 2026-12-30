@@ -89,26 +89,8 @@ struct RecipeDetailView: View {
 
     // MARK: Hero
 
-    /// The photo runs under the status bar and stretches when pulled down; the bottom fades into the page.
     private var hero: some View {
-        RecipePhoto(recipe: recipe, name: text.name, cornerRadius: 0)
-            .frame(height: Self.heroHeight)
-            .overlay(alignment: .bottom) {
-                LinearGradient(
-                    colors: [DSColor.background.opacity(0), DSColor.background.opacity(0.6), DSColor.background],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: 160)
-            }
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 120)
-            }
-            .clipped()
-            .visualEffect { content, proxy in
-                let pull = max(0, proxy.frame(in: .scrollView).minY)
-                return content.scaleEffect(1 + pull / Self.heroHeight, anchor: .bottom)
-            }
+        FadingPhoto(height: Self.heroHeight) { RecipePhoto(recipe: recipe, name: text.name, cornerRadius: 0) }
     }
 
     // MARK: Header
@@ -183,8 +165,6 @@ struct RecipeDetailView: View {
 
     private var macros: some View {
         let serving = recipe.perServing
-        let protein = serving.proteinG * 4, carbs = serving.carbsG * 4, fat = serving.fatG * 9
-        let total = max(1, protein + carbs + fat)
         return Card {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack(alignment: .firstTextBaseline) {
@@ -194,39 +174,10 @@ struct RecipeDetailView: View {
                         .font(DSFont.numericSmall)
                         .foregroundStyle(DSColor.textPrimary)
                 }
-                GeometryReader { proxy in
-                    HStack(spacing: 3) {
-                        Capsule().fill(DSColor.nutritionProtein).frame(width: max(4, proxy.size.width * protein / total - 2))
-                        Capsule().fill(DSColor.nutritionCarbs).frame(width: max(4, proxy.size.width * carbs / total - 2))
-                        Capsule().fill(DSColor.nutritionFat)
-                    }
-                }
-                .frame(height: 8)
-                .accessibilityHidden(true)
-                HStack(alignment: .top) {
-                    macro("nutrition.recipes.macro.protein", grams: serving.proteinG, share: protein / total, color: DSColor.nutritionProtein)
-                    macro("nutrition.recipes.macro.carbs", grams: serving.carbsG, share: carbs / total, color: DSColor.nutritionCarbs)
-                    macro("nutrition.recipes.macro.fat", grams: serving.fatG, share: fat / total, color: DSColor.nutritionFat)
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                MacroSplit(protein: serving.proteinG, carbs: serving.carbsG, fat: serving.fatG)
             }
         }
         .accessibilityIdentifier("recipe-macros")
-    }
-
-    private func macro(_ title: LocalizedStringKey, grams: Double, share: Double, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            HStack(spacing: Spacing.xs) {
-                Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            Text("nutrition.recipes.grams \(Int(grams.rounded()))").font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-            Text(verbatim: share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
-                .font(DSFont.footnote)
-                .foregroundStyle(DSColor.textTertiary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Ingredients

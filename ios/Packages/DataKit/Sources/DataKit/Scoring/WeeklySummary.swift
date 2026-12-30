@@ -61,12 +61,16 @@ public struct WeeklySummary: Sendable, Equatable, Identifiable {
     public var exerciseChanges: [WeeklyScoreChange]
     public var topGroup: VolumeBucket?
     public var neglectedGroups: [VolumeBucket]
+    /// Sets per muscle group as the volume chart counts them, see `VolumeSeries.groups`.
+    public var groupSets: [VolumeBucket: Double]
+    /// The days with a finished workout, 0 for Monday to 6 for Sunday.
+    public var trainedDays: Set<Int>
 
     public var id: Int { period.startDay }
     public init(
         period: WeekPeriod, workouts: Int, goal: Int, totalSets: Int, previousSets: Int, volumeChange: Double?,
         records: [RecordHighlight], overallScore: Double?, overallChange: Double?, exerciseChanges: [WeeklyScoreChange],
-        topGroup: VolumeBucket?, neglectedGroups: [VolumeBucket]
+        topGroup: VolumeBucket?, neglectedGroups: [VolumeBucket], groupSets: [VolumeBucket: Double] = [:], trainedDays: Set<Int> = []
     ) {
         self.period = period
         self.workouts = workouts
@@ -80,6 +84,8 @@ public struct WeeklySummary: Sendable, Equatable, Identifiable {
         self.exerciseChanges = exerciseChanges
         self.topGroup = topGroup
         self.neglectedGroups = neglectedGroups
+        self.groupSets = groupSets
+        self.trainedDays = trainedDays
     }
 
     public var isEmpty: Bool { workouts == 0 }
@@ -127,7 +133,7 @@ public enum WeeklySummaryBuilder {
         let totalSets = current?.totalSets ?? 0
         let previousSets = previous?.totalSets ?? 0
         let buckets = current?.buckets ?? [:]
-        let workouts = input.workouts.filter(period.contains).count
+        let workouts = input.workouts.filter(period.contains)
         let records = input.records.filter { period.contains($0.date) }.sorted { $0.date > $1.date }
         let overall = move(input.overall, in: period)
         var changes: [WeeklyScoreChange] = []
@@ -143,9 +149,10 @@ public enum WeeklySummaryBuilder {
         var overallChange: Double?
         if let change = overall?.change, abs(change) >= meaningfulChange { overallChange = change }
         return WeeklySummary(
-            period: period, workouts: workouts, goal: max(1, input.goal), totalSets: totalSets, previousSets: previousSets,
+            period: period, workouts: workouts.count, goal: max(1, input.goal), totalSets: totalSets, previousSets: previousSets,
             volumeChange: volumeChange, records: records, overallScore: overall?.end, overallChange: overallChange,
-            exerciseChanges: Array(changes.prefix(maxExerciseChanges)), topGroup: topGroup, neglectedGroups: neglected
+            exerciseChanges: Array(changes.prefix(maxExerciseChanges)), topGroup: topGroup, neglectedGroups: neglected, groupSets: buckets,
+            trainedDays: Set(workouts.map { ScoreCalculator.dayNumber($0, calendar: calendar) - period.startDay })
         )
     }
 

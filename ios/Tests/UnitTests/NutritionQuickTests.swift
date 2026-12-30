@@ -41,6 +41,16 @@ import Testing
         #expect(await model.previousMeal(.breakfast) != nil)
     }
 
+    /// The meal's own page offers what is usually in it, but not what is on the plate already, however it was written.
+    @Test func whatIsOnThePlateIsNoLongerOffered() async throws {
+        let model = try await make()
+        for old in [food("Eggs", daysAgo: 3), food("Eggs", daysAgo: 2), food("Bread", daysAgo: 2)] { #expect(await model.add(old) != nil) }
+        #expect(await model.add(food("EGGS")) != nil)
+        let logged = await model.loggedFoods(for: .breakfast)
+        #expect(MealSuggestions.missing(from: model.entries(for: .breakfast).map(\.input), of: logged).map(\.name) == ["Bread"])
+        #expect(MealSuggestions.missing(from: [], of: logged).count == 2)
+    }
+
     @Test func aDeletedFoodComesBackAsItWas() async throws {
         let model = try await make()
         #expect(await model.add(food("Eggs", kcal: 155)) != nil)
@@ -77,5 +87,14 @@ import Testing
         #expect(minor.blocks == [.calories, .water])
         let adult = try await make(age: 18)
         #expect(adult.blocks == DiaryBlock.allCases)
+    }
+
+    @Test func theDialOfTheDayHasMidnightAtTheTop() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func share(_ hours: Double) -> Double { calendar.shareOfDay(at: Date(timeIntervalSince1970: hours * 3_600)) }
+        #expect(share(0) == 0 && share(12) == 0.5 && share(18) == 0.75)
+        #expect(abs(share(20.5) - 20.5 / 24) < 0.0001)
+        #expect(FastPlan.all.map(\.label) == ["12:12", "14:10", "16:8", "18:6", "20:4"])
     }
 }

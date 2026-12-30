@@ -14,8 +14,6 @@ extension NutritionModel {
 
     var activeFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt == nil } }
 
-    var lastFinishedFast: DiaryLogSnapshot? { fasts.first { $0.input.endedAt != nil } }
-
     var weightKg: Double? { weights.first?.input.weightKg ?? profile?.weightKg }
 
     // MARK: Loading

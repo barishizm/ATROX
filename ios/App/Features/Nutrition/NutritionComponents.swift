@@ -244,3 +244,61 @@ struct MacroLine: View {
         }
     }
 }
+
+/// What a food is made of: one bar with a piece for each macro, as long as its share of the energy, and the grams in equal columns below.
+struct MacroSplit: View {
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+    @Environment(\.locale) private var locale
+
+    init(protein: Double, carbs: Double, fat: Double) {
+        (self.protein, self.carbs, self.fat) = (protein, carbs, fat)
+    }
+
+    init(values: NutritionTargetValues) {
+        self.init(protein: Double(values.proteinG), carbs: Double(values.carbsG), fat: Double(values.fatG))
+    }
+
+    private struct Macro {
+        let title: LocalizedStringKey
+        let grams: Double
+        let energy: Double
+        let tint: Color
+    }
+
+    private var macros: [Macro] {
+        [
+            Macro(title: "nutrition.macro.protein", grams: protein, energy: protein * 4, tint: DSColor.nutritionProtein),
+            Macro(title: "nutrition.macro.carbs", grams: carbs, energy: carbs * 4, tint: DSColor.nutritionCarbs),
+            Macro(title: "nutrition.macro.fat", grams: fat, energy: fat * 9, tint: DSColor.nutritionFat),
+        ]
+    }
+
+    var body: some View {
+        let macros = macros, total = max(macros.reduce(0) { $0 + $1.energy }, 1)
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            MiniShares(macros.map { .init($0.energy, tint: $0.tint) })
+            AdaptiveRow(spacing: Spacing.sm) {
+                ForEach(macros, id: \.tint) { macro in column(macro, share: macro.energy / total) }
+            }
+        }
+        .dsAnimation(DSMotion.move, value: [protein, carbs, fat])
+    }
+
+    private func column(_ macro: Macro, share: Double) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.xs) {
+                Circle().fill(macro.tint).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(macro.title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            FigureText(LocalizedText.string("nutrition.recipes.grams %lld", locale: locale, Int(macro.grams.rounded())))
+                .contentTransition(.numericText(value: macro.grams))
+            Text(verbatim: share.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+                .font(DSFont.footnote)
+                .foregroundStyle(DSColor.textTertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}

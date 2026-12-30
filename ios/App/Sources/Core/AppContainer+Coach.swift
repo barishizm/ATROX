@@ -98,6 +98,7 @@ extension AppContainer {
         return CoachModel(session: session, repository: coach.repository, applier: applier, locale: locale, reconsent: reconsent,
             loadQuota: { await coach.loadQuota?(userId) },
             loadFirstName: { (try? await profiles.profile(userId: userId))?.input.firstName },
+            loadTopic: { [weak self] in await self?.topicForCoach() },
             programsChanged: { [weak self] in self?.programRevision += 1 }
         )
     }

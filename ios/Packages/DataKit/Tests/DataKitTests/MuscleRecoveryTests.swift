@@ -76,6 +76,13 @@ private func hours(_ value: Double) -> TimeInterval { value * 3600 }
         #expect(report.readyAt(["calves"], now: start) == nil)
     }
 
+    @Test func ofTheReadyMusclesTheOneThatWaitedLongestComesFirst() {
+        let loads: [(hoursAgo: Double, sets: [String: Double])] = [(100, ["biceps": 6, "lats": 6]), (150, ["calves": 6]), (0, ["chest": 8])]
+        let report = RecoveryReport(muscles: recover(loads), hasTraining: true)
+        #expect(report.rested(at: start) == ["calves", "biceps", "lats"], "chest still rests; of one day from A to Z")
+        #expect(RecoveryReport.empty.rested(at: start).isEmpty)
+    }
+
     @Test func aNearlyRestedMuscleDoesNotStandInTheWayOfADay() throws {
         let muscles = recover([(0, ["chest": 6])])
         let soon = try #require(muscles["chest"]).readyAt.addingTimeInterval(-hours(5))

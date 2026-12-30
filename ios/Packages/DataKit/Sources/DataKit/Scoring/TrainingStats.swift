@@ -27,16 +27,49 @@ public struct ActivitySummary: Sendable, Equatable {
 }
 
 public struct RecordHighlight: Sendable, Equatable {
+    /// What was lifted, and how often.
+    public struct Lift: Sendable, Equatable {
+        public var weightKg: Double
+        public var reps: Int
+
+        public init(weightKg: Double, reps: Int) {
+            self.weightKg = weightKg
+            self.reps = reps
+        }
+    }
+
     public var exerciseId: String
     public var kind: RecordKind
     public var value: Double
     public var date: Date
+    /// The set that holds the record, where it was looked up: "8 reps" says little without the weight.
+    public var lift: Lift?
 
-    public init(exerciseId: String, kind: RecordKind, value: Double, date: Date) {
+    public init(exerciseId: String, kind: RecordKind, value: Double, date: Date, lift: Lift? = nil) {
         self.exerciseId = exerciseId
         self.kind = kind
         self.value = value
         self.date = date
+        self.lift = lift
+    }
+}
+
+extension RecordHighlight {
+    /// Which of several records says most: a weight, then repetitions, the estimate and the volume.
+    var rank: Int {
+        switch kind {
+        case .weight: 0
+        case .reps: 1
+        case .e1rm: 2
+        case .volume: 3
+        }
+    }
+
+    /// One record for each exercise, the one that says most and of those the last one; newest first.
+    public static func leading(_ records: [RecordHighlight]) -> [RecordHighlight] {
+        Dictionary(grouping: records, by: \.exerciseId).values
+            .compactMap { $0.min { $0.rank != $1.rank ? $0.rank < $1.rank : ($1.date, $0.value) < ($0.date, $1.value) } }
+            .sorted { $0.date != $1.date ? $0.date > $1.date : ($0.rank, $0.exerciseId) < ($1.rank, $1.exerciseId) }
     }
 }
 
@@ -73,6 +106,8 @@ public actor TrainingStats {
     let modelContainer: ModelContainer
     let clock: @Sendable () -> Date
     let calendar: Calendar
+    /// What every catalog exercise trains, read once: several questions of one page need it, and it is the whole catalog each time.
+    private var knownRoles: [String: MuscleRoles] = [:]
 
     public init(modelContainer: ModelContainer, clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current) {
         self.modelContainer = modelContainer
@@ -145,6 +180,14 @@ public actor TrainingStats {
         return VolumeSeries.weekly(entries, roles: muscleRoles(context: context), endDay: today, weeks: weeks, calendar: calendar)
     }
 
+    /// Working sets in each of the last `weeks` Monday-to-Sunday weeks, oldest first; the last one is the week going on.
+    public func calendarWeekSets(userId: UUID, weeks: Int) -> [Int] {
+        let context = ModelContext(modelContainer)
+        let endDay = WeekPeriod.containing(clock(), calendar: calendar).endDay
+        let entries = volumeEntries(context: context, userId: userId, sinceDay: endDay - 7 * weeks + 1)
+        return VolumeSeries.weekly(entries, roles: [:], endDay: endDay, weeks: weeks, calendar: calendar).map(\.totalSets)
+    }
+
     /// Finished workouts per day number over the whole history (the calendar view picks its six months).
     public func workoutCalendar(userId: UUID) -> [Int: Int] {
         let context = ModelContext(modelContainer)
@@ -215,10 +258,13 @@ public actor TrainingStats {
     }
 
     func muscleRoles(context: ModelContext) -> [String: MuscleRoles] {
+        // A catalog that arrives or grows while the app is open is read again.
+        if !knownRoles.isEmpty, (try? context.fetchCount(FetchDescriptor<Exercise>())) == knownRoles.count { return knownRoles }
         var out: [String: MuscleRoles] = [:]
         for exercise in (try? context.fetch(FetchDescriptor<Exercise>())) ?? [] {
             out[exercise.id] = MuscleRoles(primary: exercise.primaryMuscles, secondary: exercise.secondaryMuscles)
         }
+        knownRoles = out
         return out
     }
 
@@ -230,9 +276,27 @@ public actor TrainingStats {
         var descriptor = FetchDescriptor<PersonalRecord>(
             predicate: #Predicate { $0.userId == userId && $0.deletedAt == nil && $0.exerciseId != nil }, sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        descriptor.fetchLimit = 1
-        guard let row = (try? context.fetch(descriptor))?.first, let id = row.exerciseId else { return nil }
-        return RecordHighlight(exerciseId: id, kind: row.kind, value: row.value, date: row.date)
+        // One workout can set several; more than these no workout does.
+        descriptor.fetchLimit = 60
+        let rows = (try? context.fetch(descriptor)) ?? []
+        guard var newest = Self.latest(rows.compactMap { row in
+            row.exerciseId.map { RecordHighlight(exerciseId: $0, kind: row.kind, value: row.value, date: row.date) }
+        }) else { return nil }
+        let holder = rows.first {
+            $0.exerciseId == newest.exerciseId && $0.kind == newest.kind && $0.date == newest.date && $0.value == newest.value
+        }
+        if let setId = holder?.setId, let set = (try? context.fetch(FetchDescriptor<SetEntry>(predicate: #Predicate { $0.id == setId })))?.first {
+            newest.lift = .init(weightKg: set.weightKg, reps: set.reps)
+        }
+        return newest
+    }
+
+    /// The newest record. Of those set in the same workout a weight comes first, as in the record book, then repetitions, the
+    /// estimate and the volume; the exercise's name decides the rest, so the answer does not change from look to look. Of two
+    /// repetition records of one exercise the shorter set is the heavier one.
+    static func latest(_ records: [RecordHighlight]) -> RecordHighlight? {
+        let newest = records.map(\.date).max()
+        return records.filter { $0.date == newest }.min { ($0.rank, $0.exerciseId, $0.value) < ($1.rank, $1.exerciseId, $1.value) }
     }
 
     /// Score series per key over the last `days` days plus one older point to compare against.

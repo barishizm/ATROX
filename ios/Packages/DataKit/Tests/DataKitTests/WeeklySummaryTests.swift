@@ -74,6 +74,9 @@ struct WeeklySummaryTests {
         #expect(summary.topGroup == .chest)
         #expect(summary.neglectedGroups.contains(.back))
         #expect(!summary.neglectedGroups.contains(.legs))
+        #expect(summary.groupSets == [.chest: 9, .arms: 4.5, .legs: 6])
+        // Tuesday and Thursday.
+        #expect(summary.trainedDays == [1, 3])
         #expect(!summary.metGoal)
     }
 
@@ -97,6 +100,19 @@ struct WeeklySummaryTests {
         #expect(abs((summary.overallChange ?? 0) - 3.2) < 1e-9)
         // Noise (squat) and series without a base point (row) are dropped.
         #expect(summary.exerciseChanges.map(\.key) == ["bench"])
+    }
+
+    @Test func oneRecordOfEachExerciseSpeaksForTheRest() {
+        let records = [
+            RecordHighlight(exerciseId: "bench", kind: .volume, value: 2_400, date: date(2026, 11, 12)),
+            RecordHighlight(exerciseId: "bench", kind: .weight, value: 100, date: date(2026, 11, 10)),
+            RecordHighlight(exerciseId: "bench", kind: .weight, value: 102.5, date: date(2026, 11, 12)),
+            RecordHighlight(exerciseId: "squat", kind: .e1rm, value: 160, date: date(2026, 11, 13)),
+        ]
+        let leading = RecordHighlight.leading(records)
+        #expect(leading.map(\.exerciseId) == ["squat", "bench"])
+        #expect(leading.last?.kind == .weight && leading.last?.value == 102.5)
+        #expect(RecordHighlight.leading([]).isEmpty)
     }
 
     @Test func emptyWeekIsEmptyAndHasNoComparisons() {

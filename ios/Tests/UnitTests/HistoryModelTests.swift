@@ -233,6 +233,32 @@ import Testing
         #expect(model.sessions.count == 3)
     }
 
+    @Test func theCurveOfAnExerciseShowsTheBestEstimateAndTheLastHalfYear() async throws {
+        let env = try makeEnv()
+        // The strongest day is the middle one.
+        try await seed(env, count: 3, kg: { [80, 100, 90][$0] })
+        let model = ExerciseHistoryModel(ref: bench, context: env.context)
+        await model.load()
+        let curve = try #require(ExerciseCurve(model.progress, unit: .kilograms, locale: env.context.locale))
+        let best = try #require(E1RMModel.standard.estimate(weightKg: 100, reps: 5)?.valueKg)
+        #expect(curve.value == best.formatted(.number.precision(.fractionLength(0...1)).locale(env.context.locale)) && curve.unit == "kg")
+        #expect(curve.points.count == 3 && curve.first < curve.last && curve.last == model.progress.lastDate)
+        #expect(model.bestSetDate == model.progress.points[1].date)
+        // Back after years: what there was is still shown.
+        let later = try #require(Calendar.current.date(byAdding: .year, value: 2, to: .now))
+        #expect(ExerciseCurve(model.progress, unit: .kilograms, locale: env.context.locale, now: later)?.points.count == 3)
+    }
+
+    @Test func theCurveOfAnExerciseWithoutWeightCountsRepetitions() async throws {
+        let env = try makeEnv()
+        try await seed(env, count: 2, kg: { _ in 0 })
+        let model = ExerciseHistoryModel(ref: bench, context: env.context)
+        await model.load()
+        let curve = try #require(ExerciseCurve(model.progress, unit: .kilograms, locale: env.context.locale))
+        #expect(curve.value == "5" && curve.unit == "reps" && curve.points.map(\.y) == [5, 5])
+        #expect(ExerciseCurve(HistoryMath.progress(of: []), unit: .kilograms, locale: env.context.locale) == nil)
+    }
+
     @Test func exerciseHistoryOfAnUntrainedExerciseIsEmpty() async throws {
         let env = try makeEnv()
         let model = ExerciseHistoryModel(ref: .catalog("never-done"), context: env.context)

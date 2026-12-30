@@ -40,6 +40,30 @@ import Testing
         }
     }
 
+    /// The square a muscle is shown in must hold it: a cut beside it would be a picture of nothing.
+    @Test func theSmallPictureOfAMuscleShowsTheMuscle() throws {
+        for muscle in Muscle.allCases {
+            let cut = MuscleCut(muscle)
+            #expect(CGRect(origin: .zero, size: MuscleCut.canvas).contains(cut.frame), "\(muscle) leaves the picture")
+            let hit = try #require(AnatomyFigureArt.image("anatomy_\(cut.face.rawValue)_hit").flatMap(AnatomyFigureArt.hitMap))
+            var inside = 0
+            for y in Int(cut.frame.minY)..<Int(cut.frame.maxY) {
+                for x in Int(cut.frame.minX)..<Int(cut.frame.maxX) where AnatomyHitMap.muscle(index: Int(hit.values[y * hit.width + x])) == muscle {
+                    inside += 1
+                }
+            }
+            #expect(inside > 800, "\(muscle): \(inside) of its pixels are in the square")
+        }
+    }
+
+    @MainActor @Test func theSmallPictureTakesTheColourOfTheLevel() throws {
+        let plain = try #require(AnatomyFigureArt.shared.picture(of: .chest, level: nil, scheme: .dark))
+        let elite = try #require(AnatomyFigureArt.shared.picture(of: .chest, level: .elite, scheme: .dark))
+        #expect(plain.width == MuscleCut.pixels && plain.height == MuscleCut.pixels)
+        #expect(plain.dataProvider?.data != elite.dataProvider?.data)
+        #expect(AnatomyFigureArt.shared.picture(of: .chest, level: .elite, scheme: .dark) === elite, "coloured once")
+    }
+
     @Test func everyMuscleCanBeTappedOnAtLeastOneSide() throws {
         var shown = Set<Muscle>()
         for face in AnatomyFigureFace.allCases {

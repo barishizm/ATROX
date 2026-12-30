@@ -75,6 +75,18 @@ private enum Failure: Error { case notReady(ScoreOutcome) }
         #expect(overview.muscles["chest"] != nil)
     }
 
+    /// The small curve and the big chart read the same sets: one point a training day, oldest first.
+    @Test func theSmallCurveAgreesWithTheChart() async throws {
+        let env = try await ScoreEnv()
+        let points = await env.service.estimates(userId: testUser, exerciseId: bench, weeks: 52)
+        let chart = try #require(await env.service.exerciseProgress(userId: testUser, exerciseId: bench, population: .gym))
+        #expect(!points.isEmpty && points.map(\.date) == points.map(\.date).sorted())
+        #expect(points.map(\.e1rmKg) == chart.points.map(\.e1rmKg))
+        let lately = await env.service.estimates(userId: testUser, exerciseId: bench, weeks: 4)
+        #expect(lately.count < points.count && lately.last == points.last)
+        #expect(await env.service.estimates(userId: testUser, exerciseId: "no-such-exercise", weeks: 52).isEmpty)
+    }
+
     @Test func incrementalEqualsFullAfterAWorkoutAndAfterAnEdit() async throws {
         let env = try await ScoreEnv()
         _ = await env.service.recalculate(userId: testUser, trigger: .everything)  // warm the cache
@@ -287,6 +299,66 @@ private enum Failure: Error { case notReady(ScoreOutcome) }
         #expect(await stats.workoutCalendar(userId: testUser).isEmpty)
         #expect(await stats.weeklyVolume(userId: testUser, weeks: 1).allSatisfy { $0.totalSets == 0 })
         #expect(try await env.workouts.finishedDates(userId: testUser).isEmpty)
+    }
+
+    /// The bars of the Workout page: whole weeks from Monday on, not seven days back from today.
+    @Test func setsAreCountedInCalendarWeeks() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        let calendar = Calendar(identifier: .gregorian)
+        let stats = TrainingStats(modelContainer: env.container, clock: env.clock.closure, calendar: calendar)
+        let today = ScoreCalculator.dayNumber(env.clock.now, calendar: calendar)
+        let sinceMonday = today - WeekPeriod.containing(env.clock.now, calendar: calendar).startDay
+        try await env.addWorkout(bench, weight: 60, reps: 5)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: sinceMonday + 1)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: sinceMonday + 7)
+        let sets = await stats.calendarWeekSets(userId: testUser, weeks: 3)
+        #expect(sets.count == 3 && sets[0] == 0)
+        #expect(sets[1] == sets[2] * 2, "Sunday and the Monday before it are one week")
+        #expect(sets[2] > 0)
+        #expect(await stats.calendarWeekSets(userId: UUID(), weeks: 3) == [0, 0, 0])
+    }
+
+    /// The pages of the weekly summary are read in one go; each has to say what it says when it is read alone.
+    @Test func weeksReadTogetherSayWhatEachSaysAlone() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        let stats = TrainingStats(modelContainer: env.container, clock: env.clock.closure, calendar: Calendar(identifier: .gregorian))
+        try await env.addWorkout(bench, weight: 60, reps: 5)
+        try await env.addWorkout(bench, weight: 60, reps: 5, daysAgo: 8)
+        let weeks = await stats.weeklySummaries(userId: testUser, population: .gym, count: 3)
+        #expect(weeks.count == 3 && weeks[0].workouts == 1 && weeks[0].trainedDays.count == 1)
+        for week in weeks {
+            #expect(await stats.weeklySummary(userId: testUser, weekContaining: week.period.start, population: .gym) == week)
+        }
+        #expect(await stats.weeklySummaries(userId: testUser, population: .gym, count: 0).isEmpty)
+    }
+
+    @Test func theLatestRecordIsAWeightWhenAWorkoutSetSeveral() {
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        func record(_ id: String, _ kind: RecordKind, _ daysAgo: Double = 0) -> RecordHighlight {
+            RecordHighlight(exerciseId: id, kind: kind, value: 100, date: day.addingTimeInterval(-daysAgo * 86_400))
+        }
+        #expect(TrainingStats.latest([]) == nil)
+        #expect(TrainingStats.latest([record("a", .e1rm), record("b", .weight), record("c", .weight, 1)]) == record("b", .weight))
+        #expect(TrainingStats.latest([record("a", .volume), record("a", .e1rm)]) == record("a", .e1rm))
+        #expect(TrainingStats.latest([record("c", .weight), record("b", .weight)]) == record("b", .weight))
+        // Eight with more on the bar rather than twelve with less.
+        var long = record("a", .reps), heavy = record("a", .reps)
+        long.value = 12
+        heavy.value = 8
+        #expect(TrainingStats.latest([long, heavy])?.value == 8)
+    }
+
+    @Test func theLatestRecordKnowsItsSet() async throws {
+        let env = try await ScoreEnv(seedHistory: false)
+        let workout = try await env.addWorkout(bench, weight: 82.5, reps: 5)
+        let context = ModelContext(env.container)
+        context.insert(PersonalRecord(
+            userId: testUser, ref: .catalog(bench), kind: .weight, value: 82.5, setId: workout.exercises.first?.sets.first?.id, date: workout.startedAt
+        ))
+        try context.save()
+        let stats = TrainingStats(modelContainer: env.container, clock: env.clock.closure, calendar: Calendar(identifier: .gregorian))
+        let facts = await stats.dashboard(userId: testUser, population: .gym, overallScore: nil)
+        #expect(facts.lastRecord?.lift == .init(weightKg: 82.5, reps: 5))
     }
 
     @Test func unavailableWithoutProfileOrWeight() async throws {

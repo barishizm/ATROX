@@ -82,6 +82,8 @@ final class WorkoutDetailModel {
         return volume > 0 ? (context.weightText(volume), false) : ("\(WorkoutSummary.repetitions(of: workout))", true)
     }
     var durationText: String { context.durationText(workout?.duration ?? 0) }
+    /// Completed working sets.
+    var setCount: Int { workout.map { WorkoutSummary(workout: $0).setCount } ?? 0 }
 
     /// Editable text of a weight in the display unit, e.g. "82.5".
     func editableWeight(_ kg: Double) -> String {

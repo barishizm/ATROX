@@ -168,7 +168,8 @@ struct WorkoutSummaryView: View {
     private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Rectangle().fill(DSColor.separator).frame(height: 1).padding(.bottom, Spacing.xs)
-            Text(verbatim: value).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
+            FigureText(value, font: DSFont.numericLarge, unitFont: DSFont.headline)
+                .foregroundStyle(DSColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
             Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

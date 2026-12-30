@@ -2,7 +2,7 @@ import DataKit
 import Foundation
 import Observation
 
-/// The weekly summary screen (P070): the current week and the weeks before it.
+/// The weekly summary screen (P070): the current week and the weeks before it, newest first.
 @MainActor
 @Observable
 final class WeeklySummaryModel {
@@ -21,15 +21,18 @@ final class WeeklySummaryModel {
     private(set) var isLoading = true
     var selectedId: Int?
 
-    @ObservationIgnored private let context: HistoryContext
+    /// Exercise id → name in the app language.
+    private(set) var names: [String: String] = [:]
+    private(set) var insight: InsightItem?
+    private(set) var hasTrained = true
+    private(set) var coach = CoachCardState.hidden
+
+    @ObservationIgnored let context: HistoryContext
     @ObservationIgnored private let stats: TrainingStats
     @ObservationIgnored private let scores: ScoreService
     @ObservationIgnored private let insights: InsightService
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let comments: CoachCommentProvider?
-    @ObservationIgnored private var names: [String: String] = [:]
-    @ObservationIgnored private var insight: InsightItem?
-    @ObservationIgnored private var hasTrained = true
     @ObservationIgnored private var commentRequested = false
 
     init(
@@ -46,6 +49,22 @@ final class WeeklySummaryModel {
 
     var selected: Week? { weeks.first { $0.id == selectedId } ?? weeks.first }
 
+    /// The week `offset` places further back than the one shown; nil where the pages end.
+    func week(back offset: Int) -> Week? {
+        guard let index = weeks.firstIndex(where: { $0.id == selected?.id }), weeks.indices.contains(index + offset) else { return nil }
+        return weeks[index + offset]
+    }
+
+    /// The overall score at the end of `week`: a week without a new one keeps the score before it.
+    func score(of week: Week) -> Double? {
+        weeks.lazy.filter { $0.id <= week.id }.compactMap(\.summary.overallScore).first
+    }
+
+    /// The overall score week by week up to `week`, oldest first.
+    func scores(until week: Week) -> [(week: Int, score: Double)] {
+        weeks.reversed().filter { $0.id <= week.id }.compactMap { past in past.summary.overallScore.map { (past.id, $0) } }
+    }
+
     func load() async {
         let names = await context.loadNames()
         self.names = names
@@ -54,15 +73,13 @@ final class WeeklySummaryModel {
         let insight = await insights.current(userId: context.userId).first
             .map { InsightPresenter.item(for: $0, names: names, locale: context.locale) }
         self.insight = insight
-        // A failed read keeps the words for someone who has trained before.
-        let hasTrained = (try? await context.workouts.finishedWorkouts(userId: context.userId, before: nil, limit: 1).isEmpty == false) ?? true
-        self.hasTrained = hasTrained
+        // A failed read keeps the charts of someone who has trained before.
+        hasTrained = (try? await context.workouts.finishedWorkouts(userId: context.userId, before: nil, limit: 1).isEmpty == false) ?? true
         weeks = summaries.enumerated().map { index, summary in
             Week(
                 summary: summary, title: WeeklySummaryPresenter.rangeTitle(summary.period, locale: context.locale, calendar: calendar),
                 isCurrent: index == 0,
-                cards: WeeklySummaryPresenter.cards(
-                    for: summary, names: names, locale: context.locale, insight: index == 0 ? insight : nil, hasTrained: hasTrained)
+                cards: WeeklySummaryPresenter.cards(for: summary, names: names, locale: context.locale, insight: index == 0 ? insight : nil)
             )
         }
         if selectedId == nil || !weeks.contains(where: { $0.id == selectedId }) {
@@ -93,11 +110,11 @@ final class WeeklySummaryModel {
     }
 
     private func setCoachCard(_ state: CoachCardState) {
+        coach = state
         guard let current = weeks.first else { return }
         weeks[0] = Week(
             summary: current.summary, title: current.title, isCurrent: true,
-            cards: WeeklySummaryPresenter.cards(
-                for: current.summary, names: names, locale: context.locale, insight: insight, coach: state, hasTrained: hasTrained)
+            cards: WeeklySummaryPresenter.cards(for: current.summary, names: names, locale: context.locale, insight: insight, coach: state)
         )
     }
 }

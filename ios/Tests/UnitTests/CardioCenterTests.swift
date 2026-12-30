@@ -62,6 +62,33 @@ import Testing
         #expect(center.sessions.count == 2)
     }
 
+    @Test func theWeeksBeforeStandBesideThisOneAndTheMonthsBelow() async throws {
+        let center = await center(try diary())
+        #expect(center.weeks(3).map(\.minutes) == [0, 0, 0] && center.months.isEmpty)
+        let monday = WeekPeriod.containing(now, calendar: calendar).start
+        _ = await center.save(CardioInput(kind: .walk, startedAt: now, minutes: 10))
+        _ = await center.save(CardioInput(kind: .run, startedAt: monday.addingTimeInterval(-60), minutes: 20))
+        _ = await center.save(CardioInput(kind: .walk, startedAt: monday.addingTimeInterval(-40 * 86_400), minutes: 30))
+        #expect(center.weeks(3).map(\.minutes) == [0, 40, 10])
+        #expect(center.weeks(3).last?.kcal == center.thisWeek.first?.kcal)
+        let months = center.months
+        #expect(months.flatMap(\.sessions) == center.sessions)
+        #expect(months.count > 1 && months.map(\.start) == months.map(\.start).sorted(by: >))
+    }
+
+    /// The small bars add up to the number beside them: a vigorous minute counts twice in both.
+    @Test func theDaysOfTheWeekAddUpToItsMinutes() async throws {
+        let center = await center(try diary())
+        #expect(center.minutesThisWeek == [0, 0, 0, 0, 0, 0, 0])
+        let monday = WeekPeriod.containing(now, calendar: calendar).start
+        _ = await center.save(CardioInput(kind: .walk, startedAt: monday.addingTimeInterval(3_600), minutes: 10))
+        _ = await center.save(CardioInput(kind: .walk, startedAt: monday.addingTimeInterval(7_200), minutes: 5))
+        _ = await center.save(CardioInput(kind: .run, startedAt: now, minutes: 20))
+        _ = await center.save(CardioInput(kind: .walk, startedAt: monday.addingTimeInterval(-3_600), minutes: 60))
+        #expect(center.minutesThisWeek == [15, 0, 40, 0, 0, 0, 0])
+        #expect(center.minutesThisWeek.reduce(0, +) == CardioMath.goalMinutes(center.thisWeek.map(\.input)))
+    }
+
     @Test func aRunningSessionSurvivesARestart() async throws {
         let store = try diary()
         let workout = UUID()

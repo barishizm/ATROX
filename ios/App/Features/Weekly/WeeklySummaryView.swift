@@ -2,19 +2,15 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// Weekly summary (P070): swipeable story cards or a plain list, with access to earlier weeks.
+/// Weekly summary (P070): the week as a page, or as cards to swipe through, and the weeks before it.
 struct WeeklySummaryView: View {
-    private enum Layout: String, CaseIterable, Identifiable {
-        case stories, list
-        var id: String { rawValue }
-    }
-
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
     @State private var model: WeeklySummaryModel?
     @State private var failed = false
     @State private var story = 0
-    @State private var layout: Layout = .stories
+    @State private var showsCards = false
+    @State private var thumbnails: [String: String] = [:]
 
     var body: some View {
         Group {
@@ -29,7 +25,19 @@ struct WeeklySummaryView: View {
         .workoutScreen()
         .navigationTitle("weekly.title")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // A week without a workout has nothing to leaf through and nothing to share.
+            if let week = model?.selected, !week.summary.isEmpty {
+                DSToolbarItem(placement: .topBarTrailing) {
+                    Button("weekly.layout.stories", systemImage: showsCards ? "rectangle.stack.fill" : "rectangle.stack") { showsCards.toggle() }
+                        .accessibilityAddTraits(showsCards ? .isSelected : [])
+                        .accessibilityIdentifier("weekly-layout-stories")
+                }
+                DSToolbarItem(placement: .topBarTrailing) { WeeklyShareButton(week: week) }
+            }
+        }
         .task { await prepare() }
+        .onChange(of: container.dataRevision) { Task { await model?.load() } }
         .screenIdentifier("weekly-summary-root")
     }
 
@@ -38,50 +46,22 @@ struct WeeklySummaryView: View {
         if model.isLoading {
             LoadingState()
         } else if let week = model.selected {
-            VStack(spacing: Spacing.md) {
-                header(model, week)
-                // A week with a single card has nothing to list or to leaf through; it leads on to the next workout.
-                if layout == .stories || week.cards.count == 1 { stories(week) } else { list(week) }
-                if week.summary.isEmpty {
-                    PrimaryButton("weekly.restart.cta") { dismiss() }
-                        .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.lg)
-                        .accessibilityIdentifier("weekly-restart")
+            if showsCards, !week.cards.isEmpty {
+                VStack(spacing: Spacing.md) {
+                    WeekSwitch(model: model, week: week).padding(.horizontal, Spacing.md)
+                    stories(week)
                 }
-            }
-            .padding(.top, Spacing.sm)
-        }
-    }
-
-    private func header(_ model: WeeklySummaryModel, _ week: WeeklySummaryModel.Week) -> some View {
-        VStack(spacing: Spacing.sm) {
-            Menu {
-                ForEach(model.weeks) { option in
-                    Button {
-                        model.selectedId = option.id
-                    } label: {
-                        Text(verbatim: option.isCurrent ? "\(option.title) ★" : option.title)
-                    }
+                .padding(.top, Spacing.sm)
+            } else {
+                ScrollView {
+                    WeeklyPage(model: model, week: week, thumbnails: thumbnails) { dismiss() }
+                        .padding(.horizontal, Spacing.md)
+                        .padding(.top, Spacing.sm)
+                        .padding(.bottom, Spacing.xl)
                 }
-            } label: {
-                Label { Text(verbatim: week.title) } icon: { Image(systemName: "calendar") }
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .frame(minHeight: HitTarget.minimum)
-                    // Room for the share button on the right.
-                    .padding(.horizontal, HitTarget.minimum + Spacing.md)
+                .scrollIndicators(.hidden)
+                .accessibilityIdentifier("weekly-page")
             }
-            .accessibilityIdentifier("weekly-week-picker")
-            if week.cards.count > 1 {
-                CapsulePicker(items: [Layout.stories, .list], selection: $layout, title: { $0 == .stories ? "weekly.layout.stories" : "weekly.layout.list" }) {
-                    "weekly-layout-\($0 == .stories ? "stories" : "list")"
-                }
-                .padding(.horizontal, Spacing.md)
-                .accessibilityIdentifier("weekly-layout")
-            }
-        }
-        .overlay(alignment: .topTrailing) {
-            if !week.summary.isEmpty { WeeklyShareButton(week: week).padding(.trailing, Spacing.md) }
         }
     }
 
@@ -110,39 +90,6 @@ struct WeeklySummaryView: View {
         .accessibilityIdentifier("weekly-stories")
     }
 
-    private func list(_ week: WeeklySummaryModel.Week) -> some View {
-        ScrollView {
-            VStack(spacing: Spacing.sm) {
-                ForEach(week.cards) { card in
-                    Card {
-                        HStack(alignment: .top, spacing: Spacing.md) {
-                            Image(systemName: card.icon).foregroundStyle(DSColor.accent).frame(width: 28).accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: Spacing.xs) {
-                                HStack {
-                                    Text(verbatim: card.title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                                    Spacer()
-                                    if !card.value.isEmpty {
-                                        Text(verbatim: card.value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
-                                    }
-                                }
-                                if card.isLoading {
-                                    Text(verbatim: "Placeholder comment text that stands in while the coach writes.")
-                                        .font(DSFont.subheadline).redacted(reason: .placeholder)
-                                }
-                                ForEach(card.lines, id: \.self) { line in
-                                    Text(verbatim: line).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                                }
-                            }
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(Spacing.md)
-        }
-        .accessibilityIdentifier("weekly-list")
-    }
-
     private func prepare() async {
         guard model == nil else { return }
         guard let created = await container.makeWeeklySummaryModel() else {
@@ -150,6 +97,7 @@ struct WeeklySummaryView: View {
             return
         }
         failed = false
+        thumbnails = await container.exerciseItems().compactMapValues(\.thumbnailName)
         model = created
         await created.load()
     }
@@ -168,7 +116,6 @@ private struct StoryCardView: View {
         case .muscles: .pull2
         case .insight: .rack
         case .coach: .chalk
-        case .restart: .locker
         }
     }
 

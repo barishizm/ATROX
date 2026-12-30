@@ -67,6 +67,17 @@ extension ScoreService {
             calendar: currentCalendar)
     }
 
+    /// The estimated 1RM of each training day of the last weeks, oldest first: the curve of a small picture, without its analysis.
+    public func estimates(userId: UUID, exerciseId: String, weeks: Int) async -> [ProgressPoint] {
+        guard let scoring = await currentScoringModel(), case .success(let user) = currentUser(userId: userId) else { return [] }
+        let id = ScoreCalculator.scoringId(exerciseId)
+        guard let exercise = scoring.model.exercises[id], exercise.scoringType != "reps_only",
+              let sets = (try? loadScoredSets(userId: userId, exerciseIds: [id]))?[id] else { return [] }
+        let since = ScoreCalculator.dayNumber(currentDate(), calendar: currentCalendar) - weeks * 7
+        let sessions = Self.progressSessions(sets, exercise: exercise, model: scoring.model, user: user)
+        return ProgressSeries.points(sessions, calendar: currentCalendar).filter { $0.day > since }
+    }
+
     static func progress(
         _ id: String, sessions: [ProgressAnalyzer.Session], params: ProgressParams, percentile: Double, trainingYears: Double?,
         today: Int, calendar: Calendar

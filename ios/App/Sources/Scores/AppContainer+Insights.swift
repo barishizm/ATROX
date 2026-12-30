@@ -16,9 +16,27 @@ extension AppContainer {
     }
 
     func makeInsightsModel() async -> InsightsModel? {
-        guard let service = insightService(), let context = await makeHistoryContext() else { return nil }
+        guard let service = insightService(), let scoreService, let context = await makeHistoryContext() else { return nil }
         _ = await scoreCenter()
-        return InsightsModel(context: context, service: service)
+        return InsightsModel(context: context, service: service, scores: scoreService) { [modelContainer] in
+            guard let modelContainer else { return [:] }
+            let exercises = (try? ModelContext(modelContainer).fetch(FetchDescriptor<Exercise>())) ?? []
+            return Dictionary(exercises.map(ExerciseListItem.init).compactMap { item in item.thumbnailName.map { (item.id, $0) } }) { first, _ in first }
+        }
+    }
+
+    /// What all training adds up to, for the profile.
+    func trainingTotals() async -> TrainingTotals? {
+        guard let modelContainer, let user = await currentUser() else { return nil }
+        return await TrainingStats(modelContainer: modelContainer).totals(userId: user.id)
+    }
+
+    /// The finding the coach is asked about first. Only what was found before: the coach's page does not wait for a new look at
+    /// all training. An old weigh-in is no question for a coach.
+    func topicForCoach() async -> InsightItem? {
+        guard let service = insightService(), let context = await makeHistoryContext(),
+              let found = await service.current(userId: context.userId).first(where: { $0.kind != .bodyweightStale }) else { return nil }
+        return InsightPresenter.item(for: found, names: await context.loadNames(), locale: context.locale)
     }
 
     /// Catalog exercises that train `muscles` (named in the app language), for "Add a ... exercise".

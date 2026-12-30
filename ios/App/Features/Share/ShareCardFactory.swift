@@ -55,7 +55,7 @@ struct RecordShareButton: View {
     }
 }
 
-/// Weekly summary card.
+/// Weekly summary card, from the bar of its page.
 struct WeeklyShareButton: View {
     let week: WeeklySummaryModel.Week
     @Environment(\.locale) private var locale
@@ -68,6 +68,5 @@ struct WeeklyShareButton: View {
             level: summary.overallScore.map { ScoreLevel(score: $0).localizedName(locale: locale) }, name: nil
         ))
         .labelStyle(.iconOnly)
-        .buttonStyle(.dsGlass(.clear, size: .icon))
     }
 }
