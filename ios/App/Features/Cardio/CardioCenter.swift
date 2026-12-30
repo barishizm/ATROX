@@ -86,6 +86,38 @@ final class CardioCenter {
         return sessions(in: week.start..<week.end)
     }
 
+    /// Minutes toward the goal on each day of this week, Monday first.
+    var minutesThisWeek: [Int] {
+        let start = WeekPeriod.containing(now(), calendar: calendar).startDay
+        var days = Array(repeating: 0, count: 7)
+        for session in thisWeek {
+            let day = ScoreCalculator.dayNumber(session.input.startedAt, calendar: calendar) - start
+            if days.indices.contains(day) { days[day] += CardioMath.goalMinutes([session.input]) }
+        }
+        return days
+    }
+
+    /// Minutes toward the goal and energy of the last `count` weeks, oldest first; this week is the last one.
+    func weeks(_ count: Int) -> [(minutes: Int, kcal: Int)] {
+        let newest = WeekPeriod.containing(now(), calendar: calendar).startDay
+        var weeks = Array(repeating: (minutes: 0, kcal: 0), count: count)
+        for session in sessions {
+            let start = WeekPeriod.containing(session.input.startedAt, calendar: calendar).startDay
+            let index = count - 1 - (newest - start) / 7
+            guard weeks.indices.contains(index) else { continue }
+            weeks[index].minutes += CardioMath.goalMinutes([session.input])
+            weeks[index].kcal += session.kcal ?? 0
+        }
+        return weeks
+    }
+
+    /// The sessions month by month, newest first.
+    var months: [(start: Date, sessions: [CardioSession])] {
+        Dictionary(grouping: sessions) { calendar.dateInterval(of: .month, for: $0.input.startedAt)?.start ?? $0.input.startedAt }
+            .sorted { $0.key > $1.key }
+            .map { (start: $0.key, sessions: $0.value) }
+    }
+
     /// The kind to offer first: the last one, or a walk, which asks the least after lifting.
     var usualKind: CardioKind { sessions.first?.input.kind ?? .walk }
 

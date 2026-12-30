@@ -2,8 +2,9 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The seven days of this week as seven tall pills. The picked day is white, a trained one brass with a tick, a planned one
-/// carries a dot in the action colour. One tap shows that day above.
+/// The seven days of this week as seven pills. The picked day is white, a trained one brass with a tick on its lower edge, a
+/// planned one carries a dot. The marks sit where a pill has room anyway, so a day without one is no emptier than the others.
+/// One tap shows that day above.
 struct WeekStrip: View {
     let week: WorkoutWeek
     let selected: Int?
@@ -12,12 +13,11 @@ struct WeekStrip: View {
     @Namespace private var thumb
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm + 4) {
-            HStack(spacing: Spacing.sm - 2) {
-                ForEach(week.days) { day in cell(day) }
-            }
-            progress
+        HStack(spacing: Spacing.sm - 2) {
+            ForEach(week.days) { day in cell(day) }
         }
+        // The ticks reach below the pills.
+        .padding(.bottom, week.trainedCount > 0 ? Spacing.xs : 0)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("workout-week")
     }
@@ -31,19 +31,22 @@ struct WeekStrip: View {
                     .font(DSFont.footnote.weight(.semibold))
                     .foregroundStyle(isSelected ? DSColor.background.opacity(0.65) : DSColor.textSecondary)
                 Text(verbatim: day.date.formatted(.dateTime.day().locale(locale)))
-                    .font(DSFont.numericMedium)
-                    .foregroundStyle(isSelected ? DSColor.background : (day.planned == nil && !day.isToday ? DSColor.textSecondary : DSColor.textPrimary))
-                // The label says it; the check mark's own trait would call every trained day "selected".
-                mark(day, isSelected: isSelected).frame(height: 14).accessibilityHidden(true)
+                    .font(DSFont.numericMedium).foregroundStyle(number(day, isSelected: isSelected))
             }
-            .padding(.vertical, Spacing.sm + 2)
+            .padding(.vertical, Spacing.sm + 4)
             .frame(maxWidth: .infinity)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .background {
                 if isSelected { shape.fill(DSColor.textPrimary).matchedGeometryEffect(id: "thumb", in: thumb) }
             }
-            .background { if !isSelected { Color.clear.dsSurface(shape) } }
+            .background {
+                if !isSelected {
+                    Color.clear.dsSurface(shape).overlay { if day.trained { shape.fill(DSColor.highlightFill.opacity(0.18)) } }
+                }
+            }
             .overlay { if day.isToday, !isSelected { shape.strokeBorder(DSColor.textPrimary.opacity(0.6), lineWidth: 1.5) } }
+            // The label says it; the check mark's own trait would call every trained day "selected".
+            .overlay(alignment: .bottom) { mark(day, isSelected: isSelected).accessibilityHidden(true) }
             .contentShape(shape)
         }
         .buttonStyle(PressScaleStyle())
@@ -52,13 +55,22 @@ struct WeekStrip: View {
         .accessibilityIdentifier("workout-week-\(day.weekday)")
     }
 
+    private func number(_ day: WorkoutWeek.Day, isSelected: Bool) -> Color {
+        if isSelected { return DSColor.background }
+        if day.trained { return DSColor.highlight }
+        return day.planned == nil && !day.isToday ? DSColor.textSecondary : DSColor.textPrimary
+    }
+
     @ViewBuilder
     private func mark(_ day: WorkoutWeek.Day, isSelected: Bool) -> some View {
         if day.trained {
             Image(systemName: "checkmark.circle.fill").font(DSFont.icon(.small, weight: .bold))
                 .foregroundStyle(DSColor.onHighlight, DSColor.highlightFill)
-        } else {
-            Circle().fill(day.planned == nil ? .clear : (isSelected ? DSColor.background : DSColor.accent)).frame(width: 6, height: 6)
+                .background(Circle().fill(DSColor.background).padding(-2))
+                // Half over the edge.
+                .offset(y: Spacing.sm)
+        } else if day.planned != nil {
+            Circle().fill(isSelected ? DSColor.background : DSColor.accent).frame(width: 5, height: 5).padding(.bottom, Spacing.xs + 1)
         }
     }
 
@@ -67,15 +79,6 @@ struct WeekStrip: View {
         if let planned = day.planned { parts.append(planned.name) }
         if day.trained { parts.append(LocalizedText.text("workout.week.trained", locale: locale)) }
         return parts.joined(separator: ", ")
-    }
-
-    @ViewBuilder
-    private var progress: some View {
-        if week.plannedCount > 0 {
-            Text("workout.week.progress \(week.trainedCount) \(week.plannedCount)")
-                .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                .accessibilityIdentifier("workout-week-progress")
-        }
     }
 }
 
@@ -274,22 +277,18 @@ private struct ResumeWorkoutButton: View {
 /// "5 exercises | 18 sets | 64 min" as three large numbers.
 struct DayFigures: View {
     let day: RoutineDaySnapshot
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let exercises = day.exercises.count
         let sets = day.exercises.reduce(0) { $0 + $1.input.targetSets }
-        AdaptiveRow(alignment: .center, spacing: Spacing.lg) {
-            WorkoutFigure(value: "\(exercises)", label: exercises == 1 ? "workout.figure.exercises.one" : "workout.figure.exercises")
-            rule
-            WorkoutFigure(value: "\(sets)", label: sets == 1 ? "workout.figure.sets.one" : "workout.figure.sets")
-            rule
-            WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
+        AdaptiveRow(spacing: Spacing.sm) {
+            Group {
+                WorkoutFigure(value: "\(exercises)", label: exercises == 1 ? "workout.figure.exercises.one" : "workout.figure.exercises")
+                WorkoutFigure(value: "\(sets)", label: sets == 1 ? "workout.figure.sets.one" : "workout.figure.sets")
+                WorkoutFigure(value: "\(RoutineDayView.estimatedMinutes(day))", label: "workout.figure.minutes")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    @ViewBuilder private var rule: some View {
-        if !typeSize.isAccessibilitySize { Color.white.opacity(0.2).frame(width: 1, height: 32).accessibilityHidden(true) }
     }
 }
 

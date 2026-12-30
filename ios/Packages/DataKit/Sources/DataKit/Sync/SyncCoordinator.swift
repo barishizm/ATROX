@@ -45,7 +45,7 @@ public final class SyncCoordinator {
     public private(set) var pendingCount = 0
     public private(set) var failedCount = 0
     public private(set) var userId: UUID?
-    /// False when this build has no server (no Supabase configuration, UI tests).
+    /// False when there is no server (no Supabase configuration, UI tests) or it does not know this user ("pretend signed in").
     public var isAvailable: Bool { engine != nil }
 
     @ObservationIgnored private let container: ModelContainer
@@ -125,10 +125,14 @@ public final class SyncCoordinator {
         return known.ownerUserId == userId && known.restoreCompleted
     }
 
-    /// Rows not yet on the server, shown in the sign-out warning.
+    /// Rows not yet on the server, shown in the sign-out warning. Without a server these are all of them.
     public func unsyncedCount() async -> Int {
-        await refreshCounts()
-        return pendingCount + failedCount
+        guard let userId, engine == nil else {
+            await refreshCounts()
+            return pendingCount + failedCount
+        }
+        let local = SyncLocalStore(modelContainer: container)
+        return ((try? await local.count(.pending, userId: userId)) ?? 0) + ((try? await local.count(.failed, userId: userId)) ?? 0)
     }
 
     /// Sign-out: stops syncing and deletes the user's rows from this device (the server keeps them).

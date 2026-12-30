@@ -50,8 +50,8 @@ struct MuscleDetailView: View {
 
     // MARK: Score
 
-    /// The muscle alone in its level's colour on the figure, the score as the page's one large number, where it lies
-    /// in the crowd, and the two figures that move it: this week's sets and the four-week change.
+    /// The muscle alone in its level's colour on the figure, the score as the page's one large number with what it did in four
+    /// weeks, and where it lies in the crowd.
     private func hero(_ model: MuscleDetailModel) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             AnatomyFigureView(levels: model.score.map { [model.muscle: ScoreLevel(score: $0)] } ?? [:], selected: model.muscle)
@@ -62,17 +62,21 @@ struct MuscleDetailView: View {
                 HStack(alignment: .lastTextBaseline, spacing: Spacing.sm) {
                     Text(verbatim: "\(Int(score.rounded()))").dsHero(.stage).foregroundStyle(DSColor.textPrimary)
                     Text(verbatim: level.localizedName(locale: locale)).font(DSFont.title).foregroundStyle(DSColor.level(level))
+                    Spacer(minLength: Spacing.sm)
+                    if let change = model.change, abs(change) >= 0.5 {
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                            ChangeLabel(change: change)
+                            Text("analysis.detail.weeks").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                        }
+                        .lineLimit(1)
+                        .accessibilityIdentifier("muscle-trend")
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 PopulationField(score: score)
             } else {
                 Text("muscles.detail.noScore").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            AdaptiveRow(alignment: .top, spacing: Spacing.sm) {
-                Card { WorkoutFigure(value: MuscleFormat.sets(model.last7Days, locale: locale), label: "analysis.detail.week") }
-                Card { WorkoutFigure(value: changeText(model.change), label: "analysis.detail.change") }
-                    .accessibilityIdentifier("muscle-trend")
             }
             if model.hasTraining { recoveryCard(model.recovery) }
         }
@@ -84,23 +88,18 @@ struct MuscleDetailView: View {
         let state = recovery?.state(at: now) ?? .ready
         return Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    Text(state.titleKey).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Text("recovery.lens.recovery").font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
                     Spacer(minLength: Spacing.sm)
-                    if let recovery, state != .ready { ReadyTime(date: recovery.readyAt, now: now) }
+                    Text(state.titleKey).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 }
-                MeterBar(fraction: recovery?.share(at: now) ?? 1, height: 4).accessibilityHidden(true)
-                Text("recovery.lens.recovery").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+                .accessibilityElement(children: .combine)
+                MeterBar(fraction: recovery?.share(at: now) ?? 1, height: 6).accessibilityHidden(true)
+                if let recovery, state != .ready { ReadyTime(date: recovery.readyAt, now: now).padding(.top, Spacing.xs) }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("muscle-recovery")
-    }
-
-    private func changeText(_ change: Double?) -> String {
-        guard let change, abs(change) >= 0.5 else { return "—" }
-        let value = Int(change.rounded())
-        return value > 0 ? "+\(value)" : "−\(abs(value))"
     }
 
     /// Four weeks without a set: a chart of zeros says nothing, an exercise does.

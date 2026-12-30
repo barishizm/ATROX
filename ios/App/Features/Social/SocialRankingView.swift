@@ -73,13 +73,17 @@ struct SocialRankingView: View {
                 }
             }
         }
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        // Under the empty podium the words stand in its middle; under a list they begin where the list does.
+        let isEmpty = podium.isEmpty && rest.isEmpty
+        VStack(alignment: isEmpty ? .center : .leading, spacing: Spacing.xs) {
             if model.period != .weekly, model.myValueMissing { Text("social.ranking.sharing.hint") }
             // Scores are already normalised by sex, age and body weight, so everyone competes on equal terms.
             Text("social.ranking.fair")
         }
         .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+        .multilineTextAlignment(isEmpty ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: isEmpty ? .center : .leading)
     }
 }
 

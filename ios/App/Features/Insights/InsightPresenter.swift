@@ -6,11 +6,16 @@ import Foundation
 struct InsightItem: Identifiable, Equatable {
     let insight: Insight
     let title: String
+    /// The finding in words, its numbers included, and what to do about it.
     let body: String
+    /// Only what to do about it: all a card says beside the picture of the numbers.
+    let advice: String?
     let actionTitle: String
     let icon: String
     /// Ready-made message for the coach ("Ask the coach").
     let coachPrompt: String
+    var subject: InsightSubject
+    var picture: InsightPicture?
 
     var id: UUID { insight.id }
 }
@@ -41,64 +46,61 @@ enum LocalizedText {
 
 /// Turns the text-free `Insight` into localized, non-judging, single-action copy (P069).
 enum InsightPresenter {
-    static func item(for insight: Insight, names: [String: String], locale: Locale) -> InsightItem {
-        let (title, body) = text(for: insight, names: names, locale: locale)
+    /// What a card says: the finding, its numbers, and what to do about it.
+    struct Copy {
+        let title: String
+        var fact: String?
+        var advice: String?
+    }
+
+    static func item(for insight: Insight, names: [String: String], locale: Locale, evidence: InsightEvidence = InsightEvidence()) -> InsightItem {
+        let copy = copy(for: insight, names: names, locale: locale)
         return InsightItem(
-            insight: insight, title: title, body: body,
+            insight: insight, title: copy.title, body: [copy.fact, copy.advice].compactMap(\.self).joined(separator: " "), advice: copy.advice,
             actionTitle: LocalizedText.string("insight.action.\(insight.action.rawValue)", locale: locale), icon: icon(insight.kind),
-            coachPrompt: LocalizedText.string("insight.coach.prompt %@", locale: locale, title)
+            coachPrompt: LocalizedText.string("insight.coach.prompt %@", locale: locale, copy.title),
+            subject: subject(of: insight, evidence: evidence), picture: picture(of: insight, evidence: evidence, locale: locale)
         )
     }
 
     // MARK: Text
 
-    private static func text(for insight: Insight, names: [String: String], locale: Locale) -> (String, String) {
-        let kind = insight.kind.rawValue
+    private static func copy(for insight: Insight, names: [String: String], locale: Locale) -> Copy {
+        func text(_ key: String, _ args: CVarArg...) -> String { LocalizedText.string(key, locale: locale, arguments: args) }
         let payload = insight.payload
         let subject = payload.subjects.first.map { name($0, names: names, locale: locale) } ?? ""
         switch insight.kind {
         case .plateau:
-            return (
-                LocalizedText.string("insight.plateau.title %@", locale: locale, subject),
-                LocalizedText.string("insight.plateau.weeks %lld", locale: locale, Int(payload.values["weeks"] ?? 6))
+            return Copy(
+                title: text("insight.plateau.title %@", subject), fact: text("insight.plateau.weeks %lld", Int(payload.values["weeks"] ?? 6)),
+                advice: text("insight.advice.plateau")
             )
         case .progressFast, .progressSlow:
-            let observed = percent(payload.values["observed_pct"], locale: locale), expected = percent(payload.values["expected_pct"], locale: locale)
-            return (
-                LocalizedText.string("insight.\(kind).title %@", locale: locale, subject),
-                LocalizedText.string("insight.\(kind).body %@ %@", locale: locale, observed, expected)
+            let own = percent(payload.values["observed_pct"], locale: locale), typical = percent(payload.values["expected_pct"], locale: locale)
+            let isSlow = insight.kind == .progressSlow
+            return Copy(
+                title: text("insight.\(insight.kind.rawValue).title %@", subject), fact: text("insight.progress.fact %@ %@", own, typical),
+                advice: isSlow ? text("insight.advice.slow") : nil
             )
         case .neglectedMuscle:
-            let muscle = muscleName(insight.subject, locale: locale)
-            return (
-                LocalizedText.string("insight.neglected_muscle.title %@", locale: locale, muscle),
-                LocalizedText.string("insight.neglected_muscle.body %@", locale: locale, number(payload.values["weekly_average"], locale: locale))
+            return Copy(
+                title: text("insight.neglected_muscle.title %@", muscleName(insight.subject, locale: locale)),
+                fact: text("insight.neglected_muscle.body %@", number(payload.values["weekly_average"], locale: locale))
             )
         case .pushPull:
             let variant = payload.variant == "push_behind" ? "push_behind" : "pull_behind"
-            return (
-                LocalizedText.string("insight.push_pull.title.\(variant)", locale: locale),
-                LocalizedText.string(
-                    "insight.push_pull.body %@ %@", locale: locale, number(payload.values["push_sets"], locale: locale),
-                    number(payload.values["pull_sets"], locale: locale)
-                )
-            )
+            let push = number(payload.values["push_sets"], locale: locale), pull = number(payload.values["pull_sets"], locale: locale)
+            return Copy(title: text("insight.push_pull.title.\(variant)"), fact: text("insight.push_pull.body %@ %@", push, pull))
         case .comeback:
-            return (
-                LocalizedText.string("insight.comeback.title", locale: locale),
-                LocalizedText.string("insight.comeback.body %lld", locale: locale, Int(payload.values["days"] ?? 0))
-            )
+            return Copy(title: text("insight.comeback.title"), advice: text("insight.comeback.body %lld", Int(payload.values["days"] ?? 0)))
         case .bodyweightStale:
-            return (
-                LocalizedText.string("insight.bodyweight_stale.title", locale: locale),
-                LocalizedText.string("insight.bodyweight_stale.body %lld", locale: locale, Int(payload.values["days"] ?? 0))
-            )
+            return Copy(title: text("insight.bodyweight_stale.title"), advice: text("insight.bodyweight_stale.body %lld", Int(payload.values["days"] ?? 0)))
         case .repRangeStuck:
             let variant = ["strength", "hypertrophy", "endurance"].contains(payload.variant) ? payload.variant : "hypertrophy"
-            return (
-                LocalizedText.string("insight.rep_range_stuck.title", locale: locale),
-                LocalizedText.string("insight.rep_range_stuck.body.\(variant) %@", locale: locale, percent(payload.values["share"].map { $0 * 100 },
-                    locale: locale, signed: false))
+            return Copy(
+                title: text("insight.rep_range_stuck.title"),
+                fact: text("insight.rep_range_stuck.fact.\(variant) %@", percent(payload.values["share"].map { $0 * 100 }, locale: locale, signed: false)),
+                advice: text("insight.advice.reps.\(variant)")
             )
         case .imbalance:
             return imbalance(insight, subject: subject, locale: locale)
@@ -109,48 +111,46 @@ enum InsightPresenter {
         "push_pull": ("push", "pull"), "upper_lower": ("upper", "lower"), "squat_deadlift": ("squat", "hinge"),
     ]
 
+    /// The two sides of `ratio_rule.<rule>.<weak>_behind`, the weak one first.
+    static func ratioSides(_ variant: String) -> (weak: String, strong: String)? {
+        let parts = variant.split(separator: ".").map(String.init)
+        guard parts.count == 3, parts[0] == "ratio_rule", let pair = ratioGroups[parts[1]] else { return nil }
+        let weak = parts[2].replacingOccurrences(of: "_behind", with: "")
+        return (weak, weak == pair.0 ? pair.1 : pair.0)
+    }
+
     /// `ratio_rule.<rule>.<weak>_behind`, `conditional_residual.<lift>.<below|above>_expected`, `left_right.<side>_behind`.
-    private static func imbalance(_ insight: Insight, subject: String, locale: Locale) -> (String, String) {
-        let parts = insight.payload.variant.split(separator: ".").map(String.init)
-        guard let first = parts.first else { return generic(locale) }
-        switch first {
-        case "ratio_rule":
-            guard parts.count == 3, let pair = ratioGroups[parts[1]] else { return generic(locale) }
-            let weak = parts[2].replacingOccurrences(of: "_behind", with: "")
-            let strong = weak == pair.0 ? pair.1 : pair.0
-            let weakName = LocalizedText.string("insight.group.\(weak)", locale: locale)
-            let strongName = LocalizedText.string("insight.group.\(strong)", locale: locale)
-            return (
-                sentence(LocalizedText.string("insight.imbalance.ratio.title %@ %@", locale: locale, weakName, strongName), locale),
-                sentence(LocalizedText.string("insight.imbalance.ratio.body %@ %@", locale: locale, weakName, strongName), locale)
+    private static func imbalance(_ insight: Insight, subject: String, locale: Locale) -> Copy {
+        func text(_ key: String, _ args: CVarArg...) -> String { LocalizedText.string(key, locale: locale, arguments: args) }
+        let variant = insight.payload.variant
+        let parts = variant.split(separator: ".").map(String.init)
+        if let (weak, strong) = ratioSides(variant) {
+            return Copy(
+                title: sentence(text("insight.imbalance.ratio.title %@ %@", text("insight.group.\(weak)"), text("insight.group.\(strong)")), locale),
+                advice: text("insight.advice.sets")
             )
-        case "conditional_residual":
-            guard parts.count == 3 else { return generic(locale) }
-            let lift = LocalizedText.string("insight.lift.\(parts[1])", locale: locale)
-            let side = parts[2] == "below_expected" ? "below" : "above"
-            return (
-                sentence(LocalizedText.string("insight.imbalance.residual.\(side).title %@", locale: locale, lift), locale),
-                sentence(LocalizedText.string("insight.imbalance.residual.\(side).body %@", locale: locale, lift), locale)
-            )
-        case "left_right":
-            let weak = parts.count == 2 && parts[1].hasPrefix("left") ? "left" : "right"
-            let percentText = percent(insight.payload.values["magnitude"].map { $0 * 100 }, locale: locale, signed: false)
-            return (
-                LocalizedText.string("insight.imbalance.side.title.\(weak) %@", locale: locale, subject),
-                LocalizedText.string("insight.imbalance.side.body %@", locale: locale, percentText)
-            )
-        default:
-            return generic(locale)
         }
+        if parts.first == "conditional_residual", parts.count == 3 {
+            let lift = text("insight.lift.\(parts[1])"), side = parts[2] == "below_expected" ? "below" : "above"
+            return Copy(
+                title: sentence(text("insight.imbalance.residual.\(side).title %@", lift), locale),
+                advice: sentence(text("insight.imbalance.residual.\(side).body %@", lift), locale)
+            )
+        }
+        if parts.first == "left_right" {
+            let weak = parts.count == 2 && parts[1].hasPrefix("left") ? "left" : "right"
+            return Copy(
+                title: text("insight.imbalance.side.title.\(weak) %@", subject),
+                fact: text("insight.imbalance.side.fact %@", percent(insight.payload.values["magnitude"].map { $0 * 100 }, locale: locale, signed: false)),
+                advice: text("insight.advice.side")
+            )
+        }
+        return Copy(title: text("insight.imbalance.generic.title"), advice: text("insight.imbalance.generic.body"))
     }
 
     /// In Turkish the lift or the muscles stand first, and their names are stored in lower case.
-    private static func sentence(_ text: String, _ locale: Locale) -> String {
+    static func sentence(_ text: String, _ locale: Locale) -> String {
         text.prefix(1).uppercased(with: locale) + text.dropFirst()
-    }
-
-    private static func generic(_ locale: Locale) -> (String, String) {
-        (LocalizedText.string("insight.imbalance.generic.title", locale: locale), LocalizedText.string("insight.imbalance.generic.body", locale: locale))
     }
 
     // MARK: Helpers
@@ -161,17 +161,18 @@ enum InsightPresenter {
 
     private static func muscleName(_ key: String, locale: Locale) -> String { Muscle(rawValue: key)?.localizedName(locale: locale) ?? key }
 
-    private static func number(_ value: Double?, locale: Locale) -> String {
+    static func number(_ value: Double?, locale: Locale) -> String {
         (value ?? 0).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
     /// "+2.3%" for a signed percentage, "86%" for a share.
-    private static func percent(_ value: Double?, locale: Locale, signed: Bool = true) -> String {
+    static func percent(_ value: Double?, locale: Locale, signed: Bool = true) -> String {
         guard let value else { return "–" }
-        return PercentFormat.text(value, signed: signed, locale: locale)
+        // A share needs no decimals; a monthly rate is nothing without them.
+        return PercentFormat.text(value, maxFraction: signed ? 1 : 0, signed: signed, locale: locale)
     }
 
-    private static func icon(_ kind: InsightKind) -> String {
+    static func icon(_ kind: InsightKind) -> String {
         switch kind {
         case .imbalance, .pushPull: "arrow.left.arrow.right"
         case .plateau: "pause.circle"

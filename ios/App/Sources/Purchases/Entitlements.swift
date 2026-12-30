@@ -52,10 +52,14 @@ final class Entitlements {
     #if DEBUG
     /// The developer switch (Settings → Developer, `DebugProSwitch`): Pro without a purchase. Debug builds only.
     var debugForcesPro = false
+    /// `-debug-not-pro`: the page that sells Pro, on a simulator whose test store already holds a subscription. Until something is
+    /// bought; nothing of it is saved.
+    var debugHidesPro = ProcessInfo.processInfo.arguments.contains("-debug-not-pro")
     #endif
 
     var isPro: Bool {
         #if DEBUG
+        if debugHidesPro { return false }
         if debugForcesPro { return true }
         #endif
         return current.isPro(at: now)

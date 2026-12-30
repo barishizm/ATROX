@@ -204,10 +204,10 @@ private func sessions(rising: Int, flat: Int) -> [ProgressAnalyzer.Session] {
         #expect(weeks.map(\.totalSets) == [0, 5, 7])
         let last = weeks[2]
         #expect(last.buckets[.chest] == 4)
-        #expect(last.buckets[.back] == 6)        // lats 3 + middle back 3
+        #expect(last.buckets[.back] == 3)        // lats and middle back are one back
         #expect(last.buckets[.arms] == 2 + 1.5)  // triceps 4 × 0.5 + biceps 3 × 0.5
         #expect(last.buckets[.shoulders] == 2)
-        #expect(weeks[1].buckets[.legs] == 5 + 5 + 2.5)  // quads 5, glutes 5, hamstrings 2.5; lower back goes to back
+        #expect(weeks[1].buckets[.legs] == 5)    // five sets, however many leg muscles a squat names; lower back goes to back
         #expect(weeks[1].buckets[.back] == 2.5)
         #expect(weeks[0].buckets.isEmpty)
     }

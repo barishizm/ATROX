@@ -30,7 +30,7 @@ final class AppContainer {
     /// True from the moment a user's session starts until it ends; `sessionEndedExternally` only acts while it is open.
     @ObservationIgnored var sessionIsOpen = false
     /// The signed-in user as of the last session restore; cleared whenever a session ends.
-    @ObservationIgnored private var cachedUser: AuthUser?
+    @ObservationIgnored private(set) var cachedUser: AuthUser?
     /// The Analysis tab's loaded profile model, shared with the measurement pages it pushes so they open at once.
     @ObservationIgnored var analysisProfileModel: ProfileModel?
     /// The person using the app without an account; nil once they have one.
@@ -92,16 +92,18 @@ final class AppContainer {
     var requestedTab: AppTab?
     /// What the Muscles page should show when it opens (a recovery note on another tab); the page clears it.
     var requestedLens: MuscleLens?
+    /// The section Analysis should open on; the page clears it.
+    var requestedAnalysis: AnalysisRootView.Section?
     /// Message an insight staged for the coach tab ("Ask the coach"); the coach consumes it when it opens.
     var pendingCoachPrompt: String?
     /// Links, notification taps and widget taps waiting to be opened (P088); the main shell consumes them.
     let deepLinks = DeepLinkRouter()
-    /// A routine another screen wants opened in the Workout tab (the coach's "open program"); the shell clears it.
-    var requestedRoutine: UUID?
+    /// A page another tab wants opened in the Workout tab (the coach's "open program", the profile's figures); the shell clears it.
+    var requestedWorkoutPage: WorkoutRoute?
     /// AI Koç (P079/P080): the chat client and the conversation cache; nil without Supabase.
     let coach: CoachDependencies?
-    /// Friends and blocks (P085/P086); nil without Supabase, in which case the social screens say they are unavailable.
-    var social: (any SocialService)? { isGuest ? nil : socialService }
+    /// Friends and blocks (P085/P086); nil without Supabase or an account, in which case the social screens say they are unavailable.
+    var social: (any SocialService)? { hasServerAccount ? socialService : nil }
     private let socialService: (any SocialService)?
     /// StoreKit 2 subscription flow and the single entitlement source (P089); `purchases.entitlements.isPro` is the gate.
     let purchases: PurchaseService
@@ -419,8 +421,8 @@ final class AppContainer {
         return RoutineListModel(
             userId: user.id, repository: SwiftDataRoutineRepository(modelContainer: modelContainer),
             plan: planStore(for: user.id), hasEverything: { [weak self] in
-                // A guest has no server to wait for.
-                guard let self, !self.isGuest, let sync = self.sync else { return true }
+                // Without an account there is no server to wait for.
+                guard let self, self.hasServerAccount, let sync = self.sync else { return true }
                 return await sync.hasEverything
             }
         )

@@ -269,6 +269,27 @@ struct NutritionModelTests {
         #expect(!model.isToday && model.summary.calories == 700, "a day somebody opened stays open")
     }
 
+    /// The plan of the last fast is offered for the next one; one that ended within the hour was a slip of the finger.
+    @Test func theNextFastStartsFromThePlanOfTheLast() async throws {
+        let clock = TestClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let store = try DataStore.inMemory()
+        let model = NutritionModel(
+            userId: user, repository: SwiftDataNutritionRepository(modelContainer: store),
+            diary: SwiftDataDiaryRepository(modelContainer: store), calendar: calendar, now: { clock.now }
+        ) { nil }
+        await model.load()
+        #expect(model.usualFast.label == "16:8" && model.finishedFasts.isEmpty)
+        #expect(await model.startFast(hours: 14, label: "14:10"))
+        #expect(await model.startFast(hours: 18, label: "18:6") == false, "one at a time")
+        clock.now += 14 * 3_600
+        await model.endFast()
+        #expect(model.activeFast == nil && model.finishedFasts.count == 1 && model.usualFast.hours == 14)
+        #expect(await model.startFast(hours: 20, label: "20:4"))
+        clock.now += 60
+        await model.endFast()
+        #expect(model.activeFast == nil && model.finishedFasts.count == 1)
+    }
+
     @Test func foodSavedForAnotherDayJumpsToThatDay() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let model = try make(now: now)

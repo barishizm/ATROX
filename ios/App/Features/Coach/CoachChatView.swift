@@ -632,7 +632,7 @@ struct CoachChatView: View {
                 if let routineId {
                     Button {
                         model.banner = nil
-                        container.requestedRoutine = routineId
+                        container.requestedWorkoutPage = .routine(id: routineId)
                     } label: {
                         Text("coach.banner.open").frame(minHeight: HitTarget.minimum).contentShape(.rect)
                     }

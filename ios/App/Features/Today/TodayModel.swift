@@ -60,9 +60,14 @@ final class TodayModel {
     /// Day numbers (`ScoreCalculator.dayNumber`) with at least one finished workout (the week strip).
     private(set) var trainedDays: Set<Int> = []
 
+    /// Working sets of the last eight Monday-to-Sunday weeks, oldest first; empty until they were read.
+    private(set) var weeklySets: [Int] = []
+
     /// Which muscles still rest, and what every exercise trains.
     private(set) var recovery: RecoveryReport = .empty
     @ObservationIgnored private var roles: [String: MuscleRoles] = [:]
+
+    private static let weeksOfSets = 8
 
     let context: HistoryContext
     @ObservationIgnored private let center: ScoreCenter
@@ -119,14 +124,21 @@ final class TodayModel {
         plan = await resolvePlan()
         isLoading = false
         whenShown()
-        // After the card is shown: nothing on screen waits for it.
-        if let insights { _ = await insights.refresh(userId: context.userId) }
+        // After the card is shown: nothing on screen waits for it. The widgets need none of it.
+        guard let insights else { return }
+        if loaded.finishedWorkouts > 0 { weeklySets = await stats.calendarWeekSets(userId: context.userId, weeks: Self.weeksOfSets) }
+        _ = await insights.refresh(userId: context.userId)
         await publishOverall(weekly: loaded.workoutsThisWeek)
     }
 
     /// Whether the muscles of a day are ready, for the note under it.
     func recovery(for day: RoutineDaySnapshot, in routines: [RoutineSnapshot], now: Date = Date()) -> DayRecovery? {
         DayRecovery.make(for: day, in: routines, report: recovery, roles: roles, now: now)
+    }
+
+    /// What went well lately, for the summary on the Workout page.
+    var highlights: [TodayHighlight] {
+        facts.map { TodayHighlight.make(facts: $0, names: names, unit: context.unit, locale: context.locale) } ?? []
     }
 
     /// Sends the overall score once per change; the server decides whether the user shares it and whether it is plausible.

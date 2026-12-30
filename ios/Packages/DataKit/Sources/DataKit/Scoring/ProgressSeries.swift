@@ -299,7 +299,7 @@ public struct WeekVolume: Sendable, Equatable, Identifiable {
     public var date: Date
     /// Completed working sets (each counted once).
     public var totalSets: Int
-    /// Weighted sets (primary 1, secondary 0.5) per muscle group.
+    /// Sets per muscle group, see `VolumeSeries.groups`.
     public var buckets: [VolumeBucket: Double]
     public var id: Int { endDay }
 }
@@ -314,12 +314,25 @@ public enum VolumeSeries {
             let last = endDay - 7 * (weeks - 1 - week)
             let range = (last - 6)...last
             let total = entries.filter { range.contains($0.day) }.reduce(0) { $0 + max(0, $1.sets) }
-            var buckets: [VolumeBucket: Double] = [:]
-            for (muscle, value) in MuscleVolume.sets(entries, roles: roles, days: range) {
-                if let bucket = VolumeBucket.bucket(for: muscle) { buckets[bucket, default: 0] += value }
-            }
-            return WeekVolume(endDay: last, date: ScoreCalculator.date(ofDay: last, calendar: calendar), totalSets: total, buckets: buckets)
+            return WeekVolume(
+                endDay: last, date: ScoreCalculator.date(ofDay: last, calendar: calendar), totalSets: total,
+                buckets: groups(entries, roles: roles, days: range)
+            )
         }
+    }
+
+    /// Sets per muscle group. A set counts once for each group it trains, by its strongest part in it: 1 as a primary muscle, 0.5 as
+    /// a secondary one. Added up muscle by muscle, two sets of squats would read as five for the legs.
+    static func groups(_ entries: [VolumeEntry], roles: [String: MuscleRoles], days: ClosedRange<Int>) -> [VolumeBucket: Double] {
+        var out: [VolumeBucket: Double] = [:]
+        for entry in entries where days.contains(entry.day) && entry.sets > 0 {
+            var share: [VolumeBucket: Double] = [:]
+            for (muscle, weight) in roles[entry.exerciseId]?.weights ?? [:] {
+                if let bucket = VolumeBucket.bucket(for: muscle) { share[bucket] = max(share[bucket] ?? 0, weight) }
+            }
+            for (bucket, weight) in share { out[bucket, default: 0] += weight * Double(entry.sets) }
+        }
+        return out
     }
 
     /// Change of the newest window against the one before it (percent); nil when there is nothing to compare.

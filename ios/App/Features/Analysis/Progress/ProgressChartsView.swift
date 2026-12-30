@@ -8,14 +8,19 @@ import SwiftUI
 /// chart. Each card leads with its number; scrubbing a chart moves that number to the point under the finger.
 struct ProgressChartsView: View {
     let model: ProgressModel
+    var onAddWeight: @MainActor () -> Void = {}
+    @Environment(AppContainer.self) private var container
 
     var body: some View {
+        if model.hasData || model.isLoading { charts } else { empty }
+    }
+
+    private var charts: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             TextTabs(
                 items: ChartRange.allCases, selection: Binding(get: { model.range }, set: { model.range = $0 }),
                 title: { LocalizedStringKey.dynamic("progress.range.\($0.rawValue)") }
             ) { "progress-range-\($0.rawValue)" }
-                .padding(.horizontal, Spacing.xs)
                 .accessibilityLabel(Text("progress.range"))
                 .accessibilityIdentifier("progress-range-picker")
             if model.hasData {
@@ -31,19 +36,37 @@ struct ProgressChartsView: View {
                 VolumeCard(model: model)
                 FrequencyCard(model: model)
                 BodyweightCard(model: model)
-            } else if model.isLoading {
+            } else {
                 // Not "log a few workouts" to someone whose workouts are still being read.
                 LoadingState().frame(minHeight: 240)
-            } else {
-                Card {
-                    HStack(alignment: .top, spacing: Spacing.sm) {
-                        Image(systemName: "chart.xyaxis.line").foregroundStyle(DSColor.accent).accessibilityHidden(true)
-                        Text(emptyMessage).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .accessibilityIdentifier("progress-empty")
             }
+        }
+    }
+
+    /// Without a workout there is no range to choose either.
+    private var empty: some View {
+        PageOutline(
+            message: emptyMessage, title: "progress.outline.title",
+            rows: [
+                .init(symbol: "chart.line.uptrend.xyaxis", title: "progress.e1rm.title", note: "progress.outline.e1rm"),
+                .init(symbol: "gauge.with.dots.needle.67percent", title: "progress.score.title", note: "progress.outline.score"),
+                .init(symbol: "chart.bar.fill", title: "progress.volume.title", note: "progress.outline.volume"),
+                .init(symbol: "calendar", title: "progress.frequency.title", note: "progress.outline.calendar"),
+            ],
+            action: emptyAction
+        )
+        .accessibilityIdentifier("progress-empty")
+    }
+
+    private var emptyAction: PageOutline.Action? {
+        switch model.unavailable {
+        case nil:
+            .init(title: "insight.action.start_workout", identifier: "progress-start") {
+                Haptics.play(.light)
+                container.requestedTab = .workout
+            }
+        case .noBodyweight: .init(title: "body.weight.add", identifier: "progress-add-weight", perform: onAddWeight)
+        case .noModel, .noProfile: nil
         }
     }
 
@@ -253,6 +276,10 @@ private struct ScoreSeriesCard: View {
             }
             if model.scorePoints.count >= 2 {
                 chart
+            } else if let only = model.scorePoints.last {
+                // One score is no curve yet: where it stands.
+                MiniRange(only.score, usual: LevelProgress.band(ScoreLevel(score: only.score)), scale: 0...100)
+                AnalysisEmptyText(key: "progress.score.empty")
             } else {
                 AnalysisEmptyText(key: "progress.score.empty")
             }

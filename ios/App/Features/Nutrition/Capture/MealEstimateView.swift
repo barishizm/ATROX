@@ -353,7 +353,7 @@ private struct CorrectionSheet: View {
             if let remaining = model.remaining {
                 Text("nutrition.estimate.correct.cost \(remaining)").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
-            PrimaryButton("nutrition.estimate.correct.send", systemImage: "sparkles") {
+            PrimaryButton("nutrition.estimate.correct.send") {
                 dismiss()
                 onSend()
             }

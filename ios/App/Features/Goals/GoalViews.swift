@@ -3,7 +3,8 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The goals on the Today page: a card for each, or one line that invites to set the first.
+/// The goals on the Today page: a card for each, or one line that invites to set the first. It brings the gap above it, so
+/// nothing is left of it while there is nothing to show.
 struct GoalsSection: View {
     private struct Edited: Identifiable {
         /// nil: a new goal, the lift is chosen in the sheet.
@@ -29,11 +30,11 @@ struct GoalsSection: View {
                         }
                     }
                 }
+                .padding(.top, Spacing.lg)
                 .dsAnimation(DSMotion.move, value: model.rows)
                 .sheet(item: $edited) { item in LiftGoalSheet(model: model, exerciseId: item.exerciseId) }
             }
         }
-        .padding(.bottom, isShown ? 0 : -Spacing.lg)  // takes back the page's spacing while empty
         // Even while there is nothing to show: the first score brings the invitation.
         .onChange(of: model?.overview) { Task { await model?.load() } }
         // Set on an exercise's page or reached in a workout.

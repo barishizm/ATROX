@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Testing
 
@@ -43,17 +44,29 @@ import Testing
         #expect(scores?.lines.contains("Bench Press: +3") == true)
     }
 
-    @Test func emptyWeekShowsOnlyAGentleRestart() {
-        let cards = WeeklySummaryPresenter.cards(for: summary(workouts: 0, records: 0), names: names, locale: tr, insight: nil)
-        #expect(cards.map(\.kind) == [.restart])
-        #expect(cards[0].title == "Yeniden başla")
+    @Test func anEmptyWeekHasNoCardsToLeafThrough() {
+        #expect(WeeklySummaryPresenter.cards(for: summary(workouts: 0, records: 0), names: names, locale: tr, insight: nil).isEmpty)
     }
 
-    @Test func someoneWhoNeverTrainedIsNotToldToStartAgain() {
-        let cards = WeeklySummaryPresenter.cards(
-            for: summary(workouts: 0, records: 0), names: names, locale: tr, insight: nil, hasTrained: false)
-        #expect(cards.map(\.kind) == [.restart])
-        #expect(cards[0].title == "İlk antrenmanın")
+    @Test func everyExerciseHasOneRecordAndADeletedOneNone() {
+        var week = summary(records: 0)
+        week.records = [
+            RecordHighlight(exerciseId: "bench", kind: .e1rm, value: 116, date: week.period.start),
+            RecordHighlight(exerciseId: "bench", kind: .weight, value: 100, date: week.period.start, lift: .init(weightKg: 100, reps: 5)),
+            RecordHighlight(exerciseId: "gone", kind: .weight, value: 60, date: week.period.start),
+        ]
+        let rows = WeeklySummaryPresenter.records(week, names: names, unit: .kilograms, locale: en)
+        #expect(rows.map(\.name) == ["Bench Press"] && rows.first?.kind == .weight)
+        #expect(rows.first?.value == "100 kg" && rows.first?.detail == "× 5")
+    }
+
+    @Test func theMostTrainedGroupLeadsAndTheMissedOnesCloseTheList() {
+        var week = summary()
+        week.groupSets = [.legs: 4, .chest: 12.5]
+        let rows = WeeklySummaryPresenter.groups(week, locale: en)
+        #expect(rows.count == VolumeBucket.allCases.count)
+        #expect(rows.prefix(2).map(\.label) == ["Chest", "Legs"] && rows.first?.text == "12.5")
+        #expect(rows.dropFirst(2).allSatisfy { $0.value == 0 && !$0.isMain })
     }
 
     @Test func theCoachCardAppearsOnlyWhileLoadingOrWithAComment() {
@@ -61,8 +74,6 @@ import Testing
         #expect(loading.last?.kind == .coach && loading.last?.isLoading == true && loading.last?.lines.isEmpty == true)
         let ready = WeeklySummaryPresenter.cards(for: summary(), names: names, locale: en, insight: nil, coach: .text("Solid week."))
         #expect(ready.last?.kind == .coach && ready.last?.lines == ["Solid week."] && ready.last?.isLoading == false)
-        let restart = WeeklySummaryPresenter.cards(for: summary(workouts: 0, records: 0), names: names, locale: en, insight: nil, coach: .text("Welcome back."))
-        #expect(restart.map(\.kind) == [.restart, .coach])
     }
 
     @Test func notificationTextFollowsTheWeek() {

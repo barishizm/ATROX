@@ -2,8 +2,8 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// A recipe tile: the photo with time and cuisine on it, then the name, calories and protein per serving.
-/// `featured` is the taller "For you" card, with the text over the photo.
+/// A recipe as its photograph, like the meals of the diary: the time on top, name, calories and protein per serving on the dark lower
+/// part. `featured` is the wider "For you" card, which also says when it is eaten and how hard it is.
 struct RecipeCard: View {
     let recipe: Recipe
     var featured = false
@@ -12,61 +12,44 @@ struct RecipeCard: View {
     private var name: String { recipe.text(language: locale.recipeLanguage).name }
 
     var body: some View {
-        Group {
-            if featured { featuredBody } else { tileBody }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: Radius.lg))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("recipe-card-\(recipe.id)")
-    }
-
-    private var tileBody: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            RecipePhoto(recipe: recipe, name: name)
-                .aspectRatio(4 / 3, contentMode: .fit)
-                .overlay(alignment: .topLeading) { timeBadge.padding(Spacing.xs + 2) }
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(verbatim: name)
-                    .font(DSFont.headline)
-                    .foregroundStyle(DSColor.textPrimary)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-                stats(color: DSColor.textSecondary)
-            }
-            .padding(.horizontal, Spacing.xs)
-            .padding(.bottom, Spacing.xxs)
-        }
-        .padding(Spacing.sm)
-        .dsSurface(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-    }
-
-    private var featuredBody: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
         RecipePhoto(recipe: recipe, name: name, cornerRadius: Radius.lg)
             .aspectRatio(4 / 5, contentMode: .fit)
             .overlay {
-                LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0.3), .init(color: .black.opacity(0.55), location: 0.62), .init(color: .black.opacity(0.9), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .clipShape(shape)
             }
             .overlay(alignment: .topLeading) { timeBadge.padding(Spacing.sm) }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.xs) {
-                        Text(recipe.course.titleKey)
-                        Text(verbatim: "·")
-                        Text(recipe.difficulty.titleKey)
-                    }
-                    .font(DSFont.footnote)
-                    .foregroundStyle(.white.opacity(0.75))
-                    Text(verbatim: name)
-                        .font(DSFont.headline)
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    stats(color: .white.opacity(0.85))
+            .overlay(alignment: .bottomLeading) { words.padding(featured ? Spacing.md : Spacing.sm + 4) }
+            .overlay(shape.strokeBorder(.white.opacity(0.08), lineWidth: 1))
+            .contentShape(shape)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("recipe-card-\(recipe.id)")
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if featured {
+                HStack(spacing: Spacing.xs) {
+                    Text(recipe.course.titleKey)
+                    Text(verbatim: "·")
+                    Text(recipe.difficulty.titleKey)
                 }
-                .padding(Spacing.md)
+                .font(DSFont.footnote)
+                .foregroundStyle(.white.opacity(0.75))
             }
-            .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
+            Text(verbatim: name)
+                .font(DSFont.headline)
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            stats
+        }
     }
 
     /// Cooking time on a dark pill, readable on any photo.
@@ -81,10 +64,10 @@ struct RecipeCard: View {
             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
     }
 
-    private func stats(color: Color) -> some View {
+    private var stats: some View {
         HStack(spacing: Spacing.sm) {
             Label("nutrition.recipes.kcal \(recipe.perServing.kcal)", systemImage: "flame.fill")
-                .labelStyle(TintedIconLabelStyle(tint: DSColor.textSecondary))
+                .labelStyle(TintedIconLabelStyle(tint: .white.opacity(0.7)))
             let protein = Int(recipe.perServing.proteinG.rounded())
             ViewThatFits(in: .horizontal) {
                 Label("nutrition.recipes.protein \(protein)", systemImage: "bolt.fill")
@@ -96,10 +79,10 @@ struct RecipeCard: View {
                 }
                     .accessibilityLabel("nutrition.recipes.protein \(protein)")
             }
-            .labelStyle(TintedIconLabelStyle(tint: DSColor.accent))
+            .labelStyle(TintedIconLabelStyle(tint: .white.opacity(0.7)))
         }
         .font(DSFont.footnote.weight(.semibold))
-        .foregroundStyle(color)
+        .foregroundStyle(.white.opacity(0.85))
         .lineLimit(1)
         .minimumScaleFactor(0.75)
     }

@@ -105,9 +105,11 @@ struct RecipesView: View {
     private var kitchenCard: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Label("nutrition.recipes.quiz.title", systemImage: "sparkles")
-                    .font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Text("nutrition.recipes.quiz.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("nutrition.recipes.quiz.title").font(DSFont.title).foregroundStyle(DSColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("nutrition.recipes.quiz.message").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                }
                 SecondaryButton("nutrition.recipes.quiz.action", systemImage: "frying.pan") { onKitchen() }
                     .accessibilityIdentifier("recipes-kitchen")
             }

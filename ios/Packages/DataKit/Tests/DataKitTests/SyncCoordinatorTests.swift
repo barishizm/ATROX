@@ -270,6 +270,22 @@ struct SyncCoordinatorTests {
 @MainActor
 @Suite("Session end before sync ran")
 struct SessionEndWithoutEngineTests {
+    /// "Pretend signed in": the server does not know this user, so nothing is tried, nothing fails and nothing is missing.
+    @Test func aUserTheServerDoesNotKnowNeverFailsToSync() async throws {
+        let container = try DataStore.inMemory()
+        let context = ModelContext(container)
+        context.insert(measurement(80, on: Date(), now: Date()))
+        try context.save()
+        let coordinator = SyncCoordinator(modelContainer: container, metadata: SyncMetadataStore()) { _ in nil }
+        await coordinator.activate(userId: testUser)
+        coordinator.request(.manual)
+        coordinator.noteLocalChange()
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.phase == .idle && coordinator.passCount == 0 && !coordinator.isAvailable)
+        #expect(await coordinator.hasEverything)
+        #expect(await coordinator.unsyncedCount() == 1, "signing out would lose it, and has to say so")
+    }
+
     /// A session refused by the server right after the app opened on it: nothing was sent yet, so nothing may go.
     @Test func rowsStayWhenSyncNeverStarted() async throws {
         let container = try DataStore.inMemory()

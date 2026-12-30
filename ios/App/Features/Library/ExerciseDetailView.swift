@@ -15,11 +15,10 @@ struct ExerciseDetailView: View {
     @State private var deleteFailed = false
     @State private var unavailable = false
     @State private var history: ExerciseHistoryModel?
-    @State private var scoreText: String?
+    @State private var score: Double?
     /// Status and navigation bar: the picture starts behind them.
     @State private var topInset: CGFloat = 0
     @State private var isUnderBars = true
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isWide) private var isWide
     /// On wide windows the picture keeps to the column and the bar's buttons stand beside it.
     private var hasPhotoBehindBars: Bool { isUnderBars && !isWide }
@@ -176,9 +175,11 @@ struct ExerciseDetailView: View {
                     AnatomyFigureView(intensities: MuscleIntensities.exercise(primary: primary, secondary: secondary))
                         .frame(maxWidth: .infinity)
                         .frame(height: 320)
-                    legend("exercise.detail.muscles.primary", muscles: primary, tint: DSColor.accent)
-                    if !secondary.isEmpty {
-                        legend("exercise.detail.muscles.secondary", muscles: secondary, tint: DSColor.accent.opacity(0.45))
+                    AdaptiveRow(alignment: .top, spacing: Spacing.md) {
+                        legend("exercise.detail.muscles.primary", muscles: primary, tint: DSColor.accent)
+                        if !secondary.isEmpty {
+                            legend("exercise.detail.muscles.secondary", muscles: secondary, tint: DSColor.accent.opacity(0.45))
+                        }
                     }
                 }
             }
@@ -192,8 +193,10 @@ struct ExerciseDetailView: View {
                 Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
                 Text(verbatim: muscles.map { $0.localizedName(locale: locale) }.joined(separator: ", "))
                     .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -224,51 +227,19 @@ struct ExerciseDetailView: View {
         }
     }
 
-    /// The user's own numbers for this exercise from the workout history (P042); the score arrives with phase 6.
+    /// The user's own numbers for this exercise from the workout history (P042) and their score; the way to log the first set
+    /// where there are none.
     private var yourDataSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             WorkoutSectionTitle("exercise.detail.yourData")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: Spacing.sm) {
-                stat("exercise.detail.score", scoreText)
-                stat("exercise.detail.bestSet", history?.heaviestText)
-                if history?.progress.isBodyweightOnly == true {
-                    stat("exprogress.tab.totalReps", history.map { "\($0.progress.points.reduce(0) { $0 + $1.totalReps })" })
-                } else {
-                    stat("exercise.detail.e1rm", history?.bestE1rmText)
-                }
-                stat("exercise.detail.lastPerformed", history?.progress.lastDate.map { $0.formatted(.dateTime.day().month(.abbreviated)) })
-            }
-            NavigationLink {
-                ExerciseScoreView(exerciseID: exerciseID)
-            } label: {
-                WorkoutQuietLabel(title: "scorescreen.open", systemImage: "gauge.with.dots.needle.67percent")
-            }
-            .buttonStyle(.dsGlass(.clear))
-            .accessibilityIdentifier("open-exercise-score")
-            if history?.isEmpty == false {
-                WorkoutLink(route: .exerciseHistory(id: exerciseID)) {
-                    WorkoutQuietLabel(title: "exercisehistory.open", systemImage: "chart.xyaxis.line")
-                }
-                .buttonStyle(.dsGlass(.clear))
-                .accessibilityIdentifier("open-exercise-history")
+            if let history, !history.isEmpty {
+                ExerciseFigures(exerciseID: exerciseID, history: history, score: score)
             } else {
                 Text("exercise.detail.yourData.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                 AddSetButton(exerciseID: exerciseID)
             }
         }
         .screenIdentifier("exercise-your-data")
-    }
-
-    private func stat(_ title: LocalizedStringKey, _ value: String?) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(verbatim: value ?? "—").font(DSFont.numericLarge)
-                    .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func scoreNote(_ note: ScoreNote) -> some View {
@@ -308,8 +279,8 @@ struct ExerciseDetailView: View {
             await data.load()
             history = data
         }
-        model = created
         await loadScore()
+        model = created
     }
 
     /// A set logged elsewhere while the page stayed open behind it.
@@ -330,7 +301,7 @@ struct ExerciseDetailView: View {
         guard let service = container.scoreService, let user = await container.currentUser() else { return }
         let group = await service.preferredPopulation(userId: user.id)
         let evaluation = await service.evaluation(userId: user.id, exerciseId: exerciseID, population: group)
-        scoreText = evaluation.map { Int($0.score.score.rounded()).formatted() }
+        score = evaluation?.score.score
     }
 }
 

@@ -363,8 +363,8 @@ final class NutritionUITests: XCTestCase {
         let start = app.buttons["nutrition-fasting-start"]
         XCTAssertTrue(app.buttons["nutrition-add-breakfast"].waitForExistence(timeout: 30))
         swipeUp(to: start, in: app)
-        start.tap()
         app.buttons["fast-plan-16:8"].tap()
+        start.tap()
         let end = app.buttons["nutrition-fasting-end"]
         XCTAssertTrue(end.waitForExistence(timeout: 5))
         swipeUp(to: end, in: app)

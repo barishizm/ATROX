@@ -61,6 +61,12 @@ struct LevelProgress: Equatable, Sendable {
         }
     }
 
+    /// From where the level begins to where the next one does.
+    static func band(_ level: ScoreLevel) -> ClosedRange<Double> {
+        let next = ScoreLevel(rawValue: level.rawValue + 1)
+        return lowerBound(level)...(next.map(lowerBound) ?? 100)
+    }
+
     init(score: Double) {
         let score = score.isFinite ? min(max(score, 0), 100) : 0
         level = ScoreLevel(score: score)

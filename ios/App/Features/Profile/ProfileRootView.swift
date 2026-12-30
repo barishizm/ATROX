@@ -3,9 +3,9 @@ import DesignSystem
 import StrengthKit
 import SwiftUI
 
-/// The Profile tab: who I am (picture ringed by my strength level, name, followers), what I have done (streak, score,
-/// workouts, this week) and what I am climbing towards (milestones). With social on, the sections others see follow;
-/// with it off, an invitation to join. Settings and finding people sit in the header capsule.
+/// The Profile tab: who I am (picture ringed by my strength level, name, followers), the days I trained and logged food, and what
+/// I am climbing towards (milestones). With social on, the sections others see follow; with it
+/// off, an invitation to join. Settings and finding people sit in the header capsule.
 ///
 /// Same world as the Workout and Analysis tabs: black ground, flat surfaces, numbers first.
 struct ProfileRootView: View {
@@ -15,7 +15,8 @@ struct ProfileRootView: View {
     @State private var social: SocialModel?
     /// Streak, workout count and the overall score, read the same way the widgets read them (nothing is published).
     @State private var stats: TodayModel?
-    /// The numbers are known, or took so long that the rest of the page should not wait for them.
+    @State private var days: ActiveDays?
+    /// The numbers are known. The name and the picture do not wait for them; everything below comes whole.
     @State private var isReady = false
     @State private var showsForm = false
     @State private var milestone: MilestoneLadderKind?
@@ -23,15 +24,20 @@ struct ProfileRootView: View {
     @State private var headerBottom: CGFloat = 0
     @State private var isScrolled = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isTabSelected) private var isTabSelected
 
     var body: some View {
-        Group { if isReady { page } else { LoadingState() } }
+        page
             .workoutScreen()
             .toolbar(.hidden, for: .navigationBar)
             .task { await prepare() }
             // The score is worked out a moment after the page first asks for it, and after every change.
             .task(id: StatsReload(data: container.dataRevision, score: stats?.latestScore)) { await loadStats() }
+            // Food is logged in another tab, while this one stays in memory.
+            .task(id: isTabSelected) { if isTabSelected, days != nil { days = await container.activeDays() } }
             .onAppear { if let social { Task { await social.load() } } }
+            // What stood in the way of the sync stood in the way of the social profile too.
+            .onChange(of: container.sync?.lastSyncedAt) { if social?.phase == .failed { Task { await social?.load() } } }
             .sheet(isPresented: $showsForm) {
                 if let social { NavigationStack { SocialProfileForm(model: social, isNew: false) } }
             }
@@ -44,19 +50,19 @@ struct ProfileRootView: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 PhotoHero(art: .locker, topInset: headerBottom, opening: Spacing.lg, hasPinnedHeader: true) { hero }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                if let sync = container.sync, sync.isAvailable,
-                   SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
-                    SyncStatusCard(sync: sync)
-                }
-                actions
-                ProgressCard()
-                statistics
-                milestones
-                if let social, isSocialOn { socialBlock(social) }
-                more
+                    notices
+                    actions
+                    ProgressCard()
+                    if let days, days.firstWeek != nil { ProfileDays(days: days) }
+                    milestones
+                    if let social, isSocialOn { socialBlock(social) }
+                    if !container.isGuest, let social, social.phase == .off { SocialJoinCard(model: social) }
+                    more
                 }
                 .padding(.horizontal, Spacing.md)
                 .profileColumn()
+                .opacity(isReady ? 1 : 0)
+                .dsAnimation(DSMotion.state, value: isReady)
             }
             .padding(.bottom, Spacing.xl)
         }
@@ -84,21 +90,22 @@ struct ProfileRootView: View {
     }
 
     private func loadStats() async {
-        if let stats { return await stats.load() }
-        let limit = Task {
-            try? await Task.sleep(for: .milliseconds(800))
-            isReady = true
+        defer { isReady = true }
+        async let year = container.activeDays()
+        if let stats {
+            await stats.load()
+        } else {
+            let made = await container.makeTodayModel(forWidgets: true)
+            await made?.load()
+            stats = made
         }
-        defer { limit.cancel(); isReady = true }
-        let made = await container.makeTodayModel(forWidgets: true)
-        await made?.load()
-        stats = made
+        days = await year
     }
 
     private func reload() async {
         await model.load()
         await social?.load()
-        await stats?.load()
+        await loadStats()
     }
 
     // MARK: Header
@@ -195,6 +202,18 @@ struct ProfileRootView: View {
         .lineLimit(1).minimumScaleFactor(0.8)
     }
 
+    /// What went wrong, in one card: without a connection the social profile fails along with the sync, which says it all.
+    @ViewBuilder private var notices: some View {
+        if let sync = container.sync, sync.isAvailable, SyncStatusPresenter.needsAttention(phase: sync.phase, failedRows: sync.failedCount) {
+            SyncStatusCard(sync: sync)
+        } else if !container.isGuest, let social, social.phase == .failed {
+            ProfileNotice(systemImage: "person.2.slash", tint: DSColor.warning, title: Text("social.profile.failed")) {
+                Button("common.retry") { Task { await social.load() } }.buttonStyle(.dsGlass(.clear, size: .compact))
+            }
+            .accessibilityIdentifier("profile-social-failed")
+        }
+    }
+
     @ViewBuilder private var actions: some View {
         if container.isGuest {
             GuestAccountCard()
@@ -209,90 +228,7 @@ struct ProfileRootView: View {
                 .buttonStyle(.dsGlass(.clear))
                 .accessibilityIdentifier("profile-invite")
             }
-        } else if let social {
-            switch social.phase {
-            case .off: SocialJoinCard(model: social)
-            case .loading: ProgressView().frame(maxWidth: .infinity)
-            case .failed:
-                HStack(spacing: Spacing.sm) {
-                    Text("social.profile.failed").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                    Spacer(minLength: 0)
-                    Button("common.retry") { Task { await social.load() } }
-                        .font(DSFont.subheadline.weight(.semibold)).tint(DSColor.accent).frame(minHeight: HitTarget.minimum)
-                }
-                .accessibilityElement(children: .contain).accessibilityIdentifier("profile-social-failed")
-            case .on: EmptyView()
-            }
         }
-    }
-
-    // MARK: Statistics
-
-    private var statistics: some View {
-        let facts = stats?.facts
-        let streak = facts?.streakWeeks ?? 0
-        return VStack(alignment: .leading, spacing: Spacing.sm) {
-            WorkoutSectionTitle("profile.stats.title")
-            Grid(horizontalSpacing: Spacing.sm + 4, verticalSpacing: Spacing.sm + 4) {
-                GridRow {
-                    tileButton(open: { milestone = MilestoneLadderKind(kind: .streak, value: streak) }) {
-                        ProfileStatTile(
-                            value: streak.formatted(.number.locale(locale)), label: Text("profile.stat.streak"),
-                            icon: "calendar", iconTint: DSColor.highlight
-                        )
-                    }
-                    .accessibilityIdentifier("profile-stat-streak")
-                    tileButton(open: { container.requestedTab = .analysis }) {
-                        // Read out as "no score yet" instead of a dash.
-                        if stats?.overall == nil {
-                            scoreTile
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("profile.stat.score")
-                                .accessibilityValue("muscles.noScore")
-                        } else { scoreTile }
-                    }
-                        .accessibilityIdentifier("profile-stat-score")
-                }
-                GridRow {
-                    tileButton(open: { milestone = MilestoneLadderKind(kind: .workouts, value: facts?.finishedWorkouts ?? 0) }) {
-                        ProfileStatTile(
-                            value: (facts?.finishedWorkouts ?? 0).formatted(.number.locale(locale)),
-                            label: Text("profile.stat.workouts")
-                        )
-                    }
-                    .accessibilityIdentifier("profile-stat-workouts")
-                    tileButton(open: { container.requestedTab = .workout }) { weekTile(facts) }
-                        .accessibilityIdentifier("profile-stat-week")
-                }
-            }
-        }
-    }
-
-    private var scoreTile: some View {
-        let overall = stats?.overall
-        let tint = overall.map { DSColor.level(ScoreLevel(score: $0.score)) } ?? DSColor.textPrimary
-        let value = overall.map { "\(Int($0.score.rounded()))" } ?? "—"
-        let label: Text = overall.map { Text(verbatim: ScoreLevel(score: $0.score).localizedName(locale: locale)) } ?? Text("profile.stat.score")
-        return ProfileStatTile(value: value, label: label, tint: tint, icon: "bolt.fill", iconTint: overall == nil ? DSColor.accent : tint)
-    }
-
-    /// A stat tile is a way in: the streak and workout counts open their ladders, the score opens Analysis and the
-    /// week opens Workout.
-    private func tileButton<Tile: View>(open: @escaping () -> Void, @ViewBuilder tile: () -> Tile) -> some View {
-        Button {
-            Haptics.play(.selection)
-            open()
-        } label: { tile() }
-        .buttonStyle(PressScaleStyle())
-    }
-
-    private func weekTile(_ facts: DashboardFacts?) -> some View {
-        let done = facts?.workoutsThisWeek ?? 0
-        let goal = max(facts?.goal ?? 1, 1)
-        return ProfileStatTile(
-            value: "\(done)/\(goal)", label: Text("profile.stat.week"), tint: done >= goal ? DSColor.success : DSColor.textPrimary,
-            icon: "target", iconTint: DSColor.success, fraction: Double(done) / Double(goal)
-        )
     }
 
     // MARK: Milestones

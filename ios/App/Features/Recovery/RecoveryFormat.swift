@@ -32,6 +32,16 @@ enum RecoveryFormat {
         return "\(hour.formatted(weekday)) \(clock)"
     }
 
+    /// "Today", "Yesterday", "3 days ago": by the days of the calendar, not by hours.
+    static func daysAgo(_ date: Date, now: Date, locale: Locale, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        formatter.dateTimeStyle = days < 2 ? .named : .numeric
+        formatter.formattingContext = .beginningOfSentence
+        return formatter.localizedString(from: DateComponents(day: -days))
+    }
+
     static func roundedUp(_ date: Date, calendar: Calendar = .current) -> Date {
         guard let hour = calendar.dateInterval(of: .hour, for: date) else { return date }
         return date > hour.start ? hour.end : hour.start

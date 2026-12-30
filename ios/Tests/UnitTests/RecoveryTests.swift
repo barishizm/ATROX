@@ -46,6 +46,15 @@ import Testing
         #expect(text(11.5, english).hasPrefix("Tomorrow"))
     }
 
+    /// Counted in days of the calendar: noon today is one day after eleven last night.
+    @Test func theLastWorkoutIsSoManyDaysAgo() {
+        func text(_ hours: Double, _ locale: Locale) -> String {
+            RecoveryFormat.daysAgo(now.addingTimeInterval(-hours * 3600), now: now, locale: locale, calendar: calendar)
+        }
+        #expect([2, 13, 40, 24 * 9].map { text($0, turkish) } == ["Bugün", "Dün", "2 gün önce", "9 gün önce"])
+        #expect([2, 13, 40, 24 * 9].map { text($0, english) } == ["Today", "Yesterday", "2 days ago", "9 days ago"])
+    }
+
     // MARK: Figure
 
     @Test func onlyRestingMusclesAreLitAndTheMostTiredBrightest() throws {

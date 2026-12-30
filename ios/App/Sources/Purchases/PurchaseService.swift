@@ -120,6 +120,9 @@ final class PurchaseService {
             hasPendingPurchase = false
             await submitToServer()
             await refresh()
+            #if DEBUG
+            entitlements.debugHidesPro = false
+            #endif
         case .pending: hasPendingPurchase = true
         case .cancelled: break
         }

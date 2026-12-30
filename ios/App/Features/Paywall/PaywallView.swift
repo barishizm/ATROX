@@ -2,37 +2,54 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The subscription paywall (P091): value proposition, plan choice, clear renewal terms, Restore, Terms and Privacy.
-/// `feature` is the locked thing that brought the user here; it only changes the headline.
+/// The page of ATROX Pro (P091): four things it adds, two plans and one key that opens Apple's own payment sheet. It stands
+/// still, the figure takes the room the words leave, and it is dark in both appearances, for the light on the figure.
+/// `feature` is the locked thing that brought the user here: the line under the name is about it, and it stands first below.
 struct PaywallView: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     var feature: ProFeature?
+    /// A sheet ends below the clock, which then stands on the page behind it.
+    var isSheet = false
     @Environment(AppContainer.self) private var container
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: PaywallModel?
     @State private var showsAccountSheet = false
-    /// Status and navigation bar: the photograph starts behind them.
+    /// The key comes up out of its bed once the page has opened.
+    @State private var isKeyUp = false
+    @State private var celebration = 0
+    /// Status and navigation bar: the stage begins behind them.
     @State private var topInset: CGFloat = 0
 
     var body: some View {
         Group {
-            if let model {
-                content(model)
-            } else {
-                LoadingState()
-            }
+            if let model { page(model) } else { LoadingState() }
         }
-        .background(DSColor.background)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay { ConfettiBurst(trigger: celebration).ignoresSafeArea() }
+        .background(DSColor.nightGround.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .barsOnPhoto(!isSheet)
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
         .navigationTitle("paywall.main.title")
         .toolbar(removing: .title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
         .task {
             if model == nil {
                 model = PaywallModel(purchases: container.purchases)
                 AppAnalytics.shared.send(.paywallViewed(source: Self.analyticsSource(feature)))
             }
             await model?.load()
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(450))
+            isKeyUp = true
+        }
+        .onChange(of: container.purchases.isPro) { _, isPro in
+            guard isPro else { return }
+            celebration += 1
+            Haptics.play(HapticMoment.goal)
         }
         .screenIdentifier("paywall")
     }
@@ -47,65 +64,80 @@ struct PaywallView: View {
         }
     }
 
-    /// Price, plans and the button stay on screen while what Pro does scrolls behind them. At the accessibility text
-    /// sizes the plans would cover everything, so they join the page and only the button stays.
-    private func content(_ model: PaywallModel) -> some View {
-        let plansScroll = typeSize.isAccessibilitySize
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                PhotoHero(art: feature == .foodAnalysisUnlimited ? .meal : .deadlift, topInset: topInset, opening: 150, column: 528) { header }
-                VStack(alignment: .leading, spacing: Spacing.lg) {
+    // MARK: Layout
+
+    /// All of it on one screen. Only where the reader's text is too large for that does it scroll, and then the key stays put.
+    private func page(_ model: PaywallModel) -> some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 0) {
+                // What a phone the size of an iPhone SE has left for it.
+                stage(model).frame(minHeight: 112, idealHeight: 112, maxHeight: .infinity)
+                column(spacing: Spacing.md) {
+                    ProBenefits(asked: feature)
                     if model.isPro {
-                        proState(model)
+                        membership(model)
                     } else {
-                        if plansScroll { plans(model) }
-                        if let trial = TrialPlan(product: model.selected, now: .now) { TrialTimeline(plan: trial) }
-                    }
-                    PlanComparison(asked: feature)
-                    if !model.isPro {
                         if container.isGuest { guestNote }
+                        plans(model).padding(.top, Spacing.sm)
+                        key(model)
                         terms(model)
                     }
-                    footer(model)
                 }
-                .padding(.horizontal, Spacing.md)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-            }
-            .padding(.bottom, Spacing.md)
-        }
-        .scrollIndicators(.hidden)
-        .photoScroll()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !model.isPro {
-                VStack(spacing: Spacing.sm + 4) {
-                    if !plansScroll { plans(model) }
-                    buyButton(model)
-                }
-                .padding(.horizontal, Spacing.md)
                 .padding(.top, Spacing.md)
-                .padding(.bottom, Spacing.md)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-                .background(alignment: .top) {
-                    DSColor.background.ignoresSafeArea()
-                        .overlay(alignment: .top) { Rectangle().fill(DSColor.separator).frame(height: 1) }
+                links(model)
+            }
+            ScrollView {
+                VStack(spacing: Spacing.lg) {
+                    stage(model).frame(height: 240)
+                    column(spacing: Spacing.lg) {
+                        ProBenefits(asked: feature)
+                        if model.isPro {
+                            membership(model)
+                        } else {
+                            if container.isGuest { guestNote }
+                            plans(model)
+                            terms(model)
+                        }
+                    }
+                    links(model)
+                }
+            }
+            .scrollIndicators(.hidden)
+            .photoScroll()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !model.isPro {
+                    column(spacing: 0) { key(model) }
+                        .padding(.vertical, Spacing.md)
+                        .background { DSColor.nightGround.ignoresSafeArea() }
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
+    }
+
+    private func column(spacing: CGFloat, @ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: spacing) { content() }
+            .padding(.horizontal, Spacing.md)
+            .frame(maxWidth: 560)
     }
 
     // MARK: Sections
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(feature.map(Self.headline) ?? "paywall.headline").dsHero(.title).foregroundStyle(DSColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("paywall.subtitle").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+    private func stage(_ model: PaywallModel) -> some View {
+        VStack(spacing: Spacing.xs) {
+            Text("paywall.main.title").dsHero(.title)
+                .foregroundStyle(LinearGradient(
+                    stops: [.init(color: .white, location: 0.6), .init(color: DSColor.highlight, location: 0.72)], startPoint: .leading, endPoint: .trailing
+                ))
+            Text(model.isPro ? "paywall.pro.active" : feature.map(Self.headline) ?? "paywall.headline")
+                .font(DSFont.body).foregroundStyle(DSColor.textSecondary)
         }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Spacing.md)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .background { ProStage(isGold: model.isPro, topInset: topInset).padding(.top, -topInset) }
     }
 
     static func headline(for feature: ProFeature) -> LocalizedStringKey {
@@ -121,26 +153,33 @@ struct PaywallView: View {
         }
     }
 
+    /// Name, price and the line under it at the usual text size.
+    private static let planHeight: CGFloat = 90
+
     @ViewBuilder
     private func plans(_ model: PaywallModel) -> some View {
-        if model.products.isEmpty {
-            if model.isLoadingProducts {
-                LoadingState()
-            } else {
-                Text("paywall.plans.unavailable").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                    .accessibilityIdentifier("paywall-plans-unavailable")
-                SecondaryButton("common.retry", systemImage: "arrow.clockwise") { Task { await model.load() } }
-            }
+        if model.products.isEmpty, !model.isLoadingProducts {
+            Text("paywall.plans.unavailable").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: Self.planHeight)
+                .accessibilityIdentifier("paywall-plans-unavailable")
         } else {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sm)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.md)) : AnyLayout(HStackLayout(spacing: Spacing.sm))
             layout {
-                ForEach(model.products) { product in planCard(product, model: model) }
+                if model.products.isEmpty {
+                    // The room the two plans will take, so nothing moves when they arrive.
+                    ForEach(0..<2, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: Radius.md, style: .continuous).fill(.white.opacity(0.06)).frame(minHeight: Self.planHeight)
+                    }
+                } else {
+                    ForEach(model.products) { product in planCard(product, model: model) }
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// What is charged is the largest thing on the card; the price per month only helps to compare (App Review 3.1.2).
+    /// What is charged is the largest thing on the page; the yearly price per month only helps to compare (App Review 3.1.2).
     private func planCard(_ product: PurchaseProduct, model: PaywallModel) -> some View {
         let isSelected = model.selected?.id == product.id
         let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
@@ -148,24 +187,11 @@ struct PaywallView: View {
             Haptics.play(.selection)
             withMotion(DSMotion.state) { model.selectedID = product.id }
         } label: {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.xs) {
-                    Text(product.period == .year ? "paywall.plan.yearly" : "paywall.plan.monthly")
-                        .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.textSecondary)
-                    Spacer(minLength: Spacing.xs)
-                }
-                .overlay(alignment: .trailing) {
-                    if product.period == .year, let percent = model.yearlySavingsPercent {
-                        Text("paywall.plan.save \(percent)").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.onHighlight)
-                            .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xxs)
-                            .background(DSColor.highlightFill, in: Capsule())
-                            .fixedSize()
-                            // On the line of the plan's name; the price below grows.
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    }
-                }
+            VStack(spacing: 0) {
+                Text(product.period == .year ? "paywall.plan.yearly" : "paywall.plan.monthly")
+                    .font(DSFont.footnote.weight(.semibold)).foregroundStyle(isSelected ? DSColor.textPrimary : DSColor.textSecondary)
                 Text(verbatim: product.displayPrice).font(DSFont.numericLarge).foregroundStyle(DSColor.textPrimary)
-                    .minimumScaleFactor(0.7).lineLimit(1)
+                    .minimumScaleFactor(0.6).lineLimit(1)
                 Group {
                     if product.period == .year, let equivalent = model.yearlyMonthlyEquivalent {
                         Text("paywall.plan.perMonth \(product.text(for: equivalent, locale: locale))")
@@ -175,60 +201,77 @@ struct PaywallView: View {
                 }
                 .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
+            .multilineTextAlignment(.center)
             .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm + 4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .dsSurface(shape)
-            .overlay(shape.strokeBorder(isSelected ? DSColor.accent : .clear, lineWidth: 2))
+            .frame(maxWidth: .infinity, minHeight: Self.planHeight, maxHeight: .infinity)
+            .background(isSelected ? .white.opacity(0.14) : .white.opacity(0.06), in: shape)
+            .overlay(shape.strokeBorder(isSelected ? DSColor.accent : .white.opacity(0.14), lineWidth: isSelected ? 2 : 1))
+            .overlay(alignment: .top) {
+                if product.period == .year, let percent = model.yearlySavingsPercent {
+                    Text("paywall.plan.save \(percent)").font(DSFont.footnote.weight(.bold)).foregroundStyle(DSColor.onHighlight)
+                        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xxs)
+                        .background(DSColor.highlightFill, in: Capsule())
+                        .fixedSize()
+                        // It lies on the edge of the card; the price below grows.
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .visualEffect { view, proxy in view.offset(y: -proxy.size.height / 2) }
+                }
+            }
+            .contentShape(shape)
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(product.period == .year ? "paywall-plan-yearly" : "paywall-plan-monthly")
     }
 
-    /// The coach and the photo analysis run on the server for an account; everything else opens at once.
-    private var guestNote: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("guest.paywall").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button("guest.create") { showsAccountSheet = true }
-                    .font(DSFont.subheadline.weight(.semibold))
-                    .frame(minHeight: HitTarget.minimum)
-                    .accessibilityIdentifier("paywall-create-account")
+    /// Straight to Apple's payment sheet, which is the confirmation (HIG, In-app purchase). The key stays down until it is over.
+    @ViewBuilder
+    private func key(_ model: PaywallModel) -> some View {
+        let isUnavailable = model.products.isEmpty && !model.isLoadingProducts
+        Button {
+            guard !model.isBusy else { return }
+            Task {
+                guard !isUnavailable else { return await model.load() }
+                await model.purchase()
+                if let trial = model.startedTrial { await TrialReminder.schedule(trial, locale: locale) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                if model.isPurchasing { BallsTriangle(size: 22) }
+                Text(isUnavailable ? "common.retry" : model.trialDays.map { "paywall.cta.trial \($0)" } ?? "paywall.cta.subscribe")
+            }
         }
-        .sheet(isPresented: $showsAccountSheet) { AccountSheet() }
+        .buttonStyle(.dsKey(isHeld: !isKeyUp || model.isPurchasing, isLively: IdleMotion.isAllowed))
+        .disabled(model.isRestoring || (model.selected == nil && !isUnavailable))
+        .allowsHitTesting(!model.isPurchasing)
+        .accessibilityIdentifier("paywall-buy")
+        // Larger than this it covers what is offered.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func buyButton(_ model: PaywallModel) -> some View {
-        VStack(spacing: Spacing.xs) {
-            PrimaryButton(model.trialDays.map { "paywall.cta.trial \($0)" } ?? "paywall.cta.subscribe", isLoading: model.isBusy) {
-                Task {
-                    await model.purchase()
-                    if let trial = model.startedTrial { await TrialReminder.schedule(trial, locale: locale) }
+    /// Price, length and renewal in a line, as App Review asks (3.1.2); the rest stands in the Terms of Use. News of the purchase
+    /// takes its place.
+    private func terms(_ model: PaywallModel) -> some View {
+        VStack(spacing: Spacing.xxs) {
+            if let message = model.message {
+                Text(Self.text(for: message))
+                    .foregroundStyle(message == .pending ? DSColor.textPrimary : DSColor.error)
+                    .accessibilityIdentifier("paywall-message")
+            } else if let product = model.selected {
+                if let days = model.trialDays {
+                    Text("paywall.terms.trial \(days) \(product.displayPrice) \(periodName(product))")
+                    if let day = TrialPlan(product: product, now: .now)?.reminderDay { Text("paywall.terms.reminder \(day)") }
+                } else {
+                    Text("paywall.terms.plain \(product.displayPrice) \(periodName(product))")
                 }
             }
-            .disabled(model.selected == nil)
-            .accessibilityIdentifier("paywall-buy")
-            Group {
-                if let message = model.message {
-                    Text(Self.text(for: message))
-                        .foregroundStyle(message == .pending ? DSColor.textSecondary : DSColor.error)
-                        .accessibilityIdentifier("paywall-message")
-                } else if let product = model.selected {
-                    if model.trialDays != nil {
-                        Text("paywall.cta.then \(product.displayPrice) \(periodName(product))").foregroundStyle(DSColor.textSecondary)
-                    } else {
-                        Text("paywall.cta.cancel").foregroundStyle(DSColor.textSecondary)
-                    }
-                }
-            }
-            .font(DSFont.footnote)
-            .multilineTextAlignment(.center)
         }
-        // Fixed under the page: larger than this it covers what is offered. The same terms stand in the page at full size.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .font(DSFont.footnote)
+        .foregroundStyle(DSColor.textSecondary)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("paywall-terms")
     }
 
     static func text(for message: PaywallModel.Message) -> LocalizedStringKey {
@@ -240,59 +283,69 @@ struct PaywallView: View {
         }
     }
 
-    /// Renewal terms, price after the trial and the way to cancel, as App Review requires them.
-    @ViewBuilder
-    private func terms(_ model: PaywallModel) -> some View {
-        if let product = model.selected {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                if model.trialDays != nil, let days = product.trialDays {
-                    Text("paywall.terms.trial \(days) \(product.displayPrice) \(periodName(product))")
-                } else {
-                    Text("paywall.terms.plain \(product.displayPrice) \(periodName(product))")
-                }
-                Text("paywall.terms.renewal")
-                Text("paywall.terms.cancel")
-            }
-            .font(DSFont.footnote)
-            .foregroundStyle(DSColor.textSecondary)
-            .accessibilityIdentifier("paywall-terms")
-        }
-    }
-
     private func periodName(_ product: PurchaseProduct) -> String {
         product.period == .year ? LocalizedText.text("paywall.period.year", locale: locale) : LocalizedText.text("paywall.period.month", locale: locale)
     }
 
-    private func proState(_ model: PaywallModel) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Label("paywall.pro.active", systemImage: "checkmark.seal.fill").font(DSFont.headline).foregroundStyle(DSColor.success)
-                if model.entitlements.isTrial { Text("paywall.pro.trial").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
-                if let end = model.entitlements.expiresAt {
-                    Text(model.entitlements.willRenew ? "paywall.pro.renews \(end.formatted(date: .abbreviated, time: .omitted))"
-                         : "paywall.pro.ends \(end.formatted(date: .abbreviated, time: .omitted))")
-                        .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                }
-                Button("paywall.manage") { Task { await model.manageSubscription() } }
-                    .accessibilityIdentifier("paywall-manage")
+    /// The coach and the photo analysis run on the server for an account; everything else opens at once.
+    private var guestNote: some View {
+        Button { showsAccountSheet = true } label: {
+            VStack(spacing: Spacing.xxs) {
+                Text("guest.paywall").foregroundStyle(DSColor.textSecondary)
+                Text("guest.create").fontWeight(.semibold).foregroundStyle(DSColor.textPrimary)
             }
+            .font(DSFont.footnote)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("paywall-create-account")
+    }
+
+    /// For somebody who has Pro: until when, and where it is changed.
+    private func membership(_ model: PaywallModel) -> some View {
+        VStack(spacing: Spacing.md) {
+            VStack(spacing: Spacing.xxs) {
+                if model.entitlements.isTrial { Text("paywall.pro.trial") }
+                if let end = model.entitlements.expiresAt {
+                    let date = end.formatted(.dateTime.day().month(.wide).year().locale(locale))
+                    Text(model.entitlements.willRenew ? "paywall.pro.renews \(date)" : "paywall.pro.ends \(date)")
+                }
+            }
+            .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            SecondaryButton("paywall.manage") { Task { await model.manageSubscription() } }
+                .accessibilityIdentifier("paywall-manage")
+        }
+        .padding(.top, Spacing.sm)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("paywall-pro-state")
     }
 
-    private func footer(_ model: PaywallModel) -> some View {
-        VStack(spacing: Spacing.sm) {
+    /// Equal shares of the line, so the row stands on the middle of the page like everything above it.
+    private func links(_ model: PaywallModel) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: Spacing.xs))
+        return layout {
             if !model.isPro {
-                Button("paywall.restore") { Task { await model.restore() } }
+                Button { Task { await model.restore() } } label: { linkLabel("paywall.restore") }
                     .disabled(model.isBusy)
                     .accessibilityIdentifier("paywall-restore")
             }
-            HStack(spacing: Spacing.lg) {
-                if let terms = LegalLinks.current.terms { Link("auth.legal.terms", destination: terms).accessibilityIdentifier("paywall-terms-link") }
-                if let privacy = LegalLinks.current.privacy { Link("auth.legal.privacy", destination: privacy).accessibilityIdentifier("paywall-privacy-link") }
+            if let terms = LegalLinks.current.terms {
+                Link(destination: terms) { linkLabel("auth.legal.terms") }.accessibilityIdentifier("paywall-terms-link")
             }
-            .font(DSFont.footnote)
+            if let privacy = LegalLinks.current.privacy {
+                Link(destination: privacy) { linkLabel("auth.legal.privacy") }.accessibilityIdentifier("paywall-privacy-link")
+            }
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
+        .padding(.horizontal, Spacing.sm)
+        .frame(maxWidth: 480)
+    }
+
+    private func linkLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary).multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
     }
 }

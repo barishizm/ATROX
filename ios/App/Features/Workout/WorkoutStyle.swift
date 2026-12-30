@@ -260,7 +260,7 @@ struct WorkoutFigure: View {
     }
 
     @ViewBuilder private var parts: some View {
-        Text(verbatim: value).font(DSFont.numericMedium).foregroundStyle(DSColor.textPrimary)
+        FigureText(value).foregroundStyle(DSColor.textPrimary)
             .contentTransition(.numericText())
         Text(label).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
@@ -294,6 +294,22 @@ struct WorkoutSectionTitle<Trailing: View>: View {
             if !isLarge { Spacer(minLength: Spacing.sm) }
             trailing()
         }
+    }
+}
+
+/// "All ›" at the end of a section's title: plain words, but as tall as a finger. The line of the title stays as low as it is.
+struct SectionLinkLabel: View {
+    var title: LocalizedStringKey = "cardio.all"
+
+    var body: some View {
+        HStack(spacing: Spacing.xs) {
+            Text(title).font(DSFont.subheadline)
+            Image(systemName: "chevron.right").font(DSFont.icon(.small)).accessibilityHidden(true)
+        }
+        .foregroundStyle(DSColor.textSecondary)
+        .padding(.vertical, Spacing.sm + 4).padding(.leading, Spacing.md)
+        .contentShape(Rectangle())
+        .padding(.vertical, -Spacing.sm - 4)
     }
 }
 

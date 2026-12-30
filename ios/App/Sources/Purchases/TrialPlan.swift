@@ -1,20 +1,16 @@
 import DataKit
 import Foundation
 
-/// The free trial of a plan as dates: what the paywall draws and what the reminder is timed by.
+/// The free trial of a plan as dates: what the paywall promises and what the reminder is timed by.
 struct TrialPlan: Equatable, Sendable {
     let days: Int
     let startsAt: Date
-    let price: String
-    let period: PurchaseProduct.Period
 
     /// nil when the plan has no trial, or this Apple Account has used it.
     init?(product: PurchaseProduct?, now: Date) {
         guard let product, product.isTrialEligible, let days = product.trialDays, days > 0 else { return nil }
         self.days = days
         self.startsAt = now
-        self.price = product.displayPrice
-        self.period = product.period
     }
 
     /// Two days before the end, so there is time to cancel (Apple needs one). Trials under four days get no reminder:

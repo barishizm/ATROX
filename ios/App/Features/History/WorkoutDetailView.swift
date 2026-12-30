@@ -99,6 +99,7 @@ struct WorkoutDetailView: View {
             .workoutListRow()
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(Spacing.lg)
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in shift.move(to: y, height: heroHeight) }
         .background(alignment: .top) {
             if !model.isEditing {
@@ -195,16 +196,21 @@ struct WorkoutDetailView: View {
                         Text("history.told.detail").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        AdaptiveRow {
-                            WorkoutFigure(value: model.durationText, label: "summary.duration")
-                            WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                        AdaptiveRow(spacing: Spacing.sm) {
+                            Group {
+                                WorkoutFigure(value: model.durationText, label: "summary.duration")
+                                WorkoutFigure(value: "\(model.setCount)", label: "summary.sets")
+                                WorkoutFigure(value: model.workDone.value, label: model.workDone.isRepetitions ? "summary.reps" : "summary.volume")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .padding(.top, Spacing.sm)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 168)
-                .padding(.bottom, Spacing.lg)
+                // The row's rounded corner would cut into the last line.
+                .padding(.bottom, Spacing.md)
                 .environment(\.colorScheme, .dark)
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { [shift] bottom in
                     heroHeight = bottom + shift.y
@@ -236,22 +242,28 @@ struct WorkoutDetailView: View {
         return layout {
             Text("summary.feeling")
             if !typeSize.isAccessibilitySize { Spacer() }
-            HStack(spacing: Spacing.xs) { ForEach(1...5, id: \.self) { value in
+            HStack(spacing: 0) { ForEach(1...5, id: \.self) { value in
+                let isOn = (workout.rating ?? 0) >= value
                 Button {
+                    Haptics.play(.light)
                     Task { await model.setRating(workout.rating == value ? nil : value) }
                 } label: {
-                    Image(systemName: (workout.rating ?? 0) >= value ? "star.fill" : "star")
-                        .foregroundStyle((workout.rating ?? 0) >= value ? DSColor.accent : DSColor.textTertiary)
+                    Image(systemName: isOn ? "star.fill" : "star")
+                        .foregroundStyle(isOn ? DSColor.accent : DSColor.textTertiary)
+                        .frame(width: 36, height: HitTarget.minimum)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(!model.isEditing)
                 .accessibilityLabel("summary.feeling.value \(value)")
+                .accessibilityAddTraits(workout.rating == value ? .isSelected : [])
             } }
         }
         // Said here: a list hands its rows a font of its own, which does not follow the limit below.
         .font(DSFont.body)
         // Five stars are one line; larger they are wider than the card.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // The stars bring the height of a finger; the last one ends where the other rows do.
+        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.md + 4, bottom: Spacing.xs, trailing: Spacing.sm + 4))
     }
 
     private func exerciseSection(_ exercise: WorkoutExerciseSnapshot, model: WorkoutDetailModel) -> some View {
@@ -306,16 +318,12 @@ struct WorkoutDetailView: View {
                 Text(verbatim: working ? "\(number)" : set.input.setType.letter(locale)).font(DSFont.numericSmall)
                     .foregroundStyle(DSColor.textSecondary).frame(minWidth: 24, alignment: .leading)
                 AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
-                    Text(verbatim: model.context.setText(set.input)).font(DSFont.numericMedium).lineLimit(1).minimumScaleFactor(0.6)
+                    FigureText(model.context.setText(set.input)).lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(set.input.isCompleted ? DSColor.textPrimary : DSColor.textTertiary)
+                    if let kind = model.recordKinds[set.id]?.first { recordMark(kind) }
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if let rir = set.input.repsLeft {
                         Text("history.rir \(RirScale.label(rir, locale: locale))").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    }
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    if let kind = model.recordKinds[set.id]?.first {
-                        Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill")
-                            .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
-                            .accessibilityIdentifier("history-set-record")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -337,6 +345,17 @@ struct WorkoutDetailView: View {
             }
         }
         .accessibilityIdentifier("history-set-row")
+    }
+
+    /// The trophy, and what was beaten where the line has room for the words.
+    private func recordMark(_ kind: RecordKind) -> some View {
+        let label = Label(ActiveWorkoutView.recordName(kind), systemImage: "trophy.fill").lineLimit(1)
+        return ViewThatFits(in: .horizontal) {
+            label
+            label.labelStyle(.iconOnly)
+        }
+        .font(DSFont.footnote.weight(.semibold)).foregroundStyle(DSColor.highlight)
+        .accessibilityIdentifier("history-set-record")
     }
 
     private func actionsSection(_ workout: WorkoutSnapshot, model: WorkoutDetailModel) -> some View {

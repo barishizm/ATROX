@@ -11,7 +11,7 @@ extension AppContainer {
             email: user.email,
             isGuest: isGuest,
             isRestored: { [weak self] in
-                guard let self, !self.isGuest, let sync = self.sync else { return true }
+                guard let self, self.hasServerAccount, let sync = self.sync else { return true }
                 return await sync.hasEverything
             },
             profiles: SwiftDataProfileRepository(modelContainer: modelContainer),

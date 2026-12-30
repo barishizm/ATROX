@@ -77,15 +77,15 @@ struct DiaryNextStrip: View {
     static let height: CGFloat = 52
 }
 
-/// The main action of a block, filled in the block's colour with ink text so it holds contrast on any hue.
+/// The main action of a block, filled in the block's colour with ink on it: a light tone in either appearance.
 struct DiaryActionButton: View {
     let title: LocalizedStringKey
-    let tint: Color
+    let fill: Color
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, tint: Color, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, fill: Color, action: @escaping () -> Void) {
         self.title = title
-        self.tint = tint
+        self.fill = fill
         self.action = action
     }
 
@@ -93,7 +93,7 @@ struct DiaryActionButton: View {
         Button(action: action) {
             Text(title).font(DSFont.headline).foregroundStyle(DSColor.onHighlight)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
-                .background(tint, in: DSButtonShape())
+                .background(fill, in: DSButtonShape())
         }
         .buttonStyle(.plain)
     }

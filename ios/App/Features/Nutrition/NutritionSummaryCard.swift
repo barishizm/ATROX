@@ -49,7 +49,7 @@ struct NutritionSummaryCard: View {
     private var gauge: some View {
         let ring = CalorieGauge(
             consumed: model.summary.calories, target: model.target?.values.calories,
-            width: typeSize.isAccessibilitySize ? 240 : compact ? 140 : 176
+            width: typeSize.isAccessibilitySize ? 240 : compact ? 132 : 176
         )
         if model.target == nil {
             ring
@@ -168,7 +168,7 @@ struct NutritionSummaryCard: View {
         }
         if model.checkInIsReady { return News(icon: "calendar.badge.checkmark", text: "nutrition.target.checkin", opens: .checkIn) }
         if model.goalAsksForNewPlan { return News(icon: "target", text: "nutrition.target.newgoal") }
-        if model.targetIsOutdated { return News(icon: "sparkles", text: "nutrition.target.outdated") }
+        if model.targetIsOutdated { return News(icon: "arrow.clockwise", text: "nutrition.target.outdated") }
         if model.target?.mode == .auto, model.trainedOnShownDay { return News(icon: "dumbbell.fill", text: "nutrition.target.trained", stands: false) }
         if model.target?.mode == .auto, let left = model.weightToGoalKg {
             let text = WeightFormat.string(kilograms: left, unit: model.profile?.weightUnit ?? .kilograms, locale: locale)

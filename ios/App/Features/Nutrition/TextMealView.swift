@@ -26,7 +26,7 @@ struct TextMealView: View {
                 Text("nutrition.text.mic.denied").font(DSFont.footnote).foregroundStyle(DSColor.warning)
             }
             Spacer(minLength: 0)
-            PrimaryButton("nutrition.text.analyze", systemImage: "sparkles") {
+            PrimaryButton("nutrition.text.analyze") {
                 dictation.stop()
                 onAnalyze()
             }

@@ -41,7 +41,7 @@ struct ReadyTime: View {
     }
 }
 
-/// The Muscles page seen as rest: how many muscles are ready, the figure with the tired ones lit, and each of them with what is left.
+/// The Muscles page seen as rest: the muscles that still recover with what is left, and the ready ones with how long they have waited.
 struct RecoverySection: View {
     let report: RecoveryReport
     let now: Date
@@ -49,38 +49,88 @@ struct RecoverySection: View {
 
     var body: some View {
         let resting = report.resting(at: now).compactMap(Muscle.init(rawValue:))
-        let ready = Muscle.allCases.filter { !resting.contains($0) }
         VStack(alignment: .leading, spacing: Spacing.md) {
             if !report.hasTraining {
                 DashedNotice(message: "recovery.empty").accessibilityIdentifier("recovery-empty")
             } else {
                 if !resting.isEmpty {
                     WorkoutSectionTitle("recovery.resting.title") { ReadyTime(date: nil, now: now) }
-                    Card(padding: 0) {
-                        VStack(spacing: 0) {
-                            ForEach(resting, id: \.self) { muscle in
-                                if muscle != resting.first { Divider().overlay(DSColor.separator).padding(.leading, Spacing.md) }
-                                if let recovery = report.muscles[muscle.rawValue] { RecoveryRow(muscle: muscle, recovery: recovery, now: now) }
-                            }
+                    ProfileGroup {
+                        ForEach(resting, id: \.self) { muscle in
+                            if muscle != resting.first { ProfileDivider(inset: Spacing.md) }
+                            if let recovery = report.muscles[muscle.rawValue] { RecoveryRow(muscle: muscle, recovery: recovery, now: now) }
                         }
                     }
                 }
-                if !ready.isEmpty {
-                    WorkoutSectionTitle("recovery.ready.title")
-                    Card {
-                        // All seventeen names in a row say less than two words.
-                        Text(verbatim: resting.isEmpty ? LocalizedText.string("recovery.ready.all", locale: locale) : ready.phrase(locale: locale))
-                            .font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .accessibilityIdentifier("recovery-ready")
-                }
+                ready
             }
             Text("recovery.note").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .screenIdentifier("recovery-section")
+    }
+
+    /// What could be trained now, the muscle that has waited longest first; those without a workout lately share the last line.
+    @ViewBuilder private var ready: some View {
+        let rested = report.rested(at: now).compactMap(Muscle.init(rawValue:))
+        let idle = Muscle.allCases.filter { report.muscles[$0.rawValue] == nil }
+        if !rested.isEmpty || !idle.isEmpty {
+            WorkoutSectionTitle("recovery.ready.title") {
+                Text("recovery.ready.last").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
+            }
+            ProfileGroup {
+                ForEach(rested, id: \.self) { muscle in
+                    if muscle != rested.first { ProfileDivider(inset: Spacing.md) }
+                    if let recovery = report.muscles[muscle.rawValue] { ReadyRow(muscle: muscle, trainedAt: recovery.trainedAt, now: now) }
+                }
+                if !idle.isEmpty {
+                    if !rested.isEmpty { ProfileDivider(inset: Spacing.md) }
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: Spacing.md) {
+                        // All seventeen names in a row say less than two words.
+                        Text(verbatim: rested.isEmpty && idle.count == Muscle.allCases.count
+                            ? LocalizedText.string("recovery.ready.all", locale: locale) : idle.phrase(locale: locale))
+                            .foregroundStyle(DSColor.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("recovery.ready.idle \(Int(RecoveryModel.window / 86_400))").foregroundStyle(DSColor.textSecondary)
+                    }
+                    .font(DSFont.subheadline)
+                    .padding(Spacing.md)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("recovery-ready")
+        }
+    }
+}
+
+/// One muscle that is ready: its name and when it last had a workout. It opens the muscle's page.
+private struct ReadyRow: View {
+    let muscle: Muscle
+    let trainedAt: Date
+    let now: Date
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        NavigationLink(value: AnalysisRoute.muscle(muscle.rawValue)) {
+            HStack(spacing: Spacing.sm + 4) {
+                if !typeSize.isAccessibilitySize { MusclePicture(muscle) }
+                Text(verbatim: muscle.localizedName(locale: locale)).font(DSFont.subheadline.weight(.semibold))
+                    .foregroundStyle(DSColor.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: RecoveryFormat.daysAgo(trainedAt, now: now, locale: locale))
+                    .font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
+                ProfileChevron()
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recovery-ready-\(muscle.rawValue)")
     }
 }
 
@@ -91,27 +141,30 @@ private struct RecoveryRow: View {
     let now: Date
     @Environment(AppContainer.self) private var container
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.sm) {
-                NavigationLink(value: AnalysisRoute.muscle(muscle.rawValue)) {
-                    Text(verbatim: muscle.localizedName(locale: locale)).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
-                        .contentShape(Rectangle())
+        HStack(spacing: Spacing.sm + 4) {
+            NavigationLink(value: AnalysisRoute.muscle(muscle.rawValue)) {
+                HStack(spacing: Spacing.sm + 4) {
+                    if !typeSize.isAccessibilitySize { MusclePicture(muscle) }
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Text(verbatim: muscle.localizedName(locale: locale)).font(DSFont.subheadline.weight(.semibold))
+                            .foregroundStyle(DSColor.textPrimary)
+                        // Never drawn full while it still rests: 99 % looked done.
+                        MeterBar(fraction: min(recovery.share(at: now), 0.96), height: 4).accessibilityHidden(true)
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityValue(Text(recovery.state(at: now).titleKey))
-                .accessibilityIdentifier("recovery-row-\(muscle.rawValue)")
-                // Without Pro one lock in the title stands for all of them.
-                if !FeatureGate.isLocked(.recoveryTimes, isPro: container.purchases.isPro) { ReadyTime(date: recovery.readyAt, now: now) }
+                .contentShape(Rectangle())
             }
-            // Never drawn full while it still rests: 99 % looked done.
-            MeterBar(fraction: min(recovery.share(at: now), 0.96), height: 4).accessibilityHidden(true)
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(recovery.state(at: now).titleKey))
+            .accessibilityIdentifier("recovery-row-\(muscle.rawValue)")
+            // Without Pro one lock in the title stands for all of them.
+            if !FeatureGate.isLocked(.recoveryTimes, isPro: container.purchases.isPro) { ReadyTime(date: recovery.readyAt, now: now) }
         }
         .padding(.horizontal, Spacing.md)
-        .padding(.top, Spacing.xs)
-        .padding(.bottom, Spacing.md)
+        .padding(.vertical, Spacing.sm)
     }
 }
 

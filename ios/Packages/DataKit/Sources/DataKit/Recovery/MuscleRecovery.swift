@@ -126,6 +126,13 @@ public struct RecoveryReport: Sendable, Equatable {
             .map(\.key)
     }
 
+    /// The muscles trained lately that are ready again, the one that has waited longest first.
+    public func rested(at now: Date) -> [String] {
+        muscles.filter { $0.value.state(at: now) == .ready }
+            .sorted { ($0.value.trainedAt, $0.key) < ($1.value.trainedAt, $1.key) }
+            .map(\.key)
+    }
+
     /// Of the muscles a day mainly trains, those that are clearly not ready (`nearly` ones are fine to train).
     public func tired(among muscles: Set<String>, at now: Date) -> [String] {
         resting(at: now).filter { muscles.contains($0) && state(of: $0, at: now) == .resting }

@@ -13,6 +13,15 @@ extension AppContainer {
 
     var isGuest: Bool { guest != nil }
 
+    /// Whether the server knows who is here: no guest, and nobody who only pretends to be signed in. A real session wins over a
+    /// pretended one, as in `currentUser`.
+    var hasServerAccount: Bool {
+        #if DEBUG
+        if cachedUser == nil, debugUser != nil || debugSessionStore?.load() != nil { return false }
+        #endif
+        return !isGuest
+    }
+
     /// "Continue without an account".
     func startGuest() {
         guard guest == nil, root.state == .signedOut else { return }

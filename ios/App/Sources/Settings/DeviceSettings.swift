@@ -147,7 +147,7 @@ extension AppContainer {
     /// first restore: before it, the account's row is not here yet and a new one would stand in its way.
     func syncDeviceSettings() async {
         guard let modelContainer, let user = await currentUser() else { return }
-        if !isGuest, let sync, await !sync.hasEverything { return }
+        if hasServerAccount, let sync, await !sync.hasEverything { return }
         let settings = DeviceSettingsSync(repository: SwiftDataSettingsRepository(modelContainer: modelContainer), appearance: appearance)
         do { try await settings.run(userId: user.id, isGuest: isGuest) } catch { Log.app.error("Settings could not be merged: \(error)") }
     }

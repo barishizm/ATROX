@@ -53,7 +53,7 @@ struct NutritionMealsGrid: View {
                     .contentTransition(.numericText(value: Double(eaten)))
             }
             .padding(.horizontal, Spacing.sm + 4).padding(.vertical, Spacing.sm + 2)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 150 : compact ? 92 : 102, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 150 : compact ? 88 : 102, alignment: .leading)
             .background {
                 Color.black
                     .overlay { Image(meal.photoName).resizable().scaledToFill().offset(y: -Spacing.sm).scaleEffect(1.12) }
@@ -100,91 +100,5 @@ struct NutritionMealsGrid: View {
                 .dsAnimation(DSMotion.draw, value: share)
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// One saved food; tap to edit, long-press for edit and delete.
-struct FoodEntryRow: View {
-    let entry: FoodEntrySnapshot
-    let onEdit: () -> Void
-    let onDelete: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let input = entry.input
-        return Button(action: onEdit) {
-            Card(padding: Spacing.sm) {
-                AdaptiveRow(alignment: .center, spacing: Spacing.sm) {
-                    thumbnail(input)
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(input.name).font(DSFont.subheadline.weight(.semibold)).foregroundStyle(DSColor.textPrimary)
-                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
-                        MacroLine(protein: input.proteinG, carbs: input.carbsG, fat: input.fatG, grams: input.grams)
-                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: Spacing.sm) {
-                        Text(verbatim: "\(Int(input.calories.rounded()))").font(DSFont.numericSmall).foregroundStyle(DSColor.textPrimary)
-                        Text("nutrition.unit.kcal").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                    }
-                    .lineLimit(1).fixedSize()
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button(action: onEdit) { Label("nutrition.entry.edit", systemImage: "pencil") }
-            Button(role: .destructive, action: onDelete) { Label("nutrition.entry.delete", systemImage: "trash") }.tint(DSColor.error)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("nutrition.entry.hint"))
-    }
-
-    @ViewBuilder
-    private func thumbnail(_ input: FoodEntryInput) -> some View {
-        if let data = input.thumbnail, let image = UIImage(data: data) {
-            Image(uiImage: image).resizable().scaledToFill().frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)).accessibilityHidden(true)
-        } else {
-            Image(systemName: input.source.systemImage).frame(width: 44, height: 44).foregroundStyle(DSColor.accent)
-                .background(DSColor.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)).accessibilityHidden(true)
-        }
-    }
-}
-
-/// Everything logged for one meal on the shown day.
-struct MealDetailView: View {
-    let model: NutritionModel
-    let meal: MealType
-    let onAdd: () -> Void
-    let onEdit: (FoodEntrySnapshot) -> Void
-
-    var body: some View {
-        let entries = model.entries(for: meal)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                if entries.isEmpty {
-                    MascotState(pose: .eat, title: "nutrition.empty.title", message: "nutrition.meal.empty")
-                        .frame(minHeight: 260)
-                }
-                ForEach(entries) { entry in
-                    FoodEntryRow(entry: entry, onEdit: { onEdit(entry) }, onDelete: { Task { await model.remove(entry) } })
-                }
-            }
-            .padding(Spacing.md)
-        }
-        .dsAnimation(DSMotion.move, value: entries.map(\.id))
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let undo = model.undo, !undo.isAddition { FoodUndoBar(undo: undo, model: model).dsTransition(.dsDock) }
-        }
-        .dsAnimation(DSMotion.move, value: model.undo?.id)
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(meal.titleKey)
-        .toolbar {
-            DSToolbarItem(placement: .primaryAction) {
-                Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel(Text("nutrition.add.more"))
-            }
-        }
-        .accessibilityIdentifier("nutrition-meal-detail")
     }
 }

@@ -35,8 +35,11 @@ struct AnalysisRootView: View {
     @State private var bodyModel: ProfileModel?
     @State private var actions = InsightActions()
     @State private var isReady = false
+    /// The sections that are being read right now: the page and the preparation ahead of it ask for the same ones.
+    @State private var preparing: Set<Section> = []
     @State private var failed = false
     @State private var showsHowItWorks = false
+    @Environment(\.isTabSelected) private var isTabSelected
     private static let topAnchor = "analysis-top"
 
     var body: some View {
@@ -44,7 +47,13 @@ struct AnalysisRootView: View {
         .analysisScreen()
         .toolbar(.hidden, for: .navigationBar)
         .task(id: container.unitRevision) { await prepare(rebuild: container.unitRevision > 0) }
-        .task(id: section) { await prepareSection() }
+        .task(id: section) { await prepare(section) }
+        // Once the page is open, the other two are ready before they are asked for.
+        .task(id: isReady && isTabSelected) {
+            guard isReady, isTabSelected else { return }
+            await prepare(.progress)
+            await prepare(.insights)
+        }
         .task(id: container.dataRevision) {
             await model?.load()
             await progressModel?.load()
@@ -57,6 +66,11 @@ struct AnalysisRootView: View {
             lens = wanted
             section = .muscles
             container.requestedLens = nil
+        }
+        .onChange(of: container.requestedAnalysis, initial: true) { _, wanted in
+            guard let wanted else { return }
+            section = wanted
+            container.requestedAnalysis = nil
         }
         .sheet(item: $actions.sheet) { sheet in
             InsightSuggestionsSheet(sheet: sheet) { id in
@@ -75,7 +89,6 @@ struct AnalysisRootView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    Color.clear.frame(height: 0).id(Self.topAnchor)
                     switch section {
                     case .muscles: musclesContent.transition(Self.sectionSwap)
                     case .progress: progressContent.transition(Self.sectionSwap)
@@ -83,8 +96,8 @@ struct AnalysisRootView: View {
                     }
                 }
                 .padding(.horizontal, Spacing.md)
-                .padding(.top, Spacing.sm)
                 .padding(.bottom, Spacing.xl)
+                .id(Self.topAnchor)
             }
             .onChange(of: section) { proxy.scrollTo(Self.topAnchor, anchor: .top) }
         }
@@ -129,7 +142,7 @@ struct AnalysisRootView: View {
 
     @ViewBuilder private var progressContent: some View {
         if let progressModel {
-            ProgressChartsView(model: progressModel)
+            ProgressChartsView(model: progressModel) { router.push(.addMeasurement) }
         } else {
             LoadingState().frame(minHeight: 240)
         }
@@ -145,17 +158,20 @@ struct AnalysisRootView: View {
         }
     }
 
-    private func prepareSection() async {
+    /// A section shows up whole: its model is set once it has read everything.
+    private func prepare(_ section: Section) async {
+        guard preparing.insert(section).inserted else { return }
+        defer { preparing.remove(section) }
         switch section {
         case .muscles: break
         case .progress:
             guard progressModel == nil, let created = await container.makeProgressModel() else { return }
-            progressModel = created
             await created.load()
+            progressModel = created
         case .insights:
             guard insightsModel == nil, let created = await container.makeInsightsModel() else { return }
-            insightsModel = created
             await created.load()
+            insightsModel = created
         }
     }
 
@@ -181,7 +197,7 @@ struct AnalysisRootView: View {
         await created.load()
         await body
         isReady = true
-        if rebuild { await prepareSection() }
+        if rebuild { await prepare(section) }
     }
 
     private func prepareBody() async {
@@ -214,14 +230,12 @@ struct ChangeLabel: View {
     var body: some View {
         if let change, abs(change) >= 0.5 {
             let rounded = Int(change.rounded())
-            Label {
+            HStack(spacing: Spacing.xxs) {
+                Image(systemName: rounded > 0 ? "arrow.up.right" : "arrow.down.right").accessibilityHidden(true)
                 Text(verbatim: rounded > 0 ? "+\(rounded)" : "−\(abs(rounded))")
-            } icon: {
-                Image(systemName: rounded > 0 ? "arrow.up.right" : "arrow.down.right")
             }
             .font(DSFont.footnote)
             .foregroundStyle(rounded > 0 ? DSColor.success : DSColor.textSecondary)
-            .labelStyle(.titleAndIcon)
         }
     }
 }

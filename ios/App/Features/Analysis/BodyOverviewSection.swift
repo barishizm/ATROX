@@ -2,132 +2,122 @@ import DataKit
 import DesignSystem
 import SwiftUI
 
-/// The body under the muscle figure: weight, BMI, body fat and FFMI as four tiles, then the way into the measurements
-/// and into the progress-against-expected view. Every tile opens the measurements screen. BMI needs the profile
-/// height; FFMI also needs a body-fat reading. The tiles are the same size: only BMI carries a caption, its WHO band.
+/// The body under the muscle figure: weight and BMI beside each other, body fat and lean mass once they were measured, then the
+/// ways on as one list. What was never measured is a row that asks for it and no empty tile. BMI needs the profile height;
+/// lean mass and FFMI need a body-fat reading.
 struct BodyOverviewSection: View {
     let model: ProfileModel
     let onIdealPath: () -> Void
     @Environment(\.locale) private var locale
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        VStack(alignment: .leading, spacing: Spacing.sm + 4) {
             WorkoutSectionTitle("body.title")
-            LazyVGrid(columns: columns, spacing: Spacing.sm) {
-                tile("body.stat.weight", value: weightText, unit: model.weightUnit.symbol, caption: nil, id: "weight")
-                tile("body.stat.bmi", value: number(bmi), unit: nil, caption: bmiCaption, id: "bmi")
-                tile("body.stat.fat", value: number(fatReading?.input.bodyFatPct), unit: "%", caption: nil, id: "fat")
-                tile("body.stat.ffmi", value: number(ffmi), unit: nil, caption: nil, id: "ffmi")
-            }
-            NavigationLink(value: AnalysisRoute.measurements) {
-                BodyLinkRow(systemImage: "ruler", title: "body.measurements")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("body-measurements")
-            Button(action: onIdealPath) {
-                BodyLinkRow(systemImage: "chart.line.uptrend.xyaxis", title: "body.ideal")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("body-ideal-path")
-            if model.measurements.isEmpty {
-                NavigationLink(value: AnalysisRoute.addMeasurement) {
-                    DashedNotice(message: "body.empty.message", title: "body.empty.title")
+            if let latest = model.measurements.first {
+                TilePair {
+                    weightTile(latest)
+                    if let bmi = BodyComposition.bmi(weightKg: latest.input.weightKg, heightCm: heightCm) { bmiTile(bmi) }
                 }
-                .buttonStyle(.plain)
-                .padding(.top, Spacing.xs)
-                .accessibilityIdentifier("body-empty")
             }
-            ProgressPhotosStrip(model: model)
-                .padding(.top, Spacing.md)
+            if let reading = fatReading, let fat = reading.input.bodyFatPct {
+                TilePair {
+                    fatTile(fat, on: reading.input.date)
+                    leanTile(reading.input.weightKg, fat: fat)
+                }
+            }
+            ways
+            if hasPhotos { ProgressPhotosStrip(model: model).padding(.top, Spacing.sm + 4) }
         }
+        .buttonStyle(PressScaleStyle())
         .screenIdentifier("body-overview")
-    }
-
-    private var columns: [GridItem] {
-        let count = typeSize.isAccessibilitySize ? 1 : 2
-        return Array(repeating: GridItem(.flexible(), spacing: Spacing.sm, alignment: .top), count: count)
     }
 
     // MARK: Values
 
-    private var latest: MeasurementSnapshot? { model.measurements.first }
     /// The newest weigh-in that carries a body-fat reading; its own weight goes into FFMI.
     private var fatReading: MeasurementSnapshot? { model.measurements.first { $0.input.bodyFatPct != nil } }
     private var heightCm: Double? { model.profile?.input.heightCm }
-    private var bmi: Double? { BodyComposition.bmi(weightKg: latest?.input.weightKg, heightCm: heightCm) }
-    private var ffmi: Double? {
-        BodyComposition.ffmi(weightKg: fatReading?.input.weightKg, heightCm: heightCm, bodyFatPct: fatReading?.input.bodyFatPct)
+    private var hasPhotos: Bool { model.measurements.contains { !(model.photoIndex[$0.id] ?? []).isEmpty } }
+
+    private func number(_ value: Double, digits: ClosedRange<Int> = 1...1) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
     }
 
-    private var weightText: String? {
-        latest.map { model.weightUnit.value(fromKilograms: $0.input.weightKg).formatted(.number.precision(.fractionLength(0...1)).locale(locale)) }
+    private func weight(_ kg: Double) -> String { number(model.weightUnit.value(fromKilograms: kg), digits: 0...1) }
+
+    private func day(_ date: Date) -> some View {
+        Text(date, format: .dateTime.day().month(.abbreviated).year().locale(locale)).font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
     }
 
-    private func number(_ value: Double?) -> String? {
-        value.map { $0.formatted(.number.precision(.fractionLength(1)).locale(locale)) }
+    /// The weigh-ins of the last half year, oldest first.
+    static func curve(_ measurements: [MeasurementSnapshot], now: Date = .now, calendar: Calendar = .current) -> [MiniLine.Point] {
+        let start = calendar.date(byAdding: .month, value: -6, to: now) ?? now
+        return measurements.filter { $0.input.date >= start }.sorted { $0.input.date < $1.input.date }
+            .map { MiniLine.Point(x: $0.input.date.timeIntervalSinceReferenceDate, y: $0.input.weightKg) }
     }
 
-    /// The WHO band under the BMI figure; the other tiles carry no caption, so all four stay the same size.
-    private var bmiCaption: Text? {
-        bmi.map { Text(LocalizedStringKey.dynamic("body.bmi.\(BodyComposition.BMICategory(bmi: $0).rawValue)")) }
+    // MARK: Tiles
+
+    private func weightTile(_ latest: MeasurementSnapshot) -> some View {
+        let curve = Self.curve(model.measurements)
+        return tile("body.stat.weight", value: weight(latest.input.weightKg), unit: Text(verbatim: model.weightUnit.symbol), id: "weight") {
+            // Two kilograms at least: a glass of water is no slope.
+            if curve.count > 1 { MiniLine(curve, span: 2).tilePicture() } else { day(latest.input.date) }
+        }
     }
 
-    // MARK: Tile
+    /// The figure on the scale it belongs to, the healthy stretch brighter; the band in words beside it.
+    private func bmiTile(_ bmi: Double) -> some View {
+        let band = LocalizedStringKey.dynamic("body.bmi.\(BodyComposition.BMICategory(bmi: bmi).rawValue)")
+        return tile("body.stat.bmi", value: number(bmi), unit: Text(band), id: "bmi") { MiniRange(bmi, usual: 18.5...25, scale: 15...35) }
+    }
 
-    private func tile(_ title: LocalizedStringKey, value: String?, unit: String?, caption: Text?, id: String) -> some View {
-        NavigationLink(value: AnalysisRoute.measurements) {
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(title).font(DSFont.subheadline).foregroundStyle(DSColor.textPrimary).lineLimit(1)
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
-                        Text(verbatim: value ?? "—").font(DSFont.numericMedium)
-                            .foregroundStyle(value == nil ? DSColor.textTertiary : DSColor.textPrimary)
-                        if let unit { Text(verbatim: unit).font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary) }
-                    }
-                    HStack(alignment: .firstTextBaseline) {
-                        // One line always, so every tile keeps the same height.
-                        Group { if let caption { caption } else { Text(verbatim: "0").hidden() } }
-                            .font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                        Spacer(minLength: Spacing.xs)
-                        Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
-                            .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
-                    }
-                }
+    private func fatTile(_ fat: Double, on date: Date) -> some View {
+        tile("body.stat.fat", value: PercentFormat.text(fat, signed: false, locale: locale), unit: nil, id: "fat") { day(date) }
+    }
+
+    private func leanTile(_ weightKg: Double, fat: Double) -> some View {
+        let lean = weightKg * (1 - fat / 100)
+        return tile("body.stat.lean", value: weight(lean), unit: Text(verbatim: model.weightUnit.symbol), id: "ffmi") {
+            if let ffmi = BodyComposition.ffmi(weightKg: weightKg, heightCm: heightCm, bodyFatPct: fat) {
+                Text(verbatim: "FFMI \(number(ffmi))").font(DSFont.footnote).foregroundStyle(DSColor.textSecondary)
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("body-stat-\(id)")
     }
-}
 
-/// A round icon, a title with one line under it, and a chevron: the rows that lead out of the body block.
-struct BodyLinkRow: View {
-    let systemImage: String
-    let title: LocalizedStringKey
-    @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 44
-    @Environment(\.dynamicTypeSize) private var typeSize
+    private func tile(
+        _ title: LocalizedStringKey, value: String, unit: Text?, id: String, @ViewBuilder company: @escaping () -> some View
+    ) -> some View {
+        NavigationLink(value: AnalysisRoute.measurements) { FigureTile(title: title, value: value, unit: unit, company: company) }
+            .accessibilityIdentifier("body-stat-\(id)")
+    }
 
-    var body: some View {
-        Card {
-            HStack(spacing: Spacing.md) {
-                // The largest text needs the width for the word.
-                if !typeSize.isAccessibilitySize {
-                    Image(systemName: systemImage).font(DSFont.headline).foregroundStyle(DSColor.textSecondary)
-                        .frame(width: iconSize, height: iconSize)
-                        .background(DSColor.surfaceOverlay, in: Circle())
-                        .accessibilityHidden(true)
-                }
-                Text(title).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
-                Spacer(minLength: Spacing.sm)
-                Image(systemName: "chevron.right").font(DSFont.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.textTertiary).accessibilityHidden(true)
+    // MARK: Ways on
+
+    private var ways: some View {
+        ProfileGroup {
+            if model.measurements.isEmpty {
+                way("measurements.add", icon: "scalemass", route: .addMeasurement).accessibilityIdentifier("body-empty")
+            } else {
+                way("body.measurements", icon: "ruler", route: .measurements).accessibilityIdentifier("body-measurements")
+            }
+            ProfileDivider()
+            Button(action: onIdealPath) { ProfileRowLabel("body.ideal", systemImage: "chart.line.uptrend.xyaxis") }
+                .accessibilityIdentifier("body-ideal-path")
+            if !model.measurements.isEmpty, fatReading == nil {
+                ProfileDivider()
+                way("body.fat.add", icon: "percent", route: .addMeasurement).accessibilityIdentifier("body-fat-add")
+            }
+            if !hasPhotos {
+                ProfileDivider()
+                way("body.photos.add", icon: "photo.on.rectangle.angled", route: .addMeasurement).accessibilityIdentifier("body-photos-empty")
             }
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .buttonStyle(RowPressStyle())
+    }
+
+    private func way(_ title: LocalizedStringKey, icon: String, route: AnalysisRoute) -> some View {
+        NavigationLink(value: route) { ProfileRowLabel(title, systemImage: icon) }
     }
 }
 
@@ -156,8 +146,7 @@ struct AnalysisMeasurementsView: View {
     }
 }
 
-/// Progress photo sets, newest first: three small frames and the day each. Empty, it is one dashed invitation that
-/// opens the Add Measurements form. Photos stay on the device (`ProgressPhotoStore`).
+/// Progress photo sets, newest first: three small frames and the day each. Photos stay on the device (`ProgressPhotoStore`).
 struct ProgressPhotosStrip: View {
     let model: ProfileModel
     @State private var viewing: PhotoRef?
@@ -186,42 +175,21 @@ struct ProgressPhotosStrip: View {
                 }
             }
             .fullScreenCover(isPresented: $comparing) { model.compareView(comparison) }
-            if sets.isEmpty {
-                NavigationLink(value: AnalysisRoute.addMeasurement) { empty }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("body-photos-empty")
-            } else {
-                ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: Spacing.md) {
-                        ForEach(sets) { set in photoSet(set) }
-                    }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Spacing.md) {
+                    ForEach(sets) { set in photoSet(set) }
                 }
-                .scrollIndicators(.hidden)
-                .accessibilityIdentifier("body-photos")
-                if !comparison.isPossible {
-                    Text("compare.more").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            }
+            .scrollIndicators(.hidden)
+            .accessibilityIdentifier("body-photos")
+            if !comparison.isPossible {
+                Text("compare.more").font(DSFont.footnote).foregroundStyle(DSColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .fullScreenCover(item: $viewing) { ref in
             PhotoViewer(image: model.photos.image(userId: model.userId, measurementId: ref.measurementId, pose: ref.pose))
         }
-    }
-
-    private var empty: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-        return VStack(spacing: Spacing.md) {
-            Image(systemName: "photo.on.rectangle.angled").font(DSFont.title).foregroundStyle(DSColor.textSecondary)
-                .frame(width: 56, height: 56).background(DSColor.surfaceOverlay, in: Circle())
-                .accessibilityHidden(true)
-            Text("body.photos.empty").font(DSFont.subheadline).foregroundStyle(DSColor.textSecondary)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Spacing.lg)
-        .frame(maxWidth: .infinity)
-        .overlay(shape.strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 5])))
-        .contentShape(shape)
     }
 
     private func photoSet(_ set: MeasurementSnapshot) -> some View {

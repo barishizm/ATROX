@@ -40,17 +40,41 @@ import Testing
         #expect(groups.reduce(0) { $0 + $1.members.count } == Muscle.allCases.count)
     }
 
-    @Test func groupSetsAreSummedAndScoresStayPerMuscle() {
-        let rows = [
-            row(.lats, score: 60, sets: 4), row(.middleBack, score: 40, sets: 2), row(.traps, score: nil, sets: 1.5),
-            row(.chest, score: nil, sets: 0),
-        ]
+    @Test func aGroupCountsItsScoredMusclesAndPutsTheStrongestFirst() {
+        let rows = [row(.middleBack, score: 40), row(.traps, score: nil), row(.lats, score: 60), row(.chest, score: nil)]
         let groups = MuscleAnalysisModel.groups(rows, mode: .score)
         let back = groups.first { $0.bucket == .back }
-        #expect(back?.sets == 7.5)
         #expect(back?.scoredCount == 2)
         #expect(back?.members.map(\.muscle) == [.lats, .middleBack, .traps])
-        #expect(groups.first { $0.bucket == .chest }?.sets == 0)
+        #expect(groups.first { $0.bucket == .chest }?.scoredCount == 0)
+    }
+
+    /// With three scores or fewer the strongest and the weakest would be the whole list again.
+    @Test func theStrongestAndTheWeakestNeedMoreThanThreeScores() {
+        let three = [row(.chest, score: 70), row(.lats, score: 60), row(.biceps, score: 40), row(.calves, score: nil)]
+        #expect(MuscleAnalysisModel.extremes(three) == nil)
+        let ends = MuscleAnalysisModel.extremes(three + [row(.glutes, score: 30)])
+        #expect(ends?.strongest.muscle == .chest && ends?.weakest.muscle == .glutes)
+    }
+
+    @Test func theHeadlineCurveKeepsTheLastDaysOnly() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let points = [120, 89, 10, 0].map { ScorePoint(date: now.addingTimeInterval(-Double($0) * 86_400), score: Double($0)) }
+        #expect(MuscleAnalysisModel.lately(points, now: now).map(\.score) == [89, 10, 0])
+        #expect(MuscleAnalysisModel.lately(points, now: now, days: 30).map(\.score) == [10, 0])
+    }
+
+    @Test func theLevelCardCountsMusclesByLevel() {
+        let counts = MuscleLevelCard.counts([.chest: .elite, .lats: .elite, .biceps: .intermediate])
+        #expect(counts[.elite] == 2 && counts[.intermediate] == 1 && counts[.beginner] == nil)
+    }
+
+    @Test func theWeightCurveRunsForwardOverHalfAYear() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let weighed = [(0, 80.0), (30, 81), (400, 95)].map { days, kg in
+            MeasurementSnapshot(userId: UUID(), input: MeasurementInput(date: now.addingTimeInterval(-Double(days) * 86_400), weightKg: kg))
+        }
+        #expect(BodyOverviewSection.curve(weighed, now: now).map(\.y) == [81, 80])
     }
 
     /// Four weeks of zeros are no chart; the page names exercises, and stops doing so with the first set.

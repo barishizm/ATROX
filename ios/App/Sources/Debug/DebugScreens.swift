@@ -222,7 +222,6 @@ struct DebugScreens {
         case "food-promo": AnyView(FoodProPromoView())
         case "check-in": made.map { AnyView(CheckInView(model: $0)) }
         case "target-change": made.map { AnyView(TargetChangeSheet(model: $0)) }
-        case "fast-plan": AnyView(FastPlanSheet { _, _ in false })
         case "paywall-coach": AnyView(PaywallSheet(feature: .coachUnlimited))
         case "paywall-food": AnyView(PaywallSheet(feature: .foodAnalysisUnlimited))
         case "import": AnyView(ImportView(file: nil))

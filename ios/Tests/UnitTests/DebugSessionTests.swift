@@ -75,6 +75,29 @@ struct DebugSessionTests {
         #expect(second.root.state == .ready)
         #expect(await second.currentUser()?.id == store.load()?.userId)
     }
+
+    /// There is nobody to ask the server about: no friends, no sync, nothing that could fail.
+    @MainActor
+    @Test func theServerDoesNotKnowThePretendedUser() async throws {
+        let store = makeStore()
+        let container = AppContainer(sessionService: PlaceholderSessionService(), social: FakeSocialService())
+        container.debugSessionStore = store
+        #expect(container.hasServerAccount && container.social != nil)
+        container.debugSignIn()
+        #expect(!container.hasServerAccount && container.social == nil)
+    }
+
+    @MainActor
+    @Test func aRealSessionIsAnAccountEvenBesideAPretendedOne() async throws {
+        let store = makeStore()
+        store.signIn()
+        let user = AuthUser(id: UUID(), email: "a@b.co", isEmailConfirmed: true, onboardingComplete: true)
+        let container = AppContainer(sessionService: PlaceholderSessionService(), authService: FakeAuthService(initial: .signedIn(user)))
+        container.debugSessionStore = store
+        #expect(await container.currentUser()?.id == user.id)
+        #expect(container.hasServerAccount)
+    }
+
     @MainActor
     @Test func theDebugAccountGetsTheDemoHistoryOnce() async throws {
         let store = makeStore()

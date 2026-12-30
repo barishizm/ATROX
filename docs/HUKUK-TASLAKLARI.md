@@ -38,7 +38,7 @@ ekrandakiyle çelişemez.** Bir ekran metni değişirse ilgili sürüm numarası
 | `settings.analytics.footer` | Sayım/eylem; ağırlık/skor/mesaj yok; seninle ilişkilendirilmez; çökme raporları anonim | Privacy §"Analitik" (cihaz özeti dahil) |
 | `onboarding.terms.age` / `profile.edit.ageError` | 16 yaş ve üzeri | Terms §"Yaş" |
 | `how.disclaimer` | Tıbbi tavsiye değil | Terms §"Sağlık uyarısı" |
-| `paywall.terms.*` | Otomatik yenileme, Apple Hesabından tahsilat, 24 saat öncesi iptal | Terms §"Abonelik" |
+| `paywall.terms.*` | Fiyat, dönem, deneme süresi ve iptal edilene kadar sürdüğü (Apple Hesabından tahsilat ve 24 saat öncesi iptal yalnızca Koşullar'da) | Terms §"Abonelik" |
 | `social.form.footer.new`, `social.turnoff.body` | Varsayılan: hiçbir şey paylaşılmaz, hesap gizli; antrenman/program/rekor/kilo yalnızca seçilirse görünür; kapatınca profil ve takipler silinir | Privacy §"Sosyal" |
 
 ## 3. KVKK açık rıza metinleri (taslak)

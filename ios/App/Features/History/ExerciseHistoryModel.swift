@@ -63,6 +63,11 @@ final class ExerciseHistoryModel {
         progress.heaviest.map { context.setText($0.input) }
     }
 
+    /// The day of the best set.
+    var bestSetDate: Date? {
+        progress.heaviest.flatMap { best in sessions.first { $0.sets.contains { $0.id == best.id } }?.date }
+    }
+
     var bestE1rmText: String? { progress.bestE1rmKg.map(context.weightText) }
 
     /// The standing record of a kind (weight, e1RM or volume), formatted.

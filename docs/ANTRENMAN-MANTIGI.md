@@ -79,6 +79,7 @@ Kas haritasının "son 7 gün" modu ve kas detayındaki haftalık sütunlar **ç
 | Birincil kas | set başına **1 set** |
 | İkincil kas | set başına **0,5 set** |
 | Hem birincil hem ikincil listelenen kas | yalnızca birincil sayılır |
+| Kas bölgesi (göğüs, sırt, omuz, kol, bacak, karın) | bir set her bölgede **bir kez** sayılır, o bölgedeki en güçlü rolüyle (1 ya da 0,5); kaslar toplanmaz, yoksa 2 set squat bacakta 5 set görünür |
 | Pencere | "Son 7 gün" bugün dahil 7 gün; haftalık sütunlar art arda 4 adet 7 günlük pencere (takvim haftası değil) |
 | Özel hareketler | Kas bilgisi olmadığı için sayılmaz |
 

@@ -1,4 +1,5 @@
 import DataKit
+import DesignSystem
 import Foundation
 import Testing
 
@@ -81,6 +82,60 @@ import Testing
     @Test func coachPromptQuotesTheTitle() {
         let item = InsightPresenter.item(for: samples[0], names: names, locale: en)
         #expect(item.coachPrompt.contains(item.title))
+    }
+
+    // MARK: Pictures
+
+    private func rows(_ picture: InsightPicture?) -> [MiniCompare.Row] {
+        guard case .compare(let rows, _) = picture?.content else { return [] }
+        return rows
+    }
+
+    @Test func thePictureSetsTheFindingBesideItsMeasure() {
+        let missed = InsightPresenter.picture(of: samples[3], evidence: InsightEvidence(), locale: en)
+        #expect(rows(missed).map(\.value) == [0, 8.5])
+        #expect(rows(missed).map(\.isMain) == [true, false], "the week that is missing is the news")
+        let pace = InsightPresenter.picture(of: samples[1], evidence: InsightEvidence(), locale: en)
+        #expect(rows(pace).map(\.text) == ["+4.2%", "+2.1%"])
+        let range = InsightPresenter.picture(of: samples[8], evidence: InsightEvidence(), locale: en)
+        #expect(rows(range).map(\.text) == ["91%", "9%"])
+    }
+
+    @Test func theSideThatTrailsIsTheOneLitUp() {
+        let pull = InsightPresenter.picture(of: samples[4], evidence: InsightEvidence(), locale: en)
+        #expect(rows(pull).first { $0.isMain }?.value == 18)
+        let push = InsightPresenter.picture(of: samples[5], evidence: InsightEvidence(), locale: en)
+        #expect(rows(push).first { $0.isMain }?.value == 12)
+        let side = InsightPresenter.picture(of: samples[15], evidence: InsightEvidence(), locale: en)
+        #expect(rows(side).map(\.text) == ["88%", "100%"] && rows(side).first?.isMain == true)
+    }
+
+    /// A curve needs three days to have a shape; a finding without numbers has no picture at all.
+    @Test func aFindingWithoutNumbersHasNoPicture() {
+        #expect(InsightPresenter.picture(of: samples[0], evidence: InsightEvidence(), locale: en) == nil)
+        #expect(InsightPresenter.picture(of: samples[6], evidence: InsightEvidence(), locale: en) == nil)
+        #expect(InsightPresenter.picture(of: samples[7], evidence: InsightEvidence(), locale: en) == nil)
+        #expect(InsightPresenter.picture(of: samples[11], evidence: InsightEvidence(), locale: en) == nil)
+        #expect(InsightPresenter.picture(of: samples[16], evidence: InsightEvidence(), locale: en) == nil)
+    }
+
+    @Test func theHeadNamesWhatTheFindingIsAbout() {
+        let evidence = InsightEvidence(thumbnails: ["bench": "bench.jpg"])
+        #expect(InsightPresenter.subject(of: samples[3], evidence: evidence) == .muscle(.lats))
+        #expect(InsightPresenter.subject(of: samples[0], evidence: evidence) == .exercise("bench.jpg"))
+        #expect(InsightPresenter.subject(of: samples[0], evidence: InsightEvidence()) == .exercise(nil))
+        guard case .symbol = InsightPresenter.subject(of: samples[6], evidence: evidence) else {
+            Issue.record("a break is about no muscle and no exercise")
+            return
+        }
+    }
+
+    /// The muscles of a balance finding come from A to Z; the first of them may be one that hardly shows on the figure.
+    @Test func ofSeveralMusclesTheLargestIsShown() {
+        let finding = insight(.imbalance, payload: InsightPayload(muscles: ["lower_back", "quadriceps"], variant: "conditional_residual.bench.above_expected"))
+        #expect(InsightPresenter.subject(of: finding, evidence: InsightEvidence()) == .muscle(.quadriceps))
+        let small = insight(.imbalance, payload: InsightPayload(muscles: ["lower_back"], variant: "conditional_residual.bench.above_expected"))
+        #expect(InsightPresenter.subject(of: small, evidence: InsightEvidence()) == .muscle(.lowerBack))
     }
 
     @Test func eachKindHasAnIconAndAnAction() {

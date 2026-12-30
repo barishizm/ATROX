@@ -92,6 +92,17 @@ struct SupabaseRemoteStoreTests {
         #expect(map(429, "") == .transient(" HTTP 429"))
     }
 
+    /// In a gym with one bar of signal the token has expired and cannot be renewed: that is no refusal, the pass tries again.
+    @Test func aTokenThatCannotBeRenewedNowIsTriedAgain() async throws {
+        let stub = StubHTTP([])
+        let waiting = SupabaseRemoteStore(
+            baseURL: URL(string: "http://127.0.0.1:54321")!, anonKey: "anon", accessToken: { throw URLError(.timedOut) }, fetch: stub.fetch
+        )
+        let error = await #expect(throws: RemoteStoreError.self) { try await waiting.serverTime() }
+        guard case .transient = error else { Issue.record("not tried again: \(String(describing: error))"); return }
+        #expect(stub.requests.isEmpty)
+    }
+
     @Test func noSessionMeansUnauthorizedWithoutARequest() async throws {
         let stub = StubHTTP([])
         await #expect(throws: RemoteStoreError.unauthorized) { try await store(stub, token: nil).serverTime() }
