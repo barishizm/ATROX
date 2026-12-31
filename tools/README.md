@@ -11,6 +11,7 @@ Scripts for content, artwork and checks. Nothing here is part of the app at run 
 | `mascot/` | Cuts the mascot pictures into layers that can move |
 | `widgets/` | Small copies of the app's pictures for the widgets |
 | `store/` | App Store screenshots and preview videos |
+| `release/` | `testflight.py`: builds for TestFlight and refuses to upload unless the app and the production server fit together |
 | `autopilot/` | Local build, screenshots and recordings in the simulator |
 
 ## Repository checks

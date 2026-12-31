@@ -14,6 +14,7 @@ on:
       - "tools/scan-secrets.sh"
       - "tools/test_web_csp.py"
       - "tools/backup/**"
+      - "tools/release/**"
       - "web/**"
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - ".github/workflows/core.yml"
       - "tools/test_web_csp.py"
       - "tools/backup/**"
+      - "tools/release/**"
       - "web/**"
   workflow_dispatch:
 
@@ -63,6 +65,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Unit tests
         run: python3 tools/backup/test_backup.py
+
+  release-tool:
+    name: Release tool
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Unit tests
+        run: python3 tools/release/test_testflight.py
 
   strengthkit:
     name: StrengthKit (Linux)

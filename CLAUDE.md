@@ -30,6 +30,9 @@ iOS için yapay zekâ destekli antrenman takip ve kuvvet analiz uygulaması. Ken
 - İstenmedikçe kıyaslama yapma, geçen kontrolü tekrarlama. Migration, senkronizasyon ve zor yeniden üretilen
   hatalarda gerektiği kadar kontrol et; neyi kontrol edemediğini söyle.
 - Dosya ekleyince `cd ios && xcodegen generate`; `.xcodeproj` commit edilmez.
+- TestFlight'a yalnızca `tools/release/testflight.py` ile gönder (`archive`, sonra `upload`); elle `xcodebuild archive` yapma.
+  Araç, build'in canlı sunucuya bağlı ve sunucunun bu sürüme hazır olduğunu doğrular, değilse yüklemez. Önce `Base.xcconfig`'te
+  `CURRENT_PROJECT_VERSION`'ı bütün dallardaki en yüksek numaranın bir üstüne çıkar.
 - CI'ın koştuğu tam komutlar: `.github/workflows/core.yml` ve `ios.yml`.
 
 ## P adımları (`docs/prompts/`)
